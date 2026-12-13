@@ -1,0 +1,12 @@
+.env
+*.env
+web_state.json
+web_state.tmp
+tunnel.log
+vendor/token.json
+vendor/client_secret.json
+vendor/device_pending.json
+__pycache__/
+**/__pycache__/
+*.pyc
+downloads/

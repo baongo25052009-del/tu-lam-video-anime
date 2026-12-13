@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tự Làm Video Tóm Tắt Anime — Tự Động 100%</title>
+  <meta name="description" content="Trang tự động tìm phim anime hot, tải phim, viết lời kể tiếng Việt, đọc giọng Ngọc Huyền, cắt ghép và đăng YouTube hoàn toàn miễn phí." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23cf3519'/%3E%3Cpolygon points='12,9 24,16 12,23' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-mark">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Tự Làm Video Anime</span>
+      </div>
+      <div class="status-strip">
+        <span class="status-item"><span id="sysDot" class="dot"></span><span id="sysText">Đang kiểm tra máy...</span></span>
+        <span class="status-item" id="voiceText">Giọng Ngọc Huyền 4.0</span>
+        <span class="status-item">Chi phí: <strong>0 đồng</strong></span>
+        <span class="status-item">Kênh: <strong>akame review</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- 1. Chế độ tự động hoàn toàn A -> Z -->
+    <section class="card hero" aria-label="Tự chạy hoàn toàn">
+      <div class="hero-top">
+        <div>
+          <h1>Tự động làm video từ A đến Z</h1>
+          <p>Không cần làm gì cả — máy tự tìm phim đang hot, tự tải về, viết lời kể tiếng Việt dễ hiểu, đọc giọng Ngọc Huyền, cắt ghép video, tự kiểm tra lỗi rồi tự đăng YouTube.</p>
+        </div>
+        <button id="btnStartAuto" class="btn btn-primary" type="button">
+          Tự tìm phim hot &amp; chạy ngay
+        </button>
+      </div>
+
+      <div class="settings-grid">
+        <label class="setting-toggle" for="swAutoUpload">
+          <span class="setting-text">
+            <strong>Tự đăng lên YouTube khi xong</strong>
+            <small>Luôn tắt chuông gửi thông báo tới người đăng ký cũ</small>
+          </span>
+          <span class="switch">
+            <input id="swAutoUpload" type="checkbox" checked />
+            <span class="slider"></span>
+          </span>
+        </label>
+
+        <label class="setting-toggle" for="swRepeatDaily">
+          <span class="setting-text">
+            <strong>Tự làm thêm bộ mới mỗi ngày</strong>
+            <small>Làm xong tự chờ hôm sau làm phim mới, không bị trùng</small>
+          </span>
+          <span class="switch">
+            <input id="swRepeatDaily" type="checkbox" />
+            <span class="slider"></span>
+          </span>
+        </label>
+
+        <div class="setting-select">
+          <label for="selEpCount">Số tập gom vào 1 video</label>
+          <select id="selEpCount">
+            <option value="4">4 tập (~28 phút)</option>
+            <option value="6">6 tập (~40 phút)</option>
+            <option value="8" selected>8 tập (~53 phút)</option>
+            <option value="12">12 tập (~80 phút)</option>
+          </select>
+        </div>
+
+        <div class="setting-select">
+          <label for="selPostTime">Giờ tự đăng lên YouTube</label>
+          <select id="selPostTime">
+            <option value="now" selected>Đăng ngay khi làm xong</option>
+            <option value="09:00">09:00 sáng (giờ VN)</option>
+            <option value="12:00">12:00 trưa (giờ VN)</option>
+            <option value="19:30">19:30 tối (giờ VN)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Tiến độ đang chạy -->
+    <section id="progressCard" class="card progress-card hidden" aria-label="Tiến độ đang làm">
+      <div class="progress-head">
+        <div>
+          <h2 id="jobTitle" class="progress-title">Đang chuẩn bị...</h2>
+          <p id="jobMessage" class="progress-sub">Đang khởi động...</p>
+        </div>
+        <button id="btnStop" class="btn btn-danger btn-sm" type="button">Dừng lại</button>
+      </div>
+
+      <div class="bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="barFill" class="bar-fill" style="width: 0%"></div>
+      </div>
+
+      <ol id="stepsList" class="steps-list"></ol>
+
+      <details class="log-box">
+        <summary>Xem chi tiết từng việc máy vừa làm</summary>
+        <div id="logLines" class="log-lines"></div>
+      </details>
+    </section>
+
+    <!-- 3. Chọn phim nhanh hoặc tự dán link -->
+    <section class="card" aria-label="Chọn phim để làm">
+      <div class="section-head">
+        <h2>Hoặc chọn phim muốn làm ngay</h2>
+        <div class="tabs" role="tablist">
+          <button id="tabHotBtn" class="tab-btn active" type="button" role="tab" aria-selected="true">Phim đang hot</button>
+          <button id="tabManualBtn" class="tab-btn" type="button" role="tab" aria-selected="false">Tự nhập tên hoặc link</button>
+        </div>
+      </div>
+
+      <div id="panelHot">
+        <form id="searchForm" class="search-row">
+          <input id="searchInput" type="text" placeholder="Tìm tên phim anime (ví dụ: Solo Leveling, Dandadan...)" />
+          <button class="btn btn-secondary" type="submit">Tìm phim</button>
+        </form>
+        <div id="hotGrid" class="anime-grid">
+          <p class="empty-note">Đang tải danh sách phim đang hot...</p>
+        </div>
+      </div>
+
+      <form id="panelManual" class="manual-form hidden">
+        <div class="field">
+          <label for="inAnimeName">Tên phim anime</label>
+          <input id="inAnimeName" type="text" placeholder="Ví dụ: Solo Leveling" />
+          <small>Chỉ cần gõ tên phim, máy sẽ tự tìm và tự tải các tập về.</small>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="inEpStart">Từ tập</label>
+            <input id="inEpStart" type="number" min="1" max="500" value="1" />
+          </div>
+          <div class="field">
+            <label for="inEpEnd">Đến tập</label>
+            <input id="inEpEnd" type="number" min="1" max="500" value="8" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inUrls">Link tải phim có sẵn (không bắt buộc)</label>
+          <textarea id="inUrls" rows="4" placeholder="Nếu muốn dùng link có sẵn thì dán vào đây, mỗi dòng 1 tập (link Gofile hoặc trang web xem phim). Nếu để trống máy sẽ tự tìm và tải."></textarea>
+        </div>
+
+        <div>
+          <button id="btnStartManual" class="btn btn-primary" type="submit">Bắt đầu làm phim này</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 4. Video đã làm xong -->
+    <section class="card" aria-label="Video đã làm xong">
+      <div class="section-head">
+        <h2>Video đã làm xong</h2>
+        <span id="doneCount" class="anime-meta"></span>
+      </div>
+      <div id="completedList" class="video-list">
+        <p class="empty-note">Đang tải danh sách video...</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Khung xem thử video -->
+  <div id="videoModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="modalTitle">Xem thử video</strong>
+        <button id="btnCloseModal" class="btn btn-secondary btn-sm" type="button">Đóng</button>
+      </div>
+      <video id="modalPlayer" controls playsinline></video>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

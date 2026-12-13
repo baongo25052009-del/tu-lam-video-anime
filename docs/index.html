@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tự Làm Video Tóm Tắt Anime — Chạy Vĩnh Viễn 24/7</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23cf3519'/%3E%3Cpolygon points='12,9 24,16 12,23' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root{--bg:#f6f4ef;--surface:#fff;--soft:#faf8f4;--ink:#18181b;--ink2:#52525b;--ink3:#71717a;--line:#e5e0d8;--line2:#d5cec2;--brand:#cf3519;--brandh:#b32b12;--ok:#166534;--okbg:#eaf7ee;--warn:#9a3412;--warnbg:#fff3e6;--r:16px;--rsm:10px;--sh:0 2px 10px rgba(24,24,27,.04),0 1px 2px rgba(24,24,27,.05)}
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",-apple-system,BlinkMacSystemFont,sans-serif;font-size:15px;line-height:1.55}
+    .topbar{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+    .topbar-in{max-width:1040px;margin:0 auto;padding:12px 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+    .bdot{width:11px;height:11px;border-radius:999px;background:var(--brand)}
+    .strip{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:var(--ink2);align-items:center}
+    .dot{width:8px;height:8px;border-radius:999px;background:#16a34a;display:inline-block;margin-right:6px}
+    .dot.busy{background:#ea580c}
+    .page{max-width:1040px;margin:0 auto;padding:24px 18px 64px;display:flex;flex-direction:column;gap:22px}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:24px}
+    .hero{background:linear-gradient(180deg,#fff 0%,#fcfaf6 100%)}
+    .hero-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+    h1{margin:0 0 8px;font-size:clamp(24px,4vw,31px);line-height:1.2;font-weight:800;letter-spacing:-.02em}
+    .hero p{margin:0;color:var(--ink2);max-width:620px}
+    .btn{appearance:none;border:1px solid transparent;border-radius:var(--rsm);font-family:inherit;font-size:14px;font-weight:600;padding:11px 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:.15s}
+    .btn-primary{background:var(--brand);color:#fff;padding:13px 22px;font-size:15px}
+    .btn-primary:hover{background:var(--brandh)}
+    .btn-sec{background:var(--soft);color:var(--ink);border-color:var(--line2)}
+    .btn-sec:hover{background:#f0ece4}
+    .btn-sm{padding:8px 13px;font-size:13px}
+    .info-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:18px}
+    .info-box{background:var(--soft);border:1px solid var(--line);border-radius:var(--rsm);padding:12px 14px}
+    .info-box strong{display:block;font-size:14px}
+    .info-box small{color:var(--ink3);font-size:12.5px}
+    .key-bar{margin-top:16px;padding:12px 14px;background:#faf7f0;border:1px solid var(--line);border-radius:var(--rsm);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:13.5px}
+    .key-bar input{flex:1;min-width:210px}
+    input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--line2);border-radius:8px;padding:9px 12px;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--brand)}
+    .sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+    .sec-head h2{margin:0;font-size:19px;font-weight:700}
+    .tabs{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+    .tab{border:0;background:transparent;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--ink2);padding:8px 14px;border-radius:8px;cursor:pointer}
+    .tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+    .search-row{display:flex;gap:10px;margin-bottom:16px}
+    .search-row input{flex:1;min-width:0}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+    .item{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+    .poster{width:100%;aspect-ratio:3/4;object-fit:cover;background:#ebe6dc;display:block}
+    .ibody{padding:10px 12px 12px;display:flex;flex-direction:column;gap:7px;flex:1}
+    .iname{font-size:13.5px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .imeta{font-size:12px;color:var(--ink3)}
+    .ibody .btn{margin-top:auto;width:100%}
+    .form{display:flex;flex-direction:column;gap:13px;max-width:620px}
+    .field label{display:block;font-size:13.5px;font-weight:600;margin-bottom:5px}
+    .field input,.field textarea{width:100%}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .vlist{display:flex;flex-direction:column;gap:12px}
+    .vrow{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--soft);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+    .vrow h3{margin:0 0 5px;font-size:15.5px}
+    .badge-ok{background:var(--okbg);color:var(--ok);padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
+    .badge-run{background:var(--warnbg);color:var(--warn);padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
+    .hidden{display:none!important}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#18181b;color:#fff;padding:11px 18px;border-radius:10px;font-size:13.5px;z-index:60;max-width:92vw;text-align:center}
+    @media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.info-row{grid-template-columns:1fr}}
+    @media(max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:18px 14px}.hero-top .btn-primary{width:100%}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand"><span class="bdot"></span><span>Tự Làm Video Anime 24/7</span></div>
+      <div class="strip">
+        <span><span id="runDot" class="dot"></span><span id="runText">Tự chạy mỗi sáng 09:00</span></span>
+        <span>Giọng Ngọc Huyền 4.0</span>
+        <span>Chi phí: <strong>0 đồng</strong></span>
+        <span>Kênh: <strong>akame review</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="card hero">
+      <div class="hero-top">
+        <div>
+          <h1>Chạy tự động vĩnh viễn từ A đến Z</h1>
+          <p>Không cần mở điện thoại hay giữ trang web — 09:00 sáng mỗi ngày máy tự tìm phim đang hot, tải về, viết lời kể, đọc giọng Ngọc Huyền, cắt ghép video rồi tự đăng YouTube (tắt chuông).</p>
+        </div>
+        <button id="btnRunNow" class="btn btn-primary" type="button">Tự tìm phim hot &amp; chạy ngay</button>
+      </div>
+
+      <div class="info-row">
+        <div class="info-box">
+          <strong>Lịch tự chạy hằng ngày</strong>
+          <small>09:00 sáng giờ VN mỗi ngày — kể cả khi tắt điện thoại</small>
+        </div>
+        <div class="info-box">
+          <strong>Đăng YouTube an toàn</strong>
+          <small>Tự đăng công khai, luôn tắt thông báo người đăng ký cũ</small>
+        </div>
+        <div class="info-box">
+          <strong>Trạng thái gần nhất</strong>
+          <small id="latestRunInfo">Đang kiểm tra...</small>
+        </div>
+      </div>
+
+      <div id="keyBar" class="key-bar">
+        <span><strong>Mở khóa nút bấm tay:</strong> Dán mã GitHub 1 lần vào điện thoại này (chỉ lưu riêng trên máy của chủ kênh; lịch 09:00 sáng tự chạy sẵn không cần nhập).</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%">
+          <input id="inToken" type="password" placeholder="Dán mã GitHub vào đây để bấm nút chạy ngay..." />
+          <button id="btnSaveKey" class="btn btn-sec btn-sm" type="button">Lưu trên máy này</button>
+          <a id="linkActions" class="btn btn-sec btn-sm" target="_blank" rel="noopener">Xem tiến độ trực tiếp</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <h2>Hoặc bấm chọn phim muốn làm ngay</h2>
+        <div class="tabs">
+          <button id="tHot" class="tab active" type="button">Phim đang hot</button>
+          <button id="tMan" class="tab" type="button">Tự nhập tên hoặc link</button>
+        </div>
+      </div>
+
+      <div id="pHot">
+        <form id="fSearch" class="search-row">
+          <input id="inSearch" type="text" placeholder="Tìm tên phim anime..." />
+          <button class="btn btn-sec" type="submit">Tìm phim</button>
+        </form>
+        <div id="hotGrid" class="grid"><p class="imeta">Đang tải phim đang hot...</p></div>
+      </div>
+
+      <form id="pMan" class="form hidden">
+        <div class="field">
+          <label for="mName">Tên phim anime</label>
+          <input id="mName" type="text" placeholder="Ví dụ: Solo Leveling" />
+        </div>
+        <div class="row2">
+          <div class="field"><label for="mStart">Từ tập</label><input id="mStart" type="number" min="1" value="1" /></div>
+          <div class="field"><label for="mEnd">Đến tập</label><input id="mEnd" type="number" min="1" value="8" /></div>
+        </div>
+        <div class="field">
+          <label for="mUrls">Link tải phim (không bắt buộc)</label>
+          <textarea id="mUrls" rows="3" placeholder="Mỗi dòng 1 link Gofile hoặc trang xem phim — để trống máy tự tìm và tải."></textarea>
+        </div>
+        <div><button class="btn btn-primary" type="submit">Bắt đầu làm phim này</button></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <h2>Video đã làm xong</h2>
+        <span id="doneCount" class="imeta"></span>
+      </div>
+      <div id="doneList" class="vlist"><p class="imeta">Đang tải lịch sử...</p></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const hostParts = location.hostname.split(".");
+    const OWNER = hostParts.length >= 3 && location.hostname.endsWith("github.io") ? hostParts[0] : "";
+    const REPO = location.pathname.split("/").filter(Boolean)[0] || "tu-lam-video-anime";
+    const KEY_STORE = "anime_auto_gh_key";
+    if (OWNER) $("linkActions").href = `https://github.com/${OWNER}/${REPO}/actions`;
+
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 3800);
+    }
+    function esc(s) { return String(s||"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+    function escA(s) { return esc(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'"); }
+
+    function syncKeyUI() {
+      const has = !!localStorage.getItem(KEY_STORE);
+      $("inToken").placeholder = has ? "Đã lưu mã trên máy này (dán mã mới nếu muốn đổi)" : "Dán mã GitHub vào đây để bấm nút chạy ngay...";
+    }
+    $("btnSaveKey").onclick = () => {
+      const v = $("inToken").value.trim();
+      if (!v) return toast("Hãy dán mã vào ô trước.");
+      localStorage.setItem(KEY_STORE, v);
+      $("inToken").value = "";
+      syncKeyUI();
+      toast("Đã lưu xong! Bây giờ bấm nút chạy phim bất kỳ lúc nào cũng được.");
+    };
+
+    async function triggerRun(inputs) {
+      const tok = localStorage.getItem(KEY_STORE);
+      if (!tok) return toast("Hãy dán mã GitHub vào ô phía trên 1 lần để mở khóa nút bấm tay.");
+      if (!OWNER) return toast("Chỉ chạy trực tiếp trên đường link web GitHub.");
+      const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/auto_anime.yml/dispatches`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
+        body: JSON.stringify({ ref: "main", inputs }),
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        return toast("Không gọi được máy chạy: " + (d.message || res.status));
+      }
+      toast("Đã ra lệnh! Máy chủ đang bắt đầu tự làm phim từ A đến Z.");
+      setTimeout(loadRuns, 3000);
+    }
+
+    async function loadRuns() {
+      if (!OWNER) return;
+      try {
+        const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/actions/runs?per_page=1`);
+        const d = await res.json();
+        const r = (d.workflow_runs || [])[0];
+        if (!r) { $("latestRunInfo").textContent = "Chưa có lượt chạy nào — sẵn sàng 09:00 sáng."; return; }
+        const running = r.status === "in_progress" || r.status === "queued";
+        $("runDot").className = "dot" + (running ? " busy" : "");
+        $("runText").textContent = running ? "Đang tự làm phim trên máy chủ..." : "Sẵn sàng (tự chạy mỗi sáng 09:00)";
+        const st = running ? "Đang chạy tự động..." : (r.conclusion === "success" ? "Lượt gần nhất thành công" : "Lượt gần nhất gặp lỗi");
+        $("latestRunInfo").innerHTML = `${st} · <a href="${escA(r.html_url)}" target="_blank" rel="noopener">Xem chi tiết</a>`;
+      } catch (_) {}
+    }
+
+    async function loadHistory() {
+      if (!OWNER) return;
+      try {
+        const res = await fetch(`https://raw.githubusercontent.com/${OWNER}/${REPO}/main/done_history.json?t=${Date.now()}`);
+        const list = await res.json();
+        $("doneCount").textContent = `${list.length} video`;
+        $("doneList").innerHTML = list.map((it) => `
+          <article class="vrow">
+            <div>
+              <h3>${esc(it.title || it.anime)}</h3>
+              <div class="imeta">
+                <span class="badge-ok">${esc(it.status || "Đã xong")}</span>
+                · ${it.episodes || "?"} tập · ${esc(it.duration_text || "")} · ${esc(it.created_at || "")}
+              </div>
+            </div>
+            ${it.youtube_url ? `<a class="btn btn-primary btn-sm" href="${escA(it.youtube_url)}" target="_blank" rel="noopener">Mở trên YouTube</a>` : ""}
+          </article>
+        `).join("");
+      } catch (_) {}
+    }
+
+    async function loadHot(q = "") {
+      $("hotGrid").innerHTML = `<p class="imeta">Đang tìm phim...</p>`;
+      const query = q
+        ? `query($s:String){Page(perPage:12){media(type:ANIME,search:$s,isAdult:false,sort:POPULARITY_DESC){title{english romaji}episodes averageScore seasonYear coverImage{large}}}}`
+        : `query{Page(perPage:12){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){title{english romaji}episodes averageScore seasonYear coverImage{large}}}}`;
+      try {
+        const res = await fetch("https://graphql.anilist.co", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query, variables: q ? { s: q } : {} }),
+        });
+        const data = await res.json();
+        const list = (data?.data?.Page?.media) || [];
+        $("hotGrid").innerHTML = list.map((m) => {
+          const title = m.title.english || m.title.romaji;
+          const eps = m.episodes ? Math.min(8, m.episodes) : 8;
+          const meta = [m.episodes ? `${m.episodes} tập` : "Đang chiếu", m.averageScore ? `Điểm ${(m.averageScore/10).toFixed(1)}/10` : "", m.seasonYear || ""].filter(Boolean).join(" · ");
+          return `<article class="item">
+            <img class="poster" src="${escA(m.coverImage.large)}" alt="${escA(title)}" loading="lazy" />
+            <div class="ibody">
+              <div class="iname">${esc(title)}</div>
+              <div class="imeta">${esc(meta)}</div>
+              <button class="btn btn-sec btn-sm" type="button" onclick="window.runOne('${escA(title)}',${eps})">Làm phim này</button>
+            </div>
+          </article>`;
+        }).join("");
+      } catch (_) { $("hotGrid").innerHTML = `<p class="imeta">Không tải được danh sách phim.</p>`; }
+    }
+
+    window.runOne = (title, eps) => triggerRun({ anime: title, ep_start: "1", ep_end: String(eps), urls: "", auto_upload: "true" });
+    $("btnRunNow").onclick = () => triggerRun({ anime: "", ep_start: "1", ep_end: "8", urls: "", auto_upload: "true" });
+    $("tHot").onclick = () => { $("tHot").classList.add("active"); $("tMan").classList.remove("active"); $("pHot").classList.remove("hidden"); $("pMan").classList.add("hidden"); };
+    $("tMan").onclick = () => { $("tMan").classList.add("active"); $("tHot").classList.remove("active"); $("pMan").classList.remove("hidden"); $("pHot").classList.add("hidden"); };
+    $("fSearch").onsubmit = (e) => { e.preventDefault(); loadHot($("inSearch").value.trim()); };
+    $("pMan").onsubmit = (e) => {
+      e.preventDefault();
+      triggerRun({
+        anime: $("mName").value.trim(),
+        ep_start: $("mStart").value || "1",
+        ep_end: $("mEnd").value || "8",
+        urls: $("mUrls").value.trim(),
+        auto_upload: "true",
+      });
+    };
+
+    syncKeyUI();
+    loadRuns();
+    loadHistory();
+    loadHot();
+    setInterval(loadRuns, 10000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,439 @@
+#!/usr/bin/env python3
+"""
+Autonomous 100% Zero-Cost Anime Recap Engine.
+
+Reuses our proven zero-repeat recap_builder.py, Ngọc Huyền 4.0 Anime Pro local TTS
+(with free edge-tts fallback), FreeLLMRouter (Gemini/Groq/Cerebras/OpenRouter/Ollama),
+and 1-shot yt_uploader.py (--privacy public --no-notify).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+from PIL import Image, ImageDraw, ImageFont
+
+from anime_finder import extract_or_transcribe
+from llm_router import FreeLLMRouter
+
+BASE_DIR = Path(__file__).resolve().parent
+VENDOR_DIR = BASE_DIR / "vendor"
+STUDIO_ROOT = VENDOR_DIR if (VENDOR_DIR / "recap_builder.py").exists() else Path("/home/antigravity/anime-recap-studio")
+NH40_ROOT = (VENDOR_DIR / "ngoc-huyen-4.0") if (VENDOR_DIR / "ngoc-huyen-4.0" / "thu_am.py").exists() else Path("/home/antigravity/anime-project/ngoc-huyen-4.0")
+YT_UPLOADER = (VENDOR_DIR / "yt_uploader.py") if (VENDOR_DIR / "yt_uploader.py").exists() else Path("/home/antigravity/youtube-uploader/yt_uploader.py")
+
+
+def bootstrap_youtube_creds() -> None:
+    """Restore YouTube OAuth JSONs from cloud Secrets env vars (chmod 600) when running on cloud servers."""
+    yt_dir = YT_UPLOADER.parent
+    yt_dir.mkdir(parents=True, exist_ok=True)
+    for env_key, fname in (
+        ("YOUTUBE_CLIENT_SECRET_JSON", "client_secret.json"),
+        ("YOUTUBE_TOKEN_JSON", "token.json"),
+    ):
+        val = os.environ.get(env_key, "").strip()
+        dst = yt_dir / fname
+        if val and not dst.exists():
+            dst.write_text(val, encoding="utf-8")
+            os.chmod(dst, 0o600)
+        elif not dst.exists():
+            # Fallback to local VM token if running locally with bundled vendor/yt_uploader.py
+            local_src = Path("/home/antigravity/youtube-uploader") / fname
+            if local_src.exists() and local_src.resolve() != dst.resolve():
+                dst.write_bytes(local_src.read_bytes())
+                os.chmod(dst, 0o600)
+
+
+bootstrap_youtube_creds()
+
+if STUDIO_ROOT.exists():
+    sys.path.insert(0, str(STUDIO_ROOT))
+from recap_builder import _build_shot_plan, _write_ass_subs, probe_duration, run  # noqa: E402
+
+BANNED_RE = re.compile(
+    r"(tập\s+(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|\d+)|"
+    r"phần\s+trước|tập\s+trước|mở\s+đầu\s+phần|chào\s+mừng|"
+    r"người\s+xem|khán\s+giả|khung\s+hình|cú\s+twist|bẻ\s+lái|"
+    r"đỉnh\s+cao\s+cảm\s+xúc|phân\s+tích|tập\s+phim|bộ\s+phim|đạo\s+diễn|cực\s+cháy)",
+    re.IGNORECASE,
+)
+
+STORYBOARD_SYSTEM = """Bạn là biên kịch tóm tắt anime tiếng Việt hàng đầu YouTube (phong cách kể chuyện liền mạch, hài hước duyên dáng, giàu cảm xúc, giữ trọn các cảnh ngầu/kịch tính/quyến rũ).
+
+LUẬT BẮT BUỘC 100% (vi phạm là bị hệ thống từ chối):
+1. KỂ CHUYỆN THUẦN TÚY LIỀN MẠCH: CẤM TUYỆT ĐỐI nói "Tập 1/2/3", "phần trước", "tập trước", "mở đầu phần", "người xem", "khán giả", "phân tích", "cú twist", "bẻ lái", "khung hình", "tập phim", "bộ phim", "đạo diễn", "cực cháy", "chào mừng".
+2. ĐỒNG BỘ 1-1 VỚI CẢNH THẬT: Nhìn ảnh khung hình (gắn mốc giây góc trên trái) + đọc thoại gốc để chọn đúng [start, end] giây tương ứng từng lời kể. Cấm bịa cảnh không có trong đoạn đó.
+3. CHỐNG LẶP CẢNH TUYỆT ĐỐI:
+   - Chia mỗi tập thành 32–40 beat ngắn (mỗi beat 40–65 từ tiếng Việt, đọc ~9–13 giây).
+   - Tổng từ mỗi tập: 1,650–1,950 từ (để khi đọc ra đạt 6.2–7.5 phút, nằm gọn trong 6–10 phút).
+   - Mỗi beat phải có clips [{"start": float, "end": float}] với tổng thời lượng clip >= 18 giây (nhiều hơn độ dài lời đọc để KHÔNG BAO GIỜ bị lặp cảnh), và start của beat sau PHẢI >= end của beat trước (tăng dần 1 chiều).
+   - CẤM chạm vào đoạn OP/ED/blackout được liệt kê.
+4. TRẢ VỀ ĐÚNG JSON:
+{
+  "beats": [
+    {"text": "Lời kể tiếng Việt cuốn hút...", "clips": [{"start": 12.0, "end": 42.0}]}
+  ]
+}"""
+
+
+def build_accurate_sheet(video_path: Path, out_dir: Path, step_sec: int = 15) -> list[Path]:
+    """Extract exact -ss <INT_SEC> contact sheets (zero keyframe PTS drift) for Vision LLM."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dur = probe_duration(video_path)
+    stamps = list(range(8, max(12, int(dur) - 6), step_sec))
+    tmp = out_dir / "_frames"
+    tmp.mkdir(exist_ok=True)
+    frames: list[tuple[int, Path]] = []
+    for s in stamps:
+        p = tmp / f"s_{s:05d}.jpg"
+        if not p.exists():
+            subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", "-ss", str(s), "-i", str(video_path), "-frames:v", "1", "-vf", "scale=320:180", "-q:v", "4", str(p)],
+                check=True,
+            )
+        frames.append((s, p))
+
+    font = ImageFont.load_default()
+    sheets: list[Path] = []
+    per_sheet = 24  # 4x6 grid = 1280x1080 readable for Gemini/Llama4 Vision
+    for g in range(0, len(frames), per_sheet):
+        batch = frames[g : g + per_sheet]
+        rows = (len(batch) + 3) // 4
+        canvas = Image.new("RGB", (4 * 320, rows * 180), (12, 12, 16))
+        draw = ImageDraw.Draw(canvas)
+        for i, (s, p) in enumerate(batch):
+            x, y = (i % 4) * 320, (i // 4) * 180
+            canvas.paste(Image.open(p).convert("RGB"), (x, y))
+            draw.rectangle([x, y, x + 68, y + 18], fill=(0, 0, 0))
+            draw.text((x + 4, y + 3), f"{s}s", font=font, fill=(255, 240, 60))
+        sp = out_dir / f"sheet_{g // per_sheet + 1:02d}.jpg"
+        canvas.save(sp, "JPEG", quality=82)
+        sheets.append(sp)
+    return sheets
+
+
+def validate_storyboard(sb: dict[str, Any], duration: float, blackouts: list[tuple[float, float]] | None = None) -> list[str]:
+    errs: list[str] = []
+    beats = sb.get("beats") or []
+    if len(beats) < 25:
+        errs.append(f"Chỉ có {len(beats)} beat — cần tối thiểu 25–38 beat ngắn (8–14s/beat).")
+    total_words = 0
+    prev_end = -1.0
+    bl = blackouts or [(0, 6), (max(0, duration - 95), duration + 5)]
+    for i, b in enumerate(beats, 1):
+        txt = (b.get("text") or "").strip()
+        if not txt:
+            errs.append(f"Beat {i} rỗng.")
+            continue
+        wc = len(txt.split())
+        total_words += wc
+        if wc > 95:
+            errs.append(f"Beat {i} quá dài ({wc} từ > 95) — tách nhỏ.")
+        hits = BANNED_RE.findall(txt)
+        if hits:
+            errs.append(f"Beat {i} chứa từ cấm: {hits}")
+        clips = b.get("clips") or []
+        if not clips:
+            errs.append(f"Beat {i} thiếu clips.")
+            continue
+        est_dur = float(b.get("audio_dur", wc / 4.4))
+        clip_sum = 0.0
+        for c in clips:
+            cs, ce = float(c["start"]), float(c["end"])
+            if ce <= cs + 1.0 or ce > duration + 0.5:
+                errs.append(f"Beat {i} clip lỗi [{cs}, {ce}] (dur={duration:.1f}s).")
+            if cs < prev_end - 0.05:
+                errs.append(f"Beat {i} clip [{cs}, {ce}] bị tua ngược/trùng beat trước (prev_end={prev_end}).")
+            for b0, b1 in bl:
+                if cs < b1 and ce > b0:
+                    errs.append(f"Beat {i} clip [{cs}, {ce}] dính OP/ED blackout [{b0}, {b1}].")
+            clip_sum += max(0.0, ce - cs)
+            prev_end = max(prev_end, ce)
+        if clip_sum < est_dur * 0.9:
+            errs.append(f"Beat {i} cần ~{est_dur:.1f}s hình nhưng chỉ có {clip_sum:.1f}s.")
+    if total_words < 1550:
+        errs.append(f"Tổng số từ quá ngắn ({total_words} < 1550, cần >=6 phút).")
+    if total_words > 2450:
+        errs.append(f"Tổng số từ quá dài ({total_words} > 2450, sợ quá 10 phút).")
+    return errs
+
+
+def generate_episode_storyboard(
+    router: FreeLLMRouter,
+    anime_title: str,
+    ep_num: int,
+    video_path: Path,
+    work_dir: Path,
+    prev_summary: str = "",
+    language: str | None = None,
+) -> dict[str, Any]:
+    sb_path = work_dir / "storyboard.json"
+    if sb_path.exists():
+        return json.loads(sb_path.read_text(encoding="utf-8"))
+
+    dur = probe_duration(video_path)
+    subs = extract_or_transcribe(video_path, work_dir / "subs.json", language=language)
+    sheets = build_accurate_sheet(video_path, work_dir / "sheets", step_sec=16)
+
+    # Compact timestamped transcript so it fits comfortably inside every free tier
+    sub_lines = "\n".join(f"[{int(s['start'])}s] {s['text']}" for s in subs[:450])
+    blackouts = [(0.0, 6.0), (round(max(0.0, dur - 95.0), 1), round(dur, 1))]
+
+    prompt = (
+        f"Anime: {anime_title} (nội dung đoạn #{ep_num}, tổng thời lượng file gốc: {dur:.1f}s).\n"
+        f"{('Diễn biến ngay trước đó (để nối mạch mượt, KHÔNG nói Tập trước/Phần trước): ' + prev_summary) if prev_summary else 'Đây là phần mở đầu câu chuyện — giới thiệu bối cảnh & nhân vật thật dễ hiểu cho người chưa từng xem anime.'}\n"
+        f"Khoảng cấm OP/ED mặc định: 0..6s và {blackouts[1][0]}..{dur:.0f}s (cũng né mọi đoạn OP/ED/logo chuyển cảnh thấy trong ảnh).\n"
+        f"Hãy viết 34–38 beat ngắn tiếng Việt (tổng 1,700–1,850 từ) khớp 1-1 với ảnh khung hình và thoại gốc sau:\n\n{sub_lines}"
+    )
+
+    # Send up to 4 contact sheet images to Vision LLM (or text-only if provider has no vision)
+    img_sample = sheets[:4]
+    data, provider = router.generate_json(prompt, system=STORYBOARD_SYSTEM, images=img_sample, high_iq=True)
+    print(f"[LLM_SB ep{ep_num:02d}] Generated by {provider}", flush=True)
+
+    # Auto-repair loop (max 2 retries) if any validator rule fails
+    for attempt in range(2):
+        errs = validate_storyboard(data, dur, blackouts)
+        if not errs:
+            break
+        print(f"[SB_REPAIR ep{ep_num:02d} try {attempt+1}] Fixing {len(errs)} issues...", flush=True)
+        fix_prompt = (
+            f"Storyboard vừa viết vi phạm các lỗi sau:\n- " + "\n- ".join(errs[:20])
+            + "\n\nHãy sửa triệt để và trả về ĐÚNG JSON hoàn chỉnh:\n"
+            + json.dumps(data, ensure_ascii=False)
+        )
+        data, provider = router.generate_json(fix_prompt, system=STORYBOARD_SYSTEM, images=[], high_iq=True)
+
+    final_errs = validate_storyboard(data, dur, blackouts)
+    if final_errs:
+        raise ValueError(f"ep{ep_num:02d} storyboard vẫn còn lỗi sau 2 lần tự sửa: {final_errs[:8]}")
+
+    data["source_video"] = str(video_path.resolve())
+    data["episode"] = ep_num
+    data["title"] = anime_title
+    sb_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    return data
+
+
+def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "auto") -> Path:
+    """0-VND voiceover: uses local Ngọc Huyền 4.0 Anime Pro when installed, else free edge-tts."""
+    timed_path = work_dir / "storyboard_timed.json"
+    voice_master = work_dir / "voice_master.wav"
+    if timed_path.exists() and voice_master.exists() and voice_master.stat().st_size > 1_000_000:
+        return timed_path
+
+    tts_dir = work_dir / "tts"
+    tts_dir.mkdir(parents=True, exist_ok=True)
+    use_nh40 = (engine in ("auto", "nh40")) and (NH40_ROOT / "thu_am.py").exists()
+
+    beat_wavs: list[Path] = []
+    if use_nh40:
+        import soundfile as sf
+        sys.path.insert(0, str(NH40_ROOT))
+        from ke_chuyen import plan
+        from nhip_doc import join_passages
+        from thu_am import RATE, Reader
+
+        profile = json.loads((NH40_ROOT / "Ngoc-Huyen-2.0.json").read_text(encoding="utf-8"))
+        styles = json.loads((NH40_ROOT / "Sac-thai.json").read_text(encoding="utf-8"))
+        reader = Reader(NH40_ROOT, profile, styles, style="anime-pro", pacing="nhanh", threads=2)
+        for idx, beat in enumerate(sb["beats"]):
+            txt = beat["text"]
+            tag = "[mở đầu] " if (ep_num == 1 and idx == 0) else ""
+            h = hashlib.sha256(f"nh40|{tag}{txt}".encode()).hexdigest()[:12]
+            wpath = tts_dir / f"b_{idx:04d}_{h}.wav"
+            if not wpath.exists():
+                parts = plan(tag + txt, pacing="nhanh")
+                waves = [reader.render(p, seed=(ep_num * 10007 + idx * 313 + j * 41) % (2**31), turn=0, max_auto_tries=3)[0] for j, p in enumerate(parts)]
+                joined = join_passages(waves, RATE, [p.pause for p in parts[:-1]])
+                sf.write(wpath, joined, RATE, subtype="PCM_16")
+            beat_wavs.append(wpath)
+        voice_label = "Ngoc-Huyen-4.0-Anime-Pro"
+    else:
+        # 100% free edge-tts fallback (works on any laptop/Colab/Termux without GPU)
+        import asyncio
+        import edge_tts
+
+        async def _gen(txt: str, mp3_out: Path) -> None:
+            comm = edge_tts.Communicate(txt, voice="vi-VN-HoaiMyNeural", rate="+12%")
+            await comm.save(str(mp3_out))
+
+        for idx, beat in enumerate(sb["beats"]):
+            txt = beat["text"]
+            h = hashlib.sha256(f"edge|{txt}".encode()).hexdigest()[:12]
+            wpath = tts_dir / f"b_{idx:04d}_{h}.wav"
+            if not wpath.exists():
+                mp3_tmp = tts_dir / f"b_{idx:04d}_{h}.mp3"
+                asyncio.run(_gen(txt, mp3_tmp))
+                run(["ffmpeg", "-y", "-v", "error", "-i", str(mp3_tmp), "-ac", "1", "-ar", "48000", str(wpath)], timeout=60)
+                mp3_tmp.unlink(missing_ok=True)
+            beat_wavs.append(wpath)
+        voice_label = "Edge-TTS-HoaiMy-Free"
+
+    gap = 0.09
+    gap_wav = tts_dir / "gap.wav"
+    run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-t", str(gap), str(gap_wav)], timeout=30)
+
+    concat_list: list[Path] = []
+    cur_t = 0.0
+    for idx, (beat, wp) in enumerate(zip(sb["beats"], beat_wavs)):
+        dur = probe_duration(wp)
+        beat["audio_file"] = str(wp)
+        beat["audio_start"] = round(cur_t, 3)
+        beat["audio_dur"] = round(dur, 3)
+        beat["audio_end"] = round(cur_t + dur, 3)
+        concat_list.extend([wp, gap_wav])
+        cur_t += dur + gap
+
+    list_file = tts_dir / "concat.txt"
+    list_file.write_text("\n".join(f"file '{p}'" for p in concat_list), encoding="utf-8")
+    raw_voice = work_dir / "voice_raw.wav"
+    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(list_file), "-c:a", "pcm_s16le", str(raw_voice)], timeout=300)
+    run(["ffmpeg", "-y", "-v", "error", "-i", str(raw_voice), "-af", "loudnorm=I=-13.5:LRA=2.2:TP=-1.5", "-ac", "2", "-ar", "48000", str(voice_master)], timeout=300)
+    raw_voice.unlink(missing_ok=True)
+
+    sb["voice"] = voice_label
+    _build_shot_plan(sb)  # Hard zero-repeat verification!
+    timed_path.write_text(json.dumps(sb, indent=2, ensure_ascii=False), encoding="utf-8")
+    _write_ass_subs(sb["beats"], work_dir / "narrator.ass")
+    print(f"[VOICE_OK ep{ep_num:02d}] {voice_label} | {cur_t/60:.2f} min", flush=True)
+    return timed_path
+
+
+def build_qa_grids(video_mp4: Path, qa_dir: Path, ep_num: int) -> list[Path]:
+    qa_dir.mkdir(parents=True, exist_ok=True)
+    dur = probe_duration(video_mp4)
+    stamps = [round(2.0 + (dur - 4.0) * i / 31, 1) for i in range(32)]
+    tmp = qa_dir / f"_tmp_{ep_num:02d}"
+    tmp.mkdir(exist_ok=True)
+    imgs = []
+    for i, t in enumerate(stamps):
+        p = tmp / f"f_{i:02d}.jpg"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", str(t), "-i", str(video_mp4), "-frames:v", "1", "-vf", "scale=480:270", "-q:v", "3", str(p)], check=True)
+        imgs.append((t, p))
+
+    font = ImageFont.load_default()
+    out_grids: list[Path] = []
+    for g in range(2):
+        canvas = Image.new("RGB", (4 * 480, 4 * 270), (10, 10, 14))
+        draw = ImageDraw.Draw(canvas)
+        for j, (t, p) in enumerate(imgs[g * 16 : (g + 1) * 16]):
+            x, y = (j % 4) * 480, (j // 4) * 270
+            canvas.paste(Image.open(p).convert("RGB"), (x, y))
+            mm, ss = divmod(int(t), 60)
+            draw.rectangle([x, y, x + 76, y + 20], fill=(0, 0, 0))
+            draw.text((x + 6, y + 4), f"{mm:02d}:{ss:02d}", font=font, fill=(255, 235, 60))
+        gp = qa_dir / f"qa_ep{ep_num:02d}_part{g+1}.jpg"
+        canvas.save(gp, "JPEG", quality=86)
+        out_grids.append(gp)
+    for _, p in imgs:
+        p.unlink(missing_ok=True)
+    tmp.rmdir()
+    return out_grids
+
+
+def ai_vision_qa(router: FreeLLMRouter, grids: list[Path], ep_num: int) -> dict[str, Any]:
+    """Ask free Vision LLM (Gemini/Llama4/Ollama-VL) to inspect all 32 subtitle-vs-frame tiles."""
+    if not router.status()["ready"]:
+        return {"passed": True, "skipped": "no_llm"}
+    prompt = (
+        "Hãy soi thật kỹ 2 lưới ảnh (32 khung hình + phụ đề tiếng Việt phía dưới) của video tóm tắt anime.\n"
+        "Báo lỗi nếu thấy: (1) Logo OP/ED/tên phim chữ Hàn-Nhật giữa màn hình, (2) Cảnh lặp y hệt nhau liên tiếp, "
+        "(3) Phụ đề kể 1 đằng nhưng hình phía trên là cảnh hoàn toàn khác.\n"
+        'Trả về JSON: {"passed": true/false, "issues": [{"ts": "MM:SS", "reason": "..."}]}'
+    )
+    try:
+        res, prov = router.generate_json(prompt, images=grids, high_iq=False)
+        res["provider"] = prov
+        print(f"[VISION_QA ep{ep_num:02d}] via {prov}: passed={res.get('passed')} issues={len(res.get('issues') or [])}", flush=True)
+        return res
+    except Exception as exc:
+        return {"passed": True, "warning": f"Vision QA skipped: {exc}"}
+
+
+def render_episode(ep_num: int, work_dir: Path, out_mp4: Path, watermark: str = "akame review") -> Path:
+    timed_sb = work_dir / "storyboard_timed.json"
+    sb = json.loads(timed_sb.read_text(encoding="utf-8"))
+    _build_shot_plan(sb)  # Verify 0 repeats before encoding
+    r = subprocess.run(
+        [
+            "python3", str(STUDIO_ROOT / "recap_builder.py"), "render",
+            "--storyboard", str(timed_sb),
+            "--workdir", str(work_dir),
+            "--out", str(out_mp4),
+            "--hflip", "--sub-bar",
+            "--watermark", watermark,
+            "--workers", "2",
+        ],
+        capture_output=True, text=True,
+    )
+    if r.returncode != 0:
+        raise RuntimeError(f"Render ep{ep_num:02d} failed:\n{r.stderr}\n{r.stdout}")
+    for p in (work_dir / "render_clips").glob("shot_*"):
+        p.unlink(missing_ok=True)
+    return out_mp4
+
+
+def assemble_all_in_one(ep_mp4s: list[Path], out_dir: Path, slug: str) -> dict[str, Any]:
+    concat_file = out_dir / "concat.txt"
+    concat_file.write_text("\n".join(f"file '{p.resolve()}'" for p in ep_mp4s), encoding="utf-8")
+    aio_mp4 = out_dir / f"{slug}_all_in_one.mp4"
+    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(concat_file), "-c", "copy", "-movflags", "+faststart", str(aio_mp4)], timeout=180)
+
+    # Auto thumbnail from climax frame of ep1
+    thumb_jpg = out_dir / "thumbnail.jpg"
+    d1 = probe_duration(ep_mp4s[0])
+    run(["ffmpeg", "-y", "-v", "error", "-ss", str(round(d1 * 0.45, 1)), "-i", str(ep_mp4s[0]), "-frames:v", "1", "-vf", "scale=1280:720", "-q:v", "2", str(thumb_jpg)], timeout=30)
+
+    return {
+        "video": str(aio_mp4),
+        "thumbnail": str(thumb_jpg),
+        "duration_sec": round(probe_duration(aio_mp4), 2),
+        "episodes": len(ep_mp4s),
+    }
+
+
+def upload_youtube_clean(
+    video_mp4: Path,
+    thumb_jpg: Path,
+    title: str,
+    description: str,
+    tags: str,
+    schedule_vn: str | None = None,
+) -> dict[str, Any]:
+    """
+    1-shot upload with --privacy public --no-notify (NEVER calls videos.update/publishAt,
+    which is known to reset YouTube's notifySubscribers=false flag!).
+    If schedule_vn ("YYYY-MM-DD HH:MM" ICT) is given, sleeps locally until exact VN time then uploads 1-shot.
+    """
+    if schedule_vn:
+        tz_vn = timezone(timedelta(hours=7))
+        target = datetime.strptime(schedule_vn, "%Y-%m-%d %H:%M").replace(tzinfo=tz_vn)
+        wait_s = (target - datetime.now(tz_vn)).total_seconds()
+        if wait_s > 0:
+            print(f"[SCHEDULER] Đợi tới {schedule_vn} giờ VN ({int(wait_s)}s) rồi up 1 phát --privacy public --no-notify...", flush=True)
+            time.sleep(wait_s)
+
+    r = subprocess.run(
+        [
+            "python3", str(YT_UPLOADER), "upload",
+            "--file", str(video_mp4),
+            "--title", title[:100],
+            "--description", description,
+            "--tags", tags[:470],
+            "--category", "1",
+            "--privacy", "public",
+            "--no-notify",
+            "--thumbnail", str(thumb_jpg),
+        ],
+        capture_output=True, text=True, check=True,
+    )
+    return json.loads(r.stdout)

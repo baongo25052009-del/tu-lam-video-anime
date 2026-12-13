@@ -1,0 +1,712 @@
+#!/usr/bin/env python3
+"""
+Anime Recap Studio — Transformative Vietnamese Anime Recap Pipeline.
+
+Calibrated from empirical forensics of 7 monetized Vietnamese anime recap channels
+(XiaoLin Review, Chu Be M, Bo Kin, Hiep Si Anime, Ranker Anime, Tra Sua Studio, Meo Gay Anime):
+  - 100% strips original anime audio (zero Japanese audio leakage)
+  - Fast, tight Vietnamese narration (91-94% speech density, -13 LUFS, LRA ~1.5 LU)
+  - Hard shot cap 1.5s-3.5s (never >4.5s unmodified clip), 30fps re-timing
+  - Clean transformative visual grading (subtle zoom/crop, optional hflip, watermark, narrator sub bar)
+  - Automated QA audit + direct upload via yt_uploader.py
+
+Commands:
+  ingest   --input raw.mp4 --outdir workdir         Extract subs/scenes/contact sheets
+  tts      --storyboard sb.json --outdir workdir    Generate tightly paced VN voiceover + timings
+  render   --storyboard sb.json --workdir workdir --out final.mp4 [options]
+  qa       --video final.mp4                        Verify cut rhythm, loudness, contact sheet
+"""
+
+import argparse
+import asyncio
+import json
+import math
+import re
+import statistics
+import subprocess
+import sys
+from pathlib import Path
+
+VOICE_DEFAULT = "vi-VN-HoaiMyNeural"
+RATE_DEFAULT = "+22%"
+MAX_SHOT_SEC = 3.5
+MIN_SHOT_SEC = 1.2
+
+
+def run(cmd: list[str], timeout: int = 1800) -> subprocess.CompletedProcess:
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    if r.returncode != 0:
+        raise RuntimeError(f"Command failed ({r.returncode}): {' '.join(cmd[:6])}\n{r.stderr[-800:]}")
+    return r
+
+
+def probe_duration(path: Path) -> float:
+    r = run([
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1", str(path),
+    ], timeout=30)
+    return float(r.stdout.strip())
+
+
+def cmd_ingest(args: argparse.Namespace) -> None:
+    inp = Path(args.input).resolve()
+    out = Path(args.outdir).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    if not inp.is_file():
+        sys.exit(f"Input file not found: {inp}")
+
+    # 1. Probe streams (check embedded subtitles)
+    r = run([
+        "ffprobe", "-v", "quiet", "-print_format", "json",
+        "-show_format", "-show_streams", str(inp),
+    ], timeout=60)
+    meta = json.loads(r.stdout)
+    dur = float(meta["format"]["duration"])
+    sub_streams = [s for s in meta["streams"] if s.get("codec_type") == "subtitle"]
+
+    extracted_subs = []
+    for idx, s in enumerate(sub_streams):
+        lang = s.get("tags", {}).get("language", f"sub{idx}")
+        sub_file = out / f"sub_{idx}_{lang}.srt"
+        try:
+            run(["ffmpeg", "-y", "-v", "error", "-i", str(inp), "-map", f"0:s:{idx}", str(sub_file)], timeout=120)
+            extracted_subs.append(str(sub_file))
+        except RuntimeError:
+            pass
+
+    # 2. Scene detection
+    r_sc = subprocess.run([
+        "ffmpeg", "-v", "info", "-i", str(inp),
+        "-vf", f"fps=3,scale=320:-2,select='gt(scene,{args.scene_thresh})',showinfo",
+        "-an", "-f", "null", "-",
+    ], capture_output=True, text=True, timeout=600)
+    cuts = sorted(set(
+        round(float(m.group(1)), 2)
+        for m in re.finditer(r"pts_time:([0-9.]+)", r_sc.stderr)
+        if 0 < float(m.group(1)) < dur
+    ))
+    pts = [0.0] + cuts + [round(dur, 2)]
+    scenes = [
+        {"id": i, "start": pts[i], "end": pts[i + 1], "dur": round(pts[i + 1] - pts[i], 2)}
+        for i in range(len(pts) - 1)
+        if pts[i + 1] - pts[i] >= 0.4
+    ]
+
+    # 3. Visual contact sheets every `grid_step` seconds (16 frames per sheet)
+    sheets_dir = out / "sheets"
+    sheets_dir.mkdir(exist_ok=True)
+    step = args.grid_step
+    stamps = [t for t in range(2, int(dur) - 2, step)]
+    sheet_files = []
+    for s_idx in range(0, len(stamps), 16):
+        batch = stamps[s_idx:s_idx + 16]
+        tmp_imgs = []
+        for j, ts in enumerate(batch):
+            img = sheets_dir / f"tmp_{s_idx}_{j:02d}.jpg"
+            mm, ss = divmod(ts, 60)
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error", "-ss", str(ts), "-i", str(inp),
+                "-frames:v", "1",
+                "-vf", f"scale=320:180,drawbox=0:0:78:20:black@0.75:t=fill,drawtext=text='{mm:02d}\\:{ss:02d}':x=4:y=3:fontsize=14:fontcolor=yellow",
+                str(img),
+            ], capture_output=True, timeout=30)
+            if img.exists() and img.stat().st_size > 0:
+                tmp_imgs.append(img)
+        if tmp_imgs:
+            while len(tmp_imgs) < 16:
+                tmp_imgs.append(tmp_imgs[-1])
+            grid_path = sheets_dir / f"sheet_{s_idx // 16:02d}.jpg"
+            inputs = []
+            for img in tmp_imgs[:16]:
+                inputs += ["-i", str(img)]
+            layout = "|".join(f"{(i % 4) * 320}_{(i // 4) * 180}" for i in range(16))
+            fc = "".join(f"[{i}:v]" for i in range(16)) + f"xstack=inputs=16:layout={layout}[out]"
+            run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", fc, "-map", "[out]", "-frames:v", "1", str(grid_path)], timeout=60)
+            sheet_files.append(str(grid_path))
+            for img in set(tmp_imgs):
+                img.unlink(missing_ok=True)
+
+    manifest = {
+        "source": str(inp),
+        "duration_sec": round(dur, 2),
+        "subtitles": extracted_subs,
+        "scene_count": len(scenes),
+        "scenes": scenes,
+        "contact_sheets": sheet_files,
+    }
+    (out / "ingest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
+    print(json.dumps({
+        "status": "ingested",
+        "duration_sec": round(dur, 2),
+        "subtitles": extracted_subs,
+        "scene_count": len(scenes),
+        "contact_sheets": sheet_files,
+    }, indent=2, ensure_ascii=False))
+
+
+async def _synth_edge_tts(text: str, out_mp3: Path, voice: str) -> None:
+    import random
+    import edge_tts
+    last_err = None
+    tmp_mp3 = out_mp3.with_suffix(".mp3.tmp")
+    for attempt in range(1, 17):
+        try:
+            comm = edge_tts.Communicate(text=text, voice=voice)
+            await comm.save(str(tmp_mp3))
+            if tmp_mp3.exists() and tmp_mp3.stat().st_size > 500:
+                tmp_mp3.replace(out_mp3)
+                return
+        except Exception as exc:
+            last_err = exc
+            if tmp_mp3.exists():
+                tmp_mp3.unlink(missing_ok=True)
+        await asyncio.sleep(min(6.0, 0.8 + 0.4 * attempt + random.uniform(0.2, 1.2)))
+    raise RuntimeError(f"edge-tts failed after 16 attempts: {last_err}")
+
+
+def _tighten_voice_clip(raw_mp3: Path, clean_wav: Path, tempo: float = 1.24) -> float:
+    """Speed up cleanly with atempo, trim dead air (>0.16s), and apply broadcast voice compression -> ~275 WPM, 92%+ speech density."""
+    af = (
+        f"atempo={tempo:.3f},"
+        "highpass=f=80,"
+        "silenceremove=start_periods=1:start_threshold=-38dB:start_silence=0.04:"
+        "stop_periods=-1:stop_duration=0.16:stop_threshold=-38dB,"
+        "acompressor=threshold=-20dB:ratio=4:attack=5:release=60:makeup=3,"
+        "aresample=48000"
+    )
+    run(["ffmpeg", "-y", "-v", "error", "-i", str(raw_mp3), "-af", af, "-ac", "1", "-ar", "48000", str(clean_wav)], timeout=60)
+    return probe_duration(clean_wav)
+
+
+def _fmt_ass_time(sec: float) -> str:
+    h = int(sec // 3600)
+    m = int((sec % 3600) // 60)
+    s = sec % 60
+    return f"{h}:{m:02d}:{s:05.2f}"
+
+
+ASS_HEADER = """[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Narrator,Roboto,40,&H00FFFFFF,&H000000FF,&H00000000,&H99000000,-1,0,0,0,100,100,0,0,1,2,0,2,80,80,22,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+
+
+def _build_sub_events(beats: list[dict]) -> list[tuple[float, float, str]]:
+    events: list[tuple[float, float, str]] = []
+    for b in beats:
+        text = b["text"].strip().replace("\n", " ").replace("{", "(").replace("}", ")")
+        start, end = float(b["audio_start"]), float(b["audio_end"])
+        words = text.split()
+        if not words or end <= start:
+            continue
+        chunk_words = 11
+        chunks = [" ".join(words[i:i + chunk_words]) for i in range(0, len(words), chunk_words)]
+        total_chars = max(1, sum(len(c) for c in chunks))
+        cur = start
+        for c in chunks:
+            dur = (end - start) * (len(c) / total_chars)
+            nxt = min(end, cur + dur)
+            events.append((cur, nxt, c))
+            cur = nxt
+    return events
+
+
+def _write_ass_subs(beats: list[dict], out_ass: Path) -> None:
+    lines = [ASS_HEADER]
+    for s, e, c in _build_sub_events(beats):
+        lines.append(f"Dialogue: 0,{_fmt_ass_time(s)},{_fmt_ass_time(e)},Narrator,,0,0,0,,{c}\n")
+    out_ass.write_text("".join(lines), encoding="utf-8")
+
+
+TTS_PRON_MAP = [
+    ("akame review", "A-ka-mê ri-viu"),
+    ("Akame Review", "A-ka-mê ri-viu"),
+    ("Chitose", "Chi-tô-sê"),
+    ("Nanase", "Na-na-sê"),
+    ("Yuzuki", "Yu-du-ki"),
+    ("Aomi", "A-ô-mi"),
+    ("Yuuko", "Yưu-kô"),
+    ("Hiiragi", "Hi-i-ra-ghi"),
+    ("Uchida", "U-chi-đa"),
+    ("Nazuna", "Na-du-na"),
+    ("Ayase", "A-ya-sê"),
+    ("Ezaki", "Ê-da-ki"),
+    ("Wataya", "Oa-ta-ya"),
+    ("Kuranosuke", "Ku-ra-nô-su-kê"),
+    ("Kura-sensei", "thầy Ku-ra"),
+    ("Misaki", "Mi-sa-ki"),
+    ("Mai Todo", "Mai Tô-đô"),
+    ("Ashiba", "A-shi-ba"),
+    ("Ashitaka", "A-shi-ta-ka"),
+    ("Fujishi", "Fu-ji-shi"),
+    ("Fukui", "Fu-ku-i"),
+    ("Asuwa", "A-su-oa"),
+    ("Ashiwa", "A-shi-oa"),
+    ("Echizen", "Ê-chi-den"),
+    ("Jimbocho", "Jim-bô-chô"),
+    ("Takadanobaba", "Ta-ka-đa-nô-ba-ba"),
+    ("Kabukicho", "Ka-bu-ki-chô"),
+    ("Kinokuniya", "Ki-nô-ku-ni-ya"),
+    ("Shinkansen", "Shin-kan-sen"),
+    ("Ramune", "Ra-mu-nê"),
+    ("Inter-High", "In-tơ Hai"),
+    ("Team", "nhóm"),
+    ("Papico", "Pa-pi-kô"),
+    ("Love Hotel", "khách sạn tình yêu"),
+    ("tsundere", "ngoài lạnh trong nóng"),
+    ("senpai", "đàn chị"),
+    ("All In One", "trọn bộ"),
+]
+
+
+def _tts_phonetic(text: str) -> str:
+    out = text
+    for src, dst in TTS_PRON_MAP:
+        out = out.replace(src, dst)
+    return out
+
+
+def cmd_tts(args: argparse.Namespace) -> None:
+    sb_path = Path(args.storyboard).resolve()
+    out = Path(args.outdir).resolve()
+    tts_dir = out / "tts"
+    tts_dir.mkdir(parents=True, exist_ok=True)
+    sb = json.loads(sb_path.read_text(encoding="utf-8"))
+
+    voice = args.voice or sb.get("voice", VOICE_DEFAULT)
+    tempo = float(args.tempo if args.tempo is not None else sb.get("tempo", 1.24))
+
+    gap = 0.08  # crisp 80ms inter-beat breath -> ~92-94% speech density
+    gap_wav = tts_dir / "gap.wav"
+    run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-t", str(gap), str(gap_wav)], timeout=30)
+
+    # 1. Concurrently synthesize any missing raw MP3 files (network-bound)
+    async def synth_all() -> None:
+        sem = asyncio.Semaphore(4)
+        total = len(sb["beats"])
+
+        async def one(idx: int, txt: str) -> None:
+            raw_mp3 = tts_dir / f"beat_{idx:04d}.mp3"
+            if args.resume and raw_mp3.exists() and raw_mp3.stat().st_size > 1000:
+                return
+            async with sem:
+                await _synth_edge_tts(_tts_phonetic(txt), raw_mp3, voice)
+                print(f"[tts] {sb_path.parent.name} beat {idx+1}/{total} ok", file=sys.stderr, flush=True)
+
+        await asyncio.gather(*(one(i, b["text"]) for i, b in enumerate(sb["beats"])))
+
+    asyncio.run(synth_all())
+
+    # 2. Tighten tempo/silence & compute exact timeline
+    concat_list = []
+    cur_t = 0.0
+    for i, beat in enumerate(sb["beats"]):
+        raw_mp3 = tts_dir / f"beat_{i:04d}.mp3"
+        clean_wav = tts_dir / f"beat_{i:04d}.wav"
+        dur = _tighten_voice_clip(raw_mp3, clean_wav, tempo=tempo)
+        beat["audio_file"] = str(clean_wav)
+        beat["audio_start"] = round(cur_t, 3)
+        beat["audio_dur"] = round(dur, 3)
+        beat["audio_end"] = round(cur_t + dur, 3)
+        concat_list.append(clean_wav)
+        concat_list.append(gap_wav)
+        cur_t += dur + gap
+
+    # Concatenate & loudnorm entire voice track to -13 LUFS, LRA 1.8 LU
+    list_file = tts_dir / "concat.txt"
+    list_file.write_text("\n".join(f"file '{p}'" for p in concat_list), encoding="utf-8")
+    voice_raw = out / "voice_raw.wav"
+    voice_norm = out / "voice_master.wav"
+    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(list_file), "-c:a", "pcm_s16le", str(voice_raw)], timeout=300)
+    run([
+        "ffmpeg", "-y", "-v", "error", "-i", str(voice_raw),
+        "-af", "loudnorm=I=-13:LRA=2:TP=-1.5", "-ac", "2", "-ar", "48000", str(voice_norm),
+    ], timeout=300)
+
+    timed_sb = out / "storyboard_timed.json"
+    timed_sb.write_text(json.dumps(sb, indent=2, ensure_ascii=False), encoding="utf-8")
+    _write_ass_subs(sb["beats"], out / "narrator.ass")
+
+    print(json.dumps({
+        "status": "tts_ready",
+        "beats": len(sb["beats"]),
+        "total_duration_sec": round(cur_t, 2),
+        "voice_master": str(voice_norm),
+        "narrator_ass": str(out / "narrator.ass"),
+        "storyboard_timed": str(timed_sb),
+    }, indent=2, ensure_ascii=False))
+
+
+def _build_shot_plan(sb: dict) -> list[dict]:
+    """Expand storyboard beats into strictly chronological, ZERO-REPEAT 30fps shots (<= MAX_SHOT_SEC).
+
+    Guarantees:
+      1. NEVER modulo-wraps or loops backwards over a beat's clips.
+      2. Every shot stays 100% inside a single verified source clip interval [c_start, c_end].
+      3. Across non-flashback beats, source intervals NEVER overlap and strictly progress forward.
+      4. Raises ValueError if a beat lacks enough unique source footage (>= 80% of beat audio duration).
+    """
+    default_src = sb["source_video"]
+    shots: list[dict] = []
+    cur_frame = 0
+    prev_global_end_by_src: dict[str, float] = {}
+
+    for b_idx, beat in enumerate(sb["beats"]):
+        # Match exact beat timeline: end at next beat's audio_start (or audio_end + 0.11 for last beat)
+        if b_idx + 1 < len(sb["beats"]):
+            next_start = float(sb["beats"][b_idx + 1]["audio_start"])
+            target_end_frame = round(next_start * 30)
+        else:
+            target_end_frame = round((float(beat["audio_end"]) + 0.11) * 30)
+        beat_frames = max(15, target_end_frame - cur_frame)
+        target_dur = beat_frames / 30.0
+
+        raw_clips = beat.get("clips") or []
+        if not raw_clips:
+            raise ValueError(f"Beat {b_idx+1} missing clips: {beat.get('text', '')[:60]}")
+
+        # Normalize and merge overlapping clips within the beat (preserving chronological order)
+        norm_clips: list[dict] = []
+        for c in raw_clips:
+            src = c.get("source", default_src)
+            cs = float(c["start"])
+            ce = float(c["end"])
+            if ce <= cs + 0.25:
+                raise ValueError(f"Beat {b_idx+1} has invalid clip [{cs}, {ce}]")
+            if norm_clips and norm_clips[-1]["source"] == src and cs < norm_clips[-1]["end"]:
+                norm_clips[-1]["end"] = max(norm_clips[-1]["end"], ce)
+            else:
+                norm_clips.append({
+                    "source": src,
+                    "start": cs,
+                    "end": ce,
+                    "hflip": c.get("hflip"),
+                    "zoom": c.get("zoom"),
+                    "speed": c.get("speed"),
+                })
+
+        # Ensure non-flashback clips don't rewind before previous beat's last used timestamp
+        is_flashback = bool(beat.get("flashback", False))
+        if not is_flashback:
+            for nc in norm_clips:
+                prev_end = prev_global_end_by_src.get(nc["source"], -1.0)
+                if nc["start"] < prev_end - 0.05:
+                    # Trim start forward if overlap is minor and enough footage remains; else error loudly
+                    if nc["end"] - prev_end >= 0.8:
+                        nc["start"] = round(prev_end, 2)
+                    else:
+                        raise ValueError(
+                            f"Beat {b_idx+1} rewinds/overlaps previous beat! "
+                            f"clip=[{nc['start']:.2f}, {nc['end']:.2f}] < prev_end={prev_end:.2f}"
+                        )
+
+        spans = [max(0.0, nc["end"] - nc["start"]) for nc in norm_clips]
+        total_src = sum(spans)
+        if total_src < target_dur * 0.78:
+            raise ValueError(
+                f"Beat {b_idx+1} has only {total_src:.2f}s unique footage for {target_dur:.2f}s audio "
+                f"(refusing to loop!). Text: {beat.get('text', '')[:70]}"
+            )
+
+        # Number of shots needed so every shot is <= MAX_SHOT_SEC
+        needed = max(len(norm_clips), math.ceil(target_dur / MAX_SHOT_SEC))
+        # Distribute `needed` shots across `norm_clips` proportionally to each clip's span (at least 1 per clip)
+        alloc = [1] * len(norm_clips)
+        extra = needed - len(norm_clips)
+        while extra > 0:
+            # Give extra shot to clip with largest average span per currently allocated shot
+            best_j = max(range(len(norm_clips)), key=lambda j: spans[j] / alloc[j])
+            alloc[best_j] += 1
+            extra -= 1
+
+        # Compute rendered frames per shot proportional to each clip's share, capped <= MAX_SHOT_SEC
+        shot_specs: list[tuple[dict, float, float, float]] = []  # (clip, start, src_dur, weight)
+        for nc, k_cnt in zip(norm_clips, alloc):
+            sp = nc["end"] - nc["start"]
+            bucket = sp / k_cnt
+            for j in range(k_cnt):
+                b_lo = nc["start"] + j * bucket
+                b_hi = nc["start"] + (j + 1) * bucket
+                shot_specs.append((nc, b_lo, b_hi, bucket))
+
+        # Distribute beat_frames across shots: uniform within MAX_SHOT_SEC (adjusting speed smoothly if needed)
+        base_f, rem_f = divmod(beat_frames, len(shot_specs))
+        for k, (nc, b_lo, b_hi, bucket) in enumerate(shot_specs):
+            sf = base_f + (1 if k < rem_f else 0)
+            if sf < 1:
+                continue
+            render_dur = sf / 30.0
+            req_speed = float(nc["speed"]) if nc["speed"] is not None else 1.0
+            avail = max(0.3, b_hi - b_lo)
+
+            # Pick strictly non-overlapping slice inside [b_lo, b_hi]
+            if avail >= render_dur * req_speed:
+                # Center/progress smoothly inside bucket: first shot starts at b_lo, last ends near b_hi
+                slack = avail - render_dur * req_speed
+                frac = (k / max(1, len(shot_specs) - 1)) if len(shot_specs) > 1 else 0.0
+                s_start = b_lo + slack * frac
+                src_dur = render_dur * req_speed
+                speed = req_speed
+            else:
+                # Smoothly adjust speed down (floor 0.76x) so entire unique bucket plays without looping
+                s_start = b_lo
+                src_dur = avail
+                speed = max(0.76, avail / render_dur)
+
+            zoom = nc.get("zoom")
+            if zoom is None:
+                zoom = 1.07 if (len(shots) % 2 == 0) else 1.11
+
+            shots.append({
+                "index": len(shots),
+                "beat_index": b_idx,
+                "source": nc["source"],
+                "start": round(s_start, 3),
+                "src_end": round(s_start + src_dur, 3),
+                "clip_span": round(avail, 3),
+                "hflip": nc.get("hflip"),
+                "zoom": float(zoom),
+                "speed": round(float(speed), 4),
+                "frames": sf,
+                "render_dur": round(render_dur, 4),
+                "timeline_start": round(cur_frame / 30.0, 4),
+                "timeline_end": round((cur_frame + sf) / 30.0, 4),
+                "flashback": is_flashback,
+            })
+            cur_frame += sf
+            if not is_flashback:
+                prev_global_end_by_src[nc["source"]] = max(
+                    prev_global_end_by_src.get(nc["source"], 0.0),
+                    s_start + src_dur,
+                )
+
+    # Final ironclad invariant check: ZERO overlapping non-flashback shots across entire episode!
+    by_src: dict[str, list[dict]] = {}
+    for sh in shots:
+        if not sh["flashback"]:
+            by_src.setdefault(sh["source"], []).append(sh)
+    for src, s_list in by_src.items():
+        for i in range(1, len(s_list)):
+            prev_sh, cur_sh = s_list[i - 1], s_list[i]
+            if cur_sh["start"] < prev_sh["src_end"] - 0.05:
+                raise RuntimeError(
+                    f"INVARIANT VIOLATION: Shot {cur_sh['index']} ({cur_sh['start']:.2f}s) overlaps "
+                    f"Shot {prev_sh['index']} (ends {prev_sh['src_end']:.2f}s)!"
+                )
+    return shots
+
+
+def cmd_render(args: argparse.Namespace) -> None:
+    import concurrent.futures
+
+    workdir = Path(args.workdir).resolve()
+    sb = json.loads(Path(args.storyboard).resolve().read_text(encoding="utf-8"))
+    out_mp4 = Path(args.out).resolve()
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    clips_dir = workdir / "render_clips"
+    clips_dir.mkdir(parents=True, exist_ok=True)
+
+    shots = _build_shot_plan(sb)
+    sub_events = _build_sub_events(sb["beats"]) if args.sub_bar else []
+    font_bold = "/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF/Roboto-Bold.ttf"
+
+    def render_one(sh: dict) -> Path:
+        i = sh["index"]
+        clip_out = clips_dir / f"shot_{i:04d}.mp4"
+        zoom = float(sh["zoom"])
+        speed = float(sh["speed"])
+        use_hflip = args.hflip if sh["hflip"] is None else bool(sh["hflip"])
+
+        req_src_dur = sh["render_dur"] * speed
+        if sh["clip_span"] < req_src_dur and sh["clip_span"] > 0.6:
+            speed = max(0.75, sh["clip_span"] / sh["render_dur"])
+
+        vf_parts = [
+            f"setpts=PTS/{speed:.4f}",
+            f"scale=iw*{zoom:.3f}:ih*{zoom:.3f}:flags=bilinear",
+            "crop=1920:1080:(iw-1920)/2:(ih-1080)/2",
+            "eq=contrast=1.04:saturation=1.08:brightness=0.01",
+            "fps=30",
+        ]
+        if use_hflip:
+            vf_parts.insert(1, "hflip")
+
+        t0, t1 = sh["timeline_start"], sh["timeline_end"]
+        if args.sub_bar:
+            vf_parts.append("drawbox=x=0:y=1004:w=1920:h=76:color=black@1.0:t=fill")
+            shot_ev = []
+            for s, e, txt in sub_events:
+                if e > t0 and s < t1:
+                    ls = max(0.0, s - t0)
+                    le = min(sh["render_dur"], e - t0)
+                    if le > ls + 0.02:
+                        shot_ev.append((ls, le, txt))
+            if shot_ev:
+                shot_ass = clips_dir / f"shot_{i:04d}.ass"
+                lines = [ASS_HEADER] + [
+                    f"Dialogue: 0,{_fmt_ass_time(ls)},{_fmt_ass_time(le)},Narrator,,0,0,0,,{txt}\n"
+                    for ls, le, txt in shot_ev
+                ]
+                shot_ass.write_text("".join(lines), encoding="utf-8")
+                escaped = str(shot_ass).replace("\\", "\\\\").replace(":", "\\:")
+                vf_parts.append(f"ass='{escaped}'")
+
+        if args.watermark:
+            wm = args.watermark.replace("'", "\\'").replace(":", "\\:")
+            vf_parts.append(
+                f"drawtext=fontfile={font_bold}:"
+                f"text='{wm}':x=w-tw-28:y=22:fontsize=26:fontcolor=white@0.48:shadowcolor=black@0.5:shadowx=2:shadowy=2"
+            )
+
+        if args.ep_label and t0 < 4.5 and t1 > 0.2:
+            ep_txt = args.ep_label.replace("'", "\\'").replace(":", "\\:")
+            es = max(0.0, 0.25 - t0)
+            ee = min(sh["render_dur"], 4.25 - t0)
+            if ee > es + 0.05:
+                en = f"between(t,{es:.2f},{ee:.2f})"
+                vf_parts.append(f"drawbox=x=28:y=24:w=148:h=52:color=black@0.68:t=fill:enable='{en}'")
+                vf_parts.append(
+                    f"drawtext=fontfile={font_bold}:text='{ep_txt}':x=48:y=35:fontsize=30:"
+                    f"fontcolor=white:shadowcolor=black@0.6:shadowx=2:shadowy=2:enable='{en}'"
+                )
+
+        vf_parts.append("format=yuv420p")
+
+        cmd = [
+            "ffmpeg", "-y", "-v", "error",
+            "-ss", f"{sh['start']:.3f}", "-i", str(sh["source"]),
+            "-vf", ",".join(vf_parts),
+            "-frames:v", str(sh["frames"]),
+            "-an",
+            "-c:v", "libx264", "-preset", "superfast", "-crf", "20",
+            "-profile:v", "high", "-level", "4.1",
+            "-r", "30", "-g", "60", "-video_track_timescale", "30000",
+            "-threads", "1",
+            str(clip_out),
+        ]
+        run(cmd, timeout=180)
+        return clip_out
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as ex:
+        concat_entries = list(ex.map(render_one, shots))
+
+    vlist = clips_dir / "vlist.txt"
+    vlist.write_text("\n".join(f"file '{p}'" for p in concat_entries), encoding="utf-8")
+
+    # Audio mixing (voice_master + optional subtle copyright-free BGM at -24dB below voice)
+    voice_master = workdir / "voice_master.wav"
+    audio_final = workdir / "audio_final.m4a"
+    if args.bgm and Path(args.bgm).is_file():
+        run([
+            "ffmpeg", "-y", "-v", "error",
+            "-i", str(voice_master),
+            "-stream_loop", "-1", "-i", str(Path(args.bgm).resolve()),
+            "-filter_complex",
+            "[1:a]volume=-24dB,highpass=f=60,lowpass=f=12000[bgm];[0:a][bgm]amix=inputs=2:duration=first:dropout_transition=2,loudnorm=I=-13:LRA=2:TP=-1.5[aout]",
+            "-map", "[aout]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(audio_final),
+        ], timeout=300)
+    else:
+        run(["ffmpeg", "-y", "-v", "error", "-i", str(voice_master), "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(audio_final)], timeout=180)
+
+    # Single-pass lossless mux (zero second video re-encode!)
+    run([
+        "ffmpeg", "-y", "-v", "error",
+        "-f", "concat", "-safe", "0", "-i", str(vlist),
+        "-i", str(audio_final),
+        "-map", "0:v:0", "-map", "1:a:0",
+        "-c:v", "copy", "-c:a", "copy", "-shortest", "-movflags", "+faststart",
+        str(out_mp4),
+    ], timeout=300)
+
+    print(json.dumps({
+        "status": "rendered",
+        "output": str(out_mp4),
+        "shots": len(shots),
+        "duration_sec": round(probe_duration(out_mp4), 2),
+        "size_mb": round(out_mp4.stat().st_size / 1e6, 2),
+    }, indent=2, ensure_ascii=False))
+
+
+def cmd_qa(args: argparse.Namespace) -> None:
+    vid = Path(args.video).resolve()
+    dur = probe_duration(vid)
+    r_sc = subprocess.run([
+        "ffmpeg", "-v", "info", "-i", str(vid),
+        "-vf", "fps=4,scale=320:-2,select='gt(scene,0.22)',showinfo",
+        "-an", "-f", "null", "-",
+    ], capture_output=True, text=True, timeout=300)
+    times = sorted(set(float(m.group(1)) for m in re.finditer(r"pts_time:([0-9.]+)", r_sc.stderr) if 0 < float(m.group(1)) < dur))
+    pts = [0.0] + times + [dur]
+    shots = [round(pts[i + 1] - pts[i], 2) for i in range(len(pts) - 1) if pts[i + 1] - pts[i] >= 0.25]
+
+    r_eb = subprocess.run([
+        "ffmpeg", "-v", "info", "-i", str(vid), "-vn", "-af", "ebur128=peak=true", "-f", "null", "-",
+    ], capture_output=True, text=True, timeout=180)
+    summary = r_eb.stderr.split("Summary:")[-1]
+    lufs = re.search(r"I:\s*(-?[0-9.]+)\s*LUFS", summary)
+    lra = re.search(r"LRA:\s*([0-9.]+)\s*LU", summary)
+
+    report = {
+        "video": str(vid),
+        "duration_sec": round(dur, 2),
+        "cuts_per_min": round(len(times) / max(dur / 60.0, 0.01), 1),
+        "median_shot_sec": round(statistics.median(shots), 2) if shots else None,
+        "max_shot_sec": round(max(shots), 2) if shots else None,
+        "pct_le_5s": round(100.0 * sum(1 for s in shots if s <= 5.0) / len(shots), 1) if shots else 0,
+        "lufs": float(lufs.group(1)) if lufs else None,
+        "lra_lu": float(lra.group(1)) if lra else None,
+        "pass_shot_cap": (max(shots) <= 5.5) if shots else False,
+    }
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description="Anime Recap Studio Pipeline")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    p_in = sub.add_parser("ingest", help="Extract subtitles, scene cuts, and contact sheets from raw anime")
+    p_in.add_argument("--input", required=True)
+    p_in.add_argument("--outdir", required=True)
+    p_in.add_argument("--scene-thresh", type=float, default=0.28)
+    p_in.add_argument("--grid-step", type=int, default=15)
+    p_in.set_defaults(func=cmd_ingest)
+
+    p_tts = sub.add_parser("tts", help="Generate tightly paced Vietnamese TTS narration and ASS subtitles")
+    p_tts.add_argument("--storyboard", required=True)
+    p_tts.add_argument("--outdir", required=True)
+    p_tts.add_argument("--voice", default=None)
+    p_tts.add_argument("--tempo", type=float, default=None, help="FFmpeg atempo factor (default 1.24 -> ~275 WPM)")
+    p_tts.add_argument("--resume", action="store_true", help="Reuse existing synthesized beat wav files if present")
+    p_tts.set_defaults(func=cmd_tts)
+
+    p_r = sub.add_parser("render", help="Render transformative 1080p 30fps recap video")
+    p_r.add_argument("--storyboard", required=True)
+    p_r.add_argument("--workdir", required=True)
+    p_r.add_argument("--out", required=True)
+    p_r.add_argument("--hflip", action="store_true", help="Horizontally flip footage (XiaoLin/Ranker/MeoGay style)")
+    p_r.add_argument("--sub-bar", action="store_true", help="Add 7%% black narrator subtitle bar (Hiep Si style)")
+    p_r.add_argument("--watermark", default="akame review", help="Subtle top-right watermark text (empty to disable)")
+    p_r.add_argument("--ep-label", default="", help="Optional episode badge text at top-left for first 4s (e.g. 'TẬP 1')")
+    p_r.add_argument("--workers", type=int, default=2, help="Parallel ffmpeg shot encoders")
+    p_r.add_argument("--bgm", default=None, help="Optional royalty-free BGM audio path")
+    p_r.set_defaults(func=cmd_render)
+
+    p_qa = sub.add_parser("qa", help="Run automated QA check on rendered recap video")
+    p_qa.add_argument("--video", required=True)
+    p_qa.set_defaults(func=cmd_qa)
+
+    return p
+
+
+if __name__ == "__main__":
+    args = build_parser().parse_args()
+    args.func(args)
