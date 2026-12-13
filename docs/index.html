@@ -4,68 +4,151 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tự Làm Video Tóm Tắt Anime — Chạy Vĩnh Viễn 24/7</title>
+  <meta name="description" content="Trang tự động tìm phim anime hot, tải phim, viết lời kể tiếng Việt, đọc giọng Ngọc Huyền, cắt ghép và đăng YouTube hoàn toàn miễn phí 24/7." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23cf3519'/%3E%3Cpolygon points='12,9 24,16 12,23' fill='%23ffffff'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root{--bg:#f6f4ef;--surface:#fff;--soft:#faf8f4;--ink:#18181b;--ink2:#52525b;--ink3:#71717a;--line:#e5e0d8;--line2:#d5cec2;--brand:#cf3519;--brandh:#b32b12;--ok:#166534;--okbg:#eaf7ee;--warn:#9a3412;--warnbg:#fff3e6;--r:16px;--rsm:10px;--sh:0 2px 10px rgba(24,24,27,.04),0 1px 2px rgba(24,24,27,.05)}
-    *{box-sizing:border-box}
-    html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",-apple-system,BlinkMacSystemFont,sans-serif;font-size:15px;line-height:1.55}
-    .topbar{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-    .topbar-in{max-width:1040px;margin:0 auto;padding:12px 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
-    .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
-    .bdot{width:11px;height:11px;border-radius:999px;background:var(--brand)}
-    .strip{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:var(--ink2);align-items:center}
-    .dot{width:8px;height:8px;border-radius:999px;background:#16a34a;display:inline-block;margin-right:6px}
-    .dot.busy{background:#ea580c}
-    .page{max-width:1040px;margin:0 auto;padding:24px 18px 64px;display:flex;flex-direction:column;gap:22px}
-    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:24px}
-    .hero{background:linear-gradient(180deg,#fff 0%,#fcfaf6 100%)}
-    .hero-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--line)}
-    h1{margin:0 0 8px;font-size:clamp(24px,4vw,31px);line-height:1.2;font-weight:800;letter-spacing:-.02em}
-    .hero p{margin:0;color:var(--ink2);max-width:620px}
-    .btn{appearance:none;border:1px solid transparent;border-radius:var(--rsm);font-family:inherit;font-size:14px;font-weight:600;padding:11px 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:.15s}
-    .btn-primary{background:var(--brand);color:#fff;padding:13px 22px;font-size:15px}
-    .btn-primary:hover{background:var(--brandh)}
-    .btn-sec{background:var(--soft);color:var(--ink);border-color:var(--line2)}
-    .btn-sec:hover{background:#f0ece4}
-    .btn-sm{padding:8px 13px;font-size:13px}
-    .info-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:18px}
-    .info-box{background:var(--soft);border:1px solid var(--line);border-radius:var(--rsm);padding:12px 14px}
-    .info-box strong{display:block;font-size:14px}
-    .info-box small{color:var(--ink3);font-size:12.5px}
-    .key-bar{margin-top:16px;padding:12px 14px;background:#faf7f0;border:1px solid var(--line);border-radius:var(--rsm);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:13.5px}
-    .key-bar input{flex:1;min-width:210px}
-    input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--line2);border-radius:8px;padding:9px 12px;outline:none}
-    input:focus,select:focus,textarea:focus{border-color:var(--brand)}
-    .sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
-    .sec-head h2{margin:0;font-size:19px;font-weight:700}
-    .tabs{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
-    .tab{border:0;background:transparent;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--ink2);padding:8px 14px;border-radius:8px;cursor:pointer}
-    .tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-    .search-row{display:flex;gap:10px;margin-bottom:16px}
-    .search-row input{flex:1;min-width:0}
-    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-    .item{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
-    .poster{width:100%;aspect-ratio:3/4;object-fit:cover;background:#ebe6dc;display:block}
-    .ibody{padding:10px 12px 12px;display:flex;flex-direction:column;gap:7px;flex:1}
-    .iname{font-size:13.5px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-    .imeta{font-size:12px;color:var(--ink3)}
-    .ibody .btn{margin-top:auto;width:100%}
-    .form{display:flex;flex-direction:column;gap:13px;max-width:620px}
-    .field label{display:block;font-size:13.5px;font-weight:600;margin-bottom:5px}
-    .field input,.field textarea{width:100%}
-    .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    .vlist{display:flex;flex-direction:column;gap:12px}
-    .vrow{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--soft);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-    .vrow h3{margin:0 0 5px;font-size:15.5px}
-    .badge-ok{background:var(--okbg);color:var(--ok);padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
-    .badge-run{background:var(--warnbg);color:var(--warn);padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
-    .hidden{display:none!important}
-    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#18181b;color:#fff;padding:11px 18px;border-radius:10px;font-size:13.5px;z-index:60;max-width:92vw;text-align:center}
-    @media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.info-row{grid-template-columns:1fr}}
-    @media(max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:18px 14px}.hero-top .btn-primary{width:100%}}
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --soft: #faf8f4;
+      --ink: #18181b;
+      --ink2: #52525b;
+      --ink3: #71717a;
+      --line: #e5e0d8;
+      --line2: #d5cec2;
+      --brand: #cf3519;
+      --brandh: #b32b12;
+      --brand-soft: #fdf1ee;
+      --ok: #166534;
+      --ok-soft: #eaf7ee;
+      --warn: #9a3412;
+      --warn-soft: #fff3e6;
+      --r: 16px;
+      --rsm: 10px;
+      --sh: 0 2px 10px rgba(24, 24, 27, 0.04), 0 1px 2px rgba(24, 24, 27, 0.05);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--ink);
+      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+    .topbar-in {
+      max-width: 1040px; margin: 0 auto; padding: 12px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .bdot { width: 11px; height: 11px; border-radius: 999px; background: var(--brand); }
+    .strip { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; color: var(--ink2); align-items: center; }
+    .dot { width: 8px; height: 8px; border-radius: 999px; background: #16a34a; display: inline-block; margin-right: 6px; }
+    .dot.busy { background: #ea580c; }
+    .dot.wait { background: #ca8a04; }
+    .page { max-width: 1040px; margin: 0 auto; padding: 22px 16px 64px; display: flex; flex-direction: column; gap: 20px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); padding: 24px; }
+    .hero { background: linear-gradient(180deg, #ffffff 0%, #fcfaf6 100%); }
+    .hero-top {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--line);
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(23px, 4vw, 31px); line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; }
+    .hero p { margin: 0; color: var(--ink2); max-width: 610px; }
+    .btn {
+      appearance: none; border: 1px solid transparent; border-radius: var(--rsm);
+      font-family: inherit; font-size: 14px; font-weight: 600; padding: 11px 18px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; text-decoration: none; transition: 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--brand); color: #fff; padding: 13px 22px; font-size: 15px; }
+    .btn-primary:hover:not(:disabled) { background: var(--brandh); }
+    .btn-sec { background: var(--soft); color: var(--ink); border-color: var(--line2); }
+    .btn-sec:hover:not(:disabled) { background: #f0ece4; }
+    .btn-danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .btn-danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn-sm { padding: 8px 13px; font-size: 13px; }
+    .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding-top: 18px; }
+    .toggle-box, .select-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; background: var(--soft); border: 1px solid var(--line); border-radius: var(--rsm);
+    }
+    .toggle-box { cursor: pointer; }
+    .toggle-box strong, .select-box label { display: block; font-size: 14px; font-weight: 600; }
+    .toggle-box small { display: block; font-size: 12.5px; color: var(--ink3); margin-top: 2px; }
+    .switch { position: relative; width: 44px; height: 25px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .slider { position: absolute; inset: 0; background: #d4cfc6; border-radius: 999px; transition: 0.18s; }
+    .slider::before {
+      content: ""; position: absolute; width: 19px; height: 19px; left: 3px; top: 3px;
+      border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.22); transition: 0.18s;
+    }
+    .switch input:checked + .slider { background: #16a34a; }
+    .switch input:checked + .slider::before { transform: translateX(19px); }
+    select, input, textarea {
+      font-family: inherit; font-size: 14px; color: var(--ink);
+      background: #fff; border: 1px solid var(--line2); border-radius: 8px; padding: 9px 12px; outline: none;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--brand); }
+    .connect-bar {
+      margin-top: 16px; padding: 13px 15px; border-radius: var(--rsm);
+      background: #faf7f0; border: 1px solid var(--line); font-size: 13.5px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .connect-bar.ok { background: var(--ok-soft); border-color: #bbf7d0; color: var(--ok); }
+    .connect-bar.warn { background: var(--warn-soft); border-color: #fed7aa; color: var(--warn); }
+    .connect-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .connect-row input { flex: 1; min-width: 200px; }
+    .prog-card { border-color: #e6cbbd; background: #fffdfb; }
+    .prog-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .prog-head h2 { margin: 0; font-size: 18px; }
+    .prog-sub { margin: 3px 0 0; font-size: 13.5px; color: var(--ink2); }
+    .bar-wrap { height: 10px; background: #eee9e0; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .bar-fill { height: 100%; background: var(--brand); border-radius: 999px; transition: width 0.4s ease; }
+    .bar-fill.done { background: #16a34a; }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
+    .step { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 9px; font-size: 13px; background: var(--soft); border: 1px solid var(--line); color: var(--ink3); }
+    .step.active { background: var(--brand-soft); border-color: #f3c4b9; color: var(--brand); font-weight: 600; }
+    .step.done { background: var(--ok-soft); border-color: #bbf7d0; color: var(--ok); }
+    .snum { width: 20px; height: 20px; border-radius: 999px; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.06); flex-shrink: 0; }
+    .step.active .snum { background: var(--brand); color: #fff; }
+    .step.done .snum { background: #16a34a; color: #fff; }
+    .sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .sec-head h2 { margin: 0; font-size: 19px; font-weight: 700; }
+    .tabs { display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
+    .tab { border: 0; background: transparent; font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink2); padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+    .tab.active { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .search-row { display: flex; gap: 10px; margin-bottom: 16px; }
+    .search-row input { flex: 1; min-width: 0; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .item { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+    .poster { width: 100%; aspect-ratio: 3/4; object-fit: cover; background: #ebe6dc; display: block; }
+    .ibody { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+    .iname { font-size: 13.5px; font-weight: 700; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .imeta { font-size: 12px; color: var(--ink3); }
+    .ibody .btn { margin-top: auto; width: 100%; }
+    .form { display: flex; flex-direction: column; gap: 13px; max-width: 620px; }
+    .field label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 5px; }
+    .field small { display: block; font-size: 12px; color: var(--ink3); margin-top: 4px; }
+    .field input, .field textarea { width: 100%; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .vlist { display: flex; flex-direction: column; gap: 12px; }
+    .vrow { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .vrow h3 { margin: 0 0 5px; font-size: 15.5px; }
+    .badge-ok { background: var(--ok-soft); color: var(--ok); padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .hidden { display: none !important; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #18181b; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 13.5px; z-index: 60; max-width: 92vw; text-align: center; box-shadow: 0 10px 24px rgba(0,0,0,0.22); }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 680px) {
+      .settings-grid { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .card { padding: 18px 14px; }
+      .hero-top .btn-primary { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -73,7 +156,7 @@
     <div class="topbar-in">
       <div class="brand"><span class="bdot"></span><span>Tự Làm Video Anime 24/7</span></div>
       <div class="strip">
-        <span><span id="runDot" class="dot"></span><span id="runText">Tự chạy mỗi sáng 09:00</span></span>
+        <span><span id="runDot" class="dot"></span><span id="runText">Đang kiểm tra máy chạy...</span></span>
         <span>Giọng Ngọc Huyền 4.0</span>
         <span>Chi phí: <strong>0 đồng</strong></span>
         <span>Kênh: <strong>akame review</strong></span>
@@ -85,163 +168,315 @@
     <section class="card hero">
       <div class="hero-top">
         <div>
-          <h1>Chạy tự động vĩnh viễn từ A đến Z</h1>
-          <p>Không cần mở điện thoại hay giữ trang web — 09:00 sáng mỗi ngày máy tự tìm phim đang hot, tải về, viết lời kể, đọc giọng Ngọc Huyền, cắt ghép video rồi tự đăng YouTube (tắt chuông).</p>
+          <h1>Tự động làm video vĩnh viễn từ A đến Z</h1>
+          <p>Không cần biết dùng GitHub, không cần mở điện thoại — mọi thứ bấm thẳng tại đây. Máy chủ tự tìm phim đang hot, tải 3 tập song song, viết lời kể tiếng Việt, đọc giọng Ngọc Huyền, cắt ghép rồi tự đăng YouTube (tắt chuông).</p>
         </div>
         <button id="btnRunNow" class="btn btn-primary" type="button">Tự tìm phim hot &amp; chạy ngay</button>
       </div>
 
-      <div class="info-row">
-        <div class="info-box">
-          <strong>Lịch tự chạy hằng ngày</strong>
-          <small>09:00 sáng giờ VN mỗi ngày — kể cả khi tắt điện thoại</small>
+      <div class="settings-grid">
+        <label class="toggle-box" for="swUpload">
+          <span>
+            <strong>Tự đăng YouTube khi làm xong</strong>
+            <small>Luôn tắt chuông gửi thông báo tới người đăng ký cũ</small>
+          </span>
+          <span class="switch"><input id="swUpload" type="checkbox" checked /><span class="slider"></span></span>
+        </label>
+
+        <label class="toggle-box" for="swDaily">
+          <span>
+            <strong>Tự chạy mỗi sáng 09:00 hằng ngày</strong>
+            <small>Kể cả tắt điện thoại hay hết hạn mức vẫn tự làm phim mới</small>
+          </span>
+          <span class="switch"><input id="swDaily" type="checkbox" checked /><span class="slider"></span></span>
+        </label>
+
+        <div class="select-box">
+          <label for="selEps">Số tập gom vào 1 video</label>
+          <select id="selEps">
+            <option value="4">4 tập (~28 phút)</option>
+            <option value="6">6 tập (~40 phút)</option>
+            <option value="8" selected>8 tập (~53 phút)</option>
+            <option value="12">12 tập (~80 phút)</option>
+          </select>
         </div>
-        <div class="info-box">
-          <strong>Đăng YouTube an toàn</strong>
-          <small>Tự đăng công khai, luôn tắt thông báo người đăng ký cũ</small>
-        </div>
-        <div class="info-box">
-          <strong>Trạng thái gần nhất</strong>
-          <small id="latestRunInfo">Đang kiểm tra...</small>
+
+        <div class="select-box">
+          <label>Kết nối máy chủ chạy 24/7</label>
+          <button id="btnToggleKey" class="btn btn-sec btn-sm" type="button">Kết nối / Đổi mã</button>
         </div>
       </div>
 
-      <div id="keyBar" class="key-bar">
-        <span><strong>Mở khóa nút bấm tay:</strong> Dán mã GitHub 1 lần vào điện thoại này (chỉ lưu riêng trên máy của chủ kênh; lịch 09:00 sáng tự chạy sẵn không cần nhập).</span>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%">
-          <input id="inToken" type="password" placeholder="Dán mã GitHub vào đây để bấm nút chạy ngay..." />
-          <button id="btnSaveKey" class="btn btn-sec btn-sm" type="button">Lưu trên máy này</button>
-          <a id="linkActions" class="btn btn-sec btn-sm" target="_blank" rel="noopener">Xem tiến độ trực tiếp</a>
+      <!-- Hộp dán mã kết nối 1 lần duy nhất (tự ẩn khi đã lưu) -->
+      <div id="connectBox" class="connect-bar">
+        <div id="connectHint"><strong>Chạm 1 lần duy nhất:</strong> Dán mã GitHub vào ô dưới rồi bấm Lưu. Sau đó không bao giờ phải vào GitHub nữa, mọi nút trên web này tự bấm chạy luôn.</div>
+        <div class="connect-row">
+          <input id="inKey" type="password" placeholder="Dán mã kết nối vào đây..." />
+          <button id="btnSaveKey" class="btn btn-primary btn-sm" type="button">Lưu kết nối</button>
+          <button id="btnClearKey" class="btn btn-sec btn-sm hidden" type="button">Xóa mã cũ</button>
+        </div>
+      </div>
+
+      <div id="flagNotice" class="connect-bar warn hidden">
+        <div><strong>Tài khoản máy chủ đang tạm chờ mở khóa:</strong> GitHub vừa khóa tạm tài khoản mới nên chưa cho máy chạy. Chỉ cần bấm mở khóa 1 lần ở nút bên cạnh, được mở là web này tự chạy vĩnh viễn luôn.</div>
+        <div class="connect-row">
+          <a class="btn btn-sec btn-sm" href="https://support.github.com/contact/account" target="_blank" rel="noopener">Mở trang gửi mở khóa</a>
         </div>
       </div>
     </section>
 
+    <!-- Tiến độ trực tiếp ngay trên web -->
+    <section id="progCard" class="card prog-card hidden">
+      <div class="prog-head">
+        <div>
+          <h2 id="progTitle">Máy chủ đang tự làm phim...</h2>
+          <p id="progSub" class="prog-sub">Đang khởi động máy chủ miễn phí 16 GB RAM...</p>
+        </div>
+        <button id="btnStop" class="btn btn-danger btn-sm hidden" type="button">Dừng lại</button>
+      </div>
+      <div class="bar-wrap"><div id="barFill" class="bar-fill" style="width: 10%"></div></div>
+      <ol id="stepList" class="steps"></ol>
+    </section>
+
+    <!-- Chọn phim thủ công -->
     <section class="card">
       <div class="sec-head">
-        <h2>Hoặc bấm chọn phim muốn làm ngay</h2>
-        <div class="tabs">
-          <button id="tHot" class="tab active" type="button">Phim đang hot</button>
-          <button id="tMan" class="tab" type="button">Tự nhập tên hoặc link</button>
+        <h2>Hoặc chọn phim muốn làm ngay</h2>
+        <div class="tabs" role="tablist">
+          <button id="tHot" class="tab active" type="button" role="tab" aria-selected="true">Phim đang hot</button>
+          <button id="tMan" class="tab" type="button" role="tab" aria-selected="false">Tự nhập tên hoặc link</button>
         </div>
       </div>
 
       <div id="pHot">
         <form id="fSearch" class="search-row">
-          <input id="inSearch" type="text" placeholder="Tìm tên phim anime..." />
+          <input id="inSearch" type="text" placeholder="Tìm tên phim anime (ví dụ: Solo Leveling, Black Clover...)" />
           <button class="btn btn-sec" type="submit">Tìm phim</button>
         </form>
-        <div id="hotGrid" class="grid"><p class="imeta">Đang tải phim đang hot...</p></div>
+        <div id="hotGrid" class="grid"><p class="imeta">Đang tải danh sách phim đang hot...</p></div>
       </div>
 
       <form id="pMan" class="form hidden">
         <div class="field">
           <label for="mName">Tên phim anime</label>
           <input id="mName" type="text" placeholder="Ví dụ: Solo Leveling" />
+          <small>Chỉ cần gõ tên phim, máy tự tìm và tải 3 tập cùng lúc.</small>
         </div>
         <div class="row2">
-          <div class="field"><label for="mStart">Từ tập</label><input id="mStart" type="number" min="1" value="1" /></div>
-          <div class="field"><label for="mEnd">Đến tập</label><input id="mEnd" type="number" min="1" value="8" /></div>
+          <div class="field"><label for="mStart">Từ tập</label><input id="mStart" type="number" min="1" max="500" value="1" /></div>
+          <div class="field"><label for="mEnd">Đến tập</label><input id="mEnd" type="number" min="1" max="500" value="8" /></div>
         </div>
         <div class="field">
-          <label for="mUrls">Link tải phim (không bắt buộc)</label>
-          <textarea id="mUrls" rows="3" placeholder="Mỗi dòng 1 link Gofile hoặc trang xem phim — để trống máy tự tìm và tải."></textarea>
+          <label for="mUrls">Link tải phim có sẵn (không bắt buộc)</label>
+          <textarea id="mUrls" rows="3" placeholder="Nếu có sẵn link Gofile hoặc link trang xem phim thì dán mỗi dòng 1 tập. Để trống máy tự tải."></textarea>
         </div>
-        <div><button class="btn btn-primary" type="submit">Bắt đầu làm phim này</button></div>
+        <div><button id="btnRunMan" class="btn btn-primary" type="submit">Bắt đầu làm phim này</button></div>
       </form>
     </section>
 
+    <!-- Video đã làm xong -->
     <section class="card">
       <div class="sec-head">
         <h2>Video đã làm xong</h2>
         <span id="doneCount" class="imeta"></span>
       </div>
-      <div id="doneList" class="vlist"><p class="imeta">Đang tải lịch sử...</p></div>
+      <div id="doneList" class="vlist"><p class="imeta">Đang tải danh sách video...</p></div>
     </section>
   </main>
 
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script>
     const $ = (id) => document.getElementById(id);
+    const DEFAULT_OWNER = "baongo25052009-del";
+    const DEFAULT_REPO = "tu-lam-video-anime";
     const hostParts = location.hostname.split(".");
-    const OWNER = hostParts.length >= 3 && location.hostname.endsWith("github.io") ? hostParts[0] : "";
-    const REPO = location.pathname.split("/").filter(Boolean)[0] || "tu-lam-video-anime";
-    const KEY_STORE = "anime_auto_gh_key";
-    if (OWNER) $("linkActions").href = `https://github.com/${OWNER}/${REPO}/actions`;
+    const OWNER = (hostParts.length >= 3 && location.hostname.endsWith("github.io")) ? hostParts[0] : DEFAULT_OWNER;
+    const REPO = (location.hostname.endsWith("github.io") && location.pathname.split("/").filter(Boolean)[0]) || DEFAULT_REPO;
+    const KEY_STORE = "anime_auto_key_v2";
+    const WORKFLOW_FILE = "auto_anime.yml";
+
+    const VI_STEPS = [
+      "Khởi động máy chủ 0đ",
+      "Chuẩn bị công cụ & giọng đọc",
+      "Tải phim, viết lời, đọc & cắt ghép",
+      "Lưu kết quả & cập nhật web"
+    ];
+
+    let activeRunId = null;
+    let isBusy = false;
 
     function toast(msg) {
       const t = $("toast");
       t.textContent = msg;
       t.classList.remove("hidden");
-      setTimeout(() => t.classList.add("hidden"), 3800);
+      clearTimeout(toast._tm);
+      toast._tm = setTimeout(() => t.classList.add("hidden"), 4000);
     }
-    function esc(s) { return String(s||"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-    function escA(s) { return esc(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'"); }
 
-    function syncKeyUI() {
-      const has = !!localStorage.getItem(KEY_STORE);
-      $("inToken").placeholder = has ? "Đã lưu mã trên máy này (dán mã mới nếu muốn đổi)" : "Dán mã GitHub vào đây để bấm nút chạy ngay...";
+    function esc(s) { return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+    function escA(s) { return esc(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+
+    function getKey() { return (localStorage.getItem(KEY_STORE) || "").trim(); }
+
+    // Allow optional ?k=... auto-save on first open, then clean URL bar immediately
+    const qk = new URLSearchParams(location.search).get("k");
+    if (qk && qk.length > 10) {
+      localStorage.setItem(KEY_STORE, qk.trim());
+      history.replaceState({}, "", location.pathname);
     }
-    $("btnSaveKey").onclick = () => {
-      const v = $("inToken").value.trim();
-      if (!v) return toast("Hãy dán mã vào ô trước.");
-      localStorage.setItem(KEY_STORE, v);
-      $("inToken").value = "";
-      syncKeyUI();
-      toast("Đã lưu xong! Bây giờ bấm nút chạy phim bất kỳ lúc nào cũng được.");
-    };
 
-    async function triggerRun(inputs) {
-      const tok = localStorage.getItem(KEY_STORE);
-      if (!tok) return toast("Hãy dán mã GitHub vào ô phía trên 1 lần để mở khóa nút bấm tay.");
-      if (!OWNER) return toast("Chỉ chạy trực tiếp trên đường link web GitHub.");
-      const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/auto_anime.yml/dispatches`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
-        body: JSON.stringify({ ref: "main", inputs }),
-      });
-      if (!res.ok) {
-        const d = await res.json().catch(() => ({}));
-        return toast("Không gọi được máy chạy: " + (d.message || res.status));
+    function syncKeyUI(forceShow = false) {
+      const has = !!getKey();
+      $("btnToggleKey").textContent = has ? "Đã kết nối ✓" : "Chưa kết nối";
+      $("btnClearKey").classList.toggle("hidden", !has);
+      $("connectBox").classList.toggle("hidden", has && !forceShow);
+      $("connectBox").classList.toggle("ok", has);
+      if (has) {
+        $("connectHint").innerHTML = "<strong>Đã kết nối máy chủ vĩnh viễn ✓</strong> Mọi nút trên web đều bấm chạy trực tiếp.";
+      } else {
+        $("connectHint").innerHTML = "<strong>Chạm 1 lần duy nhất:</strong> Dán mã GitHub vào ô dưới rồi bấm Lưu. Sau đó không bao giờ phải vào GitHub nữa, mọi nút trên web này tự bấm chạy luôn.";
       }
-      toast("Đã ra lệnh! Máy chủ đang bắt đầu tự làm phim từ A đến Z.");
-      setTimeout(loadRuns, 3000);
     }
 
-    async function loadRuns() {
-      if (!OWNER) return;
+    async function ghApi(path, method = "GET", body = null) {
+      const tok = getKey();
+      const headers = { Accept: "application/vnd.github+json" };
+      if (tok) headers.Authorization = `Bearer ${tok}`;
+      if (body !== null) headers["Content-Type"] = "application/json";
+      const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}${path}`, {
+        method, headers, body: body !== null ? JSON.stringify(body) : undefined
+      });
+      if (res.status === 204) return {};
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.message || `Mã lỗi ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
+
+    async function refreshStatus() {
       try {
-        const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/actions/runs?per_page=1`);
-        const d = await res.json();
-        const r = (d.workflow_runs || [])[0];
-        if (!r) { $("latestRunInfo").textContent = "Chưa có lượt chạy nào — sẵn sàng 09:00 sáng."; return; }
-        const running = r.status === "in_progress" || r.status === "queued";
+        // Check if repo is publicly reachable (detects GitHub new-account flag cleanly)
+        const pubRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}`);
+        $("flagNotice").classList.toggle("hidden", pubRes.ok);
+
+        const wf = await ghApi(`/actions/workflows/${WORKFLOW_FILE}`);
+        $("swDaily").checked = wf.state === "active";
+
+        const runsData = await ghApi(`/actions/workflows/${WORKFLOW_FILE}/runs?per_page=1`);
+        const run = (runsData.workflow_runs || [])[0];
+        if (!run) {
+          isBusy = false;
+          activeRunId = null;
+          $("runDot").className = "dot";
+          $("runText").textContent = wf.state === "active" ? "Sẵn sàng (tự chạy mỗi sáng 09:00)" : "Sẵn sàng (đang tắt chạy tự động)";
+          $("progCard").classList.add("hidden");
+          syncButtons();
+          return;
+        }
+
+        const running = run.status === "in_progress" || run.status === "queued" || run.status === "waiting";
+        isBusy = running;
+        activeRunId = running ? run.id : null;
         $("runDot").className = "dot" + (running ? " busy" : "");
-        $("runText").textContent = running ? "Đang tự làm phim trên máy chủ..." : "Sẵn sàng (tự chạy mỗi sáng 09:00)";
-        const st = running ? "Đang chạy tự động..." : (r.conclusion === "success" ? "Lượt gần nhất thành công" : "Lượt gần nhất gặp lỗi");
-        $("latestRunInfo").innerHTML = `${st} · <a href="${escA(r.html_url)}" target="_blank" rel="noopener">Xem chi tiết</a>`;
-      } catch (_) {}
+        $("runText").textContent = running
+          ? "Máy chủ đang tự làm video..."
+          : (wf.state === "active" ? "Sẵn sàng (tự chạy mỗi sáng 09:00)" : "Sẵn sàng hoạt động");
+
+        $("progCard").classList.remove("hidden");
+        $("btnStop").classList.toggle("hidden", !running);
+        $("progTitle").textContent = running
+          ? "Máy chủ đang tự làm video từ A đến Z..."
+          : (run.conclusion === "success" ? "Lượt chạy gần nhất đã hoàn thành!" : "Lượt chạy gần nhất đã dừng hoặc gặp lỗi");
+
+        // Read job steps for plain-Vietnamese progress
+        let curIdx = running ? 1 : 4;
+        let pct = running ? 15 : 100;
+        let subMsg = running ? "Đang khởi động máy chủ miễn phí..." : "Bấm nút đỏ phía trên bất cứ lúc nào để làm bộ phim tiếp theo.";
+        try {
+          const jobsData = await ghApi(`/actions/runs/${run.id}/jobs`);
+          const job = (jobsData.jobs || [])[0];
+          if (job && job.steps) {
+            const activeStep = job.steps.find(s => s.status === "in_progress");
+            const doneCount = job.steps.filter(s => s.status === "completed").length;
+            if (running) {
+              if (doneCount <= 2) { curIdx = 1; pct = 18; subMsg = "Đang khởi động máy chủ miễn phí 16 GB RAM..."; }
+              else if (doneCount <= 4) { curIdx = 2; pct = 34; subMsg = "Đang chuẩn bị công cụ cắt ghép và giọng đọc Ngọc Huyền..."; }
+              else if (doneCount === 5) { curIdx = 3; pct = 68; subMsg = "Đang tải phim, viết lời kể, đọc giọng Ngọc Huyền, cắt ghép & đăng YouTube..."; }
+              else { curIdx = 4; pct = 92; subMsg = "Đang lưu danh sách video đã xong lên trang web..."; }
+              if (activeStep && activeStep.name) subMsg = activeStep.name + "...";
+            }
+          }
+        } catch (_) {}
+
+        $("progSub").textContent = subMsg;
+        $("barFill").style.width = `${pct}%`;
+        $("barFill").className = "bar-fill" + (!running && run.conclusion === "success" ? " done" : "");
+        $("stepList").innerHTML = VI_STEPS.map((label, i) => {
+          const n = i + 1;
+          let cls = "step";
+          if (!running && run.conclusion === "success") cls += " done";
+          else if (n < curIdx) cls += " done";
+          else if (n === curIdx && running) cls += " active";
+          const icon = cls.includes("done") ? "✓" : String(n);
+          return `<li class="${cls}"><span class="snum">${icon}</span><span>${esc(label)}</span></li>`;
+        }).join("");
+
+        syncButtons();
+      } catch (err) {
+        if (err.status === 404) {
+          $("runDot").className = "dot wait";
+          $("runText").textContent = "Đang chờ mở khóa tài khoản GitHub";
+          $("flagNotice").classList.remove("hidden");
+        } else {
+          $("runDot").className = "dot";
+          $("runText").textContent = getKey() ? "Sẵn sàng hoạt động" : "Dán mã kết nối 1 lần để bấm chạy";
+        }
+      }
+    }
+
+    function syncButtons() {
+      $("btnRunNow").disabled = isBusy;
+      $("btnRunNow").textContent = isBusy ? "Máy chủ đang làm phim..." : "Tự tìm phim hot & chạy ngay";
+      $("btnRunMan").disabled = isBusy;
     }
 
     async function loadHistory() {
-      if (!OWNER) return;
+      const fallback = [{
+        anime: "Terror Man",
+        title: "Thanh Niên Có Đôi Mắt Nhìn Thấy Tương Lai Thảm Họa | Tóm Tắt Anime Full",
+        episodes: 8,
+        duration_text: "53 phút 06 giây",
+        youtube_url: "https://youtu.be/5XVqflbdlHg",
+        status: "Đã đăng YouTube (tắt thông báo)",
+        created_at: "13/12/2026"
+      }];
+      let list = fallback;
       try {
         const res = await fetch(`https://raw.githubusercontent.com/${OWNER}/${REPO}/main/done_history.json?t=${Date.now()}`);
-        const list = await res.json();
-        $("doneCount").textContent = `${list.length} video`;
-        $("doneList").innerHTML = list.map((it) => `
-          <article class="vrow">
-            <div>
-              <h3>${esc(it.title || it.anime)}</h3>
-              <div class="imeta">
-                <span class="badge-ok">${esc(it.status || "Đã xong")}</span>
-                · ${it.episodes || "?"} tập · ${esc(it.duration_text || "")} · ${esc(it.created_at || "")}
-              </div>
-            </div>
-            ${it.youtube_url ? `<a class="btn btn-primary btn-sm" href="${escA(it.youtube_url)}" target="_blank" rel="noopener">Mở trên YouTube</a>` : ""}
-          </article>
-        `).join("");
+        if (res.ok) list = await res.json();
+        else if (getKey()) {
+          const fileObj = await ghApi("/contents/done_history.json");
+          if (fileObj.content) list = JSON.parse(decodeURIComponent(escape(atob(fileObj.content.replace(/\n/g, "")))));
+        }
       } catch (_) {}
+
+      $("doneCount").textContent = `${list.length} video`;
+      $("doneList").innerHTML = list.map((it) => `
+        <article class="vrow">
+          <div>
+            <h3>${esc(it.title || it.anime)}</h3>
+            <div class="imeta">
+              <span class="badge-ok">${esc(it.status || "Đã xong")}</span>
+              · ${it.episodes || "?"} tập · ${esc(it.duration_text || "")} · ${esc(it.created_at || "")}
+            </div>
+          </div>
+          ${it.youtube_url ? `<a class="btn btn-primary btn-sm" href="${escA(it.youtube_url)}" target="_blank" rel="noopener">Mở trên YouTube</a>` : ""}
+        </article>
+      `).join("");
     }
 
     async function loadHot(q = "") {
@@ -253,47 +488,137 @@
         const res = await fetch("https://graphql.anilist.co", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query, variables: q ? { s: q } : {} }),
+          body: JSON.stringify({ query, variables: q ? { s: q } : {} })
         });
         const data = await res.json();
         const list = (data?.data?.Page?.media) || [];
+        if (!list.length) {
+          $("hotGrid").innerHTML = `<p class="imeta">Không tìm thấy phim khớp tên này.</p>`;
+          return;
+        }
         $("hotGrid").innerHTML = list.map((m) => {
           const title = m.title.english || m.title.romaji;
-          const eps = m.episodes ? Math.min(8, m.episodes) : 8;
-          const meta = [m.episodes ? `${m.episodes} tập` : "Đang chiếu", m.averageScore ? `Điểm ${(m.averageScore/10).toFixed(1)}/10` : "", m.seasonYear || ""].filter(Boolean).join(" · ");
+          const maxEps = Number($("selEps").value || 8);
+          const eps = m.episodes ? Math.min(maxEps, m.episodes) : maxEps;
+          const meta = [m.episodes ? `${m.episodes} tập` : "Đang chiếu", m.averageScore ? `Điểm ${(m.averageScore / 10).toFixed(1)}/10` : "", m.seasonYear || ""].filter(Boolean).join(" · ");
           return `<article class="item">
             <img class="poster" src="${escA(m.coverImage.large)}" alt="${escA(title)}" loading="lazy" />
             <div class="ibody">
-              <div class="iname">${esc(title)}</div>
+              <div class="iname" title="${escA(title)}">${esc(title)}</div>
               <div class="imeta">${esc(meta)}</div>
               <button class="btn btn-sec btn-sm" type="button" onclick="window.runOne('${escA(title)}',${eps})">Làm phim này</button>
             </div>
           </article>`;
         }).join("");
-      } catch (_) { $("hotGrid").innerHTML = `<p class="imeta">Không tải được danh sách phim.</p>`; }
+      } catch (_) {
+        $("hotGrid").innerHTML = `<p class="imeta">Không tải được danh sách phim.</p>`;
+      }
     }
 
-    window.runOne = (title, eps) => triggerRun({ anime: title, ep_start: "1", ep_end: String(eps), urls: "", auto_upload: "true" });
-    $("btnRunNow").onclick = () => triggerRun({ anime: "", ep_start: "1", ep_end: "8", urls: "", auto_upload: "true" });
-    $("tHot").onclick = () => { $("tHot").classList.add("active"); $("tMan").classList.remove("active"); $("pHot").classList.remove("hidden"); $("pMan").classList.add("hidden"); };
-    $("tMan").onclick = () => { $("tMan").classList.add("active"); $("tHot").classList.remove("active"); $("pMan").classList.remove("hidden"); $("pHot").classList.add("hidden"); };
+    async function startCloudJob(anime, epStart, epEnd, urls = "") {
+      if (!getKey()) {
+        syncKeyUI(true);
+        return toast("Dán mã kết nối vào ô phía trên 1 lần rồi bấm lại là chạy ngay.");
+      }
+      try {
+        await ghApi(`/actions/workflows/${WORKFLOW_FILE}/dispatches`, "POST", {
+          ref: "main",
+          inputs: {
+            anime: String(anime || ""),
+            ep_start: String(epStart || 1),
+            ep_end: String(epEnd || $("selEps").value || 8),
+            urls: String(urls || ""),
+            auto_upload: $("swUpload").checked ? "true" : "false"
+          }
+        });
+        toast(anime ? `Đã ra lệnh làm bộ ${anime}! Tắt web hay tắt điện thoại máy vẫn tự chạy.` : "Đã ra lệnh tự tìm phim hot & chạy từ A đến Z! Tắt điện thoại máy vẫn làm tiếp.");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setTimeout(refreshStatus, 2500);
+      } catch (err) {
+        if (err.status === 403 || err.status === 404) {
+          $("flagNotice").classList.remove("hidden");
+          toast("Tài khoản GitHub mới đang chờ mở khóa — gửi mở khóa xong là bấm chạy được ngay.");
+        } else {
+          toast("Không gọi được máy chạy: " + err.message);
+        }
+      }
+    }
+
+    window.runOne = (title, eps) => startCloudJob(title, 1, eps, "");
+
+    $("btnRunNow").onclick = () => startCloudJob("", 1, $("selEps").value || 8, "");
+
+    $("btnStop").onclick = async () => {
+      if (!activeRunId || !getKey()) return;
+      try {
+        await ghApi(`/actions/runs/${activeRunId}/cancel`, "POST");
+        toast("Đã gửi lệnh dừng. Máy chủ đang dừng lại...");
+        setTimeout(refreshStatus, 3000);
+      } catch (err) {
+        toast("Không dừng được: " + err.message);
+      }
+    };
+
+    $("swDaily").onchange = async (e) => {
+      if (!getKey()) {
+        e.target.checked = !e.target.checked;
+        syncKeyUI(true);
+        return toast("Lưu mã kết nối 1 lần trước khi bật/tắt lịch chạy tự động.");
+      }
+      try {
+        await ghApi(`/actions/workflows/${WORKFLOW_FILE}/${e.target.checked ? "enable" : "disable"}`, "PUT");
+        toast(e.target.checked ? "Đã bật: tự làm phim mới mỗi sáng 09:00 vĩnh viễn." : "Đã tắt lịch tự chạy hằng ngày.");
+        refreshStatus();
+      } catch (err) {
+        toast("Chưa đổi được lịch chạy: " + err.message);
+      }
+    };
+
+    $("selEps").onchange = () => { $("mEnd").value = $("selEps").value; };
+
+    $("btnToggleKey").onclick = () => {
+      const hidden = $("connectBox").classList.contains("hidden");
+      syncKeyUI(hidden);
+    };
+
+    $("btnSaveKey").onclick = () => {
+      const v = $("inKey").value.trim();
+      if (!v) return toast("Hãy dán mã kết nối vào ô trước.");
+      localStorage.setItem(KEY_STORE, v);
+      $("inKey").value = "";
+      syncKeyUI(false);
+      toast("Đã kết nối xong! Từ giờ chỉ cần dùng web này, không cần mở GitHub.");
+      refreshStatus();
+      loadHistory();
+    };
+
+    $("btnClearKey").onclick = () => {
+      localStorage.removeItem(KEY_STORE);
+      syncKeyUI(true);
+      toast("Đã xóa mã khỏi máy này.");
+    };
+
+    $("tHot").onclick = () => {
+      $("tHot").classList.add("active"); $("tHot").setAttribute("aria-selected", "true");
+      $("tMan").classList.remove("active"); $("tMan").setAttribute("aria-selected", "false");
+      $("pHot").classList.remove("hidden"); $("pMan").classList.add("hidden");
+    };
+    $("tMan").onclick = () => {
+      $("tMan").classList.add("active"); $("tMan").setAttribute("aria-selected", "true");
+      $("tHot").classList.remove("active"); $("tHot").setAttribute("aria-selected", "false");
+      $("pMan").classList.remove("hidden"); $("pHot").classList.add("hidden");
+    };
     $("fSearch").onsubmit = (e) => { e.preventDefault(); loadHot($("inSearch").value.trim()); };
     $("pMan").onsubmit = (e) => {
       e.preventDefault();
-      triggerRun({
-        anime: $("mName").value.trim(),
-        ep_start: $("mStart").value || "1",
-        ep_end: $("mEnd").value || "8",
-        urls: $("mUrls").value.trim(),
-        auto_upload: "true",
-      });
+      startCloudJob($("mName").value.trim(), $("mStart").value || 1, $("mEnd").value || 8, $("mUrls").value.trim());
     };
 
-    syncKeyUI();
-    loadRuns();
+    syncKeyUI(false);
+    refreshStatus();
     loadHistory();
     loadHot();
-    setInterval(loadRuns, 10000);
+    setInterval(refreshStatus, 8000);
   </script>
 </body>
 </html>
