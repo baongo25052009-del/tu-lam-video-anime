@@ -236,7 +236,11 @@ class AutoAnimeEngine:
             completed_clean = []
             for item in self.state.get("completed", []):
                 has_video = bool(item.get("video_path") and Path(item["video_path"]).exists())
-                has_thumb = bool(item.get("thumb_path") and Path(item["thumb_path"]).exists())
+                tpath = Path(item["thumb_path"]) if item.get("thumb_path") else None
+                has_thumb = bool(tpath and tpath.exists())
+                thumb_ver = int(tpath.stat().st_mtime) if has_thumb else 0
+                out_dir = tpath.parent if tpath else (Path(item["video_path"]).parent if item.get("video_path") else None)
+                has_thumb_variants = bool(out_dir and (out_dir / "thumbnails_manifest.json").exists())
                 completed_clean.append({
                     "id": item["id"],
                     "anime": item.get("anime", ""),
@@ -252,6 +256,8 @@ class AutoAnimeEngine:
                     "created_at": item.get("created_at", ""),
                     "has_video": has_video,
                     "has_thumb": has_thumb,
+                    "thumb_ver": thumb_ver,
+                    "has_thumb_variants": has_thumb_variants,
                 })
             return {
                 "system": self.readiness(),
@@ -395,6 +401,129 @@ class AutoAnimeEngine:
             self._save()
         return {"youtube_url": yt_url, "message": "Đã đăng lên YouTube xong (tắt chuông)."}
 
+    def _job_dirs(self, item: dict[str, Any]) -> tuple[Path, Path, Path, Path] | None:
+        for key in ("thumb_path", "video_path"):
+            p_str = item.get(key) or ""
+            if p_str:
+                out_dir = Path(p_str).resolve().parent
+                proj = out_dir.parent
+                return proj, proj / "raw", proj / "work", out_dir
+        return None
+
+    def get_thumbnails(self, job_id: str) -> dict[str, Any]:
+        with self._lock:
+            item = next((c for c in self.state.get("completed", []) if c["id"] == job_id), None)
+        if not item:
+            raise HTTPException(status_code=404, detail="Không tìm thấy video này.")
+        dirs = self._job_dirs(item)
+        if not dirs:
+            return {"exists": False, "anime": item.get("anime", ""), "variants": [], "selected": 0, "recommended": 0, "thumb_ver": 0}
+        _, raw_dir, _, out_dir = dirs
+        mpath = out_dir / "thumbnails_manifest.json"
+        tpath = out_dir / "thumbnail.jpg"
+        thumb_ver = int(tpath.stat().st_mtime) if tpath.exists() else 0
+        can_regen = (
+            (raw_dir.exists() and any(raw_dir.glob("ep*.*")))
+            or ((out_dir / "thumb_candidates").exists() and any((out_dir / "thumb_candidates").glob("*.jpg")))
+            or any(out_dir.glob("ep*_final.mp4"))
+        )
+        if mpath.exists():
+            try:
+                data = json.loads(mpath.read_text(encoding="utf-8"))
+                data["exists"] = True
+                data["can_regen"] = can_regen
+                data["thumb_ver"] = thumb_ver
+                return data
+            except Exception:
+                pass
+        return {
+            "exists": False,
+            "can_regen": can_regen,
+            "anime": item.get("anime", ""),
+            "ep_badge": f"TẬP 1–{item.get('episodes') or 8}",
+            "variants": [],
+            "selected": 0,
+            "recommended": 0,
+            "thumb_ver": thumb_ver,
+        }
+
+    def generate_thumbnails_for(self, job_id: str) -> dict[str, Any]:
+        with self._lock:
+            item = next((c for c in self.state.get("completed", []) if c["id"] == job_id), None)
+            item_copy = dict(item) if item else None
+        if not item_copy:
+            raise HTTPException(status_code=404, detail="Không tìm thấy video này.")
+        dirs = self._job_dirs(item_copy)
+        if not dirs:
+            raise HTTPException(status_code=400, detail="Video này không còn thư mục gốc trên máy.")
+        _, raw_dir, work_root, out_dir = dirs
+        has_src = (
+            (raw_dir.exists() and any(raw_dir.glob("ep*.*")))
+            or ((out_dir / "thumb_candidates").exists() and any((out_dir / "thumb_candidates").glob("*.jpg")))
+            or any(out_dir.glob("ep*_final.mp4"))
+        )
+        if not has_src:
+            raise HTTPException(status_code=400, detail="Bộ phim này đã xóa tệp gốc sau khi đủ bộ nên không tạo lại ảnh bìa được.")
+
+        from thumbnail_studio import generate_pro_thumbnails
+
+        eps = max(1, int(item_copy.get("episodes") or 8))
+        ep_end = max(eps, int(item_copy.get("done_up_to") or eps))
+        ep_start = max(1, ep_end - eps + 1)
+        dur_sec = float(item_copy.get("duration_sec") or 3600.0)
+        router = FreeLLMRouter()
+        manifest = generate_pro_thumbnails(
+            router=router,
+            anime_title=item_copy.get("anime") or "Anime",
+            work_root=work_root,
+            raw_dir=raw_dir,
+            out_dir=out_dir,
+            ep_start=ep_start,
+            ep_end=ep_end,
+            duration_sec=dur_sec,
+        )
+        final_thumb = out_dir / "thumbnail.jpg"
+        with self._lock:
+            real = next((c for c in self.state.get("completed", []) if c["id"] == job_id), None)
+            if real:
+                real["thumb_path"] = str(final_thumb)
+                self._save()
+        manifest["exists"] = True
+        manifest["can_regen"] = True
+        manifest["thumb_ver"] = int(final_thumb.stat().st_mtime) if final_thumb.exists() else int(time.time())
+        return manifest
+
+    def select_thumbnail_variant(self, job_id: str, variant_id: int) -> dict[str, Any]:
+        with self._lock:
+            item = next((c for c in self.state.get("completed", []) if c["id"] == job_id), None)
+        if not item:
+            raise HTTPException(status_code=404, detail="Không tìm thấy video này.")
+        dirs = self._job_dirs(item)
+        if not dirs:
+            raise HTTPException(status_code=404, detail="Không tìm thấy thư mục ảnh bìa.")
+        _, _, _, out_dir = dirs
+        mpath = out_dir / "thumbnails_manifest.json"
+        if not mpath.exists():
+            raise HTTPException(status_code=404, detail="Chưa tạo bộ 3 phương án ảnh bìa cho video này.")
+        manifest = json.loads(mpath.read_text(encoding="utf-8"))
+        chosen = next((v for v in manifest.get("variants", []) if int(v.get("id") or 0) == int(variant_id)), None)
+        if not chosen or not Path(chosen.get("path_1280", "")).exists():
+            raise HTTPException(status_code=400, detail="Phương án ảnh bìa không hợp lệ.")
+        final_thumb = out_dir / "thumbnail.jpg"
+        shutil.copy2(chosen["path_1280"], final_thumb)
+        now_ts = max(time.time(), final_thumb.stat().st_mtime + 1.0)
+        os.utime(final_thumb, (now_ts, now_ts))
+        manifest["selected"] = int(variant_id)
+        manifest["active_thumbnail"] = str(final_thumb)
+        mpath.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+        with self._lock:
+            item["thumb_path"] = str(final_thumb)
+            self._save()
+        manifest["exists"] = True
+        manifest["can_regen"] = True
+        manifest["thumb_ver"] = int(now_ts)
+        return manifest
+
     def _run_worker(
         self,
         job_id: str,
@@ -509,11 +638,20 @@ class AutoAnimeEngine:
                 grids = build_qa_grids(ep_mp4, out_dir / "qa_grids", idx)
                 ai_vision_qa(router, grids, idx)
                 ep_mp4s.append(ep_mp4)
+                try:
+                    from thumbnail_studio import harvest_clean_candidates
+                    harvest_clean_candidates(idx, vpath, sb, out_dir / "thumb_candidates")
+                except Exception:
+                    pass
 
-            # Step 7: Assemble All In One + metadata + optional 1-shot YouTube upload
+            # Step 7: Assemble All In One + Pro 3-Variant Thumbnail Studio + optional 1-shot YouTube upload
             self._check_stop()
-            self._log("Đang ghép thành 1 video đầy đủ và tạo ảnh bìa...", step=7, percent=91, ep_now=total_eps)
-            aio = assemble_all_in_one(ep_mp4s, out_dir, slug)
+            self._log("Đang ghép video & thiết kế 3 phương án ảnh bìa chuẩn điện thoại...", step=7, percent=91, ep_now=total_eps)
+            aio = assemble_all_in_one(
+                ep_mp4s, out_dir, slug,
+                router=router, anime_title=anime_name, work_root=work_root, raw_dir=raw_dir,
+                ep_start=ep_start, ep_end=ep_start + total_eps - 1,
+            )
 
             self._log("Đang viết tiêu đề và mô tả YouTube thật thu hút...", step=7, percent=94)
             meta_prompt = (
@@ -833,12 +971,68 @@ def api_upload(job_id: str) -> JSONResponse:
     return JSONResponse(engine.upload_completed(job_id))
 
 
+@app.get("/api/thumbnails/{job_id}")
+def api_thumbnails_get(job_id: str) -> JSONResponse:
+    return JSONResponse(engine.get_thumbnails(job_id))
+
+
+@app.post("/api/thumbnails/{job_id}/generate")
+def api_thumbnails_generate(job_id: str) -> JSONResponse:
+    return JSONResponse(engine.generate_thumbnails_for(job_id))
+
+
+@app.post("/api/thumbnails/{job_id}/select")
+async def api_thumbnails_select(job_id: str, req: Request) -> JSONResponse:
+    body = await req.json()
+    try:
+        vid = int(body.get("variant", 1))
+    except Exception:
+        raise HTTPException(status_code=400, detail="Thiếu số thứ tự phương án.")
+    return JSONResponse(engine.select_thumbnail_variant(job_id, vid))
+
+
 @app.get("/media/{job_id}/thumb")
 def media_thumb(job_id: str) -> FileResponse:
     item = next((c for c in engine.state.get("completed", []) if c["id"] == job_id), None)
     if not item or not item.get("thumb_path") or not Path(item["thumb_path"]).exists():
         raise HTTPException(status_code=404, detail="Không có ảnh bìa.")
-    return FileResponse(item["thumb_path"], media_type="image/jpeg")
+    return FileResponse(item["thumb_path"], media_type="image/jpeg", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/media/{job_id}/thumb/{kind}")
+def media_thumb_variant(job_id: str, kind: str, download: int = 0) -> FileResponse:
+    item = next((c for c in engine.state.get("completed", []) if c["id"] == job_id), None)
+    if not item:
+        raise HTTPException(status_code=404, detail="Không tìm thấy video.")
+    dirs = engine._job_dirs(item)
+    if not dirs:
+        raise HTTPException(status_code=404, detail="Không có thư mục ảnh bìa.")
+    tdir = dirs[3] / "thumbnails"
+    allowed: dict[str, tuple[str, str]] = {
+        "v1": ("thumb_v1_1280.jpg", "image/jpeg"),
+        "v2": ("thumb_v2_1280.jpg", "image/jpeg"),
+        "v3": ("thumb_v3_1280.jpg", "image/jpeg"),
+        "mobile_1": ("thumb_v1_mobile_192.png", "image/png"),
+        "mobile_2": ("thumb_v2_mobile_192.png", "image/png"),
+        "mobile_3": ("thumb_v3_mobile_192.png", "image/png"),
+        "master_1": ("thumb_v1_master_2560.jpg", "image/jpeg"),
+        "master_2": ("thumb_v2_master_2560.jpg", "image/jpeg"),
+        "master_3": ("thumb_v3_master_2560.jpg", "image/jpeg"),
+        "clean_1": ("thumb_v1_clean.jpg", "image/jpeg"),
+        "clean_2": ("thumb_v2_clean.jpg", "image/jpeg"),
+        "clean_3": ("thumb_v3_clean.jpg", "image/jpeg"),
+        "qa": ("thumb_qa_board.jpg", "image/jpeg"),
+    }
+    spec = allowed.get(kind)
+    if not spec:
+        raise HTTPException(status_code=400, detail="Loại ảnh bìa không hợp lệ.")
+    fp = tdir / spec[0]
+    if not fp.exists():
+        raise HTTPException(status_code=404, detail="Chưa có tệp ảnh bìa này.")
+    headers = {"Cache-Control": "no-cache"}
+    if download:
+        headers["Content-Disposition"] = f'attachment; filename="{fp.name}"'
+    return FileResponse(str(fp), media_type=spec[1], headers=headers)
 
 
 @app.get("/media/{job_id}/video")

@@ -605,6 +605,39 @@
     }
     .qchip.active { background: var(--info-soft); border-color: var(--info-line); color: #e0f2fe; }
 
+    /* Thumbnail Studio Modal */
+    .thumb-body { padding: 14px 15px 18px; display: flex; flex-direction: column; gap: 14px; }
+    .thumb-qa-note {
+      padding: 10px 12px; border-radius: 10px;
+      background: var(--info-soft); border: 1px solid var(--info-line);
+      font-size: 13px; color: var(--ink); line-height: 1.45;
+    }
+    .thumb-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .thumb-var {
+      background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .thumb-var.active-var { border-color: var(--ok-line); }
+    .thumb-main-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #0b0e14; }
+    .thumb-var-info { padding: 11px 12px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .thumb-var-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .thumb-hook { font-size: 14px; font-weight: 700; color: #fff; line-height: 1.35; }
+    .thumb-premise { font-size: 12.5px; color: var(--ink-2); line-height: 1.45; }
+    .thumb-mob-row {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding-top: 6px; border-top: 1px solid var(--line);
+    }
+    .thumb-mob-img {
+      width: 192px; height: 108px; max-width: 100%; object-fit: cover;
+      border-radius: 6px; border: 1px solid var(--line-strong); display: block; flex-shrink: 0;
+    }
+    .thumb-mob-cap { font-size: 12px; color: var(--ink-3); line-height: 1.4; flex: 1; min-width: 110px; }
+    .thumb-var-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+    @media (min-width: 900px) {
+      .modal-box.xl { max-width: 1040px; }
+      .thumb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
     /* ==================== SLIM MOBILE BOTTOM NAV ==================== */
     .mobile-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
@@ -1111,6 +1144,22 @@
         <button id="btnCloseModal" class="btn btn-secondary btn-sm" type="button">Đóng</button>
       </div>
       <video id="modalPlayer" controls playsinline></video>
+    </div>
+  </div>
+
+  <!-- Modal: Ảnh bìa AI (3 phương án + kiểm tra điện thoại 192x108) -->
+  <div id="thumbModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="thumbModalTitle">
+    <div class="modal-box xl">
+      <div class="modal-head">
+        <strong id="thumbModalTitle">Ảnh bìa AI (3 phương án)</strong>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button id="btnRegenThumbs" class="btn btn-info btn-sm" type="button">Tạo lại 3 mẫu mới</button>
+          <button id="btnCloseThumb" class="btn btn-secondary btn-sm" type="button">Đóng</button>
+        </div>
+      </div>
+      <div id="thumbModalBody" class="thumb-body">
+        <div class="sec-note">Đang tải các phương án ảnh bìa...</div>
+      </div>
     </div>
   </div>
 
@@ -1804,9 +1853,11 @@
       $("doneList").innerHTML = merged.map((item) => {
         const hasThumb = item._live && item.has_thumb && s1.online && s1.base;
         const hasVid = item._live && item.has_video && s1.online && s1.base;
+        const canThumbStudio = item._live && s1.online && s1.base && (item.has_thumb_variants || item.has_video);
+        const tv = encodeURIComponent(String(item.thumb_ver || 0));
         const thumb = hasThumb
           ? `<div class="vthumb-wrap" onclick="window.openPreview('${escA(item.id)}','${escA(item.title)}')">
-               <img class="vthumb" src="${s1.base}/media/${encodeURIComponent(item.id)}/thumb" alt="${escA(item.anime)}" loading="lazy" />
+               <img class="vthumb" src="${s1.base}/media/${encodeURIComponent(item.id)}/thumb?v=${tv}" alt="${escA(item.anime)}" loading="lazy" />
                <div class="vplay"><span>▶</span></div>
              </div>`
           : "";
@@ -1819,6 +1870,9 @@
         const ytBtn = item.youtube_url
           ? `<a class="btn btn-primary btn-sm" href="${escA(item.youtube_url)}" target="_blank" rel="noopener">Mở YouTube ↗</a>`
           : (hasVid ? `<button class="btn btn-primary btn-sm" type="button" onclick="window.uploadCompleted('${escA(item.id)}')">Đăng YouTube</button>` : "");
+        const thumbBtn = canThumbStudio
+          ? `<button class="btn btn-info btn-sm" type="button" onclick="window.openThumbStudio('${escA(item.id)}','${escA(item.anime)}')">Ảnh bìa AI (3 mẫu)</button>`
+          : "";
         const preBtn = hasVid ? `<button class="btn btn-secondary btn-sm" type="button" onclick="window.openPreview('${escA(item.id)}','${escA(item.title)}')">Xem thử</button>` : "";
         const dlBtn = hasVid ? `<a class="btn btn-secondary btn-sm" href="${s1.base}/media/${encodeURIComponent(item.id)}/video?download=1">Tải MP4</a>` : "";
         return `<article class="vrow ${thumb ? "" : "no-thumb"}">
@@ -1826,7 +1880,7 @@
           <div>
             <h3>${esc(item.title || item.anime)}</h3>
             <div class="vmeta">${ytStatus}${fileStatus}<span>${item.episodes || "?"} tập</span>${item.duration_text ? `<span>${esc(item.duration_text)}</span>` : ""}${item.created_at ? `<span>${esc(item.created_at)}</span>` : ""}</div>
-            <div class="vacts">${ytBtn}${preBtn}${dlBtn}</div>
+            <div class="vacts">${ytBtn}${thumbBtn}${preBtn}${dlBtn}</div>
           </div>
         </article>`;
       }).join("");
@@ -2035,6 +2089,120 @@
       $("videoModal").classList.add("hidden");
     }
 
+    // Thumbnail Studio Modal (3 variants + 192x108 mobile check + 2560px master download)
+    let thumbJobId = "";
+    let thumbBusy = false;
+
+    function renderThumbStudio(data) {
+      const body = $("thumbModalBody");
+      const regenBtn = $("btnRegenThumbs");
+      regenBtn.classList.toggle("hidden", data.can_regen === false);
+      const variants = data.variants || [];
+      if (!variants.length) {
+        body.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+          <div class="sec-note">Video này chưa có bộ 3 phương án ảnh bìa AI mới.</div>
+          ${data.can_regen !== false ? `<button class="btn btn-primary" type="button" onclick="window.regenThumbStudio()">Tạo ngay 3 mẫu ảnh bìa AI</button>` : `<div class="sec-note">Tệp gốc đã được xóa sau khi làm đủ bộ nên không tạo lại được.</div>`}
+        </div>`;
+        return;
+      }
+      const tv = encodeURIComponent(String(data.thumb_ver || Date.now()));
+      const selected = Number(data.selected || data.recommended || 1);
+      const recommended = Number(data.recommended || 1);
+      const qaHtml = data.qa_reason
+        ? `<div class="thumb-qa-note"><strong>AI đề xuất Mẫu #${recommended}:</strong> ${esc(data.qa_reason)}</div>`
+        : "";
+      const cards = variants.map((v) => {
+        const vid = Number(v.id || 1);
+        const isSel = vid === selected;
+        const isRec = vid === recommended;
+        const u1280 = `${s1.base}/media/${encodeURIComponent(thumbJobId)}/thumb/v${vid}?v=${tv}`;
+        const uMob = `${s1.base}/media/${encodeURIComponent(thumbJobId)}/thumb/mobile_${vid}?v=${tv}`;
+        const uMaster = `${s1.base}/media/${encodeURIComponent(thumbJobId)}/thumb/master_${vid}?download=1`;
+        const pills = [
+          `<span class="pill pill-neutral">Mẫu #${vid}</span>`,
+          isRec ? `<span class="pill pill-info">AI đề xuất</span>` : "",
+          isSel ? `<span class="pill pill-ok">Đang dùng</span>` : "",
+          v.score ? `<span class="pill pill-neutral">${esc(String(v.score))}/10</span>` : "",
+        ].join("");
+        const pickBtn = isSel
+          ? `<button class="btn btn-secondary btn-sm" type="button" disabled>✓ Đang dùng</button>`
+          : `<button class="btn btn-primary btn-sm" type="button" onclick="window.selectThumbVariant(${vid})">Chọn mẫu này</button>`;
+        return `<article class="thumb-var ${isSel ? "active-var" : ""}">
+          <img class="thumb-main-img" src="${u1280}" alt="Mẫu #${vid}" />
+          <div class="thumb-var-info">
+            <div class="thumb-var-top">${pills}</div>
+            <div class="thumb-hook">${esc(v.hook_text || "")}</div>
+            ${v.unique_premise ? `<div class="thumb-premise">${esc(v.unique_premise)}</div>` : ""}
+            <div class="thumb-mob-row">
+              <img class="thumb-mob-img" src="${uMob}" alt="Bản điện thoại 192x108" width="192" height="108" />
+              <div class="thumb-mob-cap"><strong>Thử trên điện thoại</strong><br/>192 × 108 px · Có nhãn thời lượng góc dưới phải</div>
+            </div>
+            <div class="thumb-var-acts">
+              ${pickBtn}
+              <a class="btn btn-secondary btn-sm" href="${uMaster}">Bản gốc 2560px ↓</a>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+      body.innerHTML = `${qaHtml}<div class="thumb-grid">${cards}</div>`;
+    }
+
+    window.openThumbStudio = async (id, anime) => {
+      thumbJobId = id;
+      $("thumbModalTitle").textContent = `Ảnh bìa AI — ${anime || "Video"}`;
+      $("thumbModalBody").innerHTML = `<div class="sec-note">Đang tải 3 phương án ảnh bìa...</div>`;
+      $("thumbModal").classList.remove("hidden");
+      try {
+        const data = await liveApi(`/api/thumbnails/${encodeURIComponent(id)}`);
+        renderThumbStudio(data);
+      } catch (e) {
+        $("thumbModalBody").innerHTML = `<div class="sec-note">Không tải được ảnh bìa: ${esc(e.message)}</div>`;
+      }
+    };
+
+    window.selectThumbVariant = async (vid) => {
+      if (thumbBusy || !thumbJobId) return;
+      thumbBusy = true;
+      try {
+        const data = await liveApi(`/api/thumbnails/${encodeURIComponent(thumbJobId)}/select`, {
+          method: "POST",
+          body: JSON.stringify({ variant: vid }),
+        });
+        renderThumbStudio(data);
+        toast(`Đã đặt Mẫu #${vid} làm ảnh bìa chính ✓`);
+        tick();
+      } catch (e) {
+        toast(`Không đổi được ảnh bìa: ${e.message}`);
+      } finally {
+        thumbBusy = false;
+      }
+    };
+
+    window.regenThumbStudio = async () => {
+      if (thumbBusy || !thumbJobId) return;
+      thumbBusy = true;
+      const btn = $("btnRegenThumbs");
+      const oldTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Đang vẽ 3 mẫu...";
+      $("thumbModalBody").innerHTML = `<div class="sec-note">AI đang đọc kịch bản, chọn khung hình sạch &amp; dựng 3 mẫu ảnh bìa (khoảng 25–40 giây)...</div>`;
+      try {
+        const data = await liveApi(`/api/thumbnails/${encodeURIComponent(thumbJobId)}/generate`, { method: "POST" });
+        renderThumbStudio(data);
+        toast("Đã tạo xong 3 mẫu ảnh bìa AI mới ✓");
+        tick();
+      } catch (e) {
+        toast(`Không tạo được ảnh bìa mới: ${e.message}`);
+        $("thumbModalBody").innerHTML = `<div class="sec-note">Lỗi tạo ảnh bìa: ${esc(e.message)}</div>`;
+      } finally {
+        thumbBusy = false;
+        btn.disabled = false;
+        btn.textContent = oldTxt;
+      }
+    };
+
+    function closeThumbModal() { $("thumbModal").classList.add("hidden"); }
+
     // Event wiring
     document.querySelectorAll(".seg-btn").forEach(el => el.addEventListener("click", () => selectServer(el.dataset.srv)));
     document.querySelectorAll(".genre-btn").forEach(btn => btn.addEventListener("click", () => {
@@ -2102,6 +2270,9 @@
     $("pMan").onsubmit = (e) => { e.preventDefault(); startJob($("mName").value.trim(), $("mStart").value || 1, $("mEnd").value || 8, $("mUrls").value.trim(), null, "manual"); };
     $("btnCloseModal").onclick = closeModal;
     $("videoModal").onclick = (e) => { if (e.target === $("videoModal")) closeModal(); };
+    $("btnCloseThumb").onclick = closeThumbModal;
+    $("btnRegenThumbs").onclick = () => window.regenThumbStudio();
+    $("thumbModal").onclick = (e) => { if (e.target === $("thumbModal")) closeThumbModal(); };
 
     // Boot
     selectServer(selectedSrv);

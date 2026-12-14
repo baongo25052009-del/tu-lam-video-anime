@@ -430,21 +430,60 @@ def render_episode(ep_num: int, work_dir: Path, out_mp4: Path, watermark: str = 
     return out_mp4
 
 
-def assemble_all_in_one(ep_mp4s: list[Path], out_dir: Path, slug: str) -> dict[str, Any]:
+def assemble_all_in_one(
+    ep_mp4s: list[Path],
+    out_dir: Path,
+    slug: str,
+    router: FreeLLMRouter | None = None,
+    anime_title: str = "",
+    work_root: Path | None = None,
+    raw_dir: Path | None = None,
+    ep_start: int = 1,
+    ep_end: int | None = None,
+) -> dict[str, Any]:
     concat_file = out_dir / "concat.txt"
     concat_file.write_text("\n".join(f"file '{p.resolve()}'" for p in ep_mp4s), encoding="utf-8")
     aio_mp4 = out_dir / f"{slug}_all_in_one.mp4"
     run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(concat_file), "-c", "copy", "-movflags", "+faststart", str(aio_mp4)], timeout=180)
 
-    # Auto thumbnail from climax frame of ep1
+    aio_dur = round(probe_duration(aio_mp4), 2)
     thumb_jpg = out_dir / "thumbnail.jpg"
-    d1 = probe_duration(ep_mp4s[0])
-    run(["ffmpeg", "-y", "-v", "error", "-ss", str(round(d1 * 0.45, 1)), "-i", str(ep_mp4s[0]), "-frames:v", "1", "-vf", "scale=1280:720", "-q:v", "2", str(thumb_jpg)], timeout=30)
+    thumb_manifest: dict[str, Any] | None = None
+
+    # Pro 3-variant story-driven thumbnail studio (2560x1440 master + 1280x720 YT + 192x108 mobile QA)
+    if router is not None and work_root is not None and work_root.exists():
+        try:
+            from thumbnail_studio import generate_pro_thumbnails
+
+            end_num = ep_end if ep_end is not None else (ep_start + len(ep_mp4s) - 1)
+            thumb_manifest = generate_pro_thumbnails(
+                router=router,
+                anime_title=anime_title or slug.replace("_", " ").title(),
+                work_root=work_root,
+                raw_dir=raw_dir or (work_root.parent / "raw"),
+                out_dir=out_dir,
+                ep_start=ep_start,
+                ep_end=end_num,
+                duration_sec=aio_dur,
+            )
+        except Exception as exc:
+            print(f"[THUMB_FALLBACK] Pro thumbnail studio error: {exc}", flush=True)
+
+    # Clean fallback if thumbnail_studio couldn't run (crops out bottom subtitle bar!)
+    if not thumb_jpg.exists() or thumb_jpg.stat().st_size < 10_000:
+        d1 = probe_duration(ep_mp4s[0])
+        run([
+            "ffmpeg", "-y", "-v", "error", "-ss", str(round(d1 * 0.45, 1)),
+            "-i", str(ep_mp4s[0]), "-frames:v", "1",
+            "-vf", "crop=iw:ih*0.87:0:0,scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720",
+            "-q:v", "2", str(thumb_jpg),
+        ], timeout=30)
 
     return {
         "video": str(aio_mp4),
         "thumbnail": str(thumb_jpg),
-        "duration_sec": round(probe_duration(aio_mp4), 2),
+        "thumbnails_manifest": thumb_manifest,
+        "duration_sec": aio_dur,
         "episodes": len(ep_mp4s),
     }
 

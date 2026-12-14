@@ -611,13 +611,24 @@ def cmd_auto(args: argparse.Namespace) -> None:
             ai_vision_qa(router, grids, idx)
             ep_mp4s.append(ep_mp4)
 
+            # Harvest clean raw keyframes BEFORE --cleanup-raw deletes raw video!
+            try:
+                from thumbnail_studio import harvest_clean_candidates
+                harvest_clean_candidates(idx, vpath, sb, out_dir / "thumb_candidates")
+            except Exception:
+                pass
+
             if args.cleanup_raw:
                 vpath.unlink(missing_ok=True)
                 shutil.rmtree(ep_work / "tts", ignore_errors=True)
                 shutil.rmtree(ep_work / "sheets" / "_frames", ignore_errors=True)
 
-        rep.update("Đang ghép thành 1 video đầy đủ và tạo ảnh bìa...", step=7, percent=91, ep_now=total_eps)
-        aio = assemble_all_in_one(ep_mp4s, out_dir, slug)
+        rep.update("Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...", step=7, percent=91, ep_now=total_eps)
+        aio = assemble_all_in_one(
+            ep_mp4s, out_dir, slug,
+            router=router, anime_title=anime_name, work_root=work_root, raw_dir=raw_dir,
+            ep_start=ep_start, ep_end=ep_start + total_eps - 1,
+        )
 
         ep_label = f"Tập {ep_start}–{ep_end}" if ep_start > 1 else f"Full {total_eps} Tập"
         rep.update("Đang viết tiêu đề & mô tả YouTube thật thu hút...", step=7, percent=94)
