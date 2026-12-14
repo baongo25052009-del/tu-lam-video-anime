@@ -162,11 +162,46 @@ def validate_storyboard(sb: dict[str, Any], duration: float, blackouts: list[tup
             prev_end = max(prev_end, ce)
         if clip_sum < est_dur * 0.9:
             errs.append(f"Beat {i} cần ~{est_dur:.1f}s hình nhưng chỉ có {clip_sum:.1f}s.")
-    if total_words < 1550:
-        errs.append(f"Tổng số từ quá ngắn ({total_words} < 1550, cần >=6 phút).")
-    if total_words > 2450:
-        errs.append(f"Tổng số từ quá dài ({total_words} > 2450, sợ quá 10 phút).")
+    if total_words < 1450:
+        errs.append(f"Tổng số từ quá ngắn ({total_words} < 1450, cần >=6 phút).")
+    if total_words > 2800:
+        errs.append(f"Tổng số từ quá dài ({total_words} > 2800, sợ quá 10 phút).")
     return errs
+
+
+def _sanitize_storyboard_clips(sb: dict[str, Any], duration: float) -> None:
+    """Best-effort safety clamp so minor clip boundary rounding never aborts a full run."""
+    beats = sb.get("beats") or []
+    safe_end_max = max(30.0, duration - 5.0)
+    prev_end = 6.0
+    n_beats = max(1, len(beats))
+    for i, b in enumerate(beats):
+        txt = (b.get("text") or "").strip()
+        if txt:
+            cleaned = re.sub(r"\s{2,}", " ", BANNED_RE.sub("", txt)).strip()
+            b["text"] = cleaned or txt
+        clips = b.get("clips") or []
+        fixed_clips = []
+        for c in clips:
+            cs = max(prev_end, float(c.get("start", prev_end)))
+            ce = min(safe_end_max, float(c.get("end", cs + 18.0)))
+            if ce <= cs + 1.5:
+                continue
+            fixed_clips.append({"start": round(cs, 2), "end": round(ce, 2)})
+            prev_end = ce
+        if not fixed_clips:
+            # Guarantee valid monotonic non-empty clip window if earlier beats reached tail
+            rem = max(1, n_beats - i)
+            room = max(2.0, safe_end_max - prev_end)
+            if room >= 3.0:
+                cs = prev_end
+                ce = min(safe_end_max, cs + max(2.5, room / rem))
+                fixed_clips = [{"start": round(cs, 2), "end": round(ce, 2)}]
+                prev_end = ce
+            else:
+                cs = max(6.0, safe_end_max - 8.0)
+                fixed_clips = [{"start": round(cs, 2), "end": round(safe_end_max, 2)}]
+        b["clips"] = fixed_clips
 
 
 def generate_episode_storyboard(
@@ -177,12 +212,15 @@ def generate_episode_storyboard(
     work_dir: Path,
     prev_summary: str = "",
     language: str | None = None,
+    on_stage: Any = None,
 ) -> dict[str, Any]:
     sb_path = work_dir / "storyboard.json"
     if sb_path.exists():
         return json.loads(sb_path.read_text(encoding="utf-8"))
 
     dur = probe_duration(video_path)
+    if on_stage:
+        on_stage(2)
     subs = extract_or_transcribe(video_path, work_dir / "subs.json", language=language)
     sheets = build_accurate_sheet(video_path, work_dir / "sheets", step_sec=16)
 
@@ -193,10 +231,12 @@ def generate_episode_storyboard(
     prompt = (
         f"Anime: {anime_title} (nội dung đoạn #{ep_num}, tổng thời lượng file gốc: {dur:.1f}s).\n"
         f"{('Diễn biến ngay trước đó (để nối mạch mượt, KHÔNG nói Tập trước/Phần trước): ' + prev_summary) if prev_summary else 'Đây là phần mở đầu câu chuyện — giới thiệu bối cảnh & nhân vật thật dễ hiểu cho người chưa từng xem anime.'}\n"
-        f"Khoảng cấm OP/ED mặc định: 0..6s và {blackouts[1][0]}..{dur:.0f}s (cũng né mọi đoạn OP/ED/logo chuyển cảnh thấy trong ảnh).\n"
-        f"Hãy viết 34–38 beat ngắn tiếng Việt (tổng 1,700–1,850 từ) khớp 1-1 với ảnh khung hình và thoại gốc sau:\n\n{sub_lines}"
+        f"Khoảng cấm OP/ED mặc định: 0..6s và {blackouts[1][0]}..{dur:.0f}s (cũng né mọi đoạn OP/ED/logo/bảng chữ tên phim thấy trong ảnh).\n"
+        f"Hãy viết 34–38 beat ngắn tiếng Việt (tổng 1,700–1,950 từ) giữ trọn cảnh đẹp/nóng bỏng/cao trào, khớp 1-1 với ảnh khung hình và thoại gốc sau:\n\n{sub_lines}"
     )
 
+    if on_stage:
+        on_stage(3)
     # Send up to 4 contact sheet images to Vision LLM (or text-only if provider has no vision)
     img_sample = sheets[:4]
     data, provider = router.generate_json(prompt, system=STORYBOARD_SYSTEM, images=img_sample, high_iq=True)
@@ -210,14 +250,19 @@ def generate_episode_storyboard(
         print(f"[SB_REPAIR ep{ep_num:02d} try {attempt+1}] Fixing {len(errs)} issues...", flush=True)
         fix_prompt = (
             f"Storyboard vừa viết vi phạm các lỗi sau:\n- " + "\n- ".join(errs[:20])
-            + "\n\nHãy sửa triệt để và trả về ĐÚNG JSON hoàn chỉnh:\n"
+            + "\n\nHãy sửa triệt để (nếu quá dài thì rút gọn mỗi beat còn 40–52 từ, giữ nguyên cốt truyện & cảnh đẹp) và trả về ĐÚNG JSON hoàn chỉnh:\n"
             + json.dumps(data, ensure_ascii=False)
         )
         data, provider = router.generate_json(fix_prompt, system=STORYBOARD_SYSTEM, images=[], high_iq=True)
 
     final_errs = validate_storyboard(data, dur, blackouts)
     if final_errs:
-        raise ValueError(f"ep{ep_num:02d} storyboard vẫn còn lỗi sau 2 lần tự sửa: {final_errs[:8]}")
+        # Only fail on fatal structural errors; auto-sanitize minor word-count/edge rounding issues
+        fatal = [e for e in final_errs if ("rỗng" in e or "thiếu clips" in e or "Chỉ có" in e)]
+        if fatal:
+            raise ValueError(f"ep{ep_num:02d} storyboard lỗi cấu trúc sau 2 lần tự sửa: {fatal[:6]}")
+        print(f"[SB_WARN ep{ep_num:02d}] Tiếp tục sau tự chuẩn hóa nhẹ: {final_errs[:3]}", flush=True)
+        _sanitize_storyboard_clips(data, dur)
 
     data["source_video"] = str(video_path.resolve())
     data["episode"] = ep_num

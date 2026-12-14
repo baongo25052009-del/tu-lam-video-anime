@@ -159,6 +159,155 @@ def cmd_run(args: argparse.Namespace) -> None:
     print(json.dumps(result, indent=2, ensure_ascii=False))
 
 
+STEPS_VI = [
+    "Tìm & tải phim về",
+    "Đọc lời thoại gốc",
+    "Xem cảnh & viết lời kể",
+    "Đọc giọng Ngọc Huyền",
+    "Cắt ghép dựng video",
+    "Tự kiểm tra lại video",
+    "Ghép đầy đủ & đăng YouTube",
+]
+
+
+class _CloudStatusReporter:
+    """Publishes real-time plain-Vietnamese progress to `s2_status.json` on branch `s2-status` when running on GitHub Actions."""
+
+    def __init__(self, anime: str, total_eps: int) -> None:
+        import os
+        import threading
+        from datetime import datetime, timedelta, timezone
+
+        self._lock = threading.Lock()
+        self.tz = timezone(timedelta(hours=7))
+        self.token = os.environ.get("GITHUB_TOKEN", "").strip()
+        self.repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+        self.run_id = os.environ.get("GITHUB_RUN_ID", "").strip()
+        self.branch = "s2-status"
+        self._file_sha: str | None = None
+        self._branch_ready = False
+        now = datetime.now(self.tz).strftime("%H:%M %d/%m/%Y")
+        self.state: dict = {
+            "status": "running",
+            "run_id": self.run_id,
+            "anime": anime or "Đang tự chọn phim hot nhất...",
+            "step": 1,
+            "step_name": STEPS_VI[0],
+            "current_ep": 0,
+            "total_eps": total_eps,
+            "percent": 2,
+            "message": "Máy chủ 24/7 đã khởi động xong, bắt đầu xử lý...",
+            "started_at": now,
+            "updated_at": now,
+            "logs": [],
+            "error": "",
+            "youtube_url": "",
+        }
+        with self._lock:
+            self._push_locked()
+
+    def _gh(self, method: str, path: str, body: dict | None = None) -> dict:
+        import urllib.request
+
+        data = json.dumps(body).encode("utf-8") if body is not None else None
+        req = urllib.request.Request(
+            f"https://api.github.com/repos/{self.repo}{path}",
+            data=data,
+            method=method,
+            headers={
+                "Authorization": f"Bearer {self.token}",
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "anime-auto-status",
+                **({"Content-Type": "application/json"} if data is not None else {}),
+            },
+        )
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            raw = resp.read()
+            return json.loads(raw) if raw else {}
+
+    def _ensure_branch(self) -> None:
+        if not self._branch_ready:
+            try:
+                self._gh("GET", f"/git/ref/heads/{self.branch}")
+                self._branch_ready = True
+            except Exception:
+                try:
+                    main_ref = self._gh("GET", "/git/ref/heads/main")
+                    self._gh("POST", "/git/refs", {"ref": f"refs/heads/{self.branch}", "sha": main_ref["object"]["sha"]})
+                    self._branch_ready = True
+                except Exception:
+                    pass
+        if self._branch_ready and not self._file_sha:
+            try:
+                cur = self._gh("GET", f"/contents/s2_status.json?ref={self.branch}")
+                self._file_sha = cur.get("sha")
+            except Exception:
+                pass
+
+    def _push_locked(self) -> None:
+        if not self.token or not self.repo:
+            return
+        import base64
+
+        for _ in range(2):
+            try:
+                self._ensure_branch()
+                payload_bytes = json.dumps(self.state, indent=2, ensure_ascii=False).encode("utf-8")
+                body: dict = {
+                    "message": f"Tiến độ: {self.state['anime']} ({self.state['percent']}%)",
+                    "content": base64.b64encode(payload_bytes).decode("ascii"),
+                    "branch": self.branch,
+                }
+                if self._file_sha:
+                    body["sha"] = self._file_sha
+                res = self._gh("PUT", "/contents/s2_status.json", body)
+                self._file_sha = (res.get("content") or {}).get("sha") or self._file_sha
+                return
+            except Exception:
+                self._file_sha = None
+
+    def update(
+        self,
+        msg: str,
+        step: int | None = None,
+        percent: int | None = None,
+        ep_now: int | None = None,
+        anime: str | None = None,
+        total_eps: int | None = None,
+        status: str | None = None,
+        error: str | None = None,
+        youtube_url: str | None = None,
+    ) -> None:
+        from datetime import datetime
+
+        with self._lock:
+            now = datetime.now(self.tz)
+            if anime is not None:
+                self.state["anime"] = anime
+            if total_eps is not None:
+                self.state["total_eps"] = total_eps
+            if step is not None:
+                self.state["step"] = step
+                self.state["step_name"] = STEPS_VI[min(max(step - 1, 0), len(STEPS_VI) - 1)]
+            if percent is not None:
+                self.state["percent"] = max(0, min(100, int(percent)))
+            if ep_now is not None:
+                self.state["current_ep"] = ep_now
+            if status is not None:
+                self.state["status"] = status
+            if error is not None:
+                self.state["error"] = error
+            if youtube_url is not None:
+                self.state["youtube_url"] = youtube_url
+            self.state["message"] = msg
+            self.state["updated_at"] = now.strftime("%H:%M %d/%m/%Y")
+            self.state["logs"].append(f"[{now.strftime('%H:%M:%S')}] {msg}")
+            if len(self.state["logs"]) > 40:
+                del self.state["logs"][:-40]
+            print(f"[S2 {self.state['percent']:3d}%] {msg}", flush=True)
+            self._push_locked()
+
+
 def cmd_auto(args: argparse.Namespace) -> None:
     """100% hands-free run: auto-pick next hot anime not in done_history.json -> make video -> upload -> record."""
     from datetime import datetime, timedelta, timezone
@@ -178,109 +327,163 @@ def cmd_auto(args: argparse.Namespace) -> None:
     ep_end = max(ep_start, int(args.ep_end))
     raw_urls = [ln.strip() for ln in (args.urls or "").splitlines() if ln.strip().startswith(("http://", "https://", "magnet:"))]
 
-    if not anime_name and not raw_urls:
-        done_set = {str(x.get("anime", "")).strip() for x in history}
-        picked = pick_best_hot_anime(done_set, target_eps=(ep_end - ep_start + 1))
-        anime_name = picked["title"]
-        search_name = picked["search_name"]
-        ep_start = 1
-        ep_end = picked["episodes"]
-        print(f"[AUTO_PICK] {anime_name} (eps 1..{ep_end})", flush=True)
-    elif not anime_name:
-        anime_name = "Anime Tu Dong"
+    rep = _CloudStatusReporter(anime_name, len(raw_urls) if raw_urls else (ep_end - ep_start + 1))
 
-    router = FreeLLMRouter()
-    slug = _slug(anime_name)
-    proj = Path(args.workdir or (Path.home() / f"anime-agent-jobs/{slug}")).resolve()
-    raw_dir, work_root, out_dir = proj / "raw", proj / "work", proj / "out"
-    raw_dir.mkdir(parents=True, exist_ok=True)
-    work_root.mkdir(parents=True, exist_ok=True)
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    raw_files: list[Path] = []
-    if raw_urls:
-        for idx, u in enumerate(raw_urls, 1):
-            dl = download_web_url(u, raw_dir / f"_u{idx:02d}")
-            if dl:
-                src = max(dl, key=lambda p: p.stat().st_size)
-                dst = raw_dir / f"ep{idx:02d}{src.suffix.lower()}"
-                src.replace(dst)
-                raw_files.append(dst)
-    else:
-        eps = list(range(ep_start, ep_end + 1))
-        try:
-            raw_files = auto_download_episodes(search_name, eps, raw_dir, max_workers=3)
-        except Exception:
-            if search_name != anime_name:
-                raw_files = auto_download_episodes(anime_name, eps, raw_dir, max_workers=3)
-            else:
-                raise
-
-    if not raw_files:
-        raise RuntimeError(f"Không tải được tập nào cho {anime_name}.")
-
-    ep_mp4s: list[Path] = []
-    prev_summary = ""
-    for idx, vpath in enumerate(raw_files, 1):
-        ep_work = work_root / f"ep{idx:02d}"
-        ep_work.mkdir(parents=True, exist_ok=True)
-        sb = generate_episode_storyboard(router, anime_name, idx, vpath, ep_work, prev_summary=prev_summary)
-        prev_summary = " ".join(b["text"] for b in sb["beats"][-3:])[:400]
-        synth_voice(idx, sb, ep_work, engine=args.voice)
-        ep_mp4 = out_dir / f"ep{idx:02d}_final.mp4"
-        render_episode(idx, ep_work, ep_mp4, watermark=args.watermark)
-        grids = build_qa_grids(ep_mp4, out_dir / "qa_grids", idx)
-        ai_vision_qa(router, grids, idx)
-        ep_mp4s.append(ep_mp4)
-
-    aio = assemble_all_in_one(ep_mp4s, out_dir, slug)
-    meta_prompt = (
-        f"Viết tiêu đề YouTube tiếng Việt thật cuốn hút (dưới 92 ký tự, né từ bạo lực nhạy cảm), "
-        f"mô tả ngắn gọn dễ hiểu (không phân tích phim), và từ khóa (dưới 400 ký tự) "
-        f"cho video tóm tắt trọn bộ anime '{anime_name}' ({len(ep_mp4s)} tập).\n"
-        'Trả JSON: {"title": "...", "description": "...", "tags": "tag1,tag2,..."}'
-    )
     try:
-        yt_meta, _ = router.generate_json(meta_prompt, high_iq=False)
-    except Exception:
-        yt_meta = {
-            "title": f"Tóm Tắt Anime {anime_name} Full {len(ep_mp4s)} Tập Cực Cuốn",
-            "description": f"Tóm tắt trọn bộ {anime_name} liền mạch, dễ hiểu từ đầu đến cuối.",
-            "tags": f"tóm tắt anime,{anime_name},review anime,anime full",
-        }
+        if not anime_name and not raw_urls:
+            rep.update("Đang tự tìm bộ phim đang hot chưa từng làm...", step=1, percent=4)
+            done_set = {str(x.get("anime", "")).strip() for x in history}
+            picked = pick_best_hot_anime(done_set, target_eps=(ep_end - ep_start + 1))
+            anime_name = picked["title"]
+            search_name = picked["search_name"]
+            ep_start = 1
+            ep_end = picked["episodes"]
+            rep.update(
+                f"Đã chọn bộ đang hot: {anime_name} ({ep_end} tập).",
+                step=1, percent=7, anime=anime_name, total_eps=ep_end,
+            )
+        elif not anime_name:
+            anime_name = "Anime Tu Dong"
+            rep.update("Bắt đầu tải phim từ danh sách link dán vào...", step=1, percent=7, anime=anime_name)
 
-    yt_url, yt_id = "", ""
-    status_text = "Đã làm xong"
-    if args.upload:
-        up = upload_youtube_clean(
-            Path(aio["video"]), Path(aio["thumbnail"]),
-            yt_meta.get("title") or f"Tóm Tắt {anime_name} Full",
-            yt_meta.get("description") or "",
-            yt_meta.get("tags") or f"tóm tắt anime,{anime_name}",
-            schedule_vn=None,
+        router = FreeLLMRouter()
+        slug = _slug(anime_name)
+        proj = Path(args.workdir or (Path.home() / f"anime-agent-jobs/{slug}")).resolve()
+        raw_dir, work_root, out_dir = proj / "raw", proj / "work", proj / "out"
+        raw_dir.mkdir(parents=True, exist_ok=True)
+        work_root.mkdir(parents=True, exist_ok=True)
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        raw_files: list[Path] = []
+        if raw_urls:
+            for idx, u in enumerate(raw_urls, 1):
+                rep.update(f"Đang tải tập {idx}/{len(raw_urls)} từ link dán vào...", step=1, percent=7 + int(13 * idx / len(raw_urls)), ep_now=idx)
+                dl = download_web_url(u, raw_dir / f"_u{idx:02d}")
+                if dl:
+                    src = max(dl, key=lambda p: p.stat().st_size)
+                    dst = raw_dir / f"ep{idx:02d}{src.suffix.lower()}"
+                    src.replace(dst)
+                    raw_files.append(dst)
+        else:
+            eps = list(range(ep_start, ep_end + 1))
+            done_dl = 0
+            rep.update(f"Đang tải song song {len(eps)} tập (3 tập cùng lúc cho nhanh)...", step=1, percent=8, ep_now=1)
+
+            def _on_ep(ep_num: int, p: Path) -> None:
+                nonlocal done_dl
+                done_dl += 1
+                mb = p.stat().st_size / (1024 * 1024)
+                rep.update(
+                    f"Đã tải xong tập {ep_num} ({mb:.0f} MB) — hoàn thành {done_dl}/{len(eps)} tập.",
+                    step=1, percent=8 + int(12 * done_dl / len(eps)), ep_now=done_dl,
+                )
+
+            try:
+                raw_files = auto_download_episodes(search_name, eps, raw_dir, max_workers=3, on_ep_done=_on_ep)
+            except Exception:
+                if search_name != anime_name:
+                    raw_files = auto_download_episodes(anime_name, eps, raw_dir, max_workers=3, on_ep_done=_on_ep)
+                else:
+                    raise
+
+        if not raw_files:
+            raise RuntimeError(f"Không tải được tập nào cho {anime_name}.")
+
+        total_eps = len(raw_files)
+        ep_mp4s: list[Path] = []
+        prev_summary = ""
+        for idx, vpath in enumerate(raw_files, 1):
+            base_pct = 20 + int(68 * (idx - 1) / total_eps)
+            span = max(8, int(68 / total_eps))
+            ep_work = work_root / f"ep{idx:02d}"
+            ep_work.mkdir(parents=True, exist_ok=True)
+
+            def _on_stage(st_num: int, _i=idx, _b=base_pct, _s=span) -> None:
+                if st_num == 2:
+                    rep.update(f"Đang đọc lời thoại & chụp khung hình tập {_i}/{total_eps}...", step=2, percent=_b + int(_s * 0.15), ep_now=_i, total_eps=total_eps)
+                elif st_num == 3:
+                    rep.update(f"AI đang xem cảnh & viết lời kể tiếng Việt tập {_i}/{total_eps}...", step=3, percent=_b + int(_s * 0.35), ep_now=_i)
+
+            sb = generate_episode_storyboard(router, anime_name, idx, vpath, ep_work, prev_summary=prev_summary, on_stage=_on_stage)
+            prev_summary = " ".join(b["text"] for b in sb["beats"][-3:])[:400]
+
+            rep.update(f"Đang đọc lồng tiếng giọng Ngọc Huyền cho tập {idx}/{total_eps}...", step=4, percent=base_pct + int(span * 0.58), ep_now=idx)
+            synth_voice(idx, sb, ep_work, engine=args.voice)
+
+            rep.update(f"Đang cắt ghép dựng hình 1080p tập {idx}/{total_eps}...", step=5, percent=base_pct + int(span * 0.80), ep_now=idx)
+            ep_mp4 = out_dir / f"ep{idx:02d}_final.mp4"
+            render_episode(idx, ep_work, ep_mp4, watermark=args.watermark)
+
+            rep.update(f"Đang tự kiểm tra lỗi hình & phụ đề tập {idx}/{total_eps}...", step=6, percent=base_pct + int(span * 0.95), ep_now=idx)
+            grids = build_qa_grids(ep_mp4, out_dir / "qa_grids", idx)
+            ai_vision_qa(router, grids, idx)
+            ep_mp4s.append(ep_mp4)
+
+            if args.cleanup_raw:
+                vpath.unlink(missing_ok=True)
+                shutil.rmtree(ep_work / "tts", ignore_errors=True)
+                shutil.rmtree(ep_work / "sheets" / "_frames", ignore_errors=True)
+
+        rep.update("Đang ghép thành 1 video đầy đủ và tạo ảnh bìa...", step=7, percent=91, ep_now=total_eps)
+        aio = assemble_all_in_one(ep_mp4s, out_dir, slug)
+
+        rep.update("Đang viết tiêu đề & mô tả YouTube thật thu hút...", step=7, percent=94)
+        meta_prompt = (
+            f"Viết tiêu đề YouTube tiếng Việt thật cuốn hút (dưới 92 ký tự, né từ bạo lực nhạy cảm), "
+            f"mô tả ngắn gọn dễ hiểu (không phân tích phim), và từ khóa (dưới 400 ký tự) "
+            f"cho video tóm tắt trọn bộ anime '{anime_name}' ({len(ep_mp4s)} tập).\n"
+            'Trả JSON: {"title": "...", "description": "...", "tags": "tag1,tag2,..."}'
         )
-        yt_id = up.get("video_id", "")
-        yt_url = up.get("url") or (f"https://youtu.be/{yt_id}" if yt_id else "")
-        status_text = "Đã đăng YouTube (tắt thông báo)"
+        try:
+            yt_meta, _ = router.generate_json(meta_prompt, high_iq=False)
+        except Exception:
+            yt_meta = {
+                "title": f"Tóm Tắt Anime {anime_name} Full {len(ep_mp4s)} Tập Cực Cuốn",
+                "description": f"Tóm tắt trọn bộ {anime_name} liền mạch, dễ hiểu từ đầu đến cuối.",
+                "tags": f"tóm tắt anime,{anime_name},review anime,anime full",
+            }
 
-    sec = int(round(aio["duration_sec"]))
-    mm, ss = divmod(sec, 60)
-    hh, mm = divmod(mm, 60)
-    dur_text = f"{hh} giờ {mm:02d} phút" if hh else f"{mm} phút {ss:02d} giây"
-    vn_date = datetime.now(timezone(timedelta(hours=7))).strftime("%d/%m/%Y")
+        yt_url, yt_id = "", ""
+        status_text = "Đã làm xong"
+        if args.upload:
+            rep.update("Đang tự đăng lên YouTube (công khai, tắt thông báo người đăng ký cũ)...", step=7, percent=97)
+            up = upload_youtube_clean(
+                Path(aio["video"]), Path(aio["thumbnail"]),
+                yt_meta.get("title") or f"Tóm Tắt {anime_name} Full",
+                yt_meta.get("description") or "",
+                yt_meta.get("tags") or f"tóm tắt anime,{anime_name}",
+                schedule_vn=None,
+            )
+            yt_id = up.get("video_id", "")
+            yt_url = up.get("url") or (f"https://youtu.be/{yt_id}" if yt_id else "")
+            status_text = "Đã đăng YouTube (tắt thông báo)"
 
-    history.insert(0, {
-        "anime": anime_name,
-        "title": yt_meta.get("title") or f"Tóm Tắt {anime_name} Full",
-        "episodes": len(ep_mp4s),
-        "duration_text": dur_text,
-        "youtube_url": yt_url,
-        "youtube_id": yt_id,
-        "status": status_text,
-        "created_at": vn_date,
-    })
-    history_file.write_text(json.dumps(history, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(json.dumps({"anime": anime_name, "episodes": len(ep_mp4s), "youtube_url": yt_url}, indent=2, ensure_ascii=False))
+        sec = int(round(aio["duration_sec"]))
+        mm, ss = divmod(sec, 60)
+        hh, mm = divmod(mm, 60)
+        dur_text = f"{hh} giờ {mm:02d} phút" if hh else f"{mm} phút {ss:02d} giây"
+        vn_date = datetime.now(timezone(timedelta(hours=7))).strftime("%d/%m/%Y")
+
+        history.insert(0, {
+            "anime": anime_name,
+            "title": yt_meta.get("title") or f"Tóm Tắt {anime_name} Full",
+            "episodes": len(ep_mp4s),
+            "duration_text": dur_text,
+            "youtube_url": yt_url,
+            "youtube_id": yt_id,
+            "status": status_text,
+            "created_at": vn_date,
+        })
+        history_file.write_text(json.dumps(history, indent=2, ensure_ascii=False), encoding="utf-8")
+        rep.update(
+            f"Hoàn thành 100% bộ {anime_name}!" + (" Đã đăng lên YouTube." if yt_url else ""),
+            step=7, percent=100, status="done", youtube_url=yt_url,
+        )
+        print(json.dumps({"anime": anime_name, "episodes": len(ep_mp4s), "youtube_url": yt_url}, indent=2, ensure_ascii=False))
+    except Exception as exc:
+        err_txt = str(exc).strip()[:280]
+        rep.update(f"Gặp trục trặc: {err_txt}", status="error", error=err_txt)
+        raise
 
 
 def main() -> None:
@@ -333,6 +536,7 @@ def main() -> None:
     p_auto.add_argument("--workdir", default=None)
     p_auto.add_argument("--history", default=str(Path(__file__).resolve().parent / "done_history.json"))
     p_auto.add_argument("--upload", action="store_true")
+    p_auto.add_argument("--cleanup-raw", action="store_true", help="Xóa file thô sau khi dựng xong từng tập để tránh đầy ổ đĩa")
     p_auto.set_defaults(func=cmd_auto)
 
     args = ap.parse_args()

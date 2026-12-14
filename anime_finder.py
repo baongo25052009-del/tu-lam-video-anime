@@ -130,6 +130,27 @@ def pick_best_hot_anime(skip_titles: set[str], target_eps: int = 8) -> dict[str,
     raise RuntimeError("Hiện chưa tìm thấy phim mới đang hot có đủ nguồn tải nhanh, thử chọn tên phim trực tiếp.")
 
 
+def _matches_exact_episode(title: str, ep: int) -> bool:
+    """Verify torrent title actually represents episode `ep` and not a CRC hash or batch range."""
+    # Strip CRC32 hex tags like [048B4AB1] and resolution tags like 1080p/720p
+    cleaned = re.sub(r"\[[0-9A-Fa-f]{8}\]", " ", title)
+    cleaned = re.sub(r"\b(?:1080|720|480|2160)p\b", " ", cleaned, flags=re.I)
+    low = cleaned.lower()
+    # Reject batch / multi-episode packs (01-10, 01-12, 1-24, Batch, Complete, Season 1 pack)
+    if any(w in low for w in ("batch", "complete", "full season")):
+        return False
+    if re.search(r"(?:^|[\s\[(])0?\d{1,2}\s*[-~–]\s*0?\d{2}(?:$|[\s\]),])", low):
+        return False
+    # Check explicit SxxEyy pattern first (must match exact ep!)
+    m_se = re.search(r"\bs\d{1,2}e(\d{1,3})\b", low)
+    if m_se:
+        return int(m_se.group(1)) == ep
+    # Check "- 04", "Ep 04", "Episode 04", " 04 "
+    ep2 = f"{ep:02d}"
+    pat = rf"(?:-\s*|ep(?:isode)?\.?\s*|\s)(?:0?{ep}|{ep2})(?:v\d)?(?:\s|\[|\(|\.|_|$)"
+    return bool(re.search(pat, low))
+
+
 def find_nyaa(query: str, ep: int | None = None, limit: int = 12) -> list[dict[str, Any]]:
     """Search Nyaa.si RSS across all anime (sub/hardsub/raw, any resolution; favors fast high-seeder 1080p)."""
     base = query.strip()
@@ -157,22 +178,27 @@ def find_nyaa(query: str, ep: int | None = None, limit: int = 12) -> list[dict[s
             if not info_hash or seeders < 1:
                 continue
             low_t = title.lower()
-            if ep is not None and any(w in low_t for w in ("batch", "complete", "s01 ", "season 1", "season 01", "01-12", "01-24", "1-12", "1-24")):
-                continue
+            mb = _size_mb(size)
+            if ep is not None:
+                if mb > 2800:
+                    continue
+                if not _matches_exact_episode(title, ep):
+                    continue
             magnet = (
                 f"magnet:?xt=urn:btih:{info_hash}&dn={urllib.parse.quote(title)}"
                 "&tr=http://nyaa.tracker.wf:7777/announce"
                 "&tr=udp://open.stealth.si:80/announce"
                 "&tr=udp://tracker.opentrackr.org:1337/announce"
             )
-            mb = _size_mb(size)
-            bonus = 800 if any(g in title for g in ("SubsPlease", "Erai-raws", "ASW", "EMBER", "Judas", "ToonsHub", "VARYG", "DKB")) else 0
+            bonus = 800 if any(g in title for g in ("SubsPlease", "Erai-raws", "ASW", "EMBER", "Judas", "ToonsHub", "VARYG", "DKB", "LoliHouse")) else 0
             if "1080" in low_t:
                 bonus += 200
-            # Fast compact 1080p HEVC (180-750MB) with healthy seeders downloads 3-4x faster!
+            if "english dub" in low_t or "eng dub" in low_t:
+                bonus -= 250
+            # Fast compact 1080p HEVC (150-750MB) with healthy seeders downloads 3-4x faster!
             if 150 <= mb <= 750 and seeders >= 5:
                 bonus += 350
-            elif mb > 2200:
+            elif mb > 2000:
                 bonus -= 300
             items.append({
                 "title": title,
@@ -283,8 +309,7 @@ def find_tokyotosho(query: str, ep: int | None = None, limit: int = 6) -> list[d
     for it in root.findall("./channel/item"):
         title = (it.findtext("title") or "").strip()
         desc = (it.findtext("description") or "")
-        low_t = title.lower()
-        if ep is not None and any(w in low_t for w in ("batch", "complete", "01-12", "01-24", "season 1")):
+        if ep is not None and not _matches_exact_episode(title, ep):
             continue
         m_tor = re.search(r'href="(https?://[^"]+\.torrent)"', desc)
         m_mag = re.search(r'href="(magnet:\?xt=urn:btih:[^"]+)"', desc)

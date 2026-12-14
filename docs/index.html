@@ -655,17 +655,29 @@
         </details>
       </section>
 
-      <!-- Tiến độ Máy chủ 2 -->
+      <!-- Tiến độ Máy chủ 2 (GitHub 24/7 — hiển thị chi tiết từng bước & lịch sử chạy) -->
       <section id="progCard2" class="panel prog-panel hidden" style="margin-top:20px">
         <div class="panel-head" style="margin-bottom:6px">
           <div>
-            <h2><span class="srv-pill">Máy chủ 2 · 24/7</span><span id="p2Title">Đang chạy...</span></h2>
+            <h2><span class="srv-pill">Máy chủ 2 · 24/7</span><span id="p2Title">Đang kiểm tra...</span></h2>
             <div id="p2Sub" class="panel-sub" style="margin-top:4px;color:#e5e7eb"></div>
           </div>
-          <button id="btnStop2" class="btn btn-danger btn-sm hidden" type="button">Dừng Máy chủ 2</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="btnRefresh2" class="btn btn-glass btn-sm" type="button">Cập nhật</button>
+            <a id="linkRun2" class="btn btn-glass btn-sm hidden" target="_blank" rel="noopener">Xem nhật ký gốc</a>
+            <button id="btnStop2" class="btn btn-danger btn-sm hidden" type="button">Dừng Máy chủ 2</button>
+          </div>
         </div>
         <div class="bar-wrap"><div id="bar2" class="bar-fill" style="width:0%"></div></div>
         <ol id="steps2" class="steps"></ol>
+        <details id="logBox2" class="log-box hidden">
+          <summary>Xem chi tiết từng việc Máy chủ 2 vừa làm</summary>
+          <div id="logs2" class="log-lines"></div>
+        </details>
+        <div id="s2RunsWrap" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)" class="hidden">
+          <div style="font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:8px">Các lượt chạy gần nhất trên Máy chủ 2:</div>
+          <div id="s2RunsList" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
       </section>
 
       <!-- Gợi ý nhanh 4 phim hot ngay ở Trang chủ -->
@@ -961,18 +973,34 @@
       syncTopControls();
     }
 
+    const LIVE_URL_SOURCES = [
+      "./live_url.json",
+      "https://ngobao3839-tu-lam-video-anime.static.hf.space/live_url.json"
+    ];
+    const SEVEN_STEPS = [
+      "Tìm & tải phim về",
+      "Đọc lời thoại gốc",
+      "Xem cảnh & viết lời kể",
+      "Đọc giọng Ngọc Huyền",
+      "Cắt ghép dựng video",
+      "Tự kiểm tra lại video",
+      "Ghép đầy đủ & đăng YouTube"
+    ];
+
     async function discoverServer1() {
-      try {
-        const r = await fetch(`./live_url.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!r.ok) return false;
-        const candidate = ((await r.json()).url || "").replace(/\/$/, "");
-        if (!candidate) return false;
-        const ctrl = new AbortController();
-        const tm = setTimeout(() => ctrl.abort(), 4500);
-        const ping = await fetch(`${candidate}/ping`, { signal: ctrl.signal });
-        clearTimeout(tm);
-        if (ping.ok) { s1.base = candidate; return true; }
-      } catch (_) {}
+      for (const src of LIVE_URL_SOURCES) {
+        try {
+          const r = await fetch(`${src}?t=${Date.now()}`, { cache: "no-store" });
+          if (!r.ok) continue;
+          const candidate = ((await r.json()).url || "").replace(/\/$/, "");
+          if (!candidate) continue;
+          const ctrl = new AbortController();
+          const tm = setTimeout(() => ctrl.abort(), 4500);
+          const ping = await fetch(`${candidate}/ping`, { signal: ctrl.signal });
+          clearTimeout(tm);
+          if (ping.ok) { s1.base = candidate; return true; }
+        } catch (_) {}
+      }
       return false;
     }
 
@@ -1023,7 +1051,7 @@
         $("bar1").className = "bar-fill" + (job.status === "done" ? " done" : "");
         $("btnStop1").classList.toggle("hidden", !s1.busy);
         const cur = job.step || 1;
-        $("steps1").innerHTML = (data.steps || []).map((name, i) => {
+        $("steps1").innerHTML = (data.steps || SEVEN_STEPS).map((name, i) => {
           const n = i + 1;
           let cls = "step";
           if (job.status === "done" || n < cur) cls += " done";
@@ -1036,42 +1064,183 @@
       }
     }
 
+    function _decodeGhBase64(b64) {
+      const bin = atob(b64.replace(/\n/g, ""));
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+
+    function _fmtAgo(iso) {
+      if (!iso) return "";
+      const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+      if (mins < 1) return "vừa bắt đầu";
+      if (mins < 60) return `${mins} phút`;
+      const h = Math.floor(mins / 60), m = mins % 60;
+      return `${h} giờ ${m} phút`;
+    }
+
+    function _runBadgeVi(r) {
+      if (r.status === "in_progress") return `<span class="badge-wait">Đang chạy · ${_fmtAgo(r.run_started_at || r.created_at)}</span>`;
+      if (["queued", "pending", "waiting", "requested"].includes(r.status)) return `<span class="badge-wait">Đang chờ tới lượt</span>`;
+      if (r.conclusion === "success") return `<span class="badge-ok">Xong ✓</span>`;
+      if (r.conclusion === "cancelled") return `<span class="p-eps">Đã dừng</span>`;
+      return `<span class="btn-danger" style="padding:2px 8px;border-radius:999px;font-size:11.5px">Gặp lỗi</span>`;
+    }
+
     async function pollServer2(force = false) {
       const now = Date.now();
-      if (!force && (now - lastS2Check) < 18000) return;
+      const hasKey = !!getKey();
+      const minGap = hasKey ? 12000 : 45000;
+      if (!force && (now - lastS2Check) < minGap) return;
       lastS2Check = now;
       try {
-        const pub = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}`);
-        s2.unlocked = pub.ok;
-        if (!pub.ok) {
-          s2.busy = false;
-          $("dotS2").className = "dot wait";
-          $("txtS2").textContent = "Đang chờ GitHub duyệt";
-          $("progCard2").classList.add("hidden");
-          return;
+        const runsData = await ghApi(`/actions/workflows/${GH_WF}/runs?per_page=6`);
+        s2.unlocked = true;
+        const allRuns = runsData.workflow_runs || [];
+        const ACTIVE_SET = new Set(["in_progress", "queued", "waiting", "pending", "requested"]);
+        const activeRuns = allRuns.filter(r => ACTIVE_SET.has(r.status));
+        const runningNow = activeRuns.find(r => r.status === "in_progress") || activeRuns[0] || null;
+        const queuedCnt = activeRuns.filter(r => r.id !== runningNow?.id).length;
+        const focusRun = runningNow || allRuns[0] || null;
+
+        s2.run = focusRun;
+        s2.activeIds = activeRuns.map(r => r.id);
+        s2.busy = activeRuns.length > 0;
+        s2.runId = runningNow ? runningNow.id : null;
+
+        // Read live detailed status pushed by agent.py on branch `s2-status`
+        let liveSt = null;
+        try {
+          if (hasKey) {
+            const stFile = await ghApi(`/contents/s2_status.json?ref=s2-status`);
+            if (stFile && stFile.content) liveSt = JSON.parse(_decodeGhBase64(stFile.content));
+          } else {
+            const sr = await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/s2-status/s2_status.json?t=${Date.now()}`);
+            if (sr.ok) liveSt = await sr.json();
+          }
+        } catch (_) {}
+        const matchLive = liveSt && focusRun && String(liveSt.run_id) === String(focusRun.id);
+        s2.live = matchLive ? liveSt : null;
+
+        // Only query /jobs when running and s2_status.json isn't matched yet (saves API quota)
+        let activeGhStep = "";
+        if (!matchLive && runningNow && runningNow.status === "in_progress") {
+          try {
+            const jb = await ghApi(`/actions/runs/${runningNow.id}/jobs`);
+            const j0 = (jb.jobs || [])[0];
+            if (j0 && j0.steps) {
+              const curS = j0.steps.find(x => x.status === "in_progress");
+              if (curS) activeGhStep = curS.name;
+            }
+          } catch (_) {}
         }
-        const runs = await ghApi(`/actions/workflows/${GH_WF}/runs?per_page=1`);
-        const run = (runs.workflow_runs || [])[0] || null;
-        s2.run = run;
-        s2.busy = !!(run && (run.status === "in_progress" || run.status === "queued" || run.status === "waiting"));
-        s2.runId = s2.busy ? run.id : null;
+
+        // Update Máy chủ 2 selector card text
         $("dotS2").className = "dot " + (s2.busy ? "busy" : "");
-        $("txtS2").textContent = s2.busy ? "Đang làm video..." : "Sẵn sàng 24/7";
-        if (run && s2.busy) {
+        if (s2.busy) {
+          if (matchLive) {
+            $("txtS2").textContent = `Đang làm: ${liveSt.anime} (${liveSt.percent}%)` + (queuedCnt ? ` · +${queuedCnt} chờ` : "");
+          } else if (runningNow.status === "in_progress") {
+            $("txtS2").textContent = `Đang chạy (${_fmtAgo(runningNow.run_started_at || runningNow.created_at)})` + (queuedCnt ? ` · +${queuedCnt} chờ` : "");
+          } else {
+            $("txtS2").textContent = `Đang xếp hàng chờ máy (${activeRuns.length} lượt)`;
+          }
+        } else {
+          $("txtS2").textContent = "Sẵn sàng 24/7 · Tự chạy 09:00";
+        }
+
+        // Render detailed Máy chủ 2 card whenever there is any running, queued, or recent run
+        if (focusRun) {
           $("progCard2").classList.remove("hidden");
-          $("p2Title").textContent = "Đang tự làm video xuyên đêm...";
-          $("p2Sub").textContent = "Tắt điện thoại hay đóng web máy chủ 2 vẫn tự chạy đến khi xong.";
-          $("bar2").style.width = "50%";
-          $("btnStop2").classList.toggle("hidden", !getKey());
-          $("steps2").innerHTML = GH_STEPS.map((lb, i) => `<li class="step ${i < 2 ? "done" : i === 2 ? "active" : ""}"><span class="snum">${i < 2 ? "✓" : i + 1}</span><span>${esc(lb)}</span></li>`).join("");
+          $("btnStop2").classList.toggle("hidden", !s2.busy || !hasKey);
+          $("linkRun2").href = focusRun.html_url;
+          $("linkRun2").classList.remove("hidden");
+
+          if (matchLive) {
+            const epTag = liveSt.total_eps && liveSt.status === "running" ? ` — Tập ${liveSt.current_ep || 1}/${liveSt.total_eps}` : "";
+            const qTag = queuedCnt ? ` (+${queuedCnt} lượt xếp hàng)` : "";
+            $("p2Title").textContent = `${liveSt.anime}${epTag}${qTag}`;
+            $("p2Sub").textContent = `${liveSt.message || ""} · Cập nhật ${liveSt.updated_at || ""}`;
+            const pct = liveSt.status === "done" ? 100 : (liveSt.percent || 5);
+            $("bar2").style.width = `${pct}%`;
+            $("bar2").className = "bar-fill" + (liveSt.status === "done" ? " done" : "");
+            const cur = liveSt.step || 1;
+            $("steps2").innerHTML = SEVEN_STEPS.map((name, i) => {
+              const n = i + 1;
+              let cls = "step";
+              if (liveSt.status === "done" || n < cur) cls += " done";
+              else if (n === cur && s2.busy) cls += " active";
+              return `<li class="${cls}"><span class="snum">${cls.includes("done") ? "✓" : n}</span><span>${esc(name)}</span></li>`;
+            }).join("");
+            $("logBox2").classList.remove("hidden");
+            $("logs2").textContent = (liveSt.logs || []).join("\n") || "Đang chờ cập nhật...";
+          } else {
+            // Fallback for older/booting runs before s2_status.json is written
+            const rawTitle = (focusRun.display_title && focusRun.display_title !== "Tự Động Làm Video Anime 24/7")
+              ? focusRun.display_title
+              : "Tự động chọn phim hot & làm video";
+            const qTag = queuedCnt ? ` (+${queuedCnt} lượt đang chờ)` : "";
+            $("p2Title").textContent = `${rawTitle}${qTag}`;
+            if (s2.busy) {
+              const isRun = runningNow.status === "in_progress";
+              $("p2Sub").textContent = isRun
+                ? `Đang chạy trên máy chủ GitHub (đã chạy ${_fmtAgo(runningNow.run_started_at || runningNow.created_at)}) — Bước hiện tại: ${activeGhStep || "Đang xử lý A → Z"}`
+                : "Đang xếp hàng chờ máy chủ GitHub trống lượt (sẽ tự chạy nối tiếp ngay)...";
+              $("bar2").style.width = isRun ? (activeGhStep.includes("Tự chạy") ? "45%" : "18%") : "8%";
+              $("bar2").className = "bar-fill";
+              const stepIdx = !isRun ? 0 : (activeGhStep.includes("Tự chạy") ? 3 : 1);
+              $("steps2").innerHTML = SEVEN_STEPS.map((name, i) => {
+                const n = i + 1;
+                let cls = "step";
+                if (n < stepIdx) cls += " done";
+                else if (n === stepIdx) cls += " active";
+                return `<li class="${cls}"><span class="snum">${cls.includes("done") ? "✓" : n}</span><span>${esc(name)}</span></li>`;
+              }).join("");
+            } else if (focusRun.conclusion === "success") {
+              $("p2Sub").textContent = `Lượt chạy gần nhất đã hoàn thành cách đây ${_fmtAgo(focusRun.updated_at)}.`;
+              $("bar2").style.width = "100%";
+              $("bar2").className = "bar-fill done";
+              $("steps2").innerHTML = SEVEN_STEPS.map((name) => `<li class="step done"><span class="snum">✓</span><span>${esc(name)}</span></li>`).join("");
+            } else {
+              $("p2Sub").textContent = focusRun.conclusion === "cancelled"
+                ? `Lượt gần nhất đã bị dừng cách đây ${_fmtAgo(focusRun.updated_at)}.`
+                : `Lượt gần nhất gặp lỗi cách đây ${_fmtAgo(focusRun.updated_at)} — bấm "Xem nhật ký gốc" để xem chi tiết hoặc chạy lại.`;
+              $("bar2").style.width = "100%";
+              $("bar2").className = "bar-fill";
+              $("steps2").innerHTML = "";
+            }
+            $("logBox2").classList.add("hidden");
+          }
+
+          // Compact list of last 3 runs on Server 2 so user NEVER wonders what GitHub is doing
+          const recent3 = allRuns.slice(0, 3);
+          $("s2RunsWrap").classList.toggle("hidden", !recent3.length);
+          $("s2RunsList").innerHTML = recent3.map((r) => {
+            const dt = new Date(r.created_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+            const t = esc(r.display_title || "Lượt tự động");
+            return `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:9px;background:rgba(255,255,255,0.03);border:1px solid var(--line);font-size:12.5px">
+              <span style="color:#e5e7eb"><strong>${dt}</strong> · ${t}</span>
+              <span style="display:inline-flex;align-items:center;gap:8px">${_runBadgeVi(r)} <a href="${escA(r.html_url)}" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:none;font-weight:600">Chi tiết ↗</a></span>
+            </div>`;
+          }).join("");
         } else {
           $("progCard2").classList.add("hidden");
         }
+
         const hr = await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/done_history.json?t=${Date.now()}`);
         if (hr.ok) s2.history = await hr.json();
-      } catch (_) {
-        $("dotS2").className = "dot wait";
-        $("txtS2").textContent = "Chờ kết nối máy 2";
+      } catch (err) {
+        if (err && err.status === 404) {
+          s2.unlocked = false; s2.busy = false; s2.activeIds = [];
+          $("dotS2").className = "dot wait";
+          $("txtS2").textContent = "Đang chờ GitHub duyệt";
+          $("progCard2").classList.add("hidden");
+        } else if (err && err.status === 403 && !hasKey) {
+          $("txtS2").textContent = s2.busy ? $("txtS2").textContent : "Lưu mã GitHub trong Cài đặt để cập nhật nhanh";
+        } else {
+          $("dotS2").className = "dot wait";
+          $("txtS2").textContent = "Chờ kết nối máy 2";
+        }
       }
     }
 
@@ -1137,12 +1306,16 @@
     function syncTopControls() {
       const target = pickTargetServer();
       const onlineCnt = (s1.online ? 1 : 0) + (s2.unlocked ? 1 : 0);
-      if (s1.busy && s1.data?.active_job) {
+      if (s1.busy && s2.busy) {
+        $("topDot").className = "dot busy";
+        const s2p = s2.live ? ` · Máy 2: ${s2.live.percent}%` : " · Máy 2 đang chạy";
+        $("topStatus").textContent = `Máy 1: ${s1.data?.active_job?.percent || 0}%${s2p}`;
+      } else if (s1.busy && s1.data?.active_job) {
         $("topDot").className = "dot busy";
         $("topStatus").textContent = `Máy 1: ${s1.data.active_job.anime} (${s1.data.active_job.percent}%)`;
       } else if (s2.busy) {
         $("topDot").className = "dot busy";
-        $("topStatus").textContent = "Máy 2 đang làm phim 24/7...";
+        $("topStatus").textContent = s2.live ? `Máy 2: ${s2.live.anime} (${s2.live.percent}%)` : "Máy 2 đang làm phim 24/7...";
       } else if (onlineCnt > 0) {
         $("topDot").className = "dot";
         $("topStatus").textContent = `Sẵn sàng (${onlineCnt}/2 máy chủ)`;
@@ -1153,13 +1326,13 @@
 
       $("txtAuto").textContent = target === "live"
         ? (s1.busy ? "Máy 1 bận · Chờ rảnh hoặc Máy 2" : "Sẽ chạy trên Máy chủ 1")
-        : (s2.unlocked ? "Sẽ chạy trên Máy chủ 2 (24/7)" : "Chờ Máy 1 rảnh hoặc Máy 2 mở khóa");
+        : (s2.unlocked ? (s2.busy ? "Cả 2 máy đang chạy phim" : "Sẽ chạy trên Máy chủ 2 (24/7)") : "Chờ Máy 1 rảnh hoặc Máy 2 mở khóa");
 
       const busy = (target === "live" && s1.busy) || (target === "cloud" && s2.busy);
       $("btnRunNow").disabled = busy;
       $("btnRunMan").disabled = busy;
       $("btnRunNow").textContent = busy
-        ? "Máy đang tự làm phim..."
+        ? "Cả 2 máy đang bận làm phim..."
         : (target === "live" ? "Tự tìm phim hot & chạy (Máy 1)" : "Tự tìm phim hot & chạy (Máy 2)");
       $("btnClearKey").classList.toggle("hidden", !getKey());
     }
@@ -1249,9 +1422,9 @@
           ref: "main",
           inputs: { anime: String(anime || ""), ep_start: String(epStart || 1), ep_end: String(epEnd || 8), urls: String(urls || ""), auto_upload: $("swUpload").checked ? "true" : "false" }
         });
-        toast("Máy chủ 2 (24/7) đã nhận lệnh! Tắt điện thoại máy vẫn chạy xuyên đêm.");
+        toast("Máy chủ 2 (24/7) đã nhận lệnh! Tiến độ chi tiết sẽ hiện ngay sau vài giây.");
         switchView("home");
-        setTimeout(() => pollServer2(true).then(syncTopControls), 2500);
+        setTimeout(() => pollServer2(true).then(syncTopControls), 3000);
       } catch (err) { toast(err.message); }
     }
 
@@ -1286,9 +1459,18 @@
 
     $("btnRunNow").onclick = () => startJob("", 1, $("selEps").value || 8, "");
     $("btnStop1").onclick = async () => { try { const r = await liveApi("/api/stop", { method: "POST" }); toast(r.message || "Đang dừng Máy chủ 1..."); tick(); } catch (e) { toast(e.message); } };
+    $("btnRefresh2").onclick = () => { toast("Đang cập nhật tiến độ Máy chủ 2..."); pollServer2(true).then(syncTopControls); };
     $("btnStop2").onclick = async () => {
-      if (!s2.runId || !getKey()) return;
-      try { await ghApi(`/actions/runs/${s2.runId}/cancel`, "POST"); toast("Đã gửi lệnh dừng Máy chủ 2."); setTimeout(() => pollServer2(true), 2500); } catch (e) { toast(e.message); }
+      if (!getKey()) return toast("Cần lưu mã GitHub trong Cài đặt để dừng Máy chủ 2.");
+      const ids = s2.activeIds && s2.activeIds.length ? s2.activeIds : (s2.runId ? [s2.runId] : []);
+      if (!ids.length) return;
+      try {
+        for (const id of ids) {
+          await ghApi(`/actions/runs/${id}/cancel`, "POST").catch(() => {});
+        }
+        toast(`Đã gửi lệnh dừng ${ids.length} lượt trên Máy chủ 2.`);
+        setTimeout(() => pollServer2(true).then(syncTopControls), 3000);
+      } catch (e) { toast(e.message); }
     };
 
     async function saveS1(patch, note) {
