@@ -526,6 +526,20 @@ def upload_youtube_clean(
     return json.loads(r.stdout)
 
 
+def check_copyright_youtube(video_id: str, wait_s: int = 0) -> dict[str, Any]:
+    """Read-only YouTube copyright check (rejection / Content ID country blocks). Never touches privacy."""
+    if not video_id:
+        return {"verdict": "error", "label": "Chưa có mã video YouTube"}
+    try:
+        r = subprocess.run(
+            ["python3", str(YT_UPLOADER), "check", "--video-id", video_id, "--wait", str(int(wait_s))],
+            capture_output=True, text=True, timeout=int(wait_s) + 120,
+        )
+        return json.loads(r.stdout.strip().splitlines()[-1])
+    except Exception as exc:
+        return {"verdict": "error", "label": f"Lỗi kiểm tra bản quyền: {str(exc)[:120]}", "video_id": video_id}
+
+
 def cleanup_if_full_series(
     record: dict[str, Any],
     proj_dir: Path | None = None,

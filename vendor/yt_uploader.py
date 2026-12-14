@@ -658,7 +658,79 @@ def build_parser() -> argparse.ArgumentParser:
     p_upload.add_argument("--no-notify", action="store_true", help="Do not notify subscribers")
     p_upload.set_defaults(func=cmd_upload)
 
+    p_check = sub.add_parser("check", help="Read-only copyright/processing check (never changes privacy)")
+    p_check.add_argument("--video-id", required=True)
+    p_check.add_argument("--wait", type=int, default=0, help="Max seconds to wait for YouTube processing")
+    p_check.set_defaults(func=cmd_check)
+
     return parser
+
+
+REASON_VI = {
+    "copyright": "Vi phạm bản quyền",
+    "duplicate": "Trùng video đã có",
+    "inappropriate": "Nội dung không phù hợp",
+    "legal": "Vấn đề pháp lý",
+    "termsOfUse": "Vi phạm điều khoản",
+    "trademark": "Vi phạm nhãn hiệu",
+    "uploaderAccountClosed": "Tài khoản bị đóng",
+    "uploaderAccountSuspended": "Tài khoản bị tạm khóa",
+    "length": "Video quá dài",
+}
+
+
+def _check_once(access_token: str, video_id: str) -> dict:
+    url = f"https://www.googleapis.com/youtube/v3/videos?part=status,contentDetails&id={video_id}"
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {access_token}"}, method="GET")
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        payload = json.loads(resp.read().decode("utf-8"))
+    items = payload.get("items", [])
+    if not items:
+        return {"verdict": "removed", "label": "Video đã bị gỡ hoặc không còn tồn tại", "video_id": video_id}
+    st = items[0].get("status", {})
+    rr = (items[0].get("contentDetails", {}) or {}).get("regionRestriction") or {}
+    upload_status = st.get("uploadStatus", "")
+    reason = st.get("rejectionReason") or st.get("failureReason") or ""
+    blocked = sorted(rr.get("blocked") or [])
+    allowed = sorted(rr.get("allowed") or [])
+    res = {
+        "video_id": video_id,
+        "upload_status": upload_status,
+        "privacy": st.get("privacyStatus", ""),
+        "reason": reason,
+        "blocked_regions": blocked,
+        "allowed_regions": allowed,
+    }
+    if upload_status in ("rejected", "failed", "deleted"):
+        res["verdict"] = "rejected"
+        res["label"] = f"YouTube chặn video: {REASON_VI.get(reason, reason or upload_status)}"
+    elif blocked or allowed:
+        vn_blocked = ("VN" in blocked) or (allowed and "VN" not in allowed)
+        res["verdict"] = "blocked_vn" if vn_blocked else "blocked_some"
+        where = "Việt Nam" if vn_blocked else f"{len(blocked)} nước"
+        res["label"] = f"Dính bản quyền: bị chặn xem ở {where}"
+    elif upload_status == "processed":
+        res["verdict"] = "clean"
+        res["label"] = "Sạch bản quyền"
+    else:
+        res["verdict"] = "processing"
+        res["label"] = "YouTube đang xử lý, chưa kiểm tra xong"
+    return res
+
+
+def cmd_check(args: argparse.Namespace) -> None:
+    deadline = time.time() + max(0, args.wait)
+    while True:
+        token = _get_valid_access_token()
+        try:
+            res = _check_once(token, args.video_id)
+        except urllib.error.HTTPError as exc:
+            res = {"verdict": "error", "label": f"Lỗi kiểm tra (HTTP {exc.code})", "video_id": args.video_id}
+        if res["verdict"] != "processing" or time.time() >= deadline:
+            break
+        time.sleep(30)
+    res["checked_at"] = int(time.time())
+    print(json.dumps(res, ensure_ascii=False))
 
 
 def main() -> None:

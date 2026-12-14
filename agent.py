@@ -32,6 +32,7 @@ from recap_agent import (
     render_episode,
     synth_voice,
     upload_youtube_clean,
+    check_copyright_youtube,
 )
 
 
@@ -662,6 +663,12 @@ def cmd_auto(args: argparse.Namespace) -> None:
             yt_url = up.get("url") or (f"https://youtu.be/{yt_id}" if yt_id else "")
             status_text = "Đã đăng YouTube (tắt thông báo)"
 
+        copyright_res: dict = {}
+        if yt_id:
+            rep.update("Đang tự kiểm tra bản quyền trên YouTube (chờ xử lý xong)...", step=7, percent=98)
+            copyright_res = check_copyright_youtube(yt_id, wait_s=900)
+            print(f"[COPYRIGHT] {copyright_res.get('label')}", flush=True)
+
         # Check AniList whether series is 100% FULL (FINISHED & done_up_to >= total_episodes)
         try:
             info = get_series_info(anime_name)
@@ -698,6 +705,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
             "series_full": bool(t_entry.get("series_full")),
             "cleaned_full": bool(clean_res["cleaned"]),
             "duration_text": dur_text,
+            "copyright": copyright_res or None,
             "youtube_url": yt_url,
             "youtube_id": yt_id,
             "status": status_text,

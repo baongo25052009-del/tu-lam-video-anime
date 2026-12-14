@@ -38,6 +38,7 @@ from recap_agent import (
     ai_vision_qa,
     assemble_all_in_one,
     build_qa_grids,
+    check_copyright_youtube,
     cleanup_if_full_series,
     generate_episode_storyboard,
     render_episode,
@@ -258,6 +259,7 @@ class AutoAnimeEngine:
                     "has_thumb": has_thumb,
                     "thumb_ver": thumb_ver,
                     "has_thumb_variants": has_thumb_variants,
+                    "copyright": item.get("copyright") or None,
                 })
             return {
                 "system": self.readiness(),
@@ -399,7 +401,52 @@ class AutoAnimeEngine:
             item["youtube_id"] = res.get("video_id", "")
             item["status"] = "Đã đăng YouTube (tắt thông báo)"
             self._save()
-        return {"youtube_url": yt_url, "message": "Đã đăng lên YouTube xong (tắt chuông)."}
+        self.check_copyright_async(job_id, wait_s=900)
+        return {"youtube_url": yt_url, "message": "Đã đăng lên YouTube xong (tắt chuông). Đang tự kiểm tra bản quyền..."}
+
+    def check_copyright(self, job_id: str, wait_s: int = 0) -> dict[str, Any]:
+        with self._lock:
+            item = next((c for c in self.state.get("completed", []) if c["id"] == job_id), None)
+            vid = (item or {}).get("youtube_id", "")
+            prev = dict((item or {}).get("copyright") or {})
+        if not item:
+            raise HTTPException(status_code=404, detail="Không tìm thấy video này.")
+        if not vid:
+            raise HTTPException(status_code=400, detail="Video chưa đăng YouTube nên chưa kiểm tra bản quyền được.")
+        res = check_copyright_youtube(vid, wait_s=wait_s)
+        res["first_at"] = prev.get("first_at") or res.get("checked_at") or int(time.time())
+        res["checked_at"] = res.get("checked_at") or int(time.time())
+        res["checked_text"] = _now_str()
+        with self._lock:
+            item["copyright"] = res
+            self._save()
+        return res
+
+    def check_copyright_async(self, job_id: str, wait_s: int = 0) -> None:
+        def _run() -> None:
+            try:
+                self.check_copyright(job_id, wait_s=wait_s)
+            except Exception:
+                pass
+        threading.Thread(target=_run, daemon=True).start()
+
+    def _recheck_copyright_due(self) -> None:
+        """Content ID can claim hours later: re-check every 6h during first 3 days after upload."""
+        now = int(time.time())
+        with self._lock:
+            items = [dict(c) for c in self.state.get("completed", []) if c.get("youtube_id")]
+        for it in items:
+            cr = it.get("copyright") or {}
+            if not cr:
+                self.check_copyright_async(it["id"])
+                continue
+            if cr.get("verdict") == "rejected" or cr.get("verdict") == "removed":
+                continue
+            since = now - int(cr.get("checked_at") or 0)
+            if cr.get("verdict") in ("processing", "error") and since >= 600:
+                self.check_copyright_async(it["id"])
+            elif now - int(cr.get("first_at") or now) < 72 * 3600 and since >= 6 * 3600:
+                self.check_copyright_async(it["id"])
 
     def _job_dirs(self, item: dict[str, Any]) -> tuple[Path, Path, Path, Path] | None:
         for key in ("thumb_path", "video_path"):
@@ -741,6 +788,8 @@ class AutoAnimeEngine:
                     self.active_job["youtube_url"] = yt_url
                     self.state["last_job"] = dict(self.active_job)
                 self._save()
+            if yt_id:
+                self.check_copyright_async(job_id, wait_s=900)
 
         except InterruptedError as exc:
             with self._lock:
@@ -865,6 +914,9 @@ class AutoAnimeEngine:
                     cfg = dict(self.state["settings"])
                     last_day = self.state.get("last_daily_date", "")
                     busy = self.is_running()
+                if time.time() - getattr(self, "_last_cr_check", 0.0) >= 600:
+                    self._last_cr_check = time.time()
+                    self._recheck_copyright_due()
                 if busy:
                     continue
                 # 1. Auto-watch tracked ongoing series for new episodes every 30 minutes
@@ -969,6 +1021,11 @@ def api_clean_full() -> JSONResponse:
 @app.post("/api/upload/{job_id}")
 def api_upload(job_id: str) -> JSONResponse:
     return JSONResponse(engine.upload_completed(job_id))
+
+
+@app.post("/api/copyright/{job_id}")
+def api_copyright(job_id: str) -> JSONResponse:
+    return JSONResponse(engine.check_copyright(job_id))
 
 
 @app.get("/api/thumbnails/{job_id}")

@@ -1870,6 +1870,17 @@
         const ytBtn = item.youtube_url
           ? `<a class="btn btn-primary btn-sm" href="${escA(item.youtube_url)}" target="_blank" rel="noopener">Mở YouTube ↗</a>`
           : (hasVid ? `<button class="btn btn-primary btn-sm" type="button" onclick="window.uploadCompleted('${escA(item.id)}')">Đăng YouTube</button>` : "");
+        const cr = item.copyright || null;
+        const crCls = !cr ? "pill-neutral"
+          : cr.verdict === "clean" ? "pill-ok"
+          : (cr.verdict === "processing" || cr.verdict === "error") ? "pill-warn"
+          : "pill-danger";
+        const crStatus = item.youtube_url
+          ? `<span class="pill ${crCls}" title="${escA(cr && cr.checked_text ? `Kiểm tra lúc ${cr.checked_text}` : "")}">Bản quyền: ${esc(cr ? cr.label.replace(/^Dính bản quyền: /, "") : "Đang chờ kiểm tra")}</span>`
+          : "";
+        const crBtn = item.youtube_url && item._live && s1.online && s1.base
+          ? `<button class="btn btn-secondary btn-sm" type="button" onclick="window.checkCopyright('${escA(item.id)}', this)">Kiểm tra bản quyền</button>`
+          : "";
         const thumbBtn = canThumbStudio
           ? `<button class="btn btn-info btn-sm" type="button" onclick="window.openThumbStudio('${escA(item.id)}','${escA(item.anime)}')">Ảnh bìa AI (3 mẫu)</button>`
           : "";
@@ -1879,8 +1890,8 @@
           ${thumb}
           <div>
             <h3>${esc(item.title || item.anime)}</h3>
-            <div class="vmeta">${ytStatus}${fileStatus}<span>${item.episodes || "?"} tập</span>${item.duration_text ? `<span>${esc(item.duration_text)}</span>` : ""}${item.created_at ? `<span>${esc(item.created_at)}</span>` : ""}</div>
-            <div class="vacts">${ytBtn}${thumbBtn}${preBtn}${dlBtn}</div>
+            <div class="vmeta">${ytStatus}${crStatus}${fileStatus}<span>${item.episodes || "?"} tập</span>${item.duration_text ? `<span>${esc(item.duration_text)}</span>` : ""}${item.created_at ? `<span>${esc(item.created_at)}</span>` : ""}</div>
+            <div class="vacts">${ytBtn}${crBtn}${thumbBtn}${preBtn}${dlBtn}</div>
           </div>
         </article>`;
       }).join("");
@@ -2075,6 +2086,15 @@
       toast("Đang đăng công khai lên YouTube (không báo người đăng ký cũ)...");
       try { const r = await liveApi(`/api/upload/${encodeURIComponent(id)}`, { method: "POST" }); toast(r.message || "Đã đăng YouTube xong!"); tick(); }
       catch (e) { toast(e.message); }
+    };
+    window.checkCopyright = async (id, btn) => {
+      if (btn) { btn.disabled = true; btn.textContent = "Đang kiểm tra..."; }
+      try {
+        const r = await liveApi(`/api/copyright/${encodeURIComponent(id)}`, { method: "POST" });
+        toast(`Bản quyền: ${r.label || "Đã kiểm tra"}`);
+        tick();
+      } catch (e) { toast(e.message); }
+      finally { if (btn) { btn.disabled = false; btn.textContent = "Kiểm tra bản quyền"; } }
     };
     window.openPreview = (id, title) => {
       $("modalTitle").textContent = title;
