@@ -327,7 +327,7 @@ def _pick_best_raw_frame(
         'Trả JSON: {"pick": 1, "focal_x": 0.62, "focal_y": 0.42, "has_bottom_hardsub": false, "text_zone": "bottom_left", "arrow_x": null, "arrow_y": null}'
     )
     try:
-        res, _ = router.generate_json(pick_prompt, images=[sheet], high_iq=True)
+        res, _ = router.generate_json(pick_prompt, images=[sheet], high_iq=False)
         if isinstance(res, list) and res and isinstance(res[0], dict):
             res = res[0]
         if not isinstance(res, dict):
@@ -556,11 +556,13 @@ def _compose_thumbnail_master(
     if not l1 and l2:
         l1, l2 = l2, ""
     zone = str(pick_meta.get("text_zone") or concept.get("text_zone") or "bottom_left")
+    if zone == "left" and float(pick_meta.get("focal_x") or 0.55) < 0.68:
+        zone = "bottom_left"
 
     margin_x = 84
-    max_text_w = int(W * (0.50 if zone == "left" else 0.67))
-    f1 = _fit_font_size(l1, max_text_w, start_size=154 if zone == "bottom_left" else 142, min_size=88) if l1 else None
-    f2 = _fit_font_size(l2, max_text_w, start_size=178 if zone == "bottom_left" else 158, min_size=94) if l2 else None
+    max_text_w = int(W * (0.44 if zone == "left" else 0.67))
+    f1 = _fit_font_size(l1, max_text_w, start_size=154 if zone == "bottom_left" else 138, min_size=88) if l1 else None
+    f2 = _fit_font_size(l2, max_text_w, start_size=178 if zone == "bottom_left" else 154, min_size=94) if l2 else None
 
     dummy = ImageDraw.Draw(canvas)
     h1 = (dummy.textbbox((0, 0), l1, font=f1, stroke_width=18)[3] - dummy.textbbox((0, 0), l1, font=f1, stroke_width=18)[1]) if (l1 and f1) else 0
@@ -569,9 +571,9 @@ def _compose_thumbnail_master(
     total_h = h1 + gap_y + h2
 
     if zone == "left":
-        start_y = max(230, int((H - total_h) * 0.56))
+        start_y = max(260, int((H - total_h) * 0.62))
     else:
-        start_y = H - 96 - total_h
+        start_y = H - 84 - total_h
 
     if l1 and f1:
         _draw_gradient_text(canvas, (margin_x, start_y), l1, f1, pal["line1"][0], pal["line1"][1], stroke_w=18, shadow_offset=(0, 12))
