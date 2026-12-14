@@ -8,14 +8,15 @@
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
-  "downloaded_eps": 0,
+  "downloaded_eps": 1,
   "series_total_eps": 12,
-  "percent": 8,
-  "message": "Đang tải song song 12 tập (1–12)...",
+  "percent": 9,
+  "message": "Đã tải xong tập 2 (301 MB) — hoàn thành 1/12 tập.",
   "started_at": "20:33 14/12/2026",
   "updated_at": "20:33 14/12/2026",
   "logs": [
-    "[20:33:36] Đang tải song song 12 tập (1–12)..."
+    "[20:33:36] Đang tải song song 12 tập (1–12)...",
+    "[20:33:52] Đã tải xong tập 2 (301 MB) — hoàn thành 1/12 tập."
   ],
   "error": "",
   "youtube_url": ""
