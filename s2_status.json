@@ -2,14 +2,14 @@
   "status": "running",
   "run_id": "49274623245",
   "anime": "Even the Student Council Has Its Holes!",
-  "step": 2,
-  "step_name": "Đọc lời thoại gốc",
+  "step": 3,
+  "step_name": "Xem cảnh & viết lời kể",
   "current_ep": 1,
   "total_eps": 10,
-  "percent": 21,
-  "message": "Đang đọc lời thoại & chụp khung hình tập 1/10...",
+  "percent": 22,
+  "message": "AI đang xem cảnh & viết lời kể tiếng Việt tập 1/10...",
   "started_at": "18:22 14/12/2026",
-  "updated_at": "18:27 14/12/2026",
+  "updated_at": "18:31 14/12/2026",
   "logs": [
     "[18:22:46] Đang tải song song 12 tập (1–12)...",
     "[18:23:08] Đã tải xong tập 2 (301 MB) — hoàn thành 1/12 tập.",
@@ -22,7 +22,8 @@
     "[18:26:22] Đã tải xong tập 9 (781 MB) — hoàn thành 8/12 tập.",
     "[18:26:50] Đã tải xong tập 8 (693 MB) — hoàn thành 9/12 tập.",
     "[18:27:02] Đã tải xong tập 10 (289 MB) — hoàn thành 10/12 tập.",
-    "[18:27:04] Đang đọc lời thoại & chụp khung hình tập 1/10..."
+    "[18:27:04] Đang đọc lời thoại & chụp khung hình tập 1/10...",
+    "[18:31:35] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/10..."
   ],
   "error": "",
   "youtube_url": ""
