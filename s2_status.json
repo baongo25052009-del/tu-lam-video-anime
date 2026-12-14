@@ -2,14 +2,14 @@
   "status": "running",
   "run_id": "49274623245",
   "anime": "Even the Student Council Has Its Holes!",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 3,
   "total_eps": 10,
-  "percent": 39,
-  "message": "Đang cắt ghép dựng hình 1080p tập 3/10...",
+  "percent": 40,
+  "message": "Đang tự kiểm tra lỗi hình & phụ đề tập 3/10...",
   "started_at": "18:22 14/12/2026",
-  "updated_at": "19:11 14/12/2026",
+  "updated_at": "19:13 14/12/2026",
   "logs": [
     "[18:22:46] Đang tải song song 12 tập (1–12)...",
     "[18:23:08] Đã tải xong tập 2 (301 MB) — hoàn thành 1/12 tập.",
@@ -35,7 +35,8 @@
     "[18:58:10] Đang đọc lời thoại & chụp khung hình tập 3/10...",
     "[19:01:44] AI đang xem cảnh & viết lời kể tiếng Việt tập 3/10...",
     "[19:02:21] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 3/10...",
-    "[19:11:02] Đang cắt ghép dựng hình 1080p tập 3/10..."
+    "[19:11:02] Đang cắt ghép dựng hình 1080p tập 3/10...",
+    "[19:13:39] Đang tự kiểm tra lỗi hình & phụ đề tập 3/10..."
   ],
   "error": "",
   "youtube_url": ""
