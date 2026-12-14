@@ -173,7 +173,7 @@ STEPS_VI = [
 class _CloudStatusReporter:
     """Publishes real-time plain-Vietnamese progress to `s2_status.json` on branch `s2-status` when running on GitHub Actions."""
 
-    def __init__(self, anime: str, total_eps: int) -> None:
+    def __init__(self, anime: str, total_eps: int, ep_start: int = 1, ep_end: int | None = None) -> None:
         import os
         import threading
         from datetime import datetime, timedelta, timezone
@@ -187,6 +187,7 @@ class _CloudStatusReporter:
         self._file_sha: str | None = None
         self._branch_ready = False
         now = datetime.now(self.tz).strftime("%H:%M %d/%m/%Y")
+        sel_end = ep_end if ep_end is not None else (ep_start + max(1, total_eps) - 1)
         self.state: dict = {
             "status": "running",
             "run_id": self.run_id,
@@ -195,6 +196,10 @@ class _CloudStatusReporter:
             "step_name": STEPS_VI[0],
             "current_ep": 0,
             "total_eps": total_eps,
+            "selected_start": ep_start,
+            "selected_end": sel_end,
+            "downloaded_eps": 0,
+            "series_total_eps": 0,
             "percent": 2,
             "message": "Máy chủ 24/7 đã khởi động xong, bắt đầu xử lý...",
             "started_at": now,
@@ -274,6 +279,10 @@ class _CloudStatusReporter:
         ep_now: int | None = None,
         anime: str | None = None,
         total_eps: int | None = None,
+        selected_start: int | None = None,
+        selected_end: int | None = None,
+        downloaded_eps: int | None = None,
+        series_total_eps: int | None = None,
         status: str | None = None,
         error: str | None = None,
         youtube_url: str | None = None,
@@ -286,6 +295,14 @@ class _CloudStatusReporter:
                 self.state["anime"] = anime
             if total_eps is not None:
                 self.state["total_eps"] = total_eps
+            if selected_start is not None:
+                self.state["selected_start"] = selected_start
+            if selected_end is not None:
+                self.state["selected_end"] = selected_end
+            if downloaded_eps is not None:
+                self.state["downloaded_eps"] = downloaded_eps
+            if series_total_eps is not None:
+                self.state["series_total_eps"] = series_total_eps
             if step is not None:
                 self.state["step"] = step
                 self.state["step_name"] = STEPS_VI[min(max(step - 1, 0), len(STEPS_VI) - 1)]
@@ -457,7 +474,12 @@ def cmd_auto(args: argparse.Namespace) -> None:
     ep_end = max(ep_start, int(args.ep_end))
     raw_urls = [ln.strip() for ln in (args.urls or "").splitlines() if ln.strip().startswith(("http://", "https://", "magnet:"))]
 
-    rep = _CloudStatusReporter(anime_name, len(raw_urls) if raw_urls else (ep_end - ep_start + 1))
+    rep = _CloudStatusReporter(
+        anime_name,
+        len(raw_urls) if raw_urls else (ep_end - ep_start + 1),
+        ep_start=ep_start,
+        ep_end=ep_end,
+    )
 
     try:
         if args.check_new_eps and not anime_name and not raw_urls:
@@ -479,7 +501,10 @@ def cmd_auto(args: argparse.Namespace) -> None:
             ep_end = int(found["ep_end"])
             rep.update(
                 f"Phát hiện tập mới {anime_name}: tập {ep_start}–{ep_end}! Bắt đầu tải...",
-                step=1, percent=7, anime=anime_name, total_eps=(ep_end - ep_start + 1),
+                step=1, percent=7, anime=anime_name,
+                total_eps=(ep_end - ep_start + 1),
+                selected_start=ep_start, selected_end=ep_end,
+                series_total_eps=int((found.get("info") or {}).get("total_episodes") or 0),
             )
         elif not anime_name and not raw_urls:
             rep.update("Đang tự tìm bộ phim đang hot chưa từng làm...", step=1, percent=4)
@@ -492,10 +517,21 @@ def cmd_auto(args: argparse.Namespace) -> None:
             rep.update(
                 f"Đã chọn bộ đang hot: {anime_name} ({ep_end} tập).",
                 step=1, percent=7, anime=anime_name, total_eps=ep_end,
+                selected_start=ep_start, selected_end=ep_end,
             )
         elif not anime_name:
             anime_name = "Anime Tu Dong"
             rep.update("Bắt đầu tải phim từ danh sách link dán vào...", step=1, percent=7, anime=anime_name)
+
+        # Look up series total episode count up front so status card shows accurate total
+        series_total_eps = 0
+        try:
+            pre_info = get_series_info(anime_name)
+            series_total_eps = int(pre_info.get("total_episodes") or 0)
+            if series_total_eps:
+                rep.state["series_total_eps"] = series_total_eps
+        except Exception:
+            pass
 
         router = FreeLLMRouter()
         slug = _slug(anime_name)
@@ -518,7 +554,10 @@ def cmd_auto(args: argparse.Namespace) -> None:
         else:
             eps = list(range(ep_start, ep_end + 1))
             done_dl = 0
-            rep.update(f"Đang tải song song {len(eps)} tập ({ep_start}–{ep_end})...", step=1, percent=8, ep_now=1)
+            rep.update(
+                f"Đang tải song song {len(eps)} tập ({ep_start}–{ep_end})...",
+                step=1, percent=8, ep_now=1, selected_start=ep_start, selected_end=ep_end, series_total_eps=series_total_eps,
+            )
 
             def _on_ep(ep_num: int, p: Path) -> None:
                 nonlocal done_dl
@@ -526,7 +565,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 mb = p.stat().st_size / (1024 * 1024)
                 rep.update(
                     f"Đã tải xong tập {ep_num} ({mb:.0f} MB) — hoàn thành {done_dl}/{len(eps)} tập.",
-                    step=1, percent=8 + int(12 * done_dl / len(eps)), ep_now=done_dl,
+                    step=1, percent=8 + int(12 * done_dl / len(eps)), ep_now=done_dl, downloaded_eps=done_dl,
                 )
 
             try:
@@ -541,6 +580,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
             raise RuntimeError(f"Không tải được tập nào cho {anime_name}.")
 
         total_eps = len(raw_files)
+        rep.state["downloaded_eps"] = total_eps
+        rep.state["total_eps"] = total_eps
         ep_mp4s: list[Path] = []
         prev_summary = ""
         for idx, vpath in enumerate(raw_files, 1):
