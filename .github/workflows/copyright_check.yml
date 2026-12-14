@@ -19,18 +19,51 @@ jobs:
       - name: Tải mã nguồn
         uses: actions/checkout@v4
 
-      - name: Cài Python 3.12
+      - name: Cài Python 3.12 (ARM64)
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Kiểm tra bản quyền từ YouTube Data API
+      - name: Kiểm tra bản quyền từ YouTube Data API (0 phụ thuộc)
         env:
           YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
           YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
           VID: ${{ github.event.inputs.video_id }}
         run: |
-          python3 agent.py check-copyright --video-id "$VID" --history done_history.json --wait-s 0
+          python3 - <<'PY'
+          import datetime, json, os, pathlib, subprocess, sys
+
+          vid = os.environ["VID"].strip()
+          p = subprocess.run(
+              [sys.executable, "vendor/yt_uploader.py", "check", "--video-id", vid, "--wait", "0"],
+              capture_output=True, text=True, check=False,
+          )
+          raw = (p.stdout or "").strip()
+          res = None
+          for ln in reversed(raw.splitlines()):
+              if ln.strip().startswith("{"):
+                  try:
+                      res = json.loads(ln.strip())
+                      break
+                  except Exception:
+                      pass
+          if not res:
+              res = {"verdict": "error", "label": (p.stderr or raw or "Lỗi kiểm tra YouTube")[:160]}
+          vn_now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)))
+          res["checked_text"] = vn_now.strftime("%H:%M %d/%m/%Y")
+
+          hf = pathlib.Path("done_history.json")
+          hist = json.loads(hf.read_text(encoding="utf-8")) if hf.exists() else []
+          updated = False
+          for it in hist:
+              if str(it.get("youtube_id") or "") == vid or vid in str(it.get("youtube_url") or ""):
+                  it["copyright"] = res
+                  it["youtube_id"] = vid
+                  updated = True
+          if updated:
+              hf.write_text(json.dumps(hist, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print("CHECK_RESULT:", json.dumps({"video_id": vid, "updated": updated, "copyright": res}, ensure_ascii=False))
+          PY
 
       - name: Lưu kết quả bản quyền vào done_history.json
         run: |
