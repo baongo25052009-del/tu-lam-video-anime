@@ -292,6 +292,45 @@ class FreeLLMRouter:
         system: str = "",
         images: list[str | Path] | None = None,
         high_iq: bool = True,
+        expect_dict: bool = True,
     ) -> tuple[Any, str]:
-        text, provider = self.generate(prompt, system=system, images=images, want_json=True, high_iq=high_iq)
-        return _extract_json(text), provider
+        img_paths = [Path(x) for x in (images or []) if Path(x).is_file()]
+        chain = self._build_chain(need_vision=bool(img_paths), high_iq=high_iq)
+        if not chain:
+            return self.generate(prompt, system=system, images=images, want_json=True, high_iq=high_iq)
+
+        errors: list[str] = []
+        for name, fn in chain:
+            try:
+                text = fn(system, prompt, img_paths, True)
+                if not text or not text.strip():
+                    continue
+                parsed = _extract_json(text)
+                if expect_dict:
+                    parsed = _coerce_json_dict(parsed)
+                return parsed, name
+            except urllib.error.HTTPError as exc:
+                raw = exc.read().decode("utf-8", errors="replace")[:200]
+                errors.append(f"{name}: HTTP {exc.code} {raw}")
+                if exc.code == 429:
+                    time.sleep(1.0)
+            except Exception as exc:
+                errors.append(f"{name}: {exc}")
+        raise RuntimeError("Tất cả provider miễn phí đều lỗi/hết hạn mức JSON:\n" + "\n".join(errors))
+
+
+def _coerce_json_dict(parsed: Any) -> dict[str, Any]:
+    """Ensure LLM JSON output is always a dict, unwrapping/wrapping common Gemini list shapes."""
+    if isinstance(parsed, dict):
+        return parsed
+    if isinstance(parsed, list):
+        dicts = [x for x in parsed if isinstance(x, dict)]
+        if len(dicts) == 1 and any(k in dicts[0] for k in ("beats", "concepts", "title", "pick", "recommended", "passed")):
+            return dicts[0]
+        if dicts and any(("clips" in x or "text" in x) for x in dicts):
+            return {"beats": dicts}
+        if dicts and any(("hook_line1" in x or "unique_premise" in x) for x in dicts):
+            return {"concepts": dicts}
+        if dicts:
+            return dicts[0]
+    raise ValueError(f"LLM trả JSON không phải object ({type(parsed).__name__})")
