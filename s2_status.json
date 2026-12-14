@@ -4,13 +4,15 @@
   "anime": "Even the Student Council Has Its Holes!",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 0,
+  "current_ep": 1,
   "total_eps": 12,
-  "percent": 2,
-  "message": "Máy chủ 24/7 đã khởi động xong, bắt đầu xử lý...",
+  "percent": 8,
+  "message": "Đang tải song song 12 tập (1–12)...",
   "started_at": "18:22 14/12/2026",
   "updated_at": "18:22 14/12/2026",
-  "logs": [],
+  "logs": [
+    "[18:22:46] Đang tải song song 12 tập (1–12)..."
+  ],
   "error": "",
   "youtube_url": ""
 }
