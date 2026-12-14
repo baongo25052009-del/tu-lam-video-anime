@@ -4,14 +4,14 @@
   "anime": "Even the Student Council Has Its Holes!",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 5,
+  "current_ep": 6,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
-  "downloaded_eps": 5,
+  "downloaded_eps": 6,
   "series_total_eps": 12,
-  "percent": 13,
-  "message": "Đã tải xong tập 6 (706 MB) — hoàn thành 5/12 tập.",
+  "percent": 14,
+  "message": "Đã tải xong tập 5 (691 MB) — hoàn thành 6/12 tập.",
   "started_at": "20:33 14/12/2026",
   "updated_at": "20:36 14/12/2026",
   "logs": [
@@ -20,7 +20,8 @@
     "[20:34:02] Đã tải xong tập 3 (287 MB) — hoàn thành 2/12 tập.",
     "[20:34:03] Đã tải xong tập 1 (301 MB) — hoàn thành 3/12 tập.",
     "[20:36:12] Đã tải xong tập 4 (674 MB) — hoàn thành 4/12 tập.",
-    "[20:36:15] Đã tải xong tập 6 (706 MB) — hoàn thành 5/12 tập."
+    "[20:36:15] Đã tải xong tập 6 (706 MB) — hoàn thành 5/12 tập.",
+    "[20:36:31] Đã tải xong tập 5 (691 MB) — hoàn thành 6/12 tập."
   ],
   "error": "",
   "youtube_url": ""
