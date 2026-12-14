@@ -29,8 +29,8 @@ from pathlib import Path
 
 VOICE_DEFAULT = "vi-VN-HoaiMyNeural"
 RATE_DEFAULT = "+22%"
-MAX_SHOT_SEC = 3.5
-MIN_SHOT_SEC = 1.2
+MAX_SHOT_SEC = 2.8
+MIN_SHOT_SEC = 1.1
 
 
 def run(cmd: list[str], timeout: int = 1800) -> subprocess.CompletedProcess:
@@ -438,33 +438,35 @@ def _build_shot_plan(sb: dict) -> list[dict]:
                 b_hi = nc["start"] + (j + 1) * bucket
                 shot_specs.append((nc, b_lo, b_hi, bucket))
 
-        # Distribute beat_frames across shots: uniform within MAX_SHOT_SEC (adjusting speed smoothly if needed)
+        # Distribute beat_frames across shots with crisp editorial rhythm (<= 2.8s, 1.06-1.09x tempo, subtle jump-cuts)
         base_f, rem_f = divmod(beat_frames, len(shot_specs))
         for k, (nc, b_lo, b_hi, bucket) in enumerate(shot_specs):
             sf = base_f + (1 if k < rem_f else 0)
             if sf < 1:
                 continue
             render_dur = sf / 30.0
-            req_speed = float(nc["speed"]) if nc["speed"] is not None else 1.0
+            default_spd = 1.06 if (len(shots) % 2 == 0) else 1.09
+            req_speed = float(nc["speed"]) if nc["speed"] is not None else default_spd
             avail = max(0.3, b_hi - b_lo)
 
-            # Pick strictly non-overlapping slice inside [b_lo, b_hi]
+            # Pick strictly non-overlapping slice inside [b_lo, b_hi] with editorial jump-cut offset when slack allows
             if avail >= render_dur * req_speed:
-                # Center/progress smoothly inside bucket: first shot starts at b_lo, last ends near b_hi
                 slack = avail - render_dur * req_speed
-                frac = (k / max(1, len(shot_specs) - 1)) if len(shot_specs) > 1 else 0.0
-                s_start = b_lo + slack * frac
+                frac = ((k + 0.35) / len(shot_specs)) if len(shot_specs) > 1 else 0.2
+                s_start = b_lo + slack * min(1.0, frac)
                 src_dur = render_dur * req_speed
                 speed = req_speed
             else:
-                # Smoothly adjust speed down (floor 0.76x) so entire unique bucket plays without looping
+                # Smoothly adjust speed down (floor 0.78x) so entire unique bucket plays without looping
                 s_start = b_lo
                 src_dur = avail
-                speed = max(0.76, avail / render_dur)
+                speed = max(0.78, avail / render_dur)
 
             zoom = nc.get("zoom")
             if zoom is None:
-                zoom = 1.07 if (len(shots) % 2 == 0) else 1.11
+                zoom = 1.08 if (len(shots) % 2 == 0) else 1.14
+            pan_pattern = ((0.50, 0.48), (0.56, 0.44), (0.44, 0.50), (0.54, 0.52))
+            px, py = pan_pattern[len(shots) % len(pan_pattern)]
 
             shots.append({
                 "index": len(shots),
@@ -475,6 +477,8 @@ def _build_shot_plan(sb: dict) -> list[dict]:
                 "clip_span": round(avail, 3),
                 "hflip": nc.get("hflip"),
                 "zoom": float(zoom),
+                "pan_x": px,
+                "pan_y": py,
                 "speed": round(float(speed), 4),
                 "frames": sf,
                 "render_dur": round(render_dur, 4),
@@ -524,17 +528,21 @@ def cmd_render(args: argparse.Namespace) -> None:
         clip_out = clips_dir / f"shot_{i:04d}.mp4"
         zoom = float(sh["zoom"])
         speed = float(sh["speed"])
+        px = float(sh.get("pan_x", 0.50))
+        py = float(sh.get("pan_y", 0.48))
         use_hflip = args.hflip if sh["hflip"] is None else bool(sh["hflip"])
 
         req_src_dur = sh["render_dur"] * speed
         if sh["clip_span"] < req_src_dur and sh["clip_span"] > 0.6:
-            speed = max(0.75, sh["clip_span"] / sh["render_dur"])
+            speed = max(0.76, sh["clip_span"] / sh["render_dur"])
 
+        sw = max(1920, int(round(1920 * zoom / 2.0)) * 2)
+        sh_px = max(1080, int(round(1080 * zoom / 2.0)) * 2)
         vf_parts = [
             f"setpts=PTS/{speed:.4f}",
-            f"scale=iw*{zoom:.3f}:ih*{zoom:.3f}:flags=bilinear",
-            "crop=1920:1080:(iw-1920)/2:(ih-1080)/2",
-            "eq=contrast=1.04:saturation=1.08:brightness=0.01",
+            f"scale={sw}:{sh_px}:force_original_aspect_ratio=increase:flags=bilinear",
+            f"crop=1920:1080:trunc((iw-1920)*{px:.2f}):trunc((ih-1080)*{py:.2f})",
+            "eq=contrast=1.06:saturation=1.10:gamma=1.02:brightness=0.01",
             "fps=30",
         ]
         if use_hflip:

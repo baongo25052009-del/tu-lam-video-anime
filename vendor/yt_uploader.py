@@ -663,7 +663,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_check.add_argument("--wait", type=int, default=0, help="Max seconds to wait for YouTube processing")
     p_check.set_defaults(func=cmd_check)
 
+    p_del = sub.add_parser("delete", help="Delete a YouTube video (used to remove private copyright-test or blocked uploads)")
+    p_del.add_argument("--video-id", required=True)
+    p_del.set_defaults(func=cmd_delete)
+
     return parser
+
+
+def cmd_delete(args: argparse.Namespace) -> None:
+    token = _get_valid_access_token()
+    url = f"https://www.googleapis.com/youtube/v3/videos?id={urllib.parse.quote(args.video_id)}"
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"}, method="DELETE")
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            ok = resp.status in (200, 204)
+            print(json.dumps({"deleted": ok, "video_id": args.video_id, "status": resp.status}))
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode("utf-8", errors="replace")[:250]
+        print(json.dumps({"deleted": exc.code == 404, "video_id": args.video_id, "status": exc.code, "detail": raw}))
 
 
 REASON_VI = {

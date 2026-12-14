@@ -38,6 +38,98 @@ def _anilist_query(query: str, variables: dict[str, Any]) -> dict[str, Any]:
         return json.loads(resp.read().decode("utf-8"))
 
 
+HIGH_RISK_COPYRIGHT_TERMS = (
+    "black clover", "one piece", "naruto", "boruto", "bleach", "dragon ball",
+    "detective conan", "case closed", "meitantei conan", "pokemon", "pokémon",
+    "kimetsu no yaiba", "demon slayer", "jujutsu kaisen", "shingeki no kyojin",
+    "attack on titan", "boku no hero", "my hero academia", "chainsaw man",
+    "spy x family", "spy×family", "doraemon", "crayon shin-chan", "sazae-san",
+    "gintama", "hunter x hunter", "fullmetal alchemist", "jojo's bizarre",
+    "sword art online", "mobile suit gundam", "yu-gi-oh", "digimon",
+    "sailor moon", "haikyuu", "haikyu!!", "slam dunk", "captain tsubasa",
+    "kingdom", "fairy tail", "blue lock", "oshinoko", "oshi no ko",
+)
+HIGH_RISK_STUDIOS = {"toei animation", "tv tokyo", "tms entertainment", "shin-ei animation"}
+
+
+def is_high_risk_copyright(title: str, alt_title: str = "", studios: list[str] | None = None) -> bool:
+    """Return True if franchise or main studio is notoriously strict with worldwide Content ID blocks."""
+    combo = f"{title} {alt_title}".lower()
+    if any(term in combo for term in HIGH_RISK_COPYRIGHT_TERMS):
+        return True
+    for st in (studios or []):
+        if str(st).strip().lower() in HIGH_RISK_STUDIOS:
+            return True
+    return False
+
+
+def load_copyright_blacklist(path: Path) -> set[str]:
+    if not path.exists():
+        return set()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(data, list):
+            out = set()
+            for x in data:
+                nm = x.get("anime", "") if isinstance(x, dict) else str(x)
+                if nm.strip():
+                    out.add(nm.strip().lower())
+            return out
+    except Exception:
+        pass
+    return set()
+
+
+def add_copyright_blacklist(path: Path, anime_name: str, reason: str = "") -> list[dict[str, Any]]:
+    from datetime import datetime, timedelta, timezone
+
+    items: list[dict[str, Any]] = []
+    if path.exists():
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(raw, list):
+                items = [x for x in raw if isinstance(x, dict)]
+        except Exception:
+            pass
+    low = anime_name.strip().lower()
+    if low and not any(str(x.get("anime", "")).strip().lower() == low for x in items):
+        items.insert(0, {
+            "anime": anime_name.strip(),
+            "reason": reason or "Dính bản quyền YouTube",
+            "blocked_at": datetime.now(timezone(timedelta(hours=7))).strftime("%d/%m/%Y"),
+        })
+        path.write_text(json.dumps(items, indent=2, ensure_ascii=False), encoding="utf-8")
+    return items
+
+
+def resolve_aired_episodes(anime_name: str, ep_start: int = 1, max_cap: int = 24) -> tuple[int, dict[str, Any]]:
+    """
+    Resolve how many episodes have actually aired & are available right now ("ra bao nhiêu tập làm bấy nhiêu").
+    Caps a single video at `max_cap` (24 eps) so 100-episode shows don't exceed YouTube/runner limits.
+    """
+    info = get_series_info(anime_name)
+    aired = int(info.get("aired_episodes") or 0)
+    total = int(info.get("total_episodes") or 0)
+    names = [anime_name, info.get("search_name", ""), info.get("alt_search", "")]
+
+    if aired >= ep_start:
+        ep_end = min(aired, ep_start + max_cap - 1)
+        # Verify the last episode actually exists on Nyaa/TokyoTosho; trim back if AniList is 1 ep ahead of fansubs
+        while ep_end > ep_start and not _episode_downloadable(names, ep_end):
+            ep_end -= 1
+        return max(ep_start, ep_end), info
+
+    # Fallback when AniList hasn't populated aired count yet: probe upward directly
+    cap = min(total, ep_start + max_cap - 1) if total >= ep_start else (ep_start + min(12, max_cap) - 1)
+    found_end = ep_start
+    for ep in range(ep_start, cap + 1):
+        if _episode_downloadable(names, ep):
+            found_end = ep
+        elif ep > ep_start:
+            break
+    return found_end, info
+
+
 def trending_anime(limit: int = 10) -> list[dict[str, Any]]:
     q = """
     query($perPage: Int) {
@@ -47,6 +139,8 @@ def trending_anime(limit: int = 10) -> list[dict[str, Any]]:
           title { romaji english native }
           episodes
           status
+          nextAiringEpisode { episode airingAt }
+          studios(isMain: true) { nodes { name } }
           averageScore
           seasonYear
           genres
@@ -69,6 +163,8 @@ def search_anime(query: str, limit: int = 8) -> list[dict[str, Any]]:
           title { romaji english native }
           episodes
           status
+          nextAiringEpisode { episode airingAt }
+          studios(isMain: true) { nodes { name } }
           averageScore
           seasonYear
           genres
@@ -169,7 +265,7 @@ def _episode_downloadable(names: list[str], ep: int) -> str | None:
     return None
 
 
-def find_new_episode_batch(entry: dict[str, Any], max_batch: int = 8) -> dict[str, Any] | None:
+def find_new_episode_batch(entry: dict[str, Any], max_batch: int = 24) -> dict[str, Any] | None:
     """
     Check if a tracked anime has newly released episodes beyond `done_up_to`.
     Updates `entry` metadata in-place and returns {anime, search_name, ep_start, ep_end, info} or None.
@@ -199,8 +295,9 @@ def find_new_episode_batch(entry: dict[str, Any], max_batch: int = 8) -> dict[st
     if not matched_q:
         return None
 
-    # Probe how many consecutive new episodes are ready (up to max_batch or aired_episodes)
-    cap = next_ep + max_batch - 1
+    # Probe ALL consecutive newly aired episodes (up to max_batch or aired_episodes)
+    eff_batch = max_batch if max_batch > 0 else 24
+    cap = next_ep + eff_batch - 1
     if total_eps > 0:
         cap = min(cap, total_eps)
     if info.get("aired_episodes", 0) >= next_ep:
@@ -234,10 +331,20 @@ def _size_mb(size_str: str) -> float:
     return val
 
 
-def pick_best_hot_anime(skip_titles: set[str], target_eps: int = 8) -> dict[str, Any]:
-    """Automatically choose the hottest trending anime not yet made that has fast, well-seeded downloads."""
-    skip_low = {s.strip().lower() for s in skip_titles if s.strip()}
-    candidates = trending_anime(limit=25)
+def pick_best_hot_anime(
+    skip_titles: set[str],
+    target_eps: int = 0,
+    blacklist: set[str] | None = None,
+    max_cap: int = 24,
+) -> dict[str, Any]:
+    """
+    Choose the hottest trending anime not yet made that:
+      - is NOT in copyright blacklist and NOT a notoriously strict worldwide-block franchise/studio
+      - has fast, well-seeded downloads right now
+      - when target_eps <= 0: takes ALL aired episodes available right now (up to max_cap=24).
+    """
+    skip_low = {s.strip().lower() for s in (skip_titles | (blacklist or set())) if s and s.strip()}
+    candidates = trending_anime(limit=35)
     for m in candidates:
         t_en = (m.get("title") or {}).get("english") or ""
         t_ro = (m.get("title") or {}).get("romaji") or ""
@@ -246,9 +353,22 @@ def pick_best_hot_anime(skip_titles: set[str], target_eps: int = 8) -> dict[str,
             continue
         if t_en.lower() in skip_low or t_ro.lower() in skip_low or title.lower() in skip_low:
             continue
-        eps_avail = m.get("episodes") or target_eps
-        if eps_avail < 2:
+        studios = [n.get("name", "") for n in ((m.get("studios") or {}).get("nodes") or [])]
+        if is_high_risk_copyright(t_en, t_ro, studios):
             continue
+
+        status = str(m.get("status") or "").upper()
+        total_eps = int(m.get("episodes") or 0)
+        nxt = m.get("nextAiringEpisode") or {}
+        if status == "FINISHED" and total_eps > 0:
+            aired = total_eps
+        elif nxt and nxt.get("episode"):
+            aired = max(0, int(nxt["episode"]) - 1)
+        else:
+            aired = total_eps
+        if aired < 2:
+            continue
+
         # Verify at least ep 1 has active seeders (>= 5) right now
         for q_name in dict.fromkeys([t_en, t_ro]):
             if not q_name:
@@ -258,15 +378,22 @@ def pick_best_hot_anime(skip_titles: set[str], target_eps: int = 8) -> dict[str,
             except Exception:
                 hits = []
             if hits and hits[0]["seeders"] >= 5:
+                want_end = min(max_cap, aired) if target_eps <= 0 else min(target_eps, aired)
+                while want_end > 1 and not _episode_downloadable([q_name, t_en, t_ro], want_end):
+                    want_end -= 1
+                if want_end < 2:
+                    continue
                 return {
                     "title": title,
                     "search_name": q_name,
-                    "episodes": min(target_eps, int(eps_avail)),
+                    "episodes": want_end,
+                    "aired_episodes": aired,
+                    "total_episodes": total_eps,
                     "cover": (m.get("coverImage") or {}).get("large") or "",
                     "score": m.get("averageScore"),
                     "year": m.get("seasonYear"),
                 }
-    raise RuntimeError("Hiện chưa tìm thấy phim mới đang hot có đủ nguồn tải nhanh, thử chọn tên phim trực tiếp.")
+    raise RuntimeError("Hiện chưa tìm thấy phim mới an toàn bản quyền có đủ nguồn tải nhanh, thử chọn tên phim trực tiếp.")
 
 
 def _matches_exact_episode(title: str, ep: int) -> bool:
@@ -566,11 +693,14 @@ def auto_download_episodes(
     out_dir: Path,
     max_workers: int = 3,
     on_ep_done: Any = None,
+    missing_out: list[int] | None = None,
 ) -> list[Path]:
     """Automatically find and download requested episodes in parallel (3 at a time) via .torrent."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
     out_dir.mkdir(parents=True, exist_ok=True)
+    if missing_out is not None:
+        missing_out.clear()
     if len(eps) <= 1 or max_workers <= 1:
         saved = []
         for ep in eps:
@@ -594,9 +724,9 @@ def auto_download_episodes(
             except Exception as exc:
                 errors[ep] = exc
 
+    if missing_out is not None and errors:
+        missing_out.extend(sorted(errors.keys()))
     ordered = [results[ep] for ep in sorted(results)]
-    if len(ordered) >= 2:
-        return ordered
     if ordered:
         return ordered
     first_ep = min(errors)

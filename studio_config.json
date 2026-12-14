@@ -3,5 +3,8 @@
   "auto_follow_new_eps": true,
   "auto_clean_full": true,
   "auto_upload": true,
-  "ep_count": 12
+  "test_copyright_first": true,
+  "cadence_days": 2,
+  "ep_count": 0,
+  "last_auto_date": ""
 }

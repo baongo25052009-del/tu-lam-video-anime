@@ -20,9 +20,9 @@ on:
         required: false
         default: "1"
       ep_end:
-        description: "Đến tập"
+        description: "Đến tập (0 = tự động làm toàn bộ tập đã ra)"
         required: false
-        default: "8"
+        default: "0"
       urls:
         description: "Link tải phim (không bắt buộc, mỗi dòng 1 link)"
         required: false
@@ -31,6 +31,10 @@ on:
         description: "Tự đăng YouTube (tắt thông báo)"
         required: false
         default: "true"
+      publish_mode:
+        description: "Chế độ đăng riêng cho video này: public | private"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -47,7 +51,7 @@ jobs:
       - name: Tải mã nguồn mới nhất
         uses: actions/checkout@v4
 
-      - name: Kiểm tra nhanh chế độ & tập mới (5 giây)
+      - name: Kiểm tra nhanh chế độ, lịch ngày & tập mới (5 giây)
         id: gate
         env:
           EV_NAME: ${{ github.event_name }}
@@ -57,17 +61,33 @@ jobs:
           IN_EP_END: ${{ github.event.inputs.ep_end }}
           IN_URLS: ${{ github.event.inputs.urls }}
           IN_UPLOAD: ${{ github.event.inputs.auto_upload }}
+          IN_PUB_MODE: ${{ github.event.inputs.publish_mode }}
         run: |
           python3 - <<'PY'
-          import json, os, subprocess
+          import datetime, json, os, pathlib
 
           ev = os.environ.get("EV_NAME", "")
           mode = (os.environ.get("IN_MODE") or "").strip()
           anime = (os.environ.get("IN_ANIME") or "").strip()
           urls = (os.environ.get("IN_URLS") or "").strip()
           ep_s = (os.environ.get("IN_EP_START") or "1").strip()
-          ep_e = (os.environ.get("IN_EP_END") or "8").strip()
+          ep_e = (os.environ.get("IN_EP_END") or "0").strip()
           up = (os.environ.get("IN_UPLOAD") or "true").strip()
+          pub_in = (os.environ.get("IN_PUB_MODE") or "").strip().lower()
+
+          cfg = {
+              "auto_pick_mode": False, "auto_follow_new_eps": True, "auto_clean_full": True,
+              "auto_upload": True, "test_copyright_first": True, "cadence_days": 2,
+              "ep_count": 0, "last_auto_date": "",
+          }
+          cfg_p = pathlib.Path("studio_config.json")
+          if cfg_p.exists():
+              try:
+                  cfg.update(json.loads(cfg_p.read_text(encoding="utf-8")))
+              except Exception:
+                  pass
+          test_cr = bool(cfg.get("test_copyright_first", True))
+          eff_pub = pub_in if pub_in in ("public", "private") else ("public" if up != "false" else "private")
 
           if ev == "workflow_dispatch" and mode != "check_new_eps":
               out = {
@@ -77,23 +97,20 @@ jobs:
                   "ep_end": ep_e,
                   "urls": urls,
                   "auto_upload": up != "false",
-                  "check_new_eps": False,
+                  "publish_mode": eff_pub,
+                  "test_copyright": test_cr,
                   "reason": f"Chạy theo lệnh từ web ({anime or 'Tự chọn phim hot'})",
               }
           else:
-              import pathlib
-              from anime_finder import find_new_episode_batch
+              from anime_finder import find_new_episode_batch, load_copyright_blacklist
 
-              cfg = {"auto_pick_mode": False, "auto_follow_new_eps": True, "auto_clean_full": True, "auto_upload": True, "ep_count": 8}
-              cfg_p = pathlib.Path("studio_config.json")
-              if cfg_p.exists():
-                  try:
-                      cfg.update(json.loads(cfg_p.read_text(encoding="utf-8")))
-                  except Exception:
-                      pass
               tr_p = pathlib.Path("tracked_series.json")
               tracked = json.loads(tr_p.read_text(encoding="utf-8")) if tr_p.exists() else []
-              ep_cnt = max(2, min(16, int(cfg.get("ep_count") or 8)))
+              bl_set = load_copyright_blacklist(pathlib.Path("copyright_blacklist.json"))
+              raw_ep_cnt = int(cfg.get("ep_count") if cfg.get("ep_count") is not None else 0)
+              ep_cnt = 0 if raw_ep_cnt <= 0 else max(2, min(24, raw_ep_cnt))
+              cadence = max(0, int(cfg.get("cadence_days") if cfg.get("cadence_days") is not None else 2))
+
               out = {
                   "should_run": False,
                   "anime": "",
@@ -101,14 +118,18 @@ jobs:
                   "ep_end": str(ep_cnt),
                   "urls": "",
                   "auto_upload": bool(cfg.get("auto_upload", True)),
+                  "publish_mode": "public" if cfg.get("auto_upload", True) else "private",
+                  "test_copyright": test_cr,
                   "reason": "Chế độ tự động chọn phim đang TẮT và chưa có tập mới.",
               }
               if cfg.get("auto_follow_new_eps", True) or mode == "check_new_eps":
                   for entry in tracked:
                       if not entry.get("auto_follow", True) or entry.get("series_full"):
                           continue
+                      if str(entry.get("anime", "")).strip().lower() in bl_set:
+                          continue
                       try:
-                          batch = find_new_episode_batch(entry, max_batch=ep_cnt)
+                          batch = find_new_episode_batch(entry, max_batch=(ep_cnt if ep_cnt > 0 else 24))
                       except Exception:
                           batch = None
                       if batch:
@@ -121,14 +142,31 @@ jobs:
                               "reason": f"Có tập mới cho {batch['anime']}: tập {batch['ep_start']}–{batch['ep_end']}",
                           })
                           break
+
               if not out["should_run"] and mode != "check_new_eps" and cfg.get("auto_pick_mode", False):
-                  out.update({
-                      "should_run": True,
-                      "anime": "",
-                      "ep_start": "1",
-                      "ep_end": str(ep_cnt),
-                      "reason": "Chế độ tự động chọn phim hot đang BẬT.",
-                  })
+                  if cadence == 0:
+                      out["reason"] = "Lịch tự chạy theo ngày đang TẮT (cadence_days=0)."
+                  else:
+                      today_vn = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).date()
+                      last_str = str(cfg.get("last_auto_date") or "").strip()
+                      due = True
+                      if last_str:
+                          try:
+                              last_d = datetime.date.fromisoformat(last_str)
+                              diff = (today_vn - last_d).days
+                              if diff < cadence:
+                                  due = False
+                                  out["reason"] = f"Chưa tới lịch {cadence} ngày/lần (mới chạy {last_str}, còn {cadence - diff} ngày)."
+                          except Exception:
+                              pass
+                      if due:
+                          out.update({
+                              "should_run": True,
+                              "anime": "",
+                              "ep_start": "1",
+                              "ep_end": str(ep_cnt),
+                              "reason": f"Tới lịch tự động ({cadence} ngày/lần) — tự chọn phim an toàn bản quyền.",
+                          })
 
           print("GATE_DECISION:", json.dumps(out, ensure_ascii=False))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
@@ -137,6 +175,8 @@ jobs:
               fh.write(f"ep_start={out['ep_start']}\n")
               fh.write(f"ep_end={out['ep_end']}\n")
               fh.write(f"auto_upload={'true' if out['auto_upload'] else 'false'}\n")
+              fh.write(f"publish_mode={out['publish_mode']}\n")
+              fh.write(f"test_copyright={'true' if out['test_copyright'] else 'false'}\n")
           PY
 
       - name: Cài Python 3.12
@@ -159,7 +199,7 @@ jobs:
           python -m pip install --upgrade pip -q
           pip install -q -r requirements.txt
 
-      - name: Tự chạy A -> Z (Tìm phim -> Tải -> Viết -> Đọc Ngọc Huyền -> Dựng -> Đăng YouTube)
+      - name: Tự chạy A -> Z (Tìm phim -> Tải -> Viết -> Đọc Ngọc Huyền -> Dựng -> Test bản quyền -> Đăng YouTube)
         if: steps.gate.outputs.should_run == 'true'
         env:
           PYTHONUNBUFFERED: "1"
@@ -173,27 +213,37 @@ jobs:
           IN_EP_END: ${{ steps.gate.outputs.ep_end }}
           IN_URLS: ${{ github.event.inputs.urls }}
           IN_UPLOAD: ${{ steps.gate.outputs.auto_upload }}
+          IN_PUB_MODE: ${{ steps.gate.outputs.publish_mode }}
+          IN_TEST_CR: ${{ steps.gate.outputs.test_copyright }}
         run: |
           EP_S="${IN_EP_START:-1}"
-          EP_E="${IN_EP_END:-8}"
+          EP_E="${IN_EP_END:-0}"
+          PUB_M="${IN_PUB_MODE:-public}"
           UP_FLAG="--upload"
-          if [ "${IN_UPLOAD:-true}" = "false" ]; then
+          if [ "${IN_UPLOAD:-true}" = "false" ] && [ "$PUB_M" = "preview" ]; then
             UP_FLAG=""
+          fi
+          CR_FLAG=""
+          if [ "${IN_TEST_CR:-true}" = "false" ]; then
+            CR_FLAG="--no-test-copyright"
           fi
           python3 agent.py auto \
             --anime "$IN_ANIME" \
             --ep-start "$EP_S" \
             --ep-end "$EP_E" \
             --urls "$IN_URLS" \
+            --publish-mode "$PUB_M" \
             --history done_history.json \
             --tracked tracked_series.json \
+            --blacklist copyright_blacklist.json \
+            --config studio_config.json \
             --cleanup-raw \
-            $UP_FLAG
+            $UP_FLAG $CR_FLAG
 
-      - name: Lưu lịch sử & danh sách theo dõi tập mới
+      - name: Lưu lịch sử, danh sách theo dõi & danh sách tránh bản quyền
         run: |
           git config user.name "Anime Auto Bot"
           git config user.email "bot@users.noreply.github.com"
           git pull --rebase origin main || true
-          git add done_history.json tracked_series.json
-          git diff --cached --quiet || (git commit -m "Cập nhật video xong & danh sách theo dõi tập mới" && git push)
+          git add done_history.json tracked_series.json copyright_blacklist.json studio_config.json
+          git diff --cached --quiet || (git commit -m "Cập nhật video xong, lịch chạy & danh sách tránh bản quyền" && git push)

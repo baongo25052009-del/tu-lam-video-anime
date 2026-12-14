@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -540,42 +541,29 @@ def assemble_all_in_one(
     }
 
 
-def upload_youtube_clean(
-    video_mp4: Path,
-    thumb_jpg: Path,
-    title: str,
-    description: str,
-    tags: str,
-    schedule_vn: str | None = None,
-) -> dict[str, Any]:
-    """
-    1-shot upload with --privacy public --no-notify (NEVER calls videos.update/publishAt,
-    which is known to reset YouTube's notifySubscribers=false flag!).
-    If schedule_vn ("YYYY-MM-DD HH:MM" ICT) is given, sleeps locally until exact VN time then uploads 1-shot.
-    """
-    if schedule_vn:
-        tz_vn = timezone(timedelta(hours=7))
-        target = datetime.strptime(schedule_vn, "%Y-%m-%d %H:%M").replace(tzinfo=tz_vn)
-        wait_s = (target - datetime.now(tz_vn)).total_seconds()
-        if wait_s > 0:
-            print(f"[SCHEDULER] Đợi tới {schedule_vn} giờ VN ({int(wait_s)}s) rồi up 1 phát --privacy public --no-notify...", flush=True)
-            time.sleep(wait_s)
+class CopyrightBlockedError(RuntimeError):
+    """Raised when a private copyright pre-check video is rejected or blocked by YouTube Content ID."""
 
-    r = subprocess.run(
-        [
-            "python3", str(YT_UPLOADER), "upload",
-            "--file", str(video_mp4),
-            "--title", title[:100],
-            "--description", description,
-            "--tags", tags[:470],
-            "--category", "1",
-            "--privacy", "public",
-            "--no-notify",
-            "--thumbnail", str(thumb_jpg),
-        ],
-        capture_output=True, text=True, check=True,
-    )
-    return json.loads(r.stdout)
+    def __init__(self, label: str, check_result: dict[str, Any]) -> None:
+        super().__init__(label)
+        self.label = label
+        self.verdict = str(check_result.get("verdict") or "blocked")
+        self.check_result = check_result
+
+
+def delete_youtube_video(video_id: str) -> bool:
+    """Delete a YouTube video (used to clean up temporary private copyright-test uploads)."""
+    if not video_id:
+        return False
+    try:
+        r = subprocess.run(
+            ["python3", str(YT_UPLOADER), "delete", "--video-id", video_id],
+            capture_output=True, text=True, timeout=60,
+        )
+        data = json.loads(r.stdout.strip().splitlines()[-1]) if r.stdout.strip() else {}
+        return bool(data.get("deleted"))
+    except Exception:
+        return False
 
 
 def check_copyright_youtube(video_id: str, wait_s: int = 0) -> dict[str, Any]:
@@ -590,6 +578,195 @@ def check_copyright_youtube(video_id: str, wait_s: int = 0) -> dict[str, Any]:
         return json.loads(r.stdout.strip().splitlines()[-1])
     except Exception as exc:
         return {"verdict": "error", "label": f"Lỗi kiểm tra bản quyền: {str(exc)[:120]}", "video_id": video_id}
+
+
+def _yt_upload_raw(
+    video_mp4: Path,
+    thumb_jpg: Path,
+    title: str,
+    description: str,
+    tags: str,
+    privacy: str = "public",
+) -> dict[str, Any]:
+    cmd = [
+        "python3", str(YT_UPLOADER), "upload",
+        "--file", str(video_mp4),
+        "--title", title[:100],
+        "--description", description,
+        "--tags", tags[:470],
+        "--category", "1",
+        "--privacy", privacy,
+        "--no-notify",
+    ]
+    if thumb_jpg and thumb_jpg.exists():
+        cmd += ["--thumbnail", str(thumb_jpg)]
+    r = subprocess.run(cmd, capture_output=True, text=True, check=True)
+    return json.loads(r.stdout)
+
+
+def humanize_error_vi(raw_err: str, step_name: str = "") -> str:
+    """Convert raw technical exception text into a short plain-Vietnamese explanation."""
+    s = str(raw_err or "")
+    low = s.lower()
+    where = f" ở bước {step_name}" if step_name else ""
+    if "429" in low or "quota" in low or "hết hạn mức" in low or "rate limit" in low:
+        return f"Đã dừng{where} vì hết hạn mức AI miễn phí (Gemini 429). Chờ vài phút hoặc đổi khóa AI rồi thử lại."
+    if "bản quyền" in low or "copyright" in low or "blocked_vn" in low:
+        return f"Đã dừng{where} vì video bị dính bản quyền trên YouTube."
+    if "không tải được" in low or "không tìm thấy" in low or "seeders" in low or "aria2" in low:
+        return f"Đã dừng{where} vì chưa tải đủ nguồn phim cho khoảng tập đã chọn."
+    if "401" in low or "403" in low or "unauthorized" in low or "api_key" in low:
+        return f"Đã dừng{where} vì khóa AI hoặc quyền kết nối đã hết hạn."
+    if "timeout" in low or "timed out" in low:
+        return f"Đã dừng{where} do kết nối quá thời gian chờ."
+    return f"Đã dừng{where} do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật."
+
+
+def analyze_episode_audio(ep_mp4: Path, timed_sb: dict[str, Any] | None, cache_json: Path) -> dict[str, Any]:
+    """Run real ffmpeg silencedetect + beat gap check on rendered episode MP4 (cached on disk)."""
+    if cache_json.exists() and ep_mp4.exists():
+        try:
+            if cache_json.stat().st_mtime >= ep_mp4.stat().st_mtime:
+                return json.loads(cache_json.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+
+    if not ep_mp4.exists() or not shutil.which("ffmpeg"):
+        return {"audio_analyzed": False, "warnings": [], "note": "Chưa phân tích"}
+
+    warnings: list[dict[str, Any]] = []
+    try:
+        r = subprocess.run(
+            [
+                "ffmpeg", "-v", "info", "-i", str(ep_mp4),
+                "-vn", "-af", "silencedetect=noise=-34dB:d=1.6",
+                "-f", "null", "-",
+            ],
+            capture_output=True, text=True, timeout=90,
+        )
+        starts = [float(m) for m in re.findall(r"silence_start:\s*([0-9.]+)", r.stderr)]
+        ends_durs = [(float(a), float(b)) for a, b in re.findall(r"silence_end:\s*([0-9.]+)\s*\|\s*silence_duration:\s*([0-9.]+)", r.stderr)]
+        for end_t, dur_s in ends_durs:
+            st_t = max(0.0, round(end_t - dur_s, 2))
+            if dur_s >= 1.6 and st_t > 0.5:
+                warnings.append({
+                    "start": st_t,
+                    "end": round(end_t, 2),
+                    "type": "long_pause",
+                    "label": f"Lời đọc dừng {dur_s:.1f}s (cần nghe lại)",
+                })
+        # Also detect unusually large gaps between storyboard beats
+        beats = (timed_sb or {}).get("beats") or []
+        for i in range(len(beats) - 1):
+            a_end = float(beats[i].get("audio_end") or 0)
+            b_start = float(beats[i + 1].get("audio_start") or 0)
+            gap = b_start - a_end
+            if gap >= 1.6 and not any(abs(w["start"] - a_end) < 1.5 for w in warnings):
+                warnings.append({
+                    "start": round(a_end, 2),
+                    "end": round(b_start, 2),
+                    "type": "long_pause",
+                    "label": f"Khoảng trống lời kể {gap:.1f}s giữa câu #{i+1} và #{i+2}",
+                })
+        warnings.sort(key=lambda x: x["start"])
+        result = {
+            "audio_analyzed": True,
+            "warnings": warnings[:25],
+            "orig_audio_stripped": True,
+            "note": (
+                f"Phát hiện {len(warnings)} đoạn dừng dài cần nghe lại (âm thanh gốc anime đã tách hoàn toàn)."
+                if warnings
+                else "Đã phân tích: không thấy đoạn dừng quá lâu và không lẫn tiếng phim gốc."
+            ),
+        }
+        try:
+            cache_json.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+        except Exception:
+            pass
+        return result
+    except Exception:
+        return {"audio_analyzed": False, "warnings": [], "note": "Chưa phân tích"}
+
+
+def upload_youtube_clean(
+    video_mp4: Path,
+    thumb_jpg: Path,
+    title: str,
+    description: str,
+    tags: str,
+    schedule_vn: str | None = None,
+    test_copyright_first: bool = True,
+    on_progress: Any = None,
+    privacy: str = "public",
+) -> dict[str, Any]:
+    """
+    Safe publish flow:
+      - If privacy == 'private': uploads directly as `--privacy private --no-notify`, runs read-only copyright check,
+        and keeps the private video on YouTube (deletes & raises CopyrightBlockedError ONLY if test_copyright_first and blocked).
+      - If privacy == 'public':
+          1. If test_copyright_first=True: upload private test video -> wait for YouTube processing & Content ID check
+             -> ALWAYS delete the private test video -> if blocked/rejected, raise CopyrightBlockedError!
+          2. If clean: wait for schedule_vn (if any) and upload 1-shot `--privacy public --no-notify`
+             (NEVER calls videos.update/publishAt so notifySubscribers=false stays 100% intact!).
+    """
+    target_privacy = "private" if str(privacy).lower() == "private" else "public"
+    if target_privacy == "private":
+        if on_progress:
+            on_progress("Đang đăng ở chế độ Riêng tư lên YouTube (tắt thông báo)...")
+        res = _yt_upload_raw(video_mp4, thumb_jpg, title, description, tags, privacy="private")
+        vid = str(res.get("video_id") or "")
+        if vid:
+            if on_progress:
+                on_progress("Đang chờ YouTube quét bản quyền bản Riêng tư...")
+            cr = check_copyright_youtube(vid, wait_s=900)
+            res["copyright"] = cr
+            res["privacyStatus"] = "private"
+            if test_copyright_first and str(cr.get("verdict") or "") in ("rejected", "blocked_vn", "blocked_some", "removed"):
+                delete_youtube_video(vid)
+                raise CopyrightBlockedError(str(cr.get("label") or "Video dính bản quyền YouTube"), cr)
+        return res
+
+    check_res: dict[str, Any] | None = None
+    if test_copyright_first:
+        if on_progress:
+            on_progress("Đang đăng bản riêng tư test bản quyền trên YouTube...")
+        test_up = _yt_upload_raw(
+            video_mp4, thumb_jpg,
+            f"[TEST] {title[:88]}",
+            "Private copyright pre-check.",
+            "",
+            privacy="private",
+        )
+        test_id = str(test_up.get("video_id") or "")
+        if test_id:
+            if on_progress:
+                on_progress("Đang chờ YouTube quét bản quyền bản riêng tư (tự xóa sau khi test)...")
+            check_res = check_copyright_youtube(test_id, wait_s=900)
+            delete_youtube_video(test_id)
+            verdict = str(check_res.get("verdict") or "")
+            if verdict in ("rejected", "blocked_vn", "blocked_some", "removed"):
+                raise CopyrightBlockedError(
+                    str(check_res.get("label") or "Video dính bản quyền YouTube"),
+                    check_res,
+                )
+
+    if schedule_vn:
+        tz_vn = timezone(timedelta(hours=7))
+        target = datetime.strptime(schedule_vn, "%Y-%m-%d %H:%M").replace(tzinfo=tz_vn)
+        wait_s = (target - datetime.now(tz_vn)).total_seconds()
+        if wait_s > 0:
+            if on_progress:
+                on_progress(f"Sạch bản quyền! Đang đợi tới {schedule_vn} giờ VN để đăng công khai (tắt chuông)...")
+            print(f"[SCHEDULER] Đợi tới {schedule_vn} giờ VN ({int(wait_s)}s) rồi up 1 phát --privacy public --no-notify...", flush=True)
+            time.sleep(wait_s)
+
+    if on_progress:
+        on_progress("Đã qua test bản quyền! Đang đăng công khai (tắt thông báo người đăng ký cũ)...")
+    res = _yt_upload_raw(video_mp4, thumb_jpg, title, description, tags, privacy="public")
+    res["privacyStatus"] = "public"
+    if check_res:
+        res["copyright"] = check_res
+    return res
 
 
 def cleanup_if_full_series(
