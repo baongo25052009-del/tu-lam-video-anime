@@ -31,11 +31,10 @@
   "publish_mode": "public",
   "resumable": false,
   "percent": 96,
-  "message": "Đang đăng bản riêng tư test bản quyền trên YouTube...",
+  "message": "Đang chờ YouTube quét bản quyền bản riêng tư (tự xóa sau khi test)...",
   "started_at": "23:12 14/12/2026",
-  "updated_at": "00:59 15/12/2026",
+  "updated_at": "01:00 15/12/2026",
   "logs": [
-    "[23:58:36] Đang cắt ghép dựng hình 1080p tập 3/10...",
     "[00:00:53] Đang tự kiểm tra lỗi hình & phụ đề tập 3/10...",
     "[00:01:02] Đang đọc lời thoại & chụp khung hình tập 4/10...",
     "[00:01:33] AI đang xem cảnh & viết lời kể tiếng Việt tập 4/10...",
@@ -74,7 +73,8 @@
     "[00:58:28] Đang tự kiểm tra lỗi hình & phụ đề tập 10/10...",
     "[00:58:38] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
     "[00:59:07] Đang viết tiêu đề & mô tả YouTube thật thu hút...",
-    "[00:59:12] Đang đăng bản riêng tư test bản quyền trên YouTube..."
+    "[00:59:12] Đang đăng bản riêng tư test bản quyền trên YouTube...",
+    "[01:00:43] Đang chờ YouTube quét bản quyền bản riêng tư (tự xóa sau khi test)..."
   ],
   "error": "",
   "error_summary": "",
