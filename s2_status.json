@@ -2,16 +2,15 @@
   "status": "running",
   "run_id": "49274623245",
   "anime": "Even the Student Council Has Its Holes!",
-  "step": 2,
-  "step_name": "Đọc lời thoại gốc",
+  "step": 3,
+  "step_name": "Xem cảnh & viết lời kể",
   "current_ep": 8,
   "total_eps": 10,
-  "percent": 68,
-  "message": "Đang đọc lời thoại & chụp khung hình tập 8/10...",
+  "percent": 69,
+  "message": "AI đang xem cảnh & viết lời kể tiếng Việt tập 8/10...",
   "started_at": "18:22 14/12/2026",
   "updated_at": "20:09 14/12/2026",
   "logs": [
-    "[18:25:46] Đã tải xong tập 6 (706 MB) — hoàn thành 7/12 tập.",
     "[18:26:22] Đã tải xong tập 9 (781 MB) — hoàn thành 8/12 tập.",
     "[18:26:50] Đã tải xong tập 8 (693 MB) — hoàn thành 9/12 tập.",
     "[18:27:02] Đã tải xong tập 10 (289 MB) — hoàn thành 10/12 tập.",
@@ -50,7 +49,8 @@
     "[19:56:11] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 7/10...",
     "[20:05:32] Đang cắt ghép dựng hình 1080p tập 7/10...",
     "[20:08:53] Đang tự kiểm tra lỗi hình & phụ đề tập 7/10...",
-    "[20:09:02] Đang đọc lời thoại & chụp khung hình tập 8/10..."
+    "[20:09:02] Đang đọc lời thoại & chụp khung hình tập 8/10...",
+    "[20:09:37] AI đang xem cảnh & viết lời kể tiếng Việt tập 8/10..."
   ],
   "error": "",
   "youtube_url": ""
