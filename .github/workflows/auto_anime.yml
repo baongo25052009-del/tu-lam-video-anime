@@ -1,5 +1,5 @@
 name: Tự Động Làm Video Anime 24/7
-run-name: "${{ inputs.mode == 'check_new_eps' && 'Kiểm tra tập mới tự động' || (inputs.anime && format('Làm phim: {0} (Tập {1}-{2})', inputs.anime, inputs.ep_start || '1', inputs.ep_end || '8') || 'Tự động canh tập mới / chọn phim') }}"
+run-name: "${{ inputs.mode == 'check_new_eps' && 'Kiểm tra tập mới tự động' || (inputs.anime && format('Làm phim: {0} (Tập {1}-{2})', inputs.anime, inputs.ep_start || '1', (inputs.ep_end == '0' || !inputs.ep_end) && 'hết' || inputs.ep_end) || 'Tự động canh tập mới / chọn phim') }}"
 
 on:
   schedule:
@@ -35,17 +35,22 @@ on:
         description: "Chế độ đăng riêng cho video này: public | private"
         required: false
         default: ""
+      resume:
+        description: "Tiếp tục từ điểm dừng trước (bỏ qua tập đã dựng xong)"
+        required: false
+        default: "false"
 
 permissions:
   contents: write
+  models: read
 
 concurrency:
-  group: anime-auto-runner
+  group: anime-cloud-2
   cancel-in-progress: false
 
 jobs:
   make-anime-recap:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 330
     steps:
       - name: Tải mã nguồn mới nhất
@@ -64,7 +69,7 @@ jobs:
           IN_PUB_MODE: ${{ github.event.inputs.publish_mode }}
         run: |
           python3 - <<'PY'
-          import datetime, json, os, pathlib
+          import datetime, hashlib, json, os, pathlib
 
           ev = os.environ.get("EV_NAME", "")
           mode = (os.environ.get("IN_MODE") or "").strip()
@@ -168,6 +173,7 @@ jobs:
                               "reason": f"Tới lịch tự động ({cadence} ngày/lần) — tự chọn phim an toàn bản quyền.",
                           })
 
+          slug_hash = hashlib.md5(f"{out['anime'].lower()}|{out['ep_start']}|{out['ep_end']}".encode()).hexdigest()[:12]
           print("GATE_DECISION:", json.dumps(out, ensure_ascii=False))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"should_run={'true' if out['should_run'] else 'false'}\n")
@@ -177,6 +183,8 @@ jobs:
               fh.write(f"auto_upload={'true' if out['auto_upload'] else 'false'}\n")
               fh.write(f"publish_mode={out['publish_mode']}\n")
               fh.write(f"test_copyright={'true' if out['test_copyright'] else 'false'}\n")
+              fh.write(f"cache_prefix=akame-c2-{slug_hash}-\n")
+              fh.write(f"cache_key=akame-c2-{slug_hash}-{os.environ.get('GITHUB_RUN_ID', '0')}\n")
           PY
 
       - name: Cài Python 3.12
@@ -190,7 +198,8 @@ jobs:
       - name: Cài công cụ tải & dựng phim (ffmpeg, aria2)
         if: steps.gate.outputs.should_run == 'true'
         run: |
-          sudo apt-get update -qq
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure* || true
+          sudo apt-get update -qq || true
           sudo apt-get install -y -qq ffmpeg aria2 libsndfile1 fonts-dejavu-core
 
       - name: Cài thư viện giọng đọc & AI
@@ -198,6 +207,15 @@ jobs:
         run: |
           python -m pip install --upgrade pip -q
           pip install -q -r requirements.txt
+
+      - name: Khôi phục tiến độ tập đã dựng trước (nếu tiếp tục)
+        if: steps.gate.outputs.should_run == 'true' && github.event.inputs.resume == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/akame_cloud2_work
+          key: ${{ steps.gate.outputs.cache_prefix }}
+          restore-keys: |
+            ${{ steps.gate.outputs.cache_prefix }}
 
       - name: Tự chạy A -> Z (Tìm phim -> Tải -> Viết -> Đọc Ngọc Huyền -> Dựng -> Test bản quyền -> Đăng YouTube)
         if: steps.gate.outputs.should_run == 'true'
@@ -216,6 +234,7 @@ jobs:
           IN_PUB_MODE: ${{ steps.gate.outputs.publish_mode }}
           IN_TEST_CR: ${{ steps.gate.outputs.test_copyright }}
         run: |
+          mkdir -p /tmp/akame_cloud2_work
           EP_S="${IN_EP_START:-1}"
           EP_E="${IN_EP_END:-0}"
           PUB_M="${IN_PUB_MODE:-public}"
@@ -232,6 +251,8 @@ jobs:
             --ep-start "$EP_S" \
             --ep-end "$EP_E" \
             --urls "$IN_URLS" \
+            --workdir /tmp/akame_cloud2_work \
+            --status-file s2_status.json \
             --publish-mode "$PUB_M" \
             --history done_history.json \
             --tracked tracked_series.json \
@@ -240,10 +261,25 @@ jobs:
             --cleanup-raw \
             $UP_FLAG $CR_FLAG
 
+      - name: Lưu điểm dừng các tập đã dựng (nếu lỗi giữa chừng)
+        if: failure() && steps.gate.outputs.should_run == 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: |
+            /tmp/akame_cloud2_work/out/ep*_final.mp4
+            /tmp/akame_cloud2_work/work/*/storyboard*.json
+          key: ${{ steps.gate.outputs.cache_key }}
+
       - name: Lưu lịch sử, danh sách theo dõi & danh sách tránh bản quyền
+        if: always() && steps.gate.outputs.should_run == 'true'
         run: |
           git config user.name "Anime Auto Bot"
           git config user.email "bot@users.noreply.github.com"
-          git pull --rebase origin main || true
-          git add done_history.json tracked_series.json copyright_blacklist.json studio_config.json
-          git diff --cached --quiet || (git commit -m "Cập nhật video xong, lịch chạy & danh sách tránh bản quyền" && git push)
+          git add done_history.json tracked_series.json copyright_blacklist.json studio_config.json || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Máy chủ 2 (Cloud x64): cập nhật video xong, lịch chạy & danh sách tránh bản quyền"
+            for i in 1 2 3; do
+              git pull --rebase origin main && git push && break || sleep 3
+            done
+          fi

@@ -278,18 +278,25 @@ def find_new_episode_batch(entry: dict[str, Any], max_batch: int = 24) -> dict[s
         entry["anilist_id"] = info["anilist_id"]
     if info.get("total_episodes"):
         entry["total_episodes"] = info["total_episodes"]
+    if info.get("aired_episodes"):
+        entry["aired_episodes"] = int(info["aired_episodes"])
     if info.get("series_status") != "UNKNOWN":
         entry["series_status"] = info["series_status"]
     if info.get("cover"):
         entry["cover"] = info["cover"]
 
     total_eps = int(entry.get("total_episodes") or 0)
+    aired_eps = int(info.get("aired_episodes") or entry.get("aired_episodes") or 0)
     status = str(entry.get("series_status") or "UNKNOWN")
     if status == "FINISHED" and total_eps > 0 and done_up_to >= total_eps:
         entry["series_full"] = True
         return None
 
     next_ep = done_up_to + 1
+    if aired_eps > 0 and next_ep > aired_eps:
+        return None
+    if total_eps > 0 and next_ep > total_eps:
+        return None
     names = [entry.get("search_name", ""), entry.get("anime", ""), info.get("search_name", ""), info.get("alt_search", "")]
     matched_q = _episode_downloadable(names, next_ep)
     if not matched_q:
@@ -300,8 +307,8 @@ def find_new_episode_batch(entry: dict[str, Any], max_batch: int = 24) -> dict[s
     cap = next_ep + eff_batch - 1
     if total_eps > 0:
         cap = min(cap, total_eps)
-    if info.get("aired_episodes", 0) >= next_ep:
-        cap = min(cap, int(info["aired_episodes"]))
+    if aired_eps >= next_ep:
+        cap = min(cap, aired_eps)
     end_ep = next_ep
     for ep in range(next_ep + 1, cap + 1):
         if _episode_downloadable([matched_q] + names, ep):
@@ -443,6 +450,8 @@ def find_nyaa(query: str, ep: int | None = None, limit: int = 12) -> list[dict[s
             size = (it.findtext("nyaa:size", namespaces=NYAA_NS) or "").strip()
             if not info_hash or seeders < 1:
                 continue
+            if _NON_VIDEO_TORRENT_RE.search(title):
+                continue
             low_t = title.lower()
             mb = _size_mb(size)
             if ep is not None:
@@ -561,8 +570,28 @@ def download_magnet(magnet_or_torrent: str, out_dir: Path, max_wait_sec: int = 3
     return after
 
 
+_NON_VIDEO_TORRENT_RE = re.compile(
+    r"\b(?:flac|mp3|vorbis|aac\s*album|ost|soundtrack|character\s*song|hi-res|24bit|48khz|96khz|iso|dvd-iso|audio-4u|manga|cbz|epub|pdf)\b",
+    re.I,
+)
+_STOP_WORDS = {"the", "of", "in", "on", "at", "to", "a", "an", "and", "or", "is", "are", "no", "wa", "ga", "wo", "ni", "de", "season", "part"}
+
+
+def _title_matches_query(title: str, query: str) -> bool:
+    """Verify torrent title is actually for `query` anime and not a random audio/unrelated upload."""
+    if _NON_VIDEO_TORRENT_RE.search(title):
+        return False
+    low_t = re.sub(r"[^a-z0-9]+", " ", title.lower())
+    tokens = [w for w in re.findall(r"[a-z0-9]{3,}", query.lower()) if w not in _STOP_WORDS]
+    if not tokens:
+        return True
+    matched = sum(1 for w in tokens if w in low_t)
+    need = 1 if len(tokens) == 1 else max(2, (len(tokens) + 1) // 2)
+    return matched >= min(need, len(tokens))
+
+
 def find_tokyotosho(query: str, ep: int | None = None, limit: int = 6) -> list[dict[str, Any]]:
-    """Backup anime source via TokyoTosho RSS (0 key, 0 Cloudflare)."""
+    """Backup anime source via TokyoTosho RSS (strict anime-title + video filter)."""
     terms = f"{query.strip()} {ep:02d}" if ep is not None else query.strip()
     params = urllib.parse.urlencode({"terms": terms, "type": "1"})
     url = f"https://www.tokyotosho.info/rss.php?{params}"
@@ -575,6 +604,8 @@ def find_tokyotosho(query: str, ep: int | None = None, limit: int = 6) -> list[d
     for it in root.findall("./channel/item"):
         title = (it.findtext("title") or "").strip()
         desc = (it.findtext("description") or "")
+        if not _title_matches_query(title, query):
+            continue
         if ep is not None and not _matches_exact_episode(title, ep):
             continue
         m_tor = re.search(r'href="(https?://[^"]+\.torrent)"', desc)

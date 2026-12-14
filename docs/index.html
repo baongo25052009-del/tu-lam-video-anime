@@ -857,15 +857,15 @@
               <button class="btn btn-secondary btn-sm" type="button" onclick="switchView('catalog')">Mở kho phim</button>
             </div>
 
-            <!-- Máy chủ 1 Progress Card -->
+            <!-- Máy chủ 1 (Cloud ARM64 24/7) Progress Card -->
             <article id="progCard1" class="job-card hidden" aria-label="Tiến độ Máy chủ 1">
               <div class="job-top">
                 <div class="job-title-wrap">
                   <div class="job-title-row">
-                    <span class="pill pill-info">Máy chủ 1</span>
+                    <span class="pill pill-info">Máy chủ 1 · ARM64 24/7</span>
                     <span id="p1StatePill" class="pill pill-info">Đang xử lý</span>
                   </div>
-                  <h2 id="p1Title" class="job-title">Đang chuẩn bị...</h2>
+                  <h2 id="p1Title" class="job-title">Đang kiểm tra...</h2>
                 </div>
                 <div id="p1Pct" class="job-pct">0%</div>
               </div>
@@ -873,7 +873,7 @@
               <div class="bar-track"><div id="bar1" class="bar-fill" style="width:0%"></div></div>
               <div id="p1MachineNote" class="machine-note hidden"></div>
               <div class="step-now">
-                <strong id="p1StepNow">Bước 1/7 · Tìm &amp; tải phim về</strong>
+                <strong id="p1StepNow">Đang kết nối...</strong>
                 <span id="p1Sub"></span>
               </div>
               <details id="errDrawer1" class="drawer hidden">
@@ -883,25 +883,32 @@
               <div class="job-acts">
                 <button id="btnRefresh1" class="btn btn-secondary btn-sm" type="button">Làm mới trạng thái</button>
                 <button id="btnResume1" class="btn btn-primary btn-sm hidden" type="button">Tiếp tục từ bước bị lỗi</button>
+                <button id="btnRetry1" class="btn btn-secondary btn-sm hidden" type="button">Chạy lại từ đầu</button>
                 <button id="btnReviewFromJob1" class="btn btn-info btn-sm hidden" type="button">Duyệt bản dựng</button>
+                <a id="linkRun1" class="btn btn-secondary btn-sm hidden" target="_blank" rel="noopener">Nhật ký gốc ↗</a>
                 <button id="btnStop1" class="btn btn-danger btn-sm hidden" type="button">■ Dừng Máy 1</button>
+                <button id="btnForceStop1" class="btn btn-danger btn-sm hidden" type="button">■ Ép dừng ngay</button>
               </div>
-              <details class="drawer">
+              <details id="p1StepsDrawer" class="drawer">
                 <summary id="p1StepsSum">Xem toàn bộ 7 bước</summary>
                 <ol id="steps1" class="steps-compact"></ol>
               </details>
-              <details class="drawer">
+              <details id="logBox1" class="drawer hidden">
                 <summary>Xem nhật ký hoạt động</summary>
                 <div id="logs1" class="log-pre"></div>
               </details>
+              <details id="s1RunsWrap" class="drawer hidden">
+                <summary id="s1RunsSum">Lịch sử chạy gần nhất</summary>
+                <div id="s1RunsList" style="margin-top:6px"></div>
+              </details>
             </article>
 
-            <!-- Máy chủ 2 (GitHub 24/7) Progress Card -->
+            <!-- Máy chủ 2 (Cloud x64 24/7) Progress Card -->
             <article id="progCard2" class="job-card hidden" aria-label="Tiến độ Máy chủ 2">
               <div class="job-top">
                 <div class="job-title-wrap">
                   <div class="job-title-row">
-                    <span class="pill pill-neutral">Máy chủ 2 · 24/7</span>
+                    <span class="pill pill-neutral">Máy chủ 2 · x64 24/7</span>
                     <span id="p2StatePill" class="pill pill-info">Đang xử lý</span>
                   </div>
                   <h2 id="p2Title" class="job-title">Đang kiểm tra...</h2>
@@ -961,23 +968,23 @@
         <aside class="home-side">
           <section class="section">
             <div class="sec-head" style="margin-bottom:10px">
-              <h2>Máy chủ &amp; Chế độ chạy</h2>
+              <h2>Máy chủ Cloud 24/7 (0đ)</h2>
               <span id="srvSummaryNote" class="sec-note">Đang đồng bộ...</span>
             </div>
 
             <div class="seg-control" role="radiogroup" aria-label="Chọn máy chủ chạy phim">
               <button id="srvAuto" class="seg-btn" type="button" role="radio" aria-checked="true" data-srv="auto">Tự động</button>
-              <button id="srvLive" class="seg-btn" type="button" role="radio" aria-checked="false" data-srv="live">Máy chủ 1</button>
-              <button id="srvCloud" class="seg-btn" type="button" role="radio" aria-checked="false" data-srv="cloud">Máy chủ 2</button>
+              <button id="srvLive" class="seg-btn" type="button" role="radio" aria-checked="false" data-srv="live">Máy 1 ARM64</button>
+              <button id="srvCloud" class="seg-btn" type="button" role="radio" aria-checked="false" data-srv="cloud">Máy 2 x64</button>
             </div>
 
             <div style="margin-top:10px">
               <div class="srv-status-row">
-                <span class="srv-label"><span id="dotS1" class="dot off"></span><strong>Máy chủ 1</strong></span>
+                <span class="srv-label"><span id="dotS1" class="dot off"></span><strong>Máy 1 · ARM64 (4 vCPU · 16GB)</strong></span>
                 <span id="txtS1" class="srv-state-txt">Đang kiểm tra...</span>
               </div>
               <div class="srv-status-row">
-                <span class="srv-label"><span id="dotS2" class="dot off"></span><strong>Máy chủ 2 (24/7)</strong></span>
+                <span class="srv-label"><span id="dotS2" class="dot off"></span><strong>Máy 2 · x64 (4 vCPU · 16GB)</strong></span>
                 <span id="txtS2" class="srv-state-txt">Đang kiểm tra...</span>
               </div>
             </div>
@@ -1080,9 +1087,9 @@
           <div class="field">
             <label for="mSrv">Chạy trên máy chủ</label>
             <select id="mSrv">
-              <option value="auto">Tự động chọn máy rảnh</option>
-              <option value="live">Máy chủ 1 (Trực tiếp — duyệt &amp; xem trước MP4)</option>
-              <option value="cloud">Máy chủ 2 (GitHub 24/7 — tắt máy vẫn chạy)</option>
+              <option value="auto">Tự động chọn máy rảnh (8 vCPU · 24/7)</option>
+              <option value="live">Máy chủ 1 — Cloud ARM64 (4 vCPU · 16GB · 24/7)</option>
+              <option value="cloud">Máy chủ 2 — Cloud x64 (4 vCPU · 16GB · 24/7)</option>
             </select>
           </div>
 
@@ -1154,7 +1161,7 @@
         <div class="sec-head">
           <div>
             <h2>Cài đặt tự động</h2>
-            <div class="sec-note">Đồng bộ trực tiếp cho cả Máy chủ 1 và Máy chủ 2 (GitHub)</div>
+            <div class="sec-note">Đồng bộ 24/7 cho cả Máy chủ 1 (ARM64) và Máy chủ 2 (x64) trên GitHub Cloud — chi phí 0 đồng</div>
           </div>
           <span id="saveStateSet" class="save-tag"></span>
         </div>
@@ -1163,7 +1170,7 @@
           <div class="switch-row">
             <div class="switch-text">
               <strong>Tự động chọn phim hot</strong>
-              <small>Tắt để tự chọn phim theo ý muốn. Bật khi muốn máy tự tìm phim mới đang nổi bật.</small>
+              <small>Tắt để tự chọn phim theo ý muốn. Bật khi muốn máy tự tìm phim mới an toàn bản quyền.</small>
             </div>
             <label class="switch"><input id="swAutoPick" type="checkbox" role="switch" /><span class="slider"></span></label>
           </div>
@@ -1171,7 +1178,7 @@
           <div class="switch-row">
             <div class="switch-text">
               <strong>Tự tải khi phim đang theo dõi có tập mới</strong>
-              <small>Kiểm tra mỗi 6 tiếng trên Máy 2 và mỗi 30 phút trên Máy 1.</small>
+              <small>Máy chủ đám mây tự kiểm tra tập mới mỗi 6 tiếng — tắt điện thoại vẫn chạy 24/7.</small>
             </div>
             <label class="switch"><input id="swFollowNew" type="checkbox" role="switch" checked /><span class="slider"></span></label>
           </div>
@@ -1195,7 +1202,7 @@
           <div class="switch-row">
             <div class="switch-text">
               <strong>Đăng công khai YouTube, không gửi thông báo tới người đăng ký cũ</strong>
-              <small>Tắt nếu muốn giữ lại trên Máy chủ 1 để xem thử trước khi đăng.</small>
+              <small>Tắt nếu muốn mặc định đăng Riêng tư để tự duyệt trước khi chuyển sang công khai.</small>
             </div>
             <label class="switch"><input id="swUpload" type="checkbox" role="switch" checked /><span class="slider"></span></label>
           </div>
@@ -1224,13 +1231,10 @@
             </select>
           </div>
 
-          <div class="select-row">
-            <label for="selPostTime">Khung giờ đăng YouTube (Máy chủ 1)</label>
+          <div class="select-row hidden">
+            <label for="selPostTime">Khung giờ đăng YouTube</label>
             <select id="selPostTime">
               <option value="now" selected>Đăng ngay sau khi xong</option>
-              <option value="09:00">09:00 sáng (giờ VN)</option>
-              <option value="12:00">12:00 trưa (giờ VN)</option>
-              <option value="19:30">19:30 tối (giờ VN)</option>
             </select>
           </div>
         </div>
@@ -1241,7 +1245,7 @@
         </div>
 
         <div class="key-box">
-          <div><strong>Mã điều khiển Máy chủ 2 (GitHub):</strong> Dán 1 lần vào thiết bị này để bấm chạy, dừng hẳn và lưu công tắc cho Máy chủ 2.</div>
+          <div><strong>Mã điều khiển 2 Máy chủ Đám mây 24/7 (GitHub):</strong> Dán 1 lần vào thiết bị này để chạy song song Máy 1 (ARM64) &amp; Máy 2 (x64), dừng máy, kiểm tra lại bản quyền và lưu cài đặt.</div>
           <div class="key-row">
             <input id="inKey" type="password" placeholder="Dán mã GitHub vào đây..." />
             <button id="btnSaveKey" class="btn btn-primary btn-sm" type="button">Lưu mã</button>
@@ -1300,9 +1304,9 @@
         <div class="field">
           <label for="pickSrv">Chạy trên máy chủ</label>
           <select id="pickSrv">
-            <option value="auto">Tự động chọn máy rảnh</option>
-            <option value="live">Máy chủ 1 (Trực tiếp — xem &amp; duyệt MP4 ngay)</option>
-            <option value="cloud">Máy chủ 2 (GitHub 24/7 — tắt máy vẫn chạy)</option>
+            <option value="auto">Tự động chọn máy rảnh (8 vCPU · 24/7)</option>
+            <option value="live">Máy chủ 1 — Cloud ARM64 (4 vCPU · 16GB · 24/7)</option>
+            <option value="cloud">Máy chủ 2 — Cloud x64 (4 vCPU · 16GB · 24/7)</option>
           </select>
         </div>
         <div class="field">
@@ -1378,7 +1382,9 @@
     const $ = (id) => document.getElementById(id);
     const GH_OWNER = "baongo25052009-del";
     const GH_REPO = "tu-lam-video-anime";
-    const GH_WF = "auto_anime.yml";
+    const GH_WF1 = "cloud_agent_1.yml";
+    const GH_WF2 = "auto_anime.yml";
+    const GH_WF_CR = "copyright_check.yml";
     const KEY_STORE = "anime_auto_key_v2";
     const SRV_STORE = "anime_auto_pref_srv";
     const CFG_STORE = "anime_auto_cfg_v2";
@@ -1409,9 +1415,19 @@
       }
     })();
 
-    let s1 = { online: false, busy: false, base: "", data: null };
-    let s2 = { unlocked: false, busy: false, stopping: false, runId: null, activeIds: [], run: null, live: null, history: [], tracked: [] };
-    let lastS2Check = 0;
+    let s1 = {
+      slot: 1, key: "live", name: "Máy chủ 1", arch: "Cloud ARM64 24/7",
+      wf: GH_WF1, statusFile: "s1_status.json",
+      online: false, unlocked: false, busy: false, stopping: false,
+      runId: null, activeIds: [], run: null, live: null, lastCheck: 0, data: null,
+    };
+    let s2 = {
+      slot: 2, key: "cloud", name: "Máy chủ 2", arch: "Cloud x64 24/7",
+      wf: GH_WF2, statusFile: "s2_status.json",
+      online: false, unlocked: false, busy: false, stopping: false,
+      runId: null, activeIds: [], run: null, live: null, lastCheck: 0,
+      history: [], tracked: [],
+    };
     let pickTarget = null;
     let isSavingCfg = false;
     let isSubmittingJob = false;
@@ -1524,9 +1540,9 @@
       const pref = choice || selectedSrv;
       if (pref === "live") return "live";
       if (pref === "cloud") return "cloud";
-      if (s1.online && !s1.busy) return "live";
+      if (s1.unlocked && !s1.busy) return "live";
       if (s2.unlocked && !s2.busy) return "cloud";
-      return s1.online ? "live" : "cloud";
+      return s1.unlocked ? "live" : "cloud";
     }
 
     function syncPublishGroup(groupId, noteId, srvChoice, radioName) {
@@ -1534,7 +1550,7 @@
       const note = $(noteId);
       if (!grp) return "public";
       const effSrv = resolveEffectiveServer(srvChoice);
-      const supportsPreview = (effSrv === "live");
+      const supportsPreview = IS_DEMO && effSrv === "live";
       let chosen = grp.querySelector(`input[name="${radioName}"]:checked`)?.value || "public";
       if (!supportsPreview && chosen === "preview") {
         chosen = "private";
@@ -1551,8 +1567,8 @@
       });
       if (note) {
         note.textContent = supportsPreview
-          ? "Máy chủ 1 hỗ trợ đủ cả 3 chế độ (kể cả duyệt bản dựng trước khi đăng)."
-          : "Máy chủ 2 (GitHub) không lưu bản MP4 xem trước — hãy chọn Đăng riêng tư / Công khai hoặc đổi sang Máy chủ 1.";
+          ? "Chế độ kiểm thử hỗ trợ đủ cả 3 lựa chọn."
+          : "Cả 2 Máy chủ Đám mây 24/7 đều hỗ trợ Đăng riêng tư (để duyệt video & lời kể trước) hoặc Đăng công khai (tự test bản quyền + tắt chuông).";
       }
       return chosen;
     }
@@ -1568,7 +1584,7 @@
       const srvChoice = $("pickSrv").value || "auto";
       const effSrv = resolveEffectiveServer(srvChoice);
       const pub = syncPublishGroup("pickPubGroup", "pickPubNote", srvChoice, "pickPub");
-      const srvLabel = effSrv === "live" ? "Máy chủ 1" : "Máy chủ 2";
+      const srvLabel = effSrv === "live" ? "Máy chủ 1 (ARM64)" : "Máy chủ 2 (x64)";
       const epTxt = v.ok ? (v.s === v.e ? `Tập ${v.s}` : `Tập ${v.s}–${v.e}`) : "Khoảng tập chưa hợp lệ";
       $("pickSummary").textContent = `${epTxt} · ${srvLabel} · ${pubModeLabel(pub)}`;
       $("btnConfirmPick").disabled = !v.ok || isSubmittingJob;
@@ -1587,20 +1603,13 @@
       const srvChoice = $("mSrv").value || "auto";
       const effSrv = resolveEffectiveServer(srvChoice);
       const pub = syncPublishGroup("manPubGroup", "manPubNote", srvChoice, "manPub");
-      const srvLabel = effSrv === "live" ? "Máy chủ 1" : "Máy chủ 2";
+      const srvLabel = effSrv === "live" ? "Máy chủ 1 (ARM64)" : "Máy chủ 2 (x64)";
       const epTxt = !v.ok
         ? "Khoảng tập chưa hợp lệ"
         : (allAired ? `Từ tập ${v.s} đến hết tập đã ra` : (v.s === v.e ? `Tập ${v.s}` : `Tập ${v.s}–${v.e}`));
       $("manSummary").textContent = `${epTxt} · ${srvLabel} · ${pubModeLabel(pub)}`;
       const targetBusy = (effSrv === "live" && s1.busy) || (effSrv === "cloud" && s2.busy);
       $("btnRunMan").disabled = !v.ok || targetBusy || isSubmittingJob;
-    }
-
-    async function liveApi(path, opts = {}) {
-      const res = await fetch(`${s1.base}${path}`, { headers: { "Content-Type": "application/json" }, ...opts });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || `Lỗi ${res.status}`);
-      return data;
     }
 
     async function ghApi(path, method = "GET", body = null) {
@@ -1682,10 +1691,7 @@
 
       let ghFailed = false;
       try {
-        if (s1.online) {
-          await liveApi("/api/settings", { method: "POST", body: JSON.stringify(patch) }).catch(() => {});
-        }
-        if (getKey() && s2.unlocked) {
+        if (!IS_DEMO && getKey() && (s1.unlocked || s2.unlocked)) {
           let sha = null;
           try { sha = (await ghApi("/contents/studio_config.json?ref=main")).sha; } catch (_) {}
           const body = {
@@ -1707,7 +1713,7 @@
         localStorage.setItem(CFG_STORE, JSON.stringify(studioCfg));
         renderModeUI();
         setSaveIndicator("error", "Lưu lỗi");
-        toast("Không lưu được lên Máy chủ 2 — kiểm tra mạng hoặc mã GitHub rồi thử lại.");
+        toast("Không lưu được lên GitHub Cloud — kiểm tra mạng hoặc mã GitHub rồi thử lại.");
       } else {
         setSaveIndicator("saved", "Đã lưu ✓");
         if (okMsg) toast(okMsg);
@@ -1792,141 +1798,6 @@
       return parts.join("");
     }
 
-    const LIVE_URL_SOURCES = location.hostname.includes("hf.space")
-      ? ["./live_url.json"]
-      : ["https://ngobao3839-tu-lam-video-anime.static.hf.space/live_url.json"];
-
-    async function discoverServer1() {
-      for (const src of LIVE_URL_SOURCES) {
-        try {
-          const r = await fetch(`${src}?t=${Date.now()}`, { cache: "no-store" });
-          if (!r.ok) continue;
-          const candidate = ((await r.json()).url || "").replace(/\/$/, "");
-          if (!candidate) continue;
-          const ctrl = new AbortController();
-          const tm = setTimeout(() => ctrl.abort(), 4500);
-          const ping = await fetch(`${candidate}/ping`, { signal: ctrl.signal });
-          clearTimeout(tm);
-          if (ping.ok) { s1.base = candidate; return true; }
-        } catch (_) {}
-      }
-      return false;
-    }
-
-    async function pollServer1() {
-      if (!s1.base) await discoverServer1();
-      if (s1.base) {
-        try {
-          const data = await liveApi("/api/state");
-          s1.online = true; s1.busy = !!data.running; s1.data = data;
-          renderServer1(data);
-          return;
-        } catch (_) {
-          s1.base = "";
-          if (await discoverServer1()) {
-            try {
-              const data = await liveApi("/api/state");
-              s1.online = true; s1.busy = !!data.running; s1.data = data;
-              renderServer1(data);
-              return;
-            } catch (_) {}
-          }
-        }
-      }
-      s1.online = false; s1.busy = false;
-      $("dotS1").className = "dot off";
-      $("txtS1").textContent = "Đang tạm ngủ";
-      $("progCard1").classList.add("hidden");
-    }
-
-    function renderServer1(data) {
-      const job = data.active_job || data.last_job;
-      $("dotS1").className = "dot " + (s1.busy ? "running" : "");
-      $("txtS1").textContent = s1.busy && data.active_job
-        ? `Đang làm (${data.active_job.percent}%)`
-        : "Trực tuyến · Sẵn sàng";
-      const st = data.settings || {};
-      if (document.activeElement !== $("selPostTime") && st.post_time) $("selPostTime").value = st.post_time;
-
-      if (job) {
-        const card = $("progCard1");
-        card.classList.remove("hidden");
-        const isDone = job.status === "done";
-        const isErr = job.status === "error";
-        card.className = "job-card" + (isDone ? " is-done" : isErr ? " is-error" : "");
-        $("p1StatePill").className = "pill " + (isDone ? "pill-ok" : isErr ? "pill-danger" : "pill-info");
-        $("p1StatePill").textContent = isDone ? "Hoàn thành" : isErr ? "Gặp lỗi" : "Đang xử lý";
-
-        $("p1Title").textContent = job.anime || "Đang xử lý";
-        const pct = isDone ? 100 : (job.percent || 0);
-        $("p1Pct").textContent = `${pct}%`;
-        $("bar1").style.width = `${pct}%`;
-        $("bar1").className = "bar-fill" + (isDone ? " done" : isErr ? " error" : "");
-
-        const readyEps = Number(job.downloaded_eps || (job.found_eps || []).length || job.total_eps || 0);
-        const selStart = Number(job.selected_start || 1);
-        const selEnd = Number(job.selected_end || readyEps || 0);
-        const trackedHit = [...(data.tracked || []), ...(s2.tracked || [])].find(x => String(x.anime || "").toLowerCase() === String(job.anime || "").toLowerCase());
-        const seriesTotal = Number(job.series_total_eps || trackedHit?.total_episodes || 0);
-        const compEps = isDone ? readyEps : (typeof job.completed_eps === "number" ? job.completed_eps : Math.max(0, Number(job.current_ep || 1) - 1));
-
-        $("p1Facts").innerHTML = buildEpisodeFactsHtml({
-          currentEp: isDone ? 0 : job.current_ep,
-          completedEps: compEps,
-          readyEps,
-          selStart,
-          selEnd,
-          seriesTotal,
-          sourceVerified: job.source_verified,
-          foundEps: job.found_eps,
-          missingEps: job.missing_eps,
-          publishMode: job.publish_mode,
-          updatedAt: job.updated_at,
-        });
-
-        const cur = Number(job.step || 1);
-        const stepsArr = data.steps || SEVEN_STEPS;
-        const curName = stepsArr[Math.min(Math.max(cur - 1, 0), stepsArr.length - 1)];
-        $("p1StepNow").textContent = isDone ? "Đã hoàn thành tất cả 7 bước" : `Bước ${cur}/${stepsArr.length} · ${curName}`;
-
-        if (isErr && !s1.busy) {
-          $("p1MachineNote").textContent = "Trạng thái máy: Máy chủ 1 đang rảnh và sẵn sàng · Trạng thái video: lượt dựng trước bị gián đoạn.";
-          $("p1MachineNote").classList.remove("hidden");
-        } else {
-          $("p1MachineNote").classList.add("hidden");
-        }
-
-        const rawErr = job.error_detail || job.error || job.message || "";
-        const friendly = isErr ? (job.error_summary || humanizeErrorVi(rawErr, curName)) : (job.message || "");
-        $("p1Sub").textContent = friendly;
-        $("errDrawer1").classList.toggle("hidden", !(isErr && rawErr));
-        $("errDetail1").textContent = rawErr;
-
-        $("p1StepsSum").textContent = `Xem toàn bộ ${stepsArr.length} bước (${isDone ? stepsArr.length : cur}/${stepsArr.length})`;
-        $("btnStop1").classList.toggle("hidden", !s1.busy);
-        const canResume1 = Boolean(job.resumable && !s1.busy && (isErr || job.status === "stopped"));
-        $("btnResume1").classList.toggle("hidden", !canResume1);
-        $("btnResume1").dataset.jobId = job.id || "";
-        const doneHit = isDone ? (data.completed || []).find(c => c.id === job.id) : null;
-        $("btnReviewFromJob1").classList.toggle("hidden", !(doneHit && doneHit.has_review));
-        if (doneHit) {
-          $("btnReviewFromJob1").dataset.jobId = doneHit.id;
-          $("btnReviewFromJob1").dataset.anime = doneHit.anime || "";
-        }
-
-        $("steps1").innerHTML = stepsArr.map((name, i) => {
-          const n = i + 1;
-          let cls = "st-item";
-          if (isDone || n < cur) cls += " done";
-          else if (n === cur && job.status === "running") cls += " active";
-          return `<li class="${cls}"><span class="st-dot">${cls.includes("done") ? "✓" : n}</span><span>${esc(name)}</span></li>`;
-        }).join("");
-        $("logs1").textContent = (job.logs || []).join("\n") || "Chưa có ghi nhận.";
-      } else {
-        $("progCard1").classList.add("hidden");
-      }
-    }
-
     function _fmtAgo(iso) {
       if (!iso) return "";
       const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
@@ -1944,21 +1815,201 @@
       return `<span class="pill pill-danger">Gặp lỗi</span>`;
     }
 
-    async function pollServer2(force = false) {
+    function renderCloudLiveCard(srv, liveSt, focusRun, queuedCnt = 0, activeGhStep = "", allRuns = []) {
+      const n = srv.slot;
+      const card = $(`progCard${n}`);
+      if (!focusRun && !liveSt) {
+        card.classList.add("hidden");
+        return;
+      }
+      card.classList.remove("hidden");
+      $(`btnStop${n}`).classList.toggle("hidden", !srv.busy);
+      $(`btnStop${n}`).textContent = srv.stopping ? "Đang ngắt..." : `■ Dừng Máy ${n}`;
+      $(`btnForceStop${n}`).classList.toggle("hidden", !(srv.busy && srv.stopping));
+      if (focusRun?.html_url) {
+        $(`linkRun${n}`).href = focusRun.html_url;
+        $(`linkRun${n}`).classList.remove("hidden");
+      } else {
+        $(`linkRun${n}`).classList.add("hidden");
+      }
+
+      const parsedRange = parseSelectedRangeFromTitle(focusRun?.display_title);
+
+      if (liveSt) {
+        const isDone = liveSt.status === "done";
+        const isErr = liveSt.status === "error";
+        card.className = "job-card" + (isDone ? " is-done" : isErr ? " is-error" : "");
+        $(`p${n}StatePill`).className = "pill " + (isDone ? "pill-ok" : isErr ? "pill-danger" : srv.stopping ? "pill-warn" : "pill-info");
+        $(`p${n}StatePill`).textContent = isDone ? "Hoàn thành" : isErr ? "Gặp lỗi" : srv.stopping ? "Đang dừng" : (queuedCnt ? `Đang xử lý (+${queuedCnt} chờ)` : "Đang xử lý");
+
+        $(`p${n}Title`).textContent = liveSt.anime || srv.name;
+        const pct = isDone ? 100 : (liveSt.percent || 5);
+        $(`p${n}Pct`).textContent = `${pct}%`;
+        $(`bar${n}`).style.width = `${pct}%`;
+        $(`bar${n}`).className = "bar-fill" + (isDone ? " done" : isErr ? " error" : "");
+
+        const readyEps = Number(liveSt.downloaded_eps || (liveSt.found_eps || []).length || liveSt.total_eps || 0);
+        const selStart = Number(liveSt.selected_start || parsedRange?.start || 0);
+        const selEnd = Number(liveSt.selected_end || parsedRange?.end || 0);
+        const trackedHit = [...(s1.data?.tracked || []), ...(s2.tracked || [])].find(x => String(x.anime || "").toLowerCase() === String(liveSt.anime || "").toLowerCase());
+        const seriesTotal = Number(liveSt.series_total_eps || trackedHit?.total_episodes || 0);
+        const compEps = isDone ? readyEps : (typeof liveSt.completed_eps === "number" ? liveSt.completed_eps : Math.max(0, Number(liveSt.current_ep || 1) - 1));
+
+        $(`p${n}Facts`).innerHTML = buildEpisodeFactsHtml({
+          currentEp: isDone ? 0 : liveSt.current_ep,
+          completedEps: compEps,
+          readyEps,
+          selStart,
+          selEnd,
+          seriesTotal,
+          sourceVerified: liveSt.source_verified,
+          foundEps: liveSt.found_eps,
+          missingEps: liveSt.missing_eps,
+          publishMode: liveSt.publish_mode,
+          updatedAt: liveSt.updated_at,
+        });
+
+        const cur = Number(liveSt.step || 1);
+        const curName = SEVEN_STEPS[Math.min(Math.max(cur - 1, 0), SEVEN_STEPS.length - 1)];
+        $(`p${n}StepNow`).textContent = isDone ? "Đã hoàn thành tất cả 7 bước" : `Bước ${cur}/7 · ${curName}`;
+
+        if (isErr && !srv.busy) {
+          $(`p${n}MachineNote`).textContent = liveSt.resumable
+            ? `Trạng thái máy: ${srv.name} (${srv.arch}) đang rảnh và sẵn sàng · Trạng thái video: lượt dựng trước bị gián đoạn (đã lưu tập đã xong để tiếp tục).`
+            : `Trạng thái máy: ${srv.name} (${srv.arch}) đang rảnh và sẵn sàng · Trạng thái video: lượt dựng trước thất bại trước khi xong tập đầu.`;
+          $(`p${n}MachineNote`).classList.remove("hidden");
+        } else {
+          $(`p${n}MachineNote`).classList.add("hidden");
+        }
+
+        const rawErr = liveSt.error_detail || liveSt.error || liveSt.message || "";
+        $(`p${n}Sub`).textContent = isErr ? (liveSt.error_summary || humanizeErrorVi(rawErr, curName)) : (liveSt.message || "");
+        $(`errDrawer${n}`).classList.toggle("hidden", !(isErr && rawErr));
+        $(`errDetail${n}`).textContent = rawErr;
+
+        const canRes = Boolean(isErr && !srv.busy && liveSt.resumable && liveSt.anime);
+        $(`btnResume${n}`).classList.toggle("hidden", !canRes);
+        $(`btnRetry${n}`).classList.toggle("hidden", !(isErr && !srv.busy && !liveSt.resumable && liveSt.anime));
+        if (n === 1 && $("btnReviewFromJob1")) {
+          const revHit = isDone ? [...(s1.data?.completed || []), ...(s2.history || [])].find(c => (c.review_id || c._demo_review) && String(c.anime || "").toLowerCase() === String(liveSt.anime || "").toLowerCase()) : null;
+          $("btnReviewFromJob1").classList.toggle("hidden", !revHit);
+          if (revHit) {
+            $("btnReviewFromJob1").dataset.jobId = revHit.review_id || revHit.id;
+            $("btnReviewFromJob1").dataset.anime = revHit.anime || "";
+          }
+        }
+
+        $(`p${n}StepsDrawer`).classList.remove("hidden");
+        $(`p${n}StepsSum`).textContent = `Xem toàn bộ 7 bước (${isDone ? 7 : cur}/7)`;
+        $(`steps${n}`).innerHTML = SEVEN_STEPS.map((name, i) => {
+          const stIdx = i + 1;
+          let cls = "st-item";
+          if (isDone || stIdx < cur) cls += " done";
+          else if (stIdx === cur && srv.busy) cls += " active";
+          return `<li class="${cls}"><span class="st-dot">${cls.includes("done") ? "✓" : stIdx}</span><span>${esc(name)}</span></li>`;
+        }).join("");
+        $(`logBox${n}`).classList.remove("hidden");
+        $(`logs${n}`).textContent = (liveSt.logs || []).join("\n") || "Đang chờ cập nhật...";
+      } else if (focusRun) {
+        const rawTitle = (focusRun.display_title && !focusRun.display_title.includes("Tự Động Làm Video Anime"))
+          ? focusRun.display_title.replace(/^(?:Làm phim:|Máy \d+\s*·)\s*/i, "").replace(/\s*\(Tập\s+\d+[-–](?:\d+|hết)\)\s*$/i, "")
+          : `Lượt chạy trên ${srv.name}`;
+        $(`p${n}Title`).textContent = rawTitle;
+
+        if (srv.busy) {
+          const isRun = focusRun.status === "in_progress";
+          card.className = "job-card";
+          $(`p${n}StatePill`).className = "pill " + (srv.stopping ? "pill-warn" : isRun ? "pill-info" : "pill-warn");
+          $(`p${n}StatePill`).textContent = srv.stopping ? "Đang dừng" : isRun ? "Đang khởi tạo" : "Đang chờ lượt";
+          const pct = isRun ? (activeGhStep.includes("Chạy") ? 20 : 10) : 4;
+          $(`p${n}Pct`).textContent = `${pct}%`;
+          $(`bar${n}`).style.width = `${pct}%`;
+          $(`bar${n}`).className = "bar-fill";
+          $(`p${n}Facts`).innerHTML = buildEpisodeFactsHtml({
+            currentEp: 0, readyEps: 0,
+            selStart: parsedRange?.start || 0,
+            selEnd: parsedRange?.end || 0,
+            seriesTotal: 0,
+            updatedAt: `đã chạy ${_fmtAgo(focusRun.run_started_at || focusRun.created_at)}`,
+          });
+          $(`p${n}StepNow`).textContent = srv.stopping
+            ? "Đang ngắt lượt chạy trên GitHub..."
+            : (isRun ? `Đang chuẩn bị · ${activeGhStep || "Khởi động máy đám mây"}` : "Đang xếp hàng chờ máy trống lượt");
+          $(`p${n}Sub`).textContent = srv.stopping ? "Nếu quá 10 giây chưa ngắt, bấm Ép dừng ngay." : "Tiến độ chi tiết từng tập sẽ hiện ngay khi máy bắt đầu tải phim.";
+          $(`p${n}StepsDrawer`).classList.add("hidden");
+        } else if (focusRun.conclusion === "success") {
+          card.className = "job-card is-done";
+          $(`p${n}StatePill`).className = "pill pill-ok";
+          $(`p${n}StatePill`).textContent = "Hoàn thành";
+          $(`p${n}Pct`).textContent = "100%";
+          $(`bar${n}`).style.width = "100%";
+          $(`bar${n}`).className = "bar-fill done";
+          $(`p${n}Facts`).innerHTML = `<span>Hoàn tất cách đây: <strong>${_fmtAgo(focusRun.updated_at)}</strong></span>`;
+          $(`p${n}StepNow`).textContent = "Lượt gần nhất đã xong";
+          $(`p${n}Sub`).textContent = `${srv.name} (${srv.arch}) đang rảnh, sẵn sàng nhận phim mới.`;
+          $(`p${n}StepsDrawer`).classList.add("hidden");
+        } else if (focusRun.conclusion === "cancelled") {
+          card.className = "job-card is-idle";
+          $(`p${n}StatePill`).className = "pill pill-neutral";
+          $(`p${n}StatePill`).textContent = "Đã dừng";
+          $(`p${n}Pct`).textContent = "—";
+          $(`bar${n}`).style.width = "0%";
+          $(`bar${n}`).className = "bar-fill";
+          $(`p${n}Facts`).innerHTML = `<span>Đã dừng cách đây: <strong>${_fmtAgo(focusRun.updated_at)}</strong></span>`;
+          $(`p${n}StepNow`).textContent = `${srv.name} đang rảnh`;
+          $(`p${n}Sub`).textContent = "Lượt trước đã được dừng hoàn toàn.";
+          $(`p${n}StepsDrawer`).classList.add("hidden");
+        } else {
+          card.className = "job-card is-error";
+          $(`p${n}StatePill`).className = "pill pill-danger";
+          $(`p${n}StatePill`).textContent = "Gặp lỗi";
+          $(`p${n}Pct`).textContent = "Lỗi";
+          $(`bar${n}`).style.width = "100%";
+          $(`bar${n}`).className = "bar-fill error";
+          $(`p${n}Facts`).innerHTML = `<span>Thời điểm: <strong>cách đây ${_fmtAgo(focusRun.updated_at)}</strong></span>`;
+          $(`p${n}StepNow`).textContent = "Lượt gần nhất bị gián đoạn";
+          $(`p${n}Sub`).textContent = "Mở Nhật ký gốc để xem chi tiết hoặc chạy lại.";
+          $(`p${n}StepsDrawer`).classList.add("hidden");
+        }
+        $(`p${n}MachineNote`).classList.add("hidden");
+        $(`errDrawer${n}`).classList.add("hidden");
+        $(`btnResume${n}`).classList.add("hidden");
+        $(`btnRetry${n}`).classList.add("hidden");
+        $(`logBox${n}`).classList.add("hidden");
+      }
+
+      const recent3 = (allRuns || []).slice(0, 3);
+      $(`s${n}RunsWrap`).classList.toggle("hidden", !recent3.length);
+      $(`s${n}RunsSum`).textContent = `Lịch sử chạy gần nhất (${recent3.length} lượt)`;
+      $(`s${n}RunsList`).innerHTML = recent3.map((r) => {
+        const dt = new Date(r.created_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+        const t = esc(r.display_title || "Lượt tự động");
+        return `<div class="run-row">
+          <span style="color:var(--ink);min-width:0"><strong>${dt}</strong> · ${t}</span>
+          <span style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0">${_runBadgeVi(r)} <a href="${escA(r.html_url)}" target="_blank" rel="noopener">Chi tiết ↗</a></span>
+        </div>`;
+      }).join("");
+    }
+
+    async function pollCloudServer(srv, force = false) {
       const now = Date.now();
       const hasKey = !!getKey();
       const minGap = hasKey ? 10000 : 45000;
-      if (!force && (now - lastS2Check) < minGap) return;
-      lastS2Check = now;
+      if (!force && (now - srv.lastCheck) < minGap) return;
+      srv.lastCheck = now;
 
-      fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/done_history.json?t=${Date.now()}`)
-        .then(r => r.ok ? r.json() : null).then(d => { if (Array.isArray(d)) s2.history = d; }).catch(() => {});
-      fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/tracked_series.json?t=${Date.now()}`)
-        .then(r => r.ok ? r.json() : null).then(d => { if (Array.isArray(d)) { s2.tracked = d; renderTrackedList(); } }).catch(() => {});
+      if (srv.slot === 2) {
+        fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/done_history.json?t=${Date.now()}`)
+          .then(r => r.ok ? r.json() : null).then(d => { if (Array.isArray(d)) { s2.history = d; renderMergedCompleted(); } }).catch(() => {});
+        fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/tracked_series.json?t=${Date.now()}`)
+          .then(r => r.ok ? r.json() : null).then(d => { if (Array.isArray(d)) { s2.tracked = d; renderTrackedList(); } }).catch(() => {});
+      }
 
+      const n = srv.slot;
       try {
-        const runsData = await ghApi(`/actions/workflows/${GH_WF}/runs?per_page=6`);
-        s2.unlocked = true;
+        const runsData = await ghApi(`/actions/workflows/${srv.wf}/runs?per_page=6`);
+        srv.unlocked = true;
+        srv.online = true;
         const allRuns = runsData.workflow_runs || [];
         const ACTIVE_SET = new Set(["in_progress", "queued", "waiting", "pending", "requested"]);
         const activeRuns = allRuns.filter(r => ACTIVE_SET.has(r.status));
@@ -1966,24 +2017,24 @@
         const queuedCnt = activeRuns.filter(r => r.id !== runningNow?.id).length;
         const focusRun = runningNow || allRuns[0] || null;
 
-        s2.run = focusRun;
-        s2.activeIds = activeRuns.map(r => r.id);
-        s2.busy = activeRuns.length > 0;
-        if (!s2.busy) s2.stopping = false;
-        s2.runId = runningNow ? runningNow.id : null;
+        srv.run = focusRun;
+        srv.activeIds = activeRuns.map(r => r.id);
+        srv.busy = activeRuns.length > 0;
+        if (!srv.busy) srv.stopping = false;
+        srv.runId = runningNow ? runningNow.id : null;
 
         let liveSt = null;
         try {
           if (hasKey) {
-            const stFile = await ghApi(`/contents/s2_status.json?ref=s2-status`);
+            const stFile = await ghApi(`/contents/${srv.statusFile}?ref=s2-status`);
             if (stFile && stFile.content) liveSt = JSON.parse(_decodeGhBase64(stFile.content));
           } else {
-            const sr = await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/s2-status/s2_status.json?t=${Date.now()}`);
+            const sr = await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/s2-status/${srv.statusFile}?t=${Date.now()}`);
             if (sr.ok) liveSt = await sr.json();
           }
         } catch (_) {}
         const matchLive = liveSt && focusRun && String(liveSt.run_id) === String(focusRun.id);
-        s2.live = matchLive ? liveSt : null;
+        srv.live = matchLive ? liveSt : null;
 
         let activeGhStep = "";
         if (!matchLive && runningNow && runningNow.status === "in_progress") {
@@ -1997,239 +2048,84 @@
           } catch (_) {}
         }
 
-        // Update Máy 2 status row
-        $("dotS2").className = "dot " + (s2.busy ? "running" : "");
-        if (s2.busy) {
-          if (s2.stopping) $("txtS2").textContent = "Đang ngắt lượt chạy...";
-          else if (matchLive) $("txtS2").textContent = `Đang làm (${liveSt.percent}%)` + (queuedCnt ? ` · +${queuedCnt} chờ` : "");
-          else if (runningNow.status === "in_progress") $("txtS2").textContent = `Đang chạy (${_fmtAgo(runningNow.run_started_at || runningNow.created_at)})` + (queuedCnt ? ` · +${queuedCnt} chờ` : "");
-          else $("txtS2").textContent = `Đang xếp hàng (${activeRuns.length} lượt)`;
+        $(`dotS${n}`).className = "dot " + (srv.busy ? "running" : "");
+        if (srv.busy) {
+          if (srv.stopping) $(`txtS${n}`).textContent = "Đang ngắt lượt chạy...";
+          else if (matchLive) $(`txtS${n}`).textContent = `Đang làm (${liveSt.percent}%)` + (queuedCnt ? ` · +${queuedCnt} chờ` : "");
+          else if (runningNow.status === "in_progress") $(`txtS${n}`).textContent = `Đang chạy (${_fmtAgo(runningNow.run_started_at || runningNow.created_at)})` + (queuedCnt ? ` · +${queuedCnt} chờ` : "");
+          else $(`txtS${n}`).textContent = `Đang xếp hàng (${activeRuns.length} lượt)`;
         } else {
-          $("txtS2").textContent = "Sẵn sàng 24/7";
+          $(`txtS${n}`).textContent = "Sẵn sàng 24/7";
         }
 
-        if (focusRun) {
-          const card = $("progCard2");
-          card.classList.remove("hidden");
-          $("btnStop2").classList.toggle("hidden", !s2.busy);
-          $("btnStop2").textContent = s2.stopping ? "Đang ngắt..." : "■ Dừng Máy 2";
-          $("btnForceStop2").classList.toggle("hidden", !(s2.busy && s2.stopping));
-          $("linkRun2").href = focusRun.html_url;
-          $("linkRun2").classList.remove("hidden");
-
-          const parsedRange = parseSelectedRangeFromTitle(focusRun.display_title);
-
-          if (matchLive) {
-            const isDone = liveSt.status === "done";
-            const isErr = liveSt.status === "error";
-            card.className = "job-card" + (isDone ? " is-done" : isErr ? " is-error" : "");
-            $("p2StatePill").className = "pill " + (isDone ? "pill-ok" : isErr ? "pill-danger" : s2.stopping ? "pill-warn" : "pill-info");
-            $("p2StatePill").textContent = isDone ? "Hoàn thành" : isErr ? "Gặp lỗi" : s2.stopping ? "Đang dừng" : (queuedCnt ? `Đang xử lý (+${queuedCnt} chờ)` : "Đang xử lý");
-
-            $("p2Title").textContent = liveSt.anime || "Máy chủ 2";
-            const pct = isDone ? 100 : (liveSt.percent || 5);
-            $("p2Pct").textContent = `${pct}%`;
-            $("bar2").style.width = `${pct}%`;
-            $("bar2").className = "bar-fill" + (isDone ? " done" : isErr ? " error" : "");
-
-            const readyEps = Number(liveSt.downloaded_eps || (liveSt.found_eps || []).length || liveSt.total_eps || 0);
-            const selStart = Number(liveSt.selected_start || parsedRange?.start || 0);
-            const selEnd = Number(liveSt.selected_end || parsedRange?.end || 0);
-            const trackedHit = s2.tracked.find(x => String(x.anime || "").toLowerCase() === String(liveSt.anime || "").toLowerCase());
-            const seriesTotal = Number(liveSt.series_total_eps || trackedHit?.total_episodes || 0);
-            const compEps = isDone ? readyEps : (typeof liveSt.completed_eps === "number" ? liveSt.completed_eps : Math.max(0, Number(liveSt.current_ep || 1) - 1));
-
-            $("p2Facts").innerHTML = buildEpisodeFactsHtml({
-              currentEp: isDone ? 0 : liveSt.current_ep,
-              completedEps: compEps,
-              readyEps,
-              selStart,
-              selEnd,
-              seriesTotal,
-              sourceVerified: liveSt.source_verified,
-              foundEps: liveSt.found_eps,
-              missingEps: liveSt.missing_eps,
-              publishMode: liveSt.publish_mode,
-              updatedAt: liveSt.updated_at,
-            });
-
-            const cur = Number(liveSt.step || 1);
-            const curName = SEVEN_STEPS[Math.min(Math.max(cur - 1, 0), SEVEN_STEPS.length - 1)];
-            $("p2StepNow").textContent = isDone ? "Đã hoàn thành tất cả 7 bước" : `Bước ${cur}/7 · ${curName}`;
-
-            if (isErr && !s2.busy) {
-              $("p2MachineNote").textContent = liveSt.resumable
-                ? "Trạng thái máy: Máy chủ 2 sẵn sàng 24/7 · Trạng thái video: lượt dựng trước thất bại (có bản lưu tạm để tiếp tục)."
-                : "Trạng thái máy: Máy chủ 2 sẵn sàng 24/7 · Trạng thái video: lượt dựng trước thất bại (máy chủ đám mây không giữ tệp tạm nên cần chạy lại từ đầu).";
-              $("p2MachineNote").classList.remove("hidden");
-            } else {
-              $("p2MachineNote").classList.add("hidden");
-            }
-
-            const rawErr2 = liveSt.error_detail || liveSt.error || liveSt.message || "";
-            $("p2Sub").textContent = isErr ? (liveSt.error_summary || humanizeErrorVi(rawErr2, curName)) : (liveSt.message || "");
-            $("errDrawer2").classList.toggle("hidden", !(isErr && rawErr2));
-            $("errDetail2").textContent = rawErr2;
-            $("btnResume2").classList.toggle("hidden", !(isErr && !s2.busy && liveSt.resumable));
-            $("btnRetry2").classList.toggle("hidden", !(isErr && !s2.busy && !liveSt.resumable && liveSt.anime));
-            $("p2StepsDrawer").classList.remove("hidden");
-            $("p2StepsSum").textContent = `Xem toàn bộ 7 bước (${isDone ? 7 : cur}/7)`;
-            $("steps2").innerHTML = SEVEN_STEPS.map((name, i) => {
-              const n = i + 1;
-              let cls = "st-item";
-              if (isDone || n < cur) cls += " done";
-              else if (n === cur && s2.busy) cls += " active";
-              return `<li class="${cls}"><span class="st-dot">${cls.includes("done") ? "✓" : n}</span><span>${esc(name)}</span></li>`;
-            }).join("");
-            $("logBox2").classList.remove("hidden");
-            $("logs2").textContent = (liveSt.logs || []).join("\n") || "Đang chờ cập nhật...";
-          } else {
-            const rawTitle = (focusRun.display_title && focusRun.display_title !== "Tự Động Làm Video Anime 24/7")
-              ? focusRun.display_title.replace(/^Làm phim:\s*/i, "").replace(/\s*\(Tập\s+\d+[-–]\d+\)\s*$/i, "")
-              : "Lượt tự động trên Máy chủ 2";
-            $("p2Title").textContent = rawTitle;
-
-            if (s2.busy) {
-              const isRun = runningNow.status === "in_progress";
-              card.className = "job-card";
-              $("p2StatePill").className = "pill " + (s2.stopping ? "pill-warn" : isRun ? "pill-info" : "pill-warn");
-              $("p2StatePill").textContent = s2.stopping ? "Đang dừng" : isRun ? "Đang khởi tạo" : "Đang chờ lượt";
-              const pct = isRun ? (activeGhStep.includes("Tự chạy") ? 20 : 10) : 4;
-              $("p2Pct").textContent = `${pct}%`;
-              $("bar2").style.width = `${pct}%`;
-              $("bar2").className = "bar-fill";
-              $("p2Facts").innerHTML = buildEpisodeFactsHtml({
-                currentEp: 0, readyEps: 0,
-                selStart: parsedRange?.start || 0,
-                selEnd: parsedRange?.end || 0,
-                seriesTotal: 0,
-                updatedAt: `đã chạy ${_fmtAgo(runningNow.run_started_at || runningNow.created_at)}`,
-              });
-              $("p2StepNow").textContent = s2.stopping
-                ? "Đang ngắt lượt chạy trên GitHub..."
-                : (isRun ? `Đang chuẩn bị · ${activeGhStep || "Khởi động máy"}` : "Đang xếp hàng chờ máy trống lượt");
-              $("p2Sub").textContent = s2.stopping ? "Nếu quá 10 giây chưa ngắt, bấm Ép dừng ngay." : "Tiến độ chi tiết từng tập sẽ hiện ngay khi máy bắt đầu tải phim.";
-              $("p2StepsDrawer").classList.add("hidden");
-            } else if (focusRun.conclusion === "success") {
-              card.className = "job-card is-done";
-              $("p2StatePill").className = "pill pill-ok";
-              $("p2StatePill").textContent = "Hoàn thành";
-              $("p2Pct").textContent = "100%";
-              $("bar2").style.width = "100%";
-              $("bar2").className = "bar-fill done";
-              $("p2Facts").innerHTML = `<span>Hoàn tất cách đây: <strong>${_fmtAgo(focusRun.updated_at)}</strong></span>`;
-              $("p2StepNow").textContent = "Lượt gần nhất đã xong";
-              $("p2Sub").textContent = "Máy chủ 2 đang rảnh, sẵn sàng nhận bộ phim mới.";
-              $("p2StepsDrawer").classList.add("hidden");
-            } else if (focusRun.conclusion === "cancelled") {
-              card.className = "job-card is-idle";
-              $("p2StatePill").className = "pill pill-neutral";
-              $("p2StatePill").textContent = "Đã dừng";
-              $("p2Pct").textContent = "—";
-              $("bar2").style.width = "0%";
-              $("bar2").className = "bar-fill";
-              $("p2Facts").innerHTML = `<span>Đã dừng cách đây: <strong>${_fmtAgo(focusRun.updated_at)}</strong></span>`;
-              $("p2StepNow").textContent = "Máy chủ 2 đang rảnh";
-              $("p2Sub").textContent = "Lượt trước đã được dừng hoàn toàn.";
-              $("p2StepsDrawer").classList.add("hidden");
-            } else {
-              card.className = "job-card is-error";
-              $("p2StatePill").className = "pill pill-danger";
-              $("p2StatePill").textContent = "Gặp lỗi";
-              $("p2Pct").textContent = "Lỗi";
-              $("bar2").style.width = "100%";
-              $("bar2").className = "bar-fill error";
-              $("p2Facts").innerHTML = `<span>Thời điểm: <strong>cách đây ${_fmtAgo(focusRun.updated_at)}</strong></span>`;
-              $("p2StepNow").textContent = "Lượt gần nhất bị gián đoạn";
-              $("p2Sub").textContent = "Mở Nhật ký gốc để xem chi tiết hoặc chạy lại.";
-              $("p2StepsDrawer").classList.add("hidden");
-            }
-            $("p2MachineNote").classList.add("hidden");
-            $("errDrawer2").classList.add("hidden");
-            $("btnResume2").classList.add("hidden");
-            $("btnRetry2").classList.add("hidden");
-            $("logBox2").classList.add("hidden");
-          }
-
-          const recent3 = allRuns.slice(0, 3);
-          $("s2RunsWrap").classList.toggle("hidden", !recent3.length);
-          $("s2RunsSum").textContent = `Lịch sử chạy gần nhất (${recent3.length} lượt)`;
-          $("s2RunsList").innerHTML = recent3.map((r) => {
-            const dt = new Date(r.created_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
-            const t = esc(r.display_title || "Lượt tự động");
-            return `<div class="run-row">
-              <span style="color:var(--ink);min-width:0"><strong>${dt}</strong> · ${t}</span>
-              <span style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0">${_runBadgeVi(r)} <a href="${escA(r.html_url)}" target="_blank" rel="noopener">Chi tiết ↗</a></span>
-            </div>`;
-          }).join("");
-        } else {
-          $("progCard2").classList.add("hidden");
-        }
+        renderCloudLiveCard(srv, matchLive ? liveSt : null, focusRun, queuedCnt, activeGhStep, allRuns);
       } catch (err) {
         if (err && err.status === 404) {
-          s2.unlocked = false; s2.busy = false; s2.activeIds = [];
-          $("dotS2").className = "dot warn";
-          $("txtS2").textContent = "Đang chờ GitHub mở";
-          $("progCard2").classList.add("hidden");
+          srv.unlocked = false; srv.online = false; srv.busy = false; srv.activeIds = [];
+          $(`dotS${n}`).className = "dot warn";
+          $(`txtS${n}`).textContent = "Đang khởi tạo trên GitHub";
+          $(`progCard${n}`).classList.add("hidden");
         } else if (err && err.status === 403 && !hasKey) {
-          $("dotS2").className = "dot warn";
-          $("txtS2").textContent = "Cần lưu mã GitHub để cập nhật nhanh";
+          $(`dotS${n}`).className = "dot warn";
+          $(`txtS${n}`).textContent = "Dán mã GitHub để cập nhật nhanh";
         } else {
-          $("dotS2").className = "dot warn";
-          $("txtS2").textContent = "Chờ kết nối GitHub";
+          $(`dotS${n}`).className = "dot warn";
+          $(`txtS${n}`).textContent = "Chờ kết nối GitHub";
         }
       }
     }
 
-    // SINGLE SOURCE OF TRUTH for machine status across Topbar, Selector, and Idle Strip (Fixes Bug #7A!)
+    async function pollServer1(force = false) { return pollCloudServer(s1, force); }
+    async function pollServer2(force = false) { return pollCloudServer(s2, force); }
+
+    // SINGLE SOURCE OF TRUTH for Dual-Cloud 24/7 status across Topbar, Selector, and Idle Strip
     function pickTargetServer(overrideSrv = null) {
       const pref = overrideSrv || selectedSrv;
       if (pref === "live") return "live";
       if (pref === "cloud") return "cloud";
-      if (s1.online && !s1.busy) return "live";
+      if (s1.unlocked && !s1.busy) return "live";
       if (s2.unlocked && !s2.busy) return "cloud";
-      if (s1.online) return "live";
+      if (s1.unlocked) return "live";
       return "cloud";
     }
 
     function syncAllStatuses() {
       const target = pickTargetServer();
-      const onlineCnt = (s1.online ? 1 : 0) + (s2.unlocked ? 1 : 0);
+      const onlineCnt = (s1.unlocked ? 1 : 0) + (s2.unlocked ? 1 : 0);
 
-      // 1. Topbar live status pill (visible on mobile & desktop)
+      // 1. Topbar live status pill
       if (s1.busy && s2.busy) {
         $("topDot").className = "dot running";
-        const p1 = s1.data?.active_job?.percent || 0;
+        const p1 = s1.live ? `${s1.live.percent}%` : "chạy";
         const p2 = s2.live ? `${s2.live.percent}%` : "chạy";
-        $("topStatus").textContent = `Máy 1: ${p1}% · Máy 2: ${p2}`;
-      } else if (s1.busy && s1.data?.active_job) {
+        $("topStatus").textContent = `Máy 1: ${p1} · Máy 2: ${p2}`;
+      } else if (s1.busy) {
         $("topDot").className = "dot running";
-        $("topStatus").textContent = `Máy 1: ${s1.data.active_job.percent}%`;
+        $("topStatus").textContent = s1.live ? `Máy 1: ${s1.live.percent}%` : "Máy 1 đang chạy";
       } else if (s2.busy) {
         $("topDot").className = "dot running";
         $("topStatus").textContent = s2.live ? `Máy 2: ${s2.live.percent}%` : "Máy 2 đang chạy";
       } else if (onlineCnt > 0) {
         $("topDot").className = "dot";
-        $("topStatus").textContent = `Sẵn sàng (${onlineCnt}/2 máy)`;
+        $("topStatus").textContent = `Sẵn sàng 24/7 (${onlineCnt}/2 máy)`;
       } else {
         $("topDot").className = "dot warn";
-        $("topStatus").textContent = "Đang kết nối...";
+        $("topStatus").textContent = "Đang kết nối Cloud...";
       }
 
-      // 2. Machine summary note (strictly accurate truth table — NEVER claims both busy when S1 sleeps!)
+      // 2. Machine summary note (both are 24/7 Cloud!)
       let summary = "";
       if (selectedSrv === "live") {
-        summary = s1.online ? (s1.busy ? "Máy 1 đang bận" : "Đã chọn Máy 1 · Sẵn sàng") : "Máy 1 đang tạm ngủ";
+        summary = s1.unlocked ? (s1.busy ? "Máy 1 (ARM64) đang chạy" : "Đã chọn Máy 1 · Sẵn sàng 24/7") : "Chờ kết nối Máy 1 (ARM64)";
       } else if (selectedSrv === "cloud") {
-        summary = s2.unlocked ? (s2.busy ? "Máy 2 đang chạy" : "Đã chọn Máy 2 · Sẵn sàng") : "Máy 2 chưa kết nối";
+        summary = s2.unlocked ? (s2.busy ? "Máy 2 (x64) đang chạy" : "Đã chọn Máy 2 · Sẵn sàng 24/7") : "Chờ kết nối Máy 2 (x64)";
       } else {
-        if (s1.busy && s2.busy) summary = "Cả 2 máy đều đang chạy phim";
-        else if (s1.online && !s1.busy) summary = "Tự động · Sẽ dùng Máy 1";
-        else if (!s1.online && s2.busy) summary = "Máy 1 đang ngủ · Máy 2 đang chạy";
-        else if (s1.busy && s2.unlocked && !s2.busy) summary = "Máy 1 bận · Sẽ chuyển sang Máy 2";
-        else if (s1.busy && !s2.unlocked) summary = "Máy 1 đang chạy · Chờ Máy 2";
-        else if (!s1.online && s2.unlocked && !s2.busy) summary = "Máy 1 đang ngủ · Sẽ dùng Máy 2";
-        else summary = "Máy 1 đang ngủ · Chờ Máy 2";
+        if (s1.busy && s2.busy) summary = "Cả 2 máy Cloud đều đang chạy phim song song";
+        else if (s1.unlocked && !s1.busy) summary = "Tự động · Sẽ dùng Máy 1 (ARM64 24/7)";
+        else if (s1.busy && s2.unlocked && !s2.busy) summary = "Máy 1 đang bận · Sẽ dùng Máy 2 (x64)";
+        else if (s2.unlocked && !s2.busy) summary = "Tự động · Sẽ dùng Máy 2 (x64 24/7)";
+        else if (s2.busy) summary = "Máy 2 đang chạy · Chờ Máy 1 kết nối";
+        else summary = "Đang kết nối 2 máy Cloud 24/7...";
       }
       $("srvSummaryNote").textContent = summary;
 
@@ -2255,7 +2151,7 @@
         $("btnRunNow").disabled = targetBusy || isSubmittingJob;
         $("btnRunNow").textContent = targetBusy
           ? "Máy mục tiêu đang bận"
-          : (target === "live" ? "Tự chọn phim hot (Máy 1)" : "Tự chọn phim hot (Máy 2)");
+          : (target === "live" ? "Tự chọn phim hot (Máy 1 ARM64)" : "Tự chọn phim hot (Máy 2 x64)");
         $("btnHeroSec").textContent = "Chọn trong kho";
       }
       $("btnClearKey").classList.toggle("hidden", !getKey());
@@ -2337,14 +2233,12 @@
       $("doneCount").textContent = `${merged.length} video`;
       $("navDoneCnt").textContent = String(merged.length);
       $("doneList").innerHTML = merged.map((item) => {
-        const hasThumb = (item._live && item.has_thumb && s1.online && s1.base) || Boolean(item._demo_thumb);
-        const hasVid = (item._live && item.has_video && s1.online && s1.base) || Boolean(item._demo_video);
-        const hasReview = (item._live && item.has_review && s1.online && s1.base) || Boolean(item._demo_review);
-        const canThumbStudio = item._live && s1.online && s1.base && (item.has_thumb_variants || item.has_video);
-        const tv = encodeURIComponent(String(item.thumb_ver || 0));
-        const thumbSrc = item._demo_thumb || `${s1.base}/media/${encodeURIComponent(item.id)}/thumb?v=${tv}`;
+        const hasThumb = Boolean(item._demo_thumb);
+        const revKey = item.review_id || (item._demo_review ? item.id : "");
+        const hasReview = Boolean(revKey);
+        const thumbSrc = item._demo_thumb || "";
         const thumb = hasThumb
-          ? `<div class="vthumb-wrap" onclick="${hasReview ? `window.openReviewModal('${escA(item.id)}','${escA(item.anime)}')` : `window.openPreview('${escA(item.id)}','${escA(item.title)}')`}">
+          ? `<div class="vthumb-wrap" onclick="window.openReviewModal('${escA(revKey || item.id)}','${escA(item.anime)}')">
                <img class="vthumb" src="${thumbSrc}" alt="${escA(item.anime)}" loading="lazy" />
                <div class="vplay"><span>▶</span></div>
              </div>`
@@ -2354,7 +2248,9 @@
         const ytId = item.youtube_id || (String(item.youtube_url || "").match(/(?:youtu\.be\/|v=)([A-Za-z0-9_-]{6,})/) || [])[1] || "";
         const priv = String(item.privacy || item.copyright?.privacy || (item.youtube_url ? "public" : "preview")).toLowerCase();
         const ytStatus = !item.youtube_url
-          ? `<span class="pill pill-warn">YouTube: Chưa đăng (bản xem trước)</span>`
+          ? (priv === "removed"
+              ? `<span class="pill pill-danger">YouTube: Đã gỡ (dính bản quyền)</span>`
+              : `<span class="pill pill-warn">YouTube: Chưa đăng (bản xem trước)</span>`)
           : priv === "private"
             ? `<span class="pill pill-info">YouTube: Riêng tư</span>`
             : `<span class="pill pill-ok">YouTube: Công khai (tắt chuông)</span>`;
@@ -2373,7 +2269,7 @@
           } else if (cr.verdict === "clean") {
             crCls = "pill-ok"; crTxt = "Đã có kết quả: Sạch bản quyền";
           } else {
-            crCls = "pill-danger"; crTxt = `Đã có kết quả: ${(cr.label || "Dính bản quyền").replace(/^Dính bản quyền:\s*/i, "")}`;
+            crCls = "pill-danger"; crTxt = `Đã có kết quả: ${(cr.label || cr.summary || "Dính bản quyền").replace(/^Dính bản quyền:\s*/i, "")}`;
           }
           crHtml = `<span class="pill ${crCls}">Bản quyền: ${esc(crTxt)}</span>`;
         }
@@ -2387,21 +2283,17 @@
 
         const epRangeTxt = item.ep_range || (item.episodes ? `Tập 1–${item.episodes}` : "");
         const reviewBtn = hasReview
-          ? `<button class="btn ${!item.youtube_url ? "btn-primary" : "btn-info"} btn-sm" type="button" onclick="window.openReviewModal('${escA(item.id)}','${escA(item.anime)}')">Duyệt bản dựng</button>`
+          ? `<button class="btn ${!item.youtube_url ? "btn-primary" : "btn-info"} btn-sm" type="button" onclick="window.openReviewModal('${escA(revKey)}','${escA(item.anime)}')">Duyệt bản dựng</button>`
           : "";
         const ytBtn = item.youtube_url
           ? `<a class="btn btn-primary btn-sm" href="${escA(item.youtube_url)}" target="_blank" rel="noopener">Mở YouTube ↗</a>`
-          : (hasVid && !item._demo_video ? `<button class="btn btn-secondary btn-sm" type="button" onclick="window.uploadCompleted('${escA(item.id)}','private')">Đăng riêng tư</button><button class="btn btn-primary btn-sm" type="button" onclick="window.uploadCompleted('${escA(item.id)}','public')">Đăng công khai</button>` : "");
+          : "";
         const studioBtn = ytId
           ? `<a class="btn btn-secondary btn-sm" href="https://studio.youtube.com/video/${encodeURIComponent(ytId)}/copyright" target="_blank" rel="noopener">Mở YouTube Studio ↗</a>`
           : "";
-        const crBtn = ytId && ((item._live && s1.online && s1.base) || IS_DEMO)
-          ? `<button class="btn btn-secondary btn-sm" type="button" onclick="window.checkCopyright('${escA(item.id)}', this)">Kiểm tra lại</button>`
+        const crBtn = ytId
+          ? `<button class="btn btn-secondary btn-sm" type="button" onclick="window.checkCopyright('${escA(ytId)}', this)">Kiểm tra lại</button>`
           : "";
-        const thumbBtn = canThumbStudio
-          ? `<button class="btn btn-info btn-sm" type="button" onclick="window.openThumbStudio('${escA(item.id)}','${escA(item.anime)}')">Ảnh bìa AI (3 mẫu)</button>`
-          : "";
-        const dlBtn = hasVid && !item._demo_video ? `<a class="btn btn-secondary btn-sm" href="${s1.base}/media/${encodeURIComponent(item.id)}/video?download=1">Tải MP4</a>` : "";
 
         return `<article class="vrow ${thumb ? "" : "no-thumb"}">
           ${thumb}
@@ -2409,7 +2301,7 @@
             <h3>${esc(item.anime || item.title)}${item.title && item.anime && item.title !== item.anime ? ` <span style="font-weight:500;color:var(--ink-2);font-size:13px">— ${esc(item.title)}</span>` : ""}</h3>
             <div class="vmeta">${ytStatus}${crHtml}${epRangeTxt ? `<span>${esc(epRangeTxt)}</span>` : ""}${item.duration_text ? `<span>${esc(item.duration_text)}</span>` : ""}${item.created_at ? `<span>${esc(item.created_at)}</span>` : ""}${checkedNote}</div>
             ${claimHtml}
-            <div class="vacts">${reviewBtn}${ytBtn}${crBtn}${studioBtn}${thumbBtn}${dlBtn}</div>
+            <div class="vacts">${reviewBtn}${ytBtn}${crBtn}${studioBtn}</div>
           </div>
         </article>`;
       }).join("");
@@ -2540,50 +2432,37 @@
       }
     }
 
-    async function startJob(anime, epStart, epEnd, urls = "", overrideSrv = null, modeOverride = "manual", publishMode = "") {
+    async function startJob(anime, epStart, epEnd, urls = "", overrideSrv = null, modeOverride = "manual", publishMode = "", resumeFlag = false) {
       if (isSubmittingJob) return;
       const target = pickTargetServer(overrideSrv);
-      const effPub = publishMode || (studioCfg.auto_upload ? "public" : (target === "live" ? "preview" : "private"));
+      const srv = target === "live" ? s1 : s2;
+      const effPub = publishMode || (studioCfg.auto_upload ? "public" : "private");
       if (IS_DEMO) {
-        s1.data.active_job = {
-          id: "demo_job_new", anime: anime || "Phim thử nghiệm", status: "running",
+        const newJob = {
+          run_id: "demo_new", anime: anime || "Phim thử nghiệm", status: "running",
           step: 1, step_name: SEVEN_STEPS[0], percent: 5, current_ep: 1, completed_eps: 0,
           selected_start: Number(epStart), selected_end: Number(epEnd), source_verified: false,
           found_eps: [], missing_eps: [], publish_mode: effPub, updated_at: "Vừa xong",
           message: `Đã nhận tác vụ thử (${pubModeLabel(effPub)}) — chế độ kiểm thử không chạy dựng thật.`,
           logs: [`[Demo] Đã khóa chế độ đăng: ${effPub}`],
         };
-        s1.busy = true;
-        renderServer1(s1.data);
+        srv.live = newJob;
+        srv.busy = true;
+        renderCloudLiveCard(srv, newJob, { id: "demo_new", status: "in_progress", display_title: newJob.anime });
         syncAllStatuses();
         toast(`Đã tạo tác vụ thử (${pubModeLabel(effPub)}) ✓`);
         switchView("home");
         return;
       }
+      if (!getKey()) {
+        switchView("settings");
+        return toast(`Cần dán mã GitHub vào Cài đặt 1 lần để gửi lệnh cho ${srv.name}.`);
+      }
       isSubmittingJob = true;
       syncAllStatuses();
       try {
-        if (target === "live") {
-          if (!s1.online) return toast("Máy chủ 1 đang tạm ngủ — hãy chọn Máy chủ 2 (24/7).");
-          if (s1.busy) return toast("Máy chủ 1 đang bận — hãy chờ xong hoặc chọn Máy chủ 2.");
-          if (!anime && !urls) await liveApi("/api/start-auto", { method: "POST" });
-          else await liveApi("/api/start-anime", {
-            method: "POST",
-            body: JSON.stringify({ anime, ep_start: Number(epStart), ep_end: Number(epEnd), all_aired: Number(epEnd) === 0, urls, publish_mode: effPub })
-          });
-          const epStr = Number(epEnd) === 0 ? `từ tập ${epStart} (hết đã ra)` : `Tập ${epStart}–${epEnd}`;
-          toast(anime ? `Máy chủ 1 đã nhận: ${anime} (${epStr} · ${pubModeLabel(effPub)})` : "Máy chủ 1 đã nhận lệnh tự chọn phim hot.");
-          switchView("home");
-          tick();
-          return;
-        }
-        if (!s2.unlocked) return toast("Máy chủ 2 chưa kết nối xong — thử lại sau vài giây.");
-        if (!getKey()) {
-          switchView("settings");
-          return toast("Cần dán mã GitHub vào Cài đặt 1 lần để gửi lệnh cho Máy chủ 2.");
-        }
-        const s2Pub = effPub === "preview" ? "private" : effPub;
-        await ghApi(`/actions/workflows/${GH_WF}/dispatches`, "POST", {
+        const cloudPub = effPub === "preview" ? "private" : effPub;
+        await ghApi(`/actions/workflows/${srv.wf}/dispatches`, "POST", {
           ref: "main",
           inputs: {
             mode: modeOverride,
@@ -2591,14 +2470,15 @@
             ep_start: String(epStart || 1),
             ep_end: String(epEnd ?? 0),
             urls: String(urls || ""),
-            auto_upload: s2Pub === "preview" ? "false" : "true",
-            publish_mode: s2Pub
+            auto_upload: "true",
+            publish_mode: cloudPub,
+            resume: resumeFlag ? "true" : "false",
           }
         });
-        toast(anime ? `Máy chủ 2 đã nhận: ${anime} (${pubModeLabel(s2Pub)})` : "Máy chủ 2 đã nhận lệnh! Tiến độ hiện sau vài giây.");
+        toast(anime ? `${srv.name} (${srv.arch}) đã nhận: ${anime} (${pubModeLabel(cloudPub)})` : `${srv.name} đã nhận lệnh! Tiến độ hiện sau vài giây.`);
         switchView("home");
-        setTimeout(() => pollServer2(true).then(syncAllStatuses), 3000);
-        setTimeout(() => pollServer2(true).then(syncAllStatuses), 8000);
+        setTimeout(() => pollCloudServer(srv, true).then(syncAllStatuses), 3000);
+        setTimeout(() => pollCloudServer(srv, true).then(syncAllStatuses), 8000);
       } catch (err) {
         toast(`Không gửi được lệnh: ${err.message}`);
       } finally {
@@ -2607,27 +2487,28 @@
       }
     }
 
-    async function stopServer2(forceNow = false) {
+    async function stopCloudServer(srv, forceNow = false) {
       if (!getKey()) {
         switchView("settings");
-        return toast("Cần dán mã GitHub vào Cài đặt 1 lần thì mới dừng được Máy chủ 2.");
+        return toast(`Cần dán mã GitHub vào Cài đặt 1 lần thì mới dừng được ${srv.name}.`);
       }
+      const n = srv.slot;
       try {
-        const runsData = await ghApi(`/actions/workflows/${GH_WF}/runs?per_page=8`);
+        const runsData = await ghApi(`/actions/workflows/${srv.wf}/runs?per_page=8`);
         const ACTIVE_SET = new Set(["in_progress", "queued", "waiting", "pending", "requested"]);
-        s2.activeIds = (runsData.workflow_runs || []).filter(r => ACTIVE_SET.has(r.status)).map(r => r.id);
+        srv.activeIds = (runsData.workflow_runs || []).filter(r => ACTIVE_SET.has(r.status)).map(r => r.id);
       } catch (_) {}
 
-      const ids = s2.activeIds.length ? [...s2.activeIds] : (s2.runId ? [s2.runId] : []);
+      const ids = srv.activeIds.length ? [...srv.activeIds] : (srv.runId ? [srv.runId] : []);
       if (!ids.length) {
-        s2.stopping = false; s2.busy = false;
-        pollServer2(true).then(syncAllStatuses);
-        return toast("Máy chủ 2 hiện không có lượt nào đang chạy.");
+        srv.stopping = false; srv.busy = false;
+        pollCloudServer(srv, true).then(syncAllStatuses);
+        return toast(`${srv.name} hiện không có lượt nào đang chạy.`);
       }
 
-      s2.stopping = true;
-      $("btnStop2").textContent = "Đang ngắt...";
-      $("btnForceStop2").classList.remove("hidden");
+      srv.stopping = true;
+      $(`btnStop${n}`).textContent = "Đang ngắt...";
+      $(`btnForceStop${n}`).classList.remove("hidden");
       let okCnt = 0, lastErr = "";
       for (const id of ids) {
         const ep = forceNow ? `/actions/runs/${id}/force-cancel` : `/actions/runs/${id}/cancel`;
@@ -2638,35 +2519,24 @@
         }
       }
       if (!okCnt && lastErr) {
-        s2.stopping = false;
-        return toast(`Không dừng được Máy chủ 2 (${lastErr}).`);
+        srv.stopping = false;
+        return toast(`Không dừng được ${srv.name} (${lastErr}).`);
       }
       toast(forceNow ? `Đã gửi lệnh ép dừng ${okCnt} lượt...` : `Đã gửi lệnh dừng ${okCnt} lượt — chờ GitHub ngắt (5–15 giây)...`);
       for (let step = 1; step <= 5; step++) {
         await new Promise(res => setTimeout(res, 3000));
-        await pollServer2(true);
+        await pollCloudServer(srv, true);
         syncAllStatuses();
-        if (!s2.busy) { toast("Đã dừng hẳn Máy chủ 2 ✓"); return; }
-        if (step === 4 && !forceNow && s2.activeIds.length) {
-          for (const id of s2.activeIds) await ghApi(`/actions/runs/${id}/force-cancel`, "POST").catch(() => {});
+        if (!srv.busy) { toast(`Đã dừng hẳn ${srv.name} ✓`); return; }
+        if (step === 4 && !forceNow && srv.activeIds.length) {
+          for (const id of srv.activeIds) await ghApi(`/actions/runs/${id}/force-cancel`, "POST").catch(() => {});
         }
       }
     }
 
     window.continueSeries = (anime, s, e) => startJob(anime, s, e, "", null, "manual");
-    window.uploadCompleted = async (id, privacy = "public") => {
-      if (IS_DEMO) return toast("Chế độ kiểm thử không đăng lên YouTube thật.");
-      const priv = privacy === "private" ? "private" : "public";
-      toast(priv === "private" ? "Đang đăng Riêng tư & quét bản quyền..." : "Đang test bản quyền & đăng công khai (tắt chuông)...");
-      try {
-        const r = await liveApi(`/api/upload/${encodeURIComponent(id)}`, {
-          method: "POST", body: JSON.stringify({ privacy: priv }),
-        });
-        toast(r.message || "Đã đăng YouTube xong!");
-        tick();
-      } catch (e) { toast(e.message); }
-    };
-    window.checkCopyright = async (id, btn) => {
+    window.uploadCompleted = async () => toast("Video đang chạy trên Cloud 24/7 — bật chế độ Đăng công khai hoặc mở YouTube Studio để đổi chế độ hiển thị.");
+    window.checkCopyright = async (ytId, btn) => {
       if (btn) { btn.disabled = true; btn.textContent = "Đang kiểm tra..."; }
       try {
         if (IS_DEMO) {
@@ -2674,14 +2544,21 @@
           toast("Bản quyền (dữ liệu thử): Đã làm mới kết quả ✓");
           return;
         }
-        const r = await liveApi(`/api/copyright/${encodeURIComponent(id)}`, { method: "POST" });
-        toast(`Bản quyền: ${r.label || "Đã kiểm tra"}`);
-        tick();
-      } catch (e) { toast(e.message); }
+        if (!getKey()) {
+          switchView("settings");
+          return toast("Cần dán mã GitHub vào Cài đặt 1 lần để kiểm tra lại bản quyền 24/7.");
+        }
+        await ghApi(`/actions/workflows/${GH_WF_CR}/dispatches`, "POST", {
+          ref: "main",
+          inputs: { video_id: String(ytId) },
+        });
+        toast("Đã gửi lệnh kiểm tra bản quyền lên Cloud (khoảng 15–20 giây sẽ tự cập nhật) ✓");
+        setTimeout(() => pollServer2(true).then(syncAllStatuses), 22000);
+      } catch (e) { toast(`Không gửi được lệnh kiểm tra: ${e.message}`); }
       finally { if (btn) { btn.disabled = false; btn.textContent = "Kiểm tra lại"; } }
     };
 
-    // Pre-Publish Episode Review Modal (video + synced beats + clickable audio warnings)
+    // Pre-Publish Episode Review Modal (synced beats + clickable audio warnings + YouTube link)
     let reviewData = null;
     let reviewEpIdx = 0;
 
@@ -2699,7 +2576,16 @@
         `<button type="button" class="qchip ${i === reviewEpIdx ? "active" : ""}" onclick="window.selectReviewEp(${i})">${esc(e.label || `Tập ${e.ep}`)}</button>`
       ).join("");
 
-      const vidSrc = ep.demo_video_url || `${s1.base}/media/${encodeURIComponent(reviewData.job_id)}/ep/${encodeURIComponent(ep.ep)}`;
+      const vidSrc = ep.demo_video_url || ep.video_url || "";
+      const playerHtml = vidSrc || (IS_DEMO && ep.has_video)
+        ? `<video id="reviewPlayer" class="rev-video" controls playsinline src="${escA(vidSrc)}"></video>`
+        : `<div class="rev-audio-box">
+            <div class="rev-audio-head"><span class="pill pill-info">Bản dựng Cloud 24/7</span></div>
+            <div class="sec-note">${reviewData.youtube_url
+              ? "Video lưu trực tiếp trên YouTube (chế độ Riêng tư / Công khai) — bấm Mở YouTube bên dưới để xem hình kèm đối chiếu từng câu lời kể theo mốc giây."
+              : "Bản dựng Cloud không giữ tệp MP4 công khai trên GitHub để bảo vệ bản quyền; lời kể từng mốc giây và kết quả kiểm tra âm thanh hiển thị đầy đủ bên dưới."}</div>
+          </div>`;
+
       let audioHtml = "";
       if (!ep.audio_analyzed) {
         audioHtml = `<div class="rev-audio-box">
@@ -2707,7 +2593,7 @@
           <div class="sec-note">Chưa có dữ liệu phân tích âm thanh cho tập này.</div>
         </div>`;
       } else if (ep.warnings && ep.warnings.length) {
-        const wBtns = ep.warnings.map((w, wi) =>
+        const wBtns = ep.warnings.map((w) =>
           `<button type="button" class="rev-warn-btn" data-t="${w.start}" onclick="window.seekReviewTo(${w.start})">⚠ ${_fmtMmSs(w.start)} · ${esc(w.label)}</button>`
         ).join("");
         audioHtml = `<div class="rev-audio-box">
@@ -2730,8 +2616,9 @@
           ).join("")
         : `<div class="sec-note">Không tìm thấy lời kể có mốc thời gian cho tập này.</div>`;
 
+      const ytIdRev = reviewData.youtube_id || (String(reviewData.youtube_url || "").match(/(?:youtu\.be\/|v=)([A-Za-z0-9_-]{6,})/) || [])[1] || "";
       const footHtml = reviewData.youtube_url
-        ? `<div class="rev-foot"><span class="pill pill-ok">Đã đăng YouTube</span><a class="btn btn-primary btn-sm" href="${escA(reviewData.youtube_url)}" target="_blank" rel="noopener">Mở YouTube ↗</a></div>`
+        ? `<div class="rev-foot"><span class="pill pill-ok">${reviewData.privacy === "private" ? "Bản Riêng tư trên YouTube" : "Đã đăng YouTube"}</span><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="${escA(reviewData.youtube_url)}" target="_blank" rel="noopener">Mở YouTube ↗</a>${ytIdRev ? `<a class="btn btn-secondary btn-sm" href="https://studio.youtube.com/video/${encodeURIComponent(ytIdRev)}/edit" target="_blank" rel="noopener">Mở YouTube Studio ↗</a>` : ""}</div></div>`
         : `<div class="rev-foot">
             <span class="sec-note">Duyệt xong rồi quyết định đăng:</span>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -2742,10 +2629,10 @@
 
       $("reviewBody").innerHTML = `
         <div class="rev-eps">${epTabs}</div>
-        <video id="reviewPlayer" class="rev-video" controls playsinline src="${escA(vidSrc)}"></video>
+        ${playerHtml}
         ${audioHtml}
         <div>
-          <div class="sec-note" style="margin-bottom:6px"><strong>Lời kể khớp theo thời điểm</strong> — bấm vào bất kỳ câu nào để nhảy đúng cảnh:</div>
+          <div class="sec-note" style="margin-bottom:6px"><strong>Lời kể khớp theo thời điểm</strong> — bấm vào bất kỳ câu nào để nhảy đúng mốc:</div>
           <div id="reviewBeats" class="rev-beats">${beatsHtml}</div>
         </div>
         ${footHtml}
@@ -2767,11 +2654,12 @@
 
     window.selectReviewEp = (idx) => renderReviewEpisode(idx);
     window.seekReviewTo = (sec) => {
-      const vp = $("reviewPlayer");
-      if (!vp) return;
       const target = Math.max(0, Number(sec || 0));
-      try { vp.currentTime = target; } catch (_) {}
-      vp.play().catch(() => {});
+      const vp = $("reviewPlayer");
+      if (vp) {
+        try { vp.currentTime = target; } catch (_) {}
+        vp.play().catch(() => {});
+      }
       const nodes = $("reviewBeats")?.querySelectorAll(".rev-beat") || [];
       nodes.forEach(n => {
         const st = Number(n.dataset.start || 0), en = Number(n.dataset.end || 0);
@@ -2780,20 +2668,31 @@
       toast(`Đã nhảy tới ${_fmtMmSs(target)}`);
     };
 
-    window.openReviewModal = async (jobId, anime) => {
+    window.openReviewModal = async (reviewId, anime) => {
       $("reviewTitle").textContent = `Duyệt bản dựng — ${anime || "Video"}`;
       $("reviewSub").textContent = "Chọn từng tập, bấm vào câu lời kể hoặc cảnh báo âm thanh để kiểm tra trực tiếp";
-      $("reviewBody").innerHTML = `<div class="sec-note">Đang tải danh sách tập &amp; lời kể...</div>`;
+      $("reviewBody").innerHTML = `<div class="sec-note">Đang tải danh sách tập &amp; lời kể từ Cloud...</div>`;
       $("reviewModal").classList.remove("hidden");
       try {
-        if (IS_DEMO && window._demoReviewMap && window._demoReviewMap[jobId]) {
-          reviewData = window._demoReviewMap[jobId];
+        if (IS_DEMO && window._demoReviewMap && window._demoReviewMap[reviewId]) {
+          reviewData = window._demoReviewMap[reviewId];
         } else {
-          reviewData = await liveApi(`/api/review/${encodeURIComponent(jobId)}`);
-        }
-        if (!reviewData.episodes || !reviewData.episodes.length) {
-          $("reviewBody").innerHTML = `<div class="sec-note">Không còn tệp từng tập trên máy để duyệt (chỉ khả dụng trên Máy chủ 1 khi chưa xóa tệp).</div>`;
-          return;
+          let loaded = null;
+          if (getKey()) {
+            try {
+              const f = await ghApi(`/contents/reviews/${encodeURIComponent(reviewId)}.json?ref=s2-status`);
+              if (f && f.content) loaded = JSON.parse(_decodeGhBase64(f.content));
+            } catch (_) {}
+          }
+          if (!loaded) {
+            const r = await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/s2-status/reviews/${encodeURIComponent(reviewId)}.json?t=${Date.now()}`);
+            if (r.ok) loaded = await r.json();
+          }
+          if (!loaded || !loaded.episodes?.length) {
+            $("reviewBody").innerHTML = `<div class="sec-note">Video này chưa có dữ liệu lời kể từng tập trên Cloud (các video mới dựng từ Máy chủ Cloud 1 &amp; 2 sẽ tự lưu tại đây).</div>`;
+            return;
+          }
+          reviewData = loaded;
         }
         renderReviewEpisode(0);
       } catch (e) {
@@ -2806,32 +2705,35 @@
       $("reviewModal").classList.add("hidden");
     }
 
-    async function handleResume1() {
+    async function handleResumeCloud(srv) {
       if (isResuming) return;
       isResuming = true;
-      const btn = $("btnResume1");
+      const n = srv.slot;
+      const btn = $(`btnResume${n}`);
       btn.disabled = true;
       btn.textContent = "Đang tiếp tục...";
       try {
         if (IS_DEMO) {
           demoResumeCount += 1;
           await new Promise(r => setTimeout(r, 300));
-          s1.data.active_job = {
-            ...s1.data.last_job,
+          srv.live = {
+            ...srv.live,
             status: "running",
             message: `Đang tiếp tục dựng từ Tập 3 (đã bỏ qua Tập 1–2 đã xong) · Số lượt gửi: ${demoResumeCount}`,
             resumable: false,
           };
-          s1.busy = true;
-          renderServer1(s1.data);
+          srv.busy = true;
+          renderCloudLiveCard(srv, srv.live, { id: "demo_res", status: "in_progress", display_title: srv.live.anime });
           syncAllStatuses();
           toast(`Đã gửi đúng ${demoResumeCount} lượt tiếp tục ✓`);
           return;
         }
-        const jid = btn.dataset.jobId || s1.data?.last_job?.id || "";
-        const r = await liveApi(`/api/resume/${encodeURIComponent(jid)}`, { method: "POST" });
-        toast(r.message || "Đang tiếp tục từ phần đã hoàn thành ✓");
-        tick();
+        const st = srv.live;
+        if (!st || !st.anime) {
+          toast("Không tìm thấy thông tin tác vụ cần tiếp tục.");
+          return;
+        }
+        await startJob(st.anime, st.selected_start || 1, st.selected_end || 0, "", srv.key, "manual", st.publish_mode || "private", true);
       } catch (e) {
         toast(`Không thể tiếp tục: ${e.message}`);
       } finally {
@@ -2840,131 +2742,16 @@
         btn.textContent = "Tiếp tục từ bước bị lỗi";
       }
     }
-    window.openPreview = (id, title) => {
-      $("modalTitle").textContent = title;
-      const v = $("modalPlayer");
-      v.src = `${s1.base}/media/${encodeURIComponent(id)}/video`;
-      $("videoModal").classList.remove("hidden");
-      v.play().catch(() => {});
-    };
+
+    window.openPreview = () => toast("Video đang được lưu trên YouTube — bấm Mở YouTube ↗ để xem.");
     function closeModal() {
       const v = $("modalPlayer");
       v.pause(); v.removeAttribute("src"); v.load();
       $("videoModal").classList.add("hidden");
     }
-
-    // Thumbnail Studio Modal (3 variants + 192x108 mobile check + 2560px master download)
-    let thumbJobId = "";
-    let thumbBusy = false;
-
-    function renderThumbStudio(data) {
-      const body = $("thumbModalBody");
-      const regenBtn = $("btnRegenThumbs");
-      regenBtn.classList.toggle("hidden", data.can_regen === false);
-      const variants = data.variants || [];
-      if (!variants.length) {
-        body.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">
-          <div class="sec-note">Video này chưa có bộ 3 phương án ảnh bìa AI mới.</div>
-          ${data.can_regen !== false ? `<button class="btn btn-primary" type="button" onclick="window.regenThumbStudio()">Tạo ngay 3 mẫu ảnh bìa AI</button>` : `<div class="sec-note">Tệp gốc đã được xóa sau khi làm đủ bộ nên không tạo lại được.</div>`}
-        </div>`;
-        return;
-      }
-      const tv = encodeURIComponent(String(data.thumb_ver || Date.now()));
-      const selected = Number(data.selected || data.recommended || 1);
-      const recommended = Number(data.recommended || 1);
-      const qaHtml = data.qa_reason
-        ? `<div class="thumb-qa-note"><strong>AI đề xuất Mẫu #${recommended}:</strong> ${esc(data.qa_reason)}</div>`
-        : "";
-      const cards = variants.map((v) => {
-        const vid = Number(v.id || 1);
-        const isSel = vid === selected;
-        const isRec = vid === recommended;
-        const u1280 = `${s1.base}/media/${encodeURIComponent(thumbJobId)}/thumb/v${vid}?v=${tv}`;
-        const uMob = `${s1.base}/media/${encodeURIComponent(thumbJobId)}/thumb/mobile_${vid}?v=${tv}`;
-        const uMaster = `${s1.base}/media/${encodeURIComponent(thumbJobId)}/thumb/master_${vid}?download=1`;
-        const pills = [
-          `<span class="pill pill-neutral">Mẫu #${vid}</span>`,
-          isRec ? `<span class="pill pill-info">AI đề xuất</span>` : "",
-          isSel ? `<span class="pill pill-ok">Đang dùng</span>` : "",
-          v.score ? `<span class="pill pill-neutral">${esc(String(v.score))}/10</span>` : "",
-        ].join("");
-        const pickBtn = isSel
-          ? `<button class="btn btn-secondary btn-sm" type="button" disabled>✓ Đang dùng</button>`
-          : `<button class="btn btn-primary btn-sm" type="button" onclick="window.selectThumbVariant(${vid})">Chọn mẫu này</button>`;
-        return `<article class="thumb-var ${isSel ? "active-var" : ""}">
-          <img class="thumb-main-img" src="${u1280}" alt="Mẫu #${vid}" />
-          <div class="thumb-var-info">
-            <div class="thumb-var-top">${pills}</div>
-            <div class="thumb-hook">${esc(v.hook_text || "")}</div>
-            ${v.unique_premise ? `<div class="thumb-premise">${esc(v.unique_premise)}</div>` : ""}
-            <div class="thumb-mob-row">
-              <img class="thumb-mob-img" src="${uMob}" alt="Bản điện thoại 192x108" width="192" height="108" />
-              <div class="thumb-mob-cap"><strong>Thử trên điện thoại</strong><br/>192 × 108 px · Có nhãn thời lượng góc dưới phải</div>
-            </div>
-            <div class="thumb-var-acts">
-              ${pickBtn}
-              <a class="btn btn-secondary btn-sm" href="${uMaster}">Bản gốc 2560px ↓</a>
-            </div>
-          </div>
-        </article>`;
-      }).join("");
-      body.innerHTML = `${qaHtml}<div class="thumb-grid">${cards}</div>`;
-    }
-
-    window.openThumbStudio = async (id, anime) => {
-      thumbJobId = id;
-      $("thumbModalTitle").textContent = `Ảnh bìa AI — ${anime || "Video"}`;
-      $("thumbModalBody").innerHTML = `<div class="sec-note">Đang tải 3 phương án ảnh bìa...</div>`;
-      $("thumbModal").classList.remove("hidden");
-      try {
-        const data = await liveApi(`/api/thumbnails/${encodeURIComponent(id)}`);
-        renderThumbStudio(data);
-      } catch (e) {
-        $("thumbModalBody").innerHTML = `<div class="sec-note">Không tải được ảnh bìa: ${esc(e.message)}</div>`;
-      }
-    };
-
-    window.selectThumbVariant = async (vid) => {
-      if (thumbBusy || !thumbJobId) return;
-      thumbBusy = true;
-      try {
-        const data = await liveApi(`/api/thumbnails/${encodeURIComponent(thumbJobId)}/select`, {
-          method: "POST",
-          body: JSON.stringify({ variant: vid }),
-        });
-        renderThumbStudio(data);
-        toast(`Đã đặt Mẫu #${vid} làm ảnh bìa chính ✓`);
-        tick();
-      } catch (e) {
-        toast(`Không đổi được ảnh bìa: ${e.message}`);
-      } finally {
-        thumbBusy = false;
-      }
-    };
-
-    window.regenThumbStudio = async () => {
-      if (thumbBusy || !thumbJobId) return;
-      thumbBusy = true;
-      const btn = $("btnRegenThumbs");
-      const oldTxt = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = "Đang vẽ 3 mẫu...";
-      $("thumbModalBody").innerHTML = `<div class="sec-note">AI đang đọc kịch bản, chọn khung hình sạch &amp; dựng 3 mẫu ảnh bìa (khoảng 25–40 giây)...</div>`;
-      try {
-        const data = await liveApi(`/api/thumbnails/${encodeURIComponent(thumbJobId)}/generate`, { method: "POST" });
-        renderThumbStudio(data);
-        toast("Đã tạo xong 3 mẫu ảnh bìa AI mới ✓");
-        tick();
-      } catch (e) {
-        toast(`Không tạo được ảnh bìa mới: ${e.message}`);
-        $("thumbModalBody").innerHTML = `<div class="sec-note">Lỗi tạo ảnh bìa: ${esc(e.message)}</div>`;
-      } finally {
-        thumbBusy = false;
-        btn.disabled = false;
-        btn.textContent = oldTxt;
-      }
-    };
-
+    window.openThumbStudio = () => toast("Ảnh bìa AI 3 mẫu được AI tự chọn mẫu tốt nhất và gắn trực tiếp khi đăng YouTube.");
+    window.selectThumbVariant = () => {};
+    window.regenThumbStudio = () => {};
     function closeThumbModal() { $("thumbModal").classList.add("hidden"); }
 
     // Event wiring
@@ -2982,55 +2769,30 @@
       startJob("", 1, Number(studioCfg.ep_count ?? 0), "", null, "auto_pick");
     };
     $("btnHeroSec").onclick = () => switchView(studioCfg.auto_pick_mode ? "catalog" : "sources");
-    $("btnStop1").onclick = async () => { try { const r = await liveApi("/api/stop", { method: "POST" }); toast(r.message || "Đang dừng Máy chủ 1..."); tick(); } catch (e) { toast(e.message); } };
-    $("btnRefresh1").onclick = () => { toast("Đang làm mới trạng thái Máy chủ 1..."); pollServer1().then(syncAllStatuses); };
-    $("btnResume1").onclick = handleResume1;
-    $("btnReviewFromJob1").onclick = () => window.openReviewModal($("btnReviewFromJob1").dataset.jobId, $("btnReviewFromJob1").dataset.anime);
-    $("btnRefresh2").onclick = () => { toast("Đang làm mới trạng thái Máy chủ 2..."); pollServer2(true).then(syncAllStatuses); };
-    $("btnResume2").onclick = () => {
-      if (isResuming) return;
-      isResuming = true;
-      $("btnResume2").disabled = true;
-      if (IS_DEMO) {
-        demoResumeCount += 1;
-        setTimeout(() => {
-          s2.busy = true;
-          s2.live.status = "running";
-          s2.live.resumable = false;
-          s2.live.message = `Đang tiếp tục dựng Tập 3/10 · Số lượt chạy đã gửi: ${demoResumeCount}`;
-          $("p2StatePill").className = "pill pill-info";
-          $("p2StatePill").textContent = "Đang xử lý";
-          $("p2Sub").textContent = s2.live.message;
-          $("btnResume2").classList.add("hidden");
-          $("errDrawer2").classList.add("hidden");
-          syncAllStatuses();
-          toast(`Đã gửi đúng ${demoResumeCount} lượt tiếp tục ✓`);
-          isResuming = false;
-          $("btnResume2").disabled = false;
-        }, 250);
-        return;
-      }
-      isResuming = false;
-      $("btnResume2").disabled = false;
+    $("btnStop1").onclick = () => stopCloudServer(s1, false);
+    $("btnForceStop1").onclick = () => stopCloudServer(s1, true);
+    $("btnRefresh1").onclick = () => { toast("Đang làm mới trạng thái Máy chủ 1 (ARM64)..."); pollServer1(true).then(syncAllStatuses); };
+    $("btnResume1").onclick = () => handleResumeCloud(s1);
+    $("btnRetry1").onclick = () => {
+      if (isResuming || !s1.live?.anime) return;
+      const st = s1.live;
+      startJob(st.anime, st.selected_start || 1, st.selected_end || 0, "", "live", "manual", st.publish_mode || "private", false);
     };
+    $("btnReviewFromJob1").onclick = () => window.openReviewModal($("btnReviewFromJob1").dataset.jobId, $("btnReviewFromJob1").dataset.anime);
+    $("btnRefresh2").onclick = () => { toast("Đang làm mới trạng thái Máy chủ 2 (x64)..."); pollServer2(true).then(syncAllStatuses); };
+    $("btnResume2").onclick = () => handleResumeCloud(s2);
     $("btnRetry2").onclick = () => {
       if (isResuming || !s2.live?.anime) return;
       const st = s2.live;
-      startJob(st.anime, st.selected_start || 1, st.selected_end || 0, "", "cloud", "manual", st.publish_mode || "public");
+      startJob(st.anime, st.selected_start || 1, st.selected_end || 0, "", "cloud", "manual", st.publish_mode || "public", false);
     };
-    $("btnStop2").onclick = () => stopServer2(false);
-    $("btnForceStop2").onclick = () => stopServer2(true);
+    $("btnStop2").onclick = () => stopCloudServer(s2, false);
+    $("btnForceStop2").onclick = () => stopCloudServer(s2, true);
 
     $("btnCheckNewEps").onclick = async () => {
-      if (s2.unlocked && getKey()) return startJob("", 1, Number(studioCfg.ep_count ?? 0), "", "cloud", "check_new_eps");
-      if (s1.online && !s1.busy) {
-        toast("Đang kiểm tra tập mới...");
-        try { const r = await liveApi("/api/check-new-eps", { method: "POST" }); toast(r.message || "Đã kiểm tra xong."); tick(); }
-        catch (_) { toast("Dán mã GitHub trong Cài đặt để kiểm tra tập mới qua Máy chủ 2."); }
-        return;
-      }
+      if (getKey()) return startJob("", 1, Number(studioCfg.ep_count ?? 0), "", "cloud", "check_new_eps");
       switchView("settings");
-      toast("Dán mã GitHub vào mục Cài đặt 1 lần để kiểm tra tập mới trên Máy chủ 2.");
+      toast("Dán mã GitHub vào mục Cài đặt 1 lần để kiểm tra tập mới trên Cloud 24/7.");
     };
 
     $("pickStart").addEventListener("input", syncPickForm);
@@ -3080,18 +2842,14 @@
       syncManualForm();
       saveSharedConfig({ ep_count: n }, n === 0 ? "Đã đặt mặc định: làm toàn bộ tập đã ra." : `Đã đổi mặc định thành ${n} tập.`);
     };
-    $("selPostTime").onchange = (e) => {
-      if (s1.online) liveApi("/api/settings", { method: "POST", body: JSON.stringify({ post_time: e.target.value }) }).then(() => toast("Đã lưu khung giờ đăng.")).catch(() => {});
-    };
-
     $("btnSaveKey").onclick = () => {
       const v = $("inKey").value.trim();
       if (!v) return toast("Hãy dán mã GitHub vào ô trước.");
       localStorage.setItem(KEY_STORE, v); $("inKey").value = "";
-      toast("Đã lưu mã Máy chủ 2 ✓");
-      pollServer2(true).then(syncAllStatuses);
+      toast("Đã lưu mã 2 Máy chủ Đám mây 24/7 ✓");
+      Promise.all([pollServer1(true), pollServer2(true)]).then(syncAllStatuses);
     };
-    $("btnClearKey").onclick = () => { localStorage.removeItem(KEY_STORE); toast("Đã xóa mã Máy chủ 2."); syncAllStatuses(); };
+    $("btnClearKey").onclick = () => { localStorage.removeItem(KEY_STORE); toast("Đã xóa mã điều khiển GitHub."); syncAllStatuses(); };
 
     $("fSearch").onsubmit = (e) => { e.preventDefault(); loadCatalog($("inSearch").value.trim(), currentGenre); };
     $("pMan").onsubmit = (e) => {
@@ -3112,25 +2870,21 @@
     $("reviewModal").onclick = (e) => { if (e.target === $("reviewModal")) closeReviewModal(); };
 
     function bootDemoFixtures() {
-      s1.online = true; s1.busy = false; s1.base = "";
-      s2.unlocked = true; s2.busy = false;
+      s1.online = true; s1.unlocked = true; s1.busy = false;
+      s2.online = true; s2.unlocked = true; s2.busy = false;
       const raw429 = 'Tất cả provider miễn phí đều lỗi/hết hạn mức JSON:\ngemini:gemini-3.5-flash#k1: HTTP 429 { "error": { "code": 429, "message": "You exceeded your current quota, please check your plan and billing details." } }';
+      s1.live = {
+        run_id: "demo_err_1", anime: "Even the Student Council Has Its Holes!",
+        status: "error", step: 3, step_name: "Xem cảnh & viết lời kể", percent: 35,
+        current_ep: 3, completed_eps: 2, total_eps: 10,
+        selected_start: 1, selected_end: 12, source_verified: true,
+        found_eps: [1,2,3,4,5,6,7,8,9,10], missing_eps: [11, 12],
+        downloaded_eps: 10, series_total_eps: 12, publish_mode: "private",
+        resumable: true, updated_at: "21:07 14/12/2026",
+        error: raw429, error_detail: raw429,
+        logs: ["[21:00:30] Dựng xong Tập 2/10", "[21:07:14] Viết lời kể Tập 3/10", "[21:07:45] HTTP 429 quota exceeded"],
+      };
       s1.data = {
-        running: false,
-        settings: { ...studioCfg },
-        steps: SEVEN_STEPS,
-        active_job: null,
-        last_job: {
-          id: "demo_err_1", anime: "Even the Student Council Has Its Holes!",
-          status: "error", step: 3, step_name: "Xem cảnh & viết lời kể", percent: 35,
-          current_ep: 3, completed_eps: 2, total_eps: 10,
-          selected_start: 1, selected_end: 12, source_verified: true,
-          found_eps: [1,2,3,4,5,6,7,8,9,10], missing_eps: [11, 12],
-          downloaded_eps: 10, series_total_eps: 12, publish_mode: "private",
-          resumable: true, updated_at: "21:07 14/12/2026",
-          error: raw429, error_detail: raw429,
-          logs: ["[21:00:30] Dựng xong Tập 2/10", "[21:07:14] Viết lời kể Tập 3/10", "[21:07:45] HTTP 429 quota exceeded"],
-        },
         tracked: [
           { anime: "Firefly Wedding", done_up_to: 9, aired_episodes: 10, total_episodes: 12, series_status: "RELEASING", series_full: false, cleaned_full: false },
           { anime: "Frieren: Beyond Journey's End Season 2", done_up_to: 8, aired_episodes: 8, total_episodes: 12, series_status: "RELEASING", series_full: false, cleaned_full: false },
@@ -3209,14 +2963,15 @@
           ],
         },
       };
+      $("dotS1").className = "dot";
+      $("txtS1").textContent = "Sẵn sàng 24/7";
       $("dotS2").className = "dot";
       $("txtS2").textContent = "Sẵn sàng 24/7";
-      renderServer1(s1.data);
+      renderCloudLiveCard(s1, s1.live, { id: "demo_err_1", status: "completed", conclusion: "failure", display_title: s1.live.anime });
       renderTrackedList();
       renderMergedCompleted();
       renderBlacklistUI();
       syncAllStatuses();
-      // Populate catalog with Black Clover Season 2 + long title anime for validation & 360px tests
       renderAnimeCards($("hotGrid"), [
         { title: { english: "Black Clover Season 2", romaji: "Black Clover" }, episodes: 12, status: "RELEASING", nextAiringEpisode: { episode: 9 }, studios: { nodes: [{ name: "Pierrot" }] }, averageScore: 84, seasonYear: 2026, genres: ["Action", "Fantasy"], coverImage: { large: "./akame_kurumi_banner.jpg" } },
         { title: { english: "Even the Student Council Has Its Holes! Super Extra Long Subtitle Edition For Mobile Wrapping Test", romaji: "Seitokai ni mo Ana wa Aru!" }, episodes: 12, status: "RELEASING", nextAiringEpisode: { episode: 11 }, studios: { nodes: [{ name: "Passione" }] }, averageScore: 79, seasonYear: 2026, genres: ["Comedy", "Ecchi"], coverImage: { large: "./akame_kurumi_banner.jpg" } },
@@ -3237,7 +2992,7 @@
     } else {
       loadSharedConfigFromGitHub();
       tick().then(() => loadCatalog("", "TRENDING"));
-      setInterval(tick, 4500);
+      setInterval(tick, 12000);
     }
   </script>
 </body>

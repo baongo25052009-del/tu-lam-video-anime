@@ -828,14 +828,14 @@ class AutoAnimeEngine:
                     done_cnt = 0
                     self._log(f"Đang tải song song {total_e} tập ({ep_start}–{ep_end})...", step=1, percent=8, ep_now=1)
 
-                    def _on_ep(ep_num: int, p: Path) -> None:
+                    def _on_ep(ep_num: int, p: Path, _total_e: int = total_e) -> None:
                         nonlocal done_cnt
                         done_cnt += 1
                         mb = p.stat().st_size / (1024 * 1024)
                         self._log(
-                            f"Đã tải xong tập {ep_num} ({mb:.0f} MB) — hoàn thành {done_cnt}/{total_e} tập.",
+                            f"Đã tải xong tập {ep_num} ({mb:.0f} MB) — hoàn thành {done_cnt}/{_total_e} tập.",
                             step=1,
-                            percent=8 + int(12 * done_cnt / total_e),
+                            percent=8 + int(12 * done_cnt / _total_e),
                             ep_now=done_cnt,
                         )
 

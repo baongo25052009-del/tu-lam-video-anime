@@ -172,7 +172,7 @@ STEPS_VI = [
 
 
 class _CloudStatusReporter:
-    """Publishes real-time plain-Vietnamese progress to `s2_status.json` on branch `s2-status` when running on GitHub Actions."""
+    """Publishes real-time plain-Vietnamese progress to `s1_status.json` / `s2_status.json` on branch `s2-status`."""
 
     def __init__(
         self,
@@ -181,6 +181,7 @@ class _CloudStatusReporter:
         ep_start: int = 1,
         ep_end: int | None = None,
         publish_mode: str = "public",
+        status_file: str = "s2_status.json",
     ) -> None:
         import os
         import threading
@@ -192,6 +193,7 @@ class _CloudStatusReporter:
         self.repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
         self.run_id = os.environ.get("GITHUB_RUN_ID", "").strip()
         self.branch = "s2-status"
+        self.status_file = status_file.strip().lstrip("/") or "s2_status.json"
         self._file_sha: str | None = None
         self._branch_ready = False
         now = datetime.now(self.tz).strftime("%H:%M %d/%m/%Y")
@@ -215,7 +217,7 @@ class _CloudStatusReporter:
             "publish_mode": publish_mode,
             "resumable": False,
             "percent": 2,
-            "message": "Máy chủ 24/7 đã khởi động xong, bắt đầu xử lý...",
+            "message": "Máy chủ đám mây 24/7 đã khởi động xong, bắt đầu xử lý...",
             "started_at": now,
             "updated_at": now,
             "logs": [],
@@ -260,7 +262,7 @@ class _CloudStatusReporter:
                     pass
         if self._branch_ready and not self._file_sha:
             try:
-                cur = self._gh("GET", f"/contents/s2_status.json?ref={self.branch}")
+                cur = self._gh("GET", f"/contents/{self.status_file}?ref={self.branch}")
                 self._file_sha = cur.get("sha")
             except Exception:
                 pass
@@ -270,7 +272,7 @@ class _CloudStatusReporter:
             return
         import base64
 
-        for _ in range(2):
+        for _ in range(3):
             try:
                 self._ensure_branch()
                 payload_bytes = json.dumps(self.state, indent=2, ensure_ascii=False).encode("utf-8")
@@ -281,11 +283,41 @@ class _CloudStatusReporter:
                 }
                 if self._file_sha:
                     body["sha"] = self._file_sha
-                res = self._gh("PUT", "/contents/s2_status.json", body)
+                res = self._gh("PUT", f"/contents/{self.status_file}", body)
                 self._file_sha = (res.get("content") or {}).get("sha") or self._file_sha
                 return
             except Exception:
                 self._file_sha = None
+
+    def publish_json(self, rel_path: str, payload: dict) -> bool:
+        """Upload auxiliary metadata JSON (e.g. reviews/<id>.json) onto the status branch."""
+        if not self.token or not self.repo:
+            return False
+        import base64
+
+        clean_path = rel_path.strip().lstrip("/")
+        with self._lock:
+            for _ in range(2):
+                try:
+                    self._ensure_branch()
+                    sha = None
+                    try:
+                        cur = self._gh("GET", f"/contents/{clean_path}?ref={self.branch}")
+                        sha = cur.get("sha")
+                    except Exception:
+                        pass
+                    body: dict = {
+                        "message": f"Cập nhật dữ liệu duyệt: {clean_path}",
+                        "content": base64.b64encode(json.dumps(payload, indent=2, ensure_ascii=False).encode("utf-8")).decode("ascii"),
+                        "branch": self.branch,
+                    }
+                    if sha:
+                        body["sha"] = sha
+                    self._gh("PUT", f"/contents/{clean_path}", body)
+                    return True
+                except Exception:
+                    pass
+        return False
 
     def update(
         self,
@@ -534,6 +566,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
         ep_start=ep_start,
         ep_end=ep_end,
         publish_mode=pub_mode,
+        status_file=str(getattr(args, "status_file", "s2_status.json") or "s2_status.json"),
     )
 
     try:
@@ -634,13 +667,13 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     step=1, percent=8, ep_now=1, selected_start=ep_start, selected_end=ep_end, series_total_eps=series_total_eps,
                 )
 
-                def _on_ep(ep_num: int, p: Path) -> None:
+                def _on_ep(ep_num: int, p: Path, _n_eps: int = len(eps)) -> None:
                     nonlocal done_dl
                     done_dl += 1
                     mb = p.stat().st_size / (1024 * 1024)
                     rep.update(
-                        f"Đã tải xong tập {ep_num} ({mb:.0f} MB) — hoàn thành {done_dl}/{len(eps)} tập.",
-                        step=1, percent=8 + int(12 * done_dl / len(eps)), ep_now=done_dl, downloaded_eps=done_dl,
+                        f"Đã tải xong tập {ep_num} ({mb:.0f} MB) — hoàn thành {done_dl}/{_n_eps} tập.",
+                        step=1, percent=8 + int(12 * done_dl / _n_eps), ep_now=done_dl, downloaded_eps=done_dl,
                     )
 
                 missing_eps: list[int] = []
@@ -668,38 +701,87 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 source_verified=True, found_eps=found_eps, missing_eps=missing_eps, completed_eps=0,
             )
             ep_mp4s: list[Path] = []
+            review_eps: list[dict] = []
             prev_summary = ""
+            from recap_agent import analyze_episode_audio
+
             for idx, vpath in enumerate(raw_files, 1):
                 base_pct = 20 + int(68 * (idx - 1) / total_eps)
                 span = max(8, int(68 / total_eps))
                 ep_work = work_root / f"ep{idx:02d}"
                 ep_work.mkdir(parents=True, exist_ok=True)
-
-                def _on_stage(st_num: int, _i=idx, _b=base_pct, _s=span) -> None:
-                    if st_num == 2:
-                        rep.update(f"Đang đọc lời thoại & chụp khung hình tập {_i}/{total_eps}...", step=2, percent=_b + int(_s * 0.15), ep_now=_i, total_eps=total_eps)
-                    elif st_num == 3:
-                        rep.update(f"AI đang xem cảnh & viết lời kể tiếng Việt tập {_i}/{total_eps}...", step=3, percent=_b + int(_s * 0.35), ep_now=_i)
-
-                sb = generate_episode_storyboard(router, anime_name, idx, vpath, ep_work, prev_summary=prev_summary, on_stage=_on_stage)
-                prev_summary = " ".join(b["text"] for b in sb["beats"][-3:])[:400]
-
-                rep.update(f"Đang đọc lồng tiếng giọng Ngọc Huyền cho tập {idx}/{total_eps}...", step=4, percent=base_pct + int(span * 0.58), ep_now=idx)
-                synth_voice(idx, sb, ep_work, engine=args.voice)
-
-                rep.update(f"Đang cắt ghép dựng hình 1080p tập {idx}/{total_eps}...", step=5, percent=base_pct + int(span * 0.80), ep_now=idx)
                 ep_mp4 = out_dir / f"ep{idx:02d}_final.mp4"
-                render_episode(idx, ep_work, ep_mp4, watermark=args.watermark)
 
-                rep.update(f"Đang tự kiểm tra lỗi hình & phụ đề tập {idx}/{total_eps}...", step=6, percent=base_pct + int(span * 0.95), ep_now=idx)
-                grids = build_qa_grids(ep_mp4, out_dir / "qa_grids", idx)
-                ai_vision_qa(router, grids, idx)
+                if ep_mp4.exists() and ep_mp4.stat().st_size > 1_000_000:
+                    rep.update(
+                        f"Dùng lại tập {idx}/{total_eps} đã dựng sẵn từ điểm dừng trước...",
+                        step=5, percent=base_pct + int(span * 0.92), ep_now=idx,
+                    )
+                    sb_cached: dict = {}
+                    for cand_sb in (ep_work / "storyboard_timed.json", ep_work / "storyboard.json"):
+                        if cand_sb.exists():
+                            try:
+                                sb_cached = json.loads(cand_sb.read_text(encoding="utf-8"))
+                                break
+                            except Exception:
+                                pass
+                    if sb_cached.get("beats"):
+                        prev_summary = " ".join(str(b.get("text") or "") for b in sb_cached["beats"][-3:])[:400]
+                else:
+                    def _on_stage(st_num: int, _i: int = idx, _b: int = base_pct, _s: int = span, _tot: int = total_eps) -> None:
+                        if st_num == 2:
+                            rep.update(f"Đang đọc lời thoại & chụp khung hình tập {_i}/{_tot}...", step=2, percent=_b + int(_s * 0.15), ep_now=_i, total_eps=_tot)
+                        elif st_num == 3:
+                            rep.update(f"AI đang xem cảnh & viết lời kể tiếng Việt tập {_i}/{_tot}...", step=3, percent=_b + int(_s * 0.35), ep_now=_i)
+
+                    sb_cached = generate_episode_storyboard(router, anime_name, idx, vpath, ep_work, prev_summary=prev_summary, on_stage=_on_stage)
+                    prev_summary = " ".join(b["text"] for b in sb_cached["beats"][-3:])[:400]
+
+                    rep.update(f"Đang đọc lồng tiếng giọng Ngọc Huyền cho tập {idx}/{total_eps}...", step=4, percent=base_pct + int(span * 0.58), ep_now=idx)
+                    synth_voice(idx, sb_cached, ep_work, engine=args.voice)
+
+                    rep.update(f"Đang cắt ghép dựng hình 1080p tập {idx}/{total_eps}...", step=5, percent=base_pct + int(span * 0.80), ep_now=idx)
+                    render_episode(idx, ep_work, ep_mp4, watermark=args.watermark)
+
+                    rep.update(f"Đang tự kiểm tra lỗi hình & phụ đề tập {idx}/{total_eps}...", step=6, percent=base_pct + int(span * 0.95), ep_now=idx)
+                    grids = build_qa_grids(ep_mp4, out_dir / "qa_grids", idx)
+                    ai_vision_qa(router, grids, idx)
+
+                    try:
+                        from thumbnail_studio import harvest_clean_candidates
+                        harvest_clean_candidates(idx, vpath, sb_cached, out_dir / "thumb_candidates")
+                    except Exception:
+                        pass
+
                 ep_mp4s.append(ep_mp4)
                 rep.state["completed_eps"] = len(ep_mp4s)
+                rep.state["resumable"] = True
 
+                # Extract compact review metadata (beats + ffmpeg audio pause check)
                 try:
-                    from thumbnail_studio import harvest_clean_candidates
-                    harvest_clean_candidates(idx, vpath, sb, out_dir / "thumb_candidates")
+                    t_sb_p = ep_work / "storyboard_timed.json"
+                    t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else (sb_cached or {})
+                    audit = analyze_episode_audio(ep_mp4, t_sb, ep_work / "audio_audit.json")
+                    beats_out = [
+                        {
+                            "idx": bi,
+                            "start": round(float(b.get("audio_start") or 0.0), 2),
+                            "end": round(float(b.get("audio_end") or 0.0), 2),
+                            "text": str(b.get("text") or "").strip(),
+                        }
+                        for bi, b in enumerate(t_sb.get("beats") or [], 1)
+                        if isinstance(b, dict)
+                    ]
+                    review_eps.append({
+                        "ep": idx,
+                        "label": f"Tập {ep_start + idx - 1}",
+                        "duration_sec": round(float(beats_out[-1]["end"]), 1) if beats_out else 0.0,
+                        "has_video": False,
+                        "audio_analyzed": bool(audit.get("audio_analyzed")),
+                        "audio_note": audit.get("note") or "Chưa phân tích",
+                        "warnings": audit.get("warnings") or [],
+                        "beats": beats_out,
+                    })
                 except Exception:
                     pass
 
@@ -798,12 +880,31 @@ def cmd_auto(args: argparse.Namespace) -> None:
             dur_text = f"{hh} giờ {mm:02d} phút" if hh else f"{mm} phút {ss:02d} giây"
             vn_now = datetime.now(timezone(timedelta(hours=7)))
             vn_date = vn_now.strftime("%d/%m/%Y")
+            if isinstance(copyright_res, dict) and copyright_res and not copyright_res.get("checked_text"):
+                copyright_res["checked_text"] = vn_now.strftime("%H:%M %d/%m/%Y")
+
+            ep_range_str = f"Tập {ep_start}–{done_up_to}" if done_up_to > ep_start else f"Tập {ep_start}"
+            review_id = f"{slug}_{rep.run_id or vn_now.strftime('%Y%m%d%H%M')}"
+            has_review_pub = False
+            if review_eps:
+                has_review_pub = rep.publish_json(f"reviews/{review_id}.json", {
+                    "job_id": review_id,
+                    "anime": anime_name,
+                    "title": yt_meta.get("title") or f"Tóm Tắt {anime_name} {ep_label}",
+                    "ep_range": ep_range_str,
+                    "youtube_url": yt_url,
+                    "youtube_id": yt_id,
+                    "privacy": "private" if pub_mode == "private" else ("public" if yt_url else "preview"),
+                    "episodes": review_eps,
+                })
 
             history.insert(0, {
+                "id": review_id,
+                "review_id": review_id if has_review_pub else "",
                 "anime": anime_name,
                 "title": yt_meta.get("title") or f"Tóm Tắt {anime_name} {ep_label}",
                 "episodes": total_eps,
-                "ep_range": f"{ep_start}-{done_up_to}",
+                "ep_range": ep_range_str,
                 "done_up_to": done_up_to,
                 "total_episodes": t_entry.get("total_episodes", 0),
                 "series_status": t_entry.get("series_status", "UNKNOWN"),
@@ -830,7 +931,11 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
             done_note = f"Hoàn thành 100% bộ {anime_name} ({ep_label})!"
             if yt_url:
-                done_note += " Đã qua test bản quyền & đăng công khai YouTube."
+                done_note += (
+                    " Đã đăng Riêng tư & quét bản quyền trên YouTube."
+                    if pub_mode == "private"
+                    else " Đã qua test bản quyền & đăng công khai YouTube (tắt chuông)."
+                )
             if clean_res["cleaned"]:
                 done_note += f" {clean_res['reason']}"
             rep.update(done_note, step=7, percent=100, status="done", youtube_url=yt_url)
@@ -842,6 +947,31 @@ def cmd_auto(args: argparse.Namespace) -> None:
         friendly = humanize_error_vi(raw_err, step_nm)
         rep.update(friendly, status="error", error=friendly, error_summary=friendly, error_detail=raw_err)
         raise
+
+
+def cmd_check_copyright(args: argparse.Namespace) -> None:
+    """Re-check copyright status of an existing YouTube video and update done_history.json (24/7 Cloud)."""
+    from datetime import datetime, timedelta, timezone
+
+    vid = str(args.video_id or "").strip()
+    if not vid:
+        raise ValueError("Thiếu video_id YouTube cần kiểm tra bản quyền.")
+    history_file = Path(args.history).resolve()
+    history: list[dict] = json.loads(history_file.read_text(encoding="utf-8")) if history_file.exists() else []
+    res = check_copyright_youtube(vid, wait_s=int(args.wait_s))
+    vn_now = datetime.now(timezone(timedelta(hours=7)))
+    res["checked_text"] = vn_now.strftime("%H:%M %d/%m/%Y")
+    updated = False
+    for item in history:
+        y_id = str(item.get("youtube_id") or "")
+        y_u = str(item.get("youtube_url") or "")
+        if y_id == vid or vid in y_u:
+            item["copyright"] = res
+            item["youtube_id"] = vid
+            updated = True
+    if updated:
+        history_file.write_text(json.dumps(history, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps({"video_id": vid, "updated_history": updated, "copyright": res}, indent=2, ensure_ascii=False))
 
 
 def main() -> None:
@@ -890,6 +1020,12 @@ def main() -> None:
     p_gate.add_argument("--only-new-eps", action="store_true")
     p_gate.set_defaults(func=cmd_check_gate)
 
+    p_cr = sub.add_parser("check-copyright")
+    p_cr.add_argument("--video-id", required=True)
+    p_cr.add_argument("--history", default=str(Path(__file__).resolve().parent / "done_history.json"))
+    p_cr.add_argument("--wait-s", type=int, default=0)
+    p_cr.set_defaults(func=cmd_check_copyright)
+
     p_auto = sub.add_parser("auto")
     p_auto.add_argument("--anime", default="", help="Để trống để tự chọn phim hot chưa làm")
     p_auto.add_argument("--ep-start", type=int, default=1)
@@ -898,6 +1034,7 @@ def main() -> None:
     p_auto.add_argument("--voice", choices=["auto", "nh40", "edge"], default="auto")
     p_auto.add_argument("--watermark", default="akame review")
     p_auto.add_argument("--workdir", default=None)
+    p_auto.add_argument("--status-file", default="s2_status.json", help="Tên tệp trạng thái trên nhánh s2-status")
     p_auto.add_argument("--history", default=str(Path(__file__).resolve().parent / "done_history.json"))
     p_auto.add_argument("--tracked", default=str(Path(__file__).resolve().parent / "tracked_series.json"))
     p_auto.add_argument("--blacklist", default=str(Path(__file__).resolve().parent / "copyright_blacklist.json"))

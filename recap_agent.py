@@ -644,7 +644,6 @@ def analyze_episode_audio(ep_mp4: Path, timed_sb: dict[str, Any] | None, cache_j
             ],
             capture_output=True, text=True, timeout=90,
         )
-        starts = [float(m) for m in re.findall(r"silence_start:\s*([0-9.]+)", r.stderr)]
         ends_durs = [(float(a), float(b)) for a, b in re.findall(r"silence_end:\s*([0-9.]+)\s*\|\s*silence_duration:\s*([0-9.]+)", r.stderr)]
         for end_t, dur_s in ends_durs:
             st_t = max(0.0, round(end_t - dur_s, 2))

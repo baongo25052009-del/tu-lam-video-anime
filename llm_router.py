@@ -187,14 +187,34 @@ class FreeLLMRouter:
     def _build_chain(self, need_vision: bool, high_iq: bool) -> list[tuple[str, Any]]:
         chain: list[tuple[str, Any]] = []
 
-        # 1. Gemini Free Tier (strongest live free vision + 1M context, auto-rotates models & keys)
+        # 1. Gemini Free Tier (independent per-model free quota pools — auto-rotates models & keys)
         gemini_models = (
-            ["gemini-3.5-flash", "gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+            [
+                "gemini-2.5-flash",
+                "gemini-3.5-flash",
+                "gemini-3-flash-preview",
+                "gemini-2.5-flash-lite",
+                "gemini-3.5-flash-lite",
+                "gemini-3.1-flash-lite",
+                "gemini-3.6-flash",
+                "gemini-3.7-flash",
+                "gemini-3.8-flash",
+            ]
             if high_iq
-            else ["gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-3.5-flash", "gemini-3.1-flash-lite"]
+            else [
+                "gemini-2.5-flash-lite",
+                "gemini-3.5-flash-lite",
+                "gemini-3.1-flash-lite",
+                "gemini-2.5-flash",
+                "gemini-3.5-flash",
+                "gemini-3-flash-preview",
+                "gemini-3.6-flash",
+                "gemini-3.7-flash",
+                "gemini-3.8-flash",
+            ]
         )
         if not need_vision:
-            gemini_models.append("gemma-4-31b-it")
+            gemini_models.extend(["gemma-4-31b-it", "gemma-4-26b-a4b-it"])
         for m in gemini_models:
             for idx, k in enumerate(self.gemini_keys):
                 chain.append((f"gemini:{m}#k{idx+1}", lambda s, p, imgs, j, k=k, m=m: self._call_gemini(k, m, s, p, imgs, j)))
@@ -272,18 +292,27 @@ class FreeLLMRouter:
             )
 
         errors: list[str] = []
-        for name, fn in chain:
-            try:
-                text = fn(system, prompt, img_paths, want_json)
-                if text and text.strip():
-                    return text, name
-            except urllib.error.HTTPError as exc:
-                raw = exc.read().decode("utf-8", errors="replace")[:200]
-                errors.append(f"{name}: HTTP {exc.code} {raw}")
-                if exc.code == 429:
-                    time.sleep(1.0)
-            except Exception as exc:
-                errors.append(f"{name}: {exc}")
+        for attempt in range(2):
+            hit_transient = False
+            errors = []
+            for name, fn in chain:
+                try:
+                    text = fn(system, prompt, img_paths, want_json)
+                    if text and text.strip():
+                        return text, name
+                except urllib.error.HTTPError as exc:
+                    raw = exc.read().decode("utf-8", errors="replace")[:200]
+                    errors.append(f"{name}: HTTP {exc.code} {raw}")
+                    if exc.code in (429, 503):
+                        hit_transient = True
+                        time.sleep(1.2)
+                except Exception as exc:
+                    errors.append(f"{name}: {exc}")
+            if attempt == 0 and hit_transient:
+                print("[LLM] Tạm chờ 25 giây để làm mới hạn mức miễn phí (429/503) rồi thử lại...", flush=True)
+                time.sleep(25.0)
+                continue
+            break
         raise RuntimeError("Tất cả provider miễn phí đều lỗi/hết hạn mức:\n" + "\n".join(errors))
 
     def generate_json(
@@ -300,22 +329,31 @@ class FreeLLMRouter:
             return self.generate(prompt, system=system, images=images, want_json=True, high_iq=high_iq)
 
         errors: list[str] = []
-        for name, fn in chain:
-            try:
-                text = fn(system, prompt, img_paths, True)
-                if not text or not text.strip():
-                    continue
-                parsed = _extract_json(text)
-                if expect_dict:
-                    parsed = _coerce_json_dict(parsed)
-                return parsed, name
-            except urllib.error.HTTPError as exc:
-                raw = exc.read().decode("utf-8", errors="replace")[:200]
-                errors.append(f"{name}: HTTP {exc.code} {raw}")
-                if exc.code == 429:
-                    time.sleep(1.0)
-            except Exception as exc:
-                errors.append(f"{name}: {exc}")
+        for attempt in range(2):
+            hit_transient = False
+            errors = []
+            for name, fn in chain:
+                try:
+                    text = fn(system, prompt, img_paths, True)
+                    if not text or not text.strip():
+                        continue
+                    parsed = _extract_json(text)
+                    if expect_dict:
+                        parsed = _coerce_json_dict(parsed)
+                    return parsed, name
+                except urllib.error.HTTPError as exc:
+                    raw = exc.read().decode("utf-8", errors="replace")[:200]
+                    errors.append(f"{name}: HTTP {exc.code} {raw}")
+                    if exc.code in (429, 503):
+                        hit_transient = True
+                        time.sleep(1.2)
+                except Exception as exc:
+                    errors.append(f"{name}: {exc}")
+            if attempt == 0 and hit_transient:
+                print("[LLM] Tạm chờ 25 giây để làm mới hạn mức JSON miễn phí (429/503) rồi thử lại...", flush=True)
+                time.sleep(25.0)
+                continue
+            break
         raise RuntimeError("Tất cả provider miễn phí đều lỗi/hết hạn mức JSON:\n" + "\n".join(errors))
 
 

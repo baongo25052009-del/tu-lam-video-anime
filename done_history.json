@@ -1,12 +1,73 @@
 [
   {
+    "id": "job_3d0e6dd5",
+    "anime": "Firefly Wedding",
+    "title": "Tóm tắt trọn bộ Firefly Wedding: Mối tình đầy kịch tính và ám ảnh",
+    "episodes": 1,
+    "done_up_to": 10,
+    "total_episodes": 12,
+    "series_status": "RELEASING",
+    "series_full": false,
+    "cleaned_full": false,
+    "duration_sec": 456.77,
+    "duration_text": "7 phút 37 giây",
+    "youtube_url": "",
+    "youtube_id": "",
+    "status": "Đã làm xong (chưa đăng)",
+    "created_at": "14/12/2026",
+    "description": "Cùng khám phá câu chuyện tình yêu đầy sóng gió, những âm mưu và bí mật đen tối trong trọn bộ anime Firefly Wedding. Một tác phẩm không thể bỏ qua!",
+    "tags": "Firefly Wedding, tóm tắt anime, review anime, anime hay, anime tình cảm, anime kịch tính, tóm tắt phim, Hotaru no Yomeiri, anime lãng mạn",
+    "review_id": "job_3d0e6dd5"
+  },
+  {
+    "id": "job_b7be3931",
+    "anime": "Black Clover Season 2",
+    "title": "Tóm Tắt Trọn Bộ Anime Black Clover Season 2: Cuộc Chiến Khốc Liệt Tại Mê Cung Kỳ Bí",
+    "episodes": 8,
+    "duration_sec": 3737.75,
+    "duration_text": "1 giờ 02 phút",
+    "youtube_url": "",
+    "youtube_id": "",
+    "status": "Đã gỡ khỏi YouTube (dính bản quyền - chặn toàn cầu)",
+    "created_at": "14/12/2026",
+    "description": "Xem ngay tóm tắt trọn bộ 8 tập Black Clover Season 2. Theo dõi hành trình chiến đấu gay cấn của Asta và các hiệp sĩ phép thuật để bảo vệ vương quốc Clover.",
+    "tags": "black clover season 2, tom tat black clover, review anime black clover, tom tat anime, tom tat phim nhanh, black clover ss2, asta, hiep si phep thuat, anime hay, tom tat anime hay",
+    "copyright": {
+      "verdict": "blocked_vn",
+      "label": "Bị chặn xem toàn cầu (TV Tokyo / Pierrot — đã gỡ)",
+      "checked_text": "15:00 14/12/2026",
+      "privacy": "removed"
+    },
+    "privacy": "removed",
+    "review_id": "job_b7be3931"
+  },
+  {
+    "id": "terror_man_ep1_8",
     "anime": "Terror Man",
     "title": "Thanh Niên Có Đôi Mắt Nhìn Thấy Tương Lai Thảm Họa | Tóm Tắt Anime Full",
     "episodes": 8,
+    "duration_sec": 3186,
     "duration_text": "53 phút 06 giây",
     "youtube_url": "https://youtu.be/5XVqflbdlHg",
     "youtube_id": "5XVqflbdlHg",
     "status": "Đã đăng YouTube (tắt thông báo)",
-    "created_at": "13/12/2026"
+    "created_at": "13/12/2026",
+    "description": "",
+    "tags": "",
+    "copyright": {
+      "video_id": "5XVqflbdlHg",
+      "upload_status": "processed",
+      "privacy": "public",
+      "reason": "",
+      "blocked_regions": [],
+      "allowed_regions": [],
+      "verdict": "clean",
+      "label": "Sạch bản quyền",
+      "checked_at": 1797254564,
+      "first_at": 1797254437,
+      "checked_text": "20:22 14/12/2026"
+    },
+    "ep_range": "Tập 1–8",
+    "privacy": "public"
   }
 ]

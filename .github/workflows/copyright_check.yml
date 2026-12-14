@@ -1,0 +1,45 @@
+name: Kiểm Tra Bản Quyền YouTube 24/7
+run-name: "Kiểm tra bản quyền: ${{ inputs.video_id }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "YouTube Video ID cần kiểm tra lại bản quyền"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  check-copyright:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - name: Tải mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Kiểm tra bản quyền từ YouTube Data API
+        env:
+          YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          VID: ${{ github.event.inputs.video_id }}
+        run: |
+          python3 agent.py check-copyright --video-id "$VID" --history done_history.json --wait-s 0
+
+      - name: Lưu kết quả bản quyền vào done_history.json
+        run: |
+          git config user.name "Anime Auto Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add done_history.json || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Cập nhật kết quả kiểm tra bản quyền (${{ github.event.inputs.video_id }})"
+            for i in 1 2 3; do
+              git pull --rebase origin main && git push && break || sleep 3
+            done
+          fi
