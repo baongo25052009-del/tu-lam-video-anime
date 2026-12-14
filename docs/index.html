@@ -546,9 +546,10 @@
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .vrow {
-      display: grid; grid-template-columns: 1fr; gap: 12px;
+      display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
       padding: 12px 0; border-top: 1px solid var(--line); align-items: center;
     }
+    .vrow > * { min-width: 0; }
     .vrow:first-child { border-top: 0; padding-top: 2px; }
     .vthumb-wrap { position: relative; border-radius: 10px; overflow: hidden; cursor: pointer; }
     .vthumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #1c2333; }
@@ -561,8 +562,10 @@
       display: grid; place-items: center; font-weight: 800;
     }
     .vrow h3 { margin: 0 0 6px; font-size: 14.5px; line-height: 1.38; color: #fff; }
-    .vmeta { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 12.5px; color: var(--ink-2); margin-bottom: 10px; align-items: center; }
-    .vacts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .vmeta { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 12.5px; color: var(--ink-2); margin-bottom: 10px; align-items: center; min-width: 0; }
+    .vmeta .pill { white-space: normal; overflow-wrap: anywhere; max-width: 100%; border-radius: 10px; line-height: 1.35; }
+    .vacts { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+    .vacts .btn { max-width: 100%; }
 
     .select-row {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
