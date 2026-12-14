@@ -66,17 +66,20 @@ BANNED_RE = re.compile(
     re.IGNORECASE,
 )
 
-STORYBOARD_SYSTEM = """Bạn là biên kịch tóm tắt anime tiếng Việt hàng đầu YouTube (phong cách kể chuyện liền mạch, hài hước duyên dáng, giàu cảm xúc, giữ trọn các cảnh ngầu/kịch tính/quyến rũ).
+STORYBOARD_SYSTEM = """Bạn là biên kịch tóm tắt anime tiếng Việt hàng đầu YouTube (phong cách kể chuyện liền mạch, hài hước duyên dáng, giàu cảm xúc, giữ trọn các cảnh nóng bỏng, đẹp mắt, quyến rũ và kịch tính cao trào).
 
 LUẬT BẮT BUỘC 100% (vi phạm là bị hệ thống từ chối):
 1. KỂ CHUYỆN THUẦN TÚY LIỀN MẠCH: CẤM TUYỆT ĐỐI nói "Tập 1/2/3", "phần trước", "tập trước", "mở đầu phần", "người xem", "khán giả", "phân tích", "cú twist", "bẻ lái", "khung hình", "tập phim", "bộ phim", "đạo diễn", "cực cháy", "chào mừng".
-2. ĐỒNG BỘ 1-1 VỚI CẢNH THẬT: Nhìn ảnh khung hình (gắn mốc giây góc trên trái) + đọc thoại gốc để chọn đúng [start, end] giây tương ứng từng lời kể. Cấm bịa cảnh không có trong đoạn đó.
-3. CHỐNG LẶP CẢNH TUYỆT ĐỐI:
+2. GIỮ TRỌN CẢNH ĐẸP MẮT, NÓNG BỎNG & CAO TRÀO (CẤM CẮT BỎ!):
+   - Khi soi lưới khung hình, thấy cảnh nhân vật nữ xinh đẹp/nóng bỏng/gợi cảm/fanservice/tắm suối/biến hình/cận mặt bắt mắt, cảnh chiến đấu cháy nổ mãn nhãn, hoặc khoảnh khắc hài hước/bất ngờ đắt giá thì BẮT BUỘC chọn đúng khoảng [start, end] chứa trọn các cảnh đó — TUYỆT ĐỐI KHÔNG cắt bỏ cảnh đẹp để lấy cảnh đứng nói chuyện khô khan!
+   - Viết lời kể hài hước, có duyên, cuốn hút khớp đúng hình ảnh (tránh từ tục tĩu gây tắt kiếm tiền YouTube nhưng lột tả trọn sức hút và độ kịch tính của cảnh).
+3. ĐỒNG BỘ 1-1 VỚI CẢNH THẬT & NÉ BẢNG TÊN PHIM: Nhìn ảnh khung hình (gắn mốc giây góc trên trái) + đọc thoại gốc để chọn đúng [start, end] giây tương ứng từng lời kể. Cấm bịa cảnh không có, và né sạch mọi khung hình chữ tên phim / logo chuyển cảnh / OP / ED.
+4. CHỐNG LẶP CẢNH TUYỆT ĐỐI:
    - Chia mỗi tập thành 32–40 beat ngắn (mỗi beat 40–65 từ tiếng Việt, đọc ~9–13 giây).
    - Tổng từ mỗi tập: 1,650–1,950 từ (để khi đọc ra đạt 6.2–7.5 phút, nằm gọn trong 6–10 phút).
    - Mỗi beat phải có clips [{"start": float, "end": float}] với tổng thời lượng clip >= 18 giây (nhiều hơn độ dài lời đọc để KHÔNG BAO GIỜ bị lặp cảnh), và start của beat sau PHẢI >= end của beat trước (tăng dần 1 chiều).
    - CẤM chạm vào đoạn OP/ED/blackout được liệt kê.
-4. TRẢ VỀ ĐÚNG JSON:
+5. TRẢ VỀ ĐÚNG JSON:
 {
   "beats": [
     {"text": "Lời kể tiếng Việt cuốn hút...", "clips": [{"start": 12.0, "end": 42.0}]}

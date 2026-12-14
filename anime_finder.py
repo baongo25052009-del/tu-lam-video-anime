@@ -269,8 +269,68 @@ def download_magnet(magnet_or_torrent: str, out_dir: Path, max_wait_sec: int = 3
     return after
 
 
+def find_tokyotosho(query: str, ep: int | None = None, limit: int = 6) -> list[dict[str, Any]]:
+    """Backup anime source via TokyoTosho RSS (0 key, 0 Cloudflare)."""
+    terms = f"{query.strip()} {ep:02d}" if ep is not None else query.strip()
+    params = urllib.parse.urlencode({"terms": terms, "type": "1"})
+    url = f"https://www.tokyotosho.info/rss.php?{params}"
+    try:
+        raw = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=12).read()
+        root = ET.fromstring(raw)
+    except Exception:
+        return []
+    out: list[dict[str, Any]] = []
+    for it in root.findall("./channel/item"):
+        title = (it.findtext("title") or "").strip()
+        desc = (it.findtext("description") or "")
+        low_t = title.lower()
+        if ep is not None and any(w in low_t for w in ("batch", "complete", "01-12", "01-24", "season 1")):
+            continue
+        m_tor = re.search(r'href="(https?://[^"]+\.torrent)"', desc)
+        m_mag = re.search(r'href="(magnet:\?xt=urn:btih:[^"]+)"', desc)
+        tor_u = m_tor.group(1).replace("&amp;", "&") if m_tor else ""
+        mag_u = m_mag.group(1).replace("&amp;", "&") if m_mag else ""
+        if not tor_u and not mag_u:
+            continue
+        out.append({
+            "title": title,
+            "seeders": 10,
+            "size": "unknown",
+            "size_mb": 0.0,
+            "magnet": mag_u,
+            "torrent_url": tor_u,
+            "score": 100,
+        })
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _scan_streams_recursive(url: str, referer: str = "", depth: int = 0) -> list[tuple[str, str]]:
+    """Follow up to 2 nested <iframe> embeds on anime sites (animotvslash, 9anime, zorotv...) to locate .m3u8/.mp4."""
+    import html as html_lib
+
+    hdr = {"User-Agent": UA}
+    if referer:
+        hdr["Referer"] = referer
+    try:
+        page = urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=12).read().decode("utf-8", "replace")
+    except Exception:
+        return []
+    unesc = page.replace(r"\/", "/")
+    found = [(u, url) for u in re.findall(r'https?://[^\s"\'<>\\]+\.(?:m3u8|mp4)(?:\?[^\s"\'<>\\]*)?', unesc)]
+    if found or depth >= 2:
+        return found
+    for ifr in re.findall(r'<iframe[^>]+src=["\'](https?://[^"\']+)["\']', page, re.I)[:4]:
+        ifr_url = html_lib.unescape(ifr)
+        sub = _scan_streams_recursive(ifr_url, referer=url, depth=depth + 1)
+        if sub:
+            return sub
+    return []
+
+
 def download_web_url(url: str, out_dir: Path, out_template: str = "%(title)s.%(ext)s") -> list[Path]:
-    """Download video from Gofile, magnet/torrent, yt-dlp sites, or generic HTML pages with m3u8/mp4 streams."""
+    """Download video from Gofile, magnet/torrent, yt-dlp sites, or anime web pages (animotvslash/9anime/zorotv/m3u8)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     if url.startswith("magnet:") or url.endswith(".torrent"):
         return download_magnet(url, out_dir)
@@ -289,14 +349,13 @@ def download_web_url(url: str, out_dir: Path, out_template: str = "%(title)s.%(e
     ]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
-        # Fallback: scan public page HTML for embedded .m3u8 / .mp4 stream URL
-        html = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=15).read().decode("utf-8", "replace")
-        html_unesc = html.replace(r"\/", "/")
-        streams = re.findall(r'https?://[^\s"\'<>\\]+\.(?:m3u8|mp4)(?:\?[^\s"\'<>\\]*)?', html_unesc)
+        # Fallback: recursively scan page + embedded player iframes for .m3u8 / .mp4 streams
+        streams = _scan_streams_recursive(url)
         if not streams:
-            raise RuntimeError(f"yt-dlp lỗi và không thấy luồng .m3u8/.mp4 trong trang: {r.stderr[:250]}")
+            raise RuntimeError(f"Không lấy được video trực tiếp từ trang này: {r.stderr[:220]}")
+        stream_u, ref_u = streams[0]
         subprocess.run(
-            ["yt-dlp", "-N", "8", "--add-header", f"Referer:{url}", "--merge-output-format", "mp4", "-o", str(out_dir / "web_video.%(ext)s"), streams[0]],
+            ["yt-dlp", "-N", "8", "--add-header", f"Referer:{ref_u}", "--merge-output-format", "mp4", "-o", str(out_dir / "web_video.%(ext)s"), stream_u],
             check=True,
         )
     return sorted(
@@ -310,11 +369,13 @@ def _download_single_episode(anime_name: str, ep: int, out_dir: Path) -> Path:
     if existing and existing[0].stat().st_size > 10_000_000:
         return existing[0]
     hits = find_nyaa(anime_name, ep=ep, limit=5)
+    if len(hits) < 2:
+        hits.extend(find_tokyotosho(anime_name, ep=ep, limit=3))
     if not hits:
-        raise RuntimeError(f"Không tìm thấy '{anime_name}' tập {ep:02d} — thử gõ tên tiếng Anh/Nhật hoặc dán link trực tiếp.")
+        raise RuntimeError(f"Không tìm thấy '{anime_name}' tập {ep:02d} — thử gõ tên tiếng Anh/Nhật hoặc dán link web anime trực tiếp.")
 
     last_err = ""
-    for cand in hits[:3]:
+    for cand in hits[:4]:
         dl_dir = out_dir / f"_dl_ep{ep:02d}"
         if dl_dir.exists():
             shutil.rmtree(dl_dir, ignore_errors=True)
@@ -332,7 +393,7 @@ def _download_single_episode(anime_name: str, ep: int, out_dir: Path) -> Path:
             last_err = str(exc)
             shutil.rmtree(dl_dir, ignore_errors=True)
             continue
-    raise RuntimeError(f"Tải tập {ep:02d} thất bại sau 3 nguồn ({last_err[:160]})")
+    raise RuntimeError(f"Tải tập {ep:02d} thất bại sau nhiều nguồn ({last_err[:160]})")
 
 
 def auto_download_episodes(

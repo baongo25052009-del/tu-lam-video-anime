@@ -3,362 +3,868 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tự Làm Video Anime — 1 Trang Dùng 2 Máy Chủ</title>
-  <meta name="description" content="Trang web duy nhất điều khiển cả 2 máy chủ tự làm video tóm tắt anime từ A đến Z hoàn toàn miễn phí 0 đồng." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23cf3519'/%3E%3Cpolygon points='12,9 24,16 12,23' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <title>Akame Studio 3D — Tự Làm Video Tóm Tắt Anime</title>
+  <meta name="description" content="Xưởng tự động làm video tóm tắt anime 3D — tự tìm phim hot, tải từ nhiều nguồn, giữ cảnh đẹp & nóng bỏng, đọc giọng Ngọc Huyền 4.0, dựng 1080p và đăng YouTube tắt chuông." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ef3e23'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpolygon points='12,9 24,16 12,23' fill='%23ffffff'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f6f4ef;
-      --surface: #ffffff;
-      --soft: #faf8f4;
-      --ink: #18181b;
-      --ink2: #52525b;
-      --ink3: #71717a;
-      --line: #e5e0d8;
-      --line2: #d5cec2;
-      --brand: #cf3519;
-      --brandh: #b32b12;
-      --brand-soft: #fdf1ee;
-      --ok: #166534;
-      --ok-soft: #eaf7ee;
-      --warn: #9a3412;
-      --warn-soft: #fff3e6;
-      --r: 16px;
-      --rsm: 10px;
-      --sh: 0 2px 10px rgba(24, 24, 27, 0.04), 0 1px 2px rgba(24, 24, 27, 0.05);
+      --bg: #0a0c11;
+      --bg-2: #111520;
+      --card: rgba(20, 24, 36, 0.86);
+      --card-solid: #151925;
+      --card-soft: rgba(255, 255, 255, 0.04);
+      --ink: #f4f4f6;
+      --ink-2: #b4bac8;
+      --ink-3: #7f8799;
+      --line: rgba(255, 255, 255, 0.09);
+      --line-hi: rgba(255, 255, 255, 0.18);
+      --brand: #ef3e23;
+      --brand-2: #ff6238;
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --warn: #fb923c;
+      --warn-soft: rgba(251, 146, 60, 0.15);
+      --r: 20px;
+      --rsm: 12px;
+      --shadow-3d: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
     }
+
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0;
-      background: var(--bg); color: var(--ink);
+      background:
+        radial-gradient(900px 420px at 12% -6%, rgba(239, 62, 35, 0.16), transparent 60%),
+        radial-gradient(760px 380px at 88% 4%, rgba(245, 158, 11, 0.12), transparent 58%),
+        var(--bg);
+      color: var(--ink);
       font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 15px; line-height: 1.55;
+      font-size: 15px;
+      line-height: 1.55;
+      min-height: 100vh;
       -webkit-font-smoothing: antialiased;
     }
-    .topbar { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
-    .topbar-in {
-      max-width: 1040px; margin: 0 auto; padding: 12px 18px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
-    .bdot { width: 11px; height: 11px; border-radius: 999px; background: var(--brand); }
-    .strip { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; color: var(--ink2); align-items: center; }
-    .dot { width: 8px; height: 8px; border-radius: 999px; background: #16a34a; display: inline-block; flex-shrink: 0; }
-    .dot.busy { background: #ea580c; }
-    .dot.wait { background: #ca8a04; }
-    .dot.off { background: #a1a1aa; }
-    .page { max-width: 1040px; margin: 0 auto; padding: 22px 16px 64px; display: flex; flex-direction: column; gap: 20px; }
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); padding: 24px; }
-    .hero { background: linear-gradient(180deg, #ffffff 0%, #fcfaf6 100%); }
-    .hero-top {
-      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
-      gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--line);
-    }
-    h1 { margin: 0 0 8px; font-size: clamp(23px, 4vw, 31px); line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; }
-    .hero p { margin: 0; color: var(--ink2); max-width: 610px; }
 
-    /* Dual-Server Strip */
-    .server-bar {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
-      padding: 16px 0; border-bottom: 1px solid var(--line);
+    /* Top Header & Desktop Nav */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(10, 12, 17, 0.84);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-in {
+      max-width: 1180px; margin: 0 auto; padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 11px;
+      font-weight: 800; font-size: 16.5px; letter-spacing: -0.02em; color: #fff;
+      text-decoration: none;
+    }
+    .brand-cube {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(145deg, #ff5b36 0%, #c8250e 65%, #8f1606 100%);
+      box-shadow: 0 6px 18px rgba(239, 62, 35, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-cube svg { width: 17px; height: 17px; fill: #fff; }
+
+    .nav-pills {
+      display: flex; align-items: center; gap: 4px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line);
+      padding: 4px; border-radius: 13px;
+    }
+    .nav-btn {
+      appearance: none; border: 0; background: transparent;
+      color: var(--ink-2); font-family: inherit; font-size: 13.5px; font-weight: 600;
+      padding: 8px 14px; border-radius: 9px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px; transition: 0.18s ease;
+      white-space: nowrap;
+    }
+    .nav-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+    .nav-btn.active {
+      color: #fff;
+      background: linear-gradient(180deg, rgba(239, 62, 35, 0.92), rgba(196, 38, 16, 0.96));
+      box-shadow: 0 4px 14px rgba(239, 62, 35, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .nav-badge {
+      background: rgba(255, 255, 255, 0.16); color: #fff;
+      font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+    }
+
+    .live-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 12.5px; font-weight: 600; color: var(--ink-2);
+      background: rgba(255, 255, 255, 0.045); border: 1px solid var(--line);
+      padding: 7px 12px; border-radius: 999px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--ok); flex-shrink: 0; }
+    .dot.busy { background: var(--gold); box-shadow: 0 0 10px rgba(245, 158, 11, 0.7); }
+    .dot.wait { background: var(--warn); }
+    .dot.off { background: #525866; }
+
+    /* Layout Container */
+    .page {
+      max-width: 1180px; margin: 0 auto;
+      padding: 22px 18px 88px;
+      display: flex; flex-direction: column; gap: 22px;
+    }
+
+    /* 3D Cinema Hero Showcase */
+    .hero-3d {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--line-hi);
+      box-shadow: var(--shadow-3d);
+      min-height: 350px;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      background: #10131c;
+      transform-style: preserve-3d;
+      perspective: 1200px;
+    }
+    .hero-bg {
+      position: absolute; inset: -14px;
+      background-image: url("./hero_3d.jpg");
+      background-size: cover; background-position: center 35%;
+      transition: transform 0.25s ease-out;
+      will-change: transform;
+    }
+    .hero-scrim {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(90deg, rgba(9, 11, 16, 0.94) 0%, rgba(9, 11, 16, 0.72) 52%, rgba(9, 11, 16, 0.35) 100%),
+        linear-gradient(180deg, rgba(9, 11, 16, 0.12) 0%, rgba(9, 11, 16, 0.92) 96%);
+    }
+    .hero-body {
+      position: relative; z-index: 2;
+      padding: 34px 30px 28px;
+      display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 24px; align-items: end;
+    }
+    .hero-kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12.5px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 10px;
+    }
+    .hero-body h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 4.2vw, 40px);
+      line-height: 1.14; font-weight: 900; letter-spacing: -0.025em;
+      color: #ffffff;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
+    }
+    .hero-body p {
+      margin: 0 0 20px; color: #d5dae5; font-size: 15px; max-width: 560px;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* 3D Floating Spec Tiles in Hero */
+    .hero-stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .stat-tile {
+      background: rgba(15, 19, 29, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 13px 14px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transform: translateZ(20px);
+    }
+    .stat-tile strong { display: block; font-size: 14px; font-weight: 800; color: #fff; }
+    .stat-tile span { display: block; font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+
+    /* Buttons */
+    .btn {
+      appearance: none; border: 1px solid transparent; border-radius: 12px;
+      font-family: inherit; font-size: 14px; font-weight: 700;
+      padding: 11px 18px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none; transition: transform 0.15s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .btn:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(180deg, #ff5130 0%, #d42a12 100%);
+      color: #fff;
+      padding: 13px 22px; font-size: 15px;
+      box-shadow: 0 10px 26px rgba(239, 62, 35, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(239, 62, 35, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      backdrop-filter: blur(10px);
+    }
+    .btn-glass:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+    .btn-gold {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: #161108;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.32);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.24); }
+    .btn-sm { padding: 8px 13px; font-size: 13px; border-radius: 10px; }
+
+    /* Surface Cards */
+    .panel {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      box-shadow: var(--shadow-3d);
+      padding: 22px;
+    }
+    .panel-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px;
+    }
+    .panel-head h2 {
+      margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.015em; color: #fff;
+    }
+    .panel-sub { font-size: 13px; color: var(--ink-3); }
+
+    /* 2-Server Selector Cards */
+    .server-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
     }
     .srv-card {
-      text-align: left; font-family: inherit; cursor: pointer;
-      background: var(--soft); border: 1.5px solid var(--line); border-radius: 12px;
-      padding: 12px 13px; display: flex; flex-direction: column; gap: 4px; transition: 0.15s ease;
+      text-align: left; font-family: inherit; cursor: pointer; outline: none;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1.5px solid var(--line);
+      border-radius: 15px; padding: 14px 15px;
+      display: flex; flex-direction: column; gap: 6px;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
     }
-    .srv-card:hover { border-color: var(--line2); background: #f4f1ea; }
-    .srv-card.selected { background: #ffffff; border-color: var(--brand); box-shadow: 0 2px 8px rgba(207, 53, 25, 0.1); }
-    .srv-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--ink); }
-    .srv-stat { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink2); }
-    .srv-desc { font-size: 12px; color: var(--ink3); line-height: 1.4; }
-    .srv-tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); }
+    .srv-card:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--line-hi);
+    }
+    .srv-card.selected {
+      background: linear-gradient(155deg, rgba(239, 62, 35, 0.16), rgba(20, 24, 36, 0.94));
+      border-color: var(--brand);
+      box-shadow: 0 12px 26px rgba(239, 62, 35, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .srv-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; color: #fff; }
+    .srv-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); }
+    .srv-stat { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: #e2e6ef; }
+    .srv-desc { font-size: 12px; color: var(--ink-3); line-height: 1.45; }
 
-    .btn {
-      appearance: none; border: 1px solid transparent; border-radius: var(--rsm);
-      font-family: inherit; font-size: 14px; font-weight: 600; padding: 11px 18px;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-      gap: 8px; text-decoration: none; transition: 0.15s ease;
+    /* Progress Tracker */
+    .prog-panel {
+      background: linear-gradient(155deg, rgba(239, 62, 35, 0.10), rgba(18, 22, 33, 0.94));
+      border-color: rgba(239, 62, 35, 0.34);
     }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--brand); color: #fff; padding: 13px 22px; font-size: 15px; }
-    .btn-primary:hover:not(:disabled) { background: var(--brandh); }
-    .btn-sec { background: var(--soft); color: var(--ink); border-color: var(--line2); }
-    .btn-sec:hover:not(:disabled) { background: #f0ece4; }
-    .btn-danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
-    .btn-danger:hover:not(:disabled) { background: #fee2e2; }
-    .btn-sm { padding: 8px 13px; font-size: 13px; }
-    .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding-top: 16px; }
-    .toggle-box, .select-box {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 12px 14px; background: var(--soft); border: 1px solid var(--line); border-radius: var(--rsm);
+    .srv-pill {
+      display: inline-block; font-size: 11.5px; font-weight: 800;
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18); color: var(--gold);
+      margin-right: 6px; vertical-align: middle;
     }
-    .toggle-box { cursor: pointer; }
-    .toggle-box strong, .select-box label { display: block; font-size: 14px; font-weight: 600; }
-    .toggle-box small { display: block; font-size: 12.5px; color: var(--ink3); margin-top: 2px; }
-    .switch { position: relative; width: 44px; height: 25px; flex-shrink: 0; }
-    .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
-    .slider { position: absolute; inset: 0; background: #d4cfc6; border-radius: 999px; transition: 0.18s; }
-    .slider::before {
-      content: ""; position: absolute; width: 19px; height: 19px; left: 3px; top: 3px;
-      border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.22); transition: 0.18s;
+    .bar-wrap {
+      height: 11px; background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px; overflow: hidden; margin: 12px 0 15px;
     }
-    .switch input:checked + .slider { background: #16a34a; }
-    .switch input:checked + .slider::before { transform: translateX(19px); }
-    select, input, textarea {
-      font-family: inherit; font-size: 14px; color: var(--ink);
-      background: #fff; border: 1px solid var(--line2); border-radius: 8px; padding: 9px 12px; outline: none;
+    .bar-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #ef3e23, #f59e0b);
+      box-shadow: 0 0 16px rgba(239, 62, 35, 0.55);
+      transition: width 0.45s ease;
     }
-    select:focus, input:focus, textarea:focus { border-color: var(--brand); }
-
-    .key-drawer {
-      margin-top: 14px; padding: 13px 15px; border-radius: var(--rsm);
-      background: #faf7f0; border: 1px solid var(--line); font-size: 13px;
-      display: flex; flex-direction: column; gap: 9px;
+    .bar-fill.done { background: linear-gradient(90deg, #16a34a, #4ade80); }
+    .steps {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 8px; list-style: none; margin: 0; padding: 0;
     }
-    .key-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .key-row input { flex: 1; min-width: 200px; }
-
-    .prog-card { border-color: #e6cbbd; background: #fffdfb; }
-    .prog-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-    .prog-head h2 { margin: 0; font-size: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .srv-pill { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line2); color: var(--ink2); }
-    .prog-sub { margin: 4px 0 0; font-size: 13.5px; color: var(--ink2); }
-    .bar-wrap { height: 10px; background: #eee9e0; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
-    .bar-fill { height: 100%; background: var(--brand); border-radius: 999px; transition: width 0.4s ease; }
-    .bar-fill.done { background: #16a34a; }
-    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
-    .step { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 9px; font-size: 13px; background: var(--soft); border: 1px solid var(--line); color: var(--ink3); }
-    .step.active { background: var(--brand-soft); border-color: #f3c4b9; color: var(--brand); font-weight: 600; }
-    .step.done { background: var(--ok-soft); border-color: #bbf7d0; color: var(--ok); }
-    .snum { width: 20px; height: 20px; border-radius: 999px; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.06); flex-shrink: 0; }
+    .step {
+      display: flex; align-items: center; gap: 8px; padding: 9px 11px;
+      border-radius: 10px; font-size: 13px;
+      background: rgba(255, 255, 255, 0.035); border: 1px solid var(--line); color: var(--ink-3);
+    }
+    .step.active {
+      background: rgba(239, 62, 35, 0.18); border-color: rgba(239, 62, 35, 0.5);
+      color: #ffd5cd; font-weight: 700;
+    }
+    .step.done {
+      background: var(--ok-soft); border-color: rgba(34, 197, 94, 0.35); color: #86efac;
+    }
+    .snum {
+      width: 21px; height: 21px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255, 255, 255, 0.09); flex-shrink: 0;
+    }
     .step.active .snum { background: var(--brand); color: #fff; }
-    .step.done .snum { background: #16a34a; color: #fff; }
-    details.log-box { margin-top: 12px; font-size: 13px; color: var(--ink2); }
+    .step.done .snum { background: var(--ok); color: #052e16; }
+    details.log-box { margin-top: 13px; font-size: 13px; color: var(--ink-2); }
     details.log-box summary { cursor: pointer; font-weight: 600; user-select: none; }
-    .log-lines { margin-top: 8px; background: #f6f4ef; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; max-height: 180px; overflow-y: auto; font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; }
+    .log-lines {
+      margin-top: 8px; background: rgba(7, 9, 14, 0.8); border: 1px solid var(--line);
+      border-radius: 10px; padding: 11px 13px; max-height: 190px; overflow-y: auto;
+      font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; color: #cbd5e1;
+    }
 
-    .sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-    .sec-head h2 { margin: 0; font-size: 19px; font-weight: 700; }
-    .tabs { display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
-    .tab { border: 0; background: transparent; font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink2); padding: 8px 14px; border-radius: 8px; cursor: pointer; }
-    .tab.active { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
-    .search-row { display: flex; gap: 10px; margin-bottom: 16px; }
+    /* Genre Filter Bar & Search */
+    .genre-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .genre-strip::-webkit-scrollbar { display: none; }
+    .genre-btn {
+      appearance: none; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04);
+      color: var(--ink-2); font-family: inherit; font-size: 13px; font-weight: 600;
+      padding: 8px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+      transition: 0.16s ease;
+    }
+    .genre-btn:hover { color: #fff; border-color: var(--line-hi); }
+    .genre-btn.active {
+      background: linear-gradient(180deg, #ef3e23, #c42710);
+      border-color: transparent; color: #fff;
+      box-shadow: 0 6px 16px rgba(239, 62, 35, 0.35);
+    }
+
+    .search-row { display: flex; gap: 10px; margin-bottom: 18px; }
     .search-row input { flex: 1; min-width: 0; }
-    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-    .item { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
-    .poster { width: 100%; aspect-ratio: 3/4; object-fit: cover; background: #ebe6dc; display: block; }
-    .ibody { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
-    .iname { font-size: 13.5px; font-weight: 700; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .imeta { font-size: 12px; color: var(--ink3); }
-    .ibody .btn { margin-top: auto; width: 100%; }
-    .form { display: flex; flex-direction: column; gap: 13px; max-width: 620px; }
-    .field label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 5px; }
-    .field small { display: block; font-size: 12px; color: var(--ink3); margin-top: 4px; }
+    input, select, textarea {
+      font-family: inherit; font-size: 14px; color: #fff;
+      background: rgba(9, 11, 17, 0.78);
+      border: 1px solid var(--line-hi); border-radius: 11px; padding: 10px 14px; outline: none;
+    }
+    input::placeholder, textarea::placeholder { color: #6c7588; }
+    input:focus, select:focus, textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(239, 62, 35, 0.18); }
+    select option { background: #151925; color: #fff; }
+
+    /* 3D Interactive Anime Poster Cards */
+    .anime-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
+      perspective: 1100px;
+    }
+    .poster-card {
+      position: relative;
+      border-radius: 16px; overflow: hidden;
+      background: #141824;
+      border: 1px solid var(--line);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      display: flex; flex-direction: column;
+      transform-style: preserve-3d;
+      transition: transform 0.22s cubic-bezier(0.2, 0.75, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+      will-change: transform;
+    }
+    .poster-card:hover {
+      border-color: rgba(245, 158, 11, 0.52);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(245, 158, 11, 0.2);
+    }
+    .poster-wrap {
+      position: relative; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; background: #1d2232;
+    }
+    .poster-img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.4s ease;
+    }
+    .poster-card:hover .poster-img { transform: scale(1.06); }
+    .poster-glare {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, transparent 45%);
+      opacity: 0; transition: opacity 0.25s ease;
+    }
+    .poster-card:hover .poster-glare { opacity: 1; }
+    .poster-badges {
+      position: absolute; top: 9px; left: 9px; right: 9px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      pointer-events: none;
+    }
+    .p-score {
+      background: rgba(10, 12, 18, 0.82); backdrop-filter: blur(8px);
+      color: #fbbf24; font-size: 11.5px; font-weight: 800;
+      padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+    .p-eps {
+      background: rgba(10, 12, 18, 0.82); backdrop-filter: blur(8px);
+      color: #e2e8f0; font-size: 11px; font-weight: 700;
+      padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .poster-body {
+      padding: 12px 13px 13px; display: flex; flex-direction: column; gap: 8px; flex: 1;
+      background: linear-gradient(180deg, rgba(20, 24, 36, 0.96), #121622);
+    }
+    .poster-title {
+      font-size: 13.5px; font-weight: 700; line-height: 1.35; color: #fff;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .poster-tags { font-size: 11.5px; color: var(--ink-3); }
+    .poster-body .btn { margin-top: auto; width: 100%; }
+
+    /* Sources & Manual Section */
+    .sources-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 11px; margin-bottom: 20px;
+    }
+    .source-tile {
+      display: flex; flex-direction: column; gap: 4px;
+      padding: 13px 15px; border-radius: 13px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+      text-decoration: none; color: #fff; transition: 0.18s ease;
+    }
+    .source-tile:hover {
+      transform: translateY(-2px);
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .source-tile strong { font-size: 14px; display: flex; align-items: center; justify-content: space-between; }
+    .source-tile span { font-size: 12px; color: var(--ink-3); }
+    .src-badge { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: var(--ok-soft); color: #86efac; }
+
+    .form { display: flex; flex-direction: column; gap: 14px; max-width: 680px; }
+    .field label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; color: #e6e9f2; }
+    .field small { display: block; font-size: 12px; color: var(--ink-3); margin-top: 5px; }
     .field input, .field textarea { width: 100%; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .vlist { display: flex; flex-direction: column; gap: 12px; }
-    .vrow { display: grid; grid-template-columns: 190px 1fr; gap: 16px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); align-items: center; }
+
+    /* Completed Videos Cinema List */
+    .vlist { display: flex; flex-direction: column; gap: 14px; }
+    .vrow {
+      display: grid; grid-template-columns: 240px 1fr; gap: 18px;
+      padding: 15px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.035); border: 1px solid var(--line);
+      align-items: center; transition: 0.18s ease;
+    }
+    .vrow:hover { border-color: var(--line-hi); background: rgba(255, 255, 255, 0.055); }
     .vrow.no-thumb { grid-template-columns: 1fr; }
-    .vthumb { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; background: #ded8ce; display: block; }
-    .vrow h3 { margin: 0 0 6px; font-size: 15.5px; line-height: 1.35; }
-    .vmeta { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 13px; color: var(--ink2); margin-bottom: 10px; }
+    .vthumb-wrap { position: relative; border-radius: 11px; overflow: hidden; cursor: pointer; }
+    .vthumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #1e2334; }
+    .vplay-over {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      background: rgba(0, 0, 0, 0.28); transition: 0.2s;
+    }
+    .vthumb-wrap:hover .vplay-over { background: rgba(0, 0, 0, 0.12); }
+    .vplay-circle {
+      width: 44px; height: 44px; border-radius: 999px;
+      background: rgba(239, 62, 35, 0.92); color: #fff;
+      display: grid; place-items: center; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+    .vrow h3 { margin: 0 0 8px; font-size: 16px; line-height: 1.38; color: #fff; }
+    .vmeta { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 13px; color: var(--ink-2); margin-bottom: 12px; align-items: center; }
     .vacts { display: flex; flex-wrap: wrap; gap: 8px; }
-    .badge-ok { background: var(--ok-soft); color: var(--ok); padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-    .badge-wait { background: var(--warn-soft); color: var(--warn); padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-    .modal { position: fixed; inset: 0; background: rgba(24,24,27,0.72); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 50; }
-    .modal-box { background: #fff; border-radius: var(--r); width: 100%; max-width: 820px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
-    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
-    .modal video { width: 100%; max-height: 70vh; background: #000; display: block; }
+    .badge-ok { background: var(--ok-soft); color: #86efac; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge-wait { background: var(--warn-soft); color: #fdba74; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+
+    /* Settings */
+    .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+    .toggle-box, .select-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 16px; background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--line); border-radius: 13px;
+    }
+    .toggle-box { cursor: pointer; }
+    .toggle-box strong, .select-box label { display: block; font-size: 14px; font-weight: 700; color: #fff; }
+    .toggle-box small { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+    .switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .slider { position: absolute; inset: 0; background: #2c3346; border-radius: 999px; transition: 0.18s; }
+    .slider::before {
+      content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px;
+      border-radius: 999px; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.4); transition: 0.18s;
+    }
+    .switch input:checked + .slider { background: #16a34a; }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    .key-drawer {
+      margin-top: 16px; padding: 15px 16px; border-radius: 13px;
+      background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.28);
+      font-size: 13.5px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .key-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .key-row input { flex: 1; min-width: 200px; }
+
+    /* Modal Player */
+    .modal {
+      position: fixed; inset: 0; background: rgba(4, 6, 10, 0.85); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+    }
+    .modal-box {
+      background: #121622; border: 1px solid var(--line-hi); border-radius: 18px;
+      width: 100%; max-width: 880px; overflow: hidden; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.75);
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 18px; border-bottom: 1px solid var(--line);
+    }
+    .modal video { width: 100%; max-height: 72vh; background: #000; display: block; }
+
+    /* Mobile Bottom Tab Bar */
+    .mobile-nav {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: rgba(12, 15, 22, 0.94); backdrop-filter: blur(16px);
+      border-top: 1px solid var(--line);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5, 1fr); gap: 2px;
+    }
+    .mnav-btn {
+      appearance: none; border: 0; background: transparent; color: var(--ink-3);
+      font-family: inherit; font-size: 11px; font-weight: 600;
+      padding: 6px 2px; border-radius: 10px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .mnav-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .mnav-btn.active { color: #ff6238; background: rgba(239, 62, 35, 0.12); }
+
+    .toast {
+      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+      background: #1e2436; border: 1px solid var(--line-hi); color: #fff;
+      padding: 11px 18px; border-radius: 12px; font-size: 13.5px; font-weight: 600;
+      z-index: 70; max-width: 92vw; text-align: center; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+    }
     .hidden { display: none !important; }
-    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #18181b; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 13.5px; z-index: 60; max-width: 92vw; text-align: center; box-shadow: 0 10px 24px rgba(0,0,0,0.22); }
-    @media (max-width: 900px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .server-bar { grid-template-columns: 1fr; } }
+
+    @media (max-width: 960px) {
+      .hero-body { grid-template-columns: 1fr; padding: 26px 22px 22px; }
+      .server-grid { grid-template-columns: 1fr; }
+      .anime-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .nav-pills { display: none; }
+      .mobile-nav { display: grid; }
+    }
     @media (max-width: 680px) {
+      .page { padding: 14px 12px 92px; gap: 16px; }
+      .panel { padding: 17px 14px; }
       .settings-grid, .vrow { grid-template-columns: 1fr; }
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-      .card { padding: 18px 14px; }
-      .hero-top .btn-primary { width: 100%; }
+      .anime-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+      .hero-actions .btn-primary { width: 100%; }
+      .hero-stats { grid-template-columns: 1fr 1fr; }
+      .live-chip { display: none; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-in">
-      <div class="brand"><span class="bdot"></span><span>Tự Làm Video Anime (2 Máy Chủ)</span></div>
-      <div class="strip">
-        <span style="display:inline-flex;align-items:center;gap:6px"><span id="topDot" class="dot"></span><span id="topStatus">Đang kiểm tra 2 máy chủ...</span></span>
-        <span>Giọng Ngọc Huyền 4.0</span>
-        <span>Chi phí: <strong>0 đồng</strong></span>
-        <span>Kênh: <strong>akame review</strong></span>
+      <a class="brand" href="#home" onclick="switchView('home');return false;">
+        <span class="brand-cube" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><polygon points="8,5 19,12 8,19"/></svg>
+        </span>
+        <span>Akame Studio 3D</span>
+      </a>
+
+      <nav class="nav-pills" aria-label="Mục chính">
+        <button class="nav-btn active" data-view="home" type="button">Trang chủ</button>
+        <button class="nav-btn" data-view="catalog" type="button">Kho phim hot</button>
+        <button class="nav-btn" data-view="sources" type="button">Nguồn tải &amp; Link</button>
+        <button class="nav-btn" data-view="videos" type="button">Video đã xong <span id="navDoneCnt" class="nav-badge">1</span></button>
+        <button class="nav-btn" data-view="settings" type="button">Cài đặt</button>
+      </nav>
+
+      <div class="live-chip">
+        <span id="topDot" class="dot"></span>
+        <span id="topStatus">Đang nối 2 máy chủ...</span>
       </div>
     </div>
   </header>
 
   <main class="page">
-    <!-- 1. Gộp 2 máy chủ ngay trên cùng 1 trang -->
-    <section class="card hero">
-      <div class="hero-top">
-        <div>
-          <h1>Tự động làm video từ A đến Z</h1>
-          <p>Dùng duy nhất 1 trang web này cho cả 2 máy chủ. Máy tự tìm phim đang hot, tải 3 tập song song, viết lời kể tiếng Việt, đọc giọng Ngọc Huyền, cắt ghép rồi tự đăng YouTube (tắt chuông).</p>
+    <!-- ==================== MỤC 1: TRANG CHỦ (3D HERO + 2 MÁY CHỦ + TIẾN ĐỘ) ==================== -->
+    <div id="view-home" class="view-section">
+      <section id="heroBox" class="hero-3d">
+        <div id="heroBg" class="hero-bg" aria-hidden="true"></div>
+        <div class="hero-scrim" aria-hidden="true"></div>
+        <div class="hero-body">
+          <div>
+            <div class="hero-kicker">Xưởng Tự Động 100% · Chi Phí 0 Đồng · Kênh akame review</div>
+            <h1>Tự Làm Video Tóm Tắt Anime 3D Từ A Đến Z</h1>
+            <p>Tự tìm phim đang hot, tải song song 3 tập từ nhiều nguồn, giữ trọn cảnh nóng bỏng &amp; hành động đẹp mắt, đọc giọng Ngọc Huyền 4.0, cắt ghép 1080p rồi tự đăng YouTube tắt chuông.</p>
+            <div class="hero-actions">
+              <button id="btnRunNow" class="btn btn-primary" type="button">Tự tìm phim hot &amp; chạy ngay</button>
+              <button class="btn btn-glass" type="button" onclick="switchView('catalog')">Chọn trong kho phim</button>
+            </div>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-tile">
+              <strong>Giữ cảnh nóng &amp; đẹp</strong>
+              <span>Tự chọn cảnh mãn nhãn, không cắt bỏ cao trào</span>
+            </div>
+            <div class="stat-tile">
+              <strong>Giọng Ngọc Huyền 4.0</strong>
+              <span>Kể chuyện liền mạch, hài hước, có cảm xúc</span>
+            </div>
+            <div class="stat-tile">
+              <strong>Tải nhiều nguồn web</strong>
+              <span>Nyaa, TokyoTosho, 9Anime, ZoroTV, AnimoTV, Gofile</span>
+            </div>
+            <div class="stat-tile">
+              <strong>Đăng YouTube tắt chuông</strong>
+              <span>1 phát công khai, không báo người đăng ký cũ</span>
+            </div>
+          </div>
         </div>
-        <button id="btnRunNow" class="btn btn-primary" type="button">Tự tìm phim hot &amp; chạy ngay</button>
-      </div>
+      </section>
 
-      <!-- Chọn máy chủ ngay tại đây -->
-      <div class="server-bar" role="radiogroup" aria-label="Chọn máy chủ chạy phim">
-        <button id="srvAuto" class="srv-card selected" type="button" data-srv="auto">
-          <div class="srv-head"><span>Tự chọn máy rảnh</span><span class="srv-tag">Khuyên dùng</span></div>
-          <div class="srv-stat"><span id="dotAuto" class="dot"></span><span id="txtAuto">Tự động chuyển qua lại 2 máy</span></div>
-          <div class="srv-desc">Máy 1 rảnh thì chạy máy 1; máy 1 bận hoặc ngủ thì tự đẩy sang máy 2.</div>
-        </button>
+      <!-- Thanh chọn 2 máy chủ -->
+      <section class="panel" style="margin-top:20px">
+        <div class="panel-head">
+          <h2>Điều khiển cả 2 máy chủ trên cùng 1 trang</h2>
+          <span class="panel-sub">Bấm chọn máy chạy hoặc để chế độ Tự chọn máy rảnh</span>
+        </div>
+        <div class="server-grid" role="radiogroup" aria-label="Chọn máy chủ">
+          <button id="srvAuto" class="srv-card selected" type="button" data-srv="auto">
+            <div class="srv-top"><span>Tự chọn máy rảnh</span><span class="srv-tag">Khuyên dùng</span></div>
+            <div class="srv-stat"><span id="dotAuto" class="dot"></span><span id="txtAuto">Tự động chuyển 2 máy</span></div>
+            <div class="srv-desc">Máy 1 rảnh thì chạy máy 1; máy 1 bận hoặc nghỉ thì tự đẩy sang máy 2.</div>
+          </button>
 
-        <button id="srvLive" class="srv-card" type="button" data-srv="live">
-          <div class="srv-head"><span>Máy chủ 1 (Trực tiếp)</span></div>
-          <div class="srv-stat"><span id="dotS1" class="dot off"></span><span id="txtS1">Đang kiểm tra...</span></div>
-          <div class="srv-desc">Xem tiến độ từng bước, xem thử &amp; tải video trực tiếp về điện thoại.</div>
-        </button>
+          <button id="srvLive" class="srv-card" type="button" data-srv="live">
+            <div class="srv-top"><span>Máy chủ 1 (Trực tiếp)</span></div>
+            <div class="srv-stat"><span id="dotS1" class="dot off"></span><span id="txtS1">Đang kiểm tra...</span></div>
+            <div class="srv-desc">Theo dõi từng phút, xem thử &amp; tải file MP4 về điện thoại ngay.</div>
+          </button>
 
-        <button id="srvCloud" class="srv-card" type="button" data-srv="cloud">
-          <div class="srv-head"><span>Máy chủ 2 (Chạy 24/7)</span></div>
-          <div class="srv-stat"><span id="dotS2" class="dot off"></span><span id="txtS2">Đang kiểm tra...</span></div>
-          <div class="srv-desc">Chạy xuyên đêm trên GitHub &amp; tự làm mỗi sáng 09:00 kể cả tắt điện thoại.</div>
-        </button>
-      </div>
+          <button id="srvCloud" class="srv-card" type="button" data-srv="cloud">
+            <div class="srv-top"><span>Máy chủ 2 (Chạy 24/7)</span></div>
+            <div class="srv-stat"><span id="dotS2" class="dot off"></span><span id="txtS2">Đang kiểm tra...</span></div>
+            <div class="srv-desc">Chạy xuyên đêm trên GitHub &amp; tự chạy mỗi sáng 09:00 kể cả tắt máy.</div>
+          </button>
+        </div>
+      </section>
 
-      <div class="settings-grid">
-        <label class="toggle-box" for="swUpload">
-          <span>
-            <strong>Tự đăng YouTube khi làm xong</strong>
-            <small>Luôn tắt chuông gửi thông báo tới người đăng ký cũ</small>
-          </span>
-          <span class="switch"><input id="swUpload" type="checkbox" checked /><span class="slider"></span></span>
-        </label>
+      <!-- Tiến độ Máy chủ 1 -->
+      <section id="progCard1" class="panel prog-panel hidden" style="margin-top:20px">
+        <div class="panel-head" style="margin-bottom:6px">
+          <div>
+            <h2><span class="srv-pill">Máy chủ 1</span><span id="p1Title">Đang chạy...</span></h2>
+            <div id="p1Sub" class="panel-sub" style="margin-top:4px;color:#e5e7eb"></div>
+          </div>
+          <button id="btnStop1" class="btn btn-danger btn-sm hidden" type="button">Dừng Máy chủ 1</button>
+        </div>
+        <div class="bar-wrap"><div id="bar1" class="bar-fill" style="width:0%"></div></div>
+        <ol id="steps1" class="steps"></ol>
+        <details class="log-box">
+          <summary>Xem chi tiết từng việc Máy chủ 1 vừa làm</summary>
+          <div id="logs1" class="log-lines"></div>
+        </details>
+      </section>
 
-        <label class="toggle-box" for="swDaily">
-          <span>
-            <strong>Tự làm thêm bộ mới mỗi ngày</strong>
-            <small>Tự chạy hằng ngày, không làm trùng phim cũ</small>
-          </span>
-          <span class="switch"><input id="swDaily" type="checkbox" /><span class="slider"></span></span>
-        </label>
+      <!-- Tiến độ Máy chủ 2 -->
+      <section id="progCard2" class="panel prog-panel hidden" style="margin-top:20px">
+        <div class="panel-head" style="margin-bottom:6px">
+          <div>
+            <h2><span class="srv-pill">Máy chủ 2 · 24/7</span><span id="p2Title">Đang chạy...</span></h2>
+            <div id="p2Sub" class="panel-sub" style="margin-top:4px;color:#e5e7eb"></div>
+          </div>
+          <button id="btnStop2" class="btn btn-danger btn-sm hidden" type="button">Dừng Máy chủ 2</button>
+        </div>
+        <div class="bar-wrap"><div id="bar2" class="bar-fill" style="width:0%"></div></div>
+        <ol id="steps2" class="steps"></ol>
+      </section>
 
-        <div class="select-box">
-          <label for="selEps">Số tập gom vào 1 video</label>
-          <select id="selEps">
-            <option value="4">4 tập (~28 phút)</option>
-            <option value="6">6 tập (~40 phút)</option>
-            <option value="8" selected>8 tập (~53 phút)</option>
-            <option value="12">12 tập (~80 phút)</option>
-          </select>
+      <!-- Gợi ý nhanh 4 phim hot ngay ở Trang chủ -->
+      <section class="panel" style="margin-top:20px">
+        <div class="panel-head">
+          <h2>Phim đang nổi bật hôm nay</h2>
+          <button class="btn btn-glass btn-sm" type="button" onclick="switchView('catalog')">Xem toàn bộ kho phim →</button>
+        </div>
+        <div id="homeHotGrid" class="anime-grid"><p class="panel-sub">Đang tải phim nổi bật...</p></div>
+      </section>
+    </div>
+
+    <!-- ==================== MỤC 2: KHO PHIM HOT & NHIỀU THỂ LOẠI ==================== -->
+    <div id="view-catalog" class="view-section hidden">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Kho phim Anime đang hot (chọn là tự làm)</h2>
+          <span class="panel-sub">Bấm vào bất kỳ thể loại nào hoặc gõ tên phim muốn tìm</span>
         </div>
 
-        <div class="select-box">
-          <label for="selPostTime">Giờ đăng YouTube (Máy chủ 1)</label>
-          <select id="selPostTime">
-            <option value="now" selected>Đăng ngay khi làm xong</option>
-            <option value="09:00">09:00 sáng (giờ VN)</option>
-            <option value="12:00">12:00 trưa (giờ VN)</option>
-            <option value="19:30">19:30 tối (giờ VN)</option>
-          </select>
+        <div id="genreBar" class="genre-strip">
+          <button class="genre-btn active" data-genre="TRENDING" type="button">Đang hot nhất</button>
+          <button class="genre-btn" data-genre="Action" type="button">Hành động cháy nổ</button>
+          <button class="genre-btn" data-genre="Ecchi" type="button">Nóng bỏng / Quyến rũ</button>
+          <button class="genre-btn" data-genre="Fantasy" type="button">Xuyên không / Kỳ ảo</button>
+          <button class="genre-btn" data-genre="Comedy" type="button">Hài hước</button>
+          <button class="genre-btn" data-genre="Romance" type="button">Tình cảm</button>
+          <button class="genre-btn" data-genre="TOP" type="button">Top điểm cao nhất</button>
         </div>
-      </div>
 
-      <!-- Khung gắn mã Máy chủ 2 (chỉ mở khi chọn Máy chủ 2 mà chưa lưu mã) -->
-      <div id="keyDrawer" class="key-drawer hidden">
-        <div id="keyHint"><strong>Kết nối Máy chủ 2 (GitHub 24/7):</strong> Dán mã GitHub 1 lần vào máy này để bấm chạy thẳng trên Máy chủ 2 (lịch tự chạy 09:00 sáng chạy sẵn không cần nhập).</div>
-        <div class="key-row">
-          <input id="inKey" type="password" placeholder="Dán mã GitHub vào đây..." />
-          <button id="btnSaveKey" class="btn btn-primary btn-sm" type="button">Lưu mã Máy chủ 2</button>
-          <button id="btnClearKey" class="btn btn-sec btn-sm hidden" type="button">Xóa mã</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2A. Tiến độ Máy chủ 1 -->
-    <section id="progCard1" class="card prog-card hidden">
-      <div class="prog-head">
-        <div>
-          <h2><span class="srv-pill">Máy chủ 1</span> <span id="p1Title">Đang chạy...</span></h2>
-          <p id="p1Sub" class="prog-sub"></p>
-        </div>
-        <button id="btnStop1" class="btn btn-danger btn-sm hidden" type="button">Dừng Máy chủ 1</button>
-      </div>
-      <div class="bar-wrap"><div id="bar1" class="bar-fill" style="width: 0%"></div></div>
-      <ol id="steps1" class="steps"></ol>
-      <details class="log-box">
-        <summary>Xem chi tiết từng việc Máy chủ 1 vừa làm</summary>
-        <div id="logs1" class="log-lines"></div>
-      </details>
-    </section>
-
-    <!-- 2B. Tiến độ Máy chủ 2 -->
-    <section id="progCard2" class="card prog-card hidden">
-      <div class="prog-head">
-        <div>
-          <h2><span class="srv-pill">Máy chủ 2 · 24/7</span> <span id="p2Title">Đang chạy...</span></h2>
-          <p id="p2Sub" class="prog-sub"></p>
-        </div>
-        <button id="btnStop2" class="btn btn-danger btn-sm hidden" type="button">Dừng Máy chủ 2</button>
-      </div>
-      <div class="bar-wrap"><div id="bar2" class="bar-fill" style="width: 0%"></div></div>
-      <ol id="steps2" class="steps"></ol>
-    </section>
-
-    <!-- 3. Chọn phim -->
-    <section class="card">
-      <div class="sec-head">
-        <h2>Hoặc chọn phim muốn làm ngay</h2>
-        <div class="tabs" role="tablist">
-          <button id="tHot" class="tab active" type="button" role="tab" aria-selected="true">Phim đang hot</button>
-          <button id="tMan" class="tab" type="button" role="tab" aria-selected="false">Tự nhập tên hoặc link</button>
-        </div>
-      </div>
-
-      <div id="pHot">
         <form id="fSearch" class="search-row">
-          <input id="inSearch" type="text" placeholder="Tìm tên phim anime (ví dụ: Solo Leveling, Black Clover...)" />
-          <button class="btn btn-sec" type="submit">Tìm phim</button>
+          <input id="inSearch" type="text" placeholder="Gõ tên anime cần tìm (ví dụ: Solo Leveling, Dandadan, High School DxD...)" />
+          <button class="btn btn-primary btn-sm" type="submit">Tìm phim</button>
         </form>
-        <div id="hotGrid" class="grid"><p class="imeta">Đang tải danh sách phim đang hot...</p></div>
-      </div>
 
-      <form id="pMan" class="form hidden">
-        <div class="field">
-          <label for="mName">Tên phim anime</label>
-          <input id="mName" type="text" placeholder="Ví dụ: Solo Leveling" />
-          <small>Chỉ cần gõ tên phim, máy tự tìm và tải 3 tập song song.</small>
-        </div>
-        <div class="row2">
-          <div class="field"><label for="mStart">Từ tập</label><input id="mStart" type="number" min="1" max="500" value="1" /></div>
-          <div class="field"><label for="mEnd">Đến tập</label><input id="mEnd" type="number" min="1" max="500" value="8" /></div>
-        </div>
-        <div class="field">
-          <label for="mUrls">Link tải phim có sẵn (không bắt buộc)</label>
-          <textarea id="mUrls" rows="3" placeholder="Nếu có sẵn link Gofile hoặc link trang xem phim thì dán mỗi dòng 1 tập. Để trống máy tự tải."></textarea>
-        </div>
-        <div><button id="btnRunMan" class="btn btn-primary" type="submit">Bắt đầu làm phim này</button></div>
-      </form>
-    </section>
+        <div id="hotGrid" class="anime-grid"><p class="panel-sub">Đang tải kho phim...</p></div>
+      </section>
+    </div>
 
-    <!-- 4. Video đã làm xong (gộp từ cả 2 máy chủ) -->
-    <section class="card">
-      <div class="sec-head">
-        <h2>Video đã làm xong</h2>
-        <span id="doneCount" class="imeta"></span>
-      </div>
-      <div id="doneList" class="vlist"><p class="imeta">Đang tải danh sách video...</p></div>
-    </section>
+    <!-- ==================== MỤC 3: NGUỒN TẢI & DÁN LINK ==================== -->
+    <div id="view-sources" class="view-section hidden">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Kho nguồn anime hỗ trợ (không cần bản sạch)</h2>
+          <span class="panel-sub">Máy tự tải bản có sẵn phụ đề hay bản thường đều che thanh đen &amp; làm nét được</span>
+        </div>
+
+        <div class="sources-grid">
+          <a class="source-tile" href="https://animotvslash.org/" target="_blank" rel="noopener">
+            <strong>AnimoTV Slash <span class="src-badge">Hỗ trợ</span></strong>
+            <span>Kho phim web HD Sub/Dub, dán link tập vào dưới để tải</span>
+          </a>
+          <a class="source-tile" href="https://9anime.or.at/" target="_blank" rel="noopener">
+            <strong>9Anime HD <span class="src-badge">Hỗ trợ</span></strong>
+            <span>Đủ phim mới &amp; phim cũ, tự dò luồng phát trong trang</span>
+          </a>
+          <a class="source-tile" href="https://zorotv.com.se/" target="_blank" rel="noopener">
+            <strong>ZoroTV <span class="src-badge">Hỗ trợ</span></strong>
+            <span>Web anime phổ biến, có đủ Sub &amp; Dub</span>
+          </a>
+          <a class="source-tile" href="https://nyaa.si/" target="_blank" rel="noopener">
+            <strong>Nyaa.si (Tự động) <span class="src-badge">Siêu nhanh</span></strong>
+            <span>Nguồn mặc định máy tự tải 3 tập song song ~17 MB/giây</span>
+          </a>
+          <a class="source-tile" href="https://www.tokyotosho.info/" target="_blank" rel="noopener">
+            <strong>TokyoTosho (Dự phòng) <span class="src-badge">Tự động</span></strong>
+            <span>Tự động nhảy sang nếu nguồn chính thiếu tập</span>
+          </a>
+        </div>
+
+        <form id="pMan" class="form">
+          <div class="field">
+            <label for="mName">Tên phim anime muốn làm</label>
+            <input id="mName" type="text" placeholder="Ví dụ: Solo Leveling hoặc High School DxD" />
+            <small>Chỉ cần nhập tên phim là máy tự tìm và tải song song 3 tập cùng lúc.</small>
+          </div>
+
+          <div class="row2">
+            <div class="field"><label for="mStart">Từ tập</label><input id="mStart" type="number" min="1" max="500" value="1" /></div>
+            <div class="field"><label for="mEnd">Đến tập</label><input id="mEnd" type="number" min="1" max="500" value="8" /></div>
+          </div>
+
+          <div class="field">
+            <label for="mUrls">Hoặc dán trực tiếp link từng tập (không bắt buộc)</label>
+            <textarea id="mUrls" rows="4" placeholder="Dán link Gofile, animotvslash.org, 9anime.or.at, zorotv.com.se hoặc link .m3u8/.mp4 — mỗi dòng 1 tập. Để trống thì máy tự tìm và tự tải."></textarea>
+          </div>
+
+          <div><button id="btnRunMan" class="btn btn-primary" type="submit">Bắt đầu tải &amp; làm phim ngay</button></div>
+        </form>
+      </section>
+    </div>
+
+    <!-- ==================== MỤC 4: VIDEO ĐÃ LÀM XONG ==================== -->
+    <div id="view-videos" class="view-section hidden">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Phòng chiếu — Video đã làm xong</h2>
+          <span id="doneCount" class="panel-sub"></span>
+        </div>
+        <div id="doneList" class="vlist"><p class="panel-sub">Đang tải danh sách video...</p></div>
+      </section>
+    </div>
+
+    <!-- ==================== MỤC 5: CÀI ĐẶT TỰ ĐỘNG ==================== -->
+    <div id="view-settings" class="view-section hidden">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Cài đặt chế độ tự động</h2>
+          <span class="panel-sub">Chỉnh 1 lần là máy tự nhớ cho mọi bộ phim sau</span>
+        </div>
+
+        <div class="settings-grid">
+          <label class="toggle-box" for="swUpload">
+            <span>
+              <strong>Tự đăng YouTube khi làm xong</strong>
+              <small>Luôn tắt chuông gửi thông báo tới người đăng ký cũ</small>
+            </span>
+            <span class="switch"><input id="swUpload" type="checkbox" checked /><span class="slider"></span></span>
+          </label>
+
+          <label class="toggle-box" for="swDaily">
+            <span>
+              <strong>Tự làm thêm bộ mới mỗi ngày</strong>
+              <small>Chạy tự động hằng ngày, không làm trùng phim cũ</small>
+            </span>
+            <span class="switch"><input id="swDaily" type="checkbox" /><span class="slider"></span></span>
+          </label>
+
+          <label class="toggle-box" for="swHotScenes">
+            <span>
+              <strong>Ưu tiên giữ cảnh nóng bỏng &amp; cao trào</strong>
+              <small>Luôn bật: giữ cảnh đẹp mắt, quyến rũ, đánh nhau mãn nhãn</small>
+            </span>
+            <span class="switch"><input id="swHotScenes" type="checkbox" checked disabled /><span class="slider"></span></span>
+          </label>
+
+          <div class="select-box">
+            <label for="selEps">Số tập gom vào 1 video</label>
+            <select id="selEps">
+              <option value="4">4 tập (~28 phút)</option>
+              <option value="6">6 tập (~40 phút)</option>
+              <option value="8" selected>8 tập (~53 phút)</option>
+              <option value="12">12 tập (~80 phút)</option>
+            </select>
+          </div>
+
+          <div class="select-box">
+            <label for="selPostTime">Giờ tự đăng lên YouTube</label>
+            <select id="selPostTime">
+              <option value="now" selected>Đăng ngay khi làm xong</option>
+              <option value="09:00">09:00 sáng (giờ VN)</option>
+              <option value="12:00">12:00 trưa (giờ VN)</option>
+              <option value="19:30">19:30 tối (giờ VN)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="keyDrawer" class="key-drawer">
+          <div><strong>Kết nối Máy chủ 2 (chạy 24/7 trên GitHub):</strong> Dán mã GitHub 1 lần vào điện thoại này để bấm chạy trên Máy chủ 2 (lịch 09:00 sáng chạy sẵn không cần dán).</div>
+          <div class="key-row">
+            <input id="inKey" type="password" placeholder="Dán mã GitHub vào đây..." />
+            <button id="btnSaveKey" class="btn btn-gold btn-sm" type="button">Lưu mã Máy chủ 2</button>
+            <button id="btnClearKey" class="btn btn-glass btn-sm hidden" type="button">Xóa mã cũ</button>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
+  <!-- Thanh điều hướng đáy màn hình cho điện thoại -->
+  <nav class="mobile-nav" aria-label="Điều hướng điện thoại">
+    <button class="mnav-btn active" data-view="home" type="button">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Trang chủ</span>
+    </button>
+    <button class="mnav-btn" data-view="catalog" type="button">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Kho phim</span>
+    </button>
+    <button class="mnav-btn" data-view="sources" type="button">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
+      <span>Nguồn tải</span>
+    </button>
+    <button class="mnav-btn" data-view="videos" type="button">
+      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/></svg>
+      <span>Video xong</span>
+    </button>
+    <button class="mnav-btn" data-view="settings" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
+      <span>Cài đặt</span>
+    </button>
+  </nav>
+
+  <!-- Phòng xem thử video toàn màn hình -->
   <div id="videoModal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-head">
         <strong id="modalTitle">Xem thử video</strong>
-        <button id="btnCloseModal" class="btn btn-sec btn-sm" type="button">Đóng</button>
+        <button id="btnCloseModal" class="btn btn-glass btn-sm" type="button">Đóng</button>
       </div>
       <video id="modalPlayer" controls playsinline></video>
     </div>
@@ -375,9 +881,10 @@
     const SRV_STORE = "anime_auto_pref_srv";
     const GH_STEPS = ["Khởi động máy 24/7", "Cài giọng Ngọc Huyền & công cụ", "Tải phim, viết lời, đọc & cắt ghép", "Đăng YouTube & lưu kết quả"];
 
-    let selectedSrv = localStorage.getItem(SRV_STORE) || "auto"; // "auto" | "live" | "cloud"
+    let selectedSrv = localStorage.getItem(SRV_STORE) || "auto";
+    let currentGenre = "TRENDING";
     let s1 = { online: false, busy: false, base: "", data: null };
-    let s2 = { unlocked: false, busy: false, runId: null, run: null, wfActive: true, history: [] };
+    let s2 = { unlocked: false, busy: false, runId: null, run: null, history: [] };
     let lastS2Check = 0;
 
     function toast(msg) {
@@ -390,6 +897,41 @@
     function esc(s) { return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
     function escA(s) { return esc(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
     function getKey() { return (localStorage.getItem(KEY_STORE) || "").trim(); }
+
+    // View Navigation (5 clean sections)
+    window.switchView = function (name) {
+      document.querySelectorAll(".view-section").forEach(el => el.classList.toggle("hidden", el.id !== `view-${name}`));
+      document.querySelectorAll("[data-view]").forEach(btn => btn.classList.toggle("active", btn.dataset.view === name));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    document.querySelectorAll("[data-view]").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
+
+    // Subtle 3D parallax on Hero + 3D tilt on Anime Poster Cards
+    const heroBox = $("heroBox");
+    const heroBg = $("heroBg");
+    if (heroBox && heroBg) {
+      heroBox.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        const r = heroBox.getBoundingClientRect();
+        const dx = ((e.clientX - r.left) / r.width - 0.5) * -14;
+        const dy = ((e.clientY - r.top) / r.height - 0.5) * -10;
+        heroBg.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.04)`;
+      });
+      heroBox.addEventListener("pointerleave", () => { heroBg.style.transform = "translate3d(0,0,0) scale(1.01)"; });
+    }
+
+    function bind3DTilt(container) {
+      container.querySelectorAll(".poster-card").forEach((card) => {
+        card.addEventListener("pointermove", (e) => {
+          if (e.pointerType !== "mouse") return;
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width - 0.5;
+          const py = (e.clientY - r.top) / r.height - 0.5;
+          card.style.transform = `perspective(900px) rotateX(${(-py * 10).toFixed(2)}deg) rotateY(${(px * 10).toFixed(2)}deg) translateY(-4px)`;
+        });
+        card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+      });
+    }
 
     async function liveApi(path, opts = {}) {
       const res = await fetch(`${s1.base}${path}`, { headers: { "Content-Type": "application/json" }, ...opts });
@@ -415,19 +957,8 @@
     function selectServer(choice) {
       selectedSrv = choice;
       localStorage.setItem(SRV_STORE, choice);
-      document.querySelectorAll(".srv-card").forEach((el) => {
-        el.classList.toggle("selected", el.dataset.srv === choice);
-      });
-      syncKeyDrawer();
+      document.querySelectorAll(".srv-card").forEach(el => el.classList.toggle("selected", el.dataset.srv === choice));
       syncTopControls();
-    }
-
-    function syncKeyDrawer() {
-      const hasKey = !!getKey();
-      $("btnClearKey").classList.toggle("hidden", !hasKey);
-      // Show key box if user explicitly picks Server 2 without a key, OR if Server 1 is offline and Server 2 needs a key
-      const show = (selectedSrv === "cloud" && !hasKey) || (!s1.online && s2.unlocked && !hasKey);
-      $("keyDrawer").classList.toggle("hidden", !show);
     }
 
     async function discoverServer1() {
@@ -450,28 +981,22 @@
       if (s1.base) {
         try {
           const data = await liveApi("/api/state");
-          s1.online = true;
-          s1.busy = !!data.running;
-          s1.data = data;
+          s1.online = true; s1.busy = !!data.running; s1.data = data;
           renderServer1(data);
           return;
         } catch (_) {
-          // Tunnel might have auto-rotated — re-read ./live_url.json once immediately
           s1.base = "";
           if (await discoverServer1()) {
             try {
               const data = await liveApi("/api/state");
-              s1.online = true;
-              s1.busy = !!data.running;
-              s1.data = data;
+              s1.online = true; s1.busy = !!data.running; s1.data = data;
               renderServer1(data);
               return;
             } catch (_) {}
           }
         }
       }
-      s1.online = false;
-      s1.busy = false;
+      s1.online = false; s1.busy = false;
       $("dotS1").className = "dot off";
       $("txtS1").textContent = "Đang tạm ngủ";
       $("progCard1").classList.add("hidden");
@@ -480,17 +1005,13 @@
     function renderServer1(data) {
       const job = data.active_job || data.last_job;
       $("dotS1").className = "dot " + (s1.busy ? "busy" : "");
-      $("txtS1").textContent = s1.busy && data.active_job
-        ? `Đang làm (${data.active_job.percent}%)`
-        : "Đang mở · Sẵn sàng";
+      $("txtS1").textContent = s1.busy && data.active_job ? `Đang làm (${data.active_job.percent}%)` : "Đang mở · Sẵn sàng";
 
-      if (selectedSrv !== "cloud") {
-        const st = data.settings || {};
-        $("swUpload").checked = !!st.auto_upload;
-        $("swDaily").checked = !!st.repeat_daily;
-        if (document.activeElement !== $("selEps")) $("selEps").value = String(st.ep_count || 8);
-        if (document.activeElement !== $("selPostTime")) $("selPostTime").value = st.post_time || "now";
-      }
+      const st = data.settings || {};
+      $("swUpload").checked = !!st.auto_upload;
+      $("swDaily").checked = !!st.repeat_daily;
+      if (document.activeElement !== $("selEps")) $("selEps").value = String(st.ep_count || 8);
+      if (document.activeElement !== $("selPostTime")) $("selPostTime").value = st.post_time || "now";
 
       if (job) {
         $("progCard1").classList.remove("hidden");
@@ -517,7 +1038,7 @@
 
     async function pollServer2(force = false) {
       const now = Date.now();
-      if (!force && (now - lastS2Check) < 16000) return;
+      if (!force && (now - lastS2Check) < 18000) return;
       lastS2Check = now;
       try {
         const pub = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}`);
@@ -525,7 +1046,7 @@
         if (!pub.ok) {
           s2.busy = false;
           $("dotS2").className = "dot wait";
-          $("txtS2").textContent = "Đang chờ GitHub mở khóa";
+          $("txtS2").textContent = "Đang chờ GitHub duyệt";
           $("progCard2").classList.add("hidden");
           return;
         }
@@ -536,24 +1057,21 @@
         s2.runId = s2.busy ? run.id : null;
         $("dotS2").className = "dot " + (s2.busy ? "busy" : "");
         $("txtS2").textContent = s2.busy ? "Đang làm video..." : "Sẵn sàng 24/7";
-
         if (run && s2.busy) {
           $("progCard2").classList.remove("hidden");
           $("p2Title").textContent = "Đang tự làm video xuyên đêm...";
-          $("p2Sub").textContent = "Tắt điện thoại hay đóng web máy chủ 2 vẫn chạy tiếp đến khi xong.";
+          $("p2Sub").textContent = "Tắt điện thoại hay đóng web máy chủ 2 vẫn tự chạy đến khi xong.";
           $("bar2").style.width = "50%";
-          $("bar2").className = "bar-fill";
           $("btnStop2").classList.toggle("hidden", !getKey());
           $("steps2").innerHTML = GH_STEPS.map((lb, i) => `<li class="step ${i < 2 ? "done" : i === 2 ? "active" : ""}"><span class="snum">${i < 2 ? "✓" : i + 1}</span><span>${esc(lb)}</span></li>`).join("");
         } else {
           $("progCard2").classList.add("hidden");
         }
-
         const hr = await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/done_history.json?t=${Date.now()}`);
         if (hr.ok) s2.history = await hr.json();
       } catch (_) {
         $("dotS2").className = "dot wait";
-        $("txtS2").textContent = "Chưa kết nối được";
+        $("txtS2").textContent = "Chờ kết nối máy 2";
       }
     }
 
@@ -566,14 +1084,11 @@
         seen.add(key);
         merged.push({ ...it, _live: fromLive });
       };
-      if (s1.data && s1.data.completed) {
-        s1.data.completed.forEach((it) => addItem(it, true));
-      }
-      (s2.history || []).forEach((it) => addItem(it, false));
+      if (s1.data?.completed) s1.data.completed.forEach(it => addItem(it, true));
+      (s2.history || []).forEach(it => addItem(it, false));
       if (!merged.length) {
         addItem({
-          id: "terror_man_ep1_8",
-          anime: "Terror Man",
+          id: "terror_man_ep1_8", anime: "Terror Man",
           title: "Thanh Niên Có Đôi Mắt Nhìn Thấy Tương Lai Thảm Họa | Tóm Tắt Anime Full",
           episodes: 8, duration_text: "53 phút 06 giây",
           youtube_url: "https://youtu.be/5XVqflbdlHg",
@@ -582,24 +1097,24 @@
       }
 
       $("doneCount").textContent = `${merged.length} video`;
+      $("navDoneCnt").textContent = String(merged.length);
       $("doneList").innerHTML = merged.map((item) => {
-        const hasLiveThumb = item._live && item.has_thumb && s1.online && s1.base;
-        const hasLiveVideo = item._live && item.has_video && s1.online && s1.base;
-        const thumb = hasLiveThumb
-          ? `<img class="vthumb" src="${s1.base}/media/${encodeURIComponent(item.id)}/thumb" alt="${escA(item.anime)}" loading="lazy" />`
+        const hasThumb = item._live && item.has_thumb && s1.online && s1.base;
+        const hasVid = item._live && item.has_video && s1.online && s1.base;
+        const thumb = hasThumb
+          ? `<div class="vthumb-wrap" onclick="window.openPreview('${escA(item.id)}','${escA(item.title)}')">
+               <img class="vthumb" src="${s1.base}/media/${encodeURIComponent(item.id)}/thumb" alt="${escA(item.anime)}" loading="lazy" />
+               <div class="vplay-over"><div class="vplay-circle">▶</div></div>
+             </div>`
           : "";
         const badge = item.youtube_url
           ? `<span class="badge-ok">${esc(item.status || "Đã đăng YouTube")}</span>`
           : `<span class="badge-wait">${esc(item.status || "Đã làm xong")}</span>`;
         const ytBtn = item.youtube_url
           ? `<a class="btn btn-primary btn-sm" href="${escA(item.youtube_url)}" target="_blank" rel="noopener">Mở trên YouTube</a>`
-          : (hasLiveVideo ? `<button class="btn btn-primary btn-sm" type="button" onclick="window.uploadCompleted('${escA(item.id)}')">Đăng YouTube ngay</button>` : "");
-        const preBtn = hasLiveVideo
-          ? `<button class="btn btn-sec btn-sm" type="button" onclick="window.openPreview('${escA(item.id)}','${escA(item.title)}')">Xem thử</button>`
-          : "";
-        const dlBtn = hasLiveVideo
-          ? `<a class="btn btn-sec btn-sm" href="${s1.base}/media/${encodeURIComponent(item.id)}/video?download=1">Tải về máy</a>`
-          : "";
+          : (hasVid ? `<button class="btn btn-primary btn-sm" type="button" onclick="window.uploadCompleted('${escA(item.id)}')">Đăng YouTube ngay</button>` : "");
+        const preBtn = hasVid ? `<button class="btn btn-glass btn-sm" type="button" onclick="window.openPreview('${escA(item.id)}','${escA(item.title)}')">Xem thử</button>` : "";
+        const dlBtn = hasVid ? `<a class="btn btn-glass btn-sm" href="${s1.base}/media/${encodeURIComponent(item.id)}/video?download=1">Tải MP4 về máy</a>` : "";
         return `<article class="vrow ${thumb ? "" : "no-thumb"}">
           ${thumb}
           <div>
@@ -614,76 +1129,102 @@
     function pickTargetServer() {
       if (selectedSrv === "live") return "live";
       if (selectedSrv === "cloud") return "cloud";
-      // Auto mode: prefer online idle Server 1; else unlocked idle Server 2; else online Server 1
       if (s1.online && !s1.busy) return "live";
       if (s2.unlocked && !s2.busy) return "cloud";
-      if (s1.online) return "live";
-      return "cloud";
+      return s1.online ? "live" : "cloud";
     }
 
     function syncTopControls() {
       const target = pickTargetServer();
-      const onlineCount = (s1.online ? 1 : 0) + (s2.unlocked ? 1 : 0);
+      const onlineCnt = (s1.online ? 1 : 0) + (s2.unlocked ? 1 : 0);
       if (s1.busy && s1.data?.active_job) {
         $("topDot").className = "dot busy";
-        $("topStatus").textContent = `Máy 1 đang làm: ${s1.data.active_job.anime} (${s1.data.active_job.percent}%)`;
+        $("topStatus").textContent = `Máy 1: ${s1.data.active_job.anime} (${s1.data.active_job.percent}%)`;
       } else if (s2.busy) {
         $("topDot").className = "dot busy";
-        $("topStatus").textContent = "Máy 2 đang làm video 24/7...";
-      } else if (onlineCount > 0) {
+        $("topStatus").textContent = "Máy 2 đang làm phim 24/7...";
+      } else if (onlineCnt > 0) {
         $("topDot").className = "dot";
-        $("topStatus").textContent = `Sẵn sàng (${onlineCount}/2 máy chủ đang bật)`;
+        $("topStatus").textContent = `Sẵn sàng (${onlineCnt}/2 máy chủ)`;
       } else {
         $("topDot").className = "dot wait";
-        $("topStatus").textContent = "Đang chờ máy chủ sẵn sàng";
+        $("topStatus").textContent = "Đang kết nối máy chủ...";
       }
 
       $("txtAuto").textContent = target === "live"
         ? (s1.busy ? "Máy 1 bận · Chờ rảnh hoặc Máy 2" : "Sẽ chạy trên Máy chủ 1")
         : (s2.unlocked ? "Sẽ chạy trên Máy chủ 2 (24/7)" : "Chờ Máy 1 rảnh hoặc Máy 2 mở khóa");
 
-      const targetBusy = (target === "live" && s1.busy) || (target === "cloud" && s2.busy);
-      $("btnRunNow").disabled = targetBusy;
-      $("btnRunMan").disabled = targetBusy;
-      $("btnRunNow").textContent = targetBusy
-        ? "Máy đang bận làm phim..."
+      const busy = (target === "live" && s1.busy) || (target === "cloud" && s2.busy);
+      $("btnRunNow").disabled = busy;
+      $("btnRunMan").disabled = busy;
+      $("btnRunNow").textContent = busy
+        ? "Máy đang tự làm phim..."
         : (target === "live" ? "Tự tìm phim hot & chạy (Máy 1)" : "Tự tìm phim hot & chạy (Máy 2)");
+      $("btnClearKey").classList.toggle("hidden", !getKey());
     }
 
     async function tick() {
       await Promise.all([pollServer1(), pollServer2(false)]);
       renderMergedCompleted();
-      syncKeyDrawer();
       syncTopControls();
     }
 
-    async function loadHot(q = "") {
-      $("hotGrid").innerHTML = `<p class="imeta">Đang tìm phim...</p>`;
-      const query = q
-        ? `query($s:String){Page(perPage:12){media(type:ANIME,search:$s,isAdult:false,sort:POPULARITY_DESC){title{english romaji}episodes averageScore seasonYear coverImage{large}}}}`
-        : `query{Page(perPage:12){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){title{english romaji}episodes averageScore seasonYear coverImage{large}}}}`;
+    function renderAnimeCards(container, list) {
+      const maxEps = Number($("selEps").value || 8);
+      container.innerHTML = list.map((m) => {
+        const title = m.title.english || m.title.romaji;
+        const eps = m.episodes ? Math.min(maxEps, m.episodes) : maxEps;
+        const score = m.averageScore ? `★ ${(m.averageScore / 10).toFixed(1)}` : "Mới";
+        const epLabel = m.episodes ? `${m.episodes} tập` : "Đang chiếu";
+        const gLabel = (m.genres || []).slice(0, 2).join(" · ");
+        return `<article class="poster-card">
+          <div class="poster-wrap">
+            <img class="poster-img" src="${escA(m.coverImage.extraLarge || m.coverImage.large)}" alt="${escA(title)}" loading="lazy" />
+            <div class="poster-glare"></div>
+            <div class="poster-badges">
+              <span class="p-score">${esc(score)}</span>
+              <span class="p-eps">${esc(epLabel)}</span>
+            </div>
+          </div>
+          <div class="poster-body">
+            <div class="poster-title" title="${escA(title)}">${esc(title)}</div>
+            <div class="poster-tags">${esc(gLabel || (m.seasonYear || ""))}</div>
+            <button class="btn btn-glass btn-sm" type="button" onclick="window.runOne('${escA(title)}',${eps})">Làm phim này</button>
+          </div>
+        </article>`;
+      }).join("");
+      bind3DTilt(container);
+    }
+
+    async function loadCatalog(query = "", genre = currentGenre) {
+      $("hotGrid").innerHTML = `<p class="panel-sub">Đang tải kho phim...</p>`;
+      let gql, vars = {};
+      if (query) {
+        gql = `query($s:String){Page(perPage:12){media(type:ANIME,search:$s,isAdult:false,sort:POPULARITY_DESC){title{english romaji}episodes averageScore seasonYear genres coverImage{extraLarge large}}}}`;
+        vars = { s: query };
+      } else if (genre === "TOP") {
+        gql = `query{Page(perPage:12){media(type:ANIME,sort:SCORE_DESC,isAdult:false){title{english romaji}episodes averageScore seasonYear genres coverImage{extraLarge large}}}}`;
+      } else if (genre && genre !== "TRENDING") {
+        gql = `query($g:String){Page(perPage:12){media(type:ANIME,genre:$g,sort:TRENDING_DESC,isAdult:false){title{english romaji}episodes averageScore seasonYear genres coverImage{extraLarge large}}}}`;
+        vars = { g: genre };
+      } else {
+        gql = `query{Page(perPage:12){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){title{english romaji}episodes averageScore seasonYear genres coverImage{extraLarge large}}}}`;
+      }
       try {
         const res = await fetch("https://graphql.anilist.co", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query, variables: q ? { s: q } : {} })
+          body: JSON.stringify({ query: gql, variables: vars })
         });
         const list = (await res.json())?.data?.Page?.media || [];
-        if (!list.length) { $("hotGrid").innerHTML = `<p class="imeta">Không tìm thấy phim khớp tên này.</p>`; return; }
-        $("hotGrid").innerHTML = list.map((m) => {
-          const title = m.title.english || m.title.romaji;
-          const maxEps = Number($("selEps").value || 8);
-          const eps = m.episodes ? Math.min(maxEps, m.episodes) : maxEps;
-          const meta = [m.episodes ? `${m.episodes} tập` : "Đang chiếu", m.averageScore ? `Điểm ${(m.averageScore / 10).toFixed(1)}/10` : "", m.seasonYear || ""].filter(Boolean).join(" · ");
-          return `<article class="item">
-            <img class="poster" src="${escA(m.coverImage.large)}" alt="${escA(title)}" loading="lazy" />
-            <div class="ibody">
-              <div class="iname" title="${escA(title)}">${esc(title)}</div>
-              <div class="imeta">${esc(meta)}</div>
-              <button class="btn btn-sec btn-sm" type="button" onclick="window.runOne('${escA(title)}',${eps})">Làm phim này</button>
-            </div>
-          </article>`;
-        }).join("");
-      } catch (_) { $("hotGrid").innerHTML = `<p class="imeta">Không tải được danh sách phim.</p>`; }
+        if (!list.length) { $("hotGrid").innerHTML = `<p class="panel-sub">Không tìm thấy phim khớp tên này.</p>`; return; }
+        renderAnimeCards($("hotGrid"), list);
+        if (!query && genre === "TRENDING") {
+          renderAnimeCards($("homeHotGrid"), list.slice(0, 4));
+        }
+      } catch (_) {
+        $("hotGrid").innerHTML = `<p class="panel-sub">Không tải được danh sách phim.</p>`;
+      }
     }
 
     async function startJob(anime, epStart, epEnd, urls = "") {
@@ -691,26 +1232,25 @@
       try {
         if (target === "live") {
           if (!s1.online) return toast("Máy chủ 1 đang tạm ngủ. Đổi sang Máy chủ 2 hoặc mở lại cuộc trò chuyện.");
-          if (s1.busy) return toast("Máy chủ 1 đang làm phim khác — chờ xong hoặc chọn Máy chủ 2.");
+          if (s1.busy) return toast("Máy chủ 1 đang bận làm phim khác — chờ xong hoặc đổi sang Máy chủ 2.");
           if (!anime && !urls) await liveApi("/api/start-auto", { method: "POST" });
           else await liveApi("/api/start-anime", { method: "POST", body: JSON.stringify({ anime, ep_start: Number(epStart), ep_end: Number(epEnd), urls }) });
           toast(anime ? `Máy chủ 1 đã bắt đầu làm: ${anime}` : "Máy chủ 1 đã tự tìm phim hot & chạy từ A đến Z!");
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          switchView("home");
           tick();
           return;
         }
-        // Server 2 (GitHub 24/7)
-        if (!s2.unlocked) return toast("Máy chủ 2 đang chờ GitHub duyệt mở khóa. Hiện bấm chọn Máy chủ 1 để chạy ngay.");
+        if (!s2.unlocked) return toast("Máy chủ 2 đang chờ GitHub duyệt mở khóa. Hiện chọn Máy chủ 1 để chạy ngay.");
         if (!getKey()) {
-          $("keyDrawer").classList.remove("hidden");
-          return toast("Dán mã GitHub vào ô phía trên 1 lần để chạy trên Máy chủ 2.");
+          switchView("settings");
+          return toast("Dán mã GitHub vào mục Cài đặt 1 lần để chạy trên Máy chủ 2.");
         }
         await ghApi(`/actions/workflows/${GH_WF}/dispatches`, "POST", {
           ref: "main",
           inputs: { anime: String(anime || ""), ep_start: String(epStart || 1), ep_end: String(epEnd || 8), urls: String(urls || ""), auto_upload: $("swUpload").checked ? "true" : "false" }
         });
-        toast("Máy chủ 2 (24/7) đã nhận lệnh! Tắt điện thoại máy vẫn tự chạy đến khi xong.");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        toast("Máy chủ 2 (24/7) đã nhận lệnh! Tắt điện thoại máy vẫn chạy xuyên đêm.");
+        switchView("home");
         setTimeout(() => pollServer2(true).then(syncTopControls), 2500);
       } catch (err) { toast(err.message); }
     }
@@ -718,11 +1258,8 @@
     window.runOne = (title, eps) => startJob(title, 1, eps, "");
     window.uploadCompleted = async (id) => {
       toast("Đang đăng lên YouTube (tắt chuông người đăng ký cũ)...");
-      try {
-        const r = await liveApi(`/api/upload/${encodeURIComponent(id)}`, { method: "POST" });
-        toast(r.message || "Đã đăng YouTube xong!");
-        tick();
-      } catch (e) { toast(e.message); }
+      try { const r = await liveApi(`/api/upload/${encodeURIComponent(id)}`, { method: "POST" }); toast(r.message || "Đã đăng YouTube xong!"); tick(); }
+      catch (e) { toast(e.message); }
     };
     window.openPreview = (id, title) => {
       $("modalTitle").textContent = title;
@@ -737,13 +1274,18 @@
       $("videoModal").classList.add("hidden");
     }
 
-    document.querySelectorAll(".srv-card").forEach((el) => {
-      el.addEventListener("click", () => selectServer(el.dataset.srv));
-    });
+    // Event wiring
+    document.querySelectorAll(".srv-card").forEach(el => el.addEventListener("click", () => selectServer(el.dataset.srv)));
+    document.querySelectorAll(".genre-btn").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".genre-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentGenre = btn.dataset.genre;
+      $("inSearch").value = "";
+      loadCatalog("", currentGenre);
+    }));
+
     $("btnRunNow").onclick = () => startJob("", 1, $("selEps").value || 8, "");
-    $("btnStop1").onclick = async () => {
-      try { const r = await liveApi("/api/stop", { method: "POST" }); toast(r.message || "Đang dừng Máy chủ 1..."); tick(); } catch (e) { toast(e.message); }
-    };
+    $("btnStop1").onclick = async () => { try { const r = await liveApi("/api/stop", { method: "POST" }); toast(r.message || "Đang dừng Máy chủ 1..."); tick(); } catch (e) { toast(e.message); } };
     $("btnStop2").onclick = async () => {
       if (!s2.runId || !getKey()) return;
       try { await ghApi(`/actions/runs/${s2.runId}/cancel`, "POST"); toast("Đã gửi lệnh dừng Máy chủ 2."); setTimeout(() => pollServer2(true), 2500); } catch (e) { toast(e.message); }
@@ -753,35 +1295,31 @@
       if (!s1.online) return;
       try { await liveApi("/api/settings", { method: "POST", body: JSON.stringify(patch) }); if (note) toast(note); tick(); } catch (e) { toast(e.message); }
     }
-    $("swUpload").onchange = (e) => saveS1({ auto_upload: e.target.checked }, e.target.checked ? "Đã bật: làm xong tự đăng YouTube (tắt chuông)." : "Đã tắt tự đăng — làm xong giữ lại để xem trước.");
+    $("swUpload").onchange = (e) => saveS1({ auto_upload: e.target.checked }, e.target.checked ? "Đã bật: làm xong tự đăng YouTube (tắt chuông)." : "Đã tắt tự đăng — giữ lại để xem trước.");
     $("swDaily").onchange = async (e) => {
-      await saveS1({ repeat_daily: e.target.checked }, e.target.checked ? "Đã bật tự làm thêm phim mới mỗi ngày." : "Đã tắt tự chạy hằng ngày.");
-      if (s2.unlocked && getKey()) {
-        ghApi(`/actions/workflows/${GH_WF}/${e.target.checked ? "enable" : "disable"}`, "PUT").catch(() => {});
-      }
+      await saveS1({ repeat_daily: e.target.checked }, e.target.checked ? "Đã bật tự làm phim mới mỗi ngày." : "Đã tắt tự chạy hằng ngày.");
+      if (s2.unlocked && getKey()) ghApi(`/actions/workflows/${GH_WF}/${e.target.checked ? "enable" : "disable"}`, "PUT").catch(() => {});
     };
     $("selEps").onchange = (e) => { $("mEnd").value = e.target.value; saveS1({ ep_count: Number(e.target.value) }, `Đã đổi thành ${e.target.value} tập mỗi video.`); };
-    $("selPostTime").onchange = (e) => saveS1({ post_time: e.target.value }, "Đã lưu giờ tự đăng YouTube.");
+    $("selPostTime").onchange = (e) => saveS1({ post_time: e.target.value }, "Đã lưu khung giờ tự đăng YouTube.");
 
     $("btnSaveKey").onclick = () => {
       const v = $("inKey").value.trim();
       if (!v) return toast("Hãy dán mã GitHub vào ô trước.");
       localStorage.setItem(KEY_STORE, v); $("inKey").value = "";
-      toast("Đã lưu mã Máy chủ 2 xong!");
-      pollServer2(true).then(() => { syncKeyDrawer(); syncTopControls(); });
+      toast("Đã lưu mã Máy chủ 2!");
+      pollServer2(true).then(syncTopControls);
     };
-    $("btnClearKey").onclick = () => { localStorage.removeItem(KEY_STORE); toast("Đã xóa mã Máy chủ 2."); syncKeyDrawer(); };
+    $("btnClearKey").onclick = () => { localStorage.removeItem(KEY_STORE); toast("Đã xóa mã Máy chủ 2."); syncTopControls(); };
 
-    $("tHot").onclick = () => { $("tHot").classList.add("active"); $("tHot").setAttribute("aria-selected", "true"); $("tMan").classList.remove("active"); $("tMan").setAttribute("aria-selected", "false"); $("pHot").classList.remove("hidden"); $("pMan").classList.add("hidden"); };
-    $("tMan").onclick = () => { $("tMan").classList.add("active"); $("tMan").setAttribute("aria-selected", "true"); $("tHot").classList.remove("active"); $("tHot").setAttribute("aria-selected", "false"); $("pMan").classList.remove("hidden"); $("pHot").classList.add("hidden"); };
-    $("fSearch").onsubmit = (e) => { e.preventDefault(); loadHot($("inSearch").value.trim()); };
+    $("fSearch").onsubmit = (e) => { e.preventDefault(); loadCatalog($("inSearch").value.trim(), currentGenre); };
     $("pMan").onsubmit = (e) => { e.preventDefault(); startJob($("mName").value.trim(), $("mStart").value || 1, $("mEnd").value || 8, $("mUrls").value.trim()); };
     $("btnCloseModal").onclick = closeModal;
     $("videoModal").onclick = (e) => { if (e.target === $("videoModal")) closeModal(); };
 
     // Boot
     selectServer(selectedSrv);
-    tick().then(() => loadHot());
+    tick().then(() => loadCatalog("", "TRENDING"));
     setInterval(tick, 4500);
   </script>
 </body>
