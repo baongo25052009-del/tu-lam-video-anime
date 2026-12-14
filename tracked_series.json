@@ -1,0 +1,41 @@
+[
+  {
+    "anime": "Terror Man",
+    "search_name": "Terror Man",
+    "anilist_id": 166039,
+    "done_up_to": 8,
+    "total_episodes": 8,
+    "series_status": "FINISHED",
+    "series_full": true,
+    "cleaned_full": true,
+    "auto_follow": false,
+    "youtube_url": "https://youtu.be/5XVqflbdlHg",
+    "updated_at": "14/12/2026"
+  },
+  {
+    "anime": "Firefly Wedding",
+    "search_name": "Firefly Wedding",
+    "anilist_id": null,
+    "done_up_to": 9,
+    "total_episodes": 12,
+    "series_status": "RELEASING",
+    "series_full": false,
+    "cleaned_full": false,
+    "auto_follow": true,
+    "youtube_url": "",
+    "updated_at": "14/12/2026"
+  },
+  {
+    "anime": "Chitose Is in the Ramune Bottle",
+    "search_name": "Chitose Is in the Ramune Bottle",
+    "anilist_id": 180082,
+    "done_up_to": 8,
+    "total_episodes": 13,
+    "series_status": "FINISHED",
+    "series_full": false,
+    "cleaned_full": false,
+    "auto_follow": true,
+    "youtube_url": "",
+    "updated_at": "14/12/2026"
+  }
+]

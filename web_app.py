@@ -23,7 +23,9 @@ from fastapi.staticfiles import StaticFiles
 from anime_finder import (
     auto_download_episodes,
     download_web_url,
+    find_new_episode_batch,
     find_nyaa,
+    get_series_info,
     pick_best_hot_anime,
     search_anime,
     trending_anime,
@@ -36,6 +38,7 @@ from recap_agent import (
     ai_vision_qa,
     assemble_all_in_one,
     build_qa_grids,
+    cleanup_if_full_series,
     generate_episode_storyboard,
     render_episode,
     synth_voice,
@@ -45,6 +48,7 @@ from recap_agent import (
 BASE_DIR = Path(__file__).resolve().parent
 WEB_DIR = BASE_DIR / "web"
 STATE_FILE = Path(os.environ.get("STATE_DIR", str(BASE_DIR))) / "web_state.json"
+TRACKED_FILE = BASE_DIR / "tracked_series.json"
 JOBS_ROOT = Path(os.environ.get("JOBS_ROOT", str(Path.home() / "anime-agent-jobs")))
 TZ_VN = timezone(timedelta(hours=7))
 
@@ -103,6 +107,11 @@ def _default_state() -> dict[str, Any]:
         "anime": "Terror Man",
         "title": "Thanh Niên Có Đôi Mắt Nhìn Thấy Tương Lai Thảm Họa | Tóm Tắt Anime Full",
         "episodes": 8,
+        "done_up_to": 8,
+        "total_episodes": 8,
+        "series_status": "FINISHED",
+        "series_full": True,
+        "cleaned_full": not tm_vid.exists(),
         "duration_sec": 3186,
         "duration_text": "53 phút 06 giây",
         "video_path": str(tm_vid) if tm_vid.exists() else "",
@@ -116,6 +125,9 @@ def _default_state() -> dict[str, Any]:
     })
     return {
         "settings": {
+            "auto_pick_mode": False,
+            "auto_follow_new_eps": True,
+            "auto_clean_full": True,
             "auto_upload": True,
             "repeat_daily": os.environ.get("AUTO_DAILY", "0") == "1",
             "ep_count": 8,
@@ -134,16 +146,33 @@ class AutoAnimeEngine:
         self._stop_event = threading.Event()
         self._thread: threading.Thread | None = None
         self._hot_cache: tuple[float, list[dict[str, Any]]] = (0.0, [])
+        self._last_new_ep_check: float = 0.0
         self.state = self._load_state()
         self.active_job: dict[str, Any] | None = None
         self._daily_thread = threading.Thread(target=self._daily_loop, daemon=True)
         self._daily_thread.start()
 
+    def _load_tracked(self) -> list[dict[str, Any]]:
+        if TRACKED_FILE.exists():
+            try:
+                data = json.loads(TRACKED_FILE.read_text(encoding="utf-8"))
+                if isinstance(data, list):
+                    return data
+            except Exception:
+                pass
+        return []
+
+    def _save_tracked(self, items: list[dict[str, Any]]) -> None:
+        TRACKED_FILE.write_text(json.dumps(items, indent=2, ensure_ascii=False), encoding="utf-8")
+
     def _load_state(self) -> dict[str, Any]:
         if STATE_FILE.exists():
             try:
                 data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-                data.setdefault("settings", _default_state()["settings"])
+                defs = _default_state()["settings"]
+                st = data.setdefault("settings", defs)
+                for k, v in defs.items():
+                    st.setdefault(k, v)
                 data.setdefault("completed", [])
                 data.setdefault("last_daily_date", "")
                 return data
@@ -213,6 +242,10 @@ class AutoAnimeEngine:
                     "anime": item.get("anime", ""),
                     "title": item.get("title", item.get("anime", "")),
                     "episodes": item.get("episodes", 0),
+                    "done_up_to": item.get("done_up_to", item.get("episodes", 0)),
+                    "total_episodes": item.get("total_episodes", 0),
+                    "series_full": bool(item.get("series_full")),
+                    "cleaned_full": bool(item.get("cleaned_full")),
                     "duration_text": item.get("duration_text", ""),
                     "youtube_url": item.get("youtube_url", ""),
                     "status": item.get("status", "Đã xong"),
@@ -228,16 +261,16 @@ class AutoAnimeEngine:
                 "active_job": dict(self.active_job) if self.active_job else None,
                 "last_job": dict(self.state["last_job"]) if self.state.get("last_job") else None,
                 "completed": completed_clean,
+                "tracked": self._load_tracked(),
                 "now_vn": _now_str(),
             }
 
     def update_settings(self, patch: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
             s = self.state["settings"]
-            if "auto_upload" in patch:
-                s["auto_upload"] = bool(patch["auto_upload"])
-            if "repeat_daily" in patch:
-                s["repeat_daily"] = bool(patch["repeat_daily"])
+            for bk in ("auto_pick_mode", "auto_follow_new_eps", "auto_clean_full", "auto_upload", "repeat_daily"):
+                if bk in patch:
+                    s[bk] = bool(patch[bk])
             if "ep_count" in patch:
                 try:
                     n = int(patch["ep_count"])
@@ -515,11 +548,23 @@ class AutoAnimeEngine:
                 yt_url = up.get("url") or (f"https://youtu.be/{yt_id}" if yt_id else "")
                 status_text = "Đã đăng YouTube (tắt thông báo)"
 
+            # Refresh AniList completion status & auto-clean heavy files ONLY if 100% full series!
+            try:
+                sinfo = get_series_info(anime_name)
+            except Exception:
+                sinfo = {"total_episodes": 0, "series_status": "UNKNOWN"}
+
+            done_up_to = ep_start + total_eps - 1
             record = {
                 "id": job_id,
                 "anime": anime_name,
                 "title": yt_meta.get("title") or f"Tóm Tắt {anime_name} Full",
                 "episodes": total_eps,
+                "done_up_to": done_up_to,
+                "total_episodes": int(sinfo.get("total_episodes") or 0),
+                "series_status": str(sinfo.get("series_status") or "UNKNOWN"),
+                "series_full": False,
+                "cleaned_full": False,
                 "duration_sec": aio["duration_sec"],
                 "duration_text": _fmt_duration(aio["duration_sec"]),
                 "video_path": aio["video"],
@@ -532,6 +577,14 @@ class AutoAnimeEngine:
                 "tags": yt_meta.get("tags", ""),
             }
 
+            clean_note = ""
+            if cfg.get("auto_clean_full", True):
+                cres = cleanup_if_full_series(record, proj_dir=proj, require_uploaded=True)
+                if cres["cleaned"]:
+                    clean_note = f" {cres['reason']}"
+
+            self._upsert_tracked_item(anime_name, search_query, done_up_to, yt_url, sinfo, cleaned_full=record["cleaned_full"])
+
             with self._lock:
                 self.state["completed"].insert(0, record)
                 self.state["last_daily_date"] = _now_vn().strftime("%Y-%m-%d")
@@ -539,9 +592,9 @@ class AutoAnimeEngine:
                     self.active_job["status"] = "done"
                     self.active_job["percent"] = 100
                     self.active_job["message"] = (
-                        f"Xong hoàn toàn bộ {anime_name}! Đã đăng lên YouTube."
+                        f"Xong hoàn toàn bộ {anime_name}! Đã đăng lên YouTube.{clean_note}"
                         if yt_url
-                        else f"Xong hoàn toàn bộ {anime_name}! Có thể xem thử hoặc bấm đăng YouTube."
+                        else f"Xong hoàn toàn bộ {anime_name}! Có thể xem thử hoặc bấm đăng YouTube.{clean_note}"
                     )
                     self.active_job["youtube_url"] = yt_url
                     self.state["last_job"] = dict(self.active_job)
@@ -564,6 +617,104 @@ class AutoAnimeEngine:
                     self.state["last_job"] = dict(self.active_job)
                     self._save()
 
+    def _upsert_tracked_item(
+        self,
+        anime_name: str,
+        search_name: str,
+        done_up_to: int,
+        youtube_url: str,
+        info: dict[str, Any],
+        cleaned_full: bool = False,
+    ) -> dict[str, Any]:
+        items = self._load_tracked()
+        low = anime_name.strip().lower()
+        entry = next((x for x in items if str(x.get("anime", "")).strip().lower() == low), None)
+        if entry is None:
+            entry = {
+                "anime": anime_name,
+                "search_name": search_name or anime_name,
+                "anilist_id": info.get("anilist_id"),
+                "done_up_to": done_up_to,
+                "total_episodes": int(info.get("total_episodes") or 0),
+                "series_status": str(info.get("series_status") or "UNKNOWN"),
+                "series_full": False,
+                "cleaned_full": cleaned_full,
+                "auto_follow": True,
+                "youtube_url": youtube_url,
+                "updated_at": _now_vn().strftime("%d/%m/%Y"),
+            }
+            items.insert(0, entry)
+        else:
+            entry["done_up_to"] = max(int(entry.get("done_up_to") or 0), done_up_to)
+            if info.get("anilist_id"):
+                entry["anilist_id"] = info["anilist_id"]
+            if info.get("total_episodes"):
+                entry["total_episodes"] = int(info["total_episodes"])
+            if info.get("series_status") and info["series_status"] != "UNKNOWN":
+                entry["series_status"] = info["series_status"]
+            if youtube_url:
+                entry["youtube_url"] = youtube_url
+            entry["updated_at"] = _now_vn().strftime("%d/%m/%Y")
+        tot = int(entry.get("total_episodes") or 0)
+        is_full = str(entry.get("series_status") or "").upper() == "FINISHED" and tot > 0 and int(entry["done_up_to"]) >= tot
+        entry["series_full"] = is_full
+        if is_full:
+            entry["auto_follow"] = False
+            if cleaned_full:
+                entry["cleaned_full"] = True
+        self._save_tracked(items)
+        return entry
+
+    def check_new_episodes_now(self, start_if_found: bool = True) -> dict[str, Any]:
+        items = self._load_tracked()
+        ep_cap = int(self.state["settings"].get("ep_count") or 8)
+        for entry in items:
+            if not entry.get("auto_follow", True) or entry.get("series_full"):
+                continue
+            try:
+                batch = find_new_episode_batch(entry, max_batch=ep_cap)
+            except Exception:
+                batch = None
+            if batch:
+                self._save_tracked(items)
+                if start_if_found and not self.is_running():
+                    job = self.start_job(
+                        mode="manual",
+                        anime=batch["anime"],
+                        ep_start=int(batch["ep_start"]),
+                        ep_end=int(batch["ep_end"]),
+                    )
+                    return {"found": True, "started": True, "batch": batch, "job": job, "message": f"Có tập mới {batch['anime']} (tập {batch['ep_start']}–{batch['ep_end']}) — đã tự chạy ngay!"}
+                return {"found": True, "started": False, "batch": batch, "message": f"Phát hiện tập mới {batch['anime']} (tập {batch['ep_start']}–{batch['ep_end']})."}
+        self._save_tracked(items)
+        return {"found": False, "started": False, "message": "Chưa có tập mới nào ra mắt cho các bộ đang theo dõi."}
+
+    def clean_full_completed_now(self) -> dict[str, Any]:
+        freed_total = 0.0
+        cleaned_names: list[str] = []
+        with self._lock:
+            items = list(self.state.get("completed", []))
+        for item in items:
+            if item.get("cleaned_full"):
+                continue
+            try:
+                info = get_series_info(item.get("anime", ""))
+                if info.get("total_episodes"):
+                    item["total_episodes"] = int(info["total_episodes"])
+                if info.get("series_status") != "UNKNOWN":
+                    item["series_status"] = info["series_status"]
+            except Exception:
+                pass
+            res = cleanup_if_full_series(item, require_uploaded=True)
+            if res["cleaned"]:
+                freed_total += res["freed_mb"]
+                cleaned_names.append(item.get("anime", ""))
+        with self._lock:
+            self._save()
+        if cleaned_names:
+            return {"cleaned": cleaned_names, "freed_mb": round(freed_total, 1), "message": f"Đã xóa file nặng của {len(cleaned_names)} bộ full trọn bộ ({freed_total:.0f} MB)."}
+        return {"cleaned": [], "freed_mb": 0.0, "message": "Không có bộ full trọn bộ nào còn file nặng trên máy (các bộ chưa full được giữ nguyên)."}
+
     def _daily_loop(self) -> None:
         while True:
             time.sleep(45)
@@ -572,21 +723,37 @@ class AutoAnimeEngine:
                     cfg = dict(self.state["settings"])
                     last_day = self.state.get("last_daily_date", "")
                     busy = self.is_running()
-                if not cfg.get("repeat_daily") or busy:
+                if busy:
+                    continue
+                # 1. Auto-watch tracked ongoing series for new episodes every 30 minutes
+                if cfg.get("auto_follow_new_eps", True) and (time.time() - self._last_new_ep_check) >= 1800:
+                    self._last_new_ep_check = time.time()
+                    res = self.check_new_episodes_now(start_if_found=True)
+                    if res.get("started"):
+                        continue
+                # 2. Only auto-pick brand new hot anime if user explicitly turned ON auto_pick_mode + repeat_daily
+                if not (cfg.get("auto_pick_mode") and cfg.get("repeat_daily")):
                     continue
                 now = _now_vn()
                 today = now.strftime("%Y-%m-%d")
                 if last_day == today:
                     continue
-                # Run after 07:00 VN each day automatically
                 if now.hour >= 7:
                     self.start_job(mode="auto")
             except Exception:
                 pass
 
 
+from fastapi.middleware.cors import CORSMiddleware
+
 engine = AutoAnimeEngine()
 app = FastAPI(title="Tự Làm Video Anime")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
 
 
@@ -645,6 +812,16 @@ async def api_start_anime(req: Request) -> JSONResponse:
 @app.post("/api/stop")
 def api_stop() -> JSONResponse:
     return JSONResponse(engine.stop_job())
+
+
+@app.post("/api/check-new-eps")
+def api_check_new_eps() -> JSONResponse:
+    return JSONResponse(engine.check_new_episodes_now(start_if_found=True))
+
+
+@app.post("/api/clean-full")
+def api_clean_full() -> JSONResponse:
+    return JSONResponse(engine.clean_full_completed_now())
 
 
 @app.post("/api/upload/{job_id}")

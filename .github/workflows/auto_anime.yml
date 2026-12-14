@@ -1,14 +1,18 @@
 name: Tự Động Làm Video Anime 24/7
-run-name: "Làm phim: ${{ inputs.anime || 'Tự chọn phim hot' }} (Tập ${{ inputs.ep_start || '1' }}-${{ inputs.ep_end || '8' }})"
+run-name: "${{ inputs.mode == 'check_new_eps' && 'Kiểm tra tập mới tự động' || (inputs.anime && format('Làm phim: {0} (Tập {1}-{2})', inputs.anime, inputs.ep_start || '1', inputs.ep_end || '8') || 'Tự động canh tập mới / chọn phim') }}"
 
 on:
   schedule:
-    # Tự động chạy mỗi ngày lúc 09:00 sáng giờ Việt Nam (02:00 UTC) vĩnh viễn
-    - cron: "0 2 * * *"
+    # Kiểm tra tập mới của các bộ đang theo dõi mỗi 6 tiếng (và chỉ tự chọn phim mới khi chế độ Tự động chọn phim đang BẬT)
+    - cron: "0 */6 * * *"
   workflow_dispatch:
     inputs:
+      mode:
+        description: "Chế độ: manual | auto_pick | check_new_eps"
+        required: false
+        default: "manual"
       anime:
-        description: "Tên phim anime (để trống để máy tự chọn phim hot nhất)"
+        description: "Tên phim anime (để trống nếu tự chọn hoặc canh tập mới)"
         required: false
         default: ""
       ep_start:
@@ -43,7 +47,100 @@ jobs:
       - name: Tải mã nguồn mới nhất
         uses: actions/checkout@v4
 
+      - name: Kiểm tra nhanh chế độ & tập mới (5 giây)
+        id: gate
+        env:
+          EV_NAME: ${{ github.event_name }}
+          IN_MODE: ${{ github.event.inputs.mode }}
+          IN_ANIME: ${{ github.event.inputs.anime }}
+          IN_EP_START: ${{ github.event.inputs.ep_start }}
+          IN_EP_END: ${{ github.event.inputs.ep_end }}
+          IN_URLS: ${{ github.event.inputs.urls }}
+          IN_UPLOAD: ${{ github.event.inputs.auto_upload }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+
+          ev = os.environ.get("EV_NAME", "")
+          mode = (os.environ.get("IN_MODE") or "").strip()
+          anime = (os.environ.get("IN_ANIME") or "").strip()
+          urls = (os.environ.get("IN_URLS") or "").strip()
+          ep_s = (os.environ.get("IN_EP_START") or "1").strip()
+          ep_e = (os.environ.get("IN_EP_END") or "8").strip()
+          up = (os.environ.get("IN_UPLOAD") or "true").strip()
+
+          if ev == "workflow_dispatch" and mode != "check_new_eps":
+              out = {
+                  "should_run": True,
+                  "anime": anime,
+                  "ep_start": ep_s,
+                  "ep_end": ep_e,
+                  "urls": urls,
+                  "auto_upload": up != "false",
+                  "check_new_eps": False,
+                  "reason": f"Chạy theo lệnh từ web ({anime or 'Tự chọn phim hot'})",
+              }
+          else:
+              import pathlib
+              from anime_finder import find_new_episode_batch
+
+              cfg = {"auto_pick_mode": False, "auto_follow_new_eps": True, "auto_clean_full": True, "auto_upload": True, "ep_count": 8}
+              cfg_p = pathlib.Path("studio_config.json")
+              if cfg_p.exists():
+                  try:
+                      cfg.update(json.loads(cfg_p.read_text(encoding="utf-8")))
+                  except Exception:
+                      pass
+              tr_p = pathlib.Path("tracked_series.json")
+              tracked = json.loads(tr_p.read_text(encoding="utf-8")) if tr_p.exists() else []
+              ep_cnt = max(2, min(16, int(cfg.get("ep_count") or 8)))
+              out = {
+                  "should_run": False,
+                  "anime": "",
+                  "ep_start": "1",
+                  "ep_end": str(ep_cnt),
+                  "urls": "",
+                  "auto_upload": bool(cfg.get("auto_upload", True)),
+                  "reason": "Chế độ tự động chọn phim đang TẮT và chưa có tập mới.",
+              }
+              if cfg.get("auto_follow_new_eps", True) or mode == "check_new_eps":
+                  for entry in tracked:
+                      if not entry.get("auto_follow", True) or entry.get("series_full"):
+                          continue
+                      try:
+                          batch = find_new_episode_batch(entry, max_batch=ep_cnt)
+                      except Exception:
+                          batch = None
+                      if batch:
+                          tr_p.write_text(json.dumps(tracked, indent=2, ensure_ascii=False), encoding="utf-8")
+                          out.update({
+                              "should_run": True,
+                              "anime": batch["anime"],
+                              "ep_start": str(batch["ep_start"]),
+                              "ep_end": str(batch["ep_end"]),
+                              "reason": f"Có tập mới cho {batch['anime']}: tập {batch['ep_start']}–{batch['ep_end']}",
+                          })
+                          break
+              if not out["should_run"] and mode != "check_new_eps" and cfg.get("auto_pick_mode", False):
+                  out.update({
+                      "should_run": True,
+                      "anime": "",
+                      "ep_start": "1",
+                      "ep_end": str(ep_cnt),
+                      "reason": "Chế độ tự động chọn phim hot đang BẬT.",
+                  })
+
+          print("GATE_DECISION:", json.dumps(out, ensure_ascii=False))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"should_run={'true' if out['should_run'] else 'false'}\n")
+              fh.write(f"anime={out['anime']}\n")
+              fh.write(f"ep_start={out['ep_start']}\n")
+              fh.write(f"ep_end={out['ep_end']}\n")
+              fh.write(f"auto_upload={'true' if out['auto_upload'] else 'false'}\n")
+          PY
+
       - name: Cài Python 3.12
+        if: steps.gate.outputs.should_run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -51,26 +148,31 @@ jobs:
           cache-dependency-path: requirements.txt
 
       - name: Cài công cụ tải & dựng phim (ffmpeg, aria2)
+        if: steps.gate.outputs.should_run == 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg aria2 libsndfile1 fonts-dejavu-core
 
       - name: Cài thư viện giọng đọc & AI
+        if: steps.gate.outputs.should_run == 'true'
         run: |
           python -m pip install --upgrade pip -q
           pip install -q -r requirements.txt
 
       - name: Tự chạy A -> Z (Tìm phim -> Tải -> Viết -> Đọc Ngọc Huyền -> Dựng -> Đăng YouTube)
+        if: steps.gate.outputs.should_run == 'true'
         env:
+          PYTHONUNBUFFERED: "1"
+          HF_HUB_DISABLE_PROGRESS_BARS: "1"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
           YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
-          IN_ANIME: ${{ github.event.inputs.anime }}
-          IN_EP_START: ${{ github.event.inputs.ep_start }}
-          IN_EP_END: ${{ github.event.inputs.ep_end }}
+          IN_ANIME: ${{ steps.gate.outputs.anime }}
+          IN_EP_START: ${{ steps.gate.outputs.ep_start }}
+          IN_EP_END: ${{ steps.gate.outputs.ep_end }}
           IN_URLS: ${{ github.event.inputs.urls }}
-          IN_UPLOAD: ${{ github.event.inputs.auto_upload }}
+          IN_UPLOAD: ${{ steps.gate.outputs.auto_upload }}
         run: |
           EP_S="${IN_EP_START:-1}"
           EP_E="${IN_EP_END:-8}"
@@ -84,13 +186,14 @@ jobs:
             --ep-end "$EP_E" \
             --urls "$IN_URLS" \
             --history done_history.json \
+            --tracked tracked_series.json \
             --cleanup-raw \
             $UP_FLAG
 
-      - name: Lưu lịch sử phim đã xong để web cập nhật tự động
+      - name: Lưu lịch sử & danh sách theo dõi tập mới
         run: |
           git config user.name "Anime Auto Bot"
           git config user.email "bot@users.noreply.github.com"
           git pull --rebase origin main || true
-          git add done_history.json
-          git diff --cached --quiet || (git commit -m "Cập nhật video anime mới hoàn thành" && git push)
+          git add done_history.json tracked_series.json
+          git diff --cached --quiet || (git commit -m "Cập nhật video xong & danh sách theo dõi tập mới" && git push)

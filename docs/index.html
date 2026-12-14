@@ -530,6 +530,46 @@
     }
     .hidden { display: none !important; }
 
+    /* Mode switcher + Tracked series + Episode Picker modal */
+    .mode-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .mode-opt {
+      appearance: none; text-align: left; cursor: pointer; font-family: inherit;
+      padding: 14px 16px; border-radius: 14px; color: #fff;
+      background: rgba(255, 255, 255, 0.035); border: 1.5px solid var(--line);
+      transition: 0.18s ease; display: flex; flex-direction: column; gap: 4px;
+    }
+    .mode-opt:hover { border-color: var(--line-hi); background: rgba(255, 255, 255, 0.06); }
+    .mode-opt.active {
+      border-color: rgba(239, 62, 35, 0.78);
+      background: linear-gradient(155deg, rgba(239, 62, 35, 0.16), rgba(245, 158, 11, 0.08));
+      box-shadow: 0 10px 26px rgba(239, 62, 35, 0.16);
+    }
+    .mode-opt strong { font-size: 14.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mode-opt span { font-size: 12.5px; color: var(--ink-2); line-height: 1.45; }
+    .track-list { display: flex; flex-direction: column; gap: 9px; }
+    .track-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 14px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035); border: 1px solid var(--line);
+    }
+    .track-info { display: flex; flex-direction: column; gap: 3px; }
+    .track-info strong { font-size: 14px; color: #fff; }
+    .track-info small { font-size: 12.5px; color: var(--ink-2); }
+    .track-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pick-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .pick-head-info { display: flex; gap: 14px; align-items: center; }
+    .pick-cover { width: 64px; height: 90px; object-fit: cover; border-radius: 10px; background: #1e2334; flex-shrink: 0; }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .qchip {
+      appearance: none; border: 1px solid var(--line-hi); background: rgba(255, 255, 255, 0.06);
+      color: #e5e7eb; padding: 7px 12px; border-radius: 999px; font-family: inherit;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; transition: 0.16s;
+    }
+    .qchip:hover, .qchip.active { background: var(--accent-soft); border-color: rgba(239, 62, 35, 0.65); color: #fff; }
+    .badge-muted { background: rgba(255, 255, 255, 0.09); color: #cbd5e1; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+
     @media (max-width: 960px) {
       .hero-body { grid-template-columns: 1fr; padding: 26px 22px 22px; }
       .server-grid { grid-template-columns: 1fr; }
@@ -540,7 +580,7 @@
     @media (max-width: 680px) {
       .page { padding: 14px 12px 92px; gap: 16px; }
       .panel { padding: 17px 14px; }
-      .settings-grid, .vrow { grid-template-columns: 1fr; }
+      .settings-grid, .vrow, .mode-bar { grid-template-columns: 1fr; }
       .anime-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
       .hero-actions .btn-primary { width: 100%; }
       .hero-stats { grid-template-columns: 1fr 1fr; }
@@ -585,29 +625,47 @@
             <h1>Tự Làm Video Tóm Tắt Anime 3D Từ A Đến Z</h1>
             <p>Tự tìm phim đang hot, tải song song 3 tập từ nhiều nguồn, giữ trọn cảnh nóng bỏng &amp; hành động đẹp mắt, đọc giọng Ngọc Huyền 4.0, cắt ghép 1080p rồi tự đăng YouTube tắt chuông.</p>
             <div class="hero-actions">
-              <button id="btnRunNow" class="btn btn-primary" type="button">Tự tìm phim hot &amp; chạy ngay</button>
-              <button class="btn btn-glass" type="button" onclick="switchView('catalog')">Chọn trong kho phim</button>
+              <button id="btnRunNow" class="btn btn-primary" type="button">Chọn phim trong kho để làm</button>
+              <button id="btnHeroSec" class="btn btn-glass" type="button" onclick="switchView('sources')">Nhập tên / dán link tập</button>
             </div>
           </div>
 
           <div class="hero-stats">
             <div class="stat-tile">
-              <strong>Giữ cảnh nóng &amp; đẹp</strong>
-              <span>Tự chọn cảnh mãn nhãn, không cắt bỏ cao trào</span>
+              <strong>Tự chọn hoặc Tự động</strong>
+              <span>Bật/tắt chế độ máy tự chọn phim bất cứ lúc nào</span>
             </div>
             <div class="stat-tile">
-              <strong>Giọng Ngọc Huyền 4.0</strong>
-              <span>Kể chuyện liền mạch, hài hước, có cảm xúc</span>
+              <strong>Tự canh tập mới ra</strong>
+              <span>Phim đang làm có tập mới sẽ tự tải và làm tiếp</span>
             </div>
             <div class="stat-tile">
-              <strong>Tải nhiều nguồn web</strong>
-              <span>Nyaa, TokyoTosho, 9Anime, ZoroTV, AnimoTV, Gofile</span>
+              <strong>Full bộ tự dọn nhẹ máy</strong>
+              <span>Chỉ xóa file nặng khi đã xong 100% trọn bộ</span>
             </div>
             <div class="stat-tile">
               <strong>Đăng YouTube tắt chuông</strong>
-              <span>1 phát công khai, không báo người đăng ký cũ</span>
+              <span>1 phát công khai, giữ trọn cảnh đẹp &amp; cao trào</span>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- Chọn chế độ: Tự chọn phim vs Tự động chọn phim hot -->
+      <section class="panel" style="margin-top:20px">
+        <div class="panel-head">
+          <h2>Chế độ chọn phim anime</h2>
+          <span id="modeNote" class="panel-sub">Đang bật Tự chọn phim — máy chỉ làm đúng bộ được chọn &amp; canh tập mới</span>
+        </div>
+        <div class="mode-bar" role="radiogroup" aria-label="Chế độ chọn phim">
+          <button id="modeManual" class="mode-opt active" type="button" data-mode="manual">
+            <strong><span>Tự chọn phim muốn làm</span><span id="badgeManual" class="badge-ok">Đang bật</span></strong>
+            <span>Tự chọn phim trong kho hoặc gõ tên/dán link. Máy không tự chạy phim ngẫu nhiên, chỉ canh tập mới cho các bộ đã làm.</span>
+          </button>
+          <button id="modeAuto" class="mode-opt" type="button" data-mode="auto">
+            <strong><span>Tự động chọn phim hot</span><span id="badgeAuto" class="badge-muted">Đang tắt</span></strong>
+            <span>Bật lên khi muốn máy tự tìm phim đang hot nhất chưa từng làm để tự tải, dựng và đăng YouTube.</span>
+          </button>
         </div>
       </section>
 
@@ -633,7 +691,7 @@
           <button id="srvCloud" class="srv-card" type="button" data-srv="cloud">
             <div class="srv-top"><span>Máy chủ 2 (Chạy 24/7)</span></div>
             <div class="srv-stat"><span id="dotS2" class="dot off"></span><span id="txtS2">Đang kiểm tra...</span></div>
-            <div class="srv-desc">Chạy xuyên đêm trên GitHub &amp; tự chạy mỗi sáng 09:00 kể cả tắt máy.</div>
+            <div class="srv-desc">Chạy xuyên đêm trên GitHub &amp; tự canh tập mới mỗi 6 tiếng kể cả tắt máy.</div>
           </button>
         </div>
       </section>
@@ -655,7 +713,7 @@
         </details>
       </section>
 
-      <!-- Tiến độ Máy chủ 2 (GitHub 24/7 — hiển thị chi tiết từng bước & lịch sử chạy) -->
+      <!-- Tiến độ Máy chủ 2 (GitHub 24/7 — hiển thị chi tiết từng bước & dừng chắc chắn 100%) -->
       <section id="progCard2" class="panel prog-panel hidden" style="margin-top:20px">
         <div class="panel-head" style="margin-bottom:6px">
           <div>
@@ -666,6 +724,7 @@
             <button id="btnRefresh2" class="btn btn-glass btn-sm" type="button">Cập nhật</button>
             <a id="linkRun2" class="btn btn-glass btn-sm hidden" target="_blank" rel="noopener">Xem nhật ký gốc</a>
             <button id="btnStop2" class="btn btn-danger btn-sm hidden" type="button">Dừng Máy chủ 2</button>
+            <button id="btnForceStop2" class="btn btn-danger btn-sm hidden" type="button">Ép dừng ngay</button>
           </div>
         </div>
         <div class="bar-wrap"><div id="bar2" class="bar-fill" style="width:0%"></div></div>
@@ -678,6 +737,18 @@
           <div style="font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:8px">Các lượt chạy gần nhất trên Máy chủ 2:</div>
           <div id="s2RunsList" style="display:flex;flex-direction:column;gap:6px"></div>
         </div>
+      </section>
+
+      <!-- Theo dõi tập mới & Dọn bộ đã full -->
+      <section id="trackCard" class="panel" style="margin-top:20px">
+        <div class="panel-head">
+          <div>
+            <h2>Theo dõi tập mới &amp; Dọn bộ đã full</h2>
+            <span class="panel-sub">Bộ chưa đủ tập sẽ tự canh tải tập mới · Bộ đã full 100% tự xóa file nặng cho nhẹ máy</span>
+          </div>
+          <button id="btnCheckNewEps" class="btn btn-gold btn-sm" type="button">Kiểm tra tập mới ngay</button>
+        </div>
+        <div id="trackList" class="track-list"><p class="panel-sub">Đang tải danh sách phim theo dõi...</p></div>
       </section>
 
       <!-- Gợi ý nhanh 4 phim hot ngay ở Trang chủ -->
@@ -694,8 +765,8 @@
     <div id="view-catalog" class="view-section hidden">
       <section class="panel">
         <div class="panel-head">
-          <h2>Kho phim Anime đang hot (chọn là tự làm)</h2>
-          <span class="panel-sub">Bấm vào bất kỳ thể loại nào hoặc gõ tên phim muốn tìm</span>
+          <h2>Kho phim Anime đang hot (chọn phim &amp; số tập muốn làm)</h2>
+          <span class="panel-sub">Bấm vào bất kỳ phim nào để chọn khoảng tập (8 tập đầu, full trọn bộ, hoặc tập tiếp theo)</span>
         </div>
 
         <div id="genreBar" class="genre-strip">
@@ -785,11 +856,35 @@
     <div id="view-settings" class="view-section hidden">
       <section class="panel">
         <div class="panel-head">
-          <h2>Cài đặt chế độ tự động</h2>
-          <span class="panel-sub">Chỉnh 1 lần là máy tự nhớ cho mọi bộ phim sau</span>
+          <h2>Cài đặt chế độ tự động (đồng bộ cả 2 máy chủ)</h2>
+          <span class="panel-sub">Chỉnh 1 lần là cả Máy chủ 1 và Máy chủ 2 (GitHub) đều chạy theo đúng công tắc này</span>
         </div>
 
         <div class="settings-grid">
+          <label class="toggle-box" for="swAutoPick">
+            <span>
+              <strong>Chế độ tự động chọn phim hot</strong>
+              <small>Tắt để tự chọn phim · Bật khi muốn máy tự tìm phim hot làm giúp</small>
+            </span>
+            <span class="switch"><input id="swAutoPick" type="checkbox" /><span class="slider"></span></span>
+          </label>
+
+          <label class="toggle-box" for="swFollowNew">
+            <span>
+              <strong>Tự tải &amp; làm khi phim đang theo dõi có tập mới</strong>
+              <small>Tự kiểm tra tập mới mỗi 6 tiếng trên Máy 2 &amp; mỗi 30 phút trên Máy 1</small>
+            </span>
+            <span class="switch"><input id="swFollowNew" type="checkbox" checked /><span class="slider"></span></span>
+          </label>
+
+          <label class="toggle-box" for="swCleanFull">
+            <span>
+              <strong>Tự xóa file nặng khi đã làm full 100% trọn bộ</strong>
+              <small>Chỉ xóa khi bộ phim đã ra hết và làm đủ toàn bộ tập — bộ dở giữ nguyên</small>
+            </span>
+            <span class="switch"><input id="swCleanFull" type="checkbox" checked /><span class="slider"></span></span>
+          </label>
+
           <label class="toggle-box" for="swUpload">
             <span>
               <strong>Tự đăng YouTube khi làm xong</strong>
@@ -798,24 +893,8 @@
             <span class="switch"><input id="swUpload" type="checkbox" checked /><span class="slider"></span></span>
           </label>
 
-          <label class="toggle-box" for="swDaily">
-            <span>
-              <strong>Tự làm thêm bộ mới mỗi ngày</strong>
-              <small>Chạy tự động hằng ngày, không làm trùng phim cũ</small>
-            </span>
-            <span class="switch"><input id="swDaily" type="checkbox" /><span class="slider"></span></span>
-          </label>
-
-          <label class="toggle-box" for="swHotScenes">
-            <span>
-              <strong>Ưu tiên giữ cảnh nóng bỏng &amp; cao trào</strong>
-              <small>Luôn bật: giữ cảnh đẹp mắt, quyến rũ, đánh nhau mãn nhãn</small>
-            </span>
-            <span class="switch"><input id="swHotScenes" type="checkbox" checked disabled /><span class="slider"></span></span>
-          </label>
-
           <div class="select-box">
-            <label for="selEps">Số tập gom vào 1 video</label>
+            <label for="selEps">Số tập mặc định mỗi video</label>
             <select id="selEps">
               <option value="4">4 tập (~28 phút)</option>
               <option value="6">6 tập (~40 phút)</option>
@@ -825,7 +904,7 @@
           </div>
 
           <div class="select-box">
-            <label for="selPostTime">Giờ tự đăng lên YouTube</label>
+            <label for="selPostTime">Giờ tự đăng lên YouTube (Máy 1)</label>
             <select id="selPostTime">
               <option value="now" selected>Đăng ngay khi làm xong</option>
               <option value="09:00">09:00 sáng (giờ VN)</option>
@@ -836,7 +915,7 @@
         </div>
 
         <div id="keyDrawer" class="key-drawer">
-          <div><strong>Kết nối Máy chủ 2 (chạy 24/7 trên GitHub):</strong> Dán mã GitHub 1 lần vào điện thoại này để bấm chạy trên Máy chủ 2 (lịch 09:00 sáng chạy sẵn không cần dán).</div>
+          <div><strong>Kết nối Máy chủ 2 (chạy 24/7 trên GitHub):</strong> Dán mã GitHub 1 lần vào điện thoại này để bấm chạy, dừng hẳn và đồng bộ công tắc cho Máy chủ 2.</div>
           <div class="key-row">
             <input id="inKey" type="password" placeholder="Dán mã GitHub vào đây..." />
             <button id="btnSaveKey" class="btn btn-gold btn-sm" type="button">Lưu mã Máy chủ 2</button>
@@ -871,6 +950,39 @@
     </button>
   </nav>
 
+  <!-- Hộp chọn tập khi bấm Làm phim trong kho -->
+  <div id="pickModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:520px">
+      <div class="modal-head">
+        <strong>Chọn số tập &amp; máy chạy</strong>
+        <button id="btnClosePick" class="btn btn-glass btn-sm" type="button">Đóng</button>
+      </div>
+      <div class="pick-body">
+        <div class="pick-head-info">
+          <img id="pickImg" class="pick-cover" src="" alt="" />
+          <div>
+            <strong id="pickName" style="font-size:16px;display:block;color:#fff"></strong>
+            <span id="pickMeta" class="panel-sub" style="display:block;margin-top:4px"></span>
+          </div>
+        </div>
+        <div id="pickChips" class="quick-chips"></div>
+        <div class="row2">
+          <div class="field"><label for="pickStart">Từ tập</label><input id="pickStart" type="number" min="1" max="500" value="1" /></div>
+          <div class="field"><label for="pickEnd">Đến tập</label><input id="pickEnd" type="number" min="1" max="500" value="8" /></div>
+        </div>
+        <div class="field">
+          <label for="pickSrv">Chạy trên máy chủ nào?</label>
+          <select id="pickSrv" style="width:100%">
+            <option value="auto">Tự chọn máy rảnh (khuyên dùng)</option>
+            <option value="live">Máy chủ 1 (Trực tiếp — xem &amp; tải MP4 ngay)</option>
+            <option value="cloud">Máy chủ 2 (GitHub 24/7 — tắt điện thoại vẫn chạy)</option>
+          </select>
+        </div>
+        <button id="btnConfirmPick" class="btn btn-primary" type="button" style="width:100%">Bắt đầu tải &amp; làm phim ngay</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Phòng xem thử video toàn màn hình -->
   <div id="videoModal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
@@ -891,24 +1003,49 @@
     const GH_WF = "auto_anime.yml";
     const KEY_STORE = "anime_auto_key_v2";
     const SRV_STORE = "anime_auto_pref_srv";
-    const GH_STEPS = ["Khởi động máy 24/7", "Cài giọng Ngọc Huyền & công cụ", "Tải phim, viết lời, đọc & cắt ghép", "Đăng YouTube & lưu kết quả"];
+    const CFG_STORE = "anime_auto_cfg_v2";
+    const SEVEN_STEPS = [
+      "Tìm & tải phim về",
+      "Đọc lời thoại gốc",
+      "Xem cảnh & viết lời kể",
+      "Đọc giọng Ngọc Huyền",
+      "Cắt ghép dựng video",
+      "Tự kiểm tra lại video",
+      "Ghép đầy đủ & đăng YouTube"
+    ];
 
     let selectedSrv = localStorage.getItem(SRV_STORE) || "auto";
     let currentGenre = "TRENDING";
+    let studioCfg = (() => {
+      try { return { auto_pick_mode: false, auto_follow_new_eps: true, auto_clean_full: true, auto_upload: true, ep_count: 8, ...JSON.parse(localStorage.getItem(CFG_STORE) || "{}") }; }
+      catch (_) { return { auto_pick_mode: false, auto_follow_new_eps: true, auto_clean_full: true, auto_upload: true, ep_count: 8 }; }
+    })();
     let s1 = { online: false, busy: false, base: "", data: null };
-    let s2 = { unlocked: false, busy: false, runId: null, run: null, history: [] };
+    let s2 = { unlocked: false, busy: false, stopping: false, runId: null, activeIds: [], run: null, live: null, history: [], tracked: [] };
     let lastS2Check = 0;
+    let pickTarget = null;
 
     function toast(msg) {
       const t = $("toast");
       t.textContent = msg;
       t.classList.remove("hidden");
       clearTimeout(toast._tm);
-      toast._tm = setTimeout(() => t.classList.add("hidden"), 4200);
+      toast._tm = setTimeout(() => t.classList.add("hidden"), 4500);
     }
     function esc(s) { return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
     function escA(s) { return esc(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
     function getKey() { return (localStorage.getItem(KEY_STORE) || "").trim(); }
+    function _encodeGhBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+    function _decodeGhBase64(b64) {
+      const bin = atob(b64.replace(/\n/g, ""));
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder("utf-8").decode(bytes);
+    }
 
     // View Navigation (5 clean sections)
     window.switchView = function (name) {
@@ -918,7 +1055,7 @@
     };
     document.querySelectorAll("[data-view]").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
 
-    // Subtle 3D parallax on Hero + 3D tilt on Anime Poster Cards
+    // 3D parallax on Hero + 3D tilt on Poster Cards
     const heroBox = $("heroBox");
     const heroBg = $("heroBg");
     if (heroBox && heroBg) {
@@ -931,7 +1068,6 @@
       });
       heroBox.addEventListener("pointerleave", () => { heroBg.style.transform = "translate3d(0,0,0) scale(1.01)"; });
     }
-
     function bind3DTilt(container) {
       container.querySelectorAll(".poster-card").forEach((card) => {
         card.addEventListener("pointermove", (e) => {
@@ -960,10 +1096,65 @@
       const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}${path}`, {
         method, headers, body: body !== null ? JSON.stringify(body) : undefined
       });
-      if (res.status === 204) return {};
+      if (res.status === 204 || res.status === 202) return { ok: true, status: res.status };
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { const e = new Error(data.message || `Lỗi ${res.status}`); e.status = res.status; throw e; }
       return data;
+    }
+
+    // Sync shared config (auto_pick_mode, auto_follow_new_eps, auto_clean_full, auto_upload, ep_count) to BOTH servers
+    function renderModeUI() {
+      const isAuto = !!studioCfg.auto_pick_mode;
+      $("modeManual").classList.toggle("active", !isAuto);
+      $("modeAuto").classList.toggle("active", isAuto);
+      $("badgeManual").className = isAuto ? "badge-muted" : "badge-ok";
+      $("badgeManual").textContent = isAuto ? "Đang tắt" : "Đang bật";
+      $("badgeAuto").className = isAuto ? "badge-ok" : "badge-muted";
+      $("badgeAuto").textContent = isAuto ? "Đang bật" : "Đang tắt";
+      $("modeNote").textContent = isAuto
+        ? "Đang bật Tự động chọn phim hot — máy tự tìm bộ mới đang hot để làm"
+        : "Đang bật Tự chọn phim — máy chỉ làm đúng bộ được chọn & tự canh tập mới";
+      $("swAutoPick").checked = isAuto;
+      $("swFollowNew").checked = !!studioCfg.auto_follow_new_eps;
+      $("swCleanFull").checked = !!studioCfg.auto_clean_full;
+      $("swUpload").checked = !!studioCfg.auto_upload;
+      if (document.activeElement !== $("selEps")) $("selEps").value = String(studioCfg.ep_count || 8);
+      syncTopControls();
+    }
+
+    async function saveSharedConfig(patch, note) {
+      studioCfg = { ...studioCfg, ...patch };
+      localStorage.setItem(CFG_STORE, JSON.stringify(studioCfg));
+      renderModeUI();
+      if (s1.online) {
+        liveApi("/api/settings", { method: "POST", body: JSON.stringify(patch) }).catch(() => {});
+      }
+      if (getKey() && s2.unlocked) {
+        try {
+          let sha = null;
+          try { sha = (await ghApi("/contents/studio_config.json?ref=main")).sha; } catch (_) {}
+          const body = {
+            message: "Cập nhật công tắc chế độ từ web",
+            content: _encodeGhBase64(JSON.stringify(studioCfg, null, 2) + "\n"),
+            branch: "main",
+          };
+          if (sha) body.sha = sha;
+          await ghApi("/contents/studio_config.json", "PUT", body);
+        } catch (_) {}
+      }
+      if (note) toast(note);
+    }
+
+    async function loadSharedConfigFromGitHub() {
+      try {
+        const r = await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/studio_config.json?t=${Date.now()}`);
+        if (r.ok) {
+          const remote = await r.json();
+          studioCfg = { ...studioCfg, ...remote };
+          localStorage.setItem(CFG_STORE, JSON.stringify(studioCfg));
+          renderModeUI();
+        }
+      } catch (_) {}
     }
 
     function selectServer(choice) {
@@ -973,19 +1164,9 @@
       syncTopControls();
     }
 
-    const LIVE_URL_SOURCES = [
-      "./live_url.json",
-      "https://ngobao3839-tu-lam-video-anime.static.hf.space/live_url.json"
-    ];
-    const SEVEN_STEPS = [
-      "Tìm & tải phim về",
-      "Đọc lời thoại gốc",
-      "Xem cảnh & viết lời kể",
-      "Đọc giọng Ngọc Huyền",
-      "Cắt ghép dựng video",
-      "Tự kiểm tra lại video",
-      "Ghép đầy đủ & đăng YouTube"
-    ];
+    const LIVE_URL_SOURCES = location.hostname.includes("hf.space")
+      ? ["./live_url.json"]
+      : ["https://ngobao3839-tu-lam-video-anime.static.hf.space/live_url.json"];
 
     async function discoverServer1() {
       for (const src of LIVE_URL_SOURCES) {
@@ -1034,12 +1215,8 @@
       const job = data.active_job || data.last_job;
       $("dotS1").className = "dot " + (s1.busy ? "busy" : "");
       $("txtS1").textContent = s1.busy && data.active_job ? `Đang làm (${data.active_job.percent}%)` : "Đang mở · Sẵn sàng";
-
       const st = data.settings || {};
-      $("swUpload").checked = !!st.auto_upload;
-      $("swDaily").checked = !!st.repeat_daily;
-      if (document.activeElement !== $("selEps")) $("selEps").value = String(st.ep_count || 8);
-      if (document.activeElement !== $("selPostTime")) $("selPostTime").value = st.post_time || "now";
+      if (document.activeElement !== $("selPostTime") && st.post_time) $("selPostTime").value = st.post_time;
 
       if (job) {
         $("progCard1").classList.remove("hidden");
@@ -1064,16 +1241,10 @@
       }
     }
 
-    function _decodeGhBase64(b64) {
-      const bin = atob(b64.replace(/\n/g, ""));
-      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-      return new TextDecoder("utf-8").decode(bytes);
-    }
-
     function _fmtAgo(iso) {
       if (!iso) return "";
       const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-      if (mins < 1) return "vừa bắt đầu";
+      if (mins < 1) return "vừa xong";
       if (mins < 60) return `${mins} phút`;
       const h = Math.floor(mins / 60), m = mins % 60;
       return `${h} giờ ${m} phút`;
@@ -1083,16 +1254,23 @@
       if (r.status === "in_progress") return `<span class="badge-wait">Đang chạy · ${_fmtAgo(r.run_started_at || r.created_at)}</span>`;
       if (["queued", "pending", "waiting", "requested"].includes(r.status)) return `<span class="badge-wait">Đang chờ tới lượt</span>`;
       if (r.conclusion === "success") return `<span class="badge-ok">Xong ✓</span>`;
-      if (r.conclusion === "cancelled") return `<span class="p-eps">Đã dừng</span>`;
+      if (r.conclusion === "cancelled") return `<span class="badge-muted">Đã dừng</span>`;
       return `<span class="btn-danger" style="padding:2px 8px;border-radius:999px;font-size:11.5px">Gặp lỗi</span>`;
     }
 
     async function pollServer2(force = false) {
       const now = Date.now();
       const hasKey = !!getKey();
-      const minGap = hasKey ? 12000 : 45000;
+      const minGap = hasKey ? 10000 : 45000;
       if (!force && (now - lastS2Check) < minGap) return;
       lastS2Check = now;
+
+      // Always pull public history & tracked watchlist from raw.githubusercontent.com (unlimited, 0 rate-limit)
+      fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/done_history.json?t=${Date.now()}`)
+        .then(r => r.ok ? r.json() : null).then(d => { if (Array.isArray(d)) s2.history = d; }).catch(() => {});
+      fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/tracked_series.json?t=${Date.now()}`)
+        .then(r => r.ok ? r.json() : null).then(d => { if (Array.isArray(d)) { s2.tracked = d; renderTrackedList(); } }).catch(() => {});
+
       try {
         const runsData = await ghApi(`/actions/workflows/${GH_WF}/runs?per_page=6`);
         s2.unlocked = true;
@@ -1106,6 +1284,7 @@
         s2.run = focusRun;
         s2.activeIds = activeRuns.map(r => r.id);
         s2.busy = activeRuns.length > 0;
+        if (!s2.busy) s2.stopping = false;
         s2.runId = runningNow ? runningNow.id : null;
 
         // Read live detailed status pushed by agent.py on branch `s2-status`
@@ -1122,7 +1301,6 @@
         const matchLive = liveSt && focusRun && String(liveSt.run_id) === String(focusRun.id);
         s2.live = matchLive ? liveSt : null;
 
-        // Only query /jobs when running and s2_status.json isn't matched yet (saves API quota)
         let activeGhStep = "";
         if (!matchLive && runningNow && runningNow.status === "in_progress") {
           try {
@@ -1135,10 +1313,12 @@
           } catch (_) {}
         }
 
-        // Update Máy chủ 2 selector card text
+        // Update Máy chủ 2 selector card
         $("dotS2").className = "dot " + (s2.busy ? "busy" : "");
         if (s2.busy) {
-          if (matchLive) {
+          if (s2.stopping) {
+            $("txtS2").textContent = "Đang ngắt Máy chủ 2...";
+          } else if (matchLive) {
             $("txtS2").textContent = `Đang làm: ${liveSt.anime} (${liveSt.percent}%)` + (queuedCnt ? ` · +${queuedCnt} chờ` : "");
           } else if (runningNow.status === "in_progress") {
             $("txtS2").textContent = `Đang chạy (${_fmtAgo(runningNow.run_started_at || runningNow.created_at)})` + (queuedCnt ? ` · +${queuedCnt} chờ` : "");
@@ -1146,13 +1326,15 @@
             $("txtS2").textContent = `Đang xếp hàng chờ máy (${activeRuns.length} lượt)`;
           }
         } else {
-          $("txtS2").textContent = "Sẵn sàng 24/7 · Tự chạy 09:00";
+          $("txtS2").textContent = studioCfg.auto_pick_mode ? "Sẵn sàng 24/7 · Tự động chọn phim" : "Sẵn sàng 24/7 · Canh tập mới 6 tiếng/lần";
         }
 
-        // Render detailed Máy chủ 2 card whenever there is any running, queued, or recent run
         if (focusRun) {
           $("progCard2").classList.remove("hidden");
-          $("btnStop2").classList.toggle("hidden", !s2.busy || !hasKey);
+          // ALWAYS show Dừng Máy chủ 2 when busy (if no key yet, clicking guides user to Cài đặt!)
+          $("btnStop2").classList.toggle("hidden", !s2.busy);
+          $("btnStop2").textContent = s2.stopping ? "Đang ngắt..." : "Dừng Máy chủ 2";
+          $("btnForceStop2").classList.toggle("hidden", !(s2.busy && s2.stopping));
           $("linkRun2").href = focusRun.html_url;
           $("linkRun2").classList.remove("hidden");
 
@@ -1175,17 +1357,18 @@
             $("logBox2").classList.remove("hidden");
             $("logs2").textContent = (liveSt.logs || []).join("\n") || "Đang chờ cập nhật...";
           } else {
-            // Fallback for older/booting runs before s2_status.json is written
             const rawTitle = (focusRun.display_title && focusRun.display_title !== "Tự Động Làm Video Anime 24/7")
               ? focusRun.display_title
-              : "Tự động chọn phim hot & làm video";
+              : "Máy chủ 2 (24/7)";
             const qTag = queuedCnt ? ` (+${queuedCnt} lượt đang chờ)` : "";
             $("p2Title").textContent = `${rawTitle}${qTag}`;
             if (s2.busy) {
               const isRun = runningNow.status === "in_progress";
-              $("p2Sub").textContent = isRun
-                ? `Đang chạy trên máy chủ GitHub (đã chạy ${_fmtAgo(runningNow.run_started_at || runningNow.created_at)}) — Bước hiện tại: ${activeGhStep || "Đang xử lý A → Z"}`
-                : "Đang xếp hàng chờ máy chủ GitHub trống lượt (sẽ tự chạy nối tiếp ngay)...";
+              $("p2Sub").textContent = s2.stopping
+                ? "Đang ngắt lượt chạy trên GitHub (nếu lâu quá 10 giây bấm Ép dừng ngay)..."
+                : (isRun
+                  ? `Đang chạy (đã chạy ${_fmtAgo(runningNow.run_started_at || runningNow.created_at)}) — Bước hiện tại: ${activeGhStep || "Đang xử lý A → Z"}`
+                  : "Đang xếp hàng chờ máy trống lượt (sẽ tự chạy nối tiếp ngay)...");
               $("bar2").style.width = isRun ? (activeGhStep.includes("Tự chạy") ? "45%" : "18%") : "8%";
               $("bar2").className = "bar-fill";
               const stepIdx = !isRun ? 0 : (activeGhStep.includes("Tự chạy") ? 3 : 1);
@@ -1197,14 +1380,17 @@
                 return `<li class="${cls}"><span class="snum">${cls.includes("done") ? "✓" : n}</span><span>${esc(name)}</span></li>`;
               }).join("");
             } else if (focusRun.conclusion === "success") {
-              $("p2Sub").textContent = `Lượt chạy gần nhất đã hoàn thành cách đây ${_fmtAgo(focusRun.updated_at)}.`;
+              $("p2Sub").textContent = `Lượt gần nhất đã hoàn thành cách đây ${_fmtAgo(focusRun.updated_at)}.`;
               $("bar2").style.width = "100%";
               $("bar2").className = "bar-fill done";
               $("steps2").innerHTML = SEVEN_STEPS.map((name) => `<li class="step done"><span class="snum">✓</span><span>${esc(name)}</span></li>`).join("");
+            } else if (focusRun.conclusion === "cancelled") {
+              $("p2Sub").textContent = `Đã dừng hoàn toàn cách đây ${_fmtAgo(focusRun.updated_at)} — Máy chủ 2 đang rảnh, sẵn sàng nhận phim mới.`;
+              $("bar2").style.width = "0%";
+              $("bar2").className = "bar-fill";
+              $("steps2").innerHTML = "";
             } else {
-              $("p2Sub").textContent = focusRun.conclusion === "cancelled"
-                ? `Lượt gần nhất đã bị dừng cách đây ${_fmtAgo(focusRun.updated_at)}.`
-                : `Lượt gần nhất gặp lỗi cách đây ${_fmtAgo(focusRun.updated_at)} — bấm "Xem nhật ký gốc" để xem chi tiết hoặc chạy lại.`;
+              $("p2Sub").textContent = `Lượt trước gặp lỗi cách đây ${_fmtAgo(focusRun.updated_at)} — bấm "Xem nhật ký gốc" để xem nguyên nhân.`;
               $("bar2").style.width = "100%";
               $("bar2").className = "bar-fill";
               $("steps2").innerHTML = "";
@@ -1212,7 +1398,6 @@
             $("logBox2").classList.add("hidden");
           }
 
-          // Compact list of last 3 runs on Server 2 so user NEVER wonders what GitHub is doing
           const recent3 = allRuns.slice(0, 3);
           $("s2RunsWrap").classList.toggle("hidden", !recent3.length);
           $("s2RunsList").innerHTML = recent3.map((r) => {
@@ -1226,9 +1411,6 @@
         } else {
           $("progCard2").classList.add("hidden");
         }
-
-        const hr = await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/done_history.json?t=${Date.now()}`);
-        if (hr.ok) s2.history = await hr.json();
       } catch (err) {
         if (err && err.status === 404) {
           s2.unlocked = false; s2.busy = false; s2.activeIds = [];
@@ -1236,12 +1418,52 @@
           $("txtS2").textContent = "Đang chờ GitHub duyệt";
           $("progCard2").classList.add("hidden");
         } else if (err && err.status === 403 && !hasKey) {
-          $("txtS2").textContent = s2.busy ? $("txtS2").textContent : "Lưu mã GitHub trong Cài đặt để cập nhật nhanh";
+          $("txtS2").textContent = "Lưu mã GitHub trong Cài đặt để cập nhật nhanh";
         } else {
           $("dotS2").className = "dot wait";
           $("txtS2").textContent = "Chờ kết nối máy 2";
         }
       }
+    }
+
+    function renderTrackedList() {
+      const mergedMap = new Map();
+      [...(s1.data?.tracked || []), ...(s2.tracked || [])].forEach(it => {
+        const k = String(it.anime || "").trim().toLowerCase();
+        if (!k) return;
+        const prev = mergedMap.get(k);
+        if (!prev || (it.done_up_to || 0) >= (prev.done_up_to || 0)) mergedMap.set(k, it);
+      });
+      const list = Array.from(mergedMap.values());
+      if (!list.length) {
+        $("trackList").innerHTML = `<p class="panel-sub">Chưa có bộ anime nào trong danh sách theo dõi. Làm xong tập nào máy sẽ tự ghi nhớ vào đây.</p>`;
+        return;
+      }
+      $("trackList").innerHTML = list.map(it => {
+        const done = Number(it.done_up_to || 0);
+        const tot = Number(it.total_episodes || 0);
+        const isFull = !!it.series_full || (String(it.series_status || "").toUpperCase() === "FINISHED" && tot > 0 && done >= tot);
+        const nextEp = done + 1;
+        const endNext = tot > 0 ? Math.min(tot, nextEp + Number(studioCfg.ep_count || 8) - 1) : (nextEp + Number(studioCfg.ep_count || 8) - 1);
+        const badge = isFull
+          ? `<span class="badge-ok">Full trọn bộ ${done}/${tot} ✓${it.cleaned_full ? " · Đã xóa nhẹ máy" : ""}</span>`
+          : `<span class="badge-wait">Đang canh tập mới · Đã làm tới tập ${done}${tot ? `/${tot}` : ""}</span>`;
+        const sub = isFull
+          ? "Đã hoàn thành 100% tất cả các tập của bộ này."
+          : (it.series_status === "RELEASING"
+            ? `Phim đang ra tiếp — khi có tập ${nextEp}+ máy tự tải & làm luôn.`
+            : `Còn tập ${nextEp}${tot ? `–${tot}` : "+"} chưa làm — có thể bấm Làm tiếp ngay.`);
+        const actBtn = isFull
+          ? (it.youtube_url ? `<a class="btn btn-glass btn-sm" href="${escA(it.youtube_url)}" target="_blank" rel="noopener">Xem trên YouTube</a>` : "")
+          : `<button class="btn btn-primary btn-sm" type="button" onclick="window.continueSeries('${escA(it.anime)}',${nextEp},${endNext})">Làm tiếp tập ${nextEp}${endNext > nextEp ? `–${endNext}` : ""}</button>`;
+        return `<div class="track-row">
+          <div class="track-info">
+            <strong>${esc(it.anime)}</strong>
+            <small>${esc(sub)}</small>
+          </div>
+          <div class="track-acts">${badge}${actBtn}</div>
+        </div>`;
+      }).join("");
     }
 
     function renderMergedCompleted() {
@@ -1261,7 +1483,8 @@
           title: "Thanh Niên Có Đôi Mắt Nhìn Thấy Tương Lai Thảm Họa | Tóm Tắt Anime Full",
           episodes: 8, duration_text: "53 phút 06 giây",
           youtube_url: "https://youtu.be/5XVqflbdlHg",
-          status: "Đã đăng YouTube (tắt thông báo)", created_at: "13/12/2026"
+          status: "Đã đăng YouTube (tắt thông báo)", created_at: "13/12/2026",
+          series_full: true, cleaned_full: true
         }, false);
       }
 
@@ -1279,6 +1502,7 @@
         const badge = item.youtube_url
           ? `<span class="badge-ok">${esc(item.status || "Đã đăng YouTube")}</span>`
           : `<span class="badge-wait">${esc(item.status || "Đã làm xong")}</span>`;
+        const cleanTag = item.cleaned_full ? `<span class="badge-muted">Full trọn bộ · Đã dọn nhẹ máy</span>` : "";
         const ytBtn = item.youtube_url
           ? `<a class="btn btn-primary btn-sm" href="${escA(item.youtube_url)}" target="_blank" rel="noopener">Mở trên YouTube</a>`
           : (hasVid ? `<button class="btn btn-primary btn-sm" type="button" onclick="window.uploadCompleted('${escA(item.id)}')">Đăng YouTube ngay</button>` : "");
@@ -1288,16 +1512,17 @@
           ${thumb}
           <div>
             <h3>${esc(item.title || item.anime)}</h3>
-            <div class="vmeta">${badge}<span>${item.episodes || "?"} tập</span>${item.duration_text ? `<span>${esc(item.duration_text)}</span>` : ""}${item.created_at ? `<span>${esc(item.created_at)}</span>` : ""}</div>
+            <div class="vmeta">${badge}${cleanTag}<span>${item.episodes || "?"} tập</span>${item.duration_text ? `<span>${esc(item.duration_text)}</span>` : ""}${item.created_at ? `<span>${esc(item.created_at)}</span>` : ""}</div>
             <div class="vacts">${ytBtn}${preBtn}${dlBtn}</div>
           </div>
         </article>`;
       }).join("");
     }
 
-    function pickTargetServer() {
-      if (selectedSrv === "live") return "live";
-      if (selectedSrv === "cloud") return "cloud";
+    function pickTargetServer(overrideSrv = null) {
+      const pref = overrideSrv || selectedSrv;
+      if (pref === "live") return "live";
+      if (pref === "cloud") return "cloud";
       if (s1.online && !s1.busy) return "live";
       if (s2.unlocked && !s2.busy) return "cloud";
       return s1.online ? "live" : "cloud";
@@ -1329,31 +1554,43 @@
         : (s2.unlocked ? (s2.busy ? "Cả 2 máy đang chạy phim" : "Sẽ chạy trên Máy chủ 2 (24/7)") : "Chờ Máy 1 rảnh hoặc Máy 2 mở khóa");
 
       const busy = (target === "live" && s1.busy) || (target === "cloud" && s2.busy);
-      $("btnRunNow").disabled = busy;
+      const isAuto = !!studioCfg.auto_pick_mode;
       $("btnRunMan").disabled = busy;
-      $("btnRunNow").textContent = busy
-        ? "Cả 2 máy đang bận làm phim..."
-        : (target === "live" ? "Tự tìm phim hot & chạy (Máy 1)" : "Tự tìm phim hot & chạy (Máy 2)");
+      if (!isAuto) {
+        $("btnRunNow").disabled = false;
+        $("btnRunNow").textContent = "Chọn phim trong kho để làm";
+        $("btnHeroSec").textContent = "Nhập tên / dán link tập";
+      } else {
+        $("btnRunNow").disabled = busy;
+        $("btnRunNow").textContent = busy
+          ? "Cả 2 máy đang bận làm phim..."
+          : (target === "live" ? "Máy tự chọn phim hot & chạy (Máy 1)" : "Máy tự chọn phim hot & chạy (Máy 2)");
+        $("btnHeroSec").textContent = "Chọn trong kho phim";
+      }
       $("btnClearKey").classList.toggle("hidden", !getKey());
     }
 
     async function tick() {
       await Promise.all([pollServer1(), pollServer2(false)]);
+      renderTrackedList();
       renderMergedCompleted();
       syncTopControls();
     }
 
+    // Poster cards open the flexible Episode Picker Modal
+    let catalogCache = new Map();
     function renderAnimeCards(container, list) {
-      const maxEps = Number($("selEps").value || 8);
       container.innerHTML = list.map((m) => {
         const title = m.title.english || m.title.romaji;
-        const eps = m.episodes ? Math.min(maxEps, m.episodes) : maxEps;
+        const cover = m.coverImage.extraLarge || m.coverImage.large || "";
+        const tot = Number(m.episodes || 0);
         const score = m.averageScore ? `★ ${(m.averageScore / 10).toFixed(1)}` : "Mới";
-        const epLabel = m.episodes ? `${m.episodes} tập` : "Đang chiếu";
+        const epLabel = tot ? `${tot} tập` : "Đang chiếu";
         const gLabel = (m.genres || []).slice(0, 2).join(" · ");
+        catalogCache.set(title, { title, cover, tot, score, gLabel });
         return `<article class="poster-card">
           <div class="poster-wrap">
-            <img class="poster-img" src="${escA(m.coverImage.extraLarge || m.coverImage.large)}" alt="${escA(title)}" loading="lazy" />
+            <img class="poster-img" src="${escA(cover)}" alt="${escA(title)}" loading="lazy" />
             <div class="poster-glare"></div>
             <div class="poster-badges">
               <span class="p-score">${esc(score)}</span>
@@ -1363,12 +1600,43 @@
           <div class="poster-body">
             <div class="poster-title" title="${escA(title)}">${esc(title)}</div>
             <div class="poster-tags">${esc(gLabel || (m.seasonYear || ""))}</div>
-            <button class="btn btn-glass btn-sm" type="button" onclick="window.runOne('${escA(title)}',${eps})">Làm phim này</button>
+            <button class="btn btn-glass btn-sm" type="button" onclick="window.openPickModal('${escA(title)}')">Chọn tập &amp; Làm phim</button>
           </div>
         </article>`;
       }).join("");
       bind3DTilt(container);
     }
+
+    window.openPickModal = function (title) {
+      const m = catalogCache.get(title) || { title, cover: "", tot: 0, score: "", gLabel: "" };
+      pickTarget = m;
+      const defEps = Number(studioCfg.ep_count || 8);
+      const initEnd = m.tot ? Math.min(defEps, m.tot) : defEps;
+      $("pickImg").src = m.cover || "";
+      $("pickImg").style.display = m.cover ? "block" : "none";
+      $("pickName").textContent = m.title;
+      $("pickMeta").textContent = `${m.tot ? `Tổng ${m.tot} tập` : "Đang ra tập mới"} · ${m.gLabel || "Anime"}`;
+      $("pickStart").value = "1";
+      $("pickEnd").value = String(initEnd);
+      $("pickSrv").value = selectedSrv;
+
+      const chips = [
+        { label: `8 tập đầu (1–${m.tot ? Math.min(8, m.tot) : 8})`, s: 1, e: m.tot ? Math.min(8, m.tot) : 8 },
+      ];
+      if (m.tot && m.tot <= 16) chips.push({ label: `Full trọn bộ (1–${m.tot})`, s: 1, e: m.tot });
+      if (!m.tot || m.tot > 8) chips.push({ label: `Tập 9–${m.tot ? Math.min(16, m.tot) : 16}`, s: 9, e: m.tot ? Math.min(16, m.tot) : 16 });
+      chips.push({ label: "4 tập ngắn (1–4)", s: 1, e: 4 });
+      $("pickChips").innerHTML = chips.map((c, i) =>
+        `<button type="button" class="qchip ${i === 0 ? "active" : ""}" onclick="window.setPickRange(${c.s},${c.e},this)">${esc(c.label)}</button>`
+      ).join("");
+      $("pickModal").classList.remove("hidden");
+    };
+    window.setPickRange = function (s, e, btn) {
+      $("pickStart").value = String(s);
+      $("pickEnd").value = String(e);
+      document.querySelectorAll("#pickChips .qchip").forEach(x => x.classList.toggle("active", x === btn));
+    };
+    function closePickModal() { $("pickModal").classList.add("hidden"); }
 
     async function loadCatalog(query = "", genre = currentGenre) {
       $("hotGrid").innerHTML = `<p class="panel-sub">Đang tải kho phim...</p>`;
@@ -1392,43 +1660,115 @@
         const list = (await res.json())?.data?.Page?.media || [];
         if (!list.length) { $("hotGrid").innerHTML = `<p class="panel-sub">Không tìm thấy phim khớp tên này.</p>`; return; }
         renderAnimeCards($("hotGrid"), list);
-        if (!query && genre === "TRENDING") {
-          renderAnimeCards($("homeHotGrid"), list.slice(0, 4));
-        }
+        if (!query && genre === "TRENDING") renderAnimeCards($("homeHotGrid"), list.slice(0, 4));
       } catch (_) {
         $("hotGrid").innerHTML = `<p class="panel-sub">Không tải được danh sách phim.</p>`;
       }
     }
 
-    async function startJob(anime, epStart, epEnd, urls = "") {
-      const target = pickTargetServer();
+    async function startJob(anime, epStart, epEnd, urls = "", overrideSrv = null, modeOverride = "manual") {
+      const target = pickTargetServer(overrideSrv);
       try {
         if (target === "live") {
-          if (!s1.online) return toast("Máy chủ 1 đang tạm ngủ. Đổi sang Máy chủ 2 hoặc mở lại cuộc trò chuyện.");
-          if (s1.busy) return toast("Máy chủ 1 đang bận làm phim khác — chờ xong hoặc đổi sang Máy chủ 2.");
+          if (!s1.online) return toast("Máy chủ 1 đang tạm ngủ. Đổi sang Máy chủ 2 (24/7) để chạy ngay.");
+          if (s1.busy) return toast("Máy chủ 1 đang bận làm phim khác — chờ xong hoặc chọn Máy chủ 2.");
           if (!anime && !urls) await liveApi("/api/start-auto", { method: "POST" });
           else await liveApi("/api/start-anime", { method: "POST", body: JSON.stringify({ anime, ep_start: Number(epStart), ep_end: Number(epEnd), urls }) });
-          toast(anime ? `Máy chủ 1 đã bắt đầu làm: ${anime}` : "Máy chủ 1 đã tự tìm phim hot & chạy từ A đến Z!");
+          toast(anime ? `Máy chủ 1 đã bắt đầu làm: ${anime} (Tập ${epStart}–${epEnd})` : "Máy chủ 1 đã tự tìm phim hot & chạy từ A đến Z!");
           switchView("home");
           tick();
           return;
         }
-        if (!s2.unlocked) return toast("Máy chủ 2 đang chờ GitHub duyệt mở khóa. Hiện chọn Máy chủ 1 để chạy ngay.");
+        if (!s2.unlocked) return toast("Máy chủ 2 đang kết nối GitHub. Thử bấm lại sau vài giây hoặc chọn Máy chủ 1.");
         if (!getKey()) {
           switchView("settings");
-          return toast("Dán mã GitHub vào mục Cài đặt 1 lần để chạy trên Máy chủ 2.");
+          return toast("Dán mã GitHub vào mục Cài đặt 1 lần để ra lệnh cho Máy chủ 2.");
         }
         await ghApi(`/actions/workflows/${GH_WF}/dispatches`, "POST", {
           ref: "main",
-          inputs: { anime: String(anime || ""), ep_start: String(epStart || 1), ep_end: String(epEnd || 8), urls: String(urls || ""), auto_upload: $("swUpload").checked ? "true" : "false" }
+          inputs: {
+            mode: modeOverride,
+            anime: String(anime || ""),
+            ep_start: String(epStart || 1),
+            ep_end: String(epEnd || 8),
+            urls: String(urls || ""),
+            auto_upload: studioCfg.auto_upload ? "true" : "false"
+          }
         });
-        toast("Máy chủ 2 (24/7) đã nhận lệnh! Tiến độ chi tiết sẽ hiện ngay sau vài giây.");
+        toast(anime ? `Máy chủ 2 đã nhận lệnh làm: ${anime} (Tập ${epStart}–${epEnd})!` : "Máy chủ 2 (24/7) đã nhận lệnh! Tiến độ hiện ngay sau vài giây.");
         switchView("home");
         setTimeout(() => pollServer2(true).then(syncTopControls), 3000);
-      } catch (err) { toast(err.message); }
+        setTimeout(() => pollServer2(true).then(syncTopControls), 8000);
+      } catch (err) { toast(`Không chạy được: ${err.message}`); }
     }
 
-    window.runOne = (title, eps) => startJob(title, 1, eps, "");
+    // Bulletproof Server 2 Stop + Auto Force-Cancel escalation
+    async function stopServer2(forceNow = false) {
+      if (!getKey()) {
+        switchView("settings");
+        return toast("Cần dán mã GitHub vào mục Cài đặt 1 lần thì mới dừng được Máy chủ 2.");
+      }
+      // Refresh active run IDs first so we never miss a newly queued run
+      try {
+        const runsData = await ghApi(`/actions/workflows/${GH_WF}/runs?per_page=8`);
+        const ACTIVE_SET = new Set(["in_progress", "queued", "waiting", "pending", "requested"]);
+        s2.activeIds = (runsData.workflow_runs || []).filter(r => ACTIVE_SET.has(r.status)).map(r => r.id);
+      } catch (_) {}
+
+      const ids = s2.activeIds.length ? [...s2.activeIds] : (s2.runId ? [s2.runId] : []);
+      if (!ids.length) {
+        s2.stopping = false; s2.busy = false;
+        pollServer2(true).then(syncTopControls);
+        return toast("Máy chủ 2 hiện không có lượt nào đang chạy.");
+      }
+
+      s2.stopping = true;
+      $("btnStop2").textContent = "Đang ngắt...";
+      $("btnForceStop2").classList.remove("hidden");
+      let okCnt = 0;
+      let lastErr = "";
+      for (const id of ids) {
+        const endpoint = forceNow ? `/actions/runs/${id}/force-cancel` : `/actions/runs/${id}/cancel`;
+        try {
+          await ghApi(endpoint, "POST");
+          okCnt++;
+        } catch (err) {
+          // If normal cancel fails with 409, try force-cancel immediately
+          try {
+            await ghApi(`/actions/runs/${id}/force-cancel`, "POST");
+            okCnt++;
+          } catch (err2) {
+            lastErr = err2.message || err.message || "Lỗi không rõ";
+          }
+        }
+      }
+      if (!okCnt && lastErr) {
+        s2.stopping = false;
+        return toast(`Không dừng được Máy chủ 2 (${lastErr}). Kiểm tra lại mã GitHub trong Cài đặt.`);
+      }
+
+      toast(forceNow
+        ? `Đã gửi lệnh ÉP DỪNG NGAY ${okCnt} lượt trên Máy chủ 2...`
+        : `Đã gửi lệnh dừng ${okCnt} lượt. Đang chờ GitHub ngắt hoàn toàn (5–15 giây)...`);
+
+      // Poll every 3s up to 5 times; if still active at attempt 4, auto-escalate to force-cancel!
+      for (let step = 1; step <= 5; step++) {
+        await new Promise(res => setTimeout(res, 3000));
+        await pollServer2(true);
+        syncTopControls();
+        if (!s2.busy) {
+          toast("Đã dừng hẳn Máy chủ 2 ✓");
+          return;
+        }
+        if (step === 4 && !forceNow && s2.activeIds.length) {
+          for (const id of s2.activeIds) {
+            await ghApi(`/actions/runs/${id}/force-cancel`, "POST").catch(() => {});
+          }
+        }
+      }
+    }
+
+    window.continueSeries = (anime, s, e) => startJob(anime, s, e, "", null, "manual");
     window.uploadCompleted = async (id) => {
       toast("Đang đăng lên YouTube (tắt chuông người đăng ký cũ)...");
       try { const r = await liveApi(`/api/upload/${encodeURIComponent(id)}`, { method: "POST" }); toast(r.message || "Đã đăng YouTube xong!"); tick(); }
@@ -1449,6 +1789,9 @@
 
     // Event wiring
     document.querySelectorAll(".srv-card").forEach(el => el.addEventListener("click", () => selectServer(el.dataset.srv)));
+    $("modeManual").onclick = () => saveSharedConfig({ auto_pick_mode: false }, "Đã chuyển sang Tự chọn phim — máy sẽ không tự chạy phim lạ.");
+    $("modeAuto").onclick = () => saveSharedConfig({ auto_pick_mode: true }, "Đã BẬT chế độ Tự động chọn phim hot!");
+
     document.querySelectorAll(".genre-btn").forEach(btn => btn.addEventListener("click", () => {
       document.querySelectorAll(".genre-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
@@ -1457,33 +1800,49 @@
       loadCatalog("", currentGenre);
     }));
 
-    $("btnRunNow").onclick = () => startJob("", 1, $("selEps").value || 8, "");
+    $("btnRunNow").onclick = () => {
+      if (!studioCfg.auto_pick_mode) return switchView("catalog");
+      startJob("", 1, studioCfg.ep_count || 8, "", null, "auto_pick");
+    };
+    $("btnHeroSec").onclick = () => switchView(studioCfg.auto_pick_mode ? "catalog" : "sources");
     $("btnStop1").onclick = async () => { try { const r = await liveApi("/api/stop", { method: "POST" }); toast(r.message || "Đang dừng Máy chủ 1..."); tick(); } catch (e) { toast(e.message); } };
     $("btnRefresh2").onclick = () => { toast("Đang cập nhật tiến độ Máy chủ 2..."); pollServer2(true).then(syncTopControls); };
-    $("btnStop2").onclick = async () => {
-      if (!getKey()) return toast("Cần lưu mã GitHub trong Cài đặt để dừng Máy chủ 2.");
-      const ids = s2.activeIds && s2.activeIds.length ? s2.activeIds : (s2.runId ? [s2.runId] : []);
-      if (!ids.length) return;
-      try {
-        for (const id of ids) {
-          await ghApi(`/actions/runs/${id}/cancel`, "POST").catch(() => {});
-        }
-        toast(`Đã gửi lệnh dừng ${ids.length} lượt trên Máy chủ 2.`);
-        setTimeout(() => pollServer2(true).then(syncTopControls), 3000);
-      } catch (e) { toast(e.message); }
+    $("btnStop2").onclick = () => stopServer2(false);
+    $("btnForceStop2").onclick = () => stopServer2(true);
+
+    $("btnCheckNewEps").onclick = async () => {
+      if (s2.unlocked && getKey()) {
+        return startJob("", 1, studioCfg.ep_count || 8, "", "cloud", "check_new_eps");
+      }
+      if (s1.online && !s1.busy) {
+        toast("Đang kiểm tra tập mới cho các bộ đang theo dõi...");
+        try { const r = await liveApi("/api/check-new-eps", { method: "POST" }); toast(r.message || "Đã kiểm tra xong."); tick(); }
+        catch (_) { toast("Máy chủ 1 chưa khởi động lại tính năng này — dán mã GitHub trong Cài đặt để kiểm tra qua Máy 2."); }
+        return;
+      }
+      switchView("settings");
+      toast("Dán mã GitHub vào mục Cài đặt 1 lần để bấm Kiểm tra tập mới trên Máy chủ 2.");
     };
 
-    async function saveS1(patch, note) {
-      if (!s1.online) return;
-      try { await liveApi("/api/settings", { method: "POST", body: JSON.stringify(patch) }); if (note) toast(note); tick(); } catch (e) { toast(e.message); }
-    }
-    $("swUpload").onchange = (e) => saveS1({ auto_upload: e.target.checked }, e.target.checked ? "Đã bật: làm xong tự đăng YouTube (tắt chuông)." : "Đã tắt tự đăng — giữ lại để xem trước.");
-    $("swDaily").onchange = async (e) => {
-      await saveS1({ repeat_daily: e.target.checked }, e.target.checked ? "Đã bật tự làm phim mới mỗi ngày." : "Đã tắt tự chạy hằng ngày.");
-      if (s2.unlocked && getKey()) ghApi(`/actions/workflows/${GH_WF}/${e.target.checked ? "enable" : "disable"}`, "PUT").catch(() => {});
+    $("btnConfirmPick").onclick = () => {
+      if (!pickTarget) return;
+      const s = Math.max(1, Number($("pickStart").value || 1));
+      const e = Math.max(s, Number($("pickEnd").value || s));
+      const srv = $("pickSrv").value || "auto";
+      closePickModal();
+      startJob(pickTarget.title, s, e, "", srv, "manual");
     };
-    $("selEps").onchange = (e) => { $("mEnd").value = e.target.value; saveS1({ ep_count: Number(e.target.value) }, `Đã đổi thành ${e.target.value} tập mỗi video.`); };
-    $("selPostTime").onchange = (e) => saveS1({ post_time: e.target.value }, "Đã lưu khung giờ tự đăng YouTube.");
+    $("btnClosePick").onclick = closePickModal;
+    $("pickModal").onclick = (e) => { if (e.target === $("pickModal")) closePickModal(); };
+
+    $("swAutoPick").onchange = (e) => saveSharedConfig({ auto_pick_mode: e.target.checked }, e.target.checked ? "Đã BẬT chế độ máy tự động chọn phim hot." : "Đã TẮT tự động chọn phim — chuyển sang tự chọn.");
+    $("swFollowNew").onchange = (e) => saveSharedConfig({ auto_follow_new_eps: e.target.checked }, e.target.checked ? "Đã bật tự canh & tải tập mới của phim đang theo dõi." : "Đã tắt tự canh tập mới.");
+    $("swCleanFull").onchange = (e) => saveSharedConfig({ auto_clean_full: e.target.checked }, e.target.checked ? "Đã bật tự xóa file nặng khi làm full 100% trọn bộ." : "Đã tắt tự xóa file nặng.");
+    $("swUpload").onchange = (e) => saveSharedConfig({ auto_upload: e.target.checked }, e.target.checked ? "Đã bật: làm xong tự đăng YouTube (tắt chuông)." : "Đã tắt tự đăng — giữ lại để xem trước.");
+    $("selEps").onchange = (e) => { $("mEnd").value = e.target.value; saveSharedConfig({ ep_count: Number(e.target.value) }, `Đã đổi mặc định thành ${e.target.value} tập mỗi video.`); };
+    $("selPostTime").onchange = (e) => {
+      if (s1.online) liveApi("/api/settings", { method: "POST", body: JSON.stringify({ post_time: e.target.value }) }).then(() => toast("Đã lưu khung giờ đăng YouTube.")).catch(() => {});
+    };
 
     $("btnSaveKey").onclick = () => {
       const v = $("inKey").value.trim();
@@ -1495,12 +1854,14 @@
     $("btnClearKey").onclick = () => { localStorage.removeItem(KEY_STORE); toast("Đã xóa mã Máy chủ 2."); syncTopControls(); };
 
     $("fSearch").onsubmit = (e) => { e.preventDefault(); loadCatalog($("inSearch").value.trim(), currentGenre); };
-    $("pMan").onsubmit = (e) => { e.preventDefault(); startJob($("mName").value.trim(), $("mStart").value || 1, $("mEnd").value || 8, $("mUrls").value.trim()); };
+    $("pMan").onsubmit = (e) => { e.preventDefault(); startJob($("mName").value.trim(), $("mStart").value || 1, $("mEnd").value || 8, $("mUrls").value.trim(), null, "manual"); };
     $("btnCloseModal").onclick = closeModal;
     $("videoModal").onclick = (e) => { if (e.target === $("videoModal")) closeModal(); };
 
     // Boot
     selectServer(selectedSrv);
+    renderModeUI();
+    loadSharedConfigFromGitHub();
     tick().then(() => loadCatalog("", "TRENDING"));
     setInterval(tick, 4500);
   </script>

@@ -308,18 +308,148 @@ class _CloudStatusReporter:
             self._push_locked()
 
 
-def cmd_auto(args: argparse.Namespace) -> None:
-    """100% hands-free run: auto-pick next hot anime not in done_history.json -> make video -> upload -> record."""
+def _load_json_list(path: Path) -> list[dict]:
+    if path.exists():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                return data
+        except Exception:
+            pass
+    return []
+
+
+def _upsert_tracked(
+    tracked_file: Path,
+    anime_name: str,
+    search_name: str,
+    ep_end: int,
+    youtube_url: str,
+    info: dict,
+    cleaned_full: bool = False,
+) -> dict:
     from datetime import datetime, timedelta, timezone
-    from anime_finder import pick_best_hot_anime
+
+    vn_date = datetime.now(timezone(timedelta(hours=7))).strftime("%d/%m/%Y")
+    items = _load_json_list(tracked_file)
+    low = anime_name.strip().lower()
+    entry = next((x for x in items if str(x.get("anime", "")).strip().lower() == low), None)
+    if entry is None:
+        entry = {
+            "anime": anime_name,
+            "search_name": search_name or anime_name,
+            "anilist_id": info.get("anilist_id"),
+            "done_up_to": ep_end,
+            "total_episodes": int(info.get("total_episodes") or 0),
+            "series_status": str(info.get("series_status") or "UNKNOWN"),
+            "series_full": False,
+            "cleaned_full": cleaned_full,
+            "auto_follow": True,
+            "youtube_url": youtube_url,
+            "updated_at": vn_date,
+        }
+        items.insert(0, entry)
+    else:
+        entry["done_up_to"] = max(int(entry.get("done_up_to") or 0), ep_end)
+        if info.get("anilist_id"):
+            entry["anilist_id"] = info["anilist_id"]
+        if info.get("total_episodes"):
+            entry["total_episodes"] = int(info["total_episodes"])
+        if info.get("series_status") and info["series_status"] != "UNKNOWN":
+            entry["series_status"] = info["series_status"]
+        if search_name:
+            entry["search_name"] = search_name
+        if youtube_url:
+            entry["youtube_url"] = youtube_url
+        entry["updated_at"] = vn_date
+
+    tot = int(entry.get("total_episodes") or 0)
+    st = str(entry.get("series_status") or "").upper()
+    is_full = (st == "FINISHED" and tot > 0 and int(entry["done_up_to"]) >= tot)
+    entry["series_full"] = is_full
+    if is_full:
+        entry["auto_follow"] = False
+        if cleaned_full:
+            entry["cleaned_full"] = True
+    tracked_file.write_text(json.dumps(items, indent=2, ensure_ascii=False), encoding="utf-8")
+    return entry
+
+
+def cmd_check_gate(args: argparse.Namespace) -> None:
+    """
+    Fast (<10s) pre-flight check for GitHub Actions scheduled / watch runs.
+    Decides whether to:
+      1) Make newly released episodes of a tracked ongoing anime (if auto_follow_new_eps is ON),
+      2) Auto-pick a new hot anime (ONLY if auto_pick_mode is ON), or
+      3) Skip cleanly without installing heavy TTS/Whisper packages.
+    """
+    from anime_finder import find_new_episode_batch
+
+    cfg_file = Path(args.config).resolve()
+    cfg = {"auto_pick_mode": False, "auto_follow_new_eps": True, "auto_clean_full": True, "auto_upload": True, "ep_count": 8}
+    if cfg_file.exists():
+        try:
+            cfg.update(json.loads(cfg_file.read_text(encoding="utf-8")))
+        except Exception:
+            pass
+
+    tracked_file = Path(args.tracked).resolve()
+    tracked = _load_json_list(tracked_file)
+    ep_count = max(2, min(16, int(cfg.get("ep_count") or 8)))
+
+    decision = {
+        "should_run": False,
+        "mode": "skip",
+        "anime": "",
+        "ep_start": 1,
+        "ep_end": ep_count,
+        "auto_upload": bool(cfg.get("auto_upload", True)),
+        "reason": "Chế độ tự động chọn phim đang TẮT và chưa có tập mới của phim đang theo dõi.",
+    }
+
+    if cfg.get("auto_follow_new_eps", True) or args.only_new_eps:
+        for entry in tracked:
+            if not entry.get("auto_follow", True) or entry.get("series_full"):
+                continue
+            try:
+                batch = find_new_episode_batch(entry, max_batch=ep_count)
+            except Exception:
+                batch = None
+            if batch:
+                tracked_file.write_text(json.dumps(tracked, indent=2, ensure_ascii=False), encoding="utf-8")
+                decision.update({
+                    "should_run": True,
+                    "mode": "new_ep",
+                    "anime": batch["anime"],
+                    "ep_start": int(batch["ep_start"]),
+                    "ep_end": int(batch["ep_end"]),
+                    "reason": f"Phát hiện tập mới cho {batch['anime']}: tập {batch['ep_start']}–{batch['ep_end']}!",
+                })
+                break
+
+    if not decision["should_run"] and not args.only_new_eps and cfg.get("auto_pick_mode", False):
+        decision.update({
+            "should_run": True,
+            "mode": "auto_pick",
+            "anime": "",
+            "ep_start": 1,
+            "ep_end": ep_count,
+            "reason": "Chế độ tự động chọn phim hot đang BẬT — sẽ tự chọn bộ mới nhất.",
+        })
+
+    print(json.dumps(decision, ensure_ascii=False))
+
+
+def cmd_auto(args: argparse.Namespace) -> None:
+    """100% hands-free run: manual, new-episode continuation, or auto-pick -> render -> upload -> track -> full-series cleanup."""
+    from datetime import datetime, timedelta, timezone
+    from anime_finder import find_new_episode_batch, get_series_info, pick_best_hot_anime
+    from recap_agent import cleanup_if_full_series
 
     history_file = Path(args.history).resolve()
-    history: list[dict] = []
-    if history_file.exists():
-        try:
-            history = json.loads(history_file.read_text(encoding="utf-8"))
-        except Exception:
-            history = []
+    history = _load_json_list(history_file)
+    tracked_file = Path(args.tracked).resolve()
+    tracked = _load_json_list(tracked_file)
 
     anime_name = (args.anime or "").strip()
     search_name = anime_name
@@ -330,9 +460,30 @@ def cmd_auto(args: argparse.Namespace) -> None:
     rep = _CloudStatusReporter(anime_name, len(raw_urls) if raw_urls else (ep_end - ep_start + 1))
 
     try:
-        if not anime_name and not raw_urls:
+        if args.check_new_eps and not anime_name and not raw_urls:
+            rep.update("Đang kiểm tra tập mới cho các bộ anime đang theo dõi...", step=1, percent=4)
+            found = None
+            for entry in tracked:
+                if not entry.get("auto_follow", True) or entry.get("series_full"):
+                    continue
+                found = find_new_episode_batch(entry, max_batch=(ep_end - ep_start + 1))
+                if found:
+                    break
+            if not found:
+                rep.update("Chưa có tập mới nào vừa ra mắt cho các bộ đang theo dõi.", step=7, percent=100, status="done")
+                print(json.dumps({"status": "no_new_episodes"}, ensure_ascii=False))
+                return
+            anime_name = found["anime"]
+            search_name = found["search_name"]
+            ep_start = int(found["ep_start"])
+            ep_end = int(found["ep_end"])
+            rep.update(
+                f"Phát hiện tập mới {anime_name}: tập {ep_start}–{ep_end}! Bắt đầu tải...",
+                step=1, percent=7, anime=anime_name, total_eps=(ep_end - ep_start + 1),
+            )
+        elif not anime_name and not raw_urls:
             rep.update("Đang tự tìm bộ phim đang hot chưa từng làm...", step=1, percent=4)
-            done_set = {str(x.get("anime", "")).strip() for x in history}
+            done_set = {str(x.get("anime", "")).strip() for x in history} | {str(x.get("anime", "")).strip() for x in tracked}
             picked = pick_best_hot_anime(done_set, target_eps=(ep_end - ep_start + 1))
             anime_name = picked["title"]
             search_name = picked["search_name"]
@@ -367,7 +518,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
         else:
             eps = list(range(ep_start, ep_end + 1))
             done_dl = 0
-            rep.update(f"Đang tải song song {len(eps)} tập (3 tập cùng lúc cho nhanh)...", step=1, percent=8, ep_now=1)
+            rep.update(f"Đang tải song song {len(eps)} tập ({ep_start}–{ep_end})...", step=1, percent=8, ep_now=1)
 
             def _on_ep(ep_num: int, p: Path) -> None:
                 nonlocal done_dl
@@ -427,19 +578,20 @@ def cmd_auto(args: argparse.Namespace) -> None:
         rep.update("Đang ghép thành 1 video đầy đủ và tạo ảnh bìa...", step=7, percent=91, ep_now=total_eps)
         aio = assemble_all_in_one(ep_mp4s, out_dir, slug)
 
+        ep_label = f"Tập {ep_start}–{ep_end}" if ep_start > 1 else f"Full {total_eps} Tập"
         rep.update("Đang viết tiêu đề & mô tả YouTube thật thu hút...", step=7, percent=94)
         meta_prompt = (
             f"Viết tiêu đề YouTube tiếng Việt thật cuốn hút (dưới 92 ký tự, né từ bạo lực nhạy cảm), "
             f"mô tả ngắn gọn dễ hiểu (không phân tích phim), và từ khóa (dưới 400 ký tự) "
-            f"cho video tóm tắt trọn bộ anime '{anime_name}' ({len(ep_mp4s)} tập).\n"
+            f"cho video tóm tắt anime '{anime_name}' ({ep_label}).\n"
             'Trả JSON: {"title": "...", "description": "...", "tags": "tag1,tag2,..."}'
         )
         try:
             yt_meta, _ = router.generate_json(meta_prompt, high_iq=False)
         except Exception:
             yt_meta = {
-                "title": f"Tóm Tắt Anime {anime_name} Full {len(ep_mp4s)} Tập Cực Cuốn",
-                "description": f"Tóm tắt trọn bộ {anime_name} liền mạch, dễ hiểu từ đầu đến cuối.",
+                "title": f"Tóm Tắt Anime {anime_name} {ep_label} Cực Cuốn",
+                "description": f"Tóm tắt {anime_name} liền mạch, dễ hiểu từ đầu đến cuối.",
                 "tags": f"tóm tắt anime,{anime_name},review anime,anime full",
             }
 
@@ -449,7 +601,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
             rep.update("Đang tự đăng lên YouTube (công khai, tắt thông báo người đăng ký cũ)...", step=7, percent=97)
             up = upload_youtube_clean(
                 Path(aio["video"]), Path(aio["thumbnail"]),
-                yt_meta.get("title") or f"Tóm Tắt {anime_name} Full",
+                yt_meta.get("title") or f"Tóm Tắt {anime_name} {ep_label}",
                 yt_meta.get("description") or "",
                 yt_meta.get("tags") or f"tóm tắt anime,{anime_name}",
                 schedule_vn=None,
@@ -457,6 +609,25 @@ def cmd_auto(args: argparse.Namespace) -> None:
             yt_id = up.get("video_id", "")
             yt_url = up.get("url") or (f"https://youtu.be/{yt_id}" if yt_id else "")
             status_text = "Đã đăng YouTube (tắt thông báo)"
+
+        # Check AniList whether series is 100% FULL (FINISHED & done_up_to >= total_episodes)
+        try:
+            info = get_series_info(anime_name)
+        except Exception:
+            info = {"total_episodes": 0, "series_status": "UNKNOWN"}
+
+        done_up_to = ep_start + total_eps - 1
+        rec_check = {
+            "done_up_to": done_up_to,
+            "total_episodes": int(info.get("total_episodes") or 0),
+            "series_status": str(info.get("series_status") or "UNKNOWN"),
+            "youtube_url": yt_url,
+            "video_path": aio["video"],
+        }
+        clean_res = cleanup_if_full_series(rec_check, proj_dir=proj, require_uploaded=bool(args.upload))
+        t_entry = _upsert_tracked(
+            tracked_file, anime_name, search_name, done_up_to, yt_url, info, cleaned_full=clean_res["cleaned"],
+        )
 
         sec = int(round(aio["duration_sec"]))
         mm, ss = divmod(sec, 60)
@@ -466,8 +637,14 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
         history.insert(0, {
             "anime": anime_name,
-            "title": yt_meta.get("title") or f"Tóm Tắt {anime_name} Full",
-            "episodes": len(ep_mp4s),
+            "title": yt_meta.get("title") or f"Tóm Tắt {anime_name} {ep_label}",
+            "episodes": total_eps,
+            "ep_range": f"{ep_start}-{done_up_to}",
+            "done_up_to": done_up_to,
+            "total_episodes": t_entry.get("total_episodes", 0),
+            "series_status": t_entry.get("series_status", "UNKNOWN"),
+            "series_full": bool(t_entry.get("series_full")),
+            "cleaned_full": bool(clean_res["cleaned"]),
             "duration_text": dur_text,
             "youtube_url": yt_url,
             "youtube_id": yt_id,
@@ -475,11 +652,13 @@ def cmd_auto(args: argparse.Namespace) -> None:
             "created_at": vn_date,
         })
         history_file.write_text(json.dumps(history, indent=2, ensure_ascii=False), encoding="utf-8")
-        rep.update(
-            f"Hoàn thành 100% bộ {anime_name}!" + (" Đã đăng lên YouTube." if yt_url else ""),
-            step=7, percent=100, status="done", youtube_url=yt_url,
-        )
-        print(json.dumps({"anime": anime_name, "episodes": len(ep_mp4s), "youtube_url": yt_url}, indent=2, ensure_ascii=False))
+        done_note = f"Hoàn thành 100% bộ {anime_name} ({ep_label})!"
+        if yt_url:
+            done_note += " Đã đăng lên YouTube."
+        if clean_res["cleaned"]:
+            done_note += f" {clean_res['reason']}"
+        rep.update(done_note, step=7, percent=100, status="done", youtube_url=yt_url)
+        print(json.dumps({"anime": anime_name, "episodes": total_eps, "youtube_url": yt_url, "cleaned_full": clean_res["cleaned"]}, indent=2, ensure_ascii=False))
     except Exception as exc:
         err_txt = str(exc).strip()[:280]
         rep.update(f"Gặp trục trặc: {err_txt}", status="error", error=err_txt)
@@ -526,6 +705,12 @@ def main() -> None:
     p_run.add_argument("--schedule-vn", default=None, help='Hẹn giờ VN "YYYY-MM-DD HH:MM" (ngủ chờ tới giờ rồi up 1 phát)')
     p_run.set_defaults(func=cmd_run)
 
+    p_gate = sub.add_parser("check-gate")
+    p_gate.add_argument("--config", default=str(Path(__file__).resolve().parent / "studio_config.json"))
+    p_gate.add_argument("--tracked", default=str(Path(__file__).resolve().parent / "tracked_series.json"))
+    p_gate.add_argument("--only-new-eps", action="store_true")
+    p_gate.set_defaults(func=cmd_check_gate)
+
     p_auto = sub.add_parser("auto")
     p_auto.add_argument("--anime", default="", help="Để trống để tự chọn phim hot chưa làm")
     p_auto.add_argument("--ep-start", type=int, default=1)
@@ -535,6 +720,8 @@ def main() -> None:
     p_auto.add_argument("--watermark", default="akame review")
     p_auto.add_argument("--workdir", default=None)
     p_auto.add_argument("--history", default=str(Path(__file__).resolve().parent / "done_history.json"))
+    p_auto.add_argument("--tracked", default=str(Path(__file__).resolve().parent / "tracked_series.json"))
+    p_auto.add_argument("--check-new-eps", action="store_true", help="Chỉ tự tìm tập mới cho các bộ đang theo dõi")
     p_auto.add_argument("--upload", action="store_true")
     p_auto.add_argument("--cleanup-raw", action="store_true", help="Xóa file thô sau khi dựng xong từng tập để tránh đầy ổ đĩa")
     p_auto.set_defaults(func=cmd_auto)

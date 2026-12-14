@@ -485,3 +485,82 @@ def upload_youtube_clean(
         capture_output=True, text=True, check=True,
     )
     return json.loads(r.stdout)
+
+
+def cleanup_if_full_series(
+    record: dict[str, Any],
+    proj_dir: Path | None = None,
+    require_uploaded: bool = True,
+) -> dict[str, Any]:
+    """
+    Delete heavy local video/raw/work files ONLY when the anime is 100% FULL
+    (series_status == 'FINISHED' and total_episodes > 0 and done_up_to >= total_episodes).
+    Partial or still-airing series are NEVER deleted.
+    """
+    import shutil
+
+    status = str(record.get("series_status") or "").upper()
+    total_eps = int(record.get("total_episodes") or 0)
+    done_up_to = int(record.get("done_up_to") or record.get("episodes") or 0)
+
+    if status != "FINISHED" or total_eps <= 0 or done_up_to < total_eps:
+        return {
+            "cleaned": False,
+            "freed_mb": 0.0,
+            "reason": f"Chưa full trọn bộ ({done_up_to}/{total_eps or '?'} tập, trạng thái {status or 'chưa rõ'}) — giữ lại để theo dõi tập mới.",
+        }
+
+    if require_uploaded and not record.get("youtube_url"):
+        return {
+            "cleaned": False,
+            "freed_mb": 0.0,
+            "reason": "Đã đủ trọn bộ nhưng chưa đăng YouTube — giữ lại video đến khi đăng xong.",
+        }
+
+    targets: list[Path] = []
+    if proj_dir and proj_dir.exists():
+        targets.extend([proj_dir / "raw", proj_dir / "work"])
+        out_d = proj_dir / "out"
+        if out_d.exists():
+            targets.extend(out_d.glob("*.mp4"))
+            targets.extend(out_d.glob("qa_grids"))
+    else:
+        vp = Path(str(record.get("video_path") or ""))
+        if vp.exists() and vp.is_file():
+            targets.append(vp)
+            parent_proj = vp.parent.parent
+            if (parent_proj / "raw").exists():
+                targets.append(parent_proj / "raw")
+            if (parent_proj / "work").exists():
+                targets.append(parent_proj / "work")
+            targets.extend(vp.parent.glob("ep*_final.mp4"))
+
+    freed_bytes = 0
+    seen: set[Path] = set()
+    for t in targets:
+        try:
+            rt = t.resolve()
+            if rt in seen or not rt.exists():
+                continue
+            seen.add(rt)
+            if rt.is_dir():
+                freed_bytes += sum(f.stat().st_size for f in rt.rglob("*") if f.is_file())
+                shutil.rmtree(rt, ignore_errors=True)
+            else:
+                freed_bytes += rt.stat().st_size
+                rt.unlink(missing_ok=True)
+        except Exception:
+            pass
+
+    record["series_full"] = True
+    record["cleaned_full"] = True
+    record["auto_follow"] = False
+    if record.get("video_path") and not Path(str(record["video_path"])).exists():
+        record["video_path"] = ""
+    freed_mb = round(freed_bytes / (1024 * 1024), 1)
+    return {
+        "cleaned": True,
+        "freed_mb": freed_mb,
+        "reason": f"Đã full trọn bộ {done_up_to}/{total_eps} tập — đã xóa {freed_mb:.0f} MB cho nhẹ máy.",
+    }
+

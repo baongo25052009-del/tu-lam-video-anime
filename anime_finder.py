@@ -82,6 +82,145 @@ def search_anime(query: str, limit: int = 8) -> list[dict[str, Any]]:
     return data["data"]["Page"]["media"]
 
 
+def get_series_info(anime_name: str, anilist_id: int | None = None) -> dict[str, Any]:
+    """Fetch exact episode count, airing status (FINISHED/RELEASING), and aired episode count from AniList."""
+    if anilist_id:
+        q = """
+        query($id: Int) {
+          Media(id: $id, type: ANIME) {
+            id
+            title { romaji english }
+            episodes
+            status
+            nextAiringEpisode { episode airingAt }
+            coverImage { large }
+          }
+        }
+        """
+        m = (_anilist_query(q, {"id": int(anilist_id)}).get("data") or {}).get("Media")
+    else:
+        q = """
+        query($search: String) {
+          Page(perPage: 3) {
+            media(type: ANIME, search: $search, isAdult: false, sort: POPULARITY_DESC) {
+              id
+              title { romaji english }
+              episodes
+              status
+              nextAiringEpisode { episode airingAt }
+              coverImage { large }
+            }
+          }
+        }
+        """
+        items = ((_anilist_query(q, {"search": anime_name}).get("data") or {}).get("Page") or {}).get("media") or []
+        m = items[0] if items else None
+
+    if not m:
+        return {
+            "anilist_id": anilist_id,
+            "title": anime_name,
+            "search_name": anime_name,
+            "total_episodes": 0,
+            "aired_episodes": 0,
+            "series_status": "UNKNOWN",
+            "cover": "",
+        }
+
+    t_en = (m.get("title") or {}).get("english") or ""
+    t_ro = (m.get("title") or {}).get("romaji") or ""
+    status = str(m.get("status") or "UNKNOWN").upper()
+    total_eps = int(m.get("episodes") or 0)
+    nxt = m.get("nextAiringEpisode") or {}
+    if status == "FINISHED" and total_eps > 0:
+        aired = total_eps
+    elif nxt and nxt.get("episode"):
+        aired = max(0, int(nxt["episode"]) - 1)
+    else:
+        aired = total_eps
+
+    return {
+        "anilist_id": m.get("id"),
+        "title": t_en or t_ro or anime_name,
+        "search_name": t_en or t_ro or anime_name,
+        "alt_search": t_ro if t_ro and t_ro != t_en else "",
+        "total_episodes": total_eps,
+        "aired_episodes": aired,
+        "series_status": status,
+        "cover": (m.get("coverImage") or {}).get("large") or "",
+    }
+
+
+def _episode_downloadable(names: list[str], ep: int) -> str | None:
+    """Return the first anime query name that has a downloadable episode `ep` right now."""
+    for nm in dict.fromkeys(n.strip() for n in names if n and n.strip()):
+        try:
+            hits = find_nyaa(nm, ep=ep, limit=2)
+            if hits and hits[0].get("seeders", 0) >= 2:
+                return nm
+        except Exception:
+            pass
+        try:
+            thits = find_tokyotosho(nm, ep=ep, limit=2)
+            if thits:
+                return nm
+        except Exception:
+            pass
+    return None
+
+
+def find_new_episode_batch(entry: dict[str, Any], max_batch: int = 8) -> dict[str, Any] | None:
+    """
+    Check if a tracked anime has newly released episodes beyond `done_up_to`.
+    Updates `entry` metadata in-place and returns {anime, search_name, ep_start, ep_end, info} or None.
+    """
+    if not entry.get("auto_follow", True) or entry.get("series_full"):
+        return None
+    done_up_to = int(entry.get("done_up_to") or 0)
+    info = get_series_info(entry.get("anime", ""), anilist_id=entry.get("anilist_id"))
+    if info.get("anilist_id"):
+        entry["anilist_id"] = info["anilist_id"]
+    if info.get("total_episodes"):
+        entry["total_episodes"] = info["total_episodes"]
+    if info.get("series_status") != "UNKNOWN":
+        entry["series_status"] = info["series_status"]
+    if info.get("cover"):
+        entry["cover"] = info["cover"]
+
+    total_eps = int(entry.get("total_episodes") or 0)
+    status = str(entry.get("series_status") or "UNKNOWN")
+    if status == "FINISHED" and total_eps > 0 and done_up_to >= total_eps:
+        entry["series_full"] = True
+        return None
+
+    next_ep = done_up_to + 1
+    names = [entry.get("search_name", ""), entry.get("anime", ""), info.get("search_name", ""), info.get("alt_search", "")]
+    matched_q = _episode_downloadable(names, next_ep)
+    if not matched_q:
+        return None
+
+    # Probe how many consecutive new episodes are ready (up to max_batch or aired_episodes)
+    cap = next_ep + max_batch - 1
+    if total_eps > 0:
+        cap = min(cap, total_eps)
+    if info.get("aired_episodes", 0) >= next_ep:
+        cap = min(cap, int(info["aired_episodes"]))
+    end_ep = next_ep
+    for ep in range(next_ep + 1, cap + 1):
+        if _episode_downloadable([matched_q] + names, ep):
+            end_ep = ep
+        else:
+            break
+
+    return {
+        "anime": entry.get("anime") or info["title"],
+        "search_name": matched_q,
+        "ep_start": next_ep,
+        "ep_end": end_ep,
+        "info": info,
+    }
+
+
 def _size_mb(size_str: str) -> float:
     m = re.match(r"([\d.]+)\s*(GiB|GB|MiB|MB|KiB|KB)", size_str.strip(), re.I)
     if not m:
