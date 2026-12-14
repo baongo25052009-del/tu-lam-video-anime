@@ -6,18 +6,32 @@
   "step_name": "Tìm & tải phim về",
   "current_ep": 10,
   "completed_eps": 0,
-  "total_eps": 12,
+  "total_eps": 10,
   "selected_start": 1,
   "selected_end": 12,
-  "source_verified": false,
-  "found_eps": [],
-  "missing_eps": [],
+  "source_verified": true,
+  "found_eps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "missing_eps": [
+    11,
+    12
+  ],
   "downloaded_eps": 10,
   "series_total_eps": 12,
   "publish_mode": "public",
   "resumable": false,
-  "percent": 18,
-  "message": "Đã tải xong tập 7 (713 MB) — hoàn thành 10/12 tập.",
+  "percent": 20,
+  "message": "Đã xác minh & tải 10/12 tập (thiếu nguồn: tập 11, 12).",
   "started_at": "23:12 14/12/2026",
   "updated_at": "23:17 14/12/2026",
   "logs": [
@@ -31,7 +45,8 @@
     "[23:15:30] Đã tải xong tập 9 (781 MB) — hoàn thành 7/12 tập.",
     "[23:15:46] Đã tải xong tập 10 (289 MB) — hoàn thành 8/12 tập.",
     "[23:15:54] Đã tải xong tập 8 (693 MB) — hoàn thành 9/12 tập.",
-    "[23:17:14] Đã tải xong tập 7 (713 MB) — hoàn thành 10/12 tập."
+    "[23:17:14] Đã tải xong tập 7 (713 MB) — hoàn thành 10/12 tập.",
+    "[23:17:16] Đã xác minh & tải 10/12 tập (thiếu nguồn: tập 11, 12)."
   ],
   "error": "",
   "error_summary": "",
