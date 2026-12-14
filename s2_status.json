@@ -2,18 +2,18 @@
   "status": "running",
   "run_id": "49298051464",
   "anime": "Even the Student Council Has Its Holes!",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 2,
   "total_eps": 10,
   "selected_start": 1,
   "selected_end": 12,
   "downloaded_eps": 10,
   "series_total_eps": 12,
-  "percent": 30,
-  "message": "Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 2/10...",
+  "percent": 32,
+  "message": "Đang cắt ghép dựng hình 1080p tập 2/10...",
   "started_at": "20:33 14/12/2026",
-  "updated_at": "20:55 14/12/2026",
+  "updated_at": "21:00 14/12/2026",
   "logs": [
     "[20:33:36] Đang tải song song 12 tập (1–12)...",
     "[20:33:52] Đã tải xong tập 2 (301 MB) — hoàn thành 1/12 tập.",
@@ -33,7 +33,8 @@
     "[20:51:03] Đang tự kiểm tra lỗi hình & phụ đề tập 1/10...",
     "[20:51:12] Đang đọc lời thoại & chụp khung hình tập 2/10...",
     "[20:55:00] AI đang xem cảnh & viết lời kể tiếng Việt tập 2/10...",
-    "[20:55:42] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 2/10..."
+    "[20:55:42] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 2/10...",
+    "[21:00:30] Đang cắt ghép dựng hình 1080p tập 2/10..."
   ],
   "error": "",
   "youtube_url": ""
