@@ -848,11 +848,15 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     return
                 yt_id = up.get("video_id", "")
                 yt_url = up.get("url") or (f"https://youtu.be/{yt_id}" if yt_id else "")
-                status_text = "Đã đăng Riêng tư trên YouTube" if pub_mode == "private" else "Đã đăng YouTube (tắt thông báo)"
+                actual_priv = str(up.get("privacyStatus") or ("private" if pub_mode == "private" else "public")).lower()
+                if actual_priv == "private" and pub_mode != "private":
+                    status_text = "Đã đăng Riêng tư (chưa xác nhận xong bản quyền để mở công khai)"
+                else:
+                    status_text = "Đã đăng Riêng tư trên YouTube" if actual_priv == "private" else "Đã đăng YouTube (tắt thông báo)"
                 copyright_res = up.get("copyright") or {}
                 if yt_id and not copyright_res:
                     rep.update("Đang tự kiểm tra bản quyền trên YouTube (chờ xử lý xong)...", step=7, percent=98)
-                    copyright_res = check_copyright_youtube(yt_id, wait_s=900)
+                    copyright_res = check_copyright_youtube(yt_id, wait_s=900, min_wait_s=180)
                 print(f"[COPYRIGHT] {copyright_res.get('label')}", flush=True)
 
             # Check AniList whether series is 100% FULL (FINISHED & done_up_to >= total_episodes)
@@ -885,6 +889,11 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
             ep_range_str = f"Tập {ep_start}–{done_up_to}" if done_up_to > ep_start else f"Tập {ep_start}"
             review_id = f"{slug}_{rep.run_id or vn_now.strftime('%Y%m%d%H%M')}"
+            saved_priv = (
+                str(up.get("privacyStatus") or "").lower()
+                if args.upload and yt_url
+                else ("private" if pub_mode == "private" else ("public" if yt_url else "preview"))
+            ) or ("public" if yt_url else "preview")
             has_review_pub = False
             if review_eps:
                 has_review_pub = rep.publish_json(f"reviews/{review_id}.json", {
@@ -894,7 +903,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     "ep_range": ep_range_str,
                     "youtube_url": yt_url,
                     "youtube_id": yt_id,
-                    "privacy": "private" if pub_mode == "private" else ("public" if yt_url else "preview"),
+                    "privacy": saved_priv,
                     "episodes": review_eps,
                 })
 
@@ -913,7 +922,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 "duration_text": dur_text,
                 "copyright": copyright_res or None,
                 "publish_mode": pub_mode,
-                "privacy": "private" if pub_mode == "private" else ("public" if yt_url else "preview"),
+                "privacy": saved_priv,
                 "youtube_url": yt_url,
                 "youtube_id": yt_id,
                 "status": status_text,
@@ -933,7 +942,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
             if yt_url:
                 done_note += (
                     " Đã đăng Riêng tư & quét bản quyền trên YouTube."
-                    if pub_mode == "private"
+                    if saved_priv == "private"
                     else " Đã qua test bản quyền & đăng công khai YouTube (tắt chuông)."
                 )
             if clean_res["cleaned"]:

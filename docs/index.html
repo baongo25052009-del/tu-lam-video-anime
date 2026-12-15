@@ -595,7 +595,19 @@
       padding: 12px 15px; border-bottom: 1px solid var(--line);
     }
     .modal-head strong { font-size: 14.5px; color: #fff; }
+    .modal-player-wrap { position: relative; width: 100%; background: #000; }
+    .modal-iframe { width: 100%; aspect-ratio: 16 / 9; max-height: 70dvh; border: 0; display: block; background: #000; }
     .modal video { width: 100%; max-height: 70dvh; background: #000; display: block; }
+    .modal-foot {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line);
+    }
+    .rev-iframe { width: 100%; aspect-ratio: 16 / 9; max-height: 44dvh; border: 0; border-radius: 10px; display: block; background: #000; }
+    .legacy-note {
+      font-size: 12.5px; color: var(--ink-2); background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--line); padding: 7px 10px; border-radius: 8px;
+      margin: 0 0 9px; line-height: 1.45;
+    }
     .pick-body { padding: 14px 15px 16px; display: flex; flex-direction: column; gap: 12px; }
     .pick-info { display: flex; gap: 12px; align-items: flex-start; }
     .pick-cover { width: 58px; height: 86px; object-fit: cover; border-radius: 8px; background: #1c2333; flex-shrink: 0; }
@@ -882,6 +894,7 @@
               </details>
               <div class="job-acts">
                 <button id="btnRefresh1" class="btn btn-secondary btn-sm" type="button">Làm mới trạng thái</button>
+                <button id="btnWatchFromJob1" class="btn btn-primary btn-sm hidden" type="button">▶ Xem video</button>
                 <button id="btnResume1" class="btn btn-primary btn-sm hidden" type="button">Tiếp tục từ bước bị lỗi</button>
                 <button id="btnRetry1" class="btn btn-secondary btn-sm hidden" type="button">Chạy lại từ đầu</button>
                 <button id="btnReviewFromJob1" class="btn btn-info btn-sm hidden" type="button">Duyệt bản dựng</button>
@@ -928,8 +941,10 @@
               </details>
               <div class="job-acts">
                 <button id="btnRefresh2" class="btn btn-secondary btn-sm" type="button">Làm mới trạng thái</button>
+                <button id="btnWatchFromJob2" class="btn btn-primary btn-sm hidden" type="button">▶ Xem video</button>
                 <button id="btnResume2" class="btn btn-primary btn-sm hidden" type="button">Tiếp tục từ bước bị lỗi</button>
                 <button id="btnRetry2" class="btn btn-secondary btn-sm hidden" type="button">Chạy lại từ đầu</button>
+                <button id="btnReviewFromJob2" class="btn btn-info btn-sm hidden" type="button">Duyệt bản dựng</button>
                 <a id="linkRun2" class="btn btn-secondary btn-sm hidden" target="_blank" rel="noopener">Nhật ký gốc ↗</a>
                 <button id="btnStop2" class="btn btn-danger btn-sm hidden" type="button">■ Dừng Máy 2</button>
                 <button id="btnForceStop2" class="btn btn-danger btn-sm hidden" type="button">■ Ép dừng ngay</button>
@@ -1334,13 +1349,17 @@
   </div>
 
   <!-- Modal: Xem thử video -->
-  <div id="videoModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div id="videoModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-box wide">
       <div class="modal-head">
-        <strong id="modalTitle">Xem thử video</strong>
+        <strong id="modalTitle">Xem video</strong>
         <button id="btnCloseModal" class="btn btn-secondary btn-sm" type="button">Đóng</button>
       </div>
-      <video id="modalPlayer" controls playsinline></video>
+      <div class="modal-player-wrap">
+        <iframe id="modalYtFrame" class="modal-iframe hidden" title="Trình phát YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        <video id="modalPlayer" class="hidden" controls playsinline></video>
+      </div>
+      <div id="modalFoot" class="modal-foot hidden"></div>
     </div>
   </div>
 
@@ -1890,12 +1909,26 @@
         const canRes = Boolean(isErr && !srv.busy && liveSt.resumable && liveSt.anime);
         $(`btnResume${n}`).classList.toggle("hidden", !canRes);
         $(`btnRetry${n}`).classList.toggle("hidden", !(isErr && !srv.busy && !liveSt.resumable && liveSt.anime));
-        if (n === 1 && $("btnReviewFromJob1")) {
+        const watchBtn = $(`btnWatchFromJob${n}`);
+        if (watchBtn) {
+          const histMatch = isDone ? [...(s1.data?.completed || []), ...(s2.history || [])].find(c => c.youtube_url && String(c.anime || "").toLowerCase() === String(liveSt.anime || "").toLowerCase()) : null;
+          const jobYtUrl = liveSt.youtube_url || histMatch?.youtube_url || "";
+          const jobYtId = _extractYtId(jobYtUrl);
+          watchBtn.classList.toggle("hidden", !(isDone && jobYtId));
+          if (jobYtId) {
+            watchBtn.dataset.ytId = jobYtId;
+            watchBtn.dataset.ytUrl = jobYtUrl;
+            watchBtn.dataset.title = liveSt.anime || histMatch?.title || "Video";
+            watchBtn.dataset.priv = histMatch?.privacy || liveSt.publish_mode || "public";
+          }
+        }
+        const revBtn = $(`btnReviewFromJob${n}`);
+        if (revBtn) {
           const revHit = isDone ? [...(s1.data?.completed || []), ...(s2.history || [])].find(c => (c.review_id || c._demo_review) && String(c.anime || "").toLowerCase() === String(liveSt.anime || "").toLowerCase()) : null;
-          $("btnReviewFromJob1").classList.toggle("hidden", !revHit);
+          revBtn.classList.toggle("hidden", !revHit);
           if (revHit) {
-            $("btnReviewFromJob1").dataset.jobId = revHit.review_id || revHit.id;
-            $("btnReviewFromJob1").dataset.anime = revHit.anime || "";
+            revBtn.dataset.jobId = revHit.review_id || revHit.id;
+            revBtn.dataset.anime = revHit.anime || "";
           }
         }
 
@@ -1975,6 +2008,8 @@
         $(`errDrawer${n}`).classList.add("hidden");
         $(`btnResume${n}`).classList.add("hidden");
         $(`btnRetry${n}`).classList.add("hidden");
+        $(`btnWatchFromJob${n}`)?.classList.add("hidden");
+        $(`btnReviewFromJob${n}`)?.classList.add("hidden");
         $(`logBox${n}`).classList.add("hidden");
       }
 
@@ -2192,8 +2227,11 @@
           ? `<span class="pill pill-ok">Tệp: Đã xóa tệp gốc &amp; tạm</span>`
           : `<span class="pill pill-neutral">Tệp: Giữ lại (chưa đủ bộ)</span>`;
 
+        const trackedYtId = _extractYtId(it.youtube_url || it.youtube_id || "");
         const actionBtn = isFull
-          ? (it.youtube_url ? `<a class="btn btn-secondary btn-sm" href="${escA(it.youtube_url)}" target="_blank" rel="noopener">Mở YouTube ↗</a>` : "")
+          ? (trackedYtId
+              ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" type="button" onclick="window.openPreview('${escA(trackedYtId)}','${escA(it.anime)}','${escA(it.youtube_url)}','public')">▶ Xem video</button><a class="btn btn-secondary btn-sm" href="${escA(it.youtube_url)}" target="_blank" rel="noopener">Mở YouTube ↗</a></div>`
+              : (it.youtube_url ? `<a class="btn btn-secondary btn-sm" href="${escA(it.youtube_url)}" target="_blank" rel="noopener">Mở YouTube ↗</a>` : ""))
           : hasNewAired
             ? `<button class="btn btn-primary btn-sm" type="button" onclick="window.continueSeries('${escA(it.anime)}',${nextEp},${endNext})">${endNext === nextEp ? `Làm tập ${nextEp}` : `Làm tập ${nextEp}–${endNext}`}</button>`
             : `<span class="pill pill-neutral" style="flex-shrink:0">Chờ tập ${nextEp}</span>`;
@@ -2206,6 +2244,14 @@
           <div class="track-facts">${vidPill}${epPill}${filePill}</div>
         </div>`;
       }).join("");
+    }
+
+    function _extractYtId(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+      const m = s.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,})/);
+      return m ? m[1] : "";
     }
 
     function renderMergedCompleted() {
@@ -2223,34 +2269,47 @@
         addItem({
           id: "terror_man_ep1_8", anime: "Terror Man",
           title: "Thanh Niên Có Đôi Mắt Nhìn Thấy Tương Lai Thảm Họa | Tóm Tắt Anime Full",
-          episodes: 8, duration_text: "53 phút 06 giây",
-          youtube_url: "https://youtu.be/5XVqflbdlHg",
+          episodes: 8, ep_range: "Tập 1–8", duration_text: "53 phút 06 giây",
+          youtube_url: "https://youtu.be/5XVqflbdlHg", youtube_id: "5XVqflbdlHg", privacy: "public",
           status: "Đã đăng công khai (không báo người đăng ký cũ)", created_at: "13/12/2026",
           series_full: true, cleaned_full: true
         }, false);
       }
 
+      // Sort playable videos first, then local previews, then removed/blocked items
+      const rankItem = (it) => {
+        const yId = _extractYtId(it.youtube_id || it.youtube_url);
+        const p = String(it.privacy || it.copyright?.privacy || (yId ? "public" : "preview")).toLowerCase();
+        if (yId && p !== "removed") return 0;
+        if (p !== "removed") return 1;
+        return 2;
+      };
+      merged.sort((a, b) => rankItem(a) - rankItem(b));
+
       $("doneCount").textContent = `${merged.length} video`;
       $("navDoneCnt").textContent = String(merged.length);
       $("doneList").innerHTML = merged.map((item) => {
-        const hasThumb = Boolean(item._demo_thumb);
+        const ytId = _extractYtId(item.youtube_id || item.youtube_url);
+        const priv = String(item.privacy || item.copyright?.privacy || (ytId ? "public" : "preview")).toLowerCase();
         const revKey = item.review_id || (item._demo_review ? item.id : "");
         const hasReview = Boolean(revKey);
-        const thumbSrc = item._demo_thumb || "";
-        const thumb = hasThumb
-          ? `<div class="vthumb-wrap" onclick="window.openReviewModal('${escA(revKey || item.id)}','${escA(item.anime)}')">
-               <img class="vthumb" src="${thumbSrc}" alt="${escA(item.anime)}" loading="lazy" />
+        const ytUrl = item.youtube_url || (ytId ? `https://youtu.be/${ytId}` : "");
+        const thumbSrc = item._demo_thumb || (ytId ? `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg` : "");
+        const thumbClick = ytId
+          ? `window.openPreview('${escA(ytId)}','${escA(item.anime || item.title)}','${escA(ytUrl)}','${escA(priv)}')`
+          : `window.openReviewModal('${escA(revKey || item.id)}','${escA(item.anime)}')`;
+        const thumb = thumbSrc
+          ? `<div class="vthumb-wrap" onclick="${thumbClick}" role="button" tabindex="0" aria-label="Xem video ${escA(item.anime || item.title)}">
+               <img class="vthumb" src="${thumbSrc}" alt="${escA(item.anime || item.title)}" loading="lazy" />
                <div class="vplay"><span>▶</span></div>
              </div>`
           : "";
 
         // YouTube visibility badge
-        const ytId = item.youtube_id || (String(item.youtube_url || "").match(/(?:youtu\.be\/|v=)([A-Za-z0-9_-]{6,})/) || [])[1] || "";
-        const priv = String(item.privacy || item.copyright?.privacy || (item.youtube_url ? "public" : "preview")).toLowerCase();
-        const ytStatus = !item.youtube_url
+        const ytStatus = !ytUrl
           ? (priv === "removed"
               ? `<span class="pill pill-danger">YouTube: Đã gỡ (dính bản quyền)</span>`
-              : `<span class="pill pill-warn">YouTube: Chưa đăng (bản xem trước)</span>`)
+              : `<span class="pill pill-warn">YouTube: Chưa đăng (bản dựng cũ)</span>`)
           : priv === "private"
             ? `<span class="pill pill-info">YouTube: Riêng tư</span>`
             : `<span class="pill pill-ok">YouTube: Công khai (tắt chuông)</span>`;
@@ -2258,7 +2317,7 @@
         // Strict 4-state copyright badge: Chưa kiểm tra | Đang kiểm tra | Đã có kết quả | Kiểm tra thất bại
         const cr = item.copyright || null;
         let crHtml = "";
-        if (item.youtube_url || cr) {
+        if (ytUrl || cr) {
           let crCls = "pill-neutral", crTxt = "Chưa kiểm tra";
           if (!cr || cr.state === "unchecked") {
             crCls = "pill-neutral"; crTxt = "Chưa kiểm tra";
@@ -2281,12 +2340,24 @@
           ? `<div class="claim-box"><strong>Đoạn bị khiếu nại:</strong> ${segs.map(g => esc(typeof g === "string" ? g : `${g.start}–${g.end}${g.note ? ` (${g.note})` : ""}`)).join(" · ")}</div>`
           : "";
 
-        const epRangeTxt = item.ep_range || (item.episodes ? `Tập 1–${item.episodes}` : "");
-        const reviewBtn = hasReview
-          ? `<button class="btn ${!item.youtube_url ? "btn-primary" : "btn-info"} btn-sm" type="button" onclick="window.openReviewModal('${escA(revKey)}','${escA(item.anime)}')">Duyệt bản dựng</button>`
+        const unhostedNote = !ytUrl && !item._demo_review
+          ? (priv === "removed"
+              ? `<div class="legacy-note">Video đã bị gỡ khỏi YouTube do dính bản quyền chặn xem và đã đưa vào danh sách tránh tự động.</div>`
+              : `<div class="legacy-note">Bản dựng cũ trước khi tắt máy ảo nên chưa có link phát trên web — bấm <strong>Dựng lại trên Cloud 24/7</strong> để tạo bản xem trực tiếp &amp; lưu YouTube.</div>`)
           : "";
-        const ytBtn = item.youtube_url
-          ? `<a class="btn btn-primary btn-sm" href="${escA(item.youtube_url)}" target="_blank" rel="noopener">Mở YouTube ↗</a>`
+
+        const epRangeTxt = item.ep_range || (item.episodes ? `Tập 1–${item.episodes}` : "");
+        const watchBtn = ytId
+          ? `<button class="btn btn-primary btn-sm" type="button" onclick="window.openPreview('${escA(ytId)}','${escA(item.anime || item.title)}','${escA(ytUrl)}','${escA(priv)}')">▶ Xem video</button>`
+          : "";
+        const rebuildBtn = (!ytUrl && priv !== "removed" && !item._demo_review && item.anime)
+          ? `<button class="btn btn-primary btn-sm" type="button" onclick="window.continueSeries('${escA(item.anime)}',1,0)">Dựng lại trên Cloud 24/7</button>`
+          : "";
+        const reviewBtn = hasReview
+          ? `<button class="btn ${!ytUrl && !rebuildBtn ? "btn-primary" : "btn-info"} btn-sm" type="button" onclick="window.openReviewModal('${escA(revKey)}','${escA(item.anime)}')">Duyệt bản dựng</button>`
+          : "";
+        const ytBtn = ytUrl
+          ? `<a class="btn btn-secondary btn-sm" href="${escA(ytUrl)}" target="_blank" rel="noopener">Mở YouTube ↗</a>`
           : "";
         const studioBtn = ytId
           ? `<a class="btn btn-secondary btn-sm" href="https://studio.youtube.com/video/${encodeURIComponent(ytId)}/copyright" target="_blank" rel="noopener">Mở YouTube Studio ↗</a>`
@@ -2300,8 +2371,8 @@
           <div>
             <h3>${esc(item.anime || item.title)}${item.title && item.anime && item.title !== item.anime ? ` <span style="font-weight:500;color:var(--ink-2);font-size:13px">— ${esc(item.title)}</span>` : ""}</h3>
             <div class="vmeta">${ytStatus}${crHtml}${epRangeTxt ? `<span>${esc(epRangeTxt)}</span>` : ""}${item.duration_text ? `<span>${esc(item.duration_text)}</span>` : ""}${item.created_at ? `<span>${esc(item.created_at)}</span>` : ""}${checkedNote}</div>
-            ${claimHtml}
-            <div class="vacts">${reviewBtn}${ytBtn}${crBtn}${studioBtn}</div>
+            ${claimHtml}${unhostedNote}
+            <div class="vacts">${watchBtn}${rebuildBtn}${reviewBtn}${ytBtn}${crBtn}${studioBtn}</div>
           </div>
         </article>`;
       }).join("");
@@ -2568,6 +2639,18 @@
       return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
     }
 
+    function _epStartOffset(idx) {
+      if (!reviewData?.episodes?.length || idx <= 0) return 0;
+      let off = 0;
+      for (let i = 0; i < idx; i++) {
+        const e = reviewData.episodes[i];
+        const d = Number(e.duration_sec || 0);
+        if (d > 0) off += d;
+        else if (e.beats?.length) off += Number(e.beats[e.beats.length - 1].end || 0);
+      }
+      return Math.floor(off);
+    }
+
     function renderReviewEpisode(idx) {
       if (!reviewData || !reviewData.episodes?.length) return;
       reviewEpIdx = Math.max(0, Math.min(reviewData.episodes.length - 1, idx));
@@ -2576,15 +2659,18 @@
         `<button type="button" class="qchip ${i === reviewEpIdx ? "active" : ""}" onclick="window.selectReviewEp(${i})">${esc(e.label || `Tập ${e.ep}`)}</button>`
       ).join("");
 
+      const ytIdRev = _extractYtId(reviewData.youtube_id || reviewData.youtube_url || "");
+      const ytUrlRev = reviewData.youtube_url || (ytIdRev ? `https://youtu.be/${ytIdRev}` : "");
       const vidSrc = ep.demo_video_url || ep.video_url || "";
+      const epOff = _epStartOffset(reviewEpIdx);
       const playerHtml = vidSrc || (IS_DEMO && ep.has_video)
         ? `<video id="reviewPlayer" class="rev-video" controls playsinline src="${escA(vidSrc)}"></video>`
-        : `<div class="rev-audio-box">
-            <div class="rev-audio-head"><span class="pill pill-info">Bản dựng Cloud 24/7</span></div>
-            <div class="sec-note">${reviewData.youtube_url
-              ? "Video lưu trực tiếp trên YouTube (chế độ Riêng tư / Công khai) — bấm Mở YouTube bên dưới để xem hình kèm đối chiếu từng câu lời kể theo mốc giây."
-              : "Bản dựng Cloud không giữ tệp MP4 công khai trên GitHub để bảo vệ bản quyền; lời kể từng mốc giây và kết quả kiểm tra âm thanh hiển thị đầy đủ bên dưới."}</div>
-          </div>`;
+        : ytIdRev
+          ? `<iframe id="reviewYtFrame" class="rev-iframe" title="Trình phát YouTube duyệt bản dựng" src="https://www.youtube.com/embed/${encodeURIComponent(ytIdRev)}?${epOff > 0 ? `start=${epOff}&` : ""}rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`
+          : `<div class="rev-audio-box">
+              <div class="rev-audio-head"><span class="pill pill-warn">Bản dựng cũ chưa có link phát</span></div>
+              <div class="sec-note">Video này được dựng trước khi tắt máy ảo cũ nên chỉ còn dữ liệu lời kể từng mốc giây bên dưới. Bấm <strong>Dựng lại trên Cloud 24/7</strong> để có video phát trực tiếp trên web &amp; YouTube.</div>
+            </div>`;
 
       let audioHtml = "";
       if (!ep.audio_analyzed) {
@@ -2616,16 +2702,20 @@
           ).join("")
         : `<div class="sec-note">Không tìm thấy lời kể có mốc thời gian cho tập này.</div>`;
 
-      const ytIdRev = reviewData.youtube_id || (String(reviewData.youtube_url || "").match(/(?:youtu\.be\/|v=)([A-Za-z0-9_-]{6,})/) || [])[1] || "";
-      const footHtml = reviewData.youtube_url
-        ? `<div class="rev-foot"><span class="pill pill-ok">${reviewData.privacy === "private" ? "Bản Riêng tư trên YouTube" : "Đã đăng YouTube"}</span><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="${escA(reviewData.youtube_url)}" target="_blank" rel="noopener">Mở YouTube ↗</a>${ytIdRev ? `<a class="btn btn-secondary btn-sm" href="https://studio.youtube.com/video/${encodeURIComponent(ytIdRev)}/edit" target="_blank" rel="noopener">Mở YouTube Studio ↗</a>` : ""}</div></div>`
-        : `<div class="rev-foot">
-            <span class="sec-note">Duyệt xong rồi quyết định đăng:</span>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn btn-secondary btn-sm" type="button" onclick="window.uploadCompleted('${escA(reviewData.job_id)}','private')">Đăng riêng tư</button>
-              <button class="btn btn-primary btn-sm" type="button" onclick="window.uploadCompleted('${escA(reviewData.job_id)}','public')">Đăng công khai (tắt chuông)</button>
-            </div>
-          </div>`;
+      const footHtml = ytUrlRev
+        ? `<div class="rev-foot"><span class="pill pill-ok">${reviewData.privacy === "private" ? "Bản Riêng tư trên YouTube" : "Đã đăng YouTube"}</span><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="${escA(ytUrlRev)}" target="_blank" rel="noopener">Mở YouTube ↗</a>${ytIdRev ? `<a class="btn btn-secondary btn-sm" href="https://studio.youtube.com/video/${encodeURIComponent(ytIdRev)}/edit" target="_blank" rel="noopener">Mở YouTube Studio ↗</a>` : ""}</div></div>`
+        : (IS_DEMO
+            ? `<div class="rev-foot">
+                <span class="sec-note">Duyệt xong rồi quyết định đăng:</span>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="btn btn-secondary btn-sm" type="button" onclick="window.uploadCompleted('${escA(reviewData.job_id)}','private')">Đăng riêng tư</button>
+                  <button class="btn btn-primary btn-sm" type="button" onclick="window.uploadCompleted('${escA(reviewData.job_id)}','public')">Đăng công khai (tắt chuông)</button>
+                </div>
+              </div>`
+            : `<div class="rev-foot">
+                <span class="sec-note">Cần video phát trực tiếp?</span>
+                <button class="btn btn-primary btn-sm" type="button" onclick="closeReviewModal();window.continueSeries('${escA(reviewData.anime || "")}',1,0)">Dựng lại trên Cloud 24/7</button>
+              </div>`);
 
       $("reviewBody").innerHTML = `
         <div class="rev-eps">${epTabs}</div>
@@ -2656,9 +2746,14 @@
     window.seekReviewTo = (sec) => {
       const target = Math.max(0, Number(sec || 0));
       const vp = $("reviewPlayer");
+      const ytFrame = $("reviewYtFrame");
+      const ytIdRev = _extractYtId(reviewData?.youtube_id || reviewData?.youtube_url || "");
       if (vp) {
         try { vp.currentTime = target; } catch (_) {}
         vp.play().catch(() => {});
+      } else if (ytFrame && ytIdRev) {
+        const absSec = Math.max(0, Math.floor(_epStartOffset(reviewEpIdx) + target));
+        ytFrame.src = `https://www.youtube.com/embed/${encodeURIComponent(ytIdRev)}?start=${absSec}&autoplay=1&rel=0`;
       }
       const nodes = $("reviewBeats")?.querySelectorAll(".rev-beat") || [];
       nodes.forEach(n => {
@@ -2702,6 +2797,8 @@
     function closeReviewModal() {
       const vp = $("reviewPlayer");
       if (vp) { vp.pause(); vp.removeAttribute("src"); vp.load(); }
+      const ytFrame = $("reviewYtFrame");
+      if (ytFrame) ytFrame.src = "about:blank";
       $("reviewModal").classList.add("hidden");
     }
 
@@ -2743,10 +2840,41 @@
       }
     }
 
-    window.openPreview = () => toast("Video đang được lưu trên YouTube — bấm Mở YouTube ↗ để xem.");
+    window.openPreview = (ytIdOrUrl, title, ytUrl, priv) => {
+      const ytId = _extractYtId(ytIdOrUrl || ytUrl);
+      const modalTitle = $("modalTitle");
+      const ytFrame = $("modalYtFrame");
+      const vp = $("modalPlayer");
+      const foot = $("modalFoot");
+      if (modalTitle) modalTitle.textContent = title || "Xem video";
+      if (ytId) {
+        vp.pause(); vp.removeAttribute("src"); vp.classList.add("hidden");
+        ytFrame.src = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&rel=0`;
+        ytFrame.classList.remove("hidden");
+        const directUrl = ytUrl || `https://youtu.be/${ytId}`;
+        const note = String(priv || "").toLowerCase() === "private"
+          ? `<span class="sec-note">Video đang ở chế độ Riêng tư — nếu không hiện hình trong khung, bấm <strong>Mở trên YouTube ↗</strong> để xem bằng tài khoản kênh.</span>`
+          : `<span class="sec-note">Đang phát trực tiếp từ YouTube</span>`;
+        foot.innerHTML = `${note}<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="${escA(directUrl)}" target="_blank" rel="noopener">Mở trên YouTube ↗</a><a class="btn btn-secondary btn-sm" href="https://studio.youtube.com/video/${encodeURIComponent(ytId)}/edit" target="_blank" rel="noopener">YouTube Studio ↗</a></div>`;
+        foot.classList.remove("hidden");
+      } else if (ytIdOrUrl && /^https?:\/\//i.test(String(ytIdOrUrl))) {
+        ytFrame.src = "about:blank"; ytFrame.classList.add("hidden");
+        vp.src = String(ytIdOrUrl);
+        vp.classList.remove("hidden");
+        vp.play().catch(() => {});
+        foot.innerHTML = "";
+        foot.classList.add("hidden");
+      } else {
+        return toast("Video này chưa có link phát trên YouTube.");
+      }
+      $("videoModal").classList.remove("hidden");
+    };
     function closeModal() {
+      const ytFrame = $("modalYtFrame");
+      if (ytFrame) { ytFrame.src = "about:blank"; ytFrame.classList.add("hidden"); }
       const v = $("modalPlayer");
-      v.pause(); v.removeAttribute("src"); v.load();
+      v.pause(); v.removeAttribute("src"); v.load(); v.classList.add("hidden");
+      $("modalFoot")?.classList.add("hidden");
       $("videoModal").classList.add("hidden");
     }
     window.openThumbStudio = () => toast("Ảnh bìa AI 3 mẫu được AI tự chọn mẫu tốt nhất và gắn trực tiếp khi đăng YouTube.");
@@ -2772,6 +2900,10 @@
     $("btnStop1").onclick = () => stopCloudServer(s1, false);
     $("btnForceStop1").onclick = () => stopCloudServer(s1, true);
     $("btnRefresh1").onclick = () => { toast("Đang làm mới trạng thái Máy chủ 1 (ARM64)..."); pollServer1(true).then(syncAllStatuses); };
+    $("btnWatchFromJob1").onclick = () => {
+      const b = $("btnWatchFromJob1");
+      window.openPreview(b.dataset.ytId, b.dataset.title, b.dataset.ytUrl, b.dataset.priv);
+    };
     $("btnResume1").onclick = () => handleResumeCloud(s1);
     $("btnRetry1").onclick = () => {
       if (isResuming || !s1.live?.anime) return;
@@ -2780,12 +2912,17 @@
     };
     $("btnReviewFromJob1").onclick = () => window.openReviewModal($("btnReviewFromJob1").dataset.jobId, $("btnReviewFromJob1").dataset.anime);
     $("btnRefresh2").onclick = () => { toast("Đang làm mới trạng thái Máy chủ 2 (x64)..."); pollServer2(true).then(syncAllStatuses); };
+    $("btnWatchFromJob2").onclick = () => {
+      const b = $("btnWatchFromJob2");
+      window.openPreview(b.dataset.ytId, b.dataset.title, b.dataset.ytUrl, b.dataset.priv);
+    };
     $("btnResume2").onclick = () => handleResumeCloud(s2);
     $("btnRetry2").onclick = () => {
       if (isResuming || !s2.live?.anime) return;
       const st = s2.live;
       startJob(st.anime, st.selected_start || 1, st.selected_end || 0, "", "cloud", "manual", st.publish_mode || "public", false);
     };
+    $("btnReviewFromJob2").onclick = () => window.openReviewModal($("btnReviewFromJob2").dataset.jobId, $("btnReviewFromJob2").dataset.anime);
     $("btnStop2").onclick = () => stopCloudServer(s2, false);
     $("btnForceStop2").onclick = () => stopCloudServer(s2, true);
 

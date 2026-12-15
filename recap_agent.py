@@ -551,31 +551,55 @@ class CopyrightBlockedError(RuntimeError):
         self.check_result = check_result
 
 
+def _parse_json_output(raw: str) -> dict[str, Any] | None:
+    for ln in reversed((raw or "").splitlines()):
+        s = ln.strip()
+        if s.startswith("{"):
+            try:
+                obj = json.loads(s)
+                if isinstance(obj, dict):
+                    return obj
+            except Exception:
+                pass
+    return None
+
+
 def delete_youtube_video(video_id: str) -> bool:
     """Delete a YouTube video (used to clean up temporary private copyright-test uploads)."""
     if not video_id:
         return False
     try:
         r = subprocess.run(
-            ["python3", str(YT_UPLOADER), "delete", "--video-id", video_id],
+            ["python3", str(YT_UPLOADER), "delete", f"--video-id={video_id}"],
             capture_output=True, text=True, timeout=60,
         )
-        data = json.loads(r.stdout.strip().splitlines()[-1]) if r.stdout.strip() else {}
+        data = _parse_json_output(r.stdout) or {}
         return bool(data.get("deleted"))
     except Exception:
         return False
 
 
-def check_copyright_youtube(video_id: str, wait_s: int = 0) -> dict[str, Any]:
+def check_copyright_youtube(video_id: str, wait_s: int = 0, min_wait_s: int = 0) -> dict[str, Any]:
     """Read-only YouTube copyright check (rejection / Content ID country blocks). Never touches privacy."""
     if not video_id:
         return {"verdict": "error", "label": "Chưa có mã video YouTube"}
     try:
+        cmd = [
+            "python3", str(YT_UPLOADER), "check",
+            f"--video-id={video_id}",
+            f"--wait={int(wait_s)}",
+        ]
+        if int(min_wait_s) > 0:
+            cmd.append(f"--min-wait={int(min_wait_s)}")
         r = subprocess.run(
-            ["python3", str(YT_UPLOADER), "check", "--video-id", video_id, "--wait", str(int(wait_s))],
-            capture_output=True, text=True, timeout=int(wait_s) + 120,
+            cmd,
+            capture_output=True, text=True, timeout=max(int(wait_s), int(min_wait_s)) + 150,
         )
-        return json.loads(r.stdout.strip().splitlines()[-1])
+        parsed = _parse_json_output(r.stdout)
+        if parsed is not None:
+            return parsed
+        err_msg = (r.stderr or r.stdout or f"exit {r.returncode}").strip().splitlines()[-1][:140]
+        return {"verdict": "error", "label": f"Lỗi kiểm tra bản quyền: {err_msg}", "video_id": video_id}
     except Exception as exc:
         return {"verdict": "error", "label": f"Lỗi kiểm tra bản quyền: {str(exc)[:120]}", "video_id": video_id}
 
@@ -716,8 +740,8 @@ def upload_youtube_clean(
         vid = str(res.get("video_id") or "")
         if vid:
             if on_progress:
-                on_progress("Đang chờ YouTube quét bản quyền bản Riêng tư...")
-            cr = check_copyright_youtube(vid, wait_s=900)
+                on_progress("Đang chờ YouTube quét Content ID & bản quyền bản Riêng tư (khoảng 7 phút)...")
+            cr = check_copyright_youtube(vid, wait_s=900, min_wait_s=(420 if test_copyright_first else 60))
             res["copyright"] = cr
             res["privacyStatus"] = "private"
             if test_copyright_first and str(cr.get("verdict") or "") in ("rejected", "blocked_vn", "blocked_some", "removed"):
@@ -726,6 +750,7 @@ def upload_youtube_clean(
         return res
 
     check_res: dict[str, Any] | None = None
+    verified_clean = not test_copyright_first
     if test_copyright_first:
         if on_progress:
             on_progress("Đang đăng bản riêng tư test bản quyền trên YouTube...")
@@ -739,8 +764,8 @@ def upload_youtube_clean(
         test_id = str(test_up.get("video_id") or "")
         if test_id:
             if on_progress:
-                on_progress("Đang chờ YouTube quét bản quyền bản riêng tư (tự xóa sau khi test)...")
-            check_res = check_copyright_youtube(test_id, wait_s=900)
+                on_progress("Đang chờ YouTube quét Content ID bản riêng tư (khoảng 7 phút, tự xóa sau khi test)...")
+            check_res = check_copyright_youtube(test_id, wait_s=900, min_wait_s=420)
             delete_youtube_video(test_id)
             verdict = str(check_res.get("verdict") or "")
             if verdict in ("rejected", "blocked_vn", "blocked_some", "removed"):
@@ -748,6 +773,21 @@ def upload_youtube_clean(
                     str(check_res.get("label") or "Video dính bản quyền YouTube"),
                     check_res,
                 )
+            verified_clean = (verdict == "clean")
+            if not verified_clean:
+                print(
+                    f"[COPYRIGHT] Pre-check không trả kết quả sạch ({verdict}: {check_res.get('label')}) — chuyển sang đăng Riêng tư để tránh bị chặn công khai.",
+                    flush=True,
+                )
+
+    if not verified_clean:
+        if on_progress:
+            on_progress("Chưa xác nhận xong bản quyền — tự chuyển sang đăng Riêng tư để kiểm tra an toàn...")
+        res = _yt_upload_raw(video_mp4, thumb_jpg, title, description, tags, privacy="private")
+        res["privacyStatus"] = "private"
+        if check_res:
+            res["copyright"] = check_res
+        return res
 
     if schedule_vn:
         tz_vn = timezone(timedelta(hours=7))
@@ -763,6 +803,16 @@ def upload_youtube_clean(
         on_progress("Đã qua test bản quyền! Đang đăng công khai (tắt thông báo người đăng ký cũ)...")
     res = _yt_upload_raw(video_mp4, thumb_jpg, title, description, tags, privacy="public")
     res["privacyStatus"] = "public"
+    pub_id = str(res.get("video_id") or "")
+    if pub_id and test_copyright_first:
+        if on_progress:
+            on_progress("Đang xác minh lại bản công khai trên YouTube (60 giây)...")
+        post_cr = check_copyright_youtube(pub_id, wait_s=120, min_wait_s=60)
+        if str(post_cr.get("verdict") or "") in ("rejected", "blocked_vn", "blocked_some", "removed"):
+            delete_youtube_video(pub_id)
+            raise CopyrightBlockedError(str(post_cr.get("label") or "Video dính bản quyền YouTube"), post_cr)
+        if str(post_cr.get("verdict") or "") == "clean":
+            check_res = post_cr
     if check_res:
         res["copyright"] = check_res
     return res

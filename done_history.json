@@ -1,9 +1,54 @@
 [
   {
+    "id": "terror_man_ep1_8",
+    "anime": "Terror Man",
+    "title": "Thanh Niên Có Đôi Mắt Nhìn Thấy Tương Lai Thảm Họa | Tóm Tắt Anime Full",
+    "episodes": 8,
+    "ep_range": "Tập 1–8",
+    "duration_sec": 3186,
+    "duration_text": "53 phút 06 giây",
+    "youtube_url": "https://youtu.be/5XVqflbdlHg",
+    "youtube_id": "5XVqflbdlHg",
+    "privacy": "public",
+    "status": "Đã đăng YouTube (tắt thông báo)",
+    "created_at": "13/12/2026",
+    "description": "",
+    "tags": "",
+    "copyright": {
+      "verdict": "clean",
+      "label": "Sạch bản quyền",
+      "checked_text": "07:33 15/12/2026",
+      "privacy": "public"
+    }
+  },
+  {
+    "id": "run_49331302374",
+    "anime": "Even the Student Council Has Its Holes!",
+    "title": "Tóm Tắt Trọn Bộ Even the Student Council Has Its Holes! (Seitokai ni mo Ana wa Aru!)",
+    "episodes": 10,
+    "ep_range": "Tập 1–10",
+    "duration_sec": 0,
+    "duration_text": "",
+    "youtube_url": "",
+    "youtube_id": "",
+    "privacy": "removed",
+    "status": "Đã gỡ khỏi YouTube (dính bản quyền - chặn toàn cầu)",
+    "created_at": "15/12/2026",
+    "description": "",
+    "tags": "",
+    "copyright": {
+      "verdict": "blocked_vn",
+      "label": "Bị chặn xem toàn cầu 249 quốc gia (đã tự gỡ & đưa vào danh sách tránh)",
+      "checked_text": "07:33 15/12/2026",
+      "privacy": "removed"
+    }
+  },
+  {
     "id": "job_3d0e6dd5",
     "anime": "Firefly Wedding",
     "title": "Tóm tắt trọn bộ Firefly Wedding: Mối tình đầy kịch tính và ám ảnh",
     "episodes": 1,
+    "ep_range": "Tập 1",
     "done_up_to": 10,
     "total_episodes": 12,
     "series_status": "RELEASING",
@@ -13,6 +58,7 @@
     "duration_text": "7 phút 37 giây",
     "youtube_url": "",
     "youtube_id": "",
+    "privacy": "preview",
     "status": "Đã làm xong (chưa đăng)",
     "created_at": "14/12/2026",
     "description": "Cùng khám phá câu chuyện tình yêu đầy sóng gió, những âm mưu và bí mật đen tối trong trọn bộ anime Firefly Wedding. Một tác phẩm không thể bỏ qua!",
@@ -24,6 +70,7 @@
     "anime": "Black Clover Season 2",
     "title": "Tóm Tắt Trọn Bộ Anime Black Clover Season 2: Cuộc Chiến Khốc Liệt Tại Mê Cung Kỳ Bí",
     "episodes": 8,
+    "ep_range": "Tập 1–8",
     "duration_sec": 3737.75,
     "duration_text": "1 giờ 02 phút",
     "youtube_url": "",
@@ -40,26 +87,5 @@
     },
     "privacy": "removed",
     "review_id": "job_b7be3931"
-  },
-  {
-    "id": "terror_man_ep1_8",
-    "anime": "Terror Man",
-    "title": "Thanh Niên Có Đôi Mắt Nhìn Thấy Tương Lai Thảm Họa | Tóm Tắt Anime Full",
-    "episodes": 8,
-    "duration_sec": 3186,
-    "duration_text": "53 phút 06 giây",
-    "youtube_url": "https://youtu.be/5XVqflbdlHg",
-    "youtube_id": "5XVqflbdlHg",
-    "status": "Đã đăng YouTube (tắt thông báo)",
-    "created_at": "13/12/2026",
-    "description": "",
-    "tags": "",
-    "copyright": {
-      "verdict": "error",
-      "label": "Not authorized yet. Run authorization first.\n",
-      "checked_text": "23:46 14/12/2026"
-    },
-    "ep_range": "Tập 1–8",
-    "privacy": "public"
   }
 ]

@@ -49,8 +49,22 @@ DEFAULT_REDIRECT_URI = "http://localhost"
 CHUNK_SIZE = 8 * 1024 * 1024  # 8 MB
 
 
+def _bootstrap_env_files() -> None:
+    """Restore client_secret.json and token.json from env secrets (chmod 600) on cloud runners."""
+    for env_key, dst in (
+        ("YOUTUBE_CLIENT_SECRET_JSON", CLIENT_SECRET_FILE),
+        ("YOUTUBE_TOKEN_JSON", TOKEN_FILE),
+    ):
+        val = os.environ.get(env_key, "").strip()
+        if val and not dst.exists():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_text(val, encoding="utf-8")
+            os.chmod(dst, stat.S_IRUSR | stat.S_IWUSR)
+
+
 def _require_client_creds() -> tuple[str, str, str]:
     """Return (client_id, client_secret, redirect_uri) from client_secret.json or env."""
+    _bootstrap_env_files()
     client_id = ""
     client_secret = ""
     redirect_uri = DEFAULT_REDIRECT_URI
@@ -330,6 +344,7 @@ def cmd_auth_finish(args: argparse.Namespace) -> None:
 
 
 def _get_valid_access_token(force_refresh: bool = False) -> str:
+    _bootstrap_env_files()
     if not TOKEN_FILE.exists():
         sys.stderr.write("Not authorized yet. Run authorization first.\n")
         sys.exit(1)
@@ -661,6 +676,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_check = sub.add_parser("check", help="Read-only copyright/processing check (never changes privacy)")
     p_check.add_argument("--video-id", required=True)
     p_check.add_argument("--wait", type=int, default=0, help="Max seconds to wait for YouTube processing")
+    p_check.add_argument("--min-wait", dest="min_wait", type=int, default=0, help="Min seconds to wait for Content ID scan before declaring clean")
     p_check.set_defaults(func=cmd_check)
 
     p_del = sub.add_parser("delete", help="Delete a YouTube video (used to remove private copyright-test or blocked uploads)")
@@ -671,6 +687,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def cmd_delete(args: argparse.Namespace) -> None:
+    _bootstrap_env_files()
     token = _get_valid_access_token()
     url = f"https://www.googleapis.com/youtube/v3/videos?id={urllib.parse.quote(args.video_id)}"
     req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"}, method="DELETE")
@@ -697,7 +714,7 @@ REASON_VI = {
 
 
 def _check_once(access_token: str, video_id: str) -> dict:
-    url = f"https://www.googleapis.com/youtube/v3/videos?part=status,contentDetails&id={video_id}"
+    url = f"https://www.googleapis.com/youtube/v3/videos?part=status,contentDetails,processingDetails&id={urllib.parse.quote(video_id)}"
     req = urllib.request.Request(url, headers={"Authorization": f"Bearer {access_token}"}, method="GET")
     with urllib.request.urlopen(req, timeout=30) as resp:
         payload = json.loads(resp.read().decode("utf-8"))
@@ -706,13 +723,16 @@ def _check_once(access_token: str, video_id: str) -> dict:
         return {"verdict": "removed", "label": "Video đã bị gỡ hoặc không còn tồn tại", "video_id": video_id}
     st = items[0].get("status", {})
     rr = (items[0].get("contentDetails", {}) or {}).get("regionRestriction") or {}
+    pd = items[0].get("processingDetails") or {}
     upload_status = st.get("uploadStatus", "")
+    proc_status = pd.get("processingStatus", "")
     reason = st.get("rejectionReason") or st.get("failureReason") or ""
     blocked = sorted(rr.get("blocked") or [])
     allowed = sorted(rr.get("allowed") or [])
     res = {
         "video_id": video_id,
         "upload_status": upload_status,
+        "processing_status": proc_status,
         "privacy": st.get("privacyStatus", ""),
         "reason": reason,
         "blocked_regions": blocked,
@@ -726,7 +746,7 @@ def _check_once(access_token: str, video_id: str) -> dict:
         res["verdict"] = "blocked_vn" if vn_blocked else "blocked_some"
         where = "Việt Nam" if vn_blocked else f"{len(blocked)} nước"
         res["label"] = f"Dính bản quyền: bị chặn xem ở {where}"
-    elif upload_status == "processed":
+    elif upload_status == "processed" and proc_status in ("", "succeeded"):
         res["verdict"] = "clean"
         res["label"] = "Sạch bản quyền"
     else:
@@ -736,14 +756,27 @@ def _check_once(access_token: str, video_id: str) -> dict:
 
 
 def cmd_check(args: argparse.Namespace) -> None:
-    deadline = time.time() + max(0, args.wait)
+    _bootstrap_env_files()
+    start_t = time.time()
+    deadline = start_t + max(0, args.wait)
+    min_deadline = start_t + max(0, min(args.min_wait, args.wait))
+    res: dict = {"verdict": "error", "label": "Không kiểm tra được bản quyền", "video_id": args.video_id}
     while True:
-        token = _get_valid_access_token()
         try:
+            token = _get_valid_access_token()
             res = _check_once(token, args.video_id)
         except urllib.error.HTTPError as exc:
             res = {"verdict": "error", "label": f"Lỗi kiểm tra (HTTP {exc.code})", "video_id": args.video_id}
-        if res["verdict"] != "processing" or time.time() >= deadline:
+        except Exception as exc:
+            res = {"verdict": "error", "label": f"Lỗi kiểm tra: {str(exc)[:140]}", "video_id": args.video_id}
+        # Stop immediately if blocked, rejected, or removed
+        if res["verdict"] in ("rejected", "blocked_vn", "blocked_some", "removed"):
+            break
+        now = time.time()
+        if now >= deadline:
+            break
+        # Keep polling during Content ID scan window even if upload_status already flipped to processed
+        if res["verdict"] == "clean" and now >= min_deadline:
             break
         time.sleep(30)
     res["checked_at"] = int(time.time())

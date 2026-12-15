@@ -35,7 +35,7 @@ jobs:
 
           vid = os.environ["VID"].strip()
           p = subprocess.run(
-              [sys.executable, "vendor/yt_uploader.py", "check", "--video-id", vid, "--wait", "0"],
+              [sys.executable, "vendor/yt_uploader.py", "check", f"--video-id={vid}", "--wait=0"],
               capture_output=True, text=True, check=False,
           )
           raw = (p.stdout or "").strip()
@@ -48,7 +48,7 @@ jobs:
                   except Exception:
                       pass
           if not res:
-              res = {"verdict": "error", "label": (p.stderr or raw or "Lỗi kiểm tra YouTube")[:160]}
+              res = {"verdict": "error", "label": (p.stderr or raw or "Lỗi kiểm tra YouTube").strip()[:160]}
           vn_now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)))
           res["checked_text"] = vn_now.strftime("%H:%M %d/%m/%Y")
 
@@ -59,6 +59,8 @@ jobs:
               if str(it.get("youtube_id") or "") == vid or vid in str(it.get("youtube_url") or ""):
                   it["copyright"] = res
                   it["youtube_id"] = vid
+                  if res.get("privacy"):
+                      it["privacy"] = res["privacy"]
                   updated = True
           if updated:
               hf.write_text(json.dumps(hist, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
