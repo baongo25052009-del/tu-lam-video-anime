@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "done",
   "run_id": "49526268897",
   "anime": "Sintel — Blender Foundation",
   "step": 7,
@@ -18,8 +18,8 @@
   "series_total_eps": 0,
   "publish_mode": "preview",
   "resumable": true,
-  "percent": 94,
-  "message": "Đang viết tiêu đề & mô tả YouTube thật thu hút...",
+  "percent": 100,
+  "message": "Đã dựng xong bản xem trước. Mở lượt chạy để tải MP4 khi gói video sẵn sàng.",
   "started_at": "18:11 15/12/2026",
   "updated_at": "18:48 15/12/2026",
   "logs": [
@@ -31,7 +31,8 @@
     "[18:22:43] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 1/1...",
     "[18:44:42] Đang tự kiểm tra lỗi hình & phụ đề tập 1/1...",
     "[18:46:07] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
-    "[18:48:53] Đang viết tiêu đề & mô tả YouTube thật thu hút..."
+    "[18:48:53] Đang viết tiêu đề & mô tả YouTube thật thu hút...",
+    "[18:48:56] Đã dựng xong bản xem trước. Mở lượt chạy để tải MP4 khi gói video sẵn sàng."
   ],
   "error": "",
   "error_summary": "",
