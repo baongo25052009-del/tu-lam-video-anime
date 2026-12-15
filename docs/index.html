@@ -3636,7 +3636,7 @@
         ? ep.beats.map((b, bi) =>
             `<button type="button" class="rev-beat" data-bi="${bi}" data-start="${b.start}" data-end="${b.end}" onclick="window.seekReviewTo(${b.start})">
               <span class="rev-ts">${_fmtMmSs(b.start)}</span>
-              <span>${esc(b.text)}</span>
+              <span>${esc(b.text)}${b.shots?.length ? `<small class="sec-note" style="display:block;margin-top:4px">Cảnh nguồn ${b.shots.map(s => _fmtMmSs(s.source_start) + "–" + _fmtMmSs(s.source_end)).join(" · ")}${b.visual_evidence ? " · " + esc(b.visual_evidence) : ""}</small>` : ""}</span>
             </button>`
           ).join("")
         : `<div class="sec-note">Không tìm thấy lời kể có mốc thời gian cho tập này.</div>`;
