@@ -2,8 +2,8 @@
   "status": "running",
   "run_id": "49511384978",
   "anime": "Chitose Is in the Ramune Bottle",
-  "step": 2,
-  "step_name": "Đọc lời thoại gốc",
+  "step": 3,
+  "step_name": "Xem cảnh & viết lời kể",
   "current_ep": 3,
   "completed_eps": 2,
   "total_eps": 5,
@@ -22,8 +22,8 @@
   "series_total_eps": 13,
   "publish_mode": "public",
   "resumable": true,
-  "percent": 48,
-  "message": "Đang đọc lời thoại & chụp khung hình tập 3/5...",
+  "percent": 51,
+  "message": "AI đang xem cảnh & viết lời kể tiếng Việt tập 3/5...",
   "started_at": "18:36 15/12/2026",
   "updated_at": "19:38 15/12/2026",
   "logs": [
@@ -44,7 +44,8 @@
     "[19:09:51] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 2/5...",
     "[19:17:52] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 2/5...",
     "[19:37:58] Đang tự kiểm tra lỗi hình & phụ đề tập 2/5...",
-    "[19:38:13] Đang đọc lời thoại & chụp khung hình tập 3/5..."
+    "[19:38:13] Đang đọc lời thoại & chụp khung hình tập 3/5...",
+    "[19:38:43] AI đang xem cảnh & viết lời kể tiếng Việt tập 3/5..."
   ],
   "error": "",
   "error_summary": "",
