@@ -18,16 +18,15 @@
     13
   ],
   "missing_eps": [],
-  "downloaded_eps": 5,
+  "downloaded_eps": 1,
   "series_total_eps": 12,
   "publish_mode": "public",
   "resumable": true,
-  "percent": 8,
-  "message": "Đang tải song song 12 tập (1–12)...",
+  "percent": 9,
+  "message": "Đã tải xong tập 2 (1381 MB) — hoàn thành 1/12 tập.",
   "started_at": "18:36 15/12/2026",
-  "updated_at": "21:28 15/12/2026",
+  "updated_at": "21:29 15/12/2026",
   "logs": [
-    "[18:36:14] Đang tải song song 5 tập (9–13)...",
     "[18:37:11] Đã tải xong tập 9 (1382 MB) — hoàn thành 1/5 tập.",
     "[18:37:12] Đã tải xong tập 11 (1379 MB) — hoàn thành 2/5 tập.",
     "[18:37:51] Đã tải xong tập 13 (1378 MB) — hoàn thành 3/5 tập.",
@@ -66,7 +65,8 @@
     "[21:28:13] Bộ Chitose Is in the Ramune Bottle dính bản quyền (Dính bản quyền: bị chặn xem ở Việt Nam) — đã xóa bản test riêng tư, tự bỏ qua và chuyển sang bộ khác!",
     "[21:28:14] Đang tự tìm bộ phim an toàn bản quyền chưa từng làm...",
     "[21:28:18] Đã chọn bộ an toàn bản quyền: Overgeared (toàn bộ 12 tập đã ra).",
-    "[21:28:19] Đang tải song song 12 tập (1–12)..."
+    "[21:28:19] Đang tải song song 12 tập (1–12)...",
+    "[21:29:05] Đã tải xong tập 2 (1381 MB) — hoàn thành 1/12 tập."
   ],
   "error": "",
   "error_summary": "",
