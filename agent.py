@@ -32,6 +32,7 @@ from recap_agent import (
     build_youtube_metadata,
     generate_episode_storyboard,
     render_episode,
+    review_narration,
     synth_voice,
     upload_youtube_clean,
     check_copyright_youtube,
@@ -783,16 +784,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         edit_report = audit_transformative_video(ep_mp4, float(t_sb.get("source_duration", 0)), t_sb)
                         if "warning" not in edit_report:
                             edit_report_path.write_text(json.dumps(edit_report, ensure_ascii=False), encoding="utf-8")
-                    beats_out = [
-                        {
-                            "idx": bi,
-                            "start": round(float(b.get("audio_start") or 0.0), 2),
-                            "end": round(float(b.get("audio_end") or 0.0), 2),
-                            "text": str(b.get("text") or "").strip(),
-                        }
-                        for bi, b in enumerate(t_sb.get("beats") or [], 1)
-                        if isinstance(b, dict)
-                    ]
+                    beats_out = review_narration(t_sb)
                     review_eps.append({
                         "ep": idx,
                         "label": f"Tập {ep_start + idx - 1}",
@@ -813,6 +805,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 if args.cleanup_raw:
                     vpath.unlink(missing_ok=True)
                     shutil.rmtree(ep_work / "tts", ignore_errors=True)
+                    shutil.rmtree(ep_work / "scene_evidence", ignore_errors=True)
                     shutil.rmtree(ep_work / "sheets" / "_frames", ignore_errors=True)
 
             rep.update("Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...", step=7, percent=91, ep_now=total_eps)

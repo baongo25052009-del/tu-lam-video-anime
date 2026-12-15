@@ -346,6 +346,52 @@ def cmd_tts(args: argparse.Namespace) -> None:
     }, indent=2, ensure_ascii=False))
 
 
+def _matched_shots(beat, beat_index, default_source, first_frame, end_frame, first_index, previous):
+    """Place measured speech over its selected camera takes without jumping past the action."""
+    clips = beat["clips"]
+    frames = end_frame - first_frame
+    spans = [c["end"] - c["start"] for c in clips]
+    if not clips or frames < len(clips) or min(spans) <= 0:
+        raise ValueError(f"Cụm {beat.get('phrase_id')} có số khung hình không hợp lệ.")
+    fps = 30
+    total = sum(spans)
+    if total < frames / fps * 0.72:
+        raise ValueError(f"Cụm {beat.get('phrase_id')} thiếu hình khớp cho {frames/fps:.1f}s lời đọc thực.")
+    # Preserve real motion where possible. Weight time by the available footage
+    # and round cumulative boundaries, so rounding cannot drift between phrases.
+    out = []
+    cursor = first_frame
+    cumulative = 0.0
+    is_flashback = bool(beat.get("is_intro") or beat.get("flashback"))
+    for i, (clip, span) in enumerate(zip(clips, spans)):
+        cumulative += span
+        stop = max(cursor+1, min(end_frame-(len(clips)-i-1), first_frame+round(frames*cumulative/total)))
+        length = (stop-cursor)/fps
+        speed = min(1.0, span/length)
+        take = min(span, length*speed)
+        focus = float(clip["focus"])
+        if not clip["start"] <= focus <= clip["end"]:
+            raise ValueError(f"Cụm {beat.get('phrase_id')} có điểm hành động ngoài cảnh.")
+        # Give an action a little lead-in. Hold a reaction nearer its onset.
+        lead = {"action": 0.50, "reaction": 0.32, "detail": 0.40}.get(beat["edit_role"], 0.5)
+        start = max(clip["start"], min(focus-take*lead, clip["end"]-take))
+        source = clip.get("source", default_source)
+        if not is_flashback and start < previous.get(source, -1) - 0.001:
+            raise ValueError(f"Cụm {beat.get('phrase_id')} dùng lại khung hình nguồn.")
+        if not is_flashback:
+            previous[source] = start+take
+        out.append({
+            "index": first_index+i, "beat_index": beat_index, "source": source,
+            "start": start, "src_end": start+take, "clip_span": span, "focus": focus,
+            "zoom": 1.0, "hflip": False, "speed": speed, "frames": stop-cursor,
+            "timeline_start": cursor/fps, "timeline_end": stop/fps, "render_dur": length,
+            "flashback": is_flashback, "is_intro": bool(beat.get("is_intro")),
+            "phrase_id": beat["phrase_id"], "edit_role": beat["edit_role"],
+        })
+        cursor = stop
+    return out
+
+
 def _build_shot_plan(sb: dict) -> list[dict]:
     """Expand storyboard beats into strictly chronological, ZERO-REPEAT 30fps shots (<= MAX_SHOT_SEC).
 
@@ -366,7 +412,12 @@ def _build_shot_plan(sb: dict) -> list[dict]:
             next_start = float(sb["beats"][b_idx + 1]["audio_start"])
             target_end_frame = round(next_start * 30)
         else:
-            target_end_frame = round((float(beat["audio_end"]) + 0.11) * 30)
+            target_end_frame = round(float(sb.get("audio_duration", float(beat["audio_end"]) + 0.11)) * 30)
+        if beat.get("phrase_id") and beat.get("edit_role"):
+            shots.extend(_matched_shots(beat, b_idx, default_src, cur_frame, target_end_frame,
+                                        len(shots), prev_global_end_by_src))
+            cur_frame = target_end_frame
+            continue
         beat_frames = max(15, target_end_frame - cur_frame)
         target_dur = beat_frames / 30.0
 
@@ -583,7 +634,7 @@ def cmd_render(args: argparse.Namespace) -> None:
         use_hflip = args.hflip if sh["hflip"] is None else bool(sh["hflip"])
 
         req_src_dur = sh["render_dur"] * speed
-        if sh["clip_span"] < req_src_dur and sh["clip_span"] > 0.6:
+        if not sh.get("phrase_id") and sh["clip_span"] < req_src_dur and sh["clip_span"] > 0.6:
             speed = max(0.76, sh["clip_span"] / sh["render_dur"])
 
         sw = max(out_w, int(round(out_w * zoom / 2.0)) * 2)
@@ -598,6 +649,14 @@ def cmd_render(args: argparse.Namespace) -> None:
             "eq=contrast=1.06:saturation=1.13:gamma=1.01:brightness=0.01",
             "fps=30",
         ]
+        if sh.get("phrase_id"):
+            vf_parts = [
+                f"trim=duration={sh['src_end']-sh['start']:.6f}",
+                f"setpts=(PTS-STARTPTS)/{speed:.8f}",
+                f"scale={out_w}:{out_h}:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos",
+                f"pad={out_w}:{out_h}:(ow-iw)/2:(oh-ih)/2", "setsar=1", "fps=30",
+                "tpad=stop_mode=clone:stop_duration=0.12",
+            ]
         if use_hflip:
             vf_parts.insert(1, "hflip")
 
