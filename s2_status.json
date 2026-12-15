@@ -29,11 +29,10 @@
   "publish_mode": "private",
   "resumable": true,
   "percent": 96,
-  "message": "Đang đăng ở chế độ Riêng tư lên YouTube (tắt thông báo)...",
+  "message": "Đang chờ YouTube quét Content ID & bản quyền bản Riêng tư (khoảng 7 phút)...",
   "started_at": "07:57 15/12/2026",
-  "updated_at": "10:31 15/12/2026",
+  "updated_at": "10:32 15/12/2026",
   "logs": [
-    "[08:54:12] Đang cắt ghép dựng hình 1080p tập 4/11...",
     "[08:56:46] Đang tự kiểm tra lỗi hình & phụ đề tập 4/11...",
     "[08:57:00] Đang đọc lời thoại & chụp khung hình tập 5/11...",
     "[08:59:34] AI đang xem cảnh & viết lời kể tiếng Việt tập 5/11...",
@@ -72,7 +71,8 @@
     "[10:30:12] Đang tự kiểm tra lỗi hình & phụ đề tập 11/11...",
     "[10:30:23] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
     "[10:31:04] Đang viết tiêu đề & mô tả YouTube thật thu hút...",
-    "[10:31:06] Đang đăng ở chế độ Riêng tư lên YouTube (tắt thông báo)..."
+    "[10:31:06] Đang đăng ở chế độ Riêng tư lên YouTube (tắt thông báo)...",
+    "[10:32:58] Đang chờ YouTube quét Content ID & bản quyền bản Riêng tư (khoảng 7 phút)..."
   ],
   "error": "",
   "error_summary": "",
