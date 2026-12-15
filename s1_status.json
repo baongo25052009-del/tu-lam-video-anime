@@ -2,8 +2,8 @@
   "status": "running",
   "run_id": "49558664079",
   "anime": "Nia Liston: The Merciless Maiden",
-  "step": 2,
-  "step_name": "Đọc lời thoại gốc",
+  "step": 3,
+  "step_name": "Xem cảnh & viết lời kể",
   "current_ep": 5,
   "completed_eps": 4,
   "total_eps": 11,
@@ -28,8 +28,8 @@
   "series_total_eps": 25,
   "publish_mode": "public",
   "resumable": true,
-  "percent": 45,
-  "message": "Đang đọc lời thoại & chụp khung hình tập 5/11...",
+  "percent": 46,
+  "message": "AI đang xem cảnh & viết lời kể tiếng Việt tập 5/11...",
   "started_at": "21:07 15/12/2026",
   "updated_at": "22:44 15/12/2026",
   "logs": [
@@ -68,7 +68,8 @@
     "[22:28:09] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 4/11...",
     "[22:33:17] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 4/11...",
     "[22:44:09] Đang tự kiểm tra lỗi hình & phụ đề tập 4/11...",
-    "[22:44:26] Đang đọc lời thoại & chụp khung hình tập 5/11..."
+    "[22:44:26] Đang đọc lời thoại & chụp khung hình tập 5/11...",
+    "[22:44:44] AI đang xem cảnh & viết lời kể tiếng Việt tập 5/11..."
   ],
   "error": "",
   "error_summary": "",
