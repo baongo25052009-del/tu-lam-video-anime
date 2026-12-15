@@ -4,7 +4,7 @@
   "anime": "Hello, I am a Witch and my Crush Wants me to Make a Love Potion!",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 8,
+  "current_ep": 9,
   "completed_eps": 12,
   "total_eps": 11,
   "selected_start": 1,
@@ -25,16 +25,15 @@
     12
   ],
   "missing_eps": [],
-  "downloaded_eps": 8,
+  "downloaded_eps": 9,
   "series_total_eps": 12,
   "publish_mode": "public",
   "resumable": true,
-  "percent": 16,
-  "message": "Đã tải xong tập 9 (893 MB) — hoàn thành 8/11 tập.",
+  "percent": 17,
+  "message": "Đã tải xong tập 7 (1376 MB) — hoàn thành 9/11 tập.",
   "started_at": "13:05 15/12/2026",
   "updated_at": "18:08 15/12/2026",
   "logs": [
-    "[15:30:48] AI đang xem cảnh & viết lời kể tiếng Việt tập 8/12...",
     "[15:34:56] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 8/12...",
     "[15:41:39] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 8/12...",
     "[16:01:23] Đang tự kiểm tra lỗi hình & phụ đề tập 8/12...",
@@ -73,7 +72,8 @@
     "[18:07:51] Đã tải xong tập 4 (1378 MB) — hoàn thành 5/11 tập.",
     "[18:07:55] Đã tải xong tập 5 (1380 MB) — hoàn thành 6/11 tập.",
     "[18:08:26] Đã tải xong tập 8 (882 MB) — hoàn thành 7/11 tập.",
-    "[18:08:30] Đã tải xong tập 9 (893 MB) — hoàn thành 8/11 tập."
+    "[18:08:30] Đã tải xong tập 9 (893 MB) — hoàn thành 8/11 tập.",
+    "[18:08:47] Đã tải xong tập 7 (1376 MB) — hoàn thành 9/11 tập."
   ],
   "error": "",
   "error_summary": "",
