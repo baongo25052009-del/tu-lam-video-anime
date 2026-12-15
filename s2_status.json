@@ -4,7 +4,7 @@
   "anime": "Overgeared",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 11,
+  "current_ep": 12,
   "completed_eps": 5,
   "total_eps": 12,
   "selected_start": 1,
@@ -18,16 +18,15 @@
     13
   ],
   "missing_eps": [],
-  "downloaded_eps": 11,
+  "downloaded_eps": 12,
   "series_total_eps": 12,
   "publish_mode": "public",
   "resumable": true,
-  "percent": 19,
-  "message": "Đã tải xong tập 11 (1443 MB) — hoàn thành 11/12 tập.",
+  "percent": 20,
+  "message": "Đã tải xong tập 10 (1379 MB) — hoàn thành 12/12 tập.",
   "started_at": "18:36 15/12/2026",
   "updated_at": "21:31 15/12/2026",
   "logs": [
-    "[19:07:11] Đang tự kiểm tra lỗi hình & phụ đề tập 1/5...",
     "[19:07:25] Đang đọc lời thoại & chụp khung hình tập 2/5...",
     "[19:07:53] AI đang xem cảnh & viết lời kể tiếng Việt tập 2/5...",
     "[19:09:51] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 2/5...",
@@ -66,7 +65,8 @@
     "[21:30:55] Đã tải xong tập 7 (1380 MB) — hoàn thành 8/12 tập.",
     "[21:30:57] Đã tải xong tập 8 (1381 MB) — hoàn thành 9/12 tập.",
     "[21:31:29] Đã tải xong tập 12 (1442 MB) — hoàn thành 10/12 tập.",
-    "[21:31:37] Đã tải xong tập 11 (1443 MB) — hoàn thành 11/12 tập."
+    "[21:31:37] Đã tải xong tập 11 (1443 MB) — hoàn thành 11/12 tập.",
+    "[21:31:43] Đã tải xong tập 10 (1379 MB) — hoàn thành 12/12 tập."
   ],
   "error": "",
   "error_summary": "",
