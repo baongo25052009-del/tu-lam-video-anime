@@ -22,10 +22,10 @@
   "series_total_eps": 13,
   "publish_mode": "public",
   "resumable": true,
-  "percent": 91,
-  "message": "Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
+  "percent": 94,
+  "message": "Đang viết tiêu đề & mô tả YouTube thật thu hút...",
   "started_at": "18:36 15/12/2026",
-  "updated_at": "21:18 15/12/2026",
+  "updated_at": "21:19 15/12/2026",
   "logs": [
     "[18:36:14] Đang tải song song 5 tập (9–13)...",
     "[18:37:11] Đã tải xong tập 9 (1382 MB) — hoàn thành 1/5 tập.",
@@ -59,7 +59,8 @@
     "[20:46:42] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 5/5...",
     "[20:55:44] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 5/5...",
     "[21:18:41] Đang tự kiểm tra lỗi hình & phụ đề tập 5/5...",
-    "[21:18:57] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)..."
+    "[21:18:57] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
+    "[21:19:41] Đang viết tiêu đề & mô tả YouTube thật thu hút..."
   ],
   "error": "",
   "error_summary": "",
