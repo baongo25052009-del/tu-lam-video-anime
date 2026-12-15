@@ -572,6 +572,7 @@
       padding: 11px 0; border-top: 1px solid var(--line);
     }
     .select-row label { font-size: 13.5px; font-weight: 700; color: #fff; }
+    .select-row select { max-width: 100%; min-width: 0; }
     .key-box {
       margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
       display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--ink-2);
@@ -1253,11 +1254,11 @@
           <div class="select-row">
             <label for="selPostTime">Khung giờ vàng tự đăng YouTube (giờ VN)</label>
             <select id="selPostTime">
-              <option value="auto" selected>Tự chọn giờ vàng gần nhất (11:30 · 18:30 · 20:00)</option>
-              <option value="20:00">20:00 tối (cao điểm xem anime)</option>
+              <option value="auto" selected>Giờ vàng gần nhất (11:30 · 18:30 · 20:00)</option>
+              <option value="20:00">20:00 tối (cao điểm)</option>
               <option value="18:30">18:30 chiều</option>
               <option value="11:30">11:30 trưa</option>
-              <option value="now">Đăng ngay sau khi test bản quyền xong</option>
+              <option value="now">Đăng ngay sau khi test xong</option>
             </select>
           </div>
 
