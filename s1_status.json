@@ -9,19 +9,22 @@
   "total_eps": 1,
   "selected_start": 1,
   "selected_end": 1,
-  "source_verified": false,
-  "found_eps": [],
+  "source_verified": true,
+  "found_eps": [
+    1
+  ],
   "missing_eps": [],
-  "downloaded_eps": 0,
+  "downloaded_eps": 1,
   "series_total_eps": 0,
   "publish_mode": "preview",
   "resumable": false,
   "percent": 20,
-  "message": "Đang tải tập 1/1 từ link dán vào...",
+  "message": "Đã xác minh & tải 1/1 tập.",
   "started_at": "18:11 15/12/2026",
   "updated_at": "18:11 15/12/2026",
   "logs": [
-    "[18:11:04] Đang tải tập 1/1 từ link dán vào..."
+    "[18:11:04] Đang tải tập 1/1 từ link dán vào...",
+    "[18:11:54] Đã xác minh & tải 1/1 tập."
   ],
   "error": "",
   "error_summary": "",
