@@ -899,6 +899,8 @@
                 <button id="btnResume1" class="btn btn-primary btn-sm hidden" type="button">Tiếp tục từ bước bị lỗi</button>
                 <button id="btnRetry1" class="btn btn-secondary btn-sm hidden" type="button">Chạy lại từ đầu</button>
                 <button id="btnReviewFromJob1" class="btn btn-info btn-sm hidden" type="button">Duyệt bản dựng</button>
+                <button id="btnReplace1" class="btn btn-info btn-sm" type="button">Đổi bộ khác</button>
+                <button id="btnDiscard1" class="btn btn-danger btn-sm" type="button">Xóa bộ dở</button>
                 <a id="linkRun1" class="btn btn-secondary btn-sm hidden" target="_blank" rel="noopener">Nhật ký gốc ↗</a>
                 <button id="btnStop1" class="btn btn-danger btn-sm hidden" type="button">■ Dừng Máy 1</button>
                 <button id="btnForceStop1" class="btn btn-danger btn-sm hidden" type="button">■ Ép dừng ngay</button>
@@ -946,6 +948,8 @@
                 <button id="btnResume2" class="btn btn-primary btn-sm hidden" type="button">Tiếp tục từ bước bị lỗi</button>
                 <button id="btnRetry2" class="btn btn-secondary btn-sm hidden" type="button">Chạy lại từ đầu</button>
                 <button id="btnReviewFromJob2" class="btn btn-info btn-sm hidden" type="button">Duyệt bản dựng</button>
+                <button id="btnReplace2" class="btn btn-info btn-sm" type="button">Đổi bộ khác</button>
+                <button id="btnDiscard2" class="btn btn-danger btn-sm" type="button">Xóa bộ dở</button>
                 <a id="linkRun2" class="btn btn-secondary btn-sm hidden" target="_blank" rel="noopener">Nhật ký gốc ↗</a>
                 <button id="btnStop2" class="btn btn-danger btn-sm hidden" type="button">■ Dừng Máy 2</button>
                 <button id="btnForceStop2" class="btn btn-danger btn-sm hidden" type="button">■ Ép dừng ngay</button>
@@ -1365,6 +1369,56 @@
         </div>
         <div id="pickSummary" class="run-summary">Tập 1–8 · Tự động · Test riêng tư → tự đăng giờ vàng (tắt chuông)</div>
         <button id="btnConfirmPick" class="btn btn-primary" type="button" style="width:100%">Bắt đầu làm phim</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Xóa bộ đang làm dở & đổi sang bộ anime khác -->
+  <div id="replaceModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="replaceTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="replaceTitle">Đổi sang bộ anime khác</strong>
+        <button id="btnCloseReplace" class="btn btn-secondary btn-sm" type="button">Đóng</button>
+      </div>
+      <div class="pick-body">
+        <div id="replaceInfo" class="legacy-note" style="margin:0"></div>
+        <div class="field">
+          <label for="repName">Tên bộ anime mới muốn thay vào</label>
+          <input id="repName" type="text" placeholder="Gõ tên phim mới (hoặc để trống để máy tự chọn phim hot)" />
+          <small>Chọn nhanh phim gợi ý an toàn bản quyền bên dưới hoặc nhập tên bất kỳ:</small>
+        </div>
+        <div id="repQuickChips" class="quick-chips"></div>
+        <label class="check-inline">
+          <input id="repAllAired" type="checkbox" checked />
+          <span>Tự động làm toàn bộ tập đã ra (tối đa 24 tập)</span>
+        </label>
+        <div class="row2">
+          <div class="field"><label for="repStart">Từ tập</label><input id="repStart" type="text" inputmode="numeric" value="1" /></div>
+          <div class="field"><label for="repEnd">Đến tập</label><input id="repEnd" type="text" inputmode="numeric" value="8" disabled /></div>
+        </div>
+        <div id="repRangeErr" class="field-err hidden" role="alert"></div>
+        <div class="field">
+          <label>Chế độ sau khi dựng xong</label>
+          <div id="repPubGroup" class="pub-opts" role="radiogroup">
+            <label class="pub-opt selected" data-pub="golden_hour">
+              <input type="radio" name="repPub" value="golden_hour" checked />
+              <span><strong>Test riêng tư → tự đăng giờ vàng (Khuyên dùng)</strong><small>Test bản quyền 7 phút; sạch thì tự đăng đúng giờ vàng VN (tắt chuông).</small></span>
+            </label>
+            <label class="pub-opt" data-pub="private">
+              <input type="radio" name="repPub" value="private" />
+              <span><strong>Đăng riêng tư để tự duyệt</strong><small>Đăng Riêng tư lên YouTube + quét bản quyền 7 phút.</small></span>
+            </label>
+            <label class="pub-opt" data-pub="public">
+              <input type="radio" name="repPub" value="public" />
+              <span><strong>Test bản quyền rồi đăng công khai ngay</strong><small>Test bản quyền 7 phút; sạch thì đăng công khai ngay (tắt chuông).</small></span>
+            </label>
+          </div>
+        </div>
+        <div id="repSummary" class="run-summary"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="btnConfirmReplace" class="btn btn-primary" type="button" style="flex:1;min-width:180px">Xóa bộ cũ &amp; chạy bộ mới</button>
+          <button id="btnReplaceOnlyClear" class="btn btn-danger btn-sm" type="button">Chỉ xóa bộ dở</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1835,7 +1889,7 @@
         parts.push(`<span>Tổng bộ phim: <strong>${seriesTotal} tập</strong></span>`);
       }
       if (publishMode) {
-        const pmTxt = publishMode === "preview" ? "Chỉ xem trước" : publishMode === "private" ? "Đăng riêng tư" : "Đăng công khai";
+        const pmTxt = publishMode === "golden_hour" ? "Test riêng tư → giờ vàng" : publishMode === "preview" ? "Chỉ xem trước" : publishMode === "private" ? "Đăng riêng tư" : "Đăng công khai";
         parts.push(`<span>Chế độ đăng: <strong>${pmTxt}</strong></span>`);
       }
       if (updatedAt) {
@@ -2061,10 +2115,18 @@
       srv.lastCheck = now;
 
       if (srv.slot === 2) {
-        fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/done_history.json?t=${Date.now()}`)
-          .then(r => r.ok ? r.json() : null).then(d => { if (Array.isArray(d)) { s2.history = d; renderMergedCompleted(); } }).catch(() => {});
-        fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/tracked_series.json?t=${Date.now()}`)
-          .then(r => r.ok ? r.json() : null).then(d => { if (Array.isArray(d)) { s2.tracked = d; renderTrackedList(); } }).catch(() => {});
+        const loadRepoJson = async (path) => {
+          if (hasKey && force) {
+            try {
+              const f = await ghApi(`/contents/${path}?ref=main`);
+              if (f && f.content) return JSON.parse(_decodeGhBase64(f.content));
+            } catch (_) {}
+          }
+          const r = await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/${path}?t=${Date.now()}`);
+          return r.ok ? r.json() : null;
+        };
+        loadRepoJson("done_history.json").then(d => { if (Array.isArray(d)) { s2.history = d; renderMergedCompleted(); } }).catch(() => {});
+        loadRepoJson("tracked_series.json").then(d => { if (Array.isArray(d)) { s2.tracked = d; renderTrackedList(); } }).catch(() => {});
       }
 
       const n = srv.slot;
@@ -2095,7 +2157,14 @@
             if (sr.ok) liveSt = await sr.json();
           }
         } catch (_) {}
-        const matchLive = liveSt && focusRun && String(liveSt.run_id) === String(focusRun.id);
+
+        const localDismiss = localStorage.getItem(`akame_dismiss_s${n}`) || "";
+        const remoteDismiss = String(liveSt?.dismissed_run_id || "");
+        const isDismissed = Boolean(
+          !srv.busy && focusRun &&
+          (String(focusRun.id) === localDismiss || String(focusRun.id) === remoteDismiss || liveSt?.status === "idle")
+        );
+        const matchLive = Boolean(!isDismissed && liveSt && liveSt.status !== "idle" && focusRun && String(liveSt.run_id) === String(focusRun.id));
         srv.live = matchLive ? liveSt : null;
 
         let activeGhStep = "";
@@ -2120,7 +2189,7 @@
           $(`txtS${n}`).textContent = "Sẵn sàng 24/7";
         }
 
-        renderCloudLiveCard(srv, matchLive ? liveSt : null, focusRun, queuedCnt, activeGhStep, allRuns);
+        renderCloudLiveCard(srv, matchLive ? liveSt : null, isDismissed ? null : focusRun, queuedCnt, activeGhStep, allRuns);
       } catch (err) {
         if (err && err.status === 404) {
           srv.unlocked = false; srv.online = false; srv.busy = false; srv.activeIds = [];
@@ -2255,13 +2324,14 @@
           : `<span class="pill pill-neutral">Tệp: Giữ lại (chưa đủ bộ)</span>`;
 
         const trackedYtId = _extractYtId(it.youtube_url || it.youtube_id || "");
+        const delTrackedBtn = `<button class="btn btn-secondary btn-sm" type="button" onclick="window.deleteTrackedSeries('${escA(it.anime)}', this)" title="Xóa khỏi danh sách theo dõi">Xóa</button>`;
         const actionBtn = isFull
-          ? (trackedYtId
-              ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" type="button" onclick="window.openPreview('${escA(trackedYtId)}','${escA(it.anime)}','${escA(it.youtube_url)}','public')">▶ Xem video</button><a class="btn btn-secondary btn-sm" href="${escA(it.youtube_url)}" target="_blank" rel="noopener">Mở YouTube ↗</a></div>`
-              : (it.youtube_url ? `<a class="btn btn-secondary btn-sm" href="${escA(it.youtube_url)}" target="_blank" rel="noopener">Mở YouTube ↗</a>` : ""))
+          ? `<div style="display:flex;gap:6px;flex-wrap:wrap">${trackedYtId
+              ? `<button class="btn btn-primary btn-sm" type="button" onclick="window.openPreview('${escA(trackedYtId)}','${escA(it.anime)}','${escA(it.youtube_url)}','public')">▶ Xem video</button><a class="btn btn-secondary btn-sm" href="${escA(it.youtube_url)}" target="_blank" rel="noopener">Mở YouTube ↗</a>`
+              : (it.youtube_url ? `<a class="btn btn-secondary btn-sm" href="${escA(it.youtube_url)}" target="_blank" rel="noopener">Mở YouTube ↗</a>` : "")}${delTrackedBtn}</div>`
           : hasNewAired
-            ? `<button class="btn btn-primary btn-sm" type="button" onclick="window.continueSeries('${escA(it.anime)}',${nextEp},${endNext})">${endNext === nextEp ? `Làm tập ${nextEp}` : `Làm tập ${nextEp}–${endNext}`}</button>`
-            : `<span class="pill pill-neutral" style="flex-shrink:0">Chờ tập ${nextEp}</span>`;
+            ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" type="button" onclick="window.continueSeries('${escA(it.anime)}',${nextEp},${endNext})">${endNext === nextEp ? `Làm tập ${nextEp}` : `Làm tập ${nextEp}–${endNext}`}</button>${delTrackedBtn}</div>`
+            : `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="pill pill-neutral" style="flex-shrink:0">Chờ tập ${nextEp}</span>${delTrackedBtn}</div>`;
 
         return `<div class="divider-row">
           <div class="track-head">
@@ -2404,6 +2474,9 @@
         const crBtn = ytId
           ? `<button class="btn btn-secondary btn-sm" type="button" onclick="window.checkCopyright('${escA(ytId)}', this)">Kiểm tra lại</button>`
           : "";
+        const delDoneBtn = item.id && !item._demo_review
+          ? `<button class="btn btn-danger btn-sm" type="button" onclick="window.deleteDoneItem('${escA(item.id)}','${escA(item.anime || item.title)}','${escA(priv)}', this)">${priv === "scheduled" ? "Hủy lịch &amp; xóa" : "Xóa khỏi danh sách"}</button>`
+          : "";
 
         return `<article class="vrow ${thumb ? "" : "no-thumb"}">
           ${thumb}
@@ -2411,7 +2484,7 @@
             <h3>${esc(item.anime || item.title)}${item.title && item.anime && item.title !== item.anime ? ` <span style="font-weight:500;color:var(--ink-2);font-size:13px">— ${esc(item.title)}</span>` : ""}</h3>
             <div class="vmeta">${ytStatus}${crHtml}${epRangeTxt ? `<span>${esc(epRangeTxt)}</span>` : ""}${item.duration_text ? `<span>${esc(item.duration_text)}</span>` : ""}${item.created_at ? `<span>${esc(item.created_at)}</span>` : ""}${checkedNote}</div>
             ${claimHtml}${unhostedNote}
-            <div class="vacts">${watchBtn}${pubNowBtn}${rebuildBtn}${reviewBtn}${ytBtn}${crBtn}${studioBtn}</div>
+            <div class="vacts">${watchBtn}${pubNowBtn}${rebuildBtn}${reviewBtn}${ytBtn}${crBtn}${studioBtn}${delDoneBtn}</div>
           </div>
         </article>`;
       }).join("");
@@ -2590,6 +2663,7 @@
             resume: resumeFlag ? "true" : "false",
           }
         });
+        localStorage.removeItem(`akame_dismiss_s${srv.slot}`);
         toast(anime ? `${srv.name} (${srv.arch}) đã nhận: ${anime} (${pubModeLabel(cloudPub)})` : `${srv.name} đã nhận lệnh! Tiến độ hiện sau vài giây.`);
         switchView("home");
         setTimeout(() => pollCloudServer(srv, true).then(syncAllStatuses), 3000);
@@ -2648,6 +2722,271 @@
         }
       }
     }
+
+    async function _writeRepoJson(path, branch, obj, message) {
+      let sha = null;
+      try { sha = (await ghApi(`/contents/${path}?ref=${encodeURIComponent(branch)}`)).sha; } catch (_) {}
+      const body = {
+        message,
+        content: _encodeGhBase64(JSON.stringify(obj, null, 2) + "\n"),
+        branch,
+      };
+      if (sha) body.sha = sha;
+      await ghApi(`/contents/${path}`, "PUT", body);
+    }
+
+    async function discardCloudJob(srv, opts = {}) {
+      const silent = !!opts.silent;
+      const n = srv.slot;
+      const curAnime = srv.live?.anime || $(`p${n}Title`)?.textContent || `bộ dở trên ${srv.name}`;
+      if (!opts.skipConfirm && !confirm(`Xóa bộ đang làm dở "${curAnime}" trên ${srv.name}?\n(Sẽ dừng lượt đang chạy, dọn tệp làm dở và trả máy về trạng thái rảnh)`)) {
+        return false;
+      }
+      if (IS_DEMO) {
+        srv.live = null; srv.busy = false; srv.stopping = false;
+        $(`progCard${n}`).classList.add("hidden");
+        $(`dotS${n}`).className = "dot";
+        $(`txtS${n}`).textContent = "Sẵn sàng 24/7";
+        syncAllStatuses();
+        if (!silent) toast(`Đã xóa bộ dở "${curAnime}" trên ${srv.name} (dữ liệu thử) ✓`);
+        return true;
+      }
+      if (!getKey()) {
+        switchView("settings");
+        toast(`Cần dán mã GitHub vào Cài đặt 1 lần để xóa bộ dở trên ${srv.name}.`);
+        return false;
+      }
+      const btn = $(`btnDiscard${n}`);
+      if (btn) { btn.disabled = true; btn.textContent = "Đang xóa..."; }
+      try {
+        // 1. Force-cancel all active runs on this server
+        let latestId = srv.run?.id || srv.runId || "";
+        try {
+          const runsData = await ghApi(`/actions/workflows/${srv.wf}/runs?per_page=8`);
+          const runs = runsData.workflow_runs || [];
+          if (runs[0]?.id) latestId = runs[0].id;
+          const ACTIVE_SET = new Set(["in_progress", "queued", "waiting", "pending", "requested"]);
+          const activeIds = runs.filter(r => ACTIVE_SET.has(r.status)).map(r => r.id);
+          for (const id of activeIds) {
+            await ghApi(`/actions/runs/${id}/cancel`, "POST").catch(() => {});
+            await ghApi(`/actions/runs/${id}/force-cancel`, "POST").catch(() => {});
+          }
+          if (activeIds.length) {
+            for (let i = 0; i < 4; i++) {
+              await new Promise(r => setTimeout(r, 2000));
+              const chk = await ghApi(`/actions/workflows/${srv.wf}/runs?per_page=4`).catch(() => null);
+              const still = (chk?.workflow_runs || []).some(r => ACTIVE_SET.has(r.status));
+              if (!still) break;
+            }
+          }
+        } catch (_) {}
+
+        // 2. Delete cached partial episode files for this server (akame-c1-* / akame-c2-*)
+        try {
+          const cachePrefix = `akame-c${n}-`;
+          const cData = await ghApi(`/actions/caches?per_page=30&key=${encodeURIComponent(cachePrefix)}`);
+          for (const c of (cData.actions_caches || [])) {
+            if (c.id) await ghApi(`/actions/caches/${c.id}`, "DELETE").catch(() => {});
+          }
+        } catch (_) {}
+
+        // 3. Reset s1_status.json / s2_status.json to clean idle state & save dismissed_run_id
+        const idlePayload = {
+          run_id: "",
+          dismissed_run_id: String(latestId || ""),
+          anime: "",
+          status: "idle",
+          step: 0,
+          percent: 0,
+          resumable: false,
+          message: `Đã xóa bộ làm dở "${curAnime}" — máy sẵn sàng nhận phim mới.`,
+          updated_at: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+        };
+        await _writeRepoJson(srv.statusFile, "s2-status", idlePayload, `Xóa bộ đang làm dở trên ${srv.name}`);
+        if (latestId) localStorage.setItem(`akame_dismiss_s${n}`, String(latestId));
+
+        srv.live = null;
+        srv.busy = false;
+        srv.stopping = false;
+        srv.activeIds = [];
+        $(`progCard${n}`).classList.add("hidden");
+        $(`dotS${n}`).className = "dot";
+        $(`txtS${n}`).textContent = "Sẵn sàng 24/7";
+        syncAllStatuses();
+        if (!silent) toast(`Đã xóa bộ dở "${curAnime}" & dọn bộ nhớ tạm trên ${srv.name} ✓`);
+        return true;
+      } catch (e) {
+        toast(`Không xóa được bộ dở: ${e.message}`);
+        return false;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Xóa bộ dở"; }
+      }
+    }
+
+    let replaceTargetSrv = null;
+    function syncReplaceForm() {
+      if (!replaceTargetSrv) return;
+      const allAired = $("repAllAired").checked;
+      $("repEnd").disabled = allAired;
+      const v = validateEpRange($("repStart").value, $("repEnd").value, allAired);
+      $("repStart").classList.toggle("input-invalid", !v.ok);
+      $("repEnd").classList.toggle("input-invalid", !allAired && !v.ok);
+      $("repRangeErr").textContent = v.error;
+      $("repRangeErr").classList.toggle("hidden", v.ok);
+
+      const grp = $("repPubGroup");
+      const pub = grp.querySelector('input[name="repPub"]:checked')?.value || "golden_hour";
+      grp.querySelectorAll(".pub-opt").forEach(lbl => lbl.classList.toggle("selected", lbl.dataset.pub === pub));
+
+      const nm = $("repName").value.trim();
+      const animeTxt = nm ? `Đổi sang: ${nm}` : "Tự chọn phim hot an toàn bản quyền";
+      const epTxt = !v.ok ? "Khoảng tập chưa hợp lệ" : (allAired ? `Từ tập ${v.s} đến hết tập đã ra` : (v.s === v.e ? `Tập ${v.s}` : `Tập ${v.s}–${v.e}`));
+      $("repSummary").textContent = `${animeTxt} · ${epTxt} · ${replaceTargetSrv.name} · ${pubModeLabel(pub)}`;
+      $("btnConfirmReplace").disabled = !v.ok || isSubmittingJob;
+    }
+
+    function openReplaceModal(srv) {
+      replaceTargetSrv = srv;
+      const n = srv.slot;
+      const curAnime = srv.live?.anime || $(`p${n}Title`)?.textContent || "bộ đang chạy";
+      $("replaceTitle").textContent = `Đổi bộ khác trên ${srv.name}`;
+      $("replaceInfo").innerHTML = `Bộ hiện tại: <strong>${esc(curAnime)}</strong>. Khi bấm xác nhận, hệ thống sẽ tự dừng &amp; xóa sạch tệp dở của bộ cũ rồi chạy ngay bộ mới.`;
+      $("repName").value = "";
+      $("repAllAired").checked = true;
+      $("repStart").value = "1";
+      $("repEnd").value = "8";
+
+      const defPub = studioCfg.auto_upload ? (String(studioCfg.golden_hour_slot || "auto") === "now" ? "public" : "golden_hour") : "private";
+      const rPub = $("repPubGroup").querySelector(`input[name="repPub"][value="${defPub}"]`) || $("repPubGroup").querySelector('input[name="repPub"][value="golden_hour"]');
+      if (rPub) rPub.checked = true;
+
+      // Populate quick safe hot anime chips from catalogCache (excluding strict copyright & current anime)
+      const blLow = new Set((copyrightBlacklist || []).map(x => String(x.anime || x || "").toLowerCase()));
+      const curLow = String(curAnime || "").toLowerCase();
+      const picks = [];
+      for (const m of catalogCache.values()) {
+        if (!m.title || m.strict) continue;
+        const low = m.title.toLowerCase();
+        if (low === curLow || blLow.has(low)) continue;
+        picks.push(m.title);
+        if (picks.length >= 6) break;
+      }
+      const chipHtml = [
+        `<button type="button" class="qchip" onclick="$('repName').value='';syncReplaceForm()">✦ Tự chọn phim hot an toàn</button>`,
+        ...picks.map(t => `<button type="button" class="qchip" onclick="$('repName').value='${escA(t)}';syncReplaceForm()">${esc(t)}</button>`)
+      ].join("");
+      $("repQuickChips").innerHTML = chipHtml;
+
+      syncReplaceForm();
+      $("replaceModal").classList.remove("hidden");
+    }
+    function closeReplaceModal() { $("replaceModal").classList.add("hidden"); }
+
+    async function confirmReplaceJob() {
+      if (!replaceTargetSrv) return;
+      const allAired = $("repAllAired").checked;
+      const v = validateEpRange($("repStart").value, $("repEnd").value, allAired);
+      if (!v.ok) { syncReplaceForm(); return toast(v.error); }
+      const srv = replaceTargetSrv;
+      const newAnime = $("repName").value.trim();
+      const pub = $("repPubGroup").querySelector('input[name="repPub"]:checked')?.value || "golden_hour";
+
+      const btn = $("btnConfirmReplace");
+      btn.disabled = true;
+      btn.textContent = "Đang xóa bộ cũ & gửi bộ mới...";
+      try {
+        const ok = await discardCloudJob(srv, { silent: true, skipConfirm: true });
+        if (!ok) return;
+        closeReplaceModal();
+        await startJob(
+          newAnime,
+          v.s,
+          allAired ? 0 : v.e,
+          "",
+          srv.key,
+          newAnime ? "manual" : "auto_pick",
+          pub,
+          false
+        );
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Xóa bộ cũ & chạy bộ mới";
+      }
+    }
+
+    window.deleteTrackedSeries = async (anime, btn) => {
+      if (!anime) return;
+      if (!confirm(`Xóa "${anime}" khỏi danh sách Theo dõi tập mới?`)) return;
+      if (IS_DEMO) {
+        s2.tracked = (s2.tracked || []).filter(x => String(x.anime || "").toLowerCase() !== String(anime).toLowerCase());
+        renderTrackedList();
+        return toast(`Đã xóa "${anime}" khỏi danh sách theo dõi (dữ liệu thử) ✓`);
+      }
+      if (!getKey()) {
+        switchView("settings");
+        return toast("Cần dán mã GitHub vào Cài đặt 1 lần để xóa khỏi danh sách theo dõi.");
+      }
+      if (btn) { btn.disabled = true; btn.textContent = "Đang xóa..."; }
+      try {
+        let list = s2.tracked || [];
+        try {
+          const f = await ghApi("/contents/tracked_series.json?ref=main");
+          if (f && f.content) list = JSON.parse(_decodeGhBase64(f.content));
+        } catch (_) {}
+        const next = list.filter(x => String(x.anime || "").toLowerCase() !== String(anime).toLowerCase());
+        await _writeRepoJson("tracked_series.json", "main", next, `Xóa ${anime} khỏi danh sách theo dõi tập mới`);
+        s2.tracked = next;
+        renderTrackedList();
+        toast(`Đã xóa "${anime}" khỏi Theo dõi tập mới ✓`);
+      } catch (e) {
+        toast(`Không xóa được: ${e.message}`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Xóa"; }
+      }
+    };
+
+    window.deleteDoneItem = async (id, anime, priv, btn) => {
+      const extra = (priv === "public" || priv === "private")
+        ? "\n(Chỉ xóa thẻ khỏi danh sách trên web, KHÔNG xóa video đã đăng trên YouTube)"
+        : (priv === "scheduled" ? "\n(Sẽ hủy lịch tự đăng khung giờ vàng cho video này)" : "");
+      if (!confirm(`Xóa "${anime || id}" khỏi danh sách Video xong?${extra}`)) return;
+      if (IS_DEMO) {
+        s2.history = (s2.history || []).filter(x => String(x.id || "") !== String(id));
+        renderMergedCompleted();
+        return toast(`Đã xóa "${anime}" khỏi danh sách (dữ liệu thử) ✓`);
+      }
+      if (!getKey()) {
+        switchView("settings");
+        return toast("Cần dán mã GitHub vào Cài đặt 1 lần để xóa mục này.");
+      }
+      if (btn) { btn.disabled = true; btn.textContent = "Đang xóa..."; }
+      try {
+        let hist = s2.history || [];
+        try {
+          const f = await ghApi("/contents/done_history.json?ref=main");
+          if (f && f.content) hist = JSON.parse(_decodeGhBase64(f.content));
+        } catch (_) {}
+        const next = hist.filter(x => String(x.id || "") !== String(id));
+        await _writeRepoJson("done_history.json", "main", next, `Xóa ${anime || id} khỏi danh sách Video xong`);
+        if (priv === "scheduled") {
+          try {
+            const pf = await ghApi("/contents/pending_publish.json?ref=main");
+            if (pf && pf.content) {
+              const pList = JSON.parse(_decodeGhBase64(pf.content));
+              const pNext = pList.filter(x => String(x.id || "") !== String(id));
+              await _writeRepoJson("pending_publish.json", "main", pNext, `Hủy lịch giờ vàng cho ${anime || id}`);
+            }
+          } catch (_) {}
+        }
+        s2.history = next;
+        renderMergedCompleted();
+        toast(`Đã xóa "${anime || id}" khỏi danh sách ✓`);
+      } catch (e) {
+        toast(`Không xóa được: ${e.message}`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = priv === "scheduled" ? "Hủy lịch & xóa" : "Xóa khỏi danh sách"; }
+      }
+    };
 
     window.continueSeries = (anime, s, e) => startJob(anime, s, e, "", null, "manual");
     window.uploadCompleted = async () => toast("Video đang chạy trên Cloud 24/7 — bật chế độ Đăng giờ vàng hoặc mở YouTube Studio để đổi chế độ hiển thị.");
@@ -2971,6 +3310,8 @@
       startJob(st.anime, st.selected_start || 1, st.selected_end || 0, "", "live", "manual", st.publish_mode || "private", false);
     };
     $("btnReviewFromJob1").onclick = () => window.openReviewModal($("btnReviewFromJob1").dataset.jobId, $("btnReviewFromJob1").dataset.anime);
+    $("btnReplace1").onclick = () => openReplaceModal(s1);
+    $("btnDiscard1").onclick = () => discardCloudJob(s1);
     $("btnRefresh2").onclick = () => { toast("Đang làm mới trạng thái Máy chủ 2 (x64)..."); pollServer2(true).then(syncAllStatuses); };
     $("btnWatchFromJob2").onclick = () => {
       const b = $("btnWatchFromJob2");
@@ -2980,11 +3321,28 @@
     $("btnRetry2").onclick = () => {
       if (isResuming || !s2.live?.anime) return;
       const st = s2.live;
-      startJob(st.anime, st.selected_start || 1, st.selected_end || 0, "", "cloud", "manual", st.publish_mode || "public", false);
+      startJob(st.anime, st.selected_start || 1, st.selected_end || 0, "", "cloud", "manual", st.publish_mode || "golden_hour", false);
     };
     $("btnReviewFromJob2").onclick = () => window.openReviewModal($("btnReviewFromJob2").dataset.jobId, $("btnReviewFromJob2").dataset.anime);
+    $("btnReplace2").onclick = () => openReplaceModal(s2);
+    $("btnDiscard2").onclick = () => discardCloudJob(s2);
     $("btnStop2").onclick = () => stopCloudServer(s2, false);
     $("btnForceStop2").onclick = () => stopCloudServer(s2, true);
+
+    $("btnCloseReplace").onclick = closeReplaceModal;
+    $("replaceModal").onclick = (e) => { if (e.target === $("replaceModal")) closeReplaceModal(); };
+    $("repName").addEventListener("input", syncReplaceForm);
+    $("repStart").addEventListener("input", syncReplaceForm);
+    $("repEnd").addEventListener("input", syncReplaceForm);
+    $("repAllAired").addEventListener("change", syncReplaceForm);
+    $("repPubGroup").addEventListener("change", syncReplaceForm);
+    $("btnConfirmReplace").onclick = confirmReplaceJob;
+    $("btnReplaceOnlyClear").onclick = async () => {
+      if (!replaceTargetSrv) return;
+      const srv = replaceTargetSrv;
+      closeReplaceModal();
+      await discardCloudJob(srv, { skipConfirm: true });
+    };
 
     $("btnCheckNewEps").onclick = async () => {
       if (getKey()) return startJob("", 1, Number(studioCfg.ep_count ?? 0), "", "cloud", "check_new_eps");
