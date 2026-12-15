@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-EDIT_VERSION = 3
+EDIT_VERSION = 4
 ROLES = {"action", "reaction", "dialogue", "setting", "detail"}
 
 
@@ -120,11 +120,35 @@ def evidence_sheet(source, windows, beat_no, folder, pool):
     return path
 
 
+def _continuous_picks(decision):
+    """Several snapshots on one camera take are evidence for one continuous shot."""
+    picks = decision.get("shots")
+    if not isinstance(picks, list):
+        raise ValueError("Danh sách cảnh không hợp lệ.")
+    groups = []
+    for pick in picks:
+        if not isinstance(pick, dict) or type(pick.get("row")) is not int:
+            raise ValueError("Mã cảnh không hợp lệ.")
+        if pick.get("focus") not in ("early", "middle", "late"):
+            raise ValueError("Thiếu thời điểm hành động.")
+        if groups and groups[-1][0]["row"] == pick["row"]:
+            groups[-1].append(pick)
+        else:
+            groups.append([pick])
+    result = []
+    for group in groups:
+        labels = {p["focus"] for p in group}
+        focus = ("middle" if "middle" in labels or len(labels) > 1 else group[0]["focus"])
+        result.append({"row":group[0]["row"], "focus":focus})
+    return result
+
+
 def decode_edit(response, entries, timed):
     decisions = response.get("edits") if isinstance(response, dict) else None
     expected = [f"{n}.{i}" for n, beat, phrases, windows in entries for i in range(1, len(phrases)+1)]
     if not isinstance(decisions, list) or [r.get("id") if isinstance(r, dict) else None for r in decisions] != expected:
         raise ValueError("Thiếu hoặc đảo thứ tự cụm lời kể.")
+    decisions = [{**d, "shots": _continuous_picks(d)} for d in decisions]
     result = []
     pos = 0
     for n, beat, phrases, windows in entries:
@@ -212,7 +236,7 @@ ba ảnh theo thứ tự đầu, giữa, cuối. Chọn đúng người, vật, 
 chọn biểu cảm hoặc bối cảnh liên quan. Đối thoại phải đúng người nói/nghe. Thời lượng cạnh mã là giọng đã thu.
 Chọn đủ hình để phủ toàn bộ câu. Loại logo, credit, cảnh đen và cảnh mờ khi chuyển hình.
 Đi theo thứ tự thời gian trong từng beat. Có thể dùng lại cùng một hàng dài nếu hành động thật sự nối tiếp: cụm sau phải chọn mốc muộn hơn.
-Mỗi hàng có ba mốc early/middle/late. Khi một góc quay quá ngắn, thêm góc khác cùng sự kiện ngay trong câu.
+Để giữ hành động liền mạch, mỗi hàng chỉ cần xuất hiện một lần trong mỗi cụm lời; chọn mốc early/middle/late quan trọng nhất. Khi một góc quay quá ngắn, thêm góc khác cùng sự kiện ngay trong câu.
 Không dùng một hàng chỉ vì màu hoặc chuyển động tương tự. Nếu không có hình phù hợp, trả shots rỗng.
 Trả {"edits":[{"id":"1.1","role":"action|reaction|dialogue|setting|detail","visible":"ai làm gì trên hình",
 "shots":[{"row":1,"focus":"early|middle|late"}]}]} theo đúng thứ tự mã dưới đây.\n"""
