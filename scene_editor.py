@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-EDIT_VERSION = 2
+EDIT_VERSION = 3
 ROLES = {"action", "reaction", "dialogue", "setting", "detail"}
 
 
@@ -129,6 +129,21 @@ def decode_edit(response, entries, timed):
     pos = 0
     for n, beat, phrases, windows in entries:
         used_end = -1.0
+        # Allocate the full take when selected once. Split a shared take at the
+        # midpoint of successive visible action anchors instead of asking a
+        # language model to calculate half-clip durations.
+        anchors = {}
+        for decision in decisions[pos:pos+len(phrases)]:
+            for choice in decision.get("shots") or []:
+                if not isinstance(choice, dict) or type(choice.get("row")) is not int:
+                    raise ValueError("Mã cảnh không hợp lệ.")
+                point = {"early": 0.16, "middle": 0.50, "late": 0.84}.get(str(choice.get("focus")))
+                if point is None:
+                    raise ValueError("Thiếu thời điểm hành động.")
+                seq = anchors.setdefault(choice["row"], [])
+                if seq and point <= seq[-1]:
+                    raise ValueError(f"{decision['id']}: cảnh dùng lại cần có hành động tiếp theo ở mốc muộn hơn.")
+                seq.append(point)
         for phrase in phrases:
             row = decisions[pos]
             pos += 1
@@ -141,28 +156,24 @@ def decode_edit(response, entries, timed):
                 if not isinstance(pick, dict) or type(pick.get("row")) is not int or not 1 <= pick["row"] <= len(windows):
                     raise ValueError(f"{row['id']}: mã cảnh không có trong bảng.")
                 a,b = windows[pick["row"]-1]
-                point = pick.get("focus")
-                if point not in ("early", "middle", "late"):
-                    raise ValueError(f"{row['id']}: thiếu thời điểm hành động.")
-                # A long camera take may support consecutive phrases. Allocate disjoint
-                # thirds only when requested, so a second phrase cannot replay the first.
-                portion = pick.get("portion", "all")
-                if portion not in ("all", "first", "second"):
-                    raise ValueError(f"{row['id']}: phần cảnh không hợp lệ.")
-                mid = (a+b)/2
-                if portion == "first":
-                    b = mid
-                elif portion == "second":
-                    a = mid
+                fractions = anchors[pick["row"]]
+                fraction = {"early":0.16,"middle":0.5,"late":0.84}[pick["focus"]]
+                k = fractions.index(fraction)
+                span = b-a
+                focus = a + span*fraction
+                left = a if k == 0 else a + span*(fractions[k-1] + fraction)/2
+                right = b if k == len(fractions)-1 else a + span*(fraction + fractions[k+1])/2
+                a, b = left, right
                 if a < used_end - 0.001 and not beat.get("is_intro"):
                     raise ValueError(f"{row['id']}: chọn lại đúng thứ tự, tránh dùng trùng hình.")
                 if any(a < c["end"] and b > c["start"] for c in clips):
                     raise ValueError(f"{row['id']}: dùng trùng cảnh.")
                 used_end = b
-                clips.append({"start": a, "end": b, "focus": a+(b-a)*{"early":0.16,"middle":0.5,"late":0.84}[point]})
+                clips.append({"start": a, "end": b, "focus": focus})
             duration = timed[row["id"]]["audio_dur"]
             if sum(c["end"]-c["start"] for c in clips) < (duration + 0.10) * 0.74:
-                raise ValueError(f"{row['id']}: cần thêm hình cho {duration:.2f} giây lời đọc, bổ sung hàng liên quan.")
+                available = sum(c["end"]-c["start"] for c in clips)
+                raise ValueError(f"{row['id']}: chỉ chọn {available:.2f}s hình cho {duration:.2f}s lời, bổ sung hàng liên quan.")
             evidence = row.get("visible")
             if not isinstance(evidence, str) or not evidence.strip():
                 raise ValueError(f"{row['id']}: thiếu mô tả bằng chứng trên hình.")
@@ -200,29 +211,31 @@ def match_storyboard(router, sb, source, work_dir, subs, timed):
 ba ảnh theo thứ tự đầu, giữa, cuối. Chọn đúng người, vật, hành động và kết quả; khi lời bình tâm lý,
 chọn biểu cảm hoặc bối cảnh liên quan. Đối thoại phải đúng người nói/nghe. Thời lượng cạnh mã là giọng đã thu.
 Chọn đủ hình để phủ toàn bộ câu. Loại logo, credit, cảnh đen và cảnh mờ khi chuyển hình.
-Đi theo thứ tự thời gian trong từng beat, không lặp khung hình. Được dùng hai nửa khác nhau của một hàng
-cho hai cụm lời liên tiếp; nếu chỉ một khoảnh khắc quan trọng hãy chỉ rõ early/middle/late trong phần đã chọn.
+Đi theo thứ tự thời gian trong từng beat. Có thể dùng lại cùng một hàng dài nếu hành động thật sự nối tiếp: cụm sau phải chọn mốc muộn hơn.
+Mỗi hàng có ba mốc early/middle/late. Khi một góc quay quá ngắn, thêm góc khác cùng sự kiện ngay trong câu.
 Không dùng một hàng chỉ vì màu hoặc chuyển động tương tự. Nếu không có hình phù hợp, trả shots rỗng.
 Trả {"edits":[{"id":"1.1","role":"action|reaction|dialogue|setting|detail","visible":"ai làm gì trên hình",
-"shots":[{"row":1,"portion":"all|first|second","focus":"early|middle|late"}]}]} theo đúng thứ tự mã dưới đây.\n"""
-            for attempt in range(2):
-                entries = batch_entries(bool(attempt))
+"shots":[{"row":1,"focus":"early|middle|late"}]}]} theo đúng thứ tự mã dưới đây.\n"""
+            for attempt in range(3):
+                expanded = attempt == 2
+                entries = batch_entries(expanded)
                 try:
                     sheets, notes = [], []
                     for n, beat, phrases, windows in entries:
                         sheets.append(evidence_sheet(source, windows, n, folder, pool))
                         lines = [f"{n}.{i} ({timed[f'{n}.{i}']['audio_dur']:.2f}s): {p}" for i,p in enumerate(phrases, 1)]
                         dialogue = [str(s["text"]) for s in subs if any(s["start"] < b and s.get("end", s["start"]+1) > a for a,b in windows)]
-                        notes.append("\n".join(lines) + "\nThoại tham khảo: " + " ".join(dialogue)[:1100])
+                        rows = ", ".join(f"{i}={b-a:.2f}s" for i,(a,b) in enumerate(windows,1))
+                        notes.append(f"B{n} — thời lượng từng hàng: {rows}\n" + "\n".join(lines) + "\nThoại tham khảo: " + " ".join(dialogue)[:1100])
                     raw, provider = router.generate_json(prompt + "\n\n".join(notes), images=sheets, high_iq=True)
                     chosen = decode_edit(raw, entries, timed)
                     break
                 except ValueError as exc:
-                    if attempt:
+                    if attempt == 2:
                         raise ValueError(f"Không thể ghép lời với hình nguồn ở đoạn {start+1}: {exc}") from exc
                     prompt += f"\nLỗi lần trước: {exc}. So lại các hàng và trả đủ toàn bộ cụm lời."
             tmp = cache.with_suffix(".tmp")
-            tmp.write_text(json.dumps({**raw, "expanded": bool(attempt)}, ensure_ascii=False))
+            tmp.write_text(json.dumps({**raw, "expanded": expanded}, ensure_ascii=False))
             tmp.replace(cache)
             edited.extend(chosen)
             print(f"[SCENE_MATCH] {provider} · đoạn {start+1}–{entries[-1][0]} · {len(chosen)} cụm lời", flush=True)
