@@ -508,6 +508,14 @@
     }
     .p-score { color: var(--primary); }
     .p-eps { color: var(--ink); }
+    .p-air {
+      position: absolute; bottom: 6px; left: 6px;
+      background: rgba(11, 14, 20, 0.88); color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+      pointer-events: none; max-width: calc(100% - 12px);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     .poster-body {
       padding: 9px 10px 10px; display: flex; flex-direction: column; gap: 6px; flex: 1;
     }
@@ -523,6 +531,52 @@
     .poster-btn {
       margin-top: auto; width: 100%; min-height: 34px; padding: 6px 10px; font-size: 12.5px;
     }
+    .cat-tabs {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
+      background: #0b0e14; border: 1px solid var(--line); border-radius: 11px;
+      padding: 4px; margin-bottom: 10px;
+    }
+    .cat-tab {
+      appearance: none; border: 0; background: transparent; color: var(--ink-2);
+      font-size: 12.5px; font-weight: 700; padding: 8px 6px; min-height: 36px;
+      border-radius: 8px; cursor: pointer; text-align: center;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cat-tab.active { background: var(--surface-hover); color: #fff; box-shadow: inset 0 0 0 1px var(--line-strong); }
+    .cat-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px;
+    }
+    .rank-list { display: flex; flex-direction: column; }
+    .rank-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 0; border-top: 1px solid var(--line); min-width: 0;
+    }
+    .rank-row:first-child { border-top: 0; padding-top: 2px; }
+    .rank-num {
+      width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 12.5px; font-weight: 800;
+      background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2);
+    }
+    .rank-num.top1 { background: rgba(229, 169, 60, 0.22); border-color: rgba(229, 169, 60, 0.55); color: #fde68a; }
+    .rank-num.top2 { background: rgba(148, 163, 184, 0.2); border-color: rgba(148, 163, 184, 0.5); color: #f1f5f9; }
+    .rank-num.top3 { background: rgba(217, 119, 6, 0.2); border-color: rgba(217, 119, 6, 0.5); color: #fdba74; }
+    .rank-time {
+      min-width: 52px; padding: 5px 6px; border-radius: 8px; flex-shrink: 0;
+      text-align: center; font-family: ui-monospace, monospace; font-size: 12px; font-weight: 800;
+      background: var(--info-soft); border: 1px solid var(--info-line); color: #e0f2fe;
+    }
+    .rank-cover {
+      width: 48px; height: 68px; border-radius: 7px; object-fit: cover;
+      background: #1c2333; flex-shrink: 0; cursor: pointer;
+    }
+    .rank-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .rank-title {
+      font-size: 13.5px; font-weight: 700; color: #fff; line-height: 1.32;
+      overflow-wrap: anywhere; cursor: pointer;
+    }
+    .rank-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 11.5px; color: var(--ink-3); }
+    .load-more-wrap { margin-top: 14px; display: flex; justify-content: center; }
 
     /* ==================== SOURCES, VIDEOS, SETTINGS ==================== */
     .sources-grid {
@@ -1030,7 +1084,10 @@
       <section class="section">
         <div class="sec-head">
           <h2>Phim nổi bật hôm nay</h2>
-          <button class="btn btn-secondary btn-sm" type="button" onclick="switchView('catalog')">Xem kho phim →</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-info btn-sm" type="button" onclick="window.openCatalogMode('schedule')">Lịch chiếu hôm nay</button>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="switchView('catalog')">Xem kho phim →</button>
+          </div>
         </div>
         <div id="homeHotGrid" class="anime-grid"><div class="sec-note">Đang tải danh sách phim...</div></div>
       </section>
@@ -1042,26 +1099,68 @@
         <div class="sec-head">
           <div>
             <h2>Kho phim Anime</h2>
-            <div class="sec-note">Bấm vào tên phim hoặc nút Chọn tập để xem đủ tên và chọn khoảng tập muốn làm</div>
+            <div class="sec-note">Lọc theo thể loại, lịch phát sóng theo thứ (giờ VN), bảng xếp hạng hoặc tìm tên bất kỳ</div>
           </div>
+          <span id="catCount" class="sec-note"></span>
+        </div>
+
+        <div id="catModeTabs" class="cat-tabs" role="tablist" aria-label="Chế độ xem kho phim">
+          <button class="cat-tab active" data-cmode="browse" type="button" role="tab" aria-selected="true">Hot &amp; Thể loại</button>
+          <button class="cat-tab" data-cmode="schedule" type="button" role="tab" aria-selected="false">Lịch chiếu tuần</button>
+          <button class="cat-tab" data-cmode="rank" type="button" role="tab" aria-selected="false">Bảng xếp hạng</button>
         </div>
 
         <div id="genreBar" class="genre-strip">
-          <button class="genre-btn active" data-genre="TRENDING" type="button">Nổi bật</button>
+          <button class="genre-btn active" data-genre="TRENDING" type="button">Hot nhất</button>
+          <button class="genre-btn" data-genre="RELEASING" type="button">Đang chiếu mùa này</button>
+          <button class="genre-btn" data-genre="FINISHED" type="button">Đã ra hết (Full)</button>
+          <button class="genre-btn" data-genre="UPCOMING" type="button">Sắp ra mắt</button>
           <button class="genre-btn" data-genre="Action" type="button">Hành động</button>
+          <button class="genre-btn" data-genre="Fantasy" type="button">Kỳ ảo · Dị giới</button>
           <button class="genre-btn" data-genre="Ecchi" type="button">Quyến rũ</button>
-          <button class="genre-btn" data-genre="Fantasy" type="button">Kỳ ảo</button>
           <button class="genre-btn" data-genre="Comedy" type="button">Hài hước</button>
           <button class="genre-btn" data-genre="Romance" type="button">Tình cảm</button>
-          <button class="genre-btn" data-genre="TOP" type="button">Điểm cao</button>
+          <button class="genre-btn" data-genre="Mystery" type="button">Bí ẩn · Trinh thám</button>
+          <button class="genre-btn" data-genre="Adventure" type="button">Phiêu lưu</button>
+          <button class="genre-btn" data-genre="Slice of Life" type="button">Đời thường</button>
+        </div>
+
+        <div id="dayBar" class="genre-strip hidden" aria-label="Lịch phát sóng theo ngày giờ Việt Nam">
+          <button class="genre-btn" data-day="1" type="button">Thứ 2</button>
+          <button class="genre-btn" data-day="2" type="button">Thứ 3</button>
+          <button class="genre-btn" data-day="3" type="button">Thứ 4</button>
+          <button class="genre-btn" data-day="4" type="button">Thứ 5</button>
+          <button class="genre-btn" data-day="5" type="button">Thứ 6</button>
+          <button class="genre-btn" data-day="6" type="button">Thứ 7</button>
+          <button class="genre-btn" data-day="0" type="button">Chủ Nhật</button>
+        </div>
+
+        <div id="rankBar" class="genre-strip hidden" aria-label="Bảng xếp hạng Anime">
+          <button class="genre-btn active" data-rank="TRENDING" type="button">Top Hot tuần này</button>
+          <button class="genre-btn" data-rank="SCORE" type="button">Top Điểm cao nhất</button>
+          <button class="genre-btn" data-rank="POPULARITY" type="button">Top Phổ biến nhất</button>
+          <button class="genre-btn" data-rank="RELEASING_TOP" type="button">Top Đang chiếu</button>
+          <button class="genre-btn" data-rank="FINISHED_TOP" type="button">Top Full trọn bộ</button>
         </div>
 
         <form id="fSearch" class="search-row">
-          <input id="inSearch" type="text" placeholder="Tìm tên anime (VD: Solo Leveling, Dandadan...)" />
+          <input id="inSearch" type="text" placeholder="Tìm tên anime bất kỳ (VD: Solo Leveling, Dandadan...)" />
           <button class="btn btn-primary btn-sm" type="submit">Tìm</button>
         </form>
 
+        <div class="cat-toolbar">
+          <label class="check-inline">
+            <input id="catSafeOnly" type="checkbox" />
+            <span>Chỉ hiện phim an toàn bản quyền</span>
+          </label>
+          <span id="catSubNote" class="sec-note"></span>
+        </div>
+
         <div id="hotGrid" class="anime-grid"><div class="sec-note">Đang tải kho phim...</div></div>
+        <div id="rankList" class="rank-list hidden"></div>
+        <div id="loadMoreWrap" class="load-more-wrap hidden">
+          <button id="btnLoadMoreCat" class="btn btn-secondary" type="button" style="width:100%;max-width:340px">Tải thêm phim (+30 bộ)</button>
+        </div>
       </section>
     </div>
 
@@ -2515,35 +2614,175 @@
       return bl.has((m.title?.english || "").toLowerCase()) || bl.has((m.title?.romaji || "").toLowerCase());
     }
 
-    // Uniform Anime Poster Grid
+    // Rich Multi-Mode Anime Catalog: Hot/Genres (30/page + Load More) · VN Airing Schedule (Mon-Sun) · 5 Rankings
     let catalogCache = new Map();
+    const VN_DAYS_SHORT = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+    const VN_DAYS_FULL = ["Chủ Nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+    const CAT_FIELDS = "id title{english romaji}episodes status popularity nextAiringEpisode{episode airingAt}studios(isMain:true){nodes{name}}averageScore seasonYear genres coverImage{extraLarge large}";
+
+    let catState = {
+      mode: "browse", // browse | schedule | rank
+      genre: "TRENDING",
+      rank: "TRENDING",
+      day: ((new Date(Date.now() + 7 * 3600000)).getUTCDay()),
+      query: "",
+      page: 1,
+      hasNext: false,
+      loading: false,
+      items: [],
+      schedItems: [],
+    };
+
+    function _fmtAiringVn(unixSec) {
+      if (!unixSec) return null;
+      const d = new Date((Number(unixSec) + 7 * 3600) * 1000);
+      const dayIdx = d.getUTCDay();
+      const hh = String(d.getUTCHours()).padStart(2, "0");
+      const mm = String(d.getUTCMinutes()).padStart(2, "0");
+      return {
+        dayIdx,
+        short: `${VN_DAYS_SHORT[dayIdx]} · ${hh}:${mm}`,
+        full: `${VN_DAYS_FULL[dayIdx]} ${hh}:${mm} VN`,
+        time: `${hh}:${mm}`,
+      };
+    }
+
+    function _fmtFans(n) {
+      const v = Number(n || 0);
+      if (v >= 1000000) return `${(v / 1000000).toFixed(1)}M fan`;
+      if (v >= 1000) return `${Math.round(v / 1000)}K fan`;
+      return v ? `${v} fan` : "";
+    }
+
+    function _cacheAnimeItem(m) {
+      const title = m.title?.english || m.title?.romaji || "Anime";
+      const cover = m.coverImage?.extraLarge || m.coverImage?.large || "";
+      const tot = Number(m.episodes || 0);
+      const nxt = Number(m.nextAiringEpisode?.episode || 0);
+      const aired = m.status === "FINISHED" && tot > 0 ? tot : (nxt > 1 ? nxt - 1 : tot);
+      const score = m.averageScore ? `★ ${(m.averageScore / 10).toFixed(1)}` : "Mới";
+      const epLabel = aired > 0 ? (tot && aired < tot ? `Đã ra ${aired}/${tot}` : `${aired} tập`) : (m.status === "NOT_YET_RELEASED" ? "Sắp ra" : "Đang ra");
+      const gLabel = (m.genres || []).slice(0, 2).join(" · ");
+      const strict = isStrictCopyright(m);
+      const airInfo = _fmtAiringVn(m.nextAiringEpisode?.airingAt);
+      const item = { title, cover, tot, aired, score, epLabel, gLabel, strict, airInfo, pop: m.popularity || 0, year: m.seasonYear || "", nextEp: nxt };
+      catalogCache.set(title, item);
+      return item;
+    }
+
     function renderAnimeCards(container, list) {
+      if (!list.length) {
+        container.innerHTML = `<div class="sec-note">Không có bộ phim nào khớp bộ lọc hiện tại.</div>`;
+        return;
+      }
       container.innerHTML = list.map((m) => {
-        const title = m.title.english || m.title.romaji;
-        const cover = m.coverImage.extraLarge || m.coverImage.large || "";
-        const tot = Number(m.episodes || 0);
-        const nxt = Number(m.nextAiringEpisode?.episode || 0);
-        const aired = m.status === "FINISHED" && tot > 0 ? tot : (nxt > 1 ? nxt - 1 : tot);
-        const score = m.averageScore ? `★ ${(m.averageScore / 10).toFixed(1)}` : "Mới";
-        const epLabel = aired > 0 ? (tot && aired < tot ? `Đã ra ${aired}/${tot}` : `${aired} tập`) : "Đang ra";
-        const gLabel = (m.genres || []).slice(0, 2).join(" · ");
-        const strict = isStrictCopyright(m);
-        catalogCache.set(title, { title, cover, tot, aired, score, gLabel, strict });
+        const it = _cacheAnimeItem(m);
+        const airBadge = it.airInfo ? `<div class="p-air">${esc(it.airInfo.short)}${it.nextEp ? ` · T${it.nextEp}` : ""}</div>` : "";
         return `<article class="poster-card">
           <div class="poster-wrap">
-            <img class="poster-img" src="${escA(cover)}" alt="${escA(title)}" loading="lazy" />
+            <img class="poster-img" src="${escA(it.cover)}" alt="${escA(it.title)}" loading="lazy" />
             <div class="poster-badges">
-              <span class="p-badge p-score">${esc(score)}</span>
-              <span class="p-badge p-eps">${esc(epLabel)}</span>
+              <span class="p-badge p-score">${esc(it.score)}</span>
+              <span class="p-badge p-eps">${esc(it.epLabel)}</span>
             </div>
+            ${airBadge}
           </div>
           <div class="poster-body">
-            <div class="poster-title" title="${escA(title)}" onclick="window.openPickModal('${escA(title)}')">${esc(title)}</div>
-            <div class="poster-meta">${strict ? `<span style="color:var(--warn-ink);font-weight:700">Bản quyền gắt</span> · ` : ""}${esc(gLabel || (m.seasonYear || "Anime"))}</div>
-            <button class="btn btn-secondary poster-btn" type="button" onclick="window.openPickModal('${escA(title)}')">Chọn tập</button>
+            <div class="poster-title" title="${escA(it.title)}" onclick="window.openPickModal('${escA(it.title)}')">${esc(it.title)}</div>
+            <div class="poster-meta">${it.strict ? `<span style="color:var(--warn-ink);font-weight:700">Bản quyền gắt</span> · ` : ""}${esc(it.gLabel || (it.year || "Anime"))}</div>
+            <button class="btn btn-secondary poster-btn" type="button" onclick="window.openPickModal('${escA(it.title)}')">Chọn tập</button>
           </div>
         </article>`;
       }).join("");
+    }
+
+    function renderRankList(list) {
+      const box = $("rankList");
+      if (!list.length) {
+        box.innerHTML = `<div class="sec-note">Không có bộ phim nào trong bảng xếp hạng với bộ lọc này.</div>`;
+        return;
+      }
+      box.innerHTML = list.map((m, idx) => {
+        const it = _cacheAnimeItem(m);
+        const rank = idx + 1;
+        const topCls = rank === 1 ? "top1" : rank === 2 ? "top2" : rank === 3 ? "top3" : "";
+        const fans = _fmtFans(it.pop);
+        return `<div class="rank-row">
+          <div class="rank-num ${topCls}">#${rank}</div>
+          <img class="rank-cover" src="${escA(it.cover)}" alt="${escA(it.title)}" loading="lazy" onclick="window.openPickModal('${escA(it.title)}')" />
+          <div class="rank-info">
+            <div class="rank-title" onclick="window.openPickModal('${escA(it.title)}')">${esc(it.title)}</div>
+            <div class="rank-meta">
+              <span style="color:var(--primary);font-weight:700">${esc(it.score)}</span>
+              <span>${esc(it.epLabel)}</span>
+              ${fans ? `<span>${esc(fans)}</span>` : ""}
+              ${it.airInfo ? `<span style="color:#7dd3fc">Lịch: ${esc(it.airInfo.short)}</span>` : ""}
+              ${it.strict ? `<span style="color:var(--warn-ink);font-weight:700">Bản quyền gắt</span>` : `<span style="color:var(--ok-ink)">An toàn</span>`}
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" type="button" style="flex-shrink:0" onclick="window.openPickModal('${escA(it.title)}')">Chọn tập</button>
+        </div>`;
+      }).join("");
+    }
+
+    function renderScheduleList(entries) {
+      const box = $("rankList");
+      if (!entries.length) {
+        box.innerHTML = `<div class="sec-note">Không có lịch phát sóng anime khớp bộ lọc cho ngày này.</div>`;
+        return;
+      }
+      box.innerHTML = entries.map((e) => {
+        const m = e.media;
+        const it = _cacheAnimeItem(m);
+        const air = _fmtAiringVn(e.airingAt);
+        const tStr = air ? air.time : "--:--";
+        return `<div class="rank-row">
+          <div class="rank-time">${esc(tStr)}</div>
+          <img class="rank-cover" src="${escA(it.cover)}" alt="${escA(it.title)}" loading="lazy" onclick="window.openPickModal('${escA(it.title)}')" />
+          <div class="rank-info">
+            <div class="rank-title" onclick="window.openPickModal('${escA(it.title)}')">${esc(it.title)}</div>
+            <div class="rank-meta">
+              <span style="color:#7dd3fc;font-weight:700">Ra tập ${Number(e.episode || 1)}</span>
+              <span style="color:var(--primary);font-weight:700">${esc(it.score)}</span>
+              <span>${esc(it.gLabel || "Anime")}</span>
+              ${it.strict ? `<span style="color:var(--warn-ink);font-weight:700">Bản quyền gắt</span>` : `<span style="color:var(--ok-ink)">An toàn</span>`}
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" type="button" style="flex-shrink:0" onclick="window.openPickModal('${escA(it.title)}')">Chọn tập</button>
+        </div>`;
+      }).join("");
+    }
+
+    function rerenderCatalogView() {
+      const safeOnly = Boolean($("catSafeOnly")?.checked);
+      if (catState.mode === "schedule" && !catState.query) {
+        const filtered = safeOnly ? catState.schedItems.filter(e => !isStrictCopyright(e.media)) : catState.schedItems;
+        $("hotGrid").classList.add("hidden");
+        $("rankList").classList.remove("hidden");
+        renderScheduleList(filtered);
+        const dayName = VN_DAYS_FULL[catState.day] || "Hôm nay";
+        $("catCount").textContent = `${filtered.length} bộ chiếu ${dayName}`;
+        $("catSubNote").textContent = `Giờ Việt Nam (UTC+7)`;
+        $("loadMoreWrap").classList.add("hidden");
+      } else if (catState.mode === "rank" && !catState.query) {
+        const filtered = safeOnly ? catState.items.filter(m => !isStrictCopyright(m)) : catState.items;
+        $("hotGrid").classList.add("hidden");
+        $("rankList").classList.remove("hidden");
+        renderRankList(filtered);
+        $("catCount").textContent = `Top ${filtered.length} bộ`;
+        $("catSubNote").textContent = `Trang ${catState.page}`;
+        $("loadMoreWrap").classList.toggle("hidden", !catState.hasNext);
+        $("btnLoadMoreCat").textContent = `Tải thêm Top (+30 bộ)`;
+      } else {
+        const filtered = safeOnly ? catState.items.filter(m => !isStrictCopyright(m)) : catState.items;
+        $("rankList").classList.add("hidden");
+        $("hotGrid").classList.remove("hidden");
+        renderAnimeCards($("hotGrid"), filtered);
+        $("catCount").textContent = `${filtered.length} bộ`;
+        $("catSubNote").textContent = catState.query ? `Kết quả tìm: "${catState.query}"` : `Trang ${catState.page}`;
+        $("loadMoreWrap").classList.toggle("hidden", !catState.hasNext);
+        $("btnLoadMoreCat").textContent = `Tải thêm phim (+30 bộ)`;
+      }
     }
 
     window.openPickModal = function (title) {
@@ -2558,7 +2797,8 @@
       const epDesc = m.aired > 0
         ? (m.tot && m.aired < m.tot ? `Đã ra ${m.aired}/${m.tot} tập` : `Tổng ${m.aired} tập`)
         : (m.tot ? `Tổng ${m.tot} tập` : "Đang phát hành");
-      $("pickMeta").textContent = `${epDesc} · ${m.gLabel || "Anime"}${m.strict ? " · Lưu ý: dễ dính bản quyền (máy sẽ tự test riêng tư)" : ""}`;
+      const airTxt = m.airInfo ? ` · Lịch: ${m.airInfo.full}` : "";
+      $("pickMeta").textContent = `${epDesc} · ${m.gLabel || "Anime"}${airTxt}${m.strict ? " · Lưu ý: dễ dính bản quyền (máy sẽ tự test riêng tư)" : ""}`;
       $("pickStart").value = "1";
       $("pickEnd").value = String(initEnd);
       $("pickSrv").value = selectedSrv;
@@ -2588,34 +2828,170 @@
     };
     function closePickModal() { $("pickModal").classList.add("hidden"); }
 
-    async function loadCatalog(query = "", genre = currentGenre) {
-      $("hotGrid").innerHTML = `<div class="sec-note">Đang tải kho phim...</div>`;
-      const fields = "title{english romaji}episodes status nextAiringEpisode{episode}studios(isMain:true){nodes{name}}averageScore seasonYear genres coverImage{extraLarge large}";
-      let gql, vars = {};
-      if (query) {
-        gql = `query($s:String){Page(perPage:12){media(type:ANIME,search:$s,isAdult:false,sort:POPULARITY_DESC){${fields}}}}`;
-        vars = { s: query };
-      } else if (genre === "TOP") {
-        gql = `query{Page(perPage:12){media(type:ANIME,sort:SCORE_DESC,isAdult:false){${fields}}}}`;
-      } else if (genre && genre !== "TRENDING") {
-        gql = `query($g:String){Page(perPage:12){media(type:ANIME,genre:$g,sort:TRENDING_DESC,isAdult:false){${fields}}}}`;
-        vars = { g: genre };
+    async function _anilistReq(query, variables = {}) {
+      const res = await fetch("https://graphql.anilist.co", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query, variables }),
+      });
+      if (!res.ok) throw new Error(`AniList HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function loadCatalog(query = "", genre = currentGenre, page = 1, append = false) {
+      catState.query = query;
+      catState.genre = genre;
+      catState.page = page;
+      catState.loading = true;
+      if (!append) {
+        catState.items = [];
+        $("rankList").classList.add("hidden");
+        $("hotGrid").classList.remove("hidden");
+        $("hotGrid").innerHTML = `<div class="sec-note">Đang tải kho phim (30 bộ)...</div>`;
+        $("loadMoreWrap").classList.add("hidden");
       } else {
-        gql = `query{Page(perPage:12){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){${fields}}}}`;
+        $("btnLoadMoreCat").disabled = true;
+        $("btnLoadMoreCat").textContent = "Đang tải thêm...";
+      }
+      let gql, vars = { page, perPage: 30 };
+      if (query) {
+        gql = `query($s:String,$page:Int,$perPage:Int){Page(page:$page,perPage:$perPage){pageInfo{hasNextPage}media(type:ANIME,search:$s,isAdult:false,sort:POPULARITY_DESC){${CAT_FIELDS}}}}`;
+        vars.s = query;
+      } else if (genre === "RELEASING") {
+        gql = `query($page:Int,$perPage:Int){Page(page:$page,perPage:$perPage){pageInfo{hasNextPage}media(type:ANIME,status:RELEASING,isAdult:false,sort:POPULARITY_DESC){${CAT_FIELDS}}}}`;
+      } else if (genre === "FINISHED") {
+        gql = `query($page:Int,$perPage:Int){Page(page:$page,perPage:$perPage){pageInfo{hasNextPage}media(type:ANIME,status:FINISHED,isAdult:false,sort:POPULARITY_DESC){${CAT_FIELDS}}}}`;
+      } else if (genre === "UPCOMING") {
+        gql = `query($page:Int,$perPage:Int){Page(page:$page,perPage:$perPage){pageInfo{hasNextPage}media(type:ANIME,status:NOT_YET_RELEASED,isAdult:false,sort:POPULARITY_DESC){${CAT_FIELDS}}}}`;
+      } else if (genre && genre !== "TRENDING") {
+        gql = `query($g:String,$page:Int,$perPage:Int){Page(page:$page,perPage:$perPage){pageInfo{hasNextPage}media(type:ANIME,genre:$g,isAdult:false,sort:TRENDING_DESC){${CAT_FIELDS}}}}`;
+        vars.g = genre;
+      } else {
+        gql = `query($page:Int,$perPage:Int){Page(page:$page,perPage:$perPage){pageInfo{hasNextPage}media(type:ANIME,isAdult:false,sort:TRENDING_DESC){${CAT_FIELDS}}}}`;
       }
       try {
-        const res = await fetch("https://graphql.anilist.co", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query: gql, variables: vars })
-        });
-        const list = (await res.json())?.data?.Page?.media || [];
-        if (!list.length) { $("hotGrid").innerHTML = `<div class="sec-note">Không tìm thấy phim khớp tên này.</div>`; return; }
-        renderAnimeCards($("hotGrid"), list);
-        if (!query && genre === "TRENDING") renderAnimeCards($("homeHotGrid"), list.slice(0, 4));
+        const data = await _anilistReq(gql, vars);
+        const pg = data?.data?.Page || {};
+        const list = pg.media || [];
+        catState.hasNext = Boolean(pg.pageInfo?.hasNextPage);
+        catState.items = append ? [...catState.items, ...list] : list;
+        if (!query && genre === "TRENDING" && page === 1 && list.length) {
+          renderAnimeCards($("homeHotGrid"), list.slice(0, 8));
+        }
+        rerenderCatalogView();
       } catch (_) {
-        $("hotGrid").innerHTML = `<div class="sec-note">Không tải được danh sách phim.</div>`;
+        if (!append) $("hotGrid").innerHTML = `<div class="sec-note">Không tải được danh sách phim. Thử lại sau vài giây.</div>`;
+      } finally {
+        catState.loading = false;
+        $("btnLoadMoreCat").disabled = false;
       }
     }
+
+    async function loadRanking(rankType = catState.rank, page = 1, append = false) {
+      catState.rank = rankType;
+      catState.query = "";
+      catState.page = page;
+      catState.loading = true;
+      if (!append) {
+        catState.items = [];
+        $("hotGrid").classList.add("hidden");
+        $("rankList").classList.remove("hidden");
+        $("rankList").innerHTML = `<div class="sec-note">Đang tải bảng xếp hạng (Top 30)...</div>`;
+        $("loadMoreWrap").classList.add("hidden");
+      } else {
+        $("btnLoadMoreCat").disabled = true;
+        $("btnLoadMoreCat").textContent = "Đang tải thêm...";
+      }
+      let filter = "type:ANIME,isAdult:false,sort:TRENDING_DESC";
+      if (rankType === "SCORE") filter = "type:ANIME,isAdult:false,sort:SCORE_DESC";
+      else if (rankType === "POPULARITY") filter = "type:ANIME,isAdult:false,sort:POPULARITY_DESC";
+      else if (rankType === "RELEASING_TOP") filter = "type:ANIME,status:RELEASING,isAdult:false,sort:POPULARITY_DESC";
+      else if (rankType === "FINISHED_TOP") filter = "type:ANIME,status:FINISHED,isAdult:false,sort:SCORE_DESC";
+
+      const gql = `query($page:Int,$perPage:Int){Page(page:$page,perPage:$perPage){pageInfo{hasNextPage}media(${filter}){${CAT_FIELDS}}}}`;
+      try {
+        const data = await _anilistReq(gql, { page, perPage: 30 });
+        const pg = data?.data?.Page || {};
+        const list = pg.media || [];
+        catState.hasNext = Boolean(pg.pageInfo?.hasNextPage);
+        catState.items = append ? [...catState.items, ...list] : list;
+        rerenderCatalogView();
+      } catch (_) {
+        if (!append) $("rankList").innerHTML = `<div class="sec-note">Không tải được bảng xếp hạng. Thử lại sau vài giây.</div>`;
+      } finally {
+        catState.loading = false;
+        $("btnLoadMoreCat").disabled = false;
+      }
+    }
+
+    async function loadScheduleByDay(dayIdx) {
+      catState.day = Number(dayIdx);
+      catState.query = "";
+      catState.loading = true;
+      $("hotGrid").classList.add("hidden");
+      $("rankList").classList.remove("hidden");
+      $("loadMoreWrap").classList.add("hidden");
+      $("rankList").innerHTML = `<div class="sec-note">Đang tải lịch chiếu ${VN_DAYS_FULL[catState.day]} (giờ Việt Nam)...</div>`;
+
+      // Highlight selected day button and mark today
+      const nowSec = Math.floor(Date.now() / 1000);
+      const vnOff = 7 * 3600;
+      const todayStartVn = Math.floor((nowSec + vnOff) / 86400) * 86400 - vnOff;
+      const todayDay = new Date((nowSec + vnOff) * 1000).getUTCDay();
+      document.querySelectorAll("#dayBar .genre-btn").forEach(b => {
+        const d = Number(b.dataset.day);
+        b.classList.toggle("active", d === catState.day);
+        const base = VN_DAYS_FULL[d];
+        b.textContent = d === todayDay ? `${base} (Hôm nay)` : base;
+      });
+
+      // Compute exact 24h VN window within current week (-3..+3 days or upcoming day)
+      let diff = catState.day - todayDay;
+      if (diff < -1) diff += 7;
+      if (diff > 5) diff -= 7;
+      const startSec = todayStartVn + diff * 86400;
+      const endSec = startSec + 86400;
+
+      const gql = `query($start:Int,$end:Int){Page(page:1,perPage:50){airingSchedules(airingAt_greater:$start,airingAt_lesser:$end,sort:TIME){airingAt episode media{isAdult ${CAT_FIELDS}}}}}`;
+      try {
+        const data = await _anilistReq(gql, { start: startSec, end: endSec });
+        const raw = data?.data?.Page?.airingSchedules || [];
+        const seen = new Set();
+        catState.schedItems = raw.filter(x => {
+          if (!x.media || x.media.isAdult) return false;
+          if (seen.has(x.media.id)) return false;
+          seen.add(x.media.id);
+          return true;
+        });
+        rerenderCatalogView();
+      } catch (_) {
+        $("rankList").innerHTML = `<div class="sec-note">Không tải được lịch chiếu ngày này. Thử lại sau vài giây.</div>`;
+      } finally {
+        catState.loading = false;
+      }
+    }
+
+    function setCatalogMode(mode) {
+      catState.mode = mode;
+      catState.query = "";
+      $("inSearch").value = "";
+      document.querySelectorAll("#catModeTabs .cat-tab").forEach(t => {
+        const on = t.dataset.cmode === mode;
+        t.classList.toggle("active", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      $("genreBar").classList.toggle("hidden", mode !== "browse");
+      $("dayBar").classList.toggle("hidden", mode !== "schedule");
+      $("rankBar").classList.toggle("hidden", mode !== "rank");
+      if (mode === "schedule") loadScheduleByDay(catState.day);
+      else if (mode === "rank") loadRanking(catState.rank, 1, false);
+      else loadCatalog("", currentGenre, 1, false);
+    }
+
+    window.openCatalogMode = (mode) => {
+      switchView("catalog");
+      setCatalogMode(mode);
+    };
 
     async function startJob(anime, epStart, epEnd, urls = "", overrideSrv = null, modeOverride = "manual", publishMode = "", resumeFlag = false) {
       if (isSubmittingJob) return;
@@ -3283,13 +3659,30 @@
 
     // Event wiring
     document.querySelectorAll(".seg-btn").forEach(el => el.addEventListener("click", () => selectServer(el.dataset.srv)));
-    document.querySelectorAll(".genre-btn").forEach(btn => btn.addEventListener("click", () => {
-      document.querySelectorAll(".genre-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll("#catModeTabs .cat-tab").forEach(tab => tab.addEventListener("click", () => setCatalogMode(tab.dataset.cmode)));
+    document.querySelectorAll("#genreBar .genre-btn").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll("#genreBar .genre-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       currentGenre = btn.dataset.genre;
       $("inSearch").value = "";
-      loadCatalog("", currentGenre);
+      loadCatalog("", currentGenre, 1, false);
     }));
+    document.querySelectorAll("#dayBar .genre-btn").forEach(btn => btn.addEventListener("click", () => {
+      $("inSearch").value = "";
+      loadScheduleByDay(Number(btn.dataset.day));
+    }));
+    document.querySelectorAll("#rankBar .genre-btn").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll("#rankBar .genre-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      $("inSearch").value = "";
+      loadRanking(btn.dataset.rank, 1, false);
+    }));
+    $("catSafeOnly").addEventListener("change", rerenderCatalogView);
+    $("btnLoadMoreCat").onclick = () => {
+      if (catState.loading || !catState.hasNext) return;
+      if (catState.mode === "rank" && !catState.query) loadRanking(catState.rank, catState.page + 1, true);
+      else loadCatalog(catState.query, catState.genre, catState.page + 1, true);
+    };
 
     $("btnRunNow").onclick = () => {
       if (!studioCfg.auto_pick_mode) return switchView("catalog");
@@ -3415,7 +3808,12 @@
     };
     $("btnClearKey").onclick = () => { localStorage.removeItem(KEY_STORE); toast("Đã xóa mã điều khiển GitHub."); syncAllStatuses(); };
 
-    $("fSearch").onsubmit = (e) => { e.preventDefault(); loadCatalog($("inSearch").value.trim(), currentGenre); };
+    $("fSearch").onsubmit = (e) => {
+      e.preventDefault();
+      const q = $("inSearch").value.trim();
+      if (!q) return setCatalogMode(catState.mode);
+      loadCatalog(q, currentGenre, 1, false);
+    };
     $("pMan").onsubmit = (e) => {
       e.preventDefault();
       const allAired = $("mAllAired").checked;
