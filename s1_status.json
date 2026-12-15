@@ -2,8 +2,8 @@
   "status": "running",
   "run_id": "49469411508",
   "anime": "Overgeared",
-  "step": 2,
-  "step_name": "Đọc lời thoại gốc",
+  "step": 3,
+  "step_name": "Xem cảnh & viết lời kể",
   "current_ep": 3,
   "completed_eps": 2,
   "total_eps": 12,
@@ -29,8 +29,8 @@
   "series_total_eps": 12,
   "publish_mode": "public",
   "resumable": true,
-  "percent": 32,
-  "message": "Đang đọc lời thoại & chụp khung hình tập 3/12...",
+  "percent": 33,
+  "message": "AI đang xem cảnh & viết lời kể tiếng Việt tập 3/12...",
   "started_at": "12:16 15/12/2026",
   "updated_at": "12:59 15/12/2026",
   "logs": [
@@ -60,7 +60,8 @@
     "[12:44:37] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 2/12...",
     "[12:48:46] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 2/12...",
     "[12:59:11] Đang tự kiểm tra lỗi hình & phụ đề tập 2/12...",
-    "[12:59:26] Đang đọc lời thoại & chụp khung hình tập 3/12..."
+    "[12:59:26] Đang đọc lời thoại & chụp khung hình tập 3/12...",
+    "[12:59:55] AI đang xem cảnh & viết lời kể tiếng Việt tập 3/12..."
   ],
   "error": "",
   "error_summary": "",
