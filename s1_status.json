@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "error",
   "run_id": "49558664079",
   "anime": "Nia Liston: The Merciless Maiden",
   "step": 4,
@@ -29,11 +29,10 @@
   "publish_mode": "public",
   "resumable": true,
   "percent": 73,
-  "message": "Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 9/11...",
+  "message": "Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
   "started_at": "21:07 15/12/2026",
-  "updated_at": "00:07 16/12/2026",
+  "updated_at": "00:14 16/12/2026",
   "logs": [
-    "[21:21:06] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 1/11...",
     "[21:34:19] Đang tự kiểm tra lỗi hình & phụ đề tập 1/11...",
     "[21:34:50] Đang đọc lời thoại & chụp khung hình tập 2/11...",
     "[21:35:07] AI đang xem cảnh & viết lời kể tiếng Việt tập 2/11...",
@@ -72,10 +71,11 @@
     "[00:04:55] Đang tự kiểm tra lỗi hình & phụ đề tập 8/11...",
     "[00:05:10] Đang đọc lời thoại & chụp khung hình tập 9/11...",
     "[00:05:27] AI đang xem cảnh & viết lời kể tiếng Việt tập 9/11...",
-    "[00:07:46] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 9/11..."
+    "[00:07:46] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 9/11...",
+    "[00:14:33] Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_summary": "Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_detail": "Beat 4 has only 7.00s unique footage for 12.93s audio (refusing to loop!). Text: Ta phải đi đây, tiểu thư cứ nghỉ ngơi thêm đi, hay là mình âu yếm lại",
   "youtube_url": ""
 }
