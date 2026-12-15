@@ -29,12 +29,11 @@
   "series_total_eps": 12,
   "publish_mode": "public",
   "resumable": true,
-  "percent": 91,
-  "message": "Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
+  "percent": 94,
+  "message": "Đang viết tiêu đề & mô tả YouTube thật thu hút...",
   "started_at": "13:05 15/12/2026",
-  "updated_at": "17:55 15/12/2026",
+  "updated_at": "17:57 15/12/2026",
   "logs": [
-    "[14:32:22] AI đang xem cảnh & viết lời kể tiếng Việt tập 5/12...",
     "[14:32:59] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 5/12...",
     "[14:36:12] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 5/12...",
     "[14:44:56] Đang tự kiểm tra lỗi hình & phụ đề tập 5/12...",
@@ -73,7 +72,8 @@
     "[17:27:46] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 12/12...",
     "[17:35:42] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 12/12...",
     "[17:55:42] Đang tự kiểm tra lỗi hình & phụ đề tập 12/12...",
-    "[17:55:54] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)..."
+    "[17:55:54] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
+    "[17:57:41] Đang viết tiêu đề & mô tả YouTube thật thu hút..."
   ],
   "error": "",
   "error_summary": "",
