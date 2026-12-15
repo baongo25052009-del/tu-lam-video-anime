@@ -9,15 +9,21 @@
   "total_eps": 5,
   "selected_start": 9,
   "selected_end": 13,
-  "source_verified": false,
-  "found_eps": [],
+  "source_verified": true,
+  "found_eps": [
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
   "missing_eps": [],
   "downloaded_eps": 5,
   "series_total_eps": 13,
   "publish_mode": "public",
   "resumable": false,
   "percent": 20,
-  "message": "Đã tải xong tập 10 (1379 MB) — hoàn thành 5/5 tập.",
+  "message": "Đã xác minh & tải 5/5 tập.",
   "started_at": "18:36 15/12/2026",
   "updated_at": "18:44 15/12/2026",
   "logs": [
@@ -26,7 +32,8 @@
     "[18:37:12] Đã tải xong tập 11 (1379 MB) — hoàn thành 2/5 tập.",
     "[18:37:51] Đã tải xong tập 13 (1378 MB) — hoàn thành 3/5 tập.",
     "[18:38:02] Đã tải xong tập 12 (1380 MB) — hoàn thành 4/5 tập.",
-    "[18:44:44] Đã tải xong tập 10 (1379 MB) — hoàn thành 5/5 tập."
+    "[18:44:44] Đã tải xong tập 10 (1379 MB) — hoàn thành 5/5 tập.",
+    "[18:44:46] Đã xác minh & tải 5/5 tập."
   ],
   "error": "",
   "error_summary": "",
