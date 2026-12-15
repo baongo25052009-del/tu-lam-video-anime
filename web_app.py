@@ -35,6 +35,7 @@ from anime_finder import (
 )
 from llm_router import FreeLLMRouter
 from recap_agent import (
+    review_narration,
     CopyrightBlockedError,
     NH40_ROOT,
     STUDIO_ROOT,
@@ -548,16 +549,7 @@ class AutoAnimeEngine:
                     timed_sb = json.loads(sb_p.read_text(encoding="utf-8"))
                 except Exception:
                     pass
-            beats_out: list[dict[str, Any]] = []
-            for bi, b in enumerate(timed_sb.get("beats") or [], 1):
-                if not isinstance(b, dict):
-                    continue
-                beats_out.append({
-                    "idx": bi,
-                    "start": round(float(b.get("audio_start") or 0.0), 2),
-                    "end": round(float(b.get("audio_end") or 0.0), 2),
-                    "text": str(b.get("text") or "").strip(),
-                })
+            beats_out = review_narration(timed_sb)
             audit = analyze_episode_audio(mp4, timed_sb, ep_work / "audio_audit.json")
             dur = round(float(beats_out[-1]["end"]), 1) if beats_out and beats_out[-1]["end"] > 0 else 0.0
             eps_out.append({

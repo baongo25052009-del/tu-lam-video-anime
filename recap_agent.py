@@ -604,6 +604,28 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
     return timed_path
 
 
+def review_narration(sb):
+    """Return what was spoken and which source seconds were rendered for each phrase."""
+    by_phrase = {}
+    if sb.get("scene_edit_version") and sb.get("beats"):
+        for shot in _build_shot_plan(sb):
+            by_phrase.setdefault(shot["phrase_id"], []).append({
+                "source_start": round(shot["start"], 3), "source_end": round(shot["src_end"], 3),
+                "cut_at": round(shot["timeline_start"], 3), "focus": round(shot["focus"], 3),
+            })
+    rows = []
+    for i, beat in enumerate(sb.get("beats") or [], 1):
+        if not isinstance(beat, dict):
+            continue
+        row = {"idx": i, "text": str(beat.get("text") or "").strip(),
+               "start": round(float(beat.get("audio_start") or 0), 2),
+               "end": round(float(beat.get("audio_end") or 0), 2)}
+        if beat.get("phrase_id") in by_phrase:
+            row.update(shots=by_phrase[beat["phrase_id"]], visual_evidence=beat.get("visual_evidence", ""))
+        rows.append(row)
+    return rows
+
+
 def build_qa_grids(video_mp4: Path, qa_dir: Path, ep_num: int) -> list[Path]:
     qa_dir.mkdir(parents=True, exist_ok=True)
     dur = probe_duration(video_mp4)
