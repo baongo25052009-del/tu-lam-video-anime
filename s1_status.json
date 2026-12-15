@@ -4,7 +4,7 @@
   "anime": "Nia Liston: The Merciless Maiden",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 0,
+  "current_ep": 1,
   "completed_eps": 0,
   "total_eps": 11,
   "selected_start": 1,
@@ -16,13 +16,14 @@
   "series_total_eps": 25,
   "publish_mode": "public",
   "resumable": false,
-  "percent": 7,
-  "message": "Đã chọn bộ an toàn bản quyền: Nia Liston: The Merciless Maiden (toàn bộ 11 tập đã ra).",
+  "percent": 8,
+  "message": "Đang tải song song 11 tập (1–11)...",
   "started_at": "21:07 15/12/2026",
-  "updated_at": "21:07 15/12/2026",
+  "updated_at": "21:08 15/12/2026",
   "logs": [
     "[21:07:56] Đang tự tìm bộ phim an toàn bản quyền chưa từng làm...",
-    "[21:07:59] Đã chọn bộ an toàn bản quyền: Nia Liston: The Merciless Maiden (toàn bộ 11 tập đã ra)."
+    "[21:07:59] Đã chọn bộ an toàn bản quyền: Nia Liston: The Merciless Maiden (toàn bộ 11 tập đã ra).",
+    "[21:08:00] Đang tải song song 11 tập (1–11)..."
   ],
   "error": "",
   "error_summary": "",
