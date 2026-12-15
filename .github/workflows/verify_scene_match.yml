@@ -1,0 +1,59 @@
+name: Kiểm tra chọn cảnh Sintel bằng hình thật
+on:
+  push:
+    branches: [verify-akame-scene-sync]
+permissions:
+  contents: read
+jobs:
+  scene-match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Chuẩn bị trailer và FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install pillow
+          curl -fsSL --retry 2 https://download.blender.org/durian/trailer/sintel_trailer-480p.mp4 -o /tmp/sintel.mp4
+      - name: Ghép bốn câu bằng mô hình thị giác và đối chiếu cảnh chuẩn
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json,sys
+          from pathlib import Path
+          from scene_editor import match_storyboard
+          from llm_router import FreeLLMRouter
+          sys.path.insert(0,"vendor")
+          from recap_builder import _build_shot_plan
+          root=Path("/tmp/scene-qa")
+          source=Path("/tmp/sintel.mp4")
+          beats=[
+            {"text":"Cô gái bước qua màn tuyết. Ánh lửa hắt lên gương mặt cô.",
+             "clips":[{"start":5.45,"end":7.95},{"start":11.1,"end":13.8},{"start":13.94,"end":16.46}]},
+            {"text":"Con rồng vỗ cánh giữa bầu trời. Phía trước chỉ còn những đụn cát.",
+             "clips":[{"start":23.8,"end":27.25},{"start":29.96,"end":33.9},{"start":35.99,"end":38.8}]}]
+          timing={}
+          t=0.0
+          for key,d in zip(["1.1","1.2","2.1","2.2"],[2.352,2.592,2.832,2.634]):
+              timing[key]={"audio_start":t,"audio_end":t+d,"audio_dur":d}
+              t+=d+0.08
+          draft={"beats":beats,"source_video":str(source),"source_duration":52.208,"audio_duration":t}
+          sb=match_storyboard(FreeLLMRouter(),draft,source,root,[],timing)
+          for b in sb["beats"]:
+              b.update(timing[b["phrase_id"]])
+          shots=_build_shot_plan(sb)
+          expected={"1.1":(5.4,8.0),"1.2":(13.9,16.5),"2.1":(23.7,27.4),"2.2":(35.9,38.9)}
+          for b in sb["beats"]:
+              key=b["phrase_id"]
+              selected=[s for s in shots if s["phrase_id"]==key]
+              a,z=expected[key]
+              print(key,b["text"],b["visual_evidence"],[(round(s["start"],2),round(s["src_end"],2)) for s in selected],flush=True)
+              assert all(a <= s["focus"] <= z for s in selected), f"{key}: chọn nhầm cảnh"
+              assert abs(selected[0]["timeline_start"]-b["audio_start"]) <= 1/60+0.001
+          print("SCENE_SYNC_OK",len(sb["beats"]),"câu",len(shots),"cảnh")
+          PY
