@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "error",
   "run_id": "49469411508",
   "anime": "Overgeared",
   "step": 4,
@@ -30,9 +30,9 @@
   "publish_mode": "public",
   "resumable": true,
   "percent": 35,
-  "message": "Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 3/12...",
+  "message": "Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
   "started_at": "12:16 15/12/2026",
-  "updated_at": "13:00 15/12/2026",
+  "updated_at": "13:07 15/12/2026",
   "logs": [
     "[12:16:05] Đang tự tìm bộ phim an toàn bản quyền chưa từng làm...",
     "[12:16:08] Đã chọn bộ an toàn bản quyền: Overgeared (toàn bộ 12 tập đã ra).",
@@ -62,10 +62,11 @@
     "[12:59:11] Đang tự kiểm tra lỗi hình & phụ đề tập 2/12...",
     "[12:59:26] Đang đọc lời thoại & chụp khung hình tập 3/12...",
     "[12:59:55] AI đang xem cảnh & viết lời kể tiếng Việt tập 3/12...",
-    "[13:00:46] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 3/12..."
+    "[13:00:46] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 3/12...",
+    "[13:07:20] Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_summary": "Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_detail": "Beat 21 has only 8.25s unique footage for 12.87s audio (refusing to loop!). Text: Từ phòng giám sát cho đến các khán đài danh dự, tất cả đều nín thở hướ",
   "youtube_url": ""
 }
