@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Akame Studio — Tự Làm Video Tóm Tắt Anime</title>
   <meta name="description" content="Akame Studio — theo dõi tiến độ, chọn tập anime, canh tập mới tự động, đọc giọng Ngọc Huyền 4.0 và đăng YouTube không gửi thông báo tới người đăng ký cũ." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121620'/%3E%3Cpath d='M8 24L15 7h2.4l7 17h-3.1l-1.5-4h-7.2l-1.5 4H8zm5.6-6.6h5.2L16.2 10.6l-2.6 6.8z' fill='%23e5a93c'/%3E%3Ccircle cx='25' cy='9' r='2.6' fill='%23dc2626'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/jpeg" href="./akame_avatar.jpg" />
+  <link rel="apple-touch-icon" href="./akame_avatar.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -91,11 +92,16 @@
       white-space: nowrap; flex-shrink: 0;
     }
     .brand-mark {
-      width: 28px; height: 28px; border-radius: 8px;
-      background: #171c28; border: 1px solid rgba(229, 169, 60, 0.42);
-      display: grid; place-items: center; flex-shrink: 0;
+      width: 34px; height: 34px; border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(135deg, #e5a93c 0%, #dc2626 55%, #f59e0b 100%);
+      box-shadow: 0 0 12px rgba(220, 38, 38, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      display: grid; place-items: center; flex-shrink: 0; overflow: hidden;
     }
-    .brand-mark svg { width: 17px; height: 17px; }
+    .brand-mark img {
+      width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 20%;
+      display: block; background: #0f131d;
+    }
     .brand-sub {
       font-size: 11px; font-weight: 600; color: var(--ink-3);
       padding-left: 8px; border-left: 1px solid var(--line);
@@ -576,7 +582,15 @@
       overflow-wrap: anywhere; cursor: pointer;
     }
     .rank-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 11.5px; color: var(--ink-3); }
-    .load-more-wrap { margin-top: 14px; display: flex; justify-content: center; }
+    .load-more-wrap { margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .cat-sentinel { width: 100%; height: 8px; }
+    .sched-day-head {
+      margin: 14px 0 6px; padding: 6px 10px; border-radius: 8px;
+      background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #bae6fd; font-size: 12.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .sched-day-head:first-child { margin-top: 2px; }
 
     /* ==================== SOURCES, VIDEOS, SETTINGS ==================== */
     .sources-grid {
@@ -868,11 +882,8 @@
   <header class="topbar">
     <div class="topbar-in">
       <a class="brand" href="#home" onclick="switchView('home');return false;">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M5 19L11 5h2l6 14h-2.5l-1.2-3.2H8.7L7.5 19H5zm4.6-5.4h4.8L12 7.8l-2.4 5.8z" fill="#e5a93c"/>
-            <circle cx="19.5" cy="6.5" r="2.2" fill="#dc2626"/>
-          </svg>
+        <span class="brand-mark">
+          <img src="./akame_avatar.jpg" alt="Akame Studio" />
         </span>
         <span>Akame Studio</span>
         <span class="brand-sub">Akame × Kurumi</span>
@@ -1126,6 +1137,7 @@
         </div>
 
         <div id="dayBar" class="genre-strip hidden" aria-label="Lịch phát sóng theo ngày giờ Việt Nam">
+          <button class="genre-btn active" data-day="-1" type="button">Cả tuần (7 ngày)</button>
           <button class="genre-btn" data-day="1" type="button">Thứ 2</button>
           <button class="genre-btn" data-day="2" type="button">Thứ 3</button>
           <button class="genre-btn" data-day="3" type="button">Thứ 4</button>
@@ -1159,7 +1171,8 @@
         <div id="hotGrid" class="anime-grid"><div class="sec-note">Đang tải kho phim...</div></div>
         <div id="rankList" class="rank-list hidden"></div>
         <div id="loadMoreWrap" class="load-more-wrap hidden">
-          <button id="btnLoadMoreCat" class="btn btn-secondary" type="button" style="width:100%;max-width:340px">Tải thêm phim (+30 bộ)</button>
+          <div id="catSentinel" class="cat-sentinel" aria-hidden="true"></div>
+          <button id="btnLoadMoreCat" class="btn btn-secondary" type="button" style="width:100%;max-width:340px">Tải thêm phim (+50 bộ)</button>
         </div>
       </section>
     </div>
@@ -1227,9 +1240,9 @@
                 <input type="radio" name="manPub" value="public" />
                 <span><strong>Test bản quyền rồi đăng công khai ngay</strong><small>Test bản quyền bản riêng tư 7 phút; sạch thì đăng công khai ngay (tắt chuông).</small></span>
               </label>
-              <label class="pub-opt hidden" data-pub="preview">
+              <label class="pub-opt" data-pub="preview">
                 <input type="radio" name="manPub" value="preview" />
-                <span><strong>Chỉ dựng để xem trước</strong><small>Mở màn hình duyệt từng tập trước khi quyết định đăng.</small></span>
+                <span><strong>Chỉ dựng để xem trước</strong><small>Tải MP4 từ lượt chạy, không đưa lên YouTube.</small></span>
               </label>
             </div>
             <small id="manPubNote"></small>
@@ -1325,7 +1338,7 @@
           <div class="switch-row">
             <div class="switch-text">
               <strong>Đăng công khai YouTube, không gửi thông báo tới người đăng ký cũ</strong>
-              <small>Tắt nếu muốn mặc định đăng Riêng tư để tự duyệt trước khi chuyển sang công khai.</small>
+              <small>Tắt để dừng tự đăng theo lịch. Bệ Hạ vẫn có thể chọn dựng MP4 xem trước.</small>
             </div>
             <label class="switch"><input id="swUpload" type="checkbox" role="switch" checked /><span class="slider"></span></label>
           </div>
@@ -1459,9 +1472,9 @@
               <input type="radio" name="pickPub" value="public" />
               <span><strong>Test bản quyền rồi đăng công khai ngay</strong><small>Test bản quyền 7 phút; sạch thì đăng công khai ngay (không báo người đăng ký cũ).</small></span>
             </label>
-            <label class="pub-opt hidden" data-pub="preview">
+            <label class="pub-opt" data-pub="preview">
               <input type="radio" name="pickPub" value="preview" />
-              <span><strong>Chỉ dựng để xem trước</strong><small>Mở màn hình duyệt từng tập trước khi đăng.</small></span>
+              <span><strong>Chỉ dựng để xem trước</strong><small>Tải MP4 từ lượt chạy, không đưa lên YouTube.</small></span>
             </label>
           </div>
           <small id="pickPubNote"></small>
@@ -1510,6 +1523,10 @@
             <label class="pub-opt" data-pub="public">
               <input type="radio" name="repPub" value="public" />
               <span><strong>Test bản quyền rồi đăng công khai ngay</strong><small>Test bản quyền 7 phút; sạch thì đăng công khai ngay (tắt chuông).</small></span>
+            </label>
+            <label class="pub-opt" data-pub="preview">
+              <input type="radio" name="repPub" value="preview" />
+              <span><strong>Chỉ dựng để xem trước</strong><small>Tải MP4 từ lượt chạy, không đưa lên YouTube.</small></span>
             </label>
           </div>
         </div>
@@ -1740,32 +1757,19 @@
       return s1.unlocked ? "live" : "cloud";
     }
 
-    function syncPublishGroup(groupId, noteId, srvChoice, radioName) {
+    function syncPublishGroup(groupId, noteId, radioName) {
       const grp = $(groupId);
       const note = $(noteId);
       if (!grp) return "golden_hour";
-      const effSrv = resolveEffectiveServer(srvChoice);
-      const supportsPreview = IS_DEMO && effSrv === "live";
-      let chosen = grp.querySelector(`input[name="${radioName}"]:checked`)?.value || "golden_hour";
-      if (!supportsPreview && chosen === "preview") {
-        chosen = "golden_hour";
-        const ghR = grp.querySelector(`input[name="${radioName}"][value="golden_hour"]`);
-        if (ghR) ghR.checked = true;
-      }
+      const chosen = grp.querySelector(`input[name="${radioName}"]:checked`)?.value || "golden_hour";
       grp.querySelectorAll(".pub-opt").forEach(lbl => {
         const val = lbl.dataset.pub;
-        const inp = lbl.querySelector("input");
-        const isPrev = val === "preview";
-        const isDis = (isPrev && !supportsPreview);
-        lbl.classList.toggle("hidden", isPrev && !IS_DEMO);
-        lbl.classList.toggle("disabled", isDis);
-        if (inp) inp.disabled = isDis;
         lbl.classList.toggle("selected", val === chosen);
       });
       if (note) {
-        note.textContent = supportsPreview
-          ? "Chế độ kiểm thử hỗ trợ đầy đủ mọi chế độ đăng."
-          : "Cả 2 Máy chủ Đám mây 24/7 đều dựng 2K 1440p (không phụ đề), tự đăng riêng tư test bản quyền 7 phút; sạch mới hẹn giờ vàng hoặc đăng công khai (tắt chuông).";
+        note.textContent = chosen === "preview"
+          ? "Sau khi chạy xong, mở lượt chạy và tải bản MP4 trong phần Artifacts."
+          : "Máy sẽ kiểm tra YouTube trước khi công khai theo chế độ đã chọn.";
       }
       return chosen;
     }
@@ -1780,7 +1784,7 @@
 
       const srvChoice = $("pickSrv").value || "auto";
       const effSrv = resolveEffectiveServer(srvChoice);
-      const pub = syncPublishGroup("pickPubGroup", "pickPubNote", srvChoice, "pickPub");
+      const pub = syncPublishGroup("pickPubGroup", "pickPubNote", "pickPub");
       const srvLabel = effSrv === "live" ? "Máy chủ 1 (ARM64)" : "Máy chủ 2 (x64)";
       const epTxt = v.ok ? (v.s === v.e ? `Tập ${v.s}` : `Tập ${v.s}–${v.e}`) : "Khoảng tập chưa hợp lệ";
       $("pickSummary").textContent = `${epTxt} · ${srvLabel} · ${pubModeLabel(pub)}`;
@@ -1799,7 +1803,7 @@
 
       const srvChoice = $("mSrv").value || "auto";
       const effSrv = resolveEffectiveServer(srvChoice);
-      const pub = syncPublishGroup("manPubGroup", "manPubNote", srvChoice, "manPub");
+      const pub = syncPublishGroup("manPubGroup", "manPubNote", "manPub");
       const srvLabel = effSrv === "live" ? "Máy chủ 1 (ARM64)" : "Máy chủ 2 (x64)";
       const epTxt = !v.ok
         ? "Khoảng tập chưa hợp lệ"
@@ -2025,12 +2029,15 @@
       $(`btnStop${n}`).classList.toggle("hidden", !srv.busy);
       $(`btnStop${n}`).textContent = srv.stopping ? "Đang ngắt..." : `■ Dừng Máy ${n}`;
       $(`btnForceStop${n}`).classList.toggle("hidden", !(srv.busy && srv.stopping));
-      if (focusRun?.html_url) {
-        $(`linkRun${n}`).href = focusRun.html_url;
-        $(`linkRun${n}`).classList.remove("hidden");
-      } else {
-        $(`linkRun${n}`).classList.add("hidden");
-      }
+      const runLink = $(`linkRun${n}`);
+      const previewRunId = liveSt?.status === "done" && liveSt.publish_mode === "preview"
+        ? String(liveSt.run_id || "") : "";
+      const runHref = /^\d+$/.test(previewRunId)
+        ? `https://github.com/${GH_OWNER}/${GH_REPO}/actions/runs/${previewRunId}`
+        : focusRun?.html_url;
+      if (runHref) runLink.href = runHref;
+      runLink.textContent = previewRunId && runHref ? "Mở lượt chạy để tải MP4 ↗" : "Nhật ký gốc ↗";
+      runLink.classList.toggle("hidden", !runHref);
 
       const parsedRange = parseSelectedRangeFromTitle(focusRun?.display_title);
 
@@ -2614,21 +2621,23 @@
       return bl.has((m.title?.english || "").toLowerCase()) || bl.has((m.title?.romaji || "").toLowerCase());
     }
 
-    // Rich Multi-Mode Anime Catalog: Hot/Genres (30/page + Load More) · VN Airing Schedule (Mon-Sun) · 5 Rankings
+    // Rich Multi-Mode Anime Catalog: Infinite Scroll (50/page, auto-prefetch 100) · 7-Day VN Schedule · 5 Rankings
     let catalogCache = new Map();
     const VN_DAYS_SHORT = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
     const VN_DAYS_FULL = ["Chủ Nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
     const CAT_FIELDS = "id title{english romaji}episodes status popularity nextAiringEpisode{episode airingAt}studios(isMain:true){nodes{name}}averageScore seasonYear genres coverImage{extraLarge large}";
 
+    let catReqSeq = 0;
     let catState = {
       mode: "browse", // browse | schedule | rank
       genre: "TRENDING",
       rank: "TRENDING",
-      day: ((new Date(Date.now() + 7 * 3600000)).getUTCDay()),
+      day: -1, // -1 = Cả tuần (7 ngày)
       query: "",
       page: 1,
       hasNext: false,
       loading: false,
+      retry: null,
       items: [],
       schedItems: [],
     };
@@ -2688,9 +2697,9 @@
             ${airBadge}
           </div>
           <div class="poster-body">
-            <div class="poster-title" title="${escA(it.title)}" onclick="window.openPickModal('${escA(it.title)}')">${esc(it.title)}</div>
+            <div class="poster-title" title="${esc(it.title)}">${esc(it.title)}</div>
             <div class="poster-meta">${it.strict ? `<span style="color:var(--warn-ink);font-weight:700">Bản quyền gắt</span> · ` : ""}${esc(it.gLabel || (it.year || "Anime"))}</div>
-            <button class="btn btn-secondary poster-btn" type="button" onclick="window.openPickModal('${escA(it.title)}')">Chọn tập</button>
+            <button class="btn btn-secondary poster-btn" type="button" data-pick-title="${esc(it.title)}">Chọn tập</button>
           </div>
         </article>`;
       }).join("");
@@ -2709,9 +2718,9 @@
         const fans = _fmtFans(it.pop);
         return `<div class="rank-row">
           <div class="rank-num ${topCls}">#${rank}</div>
-          <img class="rank-cover" src="${escA(it.cover)}" alt="${escA(it.title)}" loading="lazy" onclick="window.openPickModal('${escA(it.title)}')" />
+          <img class="rank-cover" src="${escA(it.cover)}" alt="${esc(it.title)}" loading="lazy" />
           <div class="rank-info">
-            <div class="rank-title" onclick="window.openPickModal('${escA(it.title)}')">${esc(it.title)}</div>
+            <div class="rank-title">${esc(it.title)}</div>
             <div class="rank-meta">
               <span style="color:var(--primary);font-weight:700">${esc(it.score)}</span>
               <span>${esc(it.epLabel)}</span>
@@ -2720,7 +2729,7 @@
               ${it.strict ? `<span style="color:var(--warn-ink);font-weight:700">Bản quyền gắt</span>` : `<span style="color:var(--ok-ink)">An toàn</span>`}
             </div>
           </div>
-          <button class="btn btn-secondary btn-sm" type="button" style="flex-shrink:0" onclick="window.openPickModal('${escA(it.title)}')">Chọn tập</button>
+          <button class="btn btn-secondary btn-sm" type="button" style="flex-shrink:0" data-pick-title="${esc(it.title)}">Chọn tập</button>
         </div>`;
       }).join("");
     }
@@ -2731,16 +2740,28 @@
         box.innerHTML = `<div class="sec-note">Không có lịch phát sóng anime khớp bộ lọc cho ngày này.</div>`;
         return;
       }
-      box.innerHTML = entries.map((e) => {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const todayDay = new Date((nowSec + 7 * 3600) * 1000).getUTCDay();
+      let lastDayKey = "";
+      const html = [];
+      for (const e of entries) {
         const m = e.media;
         const it = _cacheAnimeItem(m);
         const air = _fmtAiringVn(e.airingAt);
         const tStr = air ? air.time : "--:--";
-        return `<div class="rank-row">
+        if (catState.day === -1 && air) {
+          const dKey = String(air.dayIdx);
+          if (dKey !== lastDayKey) {
+            lastDayKey = dKey;
+            const dLabel = VN_DAYS_FULL[air.dayIdx] + (air.dayIdx === todayDay ? " (Hôm nay)" : "");
+            html.push(`<div class="sched-day-head"><span>${esc(dLabel)}</span><span>Giờ VN</span></div>`);
+          }
+        }
+        html.push(`<div class="rank-row">
           <div class="rank-time">${esc(tStr)}</div>
-          <img class="rank-cover" src="${escA(it.cover)}" alt="${escA(it.title)}" loading="lazy" onclick="window.openPickModal('${escA(it.title)}')" />
+          <img class="rank-cover" src="${escA(it.cover)}" alt="${esc(it.title)}" loading="lazy" />
           <div class="rank-info">
-            <div class="rank-title" onclick="window.openPickModal('${escA(it.title)}')">${esc(it.title)}</div>
+            <div class="rank-title">${esc(it.title)}</div>
             <div class="rank-meta">
               <span style="color:#7dd3fc;font-weight:700">Ra tập ${Number(e.episode || 1)}</span>
               <span style="color:var(--primary);font-weight:700">${esc(it.score)}</span>
@@ -2748,9 +2769,10 @@
               ${it.strict ? `<span style="color:var(--warn-ink);font-weight:700">Bản quyền gắt</span>` : `<span style="color:var(--ok-ink)">An toàn</span>`}
             </div>
           </div>
-          <button class="btn btn-secondary btn-sm" type="button" style="flex-shrink:0" onclick="window.openPickModal('${escA(it.title)}')">Chọn tập</button>
-        </div>`;
-      }).join("");
+          <button class="btn btn-secondary btn-sm" type="button" style="flex-shrink:0" data-pick-title="${esc(it.title)}">Chọn tập</button>
+        </div>`);
+      }
+      box.innerHTML = html.join("");
     }
 
     function rerenderCatalogView() {
@@ -2760,7 +2782,7 @@
         $("hotGrid").classList.add("hidden");
         $("rankList").classList.remove("hidden");
         renderScheduleList(filtered);
-        const dayName = VN_DAYS_FULL[catState.day] || "Hôm nay";
+        const dayName = catState.day === -1 ? "cả tuần" : (VN_DAYS_FULL[catState.day] || "Hôm nay");
         $("catCount").textContent = `${filtered.length} bộ chiếu ${dayName}`;
         $("catSubNote").textContent = `Giờ Việt Nam (UTC+7)`;
         $("loadMoreWrap").classList.add("hidden");
@@ -2769,20 +2791,32 @@
         $("hotGrid").classList.add("hidden");
         $("rankList").classList.remove("hidden");
         renderRankList(filtered);
-        $("catCount").textContent = `Top ${filtered.length} bộ`;
-        $("catSubNote").textContent = `Trang ${catState.page}`;
-        $("loadMoreWrap").classList.toggle("hidden", !catState.hasNext);
-        $("btnLoadMoreCat").textContent = `Tải thêm Top (+30 bộ)`;
+        $("catCount").textContent = `Top ${filtered.length} bộ${catState.hasNext ? " · kéo xuống tải tiếp" : ""}`;
+        $("catSubNote").textContent = `Đã tải ${catState.page} trang`;
+        $("loadMoreWrap").classList.toggle("hidden", !catState.hasNext && !catState.retry);
+        $("btnLoadMoreCat").textContent = catState.retry ? "Thử tải lại" : (catState.loading ? "Đang tải thêm..." : "Tải thêm Top (+50 bộ)");
       } else {
         const filtered = safeOnly ? catState.items.filter(m => !isStrictCopyright(m)) : catState.items;
         $("rankList").classList.add("hidden");
         $("hotGrid").classList.remove("hidden");
         renderAnimeCards($("hotGrid"), filtered);
-        $("catCount").textContent = `${filtered.length} bộ`;
-        $("catSubNote").textContent = catState.query ? `Kết quả tìm: "${catState.query}"` : `Trang ${catState.page}`;
-        $("loadMoreWrap").classList.toggle("hidden", !catState.hasNext);
-        $("btnLoadMoreCat").textContent = `Tải thêm phim (+30 bộ)`;
+        $("catCount").textContent = `${filtered.length} bộ${catState.hasNext ? " · kéo xuống tải tiếp" : ""}`;
+        $("catSubNote").textContent = catState.query ? `Tìm: "${catState.query}"` : `Đã tải ${catState.page} trang`;
+        $("loadMoreWrap").classList.toggle("hidden", !catState.hasNext && !catState.retry);
+        $("btnLoadMoreCat").textContent = catState.retry ? "Thử tải lại" : (catState.loading ? "Đang tải thêm..." : "Tải thêm phim (+50 bộ)");
       }
+    }
+
+    function _dedupeMergeAnime(prev, next) {
+      const seen = new Set(prev.map(x => x.id));
+      const merged = [...prev];
+      for (const m of next) {
+        if (m && !seen.has(m.id)) {
+          seen.add(m.id);
+          merged.push(m);
+        }
+      }
+      return merged;
     }
 
     window.openPickModal = function (title) {
@@ -2805,7 +2839,7 @@
 
       const defPub = studioCfg.auto_upload
         ? (String(studioCfg.golden_hour_slot || "auto") === "now" ? "public" : "golden_hour")
-        : (IS_DEMO ? "preview" : "private");
+        : "preview";
       const rPub = $("pickPubGroup").querySelector(`input[name="pickPub"][value="${defPub}"]`) || $("pickPubGroup").querySelector(`input[name="pickPub"][value="golden_hour"]`);
       if (rPub) rPub.checked = true;
 
@@ -2835,25 +2869,40 @@
         body: JSON.stringify({ query, variables }),
       });
       if (!res.ok) throw new Error(`AniList HTTP ${res.status}`);
-      return res.json();
+      const data = await res.json();
+      if (data.errors?.length) throw new Error("AniList không trả được danh sách.");
+      return data;
+    }
+
+    function catalogLoadFailed(seq, append, listId, retry) {
+      if (seq !== catReqSeq) return;
+      catState.loading = false;
+      catState.retry = retry;
+      if (!append) $(listId).innerHTML = '<div class="sec-note" role="status">Không tải được danh sách phim.</div>';
+      $("catSubNote").textContent = append ? "Chưa tải được trang tiếp theo." : "AniList chưa phản hồi.";
+      $("loadMoreWrap").classList.remove("hidden");
+      $("btnLoadMoreCat").disabled = false;
+      $("btnLoadMoreCat").textContent = "Thử tải lại";
     }
 
     async function loadCatalog(query = "", genre = currentGenre, page = 1, append = false) {
+      const seq = append ? catReqSeq : ++catReqSeq;
       catState.query = query;
       catState.genre = genre;
-      catState.page = page;
+      catState.retry = null;
       catState.loading = true;
       if (!append) {
         catState.items = [];
+        catState.hasNext = false;
         $("rankList").classList.add("hidden");
         $("hotGrid").classList.remove("hidden");
-        $("hotGrid").innerHTML = `<div class="sec-note">Đang tải kho phim (30 bộ)...</div>`;
+        $("hotGrid").innerHTML = `<div class="sec-note">Đang tải kho phim (50 bộ đầu tiên)...</div>`;
         $("loadMoreWrap").classList.add("hidden");
       } else {
         $("btnLoadMoreCat").disabled = true;
-        $("btnLoadMoreCat").textContent = "Đang tải thêm...";
+        $("btnLoadMoreCat").textContent = "Đang tự tải thêm (+50 bộ)...";
       }
-      let gql, vars = { page, perPage: 30 };
+      let gql, vars = { page, perPage: 50 };
       if (query) {
         gql = `query($s:String,$page:Int,$perPage:Int){Page(page:$page,perPage:$perPage){pageInfo{hasNextPage}media(type:ANIME,search:$s,isAdult:false,sort:POPULARITY_DESC){${CAT_FIELDS}}}}`;
         vars.s = query;
@@ -2869,38 +2918,47 @@
       } else {
         gql = `query($page:Int,$perPage:Int){Page(page:$page,perPage:$perPage){pageInfo{hasNextPage}media(type:ANIME,isAdult:false,sort:TRENDING_DESC){${CAT_FIELDS}}}}`;
       }
+      let shouldPrefetch2 = false;
       try {
         const data = await _anilistReq(gql, vars);
+        if (seq !== catReqSeq) return;
         const pg = data?.data?.Page || {};
+        if (!Array.isArray(pg.media)) throw new Error("Thiếu danh sách phim.");
         const list = pg.media || [];
+        catState.page = page;
         catState.hasNext = Boolean(pg.pageInfo?.hasNextPage);
-        catState.items = append ? [...catState.items, ...list] : list;
+        catState.items = append ? _dedupeMergeAnime(catState.items, list) : list;
         if (!query && genre === "TRENDING" && page === 1 && list.length) {
           renderAnimeCards($("homeHotGrid"), list.slice(0, 8));
         }
-        rerenderCatalogView();
-      } catch (_) {
-        if (!append) $("hotGrid").innerHTML = `<div class="sec-note">Không tải được danh sách phim. Thử lại sau vài giây.</div>`;
-      } finally {
+        shouldPrefetch2 = (!append && page === 1 && catState.hasNext);
         catState.loading = false;
         $("btnLoadMoreCat").disabled = false;
+        rerenderCatalogView();
+      } catch (_) {
+        catalogLoadFailed(seq, append, "hotGrid", () => loadCatalog(query, genre, page, append));
+      }
+      if (shouldPrefetch2 && seq === catReqSeq) {
+        loadCatalog(query, genre, 2, true);
       }
     }
 
     async function loadRanking(rankType = catState.rank, page = 1, append = false) {
+      const seq = append ? catReqSeq : ++catReqSeq;
       catState.rank = rankType;
       catState.query = "";
-      catState.page = page;
+      catState.retry = null;
       catState.loading = true;
       if (!append) {
         catState.items = [];
+        catState.hasNext = false;
         $("hotGrid").classList.add("hidden");
         $("rankList").classList.remove("hidden");
-        $("rankList").innerHTML = `<div class="sec-note">Đang tải bảng xếp hạng (Top 30)...</div>`;
+        $("rankList").innerHTML = `<div class="sec-note">Đang tải bảng xếp hạng (Top 50)...</div>`;
         $("loadMoreWrap").classList.add("hidden");
       } else {
         $("btnLoadMoreCat").disabled = true;
-        $("btnLoadMoreCat").textContent = "Đang tải thêm...";
+        $("btnLoadMoreCat").textContent = "Đang tự tải thêm (+50 bộ)...";
       }
       let filter = "type:ANIME,isAdult:false,sort:TRENDING_DESC";
       if (rankType === "SCORE") filter = "type:ANIME,isAdult:false,sort:SCORE_DESC";
@@ -2909,31 +2967,40 @@
       else if (rankType === "FINISHED_TOP") filter = "type:ANIME,status:FINISHED,isAdult:false,sort:SCORE_DESC";
 
       const gql = `query($page:Int,$perPage:Int){Page(page:$page,perPage:$perPage){pageInfo{hasNextPage}media(${filter}){${CAT_FIELDS}}}}`;
+      let shouldPrefetch2 = false;
       try {
-        const data = await _anilistReq(gql, { page, perPage: 30 });
+        const data = await _anilistReq(gql, { page, perPage: 50 });
+        if (seq !== catReqSeq) return;
         const pg = data?.data?.Page || {};
+        if (!Array.isArray(pg.media)) throw new Error("Thiếu bảng xếp hạng.");
         const list = pg.media || [];
+        catState.page = page;
         catState.hasNext = Boolean(pg.pageInfo?.hasNextPage);
-        catState.items = append ? [...catState.items, ...list] : list;
-        rerenderCatalogView();
-      } catch (_) {
-        if (!append) $("rankList").innerHTML = `<div class="sec-note">Không tải được bảng xếp hạng. Thử lại sau vài giây.</div>`;
-      } finally {
+        catState.items = append ? _dedupeMergeAnime(catState.items, list) : list;
+        shouldPrefetch2 = (!append && page === 1 && catState.hasNext);
         catState.loading = false;
         $("btnLoadMoreCat").disabled = false;
+        rerenderCatalogView();
+      } catch (_) {
+        catalogLoadFailed(seq, append, "rankList", () => loadRanking(rankType, page, append));
+      }
+      if (shouldPrefetch2 && seq === catReqSeq) {
+        loadRanking(rankType, 2, true);
       }
     }
 
     async function loadScheduleByDay(dayIdx) {
+      const seq = ++catReqSeq;
       catState.day = Number(dayIdx);
       catState.query = "";
+      catState.retry = null;
       catState.loading = true;
       $("hotGrid").classList.add("hidden");
       $("rankList").classList.remove("hidden");
       $("loadMoreWrap").classList.add("hidden");
-      $("rankList").innerHTML = `<div class="sec-note">Đang tải lịch chiếu ${VN_DAYS_FULL[catState.day]} (giờ Việt Nam)...</div>`;
+      const dayLabel = catState.day === -1 ? "cả tuần (7 ngày)" : (VN_DAYS_FULL[catState.day] || "hôm nay");
+      $("rankList").innerHTML = `<div class="sec-note">Đang tải lịch chiếu ${dayLabel} (giờ Việt Nam)...</div>`;
 
-      // Highlight selected day button and mark today
       const nowSec = Math.floor(Date.now() / 1000);
       const vnOff = 7 * 3600;
       const todayStartVn = Math.floor((nowSec + vnOff) / 86400) * 86400 - vnOff;
@@ -2941,34 +3008,65 @@
       document.querySelectorAll("#dayBar .genre-btn").forEach(b => {
         const d = Number(b.dataset.day);
         b.classList.toggle("active", d === catState.day);
+        if (d === -1) { b.textContent = "Cả tuần (7 ngày)"; return; }
         const base = VN_DAYS_FULL[d];
         b.textContent = d === todayDay ? `${base} (Hôm nay)` : base;
       });
 
-      // Compute exact 24h VN window within current week (-3..+3 days or upcoming day)
-      let diff = catState.day - todayDay;
-      if (diff < -1) diff += 7;
-      if (diff > 5) diff -= 7;
-      const startSec = todayStartVn + diff * 86400;
-      const endSec = startSec + 86400;
+      let startSec, endSec, maxPages;
+      if (catState.day === -1) {
+        startSec = todayStartVn;
+        endSec = todayStartVn + 7 * 86400;
+        maxPages = 3;
+      } else {
+        let diff = catState.day - todayDay;
+        if (diff < -1) diff += 7;
+        if (diff > 5) diff -= 7;
+        startSec = todayStartVn + diff * 86400;
+        endSec = startSec + 86400;
+        maxPages = 1;
+      }
 
-      const gql = `query($start:Int,$end:Int){Page(page:1,perPage:50){airingSchedules(airingAt_greater:$start,airingAt_lesser:$end,sort:TIME){airingAt episode media{isAdult ${CAT_FIELDS}}}}}`;
+      const gql = `query($start:Int,$end:Int,$page:Int){Page(page:$page,perPage:50){pageInfo{hasNextPage}airingSchedules(airingAt_greater:$start,airingAt_lesser:$end,sort:TIME){airingAt episode media{isAdult ${CAT_FIELDS}}}}}`;
       try {
-        const data = await _anilistReq(gql, { start: startSec, end: endSec });
-        const raw = data?.data?.Page?.airingSchedules || [];
+        let allRaw = [];
+        for (let p = 1; p <= maxPages; p++) {
+          const data = await _anilistReq(gql, { start: startSec, end: endSec, page: p });
+          if (seq !== catReqSeq) return;
+          const pg = data?.data?.Page || {};
+          allRaw = allRaw.concat(pg.airingSchedules || []);
+          if (!pg.pageInfo?.hasNextPage) break;
+        }
         const seen = new Set();
-        catState.schedItems = raw.filter(x => {
+        catState.schedItems = allRaw.filter(x => {
           if (!x.media || x.media.isAdult) return false;
-          if (seen.has(x.media.id)) return false;
-          seen.add(x.media.id);
+          const key = `${x.media.id}_${x.episode}`;
+          if (seen.has(key)) return false;
+          seen.add(key);
           return true;
         });
         rerenderCatalogView();
       } catch (_) {
-        $("rankList").innerHTML = `<div class="sec-note">Không tải được lịch chiếu ngày này. Thử lại sau vài giây.</div>`;
+        if (seq === catReqSeq) $("rankList").innerHTML = `<div class="sec-note">Không tải được lịch chiếu. Thử lại sau vài giây.</div>`;
       } finally {
-        catState.loading = false;
+        if (seq === catReqSeq) catState.loading = false;
       }
+    }
+
+    function loadMoreCatalogAuto() {
+      if (catState.loading || catState.retry || !catState.hasNext) return;
+      if (catState.mode === "schedule" && !catState.query) return;
+      const catEl = $("view-catalog");
+      if (!catEl || catEl.classList.contains("hidden")) return;
+      if (catState.mode === "rank" && !catState.query) loadRanking(catState.rank, catState.page + 1, true);
+      else loadCatalog(catState.query, catState.genre, catState.page + 1, true);
+    }
+
+    if ("IntersectionObserver" in window && $("catSentinel")) {
+      const catObserver = new IntersectionObserver((entries) => {
+        if (entries.some(e => e.isIntersecting)) loadMoreCatalogAuto();
+      }, { rootMargin: "900px 0px" });
+      catObserver.observe($("catSentinel"));
     }
 
     function setCatalogMode(mode) {
@@ -2999,7 +3097,7 @@
       const srv = target === "live" ? s1 : s2;
       const defAutoPub = studioCfg.auto_upload
         ? (String(studioCfg.golden_hour_slot || "auto") === "now" ? "public" : "golden_hour")
-        : "private";
+        : "preview";
       const effPub = publishMode || defAutoPub;
       if (IS_DEMO) {
         const newJob = {
@@ -3025,7 +3123,6 @@
       isSubmittingJob = true;
       syncAllStatuses();
       try {
-        const cloudPub = effPub === "preview" ? "private" : effPub;
         await ghApi(`/actions/workflows/${srv.wf}/dispatches`, "POST", {
           ref: "main",
           inputs: {
@@ -3034,13 +3131,13 @@
             ep_start: String(epStart || 1),
             ep_end: String(epEnd ?? 0),
             urls: String(urls || ""),
-            auto_upload: "true",
-            publish_mode: cloudPub,
+            auto_upload: effPub === "preview" ? "false" : "true",
+            publish_mode: effPub,
             resume: resumeFlag ? "true" : "false",
           }
         });
         localStorage.removeItem(`akame_dismiss_s${srv.slot}`);
-        toast(anime ? `${srv.name} (${srv.arch}) đã nhận: ${anime} (${pubModeLabel(cloudPub)})` : `${srv.name} đã nhận lệnh! Tiến độ hiện sau vài giây.`);
+        toast(anime ? `${srv.name} (${srv.arch}) đã nhận: ${anime} (${pubModeLabel(effPub)})` : `${srv.name} đã nhận lệnh! Tiến độ hiện sau vài giây.`);
         switchView("home");
         setTimeout(() => pollCloudServer(srv, true).then(syncAllStatuses), 3000);
         setTimeout(() => pollCloudServer(srv, true).then(syncAllStatuses), 8000);
@@ -3232,7 +3329,7 @@
       $("repStart").value = "1";
       $("repEnd").value = "8";
 
-      const defPub = studioCfg.auto_upload ? (String(studioCfg.golden_hour_slot || "auto") === "now" ? "public" : "golden_hour") : "private";
+      const defPub = studioCfg.auto_upload ? (String(studioCfg.golden_hour_slot || "auto") === "now" ? "public" : "golden_hour") : "preview";
       const rPub = $("repPubGroup").querySelector(`input[name="repPub"][value="${defPub}"]`) || $("repPubGroup").querySelector('input[name="repPub"][value="golden_hour"]');
       if (rPub) rPub.checked = true;
 
@@ -3658,6 +3755,12 @@
     function closeThumbModal() { $("thumbModal").classList.add("hidden"); }
 
     // Event wiring
+    for (const id of ["homeHotGrid", "hotGrid", "rankList"]) {
+      $(id).addEventListener("click", event => {
+        const button = event.target.closest("button[data-pick-title]");
+        if (button) window.openPickModal(button.dataset.pickTitle);
+      });
+    }
     document.querySelectorAll(".seg-btn").forEach(el => el.addEventListener("click", () => selectServer(el.dataset.srv)));
     document.querySelectorAll("#catModeTabs .cat-tab").forEach(tab => tab.addEventListener("click", () => setCatalogMode(tab.dataset.cmode)));
     document.querySelectorAll("#genreBar .genre-btn").forEach(btn => btn.addEventListener("click", () => {
@@ -3679,9 +3782,9 @@
     }));
     $("catSafeOnly").addEventListener("change", rerenderCatalogView);
     $("btnLoadMoreCat").onclick = () => {
-      if (catState.loading || !catState.hasNext) return;
-      if (catState.mode === "rank" && !catState.query) loadRanking(catState.rank, catState.page + 1, true);
-      else loadCatalog(catState.query, catState.genre, catState.page + 1, true);
+      if (catState.loading) return;
+      if (catState.retry) return catState.retry();
+      loadMoreCatalogAuto();
     };
 
     $("btnRunNow").onclick = () => {
