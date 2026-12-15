@@ -12,18 +12,19 @@
   "source_verified": false,
   "found_eps": [],
   "missing_eps": [],
-  "downloaded_eps": 0,
+  "downloaded_eps": 1,
   "series_total_eps": 12,
   "publish_mode": "public",
   "resumable": false,
-  "percent": 8,
-  "message": "Đang tải song song 12 tập (1–12)...",
+  "percent": 9,
+  "message": "Đã tải xong tập 3 (1380 MB) — hoàn thành 1/12 tập.",
   "started_at": "12:16 15/12/2026",
   "updated_at": "12:16 15/12/2026",
   "logs": [
     "[12:16:05] Đang tự tìm bộ phim an toàn bản quyền chưa từng làm...",
     "[12:16:08] Đã chọn bộ an toàn bản quyền: Overgeared (toàn bộ 12 tập đã ra).",
-    "[12:16:09] Đang tải song song 12 tập (1–12)..."
+    "[12:16:09] Đang tải song song 12 tập (1–12)...",
+    "[12:16:45] Đã tải xong tập 3 (1380 MB) — hoàn thành 1/12 tập."
   ],
   "error": "",
   "error_summary": "",
