@@ -2,9 +2,9 @@
   "status": "running",
   "run_id": "49434314342",
   "anime": "Mushoku Tensei: Jobless Reincarnation Season 3",
-  "step": 1,
-  "step_name": "Tìm & tải phim về",
-  "current_ep": 14,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 1,
   "completed_eps": 0,
   "total_eps": 14,
   "selected_start": 1,
@@ -31,8 +31,8 @@
   "series_total_eps": 14,
   "publish_mode": "public",
   "resumable": false,
-  "percent": 20,
-  "message": "Đã xác minh & tải 14/14 tập.",
+  "percent": 21,
+  "message": "Đang đọc lời thoại & chụp khung hình tập 1/14...",
   "started_at": "08:01 15/12/2026",
   "updated_at": "08:04 15/12/2026",
   "logs": [
@@ -51,7 +51,8 @@
     "[08:04:07] Đã tải xong tập 12 (1600 MB) — hoàn thành 12/14 tập.",
     "[08:04:33] Đã tải xong tập 14 (1680 MB) — hoàn thành 13/14 tập.",
     "[08:04:44] Đã tải xong tập 13 (1615 MB) — hoàn thành 14/14 tập.",
-    "[08:04:45] Đã xác minh & tải 14/14 tập."
+    "[08:04:45] Đã xác minh & tải 14/14 tập.",
+    "[08:04:48] Đang đọc lời thoại & chụp khung hình tập 1/14..."
   ],
   "error": "",
   "error_summary": "",
