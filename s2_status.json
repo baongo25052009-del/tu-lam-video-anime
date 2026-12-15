@@ -5,7 +5,7 @@
   "step": 1,
   "step_name": "Tìm & tải phim về",
   "current_ep": 11,
-  "completed_eps": 12,
+  "completed_eps": 0,
   "total_eps": 11,
   "selected_start": 1,
   "selected_end": 11,
@@ -21,8 +21,7 @@
     8,
     9,
     10,
-    11,
-    12
+    11
   ],
   "missing_eps": [],
   "downloaded_eps": 11,
@@ -30,11 +29,10 @@
   "publish_mode": "public",
   "resumable": true,
   "percent": 20,
-  "message": "Đã tải xong tập 11 (890 MB) — hoàn thành 11/11 tập.",
+  "message": "Đã xác minh & tải 11/11 tập.",
   "started_at": "13:05 15/12/2026",
   "updated_at": "18:09 15/12/2026",
   "logs": [
-    "[16:01:23] Đang tự kiểm tra lỗi hình & phụ đề tập 8/12...",
     "[16:01:36] Đang đọc lời thoại & chụp khung hình tập 9/12...",
     "[16:01:59] AI đang xem cảnh & viết lời kể tiếng Việt tập 9/12...",
     "[16:05:12] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 9/12...",
@@ -73,7 +71,8 @@
     "[18:08:30] Đã tải xong tập 9 (893 MB) — hoàn thành 8/11 tập.",
     "[18:08:47] Đã tải xong tập 7 (1376 MB) — hoàn thành 9/11 tập.",
     "[18:08:51] Đã tải xong tập 10 (886 MB) — hoàn thành 10/11 tập.",
-    "[18:09:07] Đã tải xong tập 11 (890 MB) — hoàn thành 11/11 tập."
+    "[18:09:07] Đã tải xong tập 11 (890 MB) — hoàn thành 11/11 tập.",
+    "[18:09:08] Đã xác minh & tải 11/11 tập."
   ],
   "error": "",
   "error_summary": "",
