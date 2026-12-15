@@ -12,16 +12,17 @@
   "source_verified": false,
   "found_eps": [],
   "missing_eps": [],
-  "downloaded_eps": 0,
+  "downloaded_eps": 1,
   "series_total_eps": 14,
   "publish_mode": "public",
   "resumable": false,
   "percent": 8,
-  "message": "Đang tải song song 14 tập (1–14)...",
+  "message": "Đã tải xong tập 1 (1781 MB) — hoàn thành 1/14 tập.",
   "started_at": "08:01 15/12/2026",
-  "updated_at": "08:01 15/12/2026",
+  "updated_at": "08:02 15/12/2026",
   "logs": [
-    "[08:01:49] Đang tải song song 14 tập (1–14)..."
+    "[08:01:49] Đang tải song song 14 tập (1–14)...",
+    "[08:02:19] Đã tải xong tập 1 (1781 MB) — hoàn thành 1/14 tập."
   ],
   "error": "",
   "error_summary": "",
