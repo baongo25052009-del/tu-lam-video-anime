@@ -32,7 +32,7 @@ on:
         required: false
         default: "true"
       publish_mode:
-        description: "Chế độ đăng riêng cho video này: golden_hour | public | private"
+        description: "Chế độ video: preview | golden_hour | public | private"
         required: false
         default: ""
       resume:
@@ -93,8 +93,9 @@ jobs:
                   pass
           test_cr = bool(cfg.get("test_copyright_first", True))
           g_slot = str(cfg.get("golden_hour_slot") or "auto").strip()
-          default_auto_pub = "golden_hour" if (cfg.get("auto_upload", True) and g_slot != "now") else ("public" if cfg.get("auto_upload", True) else "private")
-          eff_pub = pub_in if pub_in in ("golden_hour", "public", "private") else (default_auto_pub if up != "false" else "private")
+          auto_upload = bool(cfg.get("auto_upload", True))
+          default_auto_pub = ("golden_hour" if g_slot != "now" else "public") if auto_upload else "preview"
+          eff_pub = "preview" if up == "false" else (pub_in if pub_in in ("preview", "golden_hour", "public", "private") else default_auto_pub)
 
           if ev == "workflow_dispatch" and mode != "check_new_eps":
               out = {
@@ -103,7 +104,7 @@ jobs:
                   "ep_start": ep_s,
                   "ep_end": ep_e,
                   "urls": urls,
-                  "auto_upload": up != "false",
+                  "auto_upload": eff_pub != "preview",
                   "publish_mode": eff_pub,
                   "golden_slot": g_slot,
                   "test_copyright": test_cr,
@@ -131,7 +132,9 @@ jobs:
                   "test_copyright": test_cr,
                   "reason": "Chế độ tự động chọn phim đang TẮT và chưa có tập mới.",
               }
-              if cfg.get("auto_follow_new_eps", True) or mode == "check_new_eps":
+              if not auto_upload:
+                  out["reason"] = "Đã tắt tự đăng. Có thể tạo bản xem trước bằng nút Chọn tập."
+              if auto_upload and (cfg.get("auto_follow_new_eps", True) or mode == "check_new_eps"):
                   for entry in tracked:
                       if not entry.get("auto_follow", True) or entry.get("series_full"):
                           continue
@@ -152,7 +155,7 @@ jobs:
                           })
                           break
 
-              if not out["should_run"] and mode != "check_new_eps" and cfg.get("auto_pick_mode", False):
+              if auto_upload and not out["should_run"] and mode != "check_new_eps" and cfg.get("auto_pick_mode", False):
                   if cadence == 0:
                       out["reason"] = "Lịch tự chạy theo ngày đang TẮT (cadence_days=0)."
                   else:
@@ -245,8 +248,9 @@ jobs:
           EP_E="${IN_EP_END:-0}"
           PUB_M="${IN_PUB_MODE:-golden_hour}"
           UP_FLAG="--upload"
-          if [ "${IN_UPLOAD:-true}" = "false" ] && [ "$PUB_M" = "preview" ]; then
+          if [ "${IN_UPLOAD:-true}" = "false" ] || [ "$PUB_M" = "preview" ]; then
             UP_FLAG=""
+            PUB_M="preview"
           fi
           CR_FLAG=""
           if [ "${IN_TEST_CR:-true}" = "false" ]; then
@@ -269,6 +273,16 @@ jobs:
             --config studio_config.json \
             --cleanup-raw \
             $UP_FLAG $CR_FLAG
+
+      - name: Lưu MP4 xem trước
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.publish_mode == 'preview'
+        uses: actions/upload-artifact@v4
+        with:
+          name: akame-preview-${{ github.run_id }}
+          path: /tmp/akame_pending_publish
+          retention-days: 4
+          compression-level: 0
+          if-no-files-found: error
 
       - name: Lưu gói video 2K chờ tự đăng đúng khung giờ vàng
         if: steps.gate.outputs.should_run == 'true' && hashFiles('/tmp/akame_pending_publish/publish_meta.json') != ''

@@ -179,7 +179,7 @@ def search_anime(query: str, limit: int = 8) -> list[dict[str, Any]]:
 
 
 def get_series_info(anime_name: str, anilist_id: int | None = None) -> dict[str, Any]:
-    """Fetch exact episode count, airing status (FINISHED/RELEASING), and aired episode count from AniList."""
+    """Fetch exact episode count, airing status (FINISHED/RELEASING), and intro metadata from AniList."""
     if anilist_id:
         q = """
         query($id: Int) {
@@ -188,6 +188,9 @@ def get_series_info(anime_name: str, anilist_id: int | None = None) -> dict[str,
             title { romaji english }
             episodes
             status
+            seasonYear
+            genres
+            description(asHtml: false)
             nextAiringEpisode { episode airingAt }
             coverImage { large }
           }
@@ -203,6 +206,9 @@ def get_series_info(anime_name: str, anilist_id: int | None = None) -> dict[str,
               title { romaji english }
               episodes
               status
+              seasonYear
+              genres
+              description(asHtml: false)
               nextAiringEpisode { episode airingAt }
               coverImage { large }
             }
@@ -220,6 +226,9 @@ def get_series_info(anime_name: str, anilist_id: int | None = None) -> dict[str,
             "total_episodes": 0,
             "aired_episodes": 0,
             "series_status": "UNKNOWN",
+            "season_year": 0,
+            "genres": [],
+            "synopsis": "",
             "cover": "",
         }
 
@@ -234,6 +243,8 @@ def get_series_info(anime_name: str, anilist_id: int | None = None) -> dict[str,
         aired = max(0, int(nxt["episode"]) - 1)
     else:
         aired = total_eps
+    raw_desc = re.sub(r"<[^>]+>", " ", str(m.get("description") or ""))
+    synopsis = re.sub(r"\s+", " ", raw_desc).strip()[:600]
 
     return {
         "anilist_id": m.get("id"),
@@ -243,6 +254,9 @@ def get_series_info(anime_name: str, anilist_id: int | None = None) -> dict[str,
         "total_episodes": total_eps,
         "aired_episodes": aired,
         "series_status": status,
+        "season_year": int(m.get("seasonYear") or 0),
+        "genres": list(m.get("genres") or []),
+        "synopsis": synopsis,
         "cover": (m.get("coverImage") or {}).get("large") or "",
     }
 
@@ -491,21 +505,51 @@ def find_nyaa(query: str, ep: int | None = None, limit: int = 12) -> list[dict[s
 
 
 def download_gofile(url: str, out_dir: Path, filename: str | None = None) -> list[Path]:
-    """Download all video files from a gofile.io/d/<id> link using Gofile's public guest API."""
+    """Download all video files from a gofile.io/d/<id> link using Gofile's public guest API (2026 X-Website-Token)."""
+    import hashlib
+    import os
+    import time
+
     out_dir.mkdir(parents=True, exist_ok=True)
     m = re.search(r"gofile\.io/d/([A-Za-z0-9]+)", url)
     if not m:
         raise ValueError(f"Link Gofile không hợp lệ: {url}")
     cid = m.group(1)
 
-    acc_req = urllib.request.Request("https://api.gofile.io/accounts", data=b"", headers={"User-Agent": UA}, method="POST")
+    gf_ua = os.environ.get("GOFILE_USER_AGENT", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36")
+    gf_lang = os.environ.get("GOFILE_LANGUAGE", "en-US")
+    gf_salt = os.environ.get("GOFILE_WT_SALT", "12af056dacea0b")
+
+    acc_req = urllib.request.Request(
+        "https://api.gofile.io/accounts",
+        data=b"",
+        headers={"User-Agent": gf_ua, "Origin": "https://gofile.io", "Referer": "https://gofile.io/"},
+        method="POST",
+    )
     token = json.loads(urllib.request.urlopen(acc_req, timeout=15).read())["data"]["token"]
 
-    info_req = urllib.request.Request(
-        f"https://api.gofile.io/contents/{cid}?wt=4fd6sg89d7s6",
-        headers={"Authorization": f"Bearer {token}", "User-Agent": UA},
-    )
-    children = json.loads(urllib.request.urlopen(info_req, timeout=20).read())["data"]["children"]
+    res = None
+    for off in (0, -1):
+        win = int(time.time() // 14400) + off
+        wt = hashlib.sha256(f"{gf_ua}::{gf_lang}::{token}::{win}::{gf_salt}".encode()).hexdigest()
+        info_req = urllib.request.Request(
+            f"https://api.gofile.io/contents/{cid}?contentFilter=&page=1&pageSize=1000&sortField=createTime&sortDirection=-1",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "X-Website-Token": wt,
+                "X-BL": gf_lang,
+                "User-Agent": gf_ua,
+                "Origin": "https://gofile.io",
+                "Referer": "https://gofile.io/",
+            },
+        )
+        res = json.loads(urllib.request.urlopen(info_req, timeout=20).read())
+        if res.get("status") == "ok":
+            break
+    if not res or res.get("status") != "ok":
+        raise RuntimeError(f"Gofile API lỗi cho {cid}: {res}")
+
+    children = (res.get("data") or {}).get("children") or {}
     saved: list[Path] = []
     for item in children.values():
         if item.get("type") != "file" or not item.get("link"):
@@ -513,7 +557,7 @@ def download_gofile(url: str, out_dir: Path, filename: str | None = None) -> lis
         out_name = filename if (filename and len(children) == 1) else item["name"]
         dst = out_dir / out_name
         subprocess.run(
-            ["curl", "-fL", "--retry", "3", "-H", f"Cookie: accountToken={token}", "-o", str(dst), item["link"]],
+            ["curl", "-fL", "--retry", "3", "-A", gf_ua, "-H", f"Cookie: accountToken={token}", "-H", "Referer: https://gofile.io/", "-o", str(dst), item["link"]],
             check=True,
         )
         saved.append(dst)

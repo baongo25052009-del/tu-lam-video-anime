@@ -27,7 +27,9 @@ from recap_agent import (
     YT_UPLOADER,
     ai_vision_qa,
     assemble_all_in_one,
+    audit_transformative_video,
     build_qa_grids,
+    build_youtube_metadata,
     generate_episode_storyboard,
     render_episode,
     synth_voice,
@@ -125,27 +127,28 @@ def cmd_run(args: argparse.Namespace) -> None:
     # 2. Per-episode autonomous recap -> voice -> zero-repeat render -> AI Vision QA
     ep_mp4s: list[Path] = []
     prev_summary = ""
+    story_excerpt = ""
     qa_reports = []
     for idx, vpath in enumerate(raw_files, 1):
         ep_work = work_root / f"ep{idx:02d}"
         ep_work.mkdir(parents=True, exist_ok=True)
         sb = generate_episode_storyboard(router, args.anime, idx, vpath, ep_work, prev_summary=prev_summary, language=args.lang)
+        if idx == 1:
+            story_excerpt = " ".join(b["text"] for b in sb["beats"][:2])
         prev_summary = " ".join(b["text"] for b in sb["beats"][-3:])[:400]
-        synth_voice(idx, sb, ep_work, engine=args.voice)
+        timed = synth_voice(idx, sb, ep_work, engine=args.voice)
         ep_mp4 = out_dir / f"ep{idx:02d}_final.mp4"
         render_episode(idx, ep_work, ep_mp4, watermark=args.watermark)
         grids = build_qa_grids(ep_mp4, out_dir / "qa_grids", idx)
-        qa_reports.append({"ep": idx, "qa": ai_vision_qa(router, grids, idx)})
+        qa_reports.append({
+            "ep": idx, "qa": ai_vision_qa(router, grids, idx),
+            "edit": audit_transformative_video(ep_mp4, float(sb.get("source_duration", 0)), json.loads(timed.read_text(encoding="utf-8"))),
+        })
         ep_mp4s.append(ep_mp4)
 
     # 3. Assemble All In One + metadata
     aio = assemble_all_in_one(ep_mp4s, out_dir, slug)
-    meta_prompt = (
-        f"Tạo tiêu đề YouTube tiếng Việt (<=96 ký tự, cuốn hút, né từ nhạy cảm bạo lực/khủng bố), "
-        f"mô tả ngắn hay không phân tích phim, và tags (<=450 ký tự) cho bộ anime All In One '{args.anime}' ({len(ep_mp4s)} tập).\n"
-        'Trả JSON: {"title": "...", "description": "...", "tags": "tag1,tag2,..."}'
-    )
-    yt_meta, _ = router.generate_json(meta_prompt, high_iq=False)
+    yt_meta = build_youtube_metadata(router, args.anime, f"{len(ep_mp4s)} tập đã chọn", story_excerpt)
     result = {"project": str(proj), "all_in_one": aio, "yt_meta": yt_meta, "qa": qa_reports}
 
     # 4. Optional clean 1-shot YouTube upload (--privacy public --no-notify)
@@ -556,9 +559,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
     ep_end = req_ep_end if req_ep_end >= ep_start else 0
     raw_urls = [ln.strip() for ln in (args.urls or "").splitlines() if ln.strip().startswith(("http://", "https://", "magnet:"))]
     test_cr_first = not bool(getattr(args, "no_test_copyright", False))
-    pub_mode = str(getattr(args, "publish_mode", "") or ("public" if args.upload else "preview")).lower()
-    if pub_mode not in ("public", "private", "preview"):
-        pub_mode = "public" if args.upload else "preview"
+    pub_mode = (str(args.publish_mode or "public").lower() if args.upload else "preview")
 
     rep = _CloudStatusReporter(
         anime_name,
@@ -621,6 +622,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
             # Resolve exact aired episode count when ep_end == 0 ("ra bao nhiêu tập làm bấy nhiêu")
             series_total_eps = 0
+            pre_info: dict = {}
             alt_names: list[str] = []
             if not raw_urls and ep_end < ep_start:
                 rep.update(f"Đang kiểm tra số tập đã ra của {anime_name}...", step=1, percent=6, anime=anime_name)
@@ -709,6 +711,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
             ep_mp4s: list[Path] = []
             review_eps: list[dict] = []
             prev_summary = ""
+            story_excerpt = ""
             from recap_agent import analyze_episode_audio
 
             for idx, vpath in enumerate(raw_files, 1):
@@ -740,7 +743,10 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         elif st_num == 3:
                             rep.update(f"AI đang xem cảnh & viết lời kể tiếng Việt tập {_i}/{_tot}...", step=3, percent=_b + int(_s * 0.35), ep_now=_i)
 
-                    sb_cached = generate_episode_storyboard(router, anime_name, idx, vpath, ep_work, prev_summary=prev_summary, on_stage=_on_stage)
+                    sb_cached = generate_episode_storyboard(
+                        router, anime_name, idx, vpath, ep_work,
+                        prev_summary=prev_summary, on_stage=_on_stage, anime_info=pre_info,
+                    )
                     prev_summary = " ".join(b["text"] for b in sb_cached["beats"][-3:])[:400]
 
                     rep.update(f"Đang đọc lồng tiếng giọng Ngọc Huyền cho tập {idx}/{total_eps}...", step=4, percent=base_pct + int(span * 0.58), ep_now=idx)
@@ -759,6 +765,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     except Exception:
                         pass
 
+                if idx == 1:
+                    story_excerpt = " ".join(str(b.get("text") or "") for b in (sb_cached.get("beats") or [])[:2])
                 ep_mp4s.append(ep_mp4)
                 rep.state["completed_eps"] = len(ep_mp4s)
                 rep.state["resumable"] = True
@@ -768,6 +776,13 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     t_sb_p = ep_work / "storyboard_timed.json"
                     t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else (sb_cached or {})
                     audit = analyze_episode_audio(ep_mp4, t_sb, ep_work / "audio_audit.json")
+                    edit_report_path = ep_work / "edit_audit.json"
+                    if edit_report_path.is_file():
+                        edit_report = json.loads(edit_report_path.read_text(encoding="utf-8"))
+                    else:
+                        edit_report = audit_transformative_video(ep_mp4, float(t_sb.get("source_duration", 0)), t_sb)
+                        if "warning" not in edit_report:
+                            edit_report_path.write_text(json.dumps(edit_report, ensure_ascii=False), encoding="utf-8")
                     beats_out = [
                         {
                             "idx": bi,
@@ -785,7 +800,11 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         "has_video": False,
                         "audio_analyzed": bool(audit.get("audio_analyzed")),
                         "audio_note": audit.get("note") or "Chưa phân tích",
-                        "warnings": audit.get("warnings") or [],
+                        "warnings": (audit.get("warnings") or []) + (
+                            [] if edit_report.get("passed") else [
+                                edit_report.get("warning") or "Cần xem lại thời lượng, nhịp dựng và phần cuối lời kể."
+                            ]
+                        ),
                         "beats": beats_out,
                     })
                 except Exception:
@@ -803,22 +822,34 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 ep_start=ep_start, ep_end=ep_start + total_eps - 1,
             )
 
-            ep_label = f"Tập {ep_start}–{ep_start + total_eps - 1}" if ep_start > 1 else f"Full {total_eps} Tập"
-            rep.update("Đang viết tiêu đề & mô tả YouTube thật thu hút...", step=7, percent=94)
-            meta_prompt = (
-                f"Viết tiêu đề YouTube tiếng Việt thật cuốn hút (dưới 92 ký tự, né từ bạo lực nhạy cảm), "
-                f"mô tả ngắn gọn dễ hiểu (không phân tích phim), và từ khóa (dưới 400 ký tự) "
-                f"cho video tóm tắt anime '{anime_name}' ({ep_label}).\n"
-                'Trả JSON: {"title": "...", "description": "...", "tags": "tag1,tag2,..."}'
+            ep_label = (
+                "Trọn bộ" if series_total_eps and found_eps == list(range(1, series_total_eps + 1)) and pre_info.get("series_status") == "FINISHED"
+                else f"{total_eps} tập đã chọn"
             )
-            try:
-                yt_meta, _ = router.generate_json(meta_prompt, high_iq=False)
-            except Exception:
-                yt_meta = {
-                    "title": f"Tóm Tắt Anime {anime_name} {ep_label} Cực Cuốn",
-                    "description": f"Tóm tắt {anime_name} liền mạch, dễ hiểu từ đầu đến cuối.",
-                    "tags": f"tóm tắt anime,{anime_name},review anime,anime full",
+            rep.update("Đang viết tiêu đề & mô tả YouTube thật thu hút...", step=7, percent=94)
+            yt_meta = build_youtube_metadata(router, anime_name, ep_label, story_excerpt, pre_info)
+
+            if pub_mode == "preview":
+                preview_dir = Path(args.stage_dir).resolve() if args.stage_dir else out_dir
+                preview_dir.mkdir(parents=True, exist_ok=True)
+                video_path = Path(aio["video"])
+                thumb_path = Path(aio["thumbnail"])
+                if preview_dir != out_dir:
+                    shutil.copy2(video_path, preview_dir / video_path.name)
+                    shutil.copy2(thumb_path, preview_dir / thumb_path.name)
+                preview = {
+                    "anime": anime_name, "episodes": found_eps,
+                    "video": video_path.name, "thumbnail": thumb_path.name,
+                    "duration_sec": aio["duration_sec"], "metadata": yt_meta, "review": review_eps,
                 }
+                (preview_dir / "preview_result.json").write_text(
+                    json.dumps(preview, indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
+                )
+                rep.update(
+                    "Đã dựng xong bản xem trước. Mở lượt chạy để tải MP4 khi gói video sẵn sàng.",
+                    step=7, percent=100, status="done",
+                )
+                return
 
             yt_url, yt_id = "", ""
             status_text = "Đã làm xong"

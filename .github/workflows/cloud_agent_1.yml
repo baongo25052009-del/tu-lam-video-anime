@@ -29,7 +29,7 @@ on:
         required: false
         default: "true"
       publish_mode:
-        description: "Chế độ đăng riêng cho video này: golden_hour | public | private"
+        description: "Chế độ video: preview | golden_hour | public | private"
         required: false
         default: "golden_hour"
       resume:
@@ -79,8 +79,8 @@ jobs:
                   cfg.update(json.loads(cp.read_text(encoding="utf-8")))
               except Exception:
                   pass
-          default_pub = "golden_hour" if (up != "false" and str(cfg.get("golden_hour_slot", "auto")) != "now") else ("public" if up != "false" else "private")
-          eff_pub = pub_in if pub_in in ("golden_hour", "public", "private") else default_pub
+          default_pub = "golden_hour" if str(cfg.get("golden_hour_slot", "auto")) != "now" else "public"
+          eff_pub = "preview" if up == "false" else (pub_in if pub_in in ("preview", "golden_hour", "public", "private") else default_pub)
           slug_hash = hashlib.md5(f"{anime.lower()}|{ep_s}|{ep_e}".encode()).hexdigest()[:12]
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"anime={anime}\n")
@@ -137,6 +137,10 @@ jobs:
           IN_TEST_CR: ${{ steps.prep.outputs.test_copyright }}
         run: |
           mkdir -p /tmp/akame_cloud1_work /tmp/akame_pending_publish
+          UP_FLAG=--upload
+          if [ "${IN_PUB_MODE:-golden_hour}" = "preview" ]; then
+            UP_FLAG=""
+          fi
           CR_FLAG=""
           if [ "${IN_TEST_CR:-true}" = "false" ]; then
             CR_FLAG="--no-test-copyright"
@@ -157,7 +161,17 @@ jobs:
             --blacklist copyright_blacklist.json \
             --config studio_config.json \
             --cleanup-raw \
-            --upload $CR_FLAG
+            $UP_FLAG $CR_FLAG
+
+      - name: Lưu MP4 xem trước
+        if: steps.prep.outputs.publish_mode == 'preview'
+        uses: actions/upload-artifact@v4
+        with:
+          name: akame-preview-${{ github.run_id }}
+          path: /tmp/akame_pending_publish
+          retention-days: 4
+          compression-level: 0
+          if-no-files-found: error
 
       - name: Lưu gói video 2K chờ tự đăng đúng khung giờ vàng
         if: hashFiles('/tmp/akame_pending_publish/publish_meta.json') != ''

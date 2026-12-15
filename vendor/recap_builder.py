@@ -29,8 +29,9 @@ from pathlib import Path
 
 VOICE_DEFAULT = "vi-VN-HoaiMyNeural"
 RATE_DEFAULT = "+22%"
-MAX_SHOT_SEC = 2.8
-MIN_SHOT_SEC = 1.1
+MAX_SHOT_SEC = 2.4
+INTRO_MAX_SHOT_SEC = 1.75
+MIN_SHOT_SEC = 1.0
 
 
 def run(cmd: list[str], timeout: int = 1800) -> subprocess.CompletedProcess:
@@ -169,8 +170,7 @@ def _tighten_voice_clip(raw_mp3: Path, clean_wav: Path, tempo: float = 1.24) -> 
     af = (
         f"atempo={tempo:.3f},"
         "highpass=f=80,"
-        "silenceremove=start_periods=1:start_threshold=-38dB:start_silence=0.04:"
-        "stop_periods=-1:stop_duration=0.16:stop_threshold=-38dB,"
+        "silenceremove=start_periods=1:start_threshold=-38dB:start_silence=0.04,"
         "acompressor=threshold=-20dB:ratio=4:attack=5:release=60:makeup=3,"
         "aresample=48000"
     )
@@ -417,8 +417,13 @@ def _build_shot_plan(sb: dict) -> list[dict]:
                 f"(refusing to loop!). Text: {beat.get('text', '')[:70]}"
             )
 
-        # Number of shots needed so every shot is <= MAX_SHOT_SEC
-        needed = max(len(norm_clips), math.ceil(target_dur / MAX_SHOT_SEC))
+        # Number of shots needed: ultra-snappy montage during intro (<=1.75s) and tight body cuts (<=2.4s)
+        is_intro_beat = bool(beat.get("is_intro", False))
+        shot_cap = INTRO_MAX_SHOT_SEC if is_intro_beat else MAX_SHOT_SEC
+        max_f = math.floor(shot_cap * 30)
+        needed = max(len(norm_clips), math.ceil(beat_frames / max_f))
+        if needed > beat_frames:
+            raise ValueError(f"Beat {b_idx+1} has more source clips than output frames")
         # Distribute `needed` shots across `norm_clips` proportionally to each clip's span (at least 1 per clip)
         alloc = [1] * len(norm_clips)
         extra = needed - len(norm_clips)
@@ -428,8 +433,7 @@ def _build_shot_plan(sb: dict) -> list[dict]:
             alloc[best_j] += 1
             extra -= 1
 
-        # Compute rendered frames per shot proportional to each clip's share, capped <= MAX_SHOT_SEC
-        shot_specs: list[tuple[dict, float, float, float]] = []  # (clip, start, src_dur, weight)
+        shot_specs: list[tuple[dict, float, float, float]] = []
         for nc, k_cnt in zip(norm_clips, alloc):
             sp = nc["end"] - nc["start"]
             bucket = sp / k_cnt
@@ -438,35 +442,58 @@ def _build_shot_plan(sb: dict) -> list[dict]:
                 b_hi = nc["start"] + (j + 1) * bucket
                 shot_specs.append((nc, b_lo, b_hi, bucket))
 
-        # Distribute beat_frames across shots with crisp editorial rhythm (<= 2.8s, 1.06-1.09x tempo, subtle jump-cuts)
-        base_f, rem_f = divmod(beat_frames, len(shot_specs))
-        for k, (nc, b_lo, b_hi, bucket) in enumerate(shot_specs):
-            sf = base_f + (1 if k < rem_f else 0)
+        # Organic varied shot rhythm (avoids robotic equal-length cuts while respecting shot_cap)
+        n_sh = len(shot_specs)
+        rhythm_pat = (0.86, 1.12, 0.92, 1.10, 0.96, 1.04)
+        raw_w = [rhythm_pat[(len(shots) + k) % len(rhythm_pat)] for k in range(n_sh)]
+        w_sum = sum(raw_w) or 1.0
+        min_f = min(max(1, round(MIN_SHOT_SEC * 30)), beat_frames // n_sh)
+        frame_alloc = [max(min_f, min(max_f, int(round(beat_frames * w / w_sum)))) for w in raw_w]
+        diff_f = beat_frames - sum(frame_alloc)
+        idx_adj = 0
+        while diff_f:
+            j = idx_adj % n_sh
+            if diff_f > 0 and frame_alloc[j] < max_f:
+                frame_alloc[j] += 1
+                diff_f -= 1
+            elif diff_f < 0 and frame_alloc[j] > min_f:
+                frame_alloc[j] -= 1
+                diff_f += 1
+            idx_adj += 1
+
+        # Center-staggered editorial jump-cuts so consecutive shots skip dead filler between cuts
+        zoom_cycle = (1.08, 1.13, 1.10, 1.15)
+        speed_cycle = (1.06, 1.10, 1.08, 1.12)
+        drift_cycle = (
+            (0.42, 0.58, 0.48, 0.46),
+            (0.58, 0.42, 0.46, 0.50),
+            (0.45, 0.55, 0.52, 0.46),
+            (0.55, 0.45, 0.46, 0.52),
+        )
+        for k, ((nc, b_lo, b_hi, bucket), sf) in enumerate(zip(shot_specs, frame_alloc)):
             if sf < 1:
                 continue
             render_dur = sf / 30.0
-            default_spd = 1.06 if (len(shots) % 2 == 0) else 1.09
+            default_spd = (1.12 if k % 2 == 0 else 1.16) if is_intro_beat else speed_cycle[len(shots) % len(speed_cycle)]
             req_speed = float(nc["speed"]) if nc["speed"] is not None else default_spd
-            avail = max(0.3, b_hi - b_lo)
+            avail = b_hi - b_lo
 
-            # Pick strictly non-overlapping slice inside [b_lo, b_hi] with editorial jump-cut offset when slack allows
+            # Center slice inside each bucket (with mild stagger) to maximize non-contiguous jump-cut gaps
             if avail >= render_dur * req_speed:
                 slack = avail - render_dur * req_speed
-                frac = ((k + 0.35) / len(shot_specs)) if len(shot_specs) > 1 else 0.2
-                s_start = b_lo + slack * min(1.0, frac)
+                frac = (0.44, 0.56, 0.40, 0.60)[k % 4]
+                s_start = b_lo + slack * frac
                 src_dur = render_dur * req_speed
                 speed = req_speed
             else:
-                # Smoothly adjust speed down (floor 0.78x) so entire unique bucket plays without looping
                 s_start = b_lo
                 src_dur = avail
-                speed = max(0.78, avail / render_dur)
+                speed = avail / render_dur
 
             zoom = nc.get("zoom")
             if zoom is None:
-                zoom = 1.08 if (len(shots) % 2 == 0) else 1.14
-            pan_pattern = ((0.50, 0.48), (0.56, 0.44), (0.44, 0.50), (0.54, 0.52))
-            px, py = pan_pattern[len(shots) % len(pan_pattern)]
+                zoom = zoom_cycle[len(shots) % len(zoom_cycle)]
+            px0, px1, py0, py1 = drift_cycle[len(shots) % len(drift_cycle)]
 
             shots.append({
                 "index": len(shots),
@@ -477,14 +504,17 @@ def _build_shot_plan(sb: dict) -> list[dict]:
                 "clip_span": round(avail, 3),
                 "hflip": nc.get("hflip"),
                 "zoom": float(zoom),
-                "pan_x": px,
-                "pan_y": py,
+                "pan_x": px0,
+                "pan_x1": px1,
+                "pan_y": py0,
+                "pan_y1": py1,
                 "speed": round(float(speed), 4),
                 "frames": sf,
                 "render_dur": round(render_dur, 4),
                 "timeline_start": round(cur_frame / 30.0, 4),
                 "timeline_end": round((cur_frame + sf) / 30.0, 4),
                 "flashback": is_flashback,
+                "is_intro": is_intro_beat,
             })
             cur_frame += sf
             if not is_flashback:
@@ -521,19 +551,35 @@ def cmd_render(args: argparse.Namespace) -> None:
 
     shots = _build_shot_plan(sb)
     sub_events = _build_sub_events(sb["beats"]) if args.sub_bar else []
-    font_bold = "/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF/Roboto-Bold.ttf"
-    if not Path(font_bold).is_file():
+    bundled_vi = Path(__file__).resolve().parent / "fonts" / "BeVietnamPro-ExtraBold.ttf"
+    if bundled_vi.is_file():
+        font_bold = str(bundled_vi)
+    elif Path("/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF/Roboto-Bold.ttf").is_file():
+        font_bold = "/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF/Roboto-Bold.ttf"
+    else:
         font_bold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
     out_w, out_h = (2560, 1440) if getattr(args, "res", "1440p") == "1440p" else (1920, 1080)
     scale_ratio = out_h / 1080.0
+    intro_title = str(getattr(args, "intro_title", "") or "").strip()
+    intro_title_file = clips_dir / "intro_title.txt"
+    if intro_title:
+        intro_title_file.write_text(intro_title[:42].strip(), encoding="utf-8")
+
+    def _esc_dt(s: str) -> str:
+        return s.replace("\\", "\\\\").replace("'", "\\'").replace(":", "\\:").replace("%", "\\%")
 
     def render_one(sh: dict) -> Path:
         i = sh["index"]
         clip_out = clips_dir / f"shot_{i:04d}.mp4"
         zoom = float(sh["zoom"])
         speed = float(sh["speed"])
-        px = float(sh.get("pan_x", 0.50))
-        py = float(sh.get("pan_y", 0.48))
+        px0 = float(sh.get("pan_x", 0.46))
+        px1 = float(sh.get("pan_x1", px0))
+        py0 = float(sh.get("pan_y", 0.48))
+        py1 = float(sh.get("pan_y1", py0))
+        rdur = max(0.3, float(sh["render_dur"]))
+        dx_rate = (px1 - px0) / rdur
+        dy_rate = (py1 - py0) / rdur
         use_hflip = args.hflip if sh["hflip"] is None else bool(sh["hflip"])
 
         req_src_dur = sh["render_dur"] * speed
@@ -542,12 +588,14 @@ def cmd_render(args: argparse.Namespace) -> None:
 
         sw = max(out_w, int(round(out_w * zoom / 2.0)) * 2)
         sh_px = max(out_h, int(round(out_h * zoom / 2.0)) * 2)
+        x_expr = f"(iw-ow)*({px0:.3f}+{dx_rate:+.4f}*t)"
+        y_expr = f"(ih-oh)*({py0:.3f}+{dy_rate:+.4f}*t)"
         vf_parts = [
             f"setpts=PTS/{speed:.4f}",
             f"scale={sw}:{sh_px}:force_original_aspect_ratio=increase:flags=lanczos+accurate_rnd+full_chroma_int",
-            f"crop={out_w}:{out_h}:trunc((iw-{out_w})*{px:.2f}):trunc((ih-{out_h})*{py:.2f})",
-            "unsharp=5:5:0.45:5:5:0.0",
-            "eq=contrast=1.05:saturation=1.12:gamma=1.01:brightness=0.01",
+            f"crop={out_w}:{out_h}:'{x_expr}':'{y_expr}'",
+            "unsharp=5:5:0.48:5:5:0.0",
+            "eq=contrast=1.06:saturation=1.13:gamma=1.01:brightness=0.01",
             "fps=30",
         ]
         if use_hflip:
@@ -575,17 +623,41 @@ def cmd_render(args: argparse.Namespace) -> None:
                 vf_parts.append(f"ass='{escaped}'")
 
         if args.watermark:
-            wm = args.watermark.replace("'", "\\'").replace(":", "\\:")
-            wm_fs = int(round(24 * scale_ratio))
+            wm = _esc_dt(args.watermark)
+            wm_fs = int(round(23 * scale_ratio))
             wm_pad_x = int(round(28 * scale_ratio))
             wm_pad_y = int(round(22 * scale_ratio))
             vf_parts.append(
                 f"drawtext=fontfile={font_bold}:"
-                f"text='{wm}':x=w-tw-{wm_pad_x}:y={wm_pad_y}:fontsize={wm_fs}:fontcolor=white@0.42:shadowcolor=black@0.5:shadowx=2:shadowy=2"
+                f"text='{wm}':x=w-tw-{wm_pad_x}:y={wm_pad_y}:fontsize={wm_fs}:"
+                f"fontcolor=white@0.82:box=1:boxcolor=black@0.48:boxborderw={int(round(9*scale_ratio))}"
             )
 
+        if intro_title and t0 < 8.0 and t1 > 0.3:
+            es = max(0.0, 0.35 - t0)
+            ee = min(sh["render_dur"], 7.8 - t0)
+            if ee > es + 0.05:
+                en = f"between(t,{es:.2f},{ee:.2f})"
+                short_name = intro_title[:42].strip()
+                kicker = _esc_dt("GIỚI THIỆU ANIME")
+                title_path = _esc_dt(str(intro_title_file))
+                bx = int(round(32 * scale_ratio))
+                by = int(round(28 * scale_ratio))
+                bw = int(round((max(260, min(680, len(short_name) * 16 + 48))) * scale_ratio))
+                bh = int(round(82 * scale_ratio))
+                vf_parts.append(f"drawbox=x={bx}:y={by}:w={bw}:h={bh}:color=0x0b0e14@0.76:t=fill:enable='{en}'")
+                vf_parts.append(f"drawbox=x={bx}:y={by}:w={int(round(6*scale_ratio))}:h={bh}:color=0xe5a93c@1.0:t=fill:enable='{en}'")
+                vf_parts.append(
+                    f"drawtext=fontfile={font_bold}:text='{kicker}':x={bx + int(round(18*scale_ratio))}:y={by + int(round(12*scale_ratio))}:"
+                    f"fontsize={int(round(17*scale_ratio))}:fontcolor=0xe5a93c:enable='{en}'"
+                )
+                vf_parts.append(
+                    f"drawtext=fontfile={font_bold}:textfile='{title_path}':expansion=none:x={bx + int(round(18*scale_ratio))}:y={by + int(round(38*scale_ratio))}:"
+                    f"fontsize={int(round(26*scale_ratio))}:fontcolor=white:shadowcolor=black@0.6:shadowx=1:shadowy=1:enable='{en}'"
+                )
+
         if args.ep_label and t0 < 4.5 and t1 > 0.2:
-            ep_txt = args.ep_label.replace("'", "\\'").replace(":", "\\:")
+            ep_txt = _esc_dt(args.ep_label)
             es = max(0.0, 0.25 - t0)
             ee = min(sh["render_dur"], 4.25 - t0)
             if ee > es + 0.05:
@@ -716,6 +788,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_r.add_argument("--hflip", action="store_true", help="Horizontally flip footage (XiaoLin/Ranker/MeoGay style)")
     p_r.add_argument("--sub-bar", action="store_true", help="Optional narrator subtitle bar (disabled by default for clean full-screen anime)")
     p_r.add_argument("--watermark", default="akame review", help="Subtle top-right watermark text (empty to disable)")
+    p_r.add_argument("--intro-title", default="", help="Clean top-left anime title card during opening intro (0.4s-7.8s)")
     p_r.add_argument("--ep-label", default="", help="Optional episode badge text at top-left for first 4s (e.g. 'TẬP 1')")
     p_r.add_argument("--workers", type=int, default=4, help="Parallel ffmpeg shot encoders")
     p_r.add_argument("--bgm", default=None, help="Optional royalty-free BGM audio path")
