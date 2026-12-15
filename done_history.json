@@ -15,10 +15,17 @@
     "description": "",
     "tags": "",
     "copyright": {
+      "video_id": "5XVqflbdlHg",
+      "upload_status": "processed",
+      "processing_status": "succeeded",
+      "privacy": "public",
+      "reason": "",
+      "blocked_regions": [],
+      "allowed_regions": [],
       "verdict": "clean",
       "label": "Sạch bản quyền",
-      "checked_text": "07:33 15/12/2026",
-      "privacy": "public"
+      "checked_at": 1797295485,
+      "checked_text": "07:44 15/12/2026"
     }
   },
   {
