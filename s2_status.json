@@ -28,12 +28,11 @@
   "series_total_eps": 13,
   "publish_mode": "private",
   "resumable": true,
-  "percent": 94,
-  "message": "Đang viết tiêu đề & mô tả YouTube thật thu hút...",
+  "percent": 96,
+  "message": "Đang đăng ở chế độ Riêng tư lên YouTube (tắt thông báo)...",
   "started_at": "07:57 15/12/2026",
   "updated_at": "10:31 15/12/2026",
   "logs": [
-    "[08:48:09] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 4/11...",
     "[08:54:12] Đang cắt ghép dựng hình 1080p tập 4/11...",
     "[08:56:46] Đang tự kiểm tra lỗi hình & phụ đề tập 4/11...",
     "[08:57:00] Đang đọc lời thoại & chụp khung hình tập 5/11...",
@@ -72,7 +71,8 @@
     "[10:26:47] Đang cắt ghép dựng hình 1080p tập 11/11...",
     "[10:30:12] Đang tự kiểm tra lỗi hình & phụ đề tập 11/11...",
     "[10:30:23] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
-    "[10:31:04] Đang viết tiêu đề & mô tả YouTube thật thu hút..."
+    "[10:31:04] Đang viết tiêu đề & mô tả YouTube thật thu hút...",
+    "[10:31:06] Đang đăng ở chế độ Riêng tư lên YouTube (tắt thông báo)..."
   ],
   "error": "",
   "error_summary": "",
