@@ -621,12 +621,15 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
             # Resolve exact aired episode count when ep_end == 0 ("ra bao nhiêu tập làm bấy nhiêu")
             series_total_eps = 0
+            alt_names: list[str] = []
             if not raw_urls and ep_end < ep_start:
                 rep.update(f"Đang kiểm tra số tập đã ra của {anime_name}...", step=1, percent=6, anime=anime_name)
                 ep_end, pre_info = resolve_aired_episodes(anime_name, ep_start=ep_start, max_cap=24)
                 series_total_eps = int(pre_info.get("total_episodes") or 0)
                 if pre_info.get("search_name"):
                     search_name = pre_info["search_name"]
+                if pre_info.get("alt_search"):
+                    alt_names.append(str(pre_info["alt_search"]))
                 rep.update(
                     f"{anime_name} hiện đã ra tới tập {ep_end} — sẽ làm trọn {ep_start}–{ep_end}.",
                     step=1, percent=7, anime=anime_name, total_eps=(ep_end - ep_start + 1),
@@ -636,10 +639,16 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 try:
                     pre_info = get_series_info(anime_name)
                     series_total_eps = int(pre_info.get("total_episodes") or 0)
+                    if pre_info.get("alt_search"):
+                        alt_names.append(str(pre_info["alt_search"]))
+                    if pre_info.get("search_name"):
+                        alt_names.append(str(pre_info["search_name"]))
                     if series_total_eps:
                         rep.state["series_total_eps"] = series_total_eps
                 except Exception:
                     pass
+            if anime_name and anime_name != search_name:
+                alt_names.append(anime_name)
 
             router = FreeLLMRouter()
             slug = _slug(anime_name)
@@ -677,13 +686,10 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     )
 
                 missing_eps: list[int] = []
-                try:
-                    raw_files = auto_download_episodes(search_name, eps, raw_dir, max_workers=3, on_ep_done=_on_ep, missing_out=missing_eps)
-                except Exception:
-                    if search_name != anime_name:
-                        raw_files = auto_download_episodes(anime_name, eps, raw_dir, max_workers=3, on_ep_done=_on_ep, missing_out=missing_eps)
-                    else:
-                        raise
+                raw_files = auto_download_episodes(
+                    search_name, eps, raw_dir, max_workers=3,
+                    on_ep_done=_on_ep, missing_out=missing_eps, alt_names=alt_names,
+                )
             if raw_urls:
                 missing_eps = []
                 found_eps = list(range(1, len(raw_files) + 1))
@@ -740,7 +746,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     rep.update(f"Đang đọc lồng tiếng giọng Ngọc Huyền cho tập {idx}/{total_eps}...", step=4, percent=base_pct + int(span * 0.58), ep_now=idx)
                     synth_voice(idx, sb_cached, ep_work, engine=args.voice)
 
-                    rep.update(f"Đang cắt ghép dựng hình 1080p tập {idx}/{total_eps}...", step=5, percent=base_pct + int(span * 0.80), ep_now=idx)
+                    rep.update(f"Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập {idx}/{total_eps}...", step=5, percent=base_pct + int(span * 0.80), ep_now=idx)
                     render_episode(idx, ep_work, ep_mp4, watermark=args.watermark)
 
                     rep.update(f"Đang tự kiểm tra lỗi hình & phụ đề tập {idx}/{total_eps}...", step=6, percent=base_pct + int(span * 0.95), ep_now=idx)
@@ -817,6 +823,12 @@ def cmd_auto(args: argparse.Namespace) -> None:
             yt_url, yt_id = "", ""
             status_text = "Đã làm xong"
             copyright_res: dict = {}
+            up: dict = {}
+            scheduled_vn = ""
+            scheduled_ts = 0
+            cfg_now = json.loads(config_file.read_text(encoding="utf-8")) if config_file.exists() else {}
+            golden_slot = str(getattr(args, "golden_slot", "") or cfg_now.get("golden_hour_slot") or "auto").strip()
+            stage_dir = Path(args.stage_dir).resolve() if getattr(args, "stage_dir", "") else None
             if args.upload and pub_mode != "preview":
                 try:
                     up = upload_youtube_clean(
@@ -827,7 +839,9 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         schedule_vn=None,
                         test_copyright_first=test_cr_first,
                         on_progress=lambda m: rep.update(m, step=7, percent=96),
-                        privacy=("private" if pub_mode == "private" else "public"),
+                        privacy=(pub_mode if pub_mode in ("golden_hour", "private", "public") else "public"),
+                        golden_slot=golden_slot,
+                        stage_dir=stage_dir,
                     )
                 except CopyrightBlockedError as cbe:
                     add_copyright_blacklist(blacklist_file, anime_name, cbe.label)
@@ -848,8 +862,12 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     return
                 yt_id = up.get("video_id", "")
                 yt_url = up.get("url") or (f"https://youtu.be/{yt_id}" if yt_id else "")
+                scheduled_vn = str(up.get("scheduled_vn") or "")
+                scheduled_ts = int(up.get("scheduled_ts") or 0)
                 actual_priv = str(up.get("privacyStatus") or ("private" if pub_mode == "private" else "public")).lower()
-                if actual_priv == "private" and pub_mode != "private":
+                if actual_priv == "scheduled" and scheduled_vn:
+                    status_text = f"Sạch bản quyền · Hẹn tự đăng giờ vàng {scheduled_vn} giờ VN (tắt chuông)"
+                elif actual_priv == "private" and pub_mode != "private":
                     status_text = "Đã đăng Riêng tư (chưa xác nhận xong bản quyền để mở công khai)"
                 else:
                     status_text = "Đã đăng Riêng tư trên YouTube" if actual_priv == "private" else "Đã đăng YouTube (tắt thông báo)"
@@ -891,7 +909,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
             review_id = f"{slug}_{rep.run_id or vn_now.strftime('%Y%m%d%H%M')}"
             saved_priv = (
                 str(up.get("privacyStatus") or "").lower()
-                if args.upload and yt_url
+                if args.upload and (yt_url or scheduled_vn)
                 else ("private" if pub_mode == "private" else ("public" if yt_url else "preview"))
             ) or ("public" if yt_url else "preview")
             has_review_pub = False
@@ -904,8 +922,30 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     "youtube_url": yt_url,
                     "youtube_id": yt_id,
                     "privacy": saved_priv,
+                    "scheduled_vn": scheduled_vn,
                     "episodes": review_eps,
                 })
+
+            if saved_priv == "scheduled" and scheduled_vn:
+                pending_file = Path(getattr(args, "pending", str(Path(__file__).resolve().parent / "pending_publish.json"))).resolve()
+                pending_list: list[dict] = json.loads(pending_file.read_text(encoding="utf-8")) if pending_file.exists() else []
+                pending_list = [p for p in pending_list if p.get("id") != review_id]
+                pending_list.insert(0, {
+                    "id": review_id,
+                    "review_id": review_id if has_review_pub else "",
+                    "anime": anime_name,
+                    "title": yt_meta.get("title") or f"Tóm Tắt {anime_name} {ep_label}",
+                    "episodes": total_eps,
+                    "ep_range": ep_range_str,
+                    "duration_text": dur_text,
+                    "scheduled_vn": scheduled_vn,
+                    "scheduled_ts": scheduled_ts,
+                    "artifact_name": f"akame-golden-{rep.run_id}" if rep.run_id else f"akame-golden-{review_id}",
+                    "run_id": rep.run_id,
+                    "copyright": copyright_res or {"verdict": "clean", "label": "Sạch bản quyền"},
+                    "created_at": vn_date,
+                })
+                pending_file.write_text(json.dumps(pending_list, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
             history.insert(0, {
                 "id": review_id,
@@ -923,6 +963,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 "copyright": copyright_res or None,
                 "publish_mode": pub_mode,
                 "privacy": saved_priv,
+                "scheduled_vn": scheduled_vn,
                 "youtube_url": yt_url,
                 "youtube_id": yt_id,
                 "status": status_text,
@@ -939,7 +980,9 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 pass
 
             done_note = f"Hoàn thành 100% bộ {anime_name} ({ep_label})!"
-            if yt_url:
+            if saved_priv == "scheduled" and scheduled_vn:
+                done_note += f" Đã qua test bản quyền & hẹn tự đăng khung giờ vàng {scheduled_vn} giờ VN (tắt chuông)."
+            elif yt_url:
                 done_note += (
                     " Đã đăng Riêng tư & quét bản quyền trên YouTube."
                     if saved_priv == "private"
@@ -1048,9 +1091,12 @@ def main() -> None:
     p_auto.add_argument("--tracked", default=str(Path(__file__).resolve().parent / "tracked_series.json"))
     p_auto.add_argument("--blacklist", default=str(Path(__file__).resolve().parent / "copyright_blacklist.json"))
     p_auto.add_argument("--config", default=str(Path(__file__).resolve().parent / "studio_config.json"))
+    p_auto.add_argument("--pending", default=str(Path(__file__).resolve().parent / "pending_publish.json"))
+    p_auto.add_argument("--stage-dir", default="", help="Thư mục lưu gói video sạch bản quyền chờ đăng đúng giờ vàng")
+    p_auto.add_argument("--golden-slot", default="", help="Khung giờ vàng VN: auto | 11:30 | 18:30 | 20:00 | now")
     p_auto.add_argument("--check-new-eps", action="store_true", help="Chỉ tự tìm tập mới cho các bộ đang theo dõi")
     p_auto.add_argument("--upload", action="store_true")
-    p_auto.add_argument("--publish-mode", choices=["public", "private", "preview"], default="")
+    p_auto.add_argument("--publish-mode", choices=["golden_hour", "public", "private", "preview"], default="")
     p_auto.add_argument("--no-test-copyright", action="store_true", help="Bỏ qua bước đăng riêng tư test bản quyền trước")
     p_auto.add_argument("--cleanup-raw", action="store_true", help="Xóa file thô sau khi dựng xong từng tập để tránh đầy ổ đĩa")
     p_auto.set_defaults(func=cmd_auto)

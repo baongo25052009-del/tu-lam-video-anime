@@ -4,6 +4,7 @@
   "auto_clean_full": true,
   "auto_upload": true,
   "test_copyright_first": true,
+  "golden_hour_slot": "auto",
   "cadence_days": 2,
   "ep_count": 0,
   "last_auto_date": ""

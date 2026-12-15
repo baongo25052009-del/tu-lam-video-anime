@@ -522,6 +522,10 @@ def cmd_render(args: argparse.Namespace) -> None:
     shots = _build_shot_plan(sb)
     sub_events = _build_sub_events(sb["beats"]) if args.sub_bar else []
     font_bold = "/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF/Roboto-Bold.ttf"
+    if not Path(font_bold).is_file():
+        font_bold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    out_w, out_h = (2560, 1440) if getattr(args, "res", "1440p") == "1440p" else (1920, 1080)
+    scale_ratio = out_h / 1080.0
 
     def render_one(sh: dict) -> Path:
         i = sh["index"]
@@ -536,13 +540,14 @@ def cmd_render(args: argparse.Namespace) -> None:
         if sh["clip_span"] < req_src_dur and sh["clip_span"] > 0.6:
             speed = max(0.76, sh["clip_span"] / sh["render_dur"])
 
-        sw = max(1920, int(round(1920 * zoom / 2.0)) * 2)
-        sh_px = max(1080, int(round(1080 * zoom / 2.0)) * 2)
+        sw = max(out_w, int(round(out_w * zoom / 2.0)) * 2)
+        sh_px = max(out_h, int(round(out_h * zoom / 2.0)) * 2)
         vf_parts = [
             f"setpts=PTS/{speed:.4f}",
-            f"scale={sw}:{sh_px}:force_original_aspect_ratio=increase:flags=bilinear",
-            f"crop=1920:1080:trunc((iw-1920)*{px:.2f}):trunc((ih-1080)*{py:.2f})",
-            "eq=contrast=1.06:saturation=1.10:gamma=1.02:brightness=0.01",
+            f"scale={sw}:{sh_px}:force_original_aspect_ratio=increase:flags=lanczos+accurate_rnd+full_chroma_int",
+            f"crop={out_w}:{out_h}:trunc((iw-{out_w})*{px:.2f}):trunc((ih-{out_h})*{py:.2f})",
+            "unsharp=5:5:0.45:5:5:0.0",
+            "eq=contrast=1.05:saturation=1.12:gamma=1.01:brightness=0.01",
             "fps=30",
         ]
         if use_hflip:
@@ -550,7 +555,8 @@ def cmd_render(args: argparse.Namespace) -> None:
 
         t0, t1 = sh["timeline_start"], sh["timeline_end"]
         if args.sub_bar:
-            vf_parts.append("drawbox=x=0:y=1004:w=1920:h=76:color=black@1.0:t=fill")
+            bar_h = int(round(76 * scale_ratio))
+            vf_parts.append(f"drawbox=x=0:y={out_h - bar_h}:w={out_w}:h={bar_h}:color=black@1.0:t=fill")
             shot_ev = []
             for s, e, txt in sub_events:
                 if e > t0 and s < t1:
@@ -570,9 +576,12 @@ def cmd_render(args: argparse.Namespace) -> None:
 
         if args.watermark:
             wm = args.watermark.replace("'", "\\'").replace(":", "\\:")
+            wm_fs = int(round(24 * scale_ratio))
+            wm_pad_x = int(round(28 * scale_ratio))
+            wm_pad_y = int(round(22 * scale_ratio))
             vf_parts.append(
                 f"drawtext=fontfile={font_bold}:"
-                f"text='{wm}':x=w-tw-28:y=22:fontsize=26:fontcolor=white@0.48:shadowcolor=black@0.5:shadowx=2:shadowy=2"
+                f"text='{wm}':x=w-tw-{wm_pad_x}:y={wm_pad_y}:fontsize={wm_fs}:fontcolor=white@0.42:shadowcolor=black@0.5:shadowx=2:shadowy=2"
             )
 
         if args.ep_label and t0 < 4.5 and t1 > 0.2:
@@ -581,9 +590,9 @@ def cmd_render(args: argparse.Namespace) -> None:
             ee = min(sh["render_dur"], 4.25 - t0)
             if ee > es + 0.05:
                 en = f"between(t,{es:.2f},{ee:.2f})"
-                vf_parts.append(f"drawbox=x=28:y=24:w=148:h=52:color=black@0.68:t=fill:enable='{en}'")
+                vf_parts.append(f"drawbox=x={int(28*scale_ratio)}:y={int(24*scale_ratio)}:w={int(148*scale_ratio)}:h={int(52*scale_ratio)}:color=black@0.68:t=fill:enable='{en}'")
                 vf_parts.append(
-                    f"drawtext=fontfile={font_bold}:text='{ep_txt}':x=48:y=35:fontsize=30:"
+                    f"drawtext=fontfile={font_bold}:text='{ep_txt}':x={int(48*scale_ratio)}:y={int(35*scale_ratio)}:fontsize={int(30*scale_ratio)}:"
                     f"fontcolor=white:shadowcolor=black@0.6:shadowx=2:shadowy=2:enable='{en}'"
                 )
 
@@ -594,14 +603,15 @@ def cmd_render(args: argparse.Namespace) -> None:
             "-ss", f"{sh['start']:.3f}", "-i", str(sh["source"]),
             "-vf", ",".join(vf_parts),
             "-frames:v", str(sh["frames"]),
-            "-an",
-            "-c:v", "libx264", "-preset", "superfast", "-crf", "20",
-            "-profile:v", "high", "-level", "4.1",
-            "-r", "30", "-g", "60", "-video_track_timescale", "30000",
+            "-an", "-sn",
+            "-c:v", "libx264", "-preset", "medium", "-tune", "animation", "-crf", "17",
+            "-profile:v", "high", "-level", "5.1",
+            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+            "-r", "30", "-g", "60", "-bf", "2", "-video_track_timescale", "30000",
             "-threads", "1",
             str(clip_out),
         ]
-        run(cmd, timeout=180)
+        run(cmd, timeout=240)
         return clip_out
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as ex:
@@ -610,7 +620,7 @@ def cmd_render(args: argparse.Namespace) -> None:
     vlist = clips_dir / "vlist.txt"
     vlist.write_text("\n".join(f"file '{p}'" for p in concat_entries), encoding="utf-8")
 
-    # Audio mixing (voice_master + optional subtle copyright-free BGM at -24dB below voice)
+    # Audio mixing (voice_master + optional subtle copyright-free BGM at -24dB below voice, YouTube -14 LUFS)
     voice_master = workdir / "voice_master.wav"
     audio_final = workdir / "audio_final.m4a"
     if args.bgm and Path(args.bgm).is_file():
@@ -619,7 +629,7 @@ def cmd_render(args: argparse.Namespace) -> None:
             "-i", str(voice_master),
             "-stream_loop", "-1", "-i", str(Path(args.bgm).resolve()),
             "-filter_complex",
-            "[1:a]volume=-24dB,highpass=f=60,lowpass=f=12000[bgm];[0:a][bgm]amix=inputs=2:duration=first:dropout_transition=2,loudnorm=I=-13:LRA=2:TP=-1.5[aout]",
+            "[1:a]volume=-24dB,highpass=f=60,lowpass=f=12000[bgm];[0:a][bgm]amix=inputs=2:duration=first:dropout_transition=2,loudnorm=I=-14:LRA=2.5:TP=-1.5[aout]",
             "-map", "[aout]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(audio_final),
         ], timeout=300)
     else:
@@ -631,13 +641,15 @@ def cmd_render(args: argparse.Namespace) -> None:
         "-f", "concat", "-safe", "0", "-i", str(vlist),
         "-i", str(audio_final),
         "-map", "0:v:0", "-map", "1:a:0",
-        "-c:v", "copy", "-c:a", "copy", "-shortest", "-movflags", "+faststart",
+        "-c:v", "copy", "-c:a", "copy", "-sn", "-shortest", "-movflags", "+faststart",
         str(out_mp4),
     ], timeout=300)
 
     print(json.dumps({
         "status": "rendered",
         "output": str(out_mp4),
+        "resolution": f"{out_w}x{out_h}",
+        "subtitles_burned": bool(args.sub_bar),
         "shots": len(shots),
         "duration_sec": round(probe_duration(out_mp4), 2),
         "size_mb": round(out_mp4.stat().st_size / 1e6, 2),
@@ -696,15 +708,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_tts.add_argument("--resume", action="store_true", help="Reuse existing synthesized beat wav files if present")
     p_tts.set_defaults(func=cmd_tts)
 
-    p_r = sub.add_parser("render", help="Render transformative 1080p 30fps recap video")
+    p_r = sub.add_parser("render", help="Render ultra-crisp 1440p/1080p 30fps YouTube VP9-ready recap video (no subtitles by default)")
     p_r.add_argument("--storyboard", required=True)
     p_r.add_argument("--workdir", required=True)
     p_r.add_argument("--out", required=True)
+    p_r.add_argument("--res", choices=["1440p", "1080p"], default="1440p", help="Output resolution (default 1440p to force YouTube VP9 codec)")
     p_r.add_argument("--hflip", action="store_true", help="Horizontally flip footage (XiaoLin/Ranker/MeoGay style)")
-    p_r.add_argument("--sub-bar", action="store_true", help="Add 7%% black narrator subtitle bar (Hiep Si style)")
+    p_r.add_argument("--sub-bar", action="store_true", help="Optional narrator subtitle bar (disabled by default for clean full-screen anime)")
     p_r.add_argument("--watermark", default="akame review", help="Subtle top-right watermark text (empty to disable)")
     p_r.add_argument("--ep-label", default="", help="Optional episode badge text at top-left for first 4s (e.g. 'TẬP 1')")
-    p_r.add_argument("--workers", type=int, default=2, help="Parallel ffmpeg shot encoders")
+    p_r.add_argument("--workers", type=int, default=4, help="Parallel ffmpeg shot encoders")
     p_r.add_argument("--bgm", default=None, help="Optional royalty-free BGM audio path")
     p_r.set_defaults(func=cmd_render)
 

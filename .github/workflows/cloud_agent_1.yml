@@ -29,9 +29,9 @@ on:
         required: false
         default: "true"
       publish_mode:
-        description: "Chế độ đăng riêng cho video này: public | private"
+        description: "Chế độ đăng riêng cho video này: golden_hour | public | private"
         required: false
-        default: "private"
+        default: "golden_hour"
       resume:
         description: "Tiếp tục từ điểm dừng trước (bỏ qua tập đã dựng xong)"
         required: false
@@ -72,20 +72,22 @@ jobs:
           pub_in = (os.environ.get("IN_PUB_MODE") or "").strip().lower()
           up = (os.environ.get("IN_UPLOAD") or "true").strip()
 
-          cfg = {"test_copyright_first": True}
+          cfg = {"test_copyright_first": True, "golden_hour_slot": "auto"}
           cp = pathlib.Path("studio_config.json")
           if cp.exists():
               try:
                   cfg.update(json.loads(cp.read_text(encoding="utf-8")))
               except Exception:
                   pass
-          eff_pub = pub_in if pub_in in ("public", "private") else ("public" if up != "false" else "private")
+          default_pub = "golden_hour" if (up != "false" and str(cfg.get("golden_hour_slot", "auto")) != "now") else ("public" if up != "false" else "private")
+          eff_pub = pub_in if pub_in in ("golden_hour", "public", "private") else default_pub
           slug_hash = hashlib.md5(f"{anime.lower()}|{ep_s}|{ep_e}".encode()).hexdigest()[:12]
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"anime={anime}\n")
               fh.write(f"ep_start={ep_s}\n")
               fh.write(f"ep_end={ep_e}\n")
               fh.write(f"publish_mode={eff_pub}\n")
+              fh.write(f"golden_slot={cfg.get('golden_hour_slot', 'auto')}\n")
               fh.write(f"test_copyright={'true' if cfg.get('test_copyright_first', True) else 'false'}\n")
               fh.write(f"cache_prefix=akame-c1-{slug_hash}-\n")
               fh.write(f"cache_key=akame-c1-{slug_hash}-{os.environ.get('GITHUB_RUN_ID', '0')}\n")
@@ -131,9 +133,10 @@ jobs:
           IN_EP_END: ${{ steps.prep.outputs.ep_end }}
           IN_URLS: ${{ github.event.inputs.urls }}
           IN_PUB_MODE: ${{ steps.prep.outputs.publish_mode }}
+          IN_GOLDEN_SLOT: ${{ steps.prep.outputs.golden_slot }}
           IN_TEST_CR: ${{ steps.prep.outputs.test_copyright }}
         run: |
-          mkdir -p /tmp/akame_cloud1_work
+          mkdir -p /tmp/akame_cloud1_work /tmp/akame_pending_publish
           CR_FLAG=""
           if [ "${IN_TEST_CR:-true}" = "false" ]; then
             CR_FLAG="--no-test-copyright"
@@ -145,13 +148,26 @@ jobs:
             --urls "$IN_URLS" \
             --workdir /tmp/akame_cloud1_work \
             --status-file s1_status.json \
-            --publish-mode "${IN_PUB_MODE:-private}" \
+            --publish-mode "${IN_PUB_MODE:-golden_hour}" \
+            --golden-slot "${IN_GOLDEN_SLOT:-auto}" \
+            --stage-dir /tmp/akame_pending_publish \
+            --pending pending_publish.json \
             --history done_history.json \
             --tracked tracked_series.json \
             --blacklist copyright_blacklist.json \
             --config studio_config.json \
             --cleanup-raw \
             --upload $CR_FLAG
+
+      - name: Lưu gói video 2K chờ tự đăng đúng khung giờ vàng
+        if: hashFiles('/tmp/akame_pending_publish/publish_meta.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: akame-golden-${{ github.run_id }}
+          path: /tmp/akame_pending_publish
+          retention-days: 4
+          compression-level: 0
+          if-no-files-found: ignore
 
       - name: Lưu điểm dừng các tập đã dựng (cho phép bấm Tiếp tục nếu lỗi giữa chừng)
         if: failure()
@@ -163,14 +179,14 @@ jobs:
             /tmp/akame_cloud1_work/work/*/storyboard*.json
           key: ${{ steps.prep.outputs.cache_key }}
 
-      - name: Lưu lịch sử, theo dõi tập mới & danh sách tránh bản quyền
+      - name: Lưu lịch sử, theo dõi tập mới, hàng chờ giờ vàng & danh sách tránh bản quyền
         if: always()
         run: |
           git config user.name "Anime Auto Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add done_history.json tracked_series.json copyright_blacklist.json studio_config.json || true
+          git add done_history.json tracked_series.json copyright_blacklist.json studio_config.json pending_publish.json || true
           if ! git diff --cached --quiet; then
-            git commit -m "Máy chủ 1 (Cloud ARM64): cập nhật lịch sử & danh sách tránh bản quyền"
+            git commit -m "Máy chủ 1 (Cloud ARM64): cập nhật lịch sử, lịch giờ vàng & danh sách tránh bản quyền"
             for i in 1 2 3; do
               git pull --rebase origin main && git push && break || sleep 3
             done

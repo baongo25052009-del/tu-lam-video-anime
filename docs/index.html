@@ -1111,23 +1111,27 @@
           <div class="field">
             <label>Chế độ sau khi dựng xong (chỉ áp dụng riêng video này)</label>
             <div id="manPubGroup" class="pub-opts" role="radiogroup">
-              <label class="pub-opt" data-pub="preview">
-                <input type="radio" name="manPub" value="preview" />
-                <span><strong>Chỉ dựng để xem trước</strong><small>Mở màn hình duyệt từng tập trước khi quyết định đăng (chỉ Máy chủ 1).</small></span>
+              <label class="pub-opt selected" data-pub="golden_hour">
+                <input type="radio" name="manPub" value="golden_hour" checked />
+                <span><strong>Test riêng tư → tự đăng giờ vàng (Khuyên dùng)</strong><small>Đăng bản riêng tư test bản quyền 7 phút; sạch thì tự động hẹn đăng công khai đúng khung giờ vàng VN (11:30 · 18:30 · 20:00), tắt chuông người đăng ký cũ.</small></span>
               </label>
               <label class="pub-opt" data-pub="private">
                 <input type="radio" name="manPub" value="private" />
-                <span><strong>Đăng riêng tư</strong><small>Đăng lên YouTube ở chế độ Riêng tư để kiểm tra bản quyền trước.</small></span>
+                <span><strong>Đăng riêng tư để tự duyệt</strong><small>Giữ video ở chế độ Riêng tư trên YouTube + tự quét bản quyền 7 phút.</small></span>
               </label>
-              <label class="pub-opt selected" data-pub="public">
-                <input type="radio" name="manPub" value="public" checked />
-                <span><strong>Đăng công khai</strong><small>Test bản quyền trước rồi đăng công khai (tắt chuông người đăng ký cũ).</small></span>
+              <label class="pub-opt" data-pub="public">
+                <input type="radio" name="manPub" value="public" />
+                <span><strong>Test bản quyền rồi đăng công khai ngay</strong><small>Test bản quyền bản riêng tư 7 phút; sạch thì đăng công khai ngay (tắt chuông).</small></span>
+              </label>
+              <label class="pub-opt hidden" data-pub="preview">
+                <input type="radio" name="manPub" value="preview" />
+                <span><strong>Chỉ dựng để xem trước</strong><small>Mở màn hình duyệt từng tập trước khi quyết định đăng.</small></span>
               </label>
             </div>
             <small id="manPubNote"></small>
           </div>
 
-          <div id="manSummary" class="run-summary">Tập 1–8 · Tự động · Sẽ đăng công khai</div>
+          <div id="manSummary" class="run-summary">Tập 1–8 · Tự động · Test riêng tư → tự đăng giờ vàng (tắt chuông)</div>
           <div><button id="btnRunMan" class="btn btn-primary" type="submit" style="width:100%">Bắt đầu làm phim</button></div>
         </form>
 
@@ -1246,11 +1250,23 @@
             </select>
           </div>
 
-          <div class="select-row hidden">
-            <label for="selPostTime">Khung giờ đăng YouTube</label>
+          <div class="select-row">
+            <label for="selPostTime">Khung giờ vàng tự đăng YouTube (giờ VN)</label>
             <select id="selPostTime">
-              <option value="now" selected>Đăng ngay sau khi xong</option>
+              <option value="auto" selected>Tự chọn giờ vàng gần nhất (11:30 · 18:30 · 20:00)</option>
+              <option value="20:00">20:00 tối (cao điểm xem anime)</option>
+              <option value="18:30">18:30 chiều</option>
+              <option value="11:30">11:30 trưa</option>
+              <option value="now">Đăng ngay sau khi test bản quyền xong</option>
             </select>
+          </div>
+
+          <div class="select-row">
+            <div class="switch-text">
+              <strong>Chất lượng dựng &amp; xuất YouTube mặc định</strong>
+              <small>2K 1440p (ép YouTube bật mã hóa VP9 sắc nét) · Bỏ hoàn toàn phụ đề &amp; thanh đen · Lọc nét Lanczos + BT.709 · Giọng Ngọc Huyền -14 LUFS.</small>
+            </div>
+            <span class="pill pill-ok">2K 1440p · Không phụ đề</span>
           </div>
         </div>
 
@@ -1327,22 +1343,26 @@
         <div class="field">
           <label>Chế độ sau khi dựng xong (lưu riêng cho video này)</label>
           <div id="pickPubGroup" class="pub-opts" role="radiogroup">
-            <label class="pub-opt" data-pub="preview">
-              <input type="radio" name="pickPub" value="preview" />
-              <span><strong>Chỉ dựng để xem trước</strong><small>Mở màn hình duyệt từng tập trước khi đăng (chỉ Máy chủ 1).</small></span>
+            <label class="pub-opt selected" data-pub="golden_hour">
+              <input type="radio" name="pickPub" value="golden_hour" checked />
+              <span><strong>Test riêng tư → tự đăng giờ vàng (Khuyên dùng)</strong><small>Test bản quyền bản riêng tư 7 phút; sạch thì tự hẹn đăng đúng khung giờ vàng VN (11:30 · 18:30 · 20:00), tắt chuông người đăng ký cũ.</small></span>
             </label>
             <label class="pub-opt" data-pub="private">
               <input type="radio" name="pickPub" value="private" />
-              <span><strong>Đăng riêng tư</strong><small>Đăng Riêng tư lên YouTube để xem &amp; kiểm tra bản quyền trước.</small></span>
+              <span><strong>Đăng riêng tư để tự duyệt</strong><small>Đăng Riêng tư lên YouTube để xem &amp; quét bản quyền 7 phút.</small></span>
             </label>
-            <label class="pub-opt selected" data-pub="public">
-              <input type="radio" name="pickPub" value="public" checked />
-              <span><strong>Đăng công khai</strong><small>Tự test bản quyền rồi đăng công khai (không báo người đăng ký cũ).</small></span>
+            <label class="pub-opt" data-pub="public">
+              <input type="radio" name="pickPub" value="public" />
+              <span><strong>Test bản quyền rồi đăng công khai ngay</strong><small>Test bản quyền 7 phút; sạch thì đăng công khai ngay (không báo người đăng ký cũ).</small></span>
+            </label>
+            <label class="pub-opt hidden" data-pub="preview">
+              <input type="radio" name="pickPub" value="preview" />
+              <span><strong>Chỉ dựng để xem trước</strong><small>Mở màn hình duyệt từng tập trước khi đăng.</small></span>
             </label>
           </div>
           <small id="pickPubNote"></small>
         </div>
-        <div id="pickSummary" class="run-summary">Tập 1–8 · Tự động · Sẽ đăng công khai</div>
+        <div id="pickSummary" class="run-summary">Tập 1–8 · Tự động · Test riêng tư → tự đăng giờ vàng (tắt chuông)</div>
         <button id="btnConfirmPick" class="btn btn-primary" type="button" style="width:100%">Bắt đầu làm phim</button>
       </div>
     </div>
@@ -1404,6 +1424,7 @@
     const GH_WF1 = "cloud_agent_1.yml";
     const GH_WF2 = "auto_anime.yml";
     const GH_WF_CR = "copyright_check.yml";
+    const GH_WF_PUB = "golden_hour_publish.yml";
     const KEY_STORE = "anime_auto_key_v2";
     const SRV_STORE = "anime_auto_pref_srv";
     const CFG_STORE = "anime_auto_cfg_v2";
@@ -1412,9 +1433,9 @@
       "Đọc lời thoại gốc",
       "Xem cảnh & viết lời kể",
       "Đọc giọng Ngọc Huyền",
-      "Cắt ghép dựng video",
+      "Cắt ghép dựng video 2K (không phụ đề)",
       "Tự kiểm tra lại video",
-      "Ghép đầy đủ & đăng YouTube"
+      "Test bản quyền & đăng giờ vàng YouTube"
     ];
 
     let selectedSrv = localStorage.getItem(SRV_STORE) || "auto";
@@ -1423,13 +1444,13 @@
       try {
         return {
           auto_pick_mode: false, auto_follow_new_eps: true, auto_clean_full: true, auto_upload: true,
-          test_copyright_first: true, cadence_days: 2, ep_count: 0,
+          test_copyright_first: true, golden_hour_slot: "auto", cadence_days: 2, ep_count: 0,
           ...JSON.parse(localStorage.getItem(CFG_STORE) || "{}")
         };
       } catch (_) {
         return {
           auto_pick_mode: false, auto_follow_new_eps: true, auto_clean_full: true, auto_upload: true,
-          test_copyright_first: true, cadence_days: 2, ep_count: 0
+          test_copyright_first: true, golden_hour_slot: "auto", cadence_days: 2, ep_count: 0
         };
       }
     })();
@@ -1524,9 +1545,10 @@
     }
 
     function pubModeLabel(mode) {
+      if (mode === "golden_hour") return "Test riêng tư → tự đăng giờ vàng (tắt chuông)";
       if (mode === "preview") return "Chỉ dựng để xem trước";
       if (mode === "private") return "Sẽ đăng riêng tư";
-      return "Sẽ đăng công khai (tắt chuông)";
+      return "Test bản quyền → đăng công khai ngay (tắt chuông)";
     }
 
     function validateEpRange(sRaw, eRaw, skipEnd = false) {
@@ -1567,27 +1589,29 @@
     function syncPublishGroup(groupId, noteId, srvChoice, radioName) {
       const grp = $(groupId);
       const note = $(noteId);
-      if (!grp) return "public";
+      if (!grp) return "golden_hour";
       const effSrv = resolveEffectiveServer(srvChoice);
       const supportsPreview = IS_DEMO && effSrv === "live";
-      let chosen = grp.querySelector(`input[name="${radioName}"]:checked`)?.value || "public";
+      let chosen = grp.querySelector(`input[name="${radioName}"]:checked`)?.value || "golden_hour";
       if (!supportsPreview && chosen === "preview") {
-        chosen = "private";
-        const privR = grp.querySelector(`input[name="${radioName}"][value="private"]`);
-        if (privR) privR.checked = true;
+        chosen = "golden_hour";
+        const ghR = grp.querySelector(`input[name="${radioName}"][value="golden_hour"]`);
+        if (ghR) ghR.checked = true;
       }
       grp.querySelectorAll(".pub-opt").forEach(lbl => {
         const val = lbl.dataset.pub;
         const inp = lbl.querySelector("input");
-        const isDis = (val === "preview" && !supportsPreview);
+        const isPrev = val === "preview";
+        const isDis = (isPrev && !supportsPreview);
+        lbl.classList.toggle("hidden", isPrev && !IS_DEMO);
         lbl.classList.toggle("disabled", isDis);
         if (inp) inp.disabled = isDis;
         lbl.classList.toggle("selected", val === chosen);
       });
       if (note) {
         note.textContent = supportsPreview
-          ? "Chế độ kiểm thử hỗ trợ đủ cả 3 lựa chọn."
-          : "Cả 2 Máy chủ Đám mây 24/7 đều hỗ trợ Đăng riêng tư (để duyệt video & lời kể trước) hoặc Đăng công khai (tự test bản quyền + tắt chuông).";
+          ? "Chế độ kiểm thử hỗ trợ đầy đủ mọi chế độ đăng."
+          : "Cả 2 Máy chủ Đám mây 24/7 đều dựng 2K 1440p (không phụ đề), tự đăng riêng tư test bản quyền 7 phút; sạch mới hẹn giờ vàng hoặc đăng công khai (tắt chuông).";
       }
       return chosen;
     }
@@ -1684,6 +1708,7 @@
       const isAuto = !!studioCfg.auto_pick_mode;
       const cad = Number(studioCfg.cadence_days ?? 2);
       const epsVal = Number(studioCfg.ep_count ?? 0);
+      const gSlot = String(studioCfg.golden_hour_slot || "auto");
       $("swAutoPickHome").checked = isAuto;
       $("swAutoPick").checked = isAuto;
       $("swFollowNew").checked = !!studioCfg.auto_follow_new_eps;
@@ -1696,6 +1721,7 @@
         : "Đang tắt — chỉ làm đúng phim được chọn & tự canh tập mới.";
       if (document.activeElement !== $("selCadence")) $("selCadence").value = String(cad);
       if (document.activeElement !== $("selEps")) $("selEps").value = String(epsVal);
+      if (document.activeElement !== $("selPostTime")) $("selPostTime").value = gSlot;
       syncAllStatuses();
     }
 
@@ -2276,11 +2302,11 @@
         }, false);
       }
 
-      // Sort playable videos first, then local previews, then removed/blocked items
+      // Sort playable & golden-hour scheduled videos first, then local previews, then removed/blocked items
       const rankItem = (it) => {
         const yId = _extractYtId(it.youtube_id || it.youtube_url);
         const p = String(it.privacy || it.copyright?.privacy || (yId ? "public" : "preview")).toLowerCase();
-        if (yId && p !== "removed") return 0;
+        if ((yId && p !== "removed") || p === "scheduled") return 0;
         if (p !== "removed") return 1;
         return 2;
       };
@@ -2307,9 +2333,11 @@
 
         // YouTube visibility badge
         const ytStatus = !ytUrl
-          ? (priv === "removed"
-              ? `<span class="pill pill-danger">YouTube: Đã gỡ (dính bản quyền)</span>`
-              : `<span class="pill pill-warn">YouTube: Chưa đăng (bản dựng cũ)</span>`)
+          ? (priv === "scheduled"
+              ? `<span class="pill pill-info">YouTube: Hẹn giờ vàng ${esc(item.scheduled_vn || "VN")} (tắt chuông)</span>`
+              : priv === "removed"
+                ? `<span class="pill pill-danger">YouTube: Đã gỡ (dính bản quyền)</span>`
+                : `<span class="pill pill-warn">YouTube: Chưa đăng (bản dựng cũ)</span>`)
           : priv === "private"
             ? `<span class="pill pill-info">YouTube: Riêng tư</span>`
             : `<span class="pill pill-ok">YouTube: Công khai (tắt chuông)</span>`;
@@ -2340,21 +2368,31 @@
           ? `<div class="claim-box"><strong>Đoạn bị khiếu nại:</strong> ${segs.map(g => esc(typeof g === "string" ? g : `${g.start}–${g.end}${g.note ? ` (${g.note})` : ""}`)).join(" · ")}</div>`
           : "";
 
+        const airedHint = Math.max(Number(item.done_up_to || 0), Number(item.total_episodes || 0));
+        const rebuildLabel = airedHint > Number(item.episodes || 1)
+          ? `Dựng lại trọn bộ (${airedHint} tập) trên Cloud 24/7`
+          : "Dựng lại trên Cloud 24/7";
+
         const unhostedNote = !ytUrl && !item._demo_review
-          ? (priv === "removed"
-              ? `<div class="legacy-note">Video đã bị gỡ khỏi YouTube do dính bản quyền chặn xem và đã đưa vào danh sách tránh tự động.</div>`
-              : `<div class="legacy-note">Bản dựng cũ trước khi tắt máy ảo nên chưa có link phát trên web — bấm <strong>Dựng lại trên Cloud 24/7</strong> để tạo bản xem trực tiếp &amp; lưu YouTube.</div>`)
+          ? (priv === "scheduled"
+              ? `<div class="legacy-note">Video 2K 1440p (không phụ đề) đã qua test bản quyền riêng tư — Cloud 24/7 sẽ tự đăng công khai đúng khung giờ vàng <strong>${esc(item.scheduled_vn || "")}</strong> (tắt chuông).</div>`
+              : priv === "removed"
+                ? `<div class="legacy-note">Video đã bị gỡ khỏi YouTube do dính bản quyền chặn xem và đã đưa vào danh sách tránh tự động.</div>`
+                : `<div class="legacy-note">Bản dựng thử cũ (chỉ dựng ${item.episodes || 1} tập trước khi tắt máy ảo) nên chưa có link phát — bấm <strong>${esc(rebuildLabel)}</strong> để tải trọn bộ đã ra, dựng 2K không phụ đề, test bản quyền &amp; tự hẹn giờ vàng.</div>`)
           : "";
 
         const epRangeTxt = item.ep_range || (item.episodes ? `Tập 1–${item.episodes}` : "");
         const watchBtn = ytId
           ? `<button class="btn btn-primary btn-sm" type="button" onclick="window.openPreview('${escA(ytId)}','${escA(item.anime || item.title)}','${escA(ytUrl)}','${escA(priv)}')">▶ Xem video</button>`
           : "";
-        const rebuildBtn = (!ytUrl && priv !== "removed" && !item._demo_review && item.anime)
-          ? `<button class="btn btn-primary btn-sm" type="button" onclick="window.continueSeries('${escA(item.anime)}',1,0)">Dựng lại trên Cloud 24/7</button>`
+        const pubNowBtn = (!ytUrl && priv === "scheduled" && item.id)
+          ? `<button class="btn btn-primary btn-sm" type="button" onclick="window.publishGoldenNow('${escA(item.id)}', this)">Đăng công khai ngay</button>`
+          : "";
+        const rebuildBtn = (!ytUrl && priv !== "removed" && priv !== "scheduled" && !item._demo_review && item.anime)
+          ? `<button class="btn btn-primary btn-sm" type="button" onclick="window.continueSeries('${escA(item.anime)}',1,0)">${esc(rebuildLabel)}</button>`
           : "";
         const reviewBtn = hasReview
-          ? `<button class="btn ${!ytUrl && !rebuildBtn ? "btn-primary" : "btn-info"} btn-sm" type="button" onclick="window.openReviewModal('${escA(revKey)}','${escA(item.anime)}')">Duyệt bản dựng</button>`
+          ? `<button class="btn ${!ytUrl && !rebuildBtn && !pubNowBtn ? "btn-primary" : "btn-info"} btn-sm" type="button" onclick="window.openReviewModal('${escA(revKey)}','${escA(item.anime)}')">Duyệt bản dựng</button>`
           : "";
         const ytBtn = ytUrl
           ? `<a class="btn btn-secondary btn-sm" href="${escA(ytUrl)}" target="_blank" rel="noopener">Mở YouTube ↗</a>`
@@ -2372,7 +2410,7 @@
             <h3>${esc(item.anime || item.title)}${item.title && item.anime && item.title !== item.anime ? ` <span style="font-weight:500;color:var(--ink-2);font-size:13px">— ${esc(item.title)}</span>` : ""}</h3>
             <div class="vmeta">${ytStatus}${crHtml}${epRangeTxt ? `<span>${esc(epRangeTxt)}</span>` : ""}${item.duration_text ? `<span>${esc(item.duration_text)}</span>` : ""}${item.created_at ? `<span>${esc(item.created_at)}</span>` : ""}${checkedNote}</div>
             ${claimHtml}${unhostedNote}
-            <div class="vacts">${watchBtn}${rebuildBtn}${reviewBtn}${ytBtn}${crBtn}${studioBtn}</div>
+            <div class="vacts">${watchBtn}${pubNowBtn}${rebuildBtn}${reviewBtn}${ytBtn}${crBtn}${studioBtn}</div>
           </div>
         </article>`;
       }).join("");
@@ -2451,8 +2489,10 @@
       $("pickEnd").value = String(initEnd);
       $("pickSrv").value = selectedSrv;
 
-      const defPub = studioCfg.auto_upload ? "public" : "preview";
-      const rPub = $("pickPubGroup").querySelector(`input[name="pickPub"][value="${defPub}"]`) || $("pickPubGroup").querySelector(`input[name="pickPub"][value="public"]`);
+      const defPub = studioCfg.auto_upload
+        ? (String(studioCfg.golden_hour_slot || "auto") === "now" ? "public" : "golden_hour")
+        : (IS_DEMO ? "preview" : "private");
+      const rPub = $("pickPubGroup").querySelector(`input[name="pickPub"][value="${defPub}"]`) || $("pickPubGroup").querySelector(`input[name="pickPub"][value="golden_hour"]`);
       if (rPub) rPub.checked = true;
 
       const chips = [];
@@ -2507,7 +2547,10 @@
       if (isSubmittingJob) return;
       const target = pickTargetServer(overrideSrv);
       const srv = target === "live" ? s1 : s2;
-      const effPub = publishMode || (studioCfg.auto_upload ? "public" : "private");
+      const defAutoPub = studioCfg.auto_upload
+        ? (String(studioCfg.golden_hour_slot || "auto") === "now" ? "public" : "golden_hour")
+        : "private";
+      const effPub = publishMode || defAutoPub;
       if (IS_DEMO) {
         const newJob = {
           run_id: "demo_new", anime: anime || "Phim thử nghiệm", status: "running",
@@ -2606,7 +2649,23 @@
     }
 
     window.continueSeries = (anime, s, e) => startJob(anime, s, e, "", null, "manual");
-    window.uploadCompleted = async () => toast("Video đang chạy trên Cloud 24/7 — bật chế độ Đăng công khai hoặc mở YouTube Studio để đổi chế độ hiển thị.");
+    window.uploadCompleted = async () => toast("Video đang chạy trên Cloud 24/7 — bật chế độ Đăng giờ vàng hoặc mở YouTube Studio để đổi chế độ hiển thị.");
+    window.publishGoldenNow = async (jobId, btn) => {
+      if (btn) { btn.disabled = true; btn.textContent = "Đang gửi lệnh đăng..."; }
+      try {
+        if (!getKey()) {
+          switchView("settings");
+          return toast("Cần dán mã GitHub vào Cài đặt 1 lần để đăng công khai ngay.");
+        }
+        await ghApi(`/actions/workflows/${GH_WF_PUB}/dispatches`, "POST", {
+          ref: "main",
+          inputs: { publish_now: "true", job_id: String(jobId || "") },
+        });
+        toast("Đã gửi lệnh đăng công khai ngay (tắt chuông) — khoảng 1–2 phút sẽ hiện link YouTube ✓");
+        setTimeout(() => pollServer2(true).then(syncAllStatuses), 60000);
+      } catch (e) { toast(`Không gửi được lệnh đăng ngay: ${e.message}`); }
+      finally { if (btn) { btn.disabled = false; btn.textContent = "Đăng công khai ngay"; } }
+    };
     window.checkCopyright = async (ytId, btn) => {
       if (btn) { btn.disabled = true; btn.textContent = "Đang kiểm tra..."; }
       try {
@@ -2978,6 +3037,15 @@
       if (n > 0) $("mEnd").value = String(n);
       syncManualForm();
       saveSharedConfig({ ep_count: n }, n === 0 ? "Đã đặt mặc định: làm toàn bộ tập đã ra." : `Đã đổi mặc định thành ${n} tập.`);
+    };
+    $("selPostTime").onchange = (e) => {
+      const v = String(e.target.value || "auto");
+      const msg = v === "now"
+        ? "Đã đặt: sạch bản quyền là đăng công khai ngay (tắt chuông)."
+        : (v === "auto"
+            ? "Đã đặt khung giờ vàng tự động gần nhất (11:30 · 18:30 · 20:00 giờ VN)."
+            : `Đã khóa khung giờ vàng tự đăng lúc ${v} giờ VN (tắt chuông).`);
+      saveSharedConfig({ golden_hour_slot: v }, msg);
     };
     $("btnSaveKey").onclick = () => {
       const v = $("inKey").value.trim();

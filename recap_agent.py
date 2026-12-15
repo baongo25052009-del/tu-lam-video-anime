@@ -398,7 +398,7 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
     list_file.write_text("\n".join(f"file '{p}'" for p in concat_list), encoding="utf-8")
     raw_voice = work_dir / "voice_raw.wav"
     run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(list_file), "-c:a", "pcm_s16le", str(raw_voice)], timeout=300)
-    run(["ffmpeg", "-y", "-v", "error", "-i", str(raw_voice), "-af", "loudnorm=I=-13.5:LRA=2.2:TP=-1.5", "-ac", "2", "-ar", "48000", str(voice_master)], timeout=300)
+    run(["ffmpeg", "-y", "-v", "error", "-i", str(raw_voice), "-af", "loudnorm=I=-14:LRA=2.5:TP=-1.5", "-ac", "2", "-ar", "48000", str(voice_master)], timeout=300)
     raw_voice.unlink(missing_ok=True)
 
     sb["voice"] = voice_label
@@ -442,13 +442,13 @@ def build_qa_grids(video_mp4: Path, qa_dir: Path, ep_num: int) -> list[Path]:
 
 
 def ai_vision_qa(router: FreeLLMRouter, grids: list[Path], ep_num: int) -> dict[str, Any]:
-    """Ask free Vision LLM (Gemini/Llama4/Ollama-VL) to inspect all 32 subtitle-vs-frame tiles."""
+    """Ask free Vision LLM (Gemini/Llama4/Ollama-VL) to inspect all 32 rendered frames."""
     if not router.status()["ready"]:
         return {"passed": True, "skipped": "no_llm"}
     prompt = (
-        "Hãy soi thật kỹ 2 lưới ảnh (32 khung hình + phụ đề tiếng Việt phía dưới) của video tóm tắt anime.\n"
-        "Báo lỗi nếu thấy: (1) Logo OP/ED/tên phim chữ Hàn-Nhật giữa màn hình, (2) Cảnh lặp y hệt nhau liên tiếp, "
-        "(3) Phụ đề kể 1 đằng nhưng hình phía trên là cảnh hoàn toàn khác.\n"
+        "Hãy soi thật kỹ 2 lưới ảnh (32 khung hình toàn màn hình, không phụ đề) của video tóm tắt anime.\n"
+        "Báo lỗi nếu thấy: (1) Logo OP/ED/tên phim chữ Nhật-Hàn giữa màn hình, (2) Cảnh lặp y hệt nhau liên tiếp, "
+        "(3) Màn hình đen kịt, nhòe vỡ hoặc phụ đề ngoại ngữ dính trên hình.\n"
         'Trả về JSON: {"passed": true/false, "issues": [{"ts": "MM:SS", "reason": "..."}]}'
     )
     try:
@@ -470,9 +470,10 @@ def render_episode(ep_num: int, work_dir: Path, out_mp4: Path, watermark: str = 
             "--storyboard", str(timed_sb),
             "--workdir", str(work_dir),
             "--out", str(out_mp4),
-            "--hflip", "--sub-bar",
+            "--res", "1440p",
+            "--hflip",
             "--watermark", watermark,
-            "--workers", "2",
+            "--workers", "4",
         ],
         capture_output=True, text=True,
     )
@@ -522,13 +523,13 @@ def assemble_all_in_one(
         except Exception as exc:
             print(f"[THUMB_FALLBACK] Pro thumbnail studio error: {exc}", flush=True)
 
-    # Clean fallback if thumbnail_studio couldn't run (crops out bottom subtitle bar!)
+    # Clean fallback if thumbnail_studio couldn't run (full clean 16:9 frame)
     if not thumb_jpg.exists() or thumb_jpg.stat().st_size < 10_000:
         d1 = probe_duration(ep_mp4s[0])
         run([
             "ffmpeg", "-y", "-v", "error", "-ss", str(round(d1 * 0.45, 1)),
             "-i", str(ep_mp4s[0]), "-frames:v", "1",
-            "-vf", "crop=iw:ih*0.87:0:0,scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720",
+            "-vf", "scale=1280:720:force_original_aspect_ratio=increase:flags=lanczos,crop=1280:720",
             "-q:v", "2", str(thumb_jpg),
         ], timeout=30)
 
@@ -711,6 +712,30 @@ def analyze_episode_audio(ep_mp4: Path, timed_sb: dict[str, Any] | None, cache_j
         return {"audio_analyzed": False, "warnings": [], "note": "Chưa phân tích"}
 
 
+GOLDEN_HOURS_VN = ("11:30", "18:30", "20:00")
+
+
+def next_golden_hour_vn(slot_pref: str = "auto", min_lead_minutes: int = 15) -> tuple[str, int, float]:
+    """Compute the next Vietnam YouTube golden-hour slot (UTC+7): 11:30, 18:30, or 20:00."""
+    tz_vn = timezone(timedelta(hours=7))
+    now_vn = datetime.now(tz_vn)
+    pref = str(slot_pref or "auto").strip()
+    slots = [pref] if pref in GOLDEN_HOURS_VN else list(GOLDEN_HOURS_VN)
+    min_target = now_vn + timedelta(minutes=max(5, int(min_lead_minutes)))
+
+    candidates: list[datetime] = []
+    for day_off in (0, 1, 2):
+        day = (now_vn + timedelta(days=day_off)).date()
+        for sl in slots:
+            hh, mm = map(int, sl.split(":"))
+            dt = datetime(day.year, day.month, day.day, hh, mm, tzinfo=tz_vn)
+            if dt >= min_target:
+                candidates.append(dt)
+    target = min(candidates)
+    wait_s = max(0.0, (target - now_vn).total_seconds())
+    return target.strftime("%Y-%m-%d %H:%M"), int(target.timestamp()), wait_s
+
+
 def upload_youtube_clean(
     video_mp4: Path,
     thumb_jpg: Path,
@@ -721,19 +746,24 @@ def upload_youtube_clean(
     test_copyright_first: bool = True,
     on_progress: Any = None,
     privacy: str = "public",
+    golden_slot: str = "auto",
+    stage_dir: Path | None = None,
+    max_inline_wait_s: int = 9000,
 ) -> dict[str, Any]:
     """
-    Safe publish flow:
-      - If privacy == 'private': uploads directly as `--privacy private --no-notify`, runs read-only copyright check,
-        and keeps the private video on YouTube (deletes & raises CopyrightBlockedError ONLY if test_copyright_first and blocked).
-      - If privacy == 'public':
-          1. If test_copyright_first=True: upload private test video -> wait for YouTube processing & Content ID check
-             -> ALWAYS delete the private test video -> if blocked/rejected, raise CopyrightBlockedError!
-          2. If clean: wait for schedule_vn (if any) and upload 1-shot `--privacy public --no-notify`
-             (NEVER calls videos.update/publishAt so notifySubscribers=false stays 100% intact!).
+    Safe publish flow (ALWAYS preserves notifySubscribers=false — never calls videos.update/publishAt!):
+      - privacy == 'private': uploads `--privacy private --no-notify`, runs 7-min Content ID check, keeps private video.
+      - privacy == 'golden_hour':
+          1. ALWAYS runs private copyright pre-test (7-min Content ID soak) & deletes test video.
+             If blocked -> raises CopyrightBlockedError. If check failed -> saves as private safely.
+          2. If clean: computes next Vietnam golden hour (11:30 / 18:30 / 20:00 VN).
+             - If <= max_inline_wait_s (2.5h): waits inline then uploads 1-shot `--privacy public --no-notify`.
+             - If > max_inline_wait_s and stage_dir provided: stages video + thumbnail + metadata for
+               `golden_hour_publish.yml` to upload 1-shot `--privacy public --no-notify` at golden hour!
+      - privacy == 'public': private pre-test (if enabled) -> 1-shot `--privacy public --no-notify` + 60s verification.
     """
-    target_privacy = "private" if str(privacy).lower() == "private" else "public"
-    if target_privacy == "private":
+    mode = str(privacy or "public").lower()
+    if mode == "private":
         if on_progress:
             on_progress("Đang đăng ở chế độ Riêng tư lên YouTube (tắt thông báo)...")
         res = _yt_upload_raw(video_mp4, thumb_jpg, title, description, tags, privacy="private")
@@ -749,9 +779,10 @@ def upload_youtube_clean(
                 raise CopyrightBlockedError(str(cr.get("label") or "Video dính bản quyền YouTube"), cr)
         return res
 
+    need_pretest = True if mode == "golden_hour" else bool(test_copyright_first)
     check_res: dict[str, Any] | None = None
-    verified_clean = not test_copyright_first
-    if test_copyright_first:
+    verified_clean = not need_pretest
+    if need_pretest:
         if on_progress:
             on_progress("Đang đăng bản riêng tư test bản quyền trên YouTube...")
         test_up = _yt_upload_raw(
@@ -789,22 +820,58 @@ def upload_youtube_clean(
             res["copyright"] = check_res
         return res
 
-    if schedule_vn:
+    # Compute golden-hour schedule when requested
+    sched_vn = schedule_vn
+    sched_ts = 0
+    wait_s = 0.0
+    if mode == "golden_hour" and not sched_vn and str(golden_slot or "auto").lower() != "now":
+        sched_vn, sched_ts, wait_s = next_golden_hour_vn(golden_slot)
+    elif sched_vn:
         tz_vn = timezone(timedelta(hours=7))
-        target = datetime.strptime(schedule_vn, "%Y-%m-%d %H:%M").replace(tzinfo=tz_vn)
-        wait_s = (target - datetime.now(tz_vn)).total_seconds()
-        if wait_s > 0:
+        target = datetime.strptime(sched_vn, "%Y-%m-%d %H:%M").replace(tzinfo=tz_vn)
+        sched_ts = int(target.timestamp())
+        wait_s = max(0.0, (target - datetime.now(tz_vn)).total_seconds())
+
+    if sched_vn and wait_s > 0:
+        if stage_dir is not None and wait_s > max_inline_wait_s:
+            stage_dir.mkdir(parents=True, exist_ok=True)
+            staged_mp4 = stage_dir / "video.mp4"
+            staged_jpg = stage_dir / "thumbnail.jpg"
+            shutil.copy2(video_mp4, staged_mp4)
+            if thumb_jpg and thumb_jpg.exists():
+                shutil.copy2(thumb_jpg, staged_jpg)
+            meta = {
+                "title": title[:100],
+                "description": description,
+                "tags": tags[:470],
+                "scheduled_vn": sched_vn,
+                "scheduled_ts": sched_ts,
+                "copyright": check_res or {"verdict": "clean", "label": "Sạch bản quyền"},
+            }
+            (stage_dir / "publish_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
             if on_progress:
-                on_progress(f"Sạch bản quyền! Đang đợi tới {schedule_vn} giờ VN để đăng công khai (tắt chuông)...")
-            print(f"[SCHEDULER] Đợi tới {schedule_vn} giờ VN ({int(wait_s)}s) rồi up 1 phát --privacy public --no-notify...", flush=True)
-            time.sleep(wait_s)
+                on_progress(f"Sạch bản quyền! Đã hẹn tự đăng khung giờ vàng {sched_vn} giờ VN (tắt chuông).")
+            print(f"[GOLDEN_HOUR_STAGED] Sạch bản quyền -> lưu gói chờ tự đăng lúc {sched_vn} giờ VN (tắt chuông).", flush=True)
+            return {
+                "status": "scheduled_golden_hour",
+                "video_id": "",
+                "url": "",
+                "privacyStatus": "scheduled",
+                "scheduled_vn": sched_vn,
+                "scheduled_ts": sched_ts,
+                "copyright": check_res or {"verdict": "clean", "label": "Sạch bản quyền"},
+            }
+        if on_progress:
+            on_progress(f"Sạch bản quyền! Đang đợi tới khung giờ vàng {sched_vn} giờ VN để đăng công khai (tắt chuông)...")
+        print(f"[SCHEDULER] Đợi tới {sched_vn} giờ VN ({int(wait_s)}s) rồi up 1 phát --privacy public --no-notify...", flush=True)
+        time.sleep(wait_s)
 
     if on_progress:
         on_progress("Đã qua test bản quyền! Đang đăng công khai (tắt thông báo người đăng ký cũ)...")
     res = _yt_upload_raw(video_mp4, thumb_jpg, title, description, tags, privacy="public")
     res["privacyStatus"] = "public"
     pub_id = str(res.get("video_id") or "")
-    if pub_id and test_copyright_first:
+    if pub_id and need_pretest:
         if on_progress:
             on_progress("Đang xác minh lại bản công khai trên YouTube (60 giây)...")
         post_cr = check_copyright_youtube(pub_id, wait_s=120, min_wait_s=60)

@@ -32,7 +32,7 @@ on:
         required: false
         default: "true"
       publish_mode:
-        description: "Chế độ đăng riêng cho video này: public | private"
+        description: "Chế độ đăng riêng cho video này: golden_hour | public | private"
         required: false
         default: ""
       resume:
@@ -83,7 +83,7 @@ jobs:
           cfg = {
               "auto_pick_mode": False, "auto_follow_new_eps": True, "auto_clean_full": True,
               "auto_upload": True, "test_copyright_first": True, "cadence_days": 2,
-              "ep_count": 0, "last_auto_date": "",
+              "ep_count": 0, "last_auto_date": "", "golden_hour_slot": "auto",
           }
           cfg_p = pathlib.Path("studio_config.json")
           if cfg_p.exists():
@@ -92,7 +92,9 @@ jobs:
               except Exception:
                   pass
           test_cr = bool(cfg.get("test_copyright_first", True))
-          eff_pub = pub_in if pub_in in ("public", "private") else ("public" if up != "false" else "private")
+          g_slot = str(cfg.get("golden_hour_slot") or "auto").strip()
+          default_auto_pub = "golden_hour" if (cfg.get("auto_upload", True) and g_slot != "now") else ("public" if cfg.get("auto_upload", True) else "private")
+          eff_pub = pub_in if pub_in in ("golden_hour", "public", "private") else (default_auto_pub if up != "false" else "private")
 
           if ev == "workflow_dispatch" and mode != "check_new_eps":
               out = {
@@ -103,6 +105,7 @@ jobs:
                   "urls": urls,
                   "auto_upload": up != "false",
                   "publish_mode": eff_pub,
+                  "golden_slot": g_slot,
                   "test_copyright": test_cr,
                   "reason": f"Chạy theo lệnh từ web ({anime or 'Tự chọn phim hot'})",
               }
@@ -123,7 +126,8 @@ jobs:
                   "ep_end": str(ep_cnt),
                   "urls": "",
                   "auto_upload": bool(cfg.get("auto_upload", True)),
-                  "publish_mode": "public" if cfg.get("auto_upload", True) else "private",
+                  "publish_mode": default_auto_pub,
+                  "golden_slot": g_slot,
                   "test_copyright": test_cr,
                   "reason": "Chế độ tự động chọn phim đang TẮT và chưa có tập mới.",
               }
@@ -182,6 +186,7 @@ jobs:
               fh.write(f"ep_end={out['ep_end']}\n")
               fh.write(f"auto_upload={'true' if out['auto_upload'] else 'false'}\n")
               fh.write(f"publish_mode={out['publish_mode']}\n")
+              fh.write(f"golden_slot={out.get('golden_slot', 'auto')}\n")
               fh.write(f"test_copyright={'true' if out['test_copyright'] else 'false'}\n")
               fh.write(f"cache_prefix=akame-c2-{slug_hash}-\n")
               fh.write(f"cache_key=akame-c2-{slug_hash}-{os.environ.get('GITHUB_RUN_ID', '0')}\n")
@@ -217,7 +222,7 @@ jobs:
           restore-keys: |
             ${{ steps.gate.outputs.cache_prefix }}
 
-      - name: Tự chạy A -> Z (Tìm phim -> Tải -> Viết -> Đọc Ngọc Huyền -> Dựng -> Test bản quyền -> Đăng YouTube)
+      - name: Tự chạy A -> Z (Tìm phim -> Tải -> Viết -> Đọc Ngọc Huyền -> Dựng 2K -> Test bản quyền -> Hẹn giờ vàng)
         if: steps.gate.outputs.should_run == 'true'
         env:
           PYTHONUNBUFFERED: "1"
@@ -232,12 +237,13 @@ jobs:
           IN_URLS: ${{ github.event.inputs.urls }}
           IN_UPLOAD: ${{ steps.gate.outputs.auto_upload }}
           IN_PUB_MODE: ${{ steps.gate.outputs.publish_mode }}
+          IN_GOLDEN_SLOT: ${{ steps.gate.outputs.golden_slot }}
           IN_TEST_CR: ${{ steps.gate.outputs.test_copyright }}
         run: |
-          mkdir -p /tmp/akame_cloud2_work
+          mkdir -p /tmp/akame_cloud2_work /tmp/akame_pending_publish
           EP_S="${IN_EP_START:-1}"
           EP_E="${IN_EP_END:-0}"
-          PUB_M="${IN_PUB_MODE:-public}"
+          PUB_M="${IN_PUB_MODE:-golden_hour}"
           UP_FLAG="--upload"
           if [ "${IN_UPLOAD:-true}" = "false" ] && [ "$PUB_M" = "preview" ]; then
             UP_FLAG=""
@@ -254,12 +260,25 @@ jobs:
             --workdir /tmp/akame_cloud2_work \
             --status-file s2_status.json \
             --publish-mode "$PUB_M" \
+            --golden-slot "${IN_GOLDEN_SLOT:-auto}" \
+            --stage-dir /tmp/akame_pending_publish \
+            --pending pending_publish.json \
             --history done_history.json \
             --tracked tracked_series.json \
             --blacklist copyright_blacklist.json \
             --config studio_config.json \
             --cleanup-raw \
             $UP_FLAG $CR_FLAG
+
+      - name: Lưu gói video 2K chờ tự đăng đúng khung giờ vàng
+        if: steps.gate.outputs.should_run == 'true' && hashFiles('/tmp/akame_pending_publish/publish_meta.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: akame-golden-${{ github.run_id }}
+          path: /tmp/akame_pending_publish
+          retention-days: 4
+          compression-level: 0
+          if-no-files-found: ignore
 
       - name: Lưu điểm dừng các tập đã dựng (nếu lỗi giữa chừng)
         if: failure() && steps.gate.outputs.should_run == 'true'
@@ -271,14 +290,14 @@ jobs:
             /tmp/akame_cloud2_work/work/*/storyboard*.json
           key: ${{ steps.gate.outputs.cache_key }}
 
-      - name: Lưu lịch sử, danh sách theo dõi & danh sách tránh bản quyền
+      - name: Lưu lịch sử, danh sách theo dõi, hàng chờ giờ vàng & danh sách tránh bản quyền
         if: always() && steps.gate.outputs.should_run == 'true'
         run: |
           git config user.name "Anime Auto Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add done_history.json tracked_series.json copyright_blacklist.json studio_config.json || true
+          git add done_history.json tracked_series.json copyright_blacklist.json studio_config.json pending_publish.json || true
           if ! git diff --cached --quiet; then
-            git commit -m "Máy chủ 2 (Cloud x64): cập nhật video xong, lịch chạy & danh sách tránh bản quyền"
+            git commit -m "Máy chủ 2 (Cloud x64): cập nhật video xong, lịch giờ vàng & danh sách tránh bản quyền"
             for i in 1 2 3; do
               git pull --rebase origin main && git push && break || sleep 3
             done

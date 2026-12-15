@@ -686,18 +686,45 @@ def download_web_url(url: str, out_dir: Path, out_template: str = "%(title)s.%(e
     )
 
 
-def _download_single_episode(anime_name: str, ep: int, out_dir: Path) -> Path:
+def _download_single_episode(
+    anime_name: str,
+    ep: int,
+    out_dir: Path,
+    alt_names: list[str] | None = None,
+) -> Path:
     existing = list(out_dir.glob(f"ep{ep:02d}.*"))
     if existing and existing[0].stat().st_size > 10_000_000:
         return existing[0]
-    hits = find_nyaa(anime_name, ep=ep, limit=5)
+    queries = list(dict.fromkeys(
+        q.strip() for q in ([anime_name] + list(alt_names or [])) if q and q.strip()
+    ))
+    hits: list[dict[str, Any]] = []
+    seen_uri: set[str] = set()
+    for q in queries:
+        for h in find_nyaa(q, ep=ep, limit=5):
+            u = str(h.get("torrent_url") or h.get("magnet") or h.get("title") or "")
+            if u and u not in seen_uri:
+                seen_uri.add(u)
+                hits.append(h)
+    hits.sort(
+        key=lambda x: (
+            1 if "1080" in str(x.get("title") or "") else 0,
+            int(x.get("seeders") or 0),
+        ),
+        reverse=True,
+    )
     if len(hits) < 2:
-        hits.extend(find_tokyotosho(anime_name, ep=ep, limit=3))
+        for q in queries:
+            for h in find_tokyotosho(q, ep=ep, limit=3):
+                u = str(h.get("torrent_url") or h.get("magnet") or h.get("title") or "")
+                if u and u not in seen_uri:
+                    seen_uri.add(u)
+                    hits.append(h)
     if not hits:
         raise RuntimeError(f"Không tìm thấy '{anime_name}' tập {ep:02d} — thử gõ tên tiếng Anh/Nhật hoặc dán link web anime trực tiếp.")
 
     last_err = ""
-    for cand in hits[:4]:
+    for cand in hits[:5]:
         dl_dir = out_dir / f"_dl_ep{ep:02d}"
         if dl_dir.exists():
             shutil.rmtree(dl_dir, ignore_errors=True)
@@ -725,6 +752,7 @@ def auto_download_episodes(
     max_workers: int = 3,
     on_ep_done: Any = None,
     missing_out: list[int] | None = None,
+    alt_names: list[str] | None = None,
 ) -> list[Path]:
     """Automatically find and download requested episodes in parallel (3 at a time) via .torrent."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -735,7 +763,7 @@ def auto_download_episodes(
     if len(eps) <= 1 or max_workers <= 1:
         saved = []
         for ep in eps:
-            p = _download_single_episode(anime_name, ep, out_dir)
+            p = _download_single_episode(anime_name, ep, out_dir, alt_names=alt_names)
             if on_ep_done:
                 on_ep_done(ep, p)
             saved.append(p)
@@ -744,7 +772,10 @@ def auto_download_episodes(
     results: dict[int, Path] = {}
     errors: dict[int, Exception] = {}
     with ThreadPoolExecutor(max_workers=min(max_workers, len(eps))) as pool:
-        futs = {pool.submit(_download_single_episode, anime_name, ep, out_dir): ep for ep in eps}
+        futs = {
+            pool.submit(_download_single_episode, anime_name, ep, out_dir, alt_names): ep
+            for ep in eps
+        }
         for fut in as_completed(futs):
             ep = futs[fut]
             try:
