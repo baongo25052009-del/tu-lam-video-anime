@@ -1,14 +1,14 @@
 {
   "status": "running",
   "run_id": "49511384978",
-  "anime": "",
+  "anime": "Overgeared",
   "step": 1,
   "step_name": "Tìm & tải phim về",
   "current_ep": 5,
   "completed_eps": 5,
-  "total_eps": 5,
-  "selected_start": 9,
-  "selected_end": 13,
+  "total_eps": 12,
+  "selected_start": 1,
+  "selected_end": 12,
   "source_verified": true,
   "found_eps": [
     9,
@@ -19,11 +19,11 @@
   ],
   "missing_eps": [],
   "downloaded_eps": 5,
-  "series_total_eps": 13,
+  "series_total_eps": 12,
   "publish_mode": "public",
   "resumable": true,
-  "percent": 4,
-  "message": "Đang tự tìm bộ phim an toàn bản quyền chưa từng làm...",
+  "percent": 7,
+  "message": "Đã chọn bộ an toàn bản quyền: Overgeared (toàn bộ 12 tập đã ra).",
   "started_at": "18:36 15/12/2026",
   "updated_at": "21:28 15/12/2026",
   "logs": [
@@ -64,7 +64,8 @@
     "[21:19:49] Đang đăng bản riêng tư test bản quyền trên YouTube...",
     "[21:21:38] Đang chờ YouTube quét Content ID bản riêng tư (khoảng 7 phút, tự xóa sau khi test)...",
     "[21:28:13] Bộ Chitose Is in the Ramune Bottle dính bản quyền (Dính bản quyền: bị chặn xem ở Việt Nam) — đã xóa bản test riêng tư, tự bỏ qua và chuyển sang bộ khác!",
-    "[21:28:14] Đang tự tìm bộ phim an toàn bản quyền chưa từng làm..."
+    "[21:28:14] Đang tự tìm bộ phim an toàn bản quyền chưa từng làm...",
+    "[21:28:18] Đã chọn bộ an toàn bản quyền: Overgeared (toàn bộ 12 tập đã ra)."
   ],
   "error": "",
   "error_summary": "",
