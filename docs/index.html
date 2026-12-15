@@ -1282,6 +1282,15 @@
 
     <!-- ==================== MỤC 4: VIDEO ĐÃ XONG ==================== -->
     <div id="view-videos" class="view-section hidden">
+      <section class="section" id="previewSection" aria-labelledby="previewHeading">
+        <div class="sec-head">
+          <h2 id="previewHeading">Bản dựng xem trước</h2>
+          <button class="btn btn-secondary btn-sm" type="button" id="refreshPreviews">Làm mới</button>
+        </div>
+        <div class="divider-list" id="previewList"></div>
+        <p class="sec-note" role="status" id="previewStatus">Đang tìm bản dựng…</p>
+        <button class="btn btn-secondary btn-sm hidden" type="button" id="morePreviews">Xem thêm bản dựng</button>
+      </section>
       <section class="section">
         <div class="sec-head">
           <h2>Video đã hoàn thành</h2>
@@ -1669,6 +1678,7 @@
     const IS_DEMO = new URLSearchParams(location.search).get("demo") === "1";
     let isResuming = false;
     let demoResumeCount = 0;
+    const previews = { items: new Map(), titles: new Map(), nextPage: 1, busy: false, refreshed: 0 };
 
     function getHashView() {
       const h = (location.hash || "").replace(/^#/, "").trim();
@@ -1688,6 +1698,7 @@
         try { history.replaceState({ view: target }, "", `${location.pathname}${location.search}${newHash}`); } catch (_) {}
       }
       if (opts.scroll !== false) window.scrollTo({ top: 0, behavior: "smooth" });
+      if (target === "videos" && !IS_DEMO && Date.now() - previews.refreshed > 60000) loadPreviews();
     };
     document.querySelectorAll("[data-view]").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
     window.addEventListener("popstate", () => switchView(getHashView(), { push: false, scroll: false }));
@@ -1825,6 +1836,62 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { const e = new Error(data.message || `Lỗi ${res.status}`); e.status = res.status; throw e; }
       return data;
+    }
+
+    function renderPreviews() {
+      const rows = [];
+      for (const item of previews.items.values()) {
+        if (Date.parse(item.expires_at) <= Date.now()) continue;
+        const runId = item.workflow_run.id;
+        const title = previews.titles.get(runId) || `Lượt dựng #${runId}`;
+        const url = `https://github.com/${GH_OWNER}/${GH_REPO}/actions/runs/${runId}`;
+        const expiry = new Date(item.expires_at).toLocaleString("vi-VN", {
+          hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh",
+        });
+        const mb = (item.size_in_bytes / 1000000).toLocaleString("vi-VN", { maximumFractionDigits: 1 });
+        rows.push(`<article class="vrow no-thumb"><div><h3>${esc(title)}</h3>
+          <div class="vmeta"><span>${mb} MB</span><span>Hết hạn lúc ${esc(expiry)} (giờ Việt Nam)</span></div>
+          <div class="vacts"><a class="btn btn-primary btn-sm" href="${url}/artifacts/${item.id}" target="_blank" rel="noopener">Tải gói MP4 (.zip)</a>
+          <a class="btn btn-secondary btn-sm" href="${url}" target="_blank" rel="noopener">Xem lượt dựng</a></div></div></article>`);
+      }
+      $("previewList").innerHTML = rows.join("");
+      $("previewStatus").textContent = rows.length ? "Đăng nhập GitHub để tải gói video."
+        : previews.nextPage ? "Trang này chưa có bản dựng còn hạn. Chọn xem thêm để tìm các lượt cũ hơn."
+        : "Chưa có bản dựng xem trước còn hạn tải.";
+    }
+
+    async function loadPreviews(append = false) {
+      if (previews.busy || (append && !previews.nextPage)) return;
+      previews.busy = true;
+      $("refreshPreviews").disabled = $("morePreviews").disabled = true;
+      $("previewStatus").textContent = "Đang tìm bản dựng…";
+      const page = append ? previews.nextPage : 1;
+      try {
+        const data = await ghApi(`/actions/artifacts?per_page=30&page=${page}`);
+        const matches = data.artifacts.filter(a => Number.isSafeInteger(a.id) && Number.isSafeInteger(a.workflow_run?.id)
+          && a.name === `akame-preview-${a.workflow_run.id}` && !a.expired && Date.parse(a.expires_at) > Date.now());
+        if (!append) previews.items.clear();
+        for (const item of matches) previews.items.set(item.id, item);
+        previews.nextPage = page * 30 < data.total_count && data.artifacts.length ? page + 1 : 0;
+        previews.refreshed = Date.now();
+        renderPreviews();
+        await Promise.all(matches.map(async item => {
+          const id = item.workflow_run.id;
+          if (previews.titles.has(id)) return;
+          try {
+            const run = await ghApi(`/actions/runs/${id}`);
+            if (run.display_title) previews.titles.set(id, run.display_title);
+          } catch (_) { /* The download also works with the run number alone. */ }
+        }));
+        renderPreviews();
+      } catch (_) {
+        renderPreviews();
+        $("previewStatus").textContent = "Chưa tải được danh sách từ GitHub. Hãy thử lại.";
+      } finally {
+        $("morePreviews").classList.toggle("hidden", !previews.nextPage || !previews.refreshed);
+        $("refreshPreviews").disabled = $("morePreviews").disabled = false;
+        previews.busy = false;
+      }
     }
 
     // Explicit Save State Feedback (Saved / Saving / Failed) — prevents duplicate clicks
@@ -3755,6 +3822,9 @@
     function closeThumbModal() { $("thumbModal").classList.add("hidden"); }
 
     // Event wiring
+    $("refreshPreviews").onclick = () => loadPreviews();
+    $("morePreviews").onclick = () => loadPreviews(true);
+    $("previewSection").classList.toggle("hidden", IS_DEMO);
     for (const id of ["homeHotGrid", "hotGrid", "rankList"]) {
       $(id).addEventListener("click", event => {
         const button = event.target.closest("button[data-pick-title]");
