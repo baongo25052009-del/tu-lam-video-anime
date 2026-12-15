@@ -4,7 +4,7 @@
   "anime": "Hello, I am a Witch and my Crush Wants me to Make a Love Potion!",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 12,
+  "current_ep": 1,
   "completed_eps": 12,
   "total_eps": 11,
   "selected_start": 1,
@@ -29,12 +29,11 @@
   "series_total_eps": 12,
   "publish_mode": "public",
   "resumable": true,
-  "percent": 7,
-  "message": "Đã chọn bộ an toàn bản quyền: Hello, I am a Witch and my Crush Wants me to Make a Love Potion! (toàn bộ 11 tập đã ra).",
+  "percent": 8,
+  "message": "Đang tải song song 11 tập (1–11)...",
   "started_at": "13:05 15/12/2026",
   "updated_at": "18:05 15/12/2026",
   "logs": [
-    "[14:46:12] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 6/12...",
     "[14:50:18] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 6/12...",
     "[15:01:48] Đang tự kiểm tra lỗi hình & phụ đề tập 6/12...",
     "[15:02:01] Đang đọc lời thoại & chụp khung hình tập 7/12...",
@@ -73,7 +72,8 @@
     "[18:00:40] Đang chờ YouTube quét Content ID bản riêng tư (khoảng 7 phút, tự xóa sau khi test)...",
     "[18:05:44] Bộ Overgeared dính bản quyền (Dính bản quyền: bị chặn xem ở Việt Nam) — đã xóa bản test riêng tư, tự bỏ qua và chuyển sang bộ khác!",
     "[18:05:46] Đang tự tìm bộ phim an toàn bản quyền chưa từng làm...",
-    "[18:05:49] Đã chọn bộ an toàn bản quyền: Hello, I am a Witch and my Crush Wants me to Make a Love Potion! (toàn bộ 11 tập đã ra)."
+    "[18:05:49] Đã chọn bộ an toàn bản quyền: Hello, I am a Witch and my Crush Wants me to Make a Love Potion! (toàn bộ 11 tập đã ra).",
+    "[18:05:50] Đang tải song song 11 tập (1–11)..."
   ],
   "error": "",
   "error_summary": "",
