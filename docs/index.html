@@ -3660,6 +3660,8 @@
         <div class="rev-eps">${epTabs}</div>
         ${playerHtml}
         ${audioHtml}
+        ${Number.isInteger(ep.frame_alignment?.checked) && ep.frame_alignment.checked > 0
+          ? `<p class="sec-note">Đã đối chiếu hình xuất với phim gốc tại ${Number(ep.frame_alignment.checked)} trong ${Number(ep.frame_alignment.total_shots)} cảnh.</p>` : ""}
         <div>
           <div class="sec-note" style="margin-bottom:6px"><strong>Lời kể khớp theo thời điểm</strong> — bấm vào bất kỳ câu nào để nhảy đúng mốc:</div>
           <div id="reviewBeats" class="rev-beats">${beatsHtml}</div>

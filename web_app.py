@@ -552,7 +552,9 @@ class AutoAnimeEngine:
             beats_out = review_narration(timed_sb)
             audit = analyze_episode_audio(mp4, timed_sb, ep_work / "audio_audit.json")
             dur = round(float(beats_out[-1]["end"]), 1) if beats_out and beats_out[-1]["end"] > 0 else 0.0
+            frame_check = ep_work / "frame_alignment.json"
             eps_out.append({
+                **({"frame_alignment": json.loads(frame_check.read_text(encoding="utf-8"))} if frame_check.is_file() else {}),
                 "ep": ep_num,
                 "label": f"Tập {ep_num}",
                 "duration_sec": dur,

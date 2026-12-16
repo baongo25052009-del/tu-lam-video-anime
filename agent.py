@@ -785,7 +785,9 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         if "warning" not in edit_report:
                             edit_report_path.write_text(json.dumps(edit_report, ensure_ascii=False), encoding="utf-8")
                     beats_out = review_narration(t_sb)
+                    frame_check = ep_work / "frame_alignment.json"
                     review_eps.append({
+                        **({"frame_alignment": json.loads(frame_check.read_text(encoding="utf-8"))} if frame_check.is_file() else {}),
                         "ep": idx,
                         "label": f"Tập {ep_start + idx - 1}",
                         "duration_sec": round(float(beats_out[-1]["end"]), 1) if beats_out else 0.0,
