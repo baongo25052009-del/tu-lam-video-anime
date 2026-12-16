@@ -2,8 +2,8 @@
   "status": "running",
   "run_id": "49721026362",
   "anime": "Sintel — Blender Foundation",
-  "step": 1,
-  "step_name": "Tìm & tải phim về",
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
   "current_ep": 1,
   "completed_eps": 0,
   "total_eps": 1,
@@ -18,13 +18,14 @@
   "series_total_eps": 0,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 20,
-  "message": "Đã xác minh & tải 1/1 tập.",
+  "percent": 30,
+  "message": "Đang đọc lời thoại & chụp khung hình tập 1/1...",
   "started_at": "11:48 16/12/2026",
   "updated_at": "11:50 16/12/2026",
   "logs": [
     "[11:48:26] Đang tải tập 1/1 từ link dán vào...",
-    "[11:50:30] Đã xác minh & tải 1/1 tập."
+    "[11:50:30] Đã xác minh & tải 1/1 tập.",
+    "[11:50:32] Đang đọc lời thoại & chụp khung hình tập 1/1..."
   ],
   "error": "",
   "error_summary": "",
