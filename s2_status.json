@@ -2,8 +2,8 @@
   "status": "running",
   "run_id": "49728792425",
   "anime": "Chitose Is in the Ramune Bottle",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 1,
   "completed_eps": 0,
   "total_eps": 5,
@@ -22,8 +22,8 @@
   "series_total_eps": 13,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 24,
-  "message": "AI đang xem cảnh & viết lời kể tiếng Việt tập 1/5...",
+  "percent": 27,
+  "message": "Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/5...",
   "started_at": "12:44 16/12/2026",
   "updated_at": "12:54 16/12/2026",
   "logs": [
@@ -35,7 +35,8 @@
     "[12:53:47] Đã tải xong tập 10 (1379 MB) — hoàn thành 5/5 tập.",
     "[12:53:48] Đã xác minh & tải 5/5 tập.",
     "[12:53:50] Đang đọc lời thoại & chụp khung hình tập 1/5...",
-    "[12:54:13] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/5..."
+    "[12:54:13] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/5...",
+    "[12:54:47] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/5..."
   ],
   "error": "",
   "error_summary": "",
