@@ -21,7 +21,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
 
 from anime_finder import extract_or_transcribe
 from llm_router import FreeLLMRouter
@@ -677,6 +677,60 @@ def ai_vision_qa(router: FreeLLMRouter, grids: list[Path], ep_num: int) -> dict[
         return {"passed": True, "warning": f"Vision QA skipped: {exc}"}
 
 
+def _comparison_frames(path: Path, at: float, count: int, *, until: float | None = None) -> list[Image.Image]:
+    # Use the same fit and padding as the production render. Exclude the
+    # title/watermark area, then compare in colour at a resolution that tolerates encoding.
+    filters = ("fps=30,scale=128:72:force_original_aspect_ratio=decrease:force_divisible_by=2,"
+               "pad=128:72:(ow-iw)/2:(oh-ih)/2,crop=120:52:4:14,format=rgb24")
+    result = subprocess.run([
+        "ffmpeg", "-nostdin", "-v", "error", "-threads", "1", "-ss", f"{at:.6f}", "-i", str(path),
+        *(["-t", f"{until-at:.6f}"] if until is not None else []),
+        "-map", "0:v:0", "-an", "-sn", "-vf", filters, "-frames:v", str(count),
+        "-threads", "1", "-f", "rawvideo", "pipe:1",
+    ], capture_output=True, check=True, timeout=45)
+    size = 120*52*3
+    frames = [Image.frombytes("RGB", (120,52), result.stdout[i:i+size])
+              for i in range(0, len(result.stdout)-size+1, size)]
+    if not frames:
+        raise ValueError(f"Không đọc được hình tại {at:.3f}s trong {path.name}.")
+    return frames
+
+
+def audit_selected_frames(video: Path, plan: list[dict]) -> dict:
+    selected = [s for s in plan if s.get("phrase_id")]
+    count = min(12, len(selected))
+    results = []
+    for i in range(count):
+        shot = selected[round(i*(len(selected)-1)/max(1,count-1))]
+        # Retry inside the shot if a flash or a fast movement made one frame ambiguous.
+        for fraction in (0.50, 0.72):
+            offset = min(shot["frames"]-1, int(shot["frames"]*fraction))/30
+            at = shot["timeline_start"]+offset
+            source_at = shot["start"]+offset*shot["speed"]
+            reference = _comparison_frames(Path(shot["source"]), max(shot["start"],source_at-0.08), 5, until=shot["src_end"])
+            actual = _comparison_frames(video, at, 1)[0]
+            comparisons = []
+            for f in reference:
+                delta = ImageChops.difference(actual, f)
+                mean = sum(ImageStat.Stat(delta).mean)/3
+                # A face or moving object may occupy only one part of an otherwise
+                # identical background. Check the two most different tiles as well.
+                tiles = [sum(ImageStat.Stat(delta.crop((x,y,x+30,y+26))).mean)/3
+                         for x in range(0,120,30) for y in (0,26)]
+                local = sum(sorted(tiles)[-2:])/2
+                comparisons.append((max(mean/20, local/42), mean, local))
+            score, difference, local_error = min(comparisons)
+            if score <= 1:
+                break
+        else:
+            raise ValueError(f'Hình MP4 không khớp cảnh nguồn của câu {shot["phrase_id"]} '
+                             f'(bản dựng {at:.2f}s, phim gốc {source_at:.2f}s).')
+        results.append({"phrase_id": shot["phrase_id"], "output_sec": round(at,3),
+                        "source_sec": round(source_at,3), "mean_pixel_error": round(difference,2),
+                        "local_pixel_error": round(local_error,2)})
+    return {"checked": count, "total_shots": len(selected), "samples": results}
+
+
 def render_episode(
     ep_num: int,
     work_dir: Path,
@@ -718,6 +772,9 @@ def render_episode(
                 raise ValueError(f"Tập {ep_num}: số khung hình khi xuất khác lịch cắt theo lời.")
             if abs(float(streams["audio"]["duration"]) - frames/30) > 0.08:
                 raise ValueError(f"Tập {ep_num}: thời lượng tiếng và hình lệch quá 80 ms.")
+            alignment = audit_selected_frames(staged, plan)
+            _save_storyboard(work_dir / "frame_alignment.json", alignment)
+            print(f"[FRAME_ALIGNMENT ep{ep_num:02d}] {alignment['checked']}/{len(plan)} cảnh đã đối chiếu với phim nguồn.", flush=True)
         staged.replace(out_mp4)
     finally:
         staged.unlink(missing_ok=True)
