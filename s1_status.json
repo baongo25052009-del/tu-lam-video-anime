@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "error",
   "run_id": "49721026362",
   "anime": "Sintel — Blender Foundation",
   "step": 4,
@@ -19,18 +19,19 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 59,
-  "message": "Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/1...",
+  "message": "Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
   "started_at": "11:48 16/12/2026",
-  "updated_at": "11:52 16/12/2026",
+  "updated_at": "12:00 16/12/2026",
   "logs": [
     "[11:48:26] Đang tải tập 1/1 từ link dán vào...",
     "[11:50:30] Đã xác minh & tải 1/1 tập.",
     "[11:50:32] Đang đọc lời thoại & chụp khung hình tập 1/1...",
     "[11:50:55] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/1...",
-    "[11:52:18] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/1..."
+    "[11:52:18] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/1...",
+    "[12:00:34] Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_summary": "Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_detail": "Không thể ghép lời với hình nguồn ở đoạn 1: 1.3: cảnh dùng lại cần có hành động tiếp theo ở mốc muộn hơn.",
   "youtube_url": ""
 }
