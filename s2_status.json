@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "error",
   "run_id": "49728792425",
   "anime": "Chitose Is in the Ramune Bottle",
   "step": 4,
@@ -23,9 +23,9 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 27,
-  "message": "Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/5...",
+  "message": "Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
   "started_at": "12:44 16/12/2026",
-  "updated_at": "12:54 16/12/2026",
+  "updated_at": "13:02 16/12/2026",
   "logs": [
     "[12:45:00] Đang tải song song 5 tập (9–13)...",
     "[12:46:19] Đã tải xong tập 11 (1379 MB) — hoàn thành 1/5 tập.",
@@ -36,10 +36,11 @@
     "[12:53:48] Đã xác minh & tải 5/5 tập.",
     "[12:53:50] Đang đọc lời thoại & chụp khung hình tập 1/5...",
     "[12:54:13] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/5...",
-    "[12:54:47] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/5..."
+    "[12:54:47] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/5...",
+    "[13:02:23] Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_summary": "Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_detail": "Không thể ghép lời với hình nguồn ở đoạn 1: 1.2: cảnh dùng lại cần có hành động tiếp theo ở mốc muộn hơn.",
   "youtube_url": ""
 }
