@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "error",
   "run_id": "49720426090",
   "anime": "Sintel — Blender Foundation",
   "step": 1,
@@ -17,14 +17,15 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 20,
-  "message": "Đang tải tập 1/1 từ link dán vào...",
+  "message": "Đã dừng ở bước Tìm & tải phim về do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
   "started_at": "11:43 16/12/2026",
   "updated_at": "11:43 16/12/2026",
   "logs": [
-    "[11:43:55] Đang tải tập 1/1 từ link dán vào..."
+    "[11:43:55] Đang tải tập 1/1 từ link dán vào...",
+    "[11:43:57] Đã dừng ở bước Tìm & tải phim về do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Tìm & tải phim về do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_summary": "Đã dừng ở bước Tìm & tải phim về do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_detail": "Không lấy được video trực tiếp từ trang này: ERROR: [generic] Sintel.2010.1080p: Unable to download webpage: HTTP Error 404: Not Found (caused by <HTTPError 404: Not Found>)",
   "youtube_url": ""
 }
