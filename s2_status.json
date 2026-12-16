@@ -12,16 +12,17 @@
   "source_verified": false,
   "found_eps": [],
   "missing_eps": [],
-  "downloaded_eps": 0,
+  "downloaded_eps": 1,
   "series_total_eps": 13,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 8,
-  "message": "Đang tải song song 5 tập (9–13)...",
+  "percent": 10,
+  "message": "Đã tải xong tập 10 (158 MB) — hoàn thành 1/5 tập.",
   "started_at": "06:53 17/12/2026",
-  "updated_at": "06:53 17/12/2026",
+  "updated_at": "06:54 17/12/2026",
   "logs": [
-    "[06:53:16] Đang tải song song 5 tập (9–13)..."
+    "[06:53:16] Đang tải song song 5 tập (9–13)...",
+    "[06:54:01] Đã tải xong tập 10 (158 MB) — hoàn thành 1/5 tập."
   ],
   "error": "",
   "error_summary": "",
