@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "error",
   "run_id": "49935674958",
   "anime": "Chitose Is in the Ramune Bottle",
   "step": 4,
@@ -23,9 +23,9 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 27,
-  "message": "Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/5...",
+  "message": "Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
   "started_at": "06:53 17/12/2026",
-  "updated_at": "06:56 17/12/2026",
+  "updated_at": "07:05 17/12/2026",
   "logs": [
     "[06:53:16] Đang tải song song 5 tập (9–13)...",
     "[06:54:01] Đã tải xong tập 10 (158 MB) — hoàn thành 1/5 tập.",
@@ -36,10 +36,11 @@
     "[06:55:09] Đã xác minh & tải 5/5 tập.",
     "[06:55:11] Đang đọc lời thoại & chụp khung hình tập 1/5...",
     "[06:55:35] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/5...",
-    "[06:56:30] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/5..."
+    "[06:56:30] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/5...",
+    "[07:05:08] Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_summary": "Đã dừng ở bước Đọc giọng Ngọc Huyền do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_detail": "Không thể ghép lời với hình nguồn ở đoạn 1: 1.1: chưa xác định được cảnh khớp với «Chào mừng bạn đến với Chitose Is in the Ramune Bottle!».",
   "youtube_url": ""
 }
