@@ -4,7 +4,7 @@
   "anime": "Reincarnated as a Sword Season 2",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 0,
+  "current_ep": 1,
   "completed_eps": 0,
   "total_eps": 12,
   "selected_start": 1,
@@ -16,13 +16,14 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 7,
-  "message": "Đã chọn bộ an toàn bản quyền: Reincarnated as a Sword Season 2 (toàn bộ 12 tập đã ra).",
+  "percent": 8,
+  "message": "Đang tải song song 12 tập (1–12)...",
   "started_at": "19:40 17/12/2026",
   "updated_at": "19:40 17/12/2026",
   "logs": [
     "[19:40:19] Đang tự tìm bộ phim an toàn bản quyền chưa từng làm...",
-    "[19:40:23] Đã chọn bộ an toàn bản quyền: Reincarnated as a Sword Season 2 (toàn bộ 12 tập đã ra)."
+    "[19:40:23] Đã chọn bộ an toàn bản quyền: Reincarnated as a Sword Season 2 (toàn bộ 12 tập đã ra).",
+    "[19:40:24] Đang tải song song 12 tập (1–12)..."
   ],
   "error": "",
   "error_summary": "",
