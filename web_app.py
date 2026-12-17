@@ -886,12 +886,23 @@ class AutoAnimeEngine:
                     prev_summary = " ".join(b["text"] for b in sb["beats"][-3:])[:400]
 
                     self._check_stop()
-                    self._log(f"Đang đọc lồng tiếng giọng Ngọc Huyền cho tập {idx}/{total_eps}...", step=4, percent=base_pct + int(span * 0.58), ep_now=idx)
-                    synth_voice(idx, sb, ep_work, engine="auto")
+                    self._log(f"Đang đọc lồng tiếng giọng Ngọc Huyền cho tập {idx}/{total_eps}...", step=4, percent=base_pct + int(span * 0.40), ep_now=idx)
+                    def progress(stage, done, total):
+                        self._check_stop()
+                        start, length, title = {
+                            "voice": (.40, .18, "Đọc lời kể"),
+                            "scene": (.59, .20, "Khớp hình với lời"),
+                            "render": (.80, .14, "Xuất cảnh 2K"),
+                        }[stage]
+                        self._log(f"{title} · {done}/{total} · tập {idx}/{total_eps}",
+                                  step=4 if stage=="voice" else 5, ep_now=idx,
+                                  percent=base_pct+int(span*(start+length*done/total)))
+                    synth_voice(idx, sb, ep_work, engine="auto", progress=progress)
 
                     self._check_stop()
-                    self._log(f"Đang cắt ghép dựng hình 1080p tập {idx}/{total_eps}...", step=5, percent=base_pct + int(span * 0.80), ep_now=idx)
-                    render_episode(idx, ep_work, ep_mp4, watermark=cfg.get("watermark", "akame review"))
+                    self._log(f"Đang cắt ghép dựng hình 2K tập {idx}/{total_eps}...", step=5, percent=base_pct + int(span * 0.80), ep_now=idx)
+                    render_episode(idx, ep_work, ep_mp4, watermark=cfg.get("watermark", "akame review"),
+                                   progress=lambda done,total: progress("render", done, total))
 
                     self._check_stop()
                     self._log(f"Đang tự kiểm tra lỗi hình & phụ đề tập {idx}/{total_eps}...", step=6, percent=base_pct + int(span * 0.95), ep_now=idx)

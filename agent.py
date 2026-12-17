@@ -776,7 +776,11 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     synth_voice(idx, sb_cached, ep_work, engine=args.voice, router=router, progress=report_edit)
 
                     rep.update(f"Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập {idx}/{total_eps}...", step=5, percent=base_pct + int(span * 0.80), ep_now=idx)
-                    render_episode(idx, ep_work, ep_mp4, watermark=args.watermark)
+                    def shot_progress(done, total):
+                        message = (f"Đã xuất {done}/{total} cảnh 2K của tập {found_eps[idx-1]}."
+                                   if done < total else f"Đã xuất {total} cảnh. Đang ghép tiếng và đối chiếu hình gốc.")
+                        rep.update(message, step=5, percent=base_pct+int(span*(.80+.14*done/total)), ep_now=idx)
+                    render_episode(idx, ep_work, ep_mp4, watermark=args.watermark, progress=shot_progress)
 
                     rep.update(f"Đang tự kiểm tra lỗi hình & phụ đề tập {idx}/{total_eps}...", step=6, percent=base_pct + int(span * 0.95), ep_now=idx)
                     grids = build_qa_grids(ep_mp4, out_dir / "qa_grids", idx)
