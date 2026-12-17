@@ -804,8 +804,12 @@ def render_episode(
             ], text=True, timeout=30)
             streams = {s["codec_type"]: s for s in json.loads(probe)["streams"]}
             frames = sum(s["frames"] for s in plan)
-            if int(streams["video"]["nb_frames"]) != frames:
-                raise ValueError(f"Tập {ep_num}: số khung hình khi xuất khác lịch cắt theo lời.")
+            actual = int(streams["video"]["nb_frames"])
+            if actual != frames:
+                raise ValueError(f"Tập {ep_num}: MP4 có {actual}/{frames} khung hình theo lịch cắt ({len(plan)} cảnh).")
+            if abs(float(streams["video"]["duration"]) - frames/30) > .001:
+                raise ValueError(f"Tập {ep_num}: thời gian hình không khớp {frames} khung ở 30 fps.")
+            print(f"[MUX_OK ep{ep_num:02d}] {actual}/{frames} khung, {len(plan)} cảnh.", flush=True)
             if abs(float(streams["audio"]["duration"]) - frames/30) > 0.08:
                 raise ValueError(f"Tập {ep_num}: thời lượng tiếng và hình lệch quá 80 ms.")
             alignment = audit_selected_frames(staged, plan)
