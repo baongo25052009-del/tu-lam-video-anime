@@ -30,7 +30,7 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 24,
-  "message": "Đã đọc 84/135 cụm lời cho tập 1.",
+  "message": "Đã đọc 96/135 cụm lời cho tập 1.",
   "started_at": "22:34 17/12/2026",
   "updated_at": "22:45 17/12/2026",
   "logs": [
@@ -59,7 +59,8 @@
     "[22:43:29] Đã đọc 48/135 cụm lời cho tập 1.",
     "[22:44:07] Đã đọc 60/135 cụm lời cho tập 1.",
     "[22:44:43] Đã đọc 72/135 cụm lời cho tập 1.",
-    "[22:45:21] Đã đọc 84/135 cụm lời cho tập 1."
+    "[22:45:21] Đã đọc 84/135 cụm lời cho tập 1.",
+    "[22:45:58] Đã đọc 96/135 cụm lời cho tập 1."
   ],
   "error": "",
   "error_summary": "",
