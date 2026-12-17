@@ -16,13 +16,16 @@
   "series_total_eps": 0,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 2,
-  "message": "Máy chủ đám mây 24/7 đã khởi động xong, bắt đầu xử lý...",
+  "percent": 4,
+  "message": "Đang tự tìm bộ phim an toàn bản quyền chưa từng làm...",
   "started_at": "04:54 18/12/2026",
   "updated_at": "04:54 18/12/2026",
-  "logs": [],
+  "logs": [
+    "[04:54:43] Đang tự tìm bộ phim an toàn bản quyền chưa từng làm..."
+  ],
   "error": "",
   "error_summary": "",
   "error_detail": "",
-  "youtube_url": ""
+  "youtube_url": "",
+  "source_mode": "search"
 }
