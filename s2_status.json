@@ -31,9 +31,9 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 25,
-  "message": "Đã khớp hình với lời 12/39 đoạn của tập 1.",
+  "message": "Đã khớp hình với lời 16/39 đoạn của tập 1.",
   "started_at": "19:40 17/12/2026",
-  "updated_at": "20:16 17/12/2026",
+  "updated_at": "20:23 17/12/2026",
   "logs": [
     "[19:40:19] Đang tự tìm bộ phim an toàn bản quyền chưa từng làm...",
     "[19:40:23] Đã chọn bộ an toàn bản quyền: Reincarnated as a Sword Season 2 (toàn bộ 12 tập đã ra).",
@@ -68,7 +68,8 @@
     "[19:57:42] Đang dò chuyển cảnh và chia hình cho 39 đoạn lời.",
     "[20:03:26] Đã khớp hình với lời 4/39 đoạn của tập 1.",
     "[20:08:08] Đã khớp hình với lời 8/39 đoạn của tập 1.",
-    "[20:16:01] Đã khớp hình với lời 12/39 đoạn của tập 1."
+    "[20:16:01] Đã khớp hình với lời 12/39 đoạn của tập 1.",
+    "[20:23:12] Đã khớp hình với lời 16/39 đoạn của tập 1."
   ],
   "error": "",
   "error_summary": "",
