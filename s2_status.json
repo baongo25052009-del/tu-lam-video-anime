@@ -18,10 +18,10 @@
   "series_total_eps": 13,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 54,
-  "message": "Đã đọc 84/144 cụm lời cho tập 9.",
+  "percent": 55,
+  "message": "Đã đọc 96/144 cụm lời cho tập 9.",
   "started_at": "12:58 17/12/2026",
-  "updated_at": "13:03 17/12/2026",
+  "updated_at": "13:04 17/12/2026",
   "logs": [
     "[12:58:23] Đang tải song song 1 tập (9–9)...",
     "[12:59:19] Đã tải xong tập 9 (1382 MB) — hoàn thành 1/1 tập.",
@@ -35,7 +35,8 @@
     "[13:02:41] Đã đọc 48/144 cụm lời cho tập 9.",
     "[13:03:07] Đã đọc 60/144 cụm lời cho tập 9.",
     "[13:03:33] Đã đọc 72/144 cụm lời cho tập 9.",
-    "[13:03:55] Đã đọc 84/144 cụm lời cho tập 9."
+    "[13:03:55] Đã đọc 84/144 cụm lời cho tập 9.",
+    "[13:04:18] Đã đọc 96/144 cụm lời cho tập 9."
   ],
   "error": "",
   "error_summary": "",
