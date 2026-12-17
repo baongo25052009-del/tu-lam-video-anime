@@ -18,10 +18,10 @@
   "series_total_eps": 13,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 49,
-  "message": "Đã đọc 24/144 cụm lời cho tập 9.",
+  "percent": 50,
+  "message": "Đã đọc 36/144 cụm lời cho tập 9.",
   "started_at": "12:58 17/12/2026",
-  "updated_at": "13:01 17/12/2026",
+  "updated_at": "13:02 17/12/2026",
   "logs": [
     "[12:58:23] Đang tải song song 1 tập (9–9)...",
     "[12:59:19] Đã tải xong tập 9 (1382 MB) — hoàn thành 1/1 tập.",
@@ -30,7 +30,8 @@
     "[12:59:43] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/1...",
     "[13:00:50] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/1...",
     "[13:01:31] Đã đọc 12/144 cụm lời cho tập 9.",
-    "[13:01:59] Đã đọc 24/144 cụm lời cho tập 9."
+    "[13:01:59] Đã đọc 24/144 cụm lời cho tập 9.",
+    "[13:02:20] Đã đọc 36/144 cụm lời cho tập 9."
   ],
   "error": "",
   "error_summary": "",
