@@ -18,8 +18,8 @@
   "series_total_eps": 0,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 73,
-  "message": "Đã khớp hình với lời 36/36 đoạn của tập 1.",
+  "percent": 74,
+  "message": "Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 1/1...",
   "started_at": "12:51 17/12/2026",
   "updated_at": "13:16 17/12/2026",
   "logs": [
@@ -50,7 +50,8 @@
     "[13:14:37] Đã khớp hình với lời 24/36 đoạn của tập 1.",
     "[13:15:13] Đã khớp hình với lời 28/36 đoạn của tập 1.",
     "[13:15:55] Đã khớp hình với lời 32/36 đoạn của tập 1.",
-    "[13:16:14] Đã khớp hình với lời 36/36 đoạn của tập 1."
+    "[13:16:14] Đã khớp hình với lời 36/36 đoạn của tập 1.",
+    "[13:16:15] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 1/1..."
   ],
   "error": "",
   "error_summary": "",
