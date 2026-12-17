@@ -363,6 +363,8 @@ def _coerce_json_dict(parsed: Any) -> dict[str, Any]:
         return parsed
     if isinstance(parsed, list):
         dicts = [x for x in parsed if isinstance(x, dict)]
+        if dicts and all("id" in x and "shots" in x for x in dicts):
+            return {"edits": dicts}
         if len(dicts) == 1 and any(k in dicts[0] for k in ("beats", "concepts", "title", "pick", "recommended", "passed")):
             return dicts[0]
         if dicts and any(("clips" in x or "text" in x) for x in dicts):

@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-EDIT_VERSION = 5
+EDIT_VERSION = 7
 ROLES = {"action", "reaction", "dialogue", "setting", "detail"}
 
 
@@ -231,26 +231,18 @@ def _fit_phrases(beat, phrases, decisions, windows, timed, context=False):
 
 
 def decode_edit(response, entries, timed, *, context=False):
-    decisions = response.get("edits") if isinstance(response, dict) else None
     expected = [f"{n}.{i}" for n, beat, phrases, windows in entries for i in range(1, len(phrases)+1)]
-    if not isinstance(decisions, list) or [r.get("id") if isinstance(r, dict) else None for r in decisions] != expected:
-        raise ValueError("Thiếu hoặc đảo thứ tự cụm lời kể.")
+    indexed = _index_rows(response, entries)
+    missing = [key for key in expected if key not in indexed]
+    if missing:
+        raise ValueError("Thiếu hoặc sai dữ liệu cho cụm lời " + ", ".join(missing))
+    decisions = [indexed[k] for k in expected]
     result = []
     pos = 0
     for entry in entries:
         n, beat, phrases, windows = entry
         rows = decisions[pos:pos+len(phrases)]
         pos += len(phrases)
-        for d in rows:
-            if not isinstance(d.get("role"), str) or d["role"] not in ROLES:
-                raise ValueError(f"{d['id']}: thiếu vai trò cảnh.")
-            picks = _continuous_picks(d)
-            if any(not 1 <= p["row"] <= len(windows) for p in picks):
-                raise ValueError(f"{d['id']}: mã cảnh không có trong bảng.")
-            if not isinstance(d.get("support", []), list):
-                raise ValueError(f"{d['id']}: danh sách cảnh phụ không hợp lệ.")
-            if not isinstance(d.get("visible"), str) or (picks and not d["visible"].strip()):
-                raise ValueError(f"{d['id']}: thiếu mô tả hành động.")
         try:
             result.extend(_direct_edit(rows, entry, timed))
         except ValueError:
@@ -317,6 +309,133 @@ def _direct_edit(decisions, entry, timed):
     return result
 
 
+def _index_rows(response, entries):
+    """Join using stable IDs. Never align a partial or shuffled array by position."""
+    if isinstance(response, dict):
+        response = response.get("edits", [response])
+    if not isinstance(response, list):
+        return {}
+    limits = {f"{n}.{i}": len(windows) for n, _, phrases, windows in entries
+              for i in range(1, len(phrases)+1)}
+    valid, conflicts = {}, set()
+    for row in response:
+        if not isinstance(row, dict):
+            continue
+        key = str(row.get("id", "")).strip()
+        if key not in limits or not isinstance(row.get("role"), str) or row["role"] not in ROLES:
+            continue
+        if not isinstance(row.get("visible"), str) or not row["visible"].strip():
+            continue
+        try:
+            picks = _continuous_picks(row)
+        except ValueError:
+            continue
+        if not picks or any(not 1 <= p["row"] <= limits[key] for p in picks):
+            continue
+        if key in valid and valid[key]["shots"] != picks:
+            conflicts.add(key)
+        valid[key] = {**row, "id": key, "shots": picks,
+                      "support": row["support"] if isinstance(row.get("support"), list) else []}
+    return {key:row for key,row in valid.items() if key not in conflicts}
+
+
+def _keys(entry):
+    n, _, phrases, _ = entry
+    return [f"{n}.{i}" for i in range(1, len(phrases)+1)]
+
+
+def _review_only(entry, timed):
+    """Retain the approved beat when cut detection removed too much footage."""
+    n, beat, phrases, _ = entry
+    # A whole camera take can contain several cuts. Do not cross the validated
+    # storyboard boundaries or insert material from the next beat or blackout.
+    spans = []
+    for c in sorted(beat["clips"], key=lambda c: c["start"]):
+        lo = max(float(c["start"]), spans[-1][1] if spans else 0)
+        hi = float(c["end"])
+        if hi-lo > .25:
+            spans.append((lo,hi))
+    rows = [dict(id=k, shots=[], visible="", role="setting") for k in _keys(entry)]
+    return _fit_phrases(beat, phrases, rows, spans, timed, context=True)
+
+
+def _source_rows(sb, index, cuts, timed):
+    beat = sb["beats"][index]
+    windows = candidate_windows(beat["clips"], cuts, max_rows=20)
+    required = sum(timed[f"{index+1}.{i}"]["audio_dur"]+.10
+                   for i,_ in enumerate(narration_phrases(beat["text"]),1))
+    if sum(b-a for a,b in windows) < required * .80:
+        # Show neighbouring unused footage to the model only when needed.
+        # Keep original IDs stable across retries. Never use it as a fallback.
+        extra = []
+        for (a,b), wide in zip(sorted((c["start"],c["end"]) for c in beat["clips"]),
+                              nearby_clips(sb,index)):
+            if wide["start"] < a:
+                extra.append({"start":wide["start"],"end":a})
+            if wide["end"] > b:
+                extra.append({"start":b,"end":wide["end"]})
+        windows = sorted(windows + candidate_windows(extra, cuts, max_rows=6))
+    return windows
+
+
+def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt):
+    """Commit good beats once. Ask for missing IDs only, keeping the same row numbers."""
+    rows, finished, problems, sheets = {}, {}, {}, {}
+    provider = "storyboard"
+    for attempt in range(3):
+        pending = [e for e in entries if e[0] not in finished and e[3]]
+        if not pending:
+            break
+        notes, images, requested = [], [], set()
+        for entry in pending:
+            n, beat, phrases, windows = entry
+            if n not in sheets:
+                sheets[n] = evidence_sheet(source, windows, n, folder, pool)
+            images.append(sheets[n])
+            keys = _keys(entry)
+            missing = [k for k in keys if k not in rows]
+            wanted = missing or keys
+            requested.update(wanted)
+            lines = [f"{k} ({timed[k]['audio_dur']:.2f}s): {p}" for k,p in zip(keys,phrases)]
+            dialogue = [str(s["text"]) for s in subs
+                        if any(s["start"] < b and s.get("end",s["start"]+1) > a for a,b in windows)]
+            durations = ", ".join(f"{i}={b-a:.2f}s" for i,(a,b) in enumerate(windows,1))
+            notes.append(f"B{n} — thời lượng từng hàng: {durations}\n" + "\n".join(lines)
+                         + "\nThoại tham khảo: " + " ".join(dialogue)[:1100]
+                         + "\n" + problems.get(n,"") + "\nChỉ trả các mã " + ", ".join(wanted))
+        raw, provider = router.generate_json(prompt+"\n\n".join(notes), images=images, high_iq=True)
+        incoming = _index_rows(raw,pending)
+        rows.update({k:v for k,v in incoming.items() if k in requested})
+        for entry in pending:
+            n, beat, phrases, windows = entry
+            keys = _keys(entry)
+            missing = [k for k in keys if k not in rows]
+            if missing:
+                problems[n] = "Thiếu mã hoặc sai dữ liệu cho " + ", ".join(missing)
+                continue
+            try:
+                finished[n] = decode_edit({"edits":[rows[k] for k in keys]}, [entry], timed)
+            except ValueError as exc:
+                problems[n] = str(exc)
+        print(f"[SCENE_IDS] Lần {attempt+1}: nhận {len(requested & incoming.keys())}/{len(requested)} mã,"
+              f" đã khớp {len(finished)}/{len(entries)} đoạn.", flush=True)
+        if len(finished) == len(entries):
+            break
+    for entry in entries:
+        n, beat, phrases, windows = entry
+        if n in finished:
+            continue
+        ordered = [rows.get(k,dict(id=k, shots=[], visible="", role="setting")) for k in _keys(entry)]
+        try:
+            finished[n] = _fit_phrases(beat, phrases, ordered, windows, timed, context=True)
+        except ValueError as exc:
+            try:
+                finished[n] = _review_only(entry, timed)
+            except ValueError as error:
+                raise ValueError(f"Không thể ghép lời với hình nguồn ở đoạn {n}: {error}") from exc
+    return [b for n, *_ in entries for b in finished[n]], provider
+
+
 def match_storyboard(router, sb, source, work_dir, subs, timed, progress=None):
     stat = source.stat()
     signature = hashlib.sha256(json.dumps([EDIT_VERSION, str(source.resolve()), stat.st_size, stat.st_mtime_ns,
@@ -335,15 +454,10 @@ def match_storyboard(router, sb, source, work_dir, subs, timed, progress=None):
     edited = []
     with ThreadPoolExecutor(max_workers=2) as pool:
         for start in range(0, len(sb["beats"]), 4):
-            def batch_entries(expand):
-                return [(n, beat, narration_phrases(beat["text"]),
-                         candidate_windows(nearby_clips(sb,n-1) if expand else beat["clips"], cuts, 24 if expand else 12))
-                        for n, beat in enumerate(sb["beats"][start:start+4], start+1)]
+            entries = [(n, beat, narration_phrases(beat["text"]),
+                        _source_rows(sb, n-1, cuts, timed))
+                       for n,beat in enumerate(sb["beats"][start:start+4], start+1)]
             cache = folder / f"edit_{start}.json"
-            if cache.exists():
-                saved = json.loads(cache.read_text())
-                edited.extend(decode_edit(saved, batch_entries(saved.get("expanded", False)), timed, context=saved.get("expanded", False)))
-                continue
             prompt = """Ghép từng cụm lời kể với hình trong bảng B tương ứng. Mỗi hàng là một đoạn nguồn,
 ba ảnh theo thứ tự đầu, giữa, cuối. Chọn đúng người, vật, hành động và kết quả; khi lời bình tâm lý,
 chọn biểu cảm hoặc bối cảnh liên quan. Đối thoại phải đúng người nói/nghe. Thời lượng cạnh mã là giọng đã thu.
@@ -352,29 +466,17 @@ Chọn đủ hình để phủ toàn bộ câu. Loại logo, credit, cảnh đen
 Để giữ hành động liền mạch, mỗi hàng chỉ cần xuất hiện một lần trong mỗi cụm lời; chọn mốc early/middle/late quan trọng nhất. Khi một góc quay quá ngắn, thêm góc khác cùng sự kiện ngay trong câu.
 Không dùng một hàng chỉ vì màu hoặc chuyển động tương tự. Nếu không có hình phù hợp, trả shots rỗng.
 Ghi thêm support cho từng câu: liệt kê TẤT CẢ các hàng khác cùng sự kiện có thể dùng nối cảnh (phản ứng, chi tiết, toàn cảnh). Chỉ ghi số hàng, bỏ qua các hàng sai nhân vật, chữ, tối hoặc không liên quan. Máy sẽ chia thời lượng chính xác, không cần lặp cảnh.
-Trả {"edits":[{"id":"1.1","role":"action|reaction|dialogue|setting|detail","visible":"ai làm gì trên hình",
-"shots":[{"row":1,"focus":"early|middle|late"}],"support":[2,3]}]} theo đúng thứ tự mã dưới đây.\n"""
-            for attempt in range(3):
-                expanded = attempt == 2
-                entries = batch_entries(expanded)
-                try:
-                    sheets, notes = [], []
-                    for n, beat, phrases, windows in entries:
-                        sheets.append(evidence_sheet(source, windows, n, folder, pool))
-                        lines = [f"{n}.{i} ({timed[f'{n}.{i}']['audio_dur']:.2f}s): {p}" for i,p in enumerate(phrases, 1)]
-                        dialogue = [str(s["text"]) for s in subs if any(s["start"] < b and s.get("end", s["start"]+1) > a for a,b in windows)]
-                        rows = ", ".join(f"{i}={b-a:.2f}s" for i,(a,b) in enumerate(windows,1))
-                        notes.append(f"B{n} — thời lượng từng hàng: {rows}\n" + "\n".join(lines) + "\nThoại tham khảo: " + " ".join(dialogue)[:1100])
-                    raw, provider = router.generate_json(prompt + "\n\n".join(notes), images=sheets, high_iq=True)
-                    chosen = decode_edit(raw, entries, timed, context=expanded)
-                    break
-                except ValueError as exc:
-                    if attempt == 2:
-                        raise ValueError(f"Không thể ghép lời với hình nguồn ở đoạn {start+1}: {exc}") from exc
-                    prompt += f"\nLỗi lần trước: {exc}. So lại các hàng và trả đủ toàn bộ cụm lời."
-            tmp = cache.with_suffix(".tmp")
-            tmp.write_text(json.dumps({**raw, "expanded": expanded}, ensure_ascii=False))
-            tmp.replace(cache)
+Trả JSON với một mảng edits. Mỗi phần tử có id (chuỗi mã được yêu cầu, giữ nguyên cả phần trước dấu chấm),
+role (action, reaction, dialogue, setting hoặc detail), visible (mô tả ai làm gì), shots (danh sách đối tượng có row là số hàng và focus là early, middle hoặc late) và support (danh sách số hàng).
+Không tự đánh lại số từ đầu. Các câu không yêu cầu trả lại chỉ để tham khảo ngữ cảnh.\n"""
+            if cache.exists():
+                chosen = json.loads(cache.read_text())["chosen"]
+                provider = "cache"
+            else:
+                chosen, provider = _choose_batch(router, entries, source, folder, pool, subs, timed, prompt)
+                tmp = cache.with_suffix(".tmp")
+                tmp.write_text(json.dumps({"chosen":chosen}, ensure_ascii=False))
+                tmp.replace(cache)
             edited.extend(chosen)
             if progress:
                 progress(entries[-1][0], len(sb["beats"]))

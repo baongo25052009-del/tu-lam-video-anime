@@ -63,5 +63,54 @@ class SceneFitTests(unittest.TestCase):
             self.plan([(1,3.8)], [2], [[2]], context=True)
 
 
+
+class BatchRecoveryTests(unittest.TestCase):
+    def test_partial_globally_shuffled_retry(self):
+        from unittest.mock import patch
+        from scene_editor import _choose_batch
+        from llm_router import _coerce_json_dict
+        def row(key,index):
+            return dict(id=key, role="action", visible="Chạy", shots=[dict(row=index,focus="middle")])
+        entries=[(5, {"clips":[{"start":0,"end":7}]}, ["A","B"], [(0,3),(4,7)]),
+                 (6, {"clips":[{"start":8,"end":10}]}, ["C"], [(8,10)])]
+        timed={k:{"audio_dur":1.9} for k in ("5.1","5.2","6.1")}
+        calls=[]
+        class Model:
+            def generate_json(self, prompt, images, high_iq):
+                calls.append((prompt,images))
+                if len(calls)==1:
+                    return _coerce_json_dict([row("6.1",1),row(" 5.2 ",2)]), "fixture"
+                return {"edits":[row("5.1",1),row("5.2",1)]}, "fixture"
+        with patch("scene_editor.evidence_sheet",side_effect=["A","B"]):
+            choices,_ = _choose_batch(Model(),entries,None,None,None,[],timed,"")
+        self.assertEqual([c["text"] for c in choices],["A","B","C"])
+        self.assertEqual(choices[1]["clips"][0]["start"],4)
+        self.assertEqual(len(calls),2)
+        self.assertEqual(calls[1][1],["A"])
+        self.assertTrue(calls[1][0].endswith("Chỉ trả các mã 5.1"))
+
+    def test_missing_row_retains_voice_with_review_flag(self):
+        from unittest.mock import patch,Mock
+        from scene_editor import _choose_batch
+        entries=[(5, {"clips":[{"start":10,"end":20}]}, ["A","B"], [(10,14),(15,20)])]
+        timed={"5.1":{"audio_dur":2},"5.2":{"audio_dur":2}}
+        model=Mock()
+        model.generate_json.return_value=({"edits":[{
+            "id":"5.2","role":"reaction","visible":"Nhìn","shots":[{"row":2,"focus":"late"}]
+        }]},"fixture")
+        with patch("scene_editor.evidence_sheet",return_value="A"):
+            choices,_ = _choose_batch(model, entries,None,None,None,[],timed,"")
+        self.assertEqual([c["text"] for c in choices],["A","B"])
+        self.assertEqual(choices[0]["match_method"],"context")
+        self.assertEqual(choices[1]["match_method"],"refit")
+        self.assertEqual(model.generate_json.call_count,3)
+
+    def test_conflicting_ids_not_silently_overwritten(self):
+        from scene_editor import _index_rows
+        rows=[dict(id="7.2",role="setting",visible="Trời mưa",shots=[dict(row=i,focus="middle")])
+              for i in (1,2)]
+        self.assertFalse(_index_rows(rows,[(7,{},["A","B"],[(1,3),(4,7)])]))
+
+
 if __name__ == "__main__":
     unittest.main()
