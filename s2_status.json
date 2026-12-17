@@ -2,8 +2,8 @@
   "status": "running",
   "run_id": "50166657092",
   "anime": "The Ramparts of Ice Season 2",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 1,
   "completed_eps": 0,
   "total_eps": 12,
@@ -30,7 +30,7 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 24,
-  "message": "Đã đọc 110/110 cụm lời cho tập 1.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 34 đoạn lời.",
   "started_at": "04:54 18/12/2026",
   "updated_at": "05:04 18/12/2026",
   "logs": [
@@ -62,7 +62,8 @@
     "[05:03:24] Đã đọc 84/110 cụm lời cho tập 1.",
     "[05:04:01] Đã đọc 96/110 cụm lời cho tập 1.",
     "[05:04:34] Đã đọc 108/110 cụm lời cho tập 1.",
-    "[05:04:42] Đã đọc 110/110 cụm lời cho tập 1."
+    "[05:04:42] Đã đọc 110/110 cụm lời cho tập 1.",
+    "[05:04:58] Đang dò chuyển cảnh và chia hình cho 34 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
