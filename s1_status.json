@@ -30,9 +30,9 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 23,
-  "message": "Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/12...",
+  "message": "Đã đọc 12/135 cụm lời cho tập 1.",
   "started_at": "22:34 17/12/2026",
-  "updated_at": "22:40 17/12/2026",
+  "updated_at": "22:41 17/12/2026",
   "logs": [
     "[22:34:58] Đang tự tìm bộ phim an toàn bản quyền chưa từng làm...",
     "[22:35:03] Đã chọn bộ an toàn bản quyền: FX Fighter Kurumi-chan (toàn bộ 12 tập đã ra).",
@@ -52,7 +52,8 @@
     "[22:39:15] Đã xác minh & tải 12/12 tập.",
     "[22:39:17] Đang đọc lời thoại & chụp khung hình tập 1/12...",
     "[22:39:41] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/12...",
-    "[22:40:39] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/12..."
+    "[22:40:39] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/12...",
+    "[22:41:42] Đã đọc 12/135 cụm lời cho tập 1."
   ],
   "error": "",
   "error_summary": "",
