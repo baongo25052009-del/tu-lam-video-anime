@@ -833,7 +833,7 @@
       left: 50%; transform: translateX(-50%);
       background: #1c2434; border: 1px solid var(--line-strong); color: #fff;
       padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 600;
-      z-index: 70; max-width: calc(100vw - 24px); text-align: center;
+      z-index: 70; width: max-content; max-width: min(460px, calc(100vw - 24px)); pointer-events:none; text-align: center;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
     }
 
@@ -875,6 +875,18 @@
       .banner-content { padding: 12px 13px; }
       .section, .job-card { padding: 12px; }
     }
+    .health-strip { display:flex; align-items:center; gap:10px; flex-wrap:wrap; border:1px solid var(--info-line);
+      padding:10px 13px; border-radius:var(--rsm); background:var(--info-soft); }
+    .health-strip > span { flex:1 1 180px; min-width:0; color:var(--ink-2); font-size:13px; line-height:1.6; }
+    .health-strip.warn { background:var(--warn-soft); border-color:var(--warn); }
+    .health-strip.warn > span { color:var(--warn-ink); }
+    .health-strip .btn { min-height:38px; }
+    #keyPanel { scroll-margin-top:80px; }
+    #keyNote, #sourceNote { line-height:1.6; overflow-wrap:anywhere; }
+    #pendingDetails { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; color:var(--ink-2); }
+    .offline-action { display:flex; gap:8px; flex-flow:row wrap; }
+    .job-card .bar-fill { max-width:100%; }
+    @media(max-width:480px) { .health-strip { gap:8px; } .health-strip > span { flex-basis:100%; } }
   </style>
 </head>
 <body>
@@ -905,6 +917,11 @@
   </header>
 
   <main class="page">
+    <div class="health-strip hidden" id="healthStrip">
+      <span id="healthText" role="status"></span>
+      <button id="connectKey" class="btn btn-secondary btn-sm" type="button">Kết nối GitHub</button>
+      <button id="retryNet" class="btn btn-secondary btn-sm" type="button">Kết nối lại</button>
+    </div>
     <!-- ==================== MỤC 1: TRANG CHỦ ==================== -->
     <div id="view-home" class="view-section">
       <!-- Compact Akame & Kurumi Banner (never pushes active jobs off screen!) -->
@@ -1213,7 +1230,9 @@
 
           <div class="field">
             <label for="mUrls">Hoặc dán link từng tập (không bắt buộc)</label>
-            <textarea id="mUrls" rows="3" placeholder="Mỗi dòng 1 link Gofile, animotvslash, 9anime, zorotv hoặc .m3u8/.mp4. Để trống để máy tự tải."></textarea>
+            <textarea id="mUrls" rows="3" placeholder="Mỗi dòng 1 link phim. Ví dụ https://…/tap-01.mp4"></textarea>
+            <button type="button" id="autoSource" class="btn btn-secondary btn-sm hidden">Chuyển sang tìm theo tên</button>
+            <small id="sourceNote" role="status">Nếu dán link, số tập được tính từ số dòng. Link chỉ lưu trong thẻ này khi gửi lệnh.</small>
           </div>
 
           <div class="field">
@@ -1229,7 +1248,7 @@
             <label>Chế độ sau khi dựng xong (chỉ áp dụng riêng video này)</label>
             <div id="manPubGroup" class="pub-opts" role="radiogroup">
               <label class="pub-opt selected" data-pub="golden_hour">
-                <input type="radio" name="manPub" value="golden_hour" checked />
+                <input type="radio" name="manPub" value="golden_hour" />
                 <span><strong>Test riêng tư → tự đăng giờ vàng (Khuyên dùng)</strong><small>Đăng bản riêng tư test bản quyền 7 phút; sạch thì tự động hẹn đăng công khai đúng khung giờ vàng VN (11:30 · 18:30 · 20:00), tắt chuông người đăng ký cũ.</small></span>
               </label>
               <label class="pub-opt" data-pub="private">
@@ -1241,7 +1260,7 @@
                 <span><strong>Test bản quyền rồi đăng công khai ngay</strong><small>Test bản quyền bản riêng tư 7 phút; sạch thì đăng công khai ngay (tắt chuông).</small></span>
               </label>
               <label class="pub-opt" data-pub="preview">
-                <input type="radio" name="manPub" value="preview" />
+                <input type="radio" name="manPub" value="preview" checked />
                 <span><strong>Chỉ dựng để xem trước</strong><small>Tải MP4 từ lượt chạy, không đưa lên YouTube.</small></span>
               </label>
             </div>
@@ -1282,6 +1301,17 @@
 
     <!-- ==================== MỤC 4: VIDEO ĐÃ XONG ==================== -->
     <div id="view-videos" class="view-section hidden">
+      <section class="section" aria-labelledby="reviewFilesTitle">
+        <div class="sec-head">
+          <div>
+            <h2 id="reviewFilesTitle">Duyệt cảnh theo lời kể</h2>
+            <div class="sec-note">Giải nén bản dựng, chọn MP4 và preview_result.json cùng lúc. Video được phát trên thiết bị, không tải lên mạng.</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="chooseLocal" type="button">Mở bản dựng</button>
+        </div>
+        <input type="file" id="localFiles" class="hidden" accept=".json,.mp4" multiple />
+        <div id="localStatus" role="status" class="sec-note"></div>
+      </section>
       <section class="section" id="previewSection" aria-labelledby="previewHeading">
         <div class="sec-head">
           <h2 id="previewHeading">Bản dựng xem trước</h2>
@@ -1401,12 +1431,23 @@
           <div id="blacklistBox" class="track-facts"><span class="sec-note">Đang tải...</span></div>
         </div>
 
-        <div class="key-box">
+        <div class="key-box" id="keyPanel">
+          <div id="keyNote" role="status"></div>
           <div><strong>Mã điều khiển 2 Máy chủ Đám mây 24/7 (GitHub):</strong> Dán 1 lần vào thiết bị này để chạy song song Máy 1 (ARM64) &amp; Máy 2 (x64), dừng máy, kiểm tra lại bản quyền và lưu cài đặt.</div>
           <div class="key-row">
-            <input id="inKey" type="password" placeholder="Dán mã GitHub vào đây..." />
+            <input id="inKey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Dán mã GitHub vào đây..." />
             <button id="btnSaveKey" class="btn btn-primary btn-sm" type="button">Lưu mã</button>
             <button id="btnClearKey" class="btn btn-secondary btn-sm hidden" type="button">Xóa mã</button>
+          </div>
+          <small>Mã cần quyền Actions để gửi lệnh và quyền Contents để lưu cài đặt. Chỉ lưu trên thiết bị riêng.</small>
+          <div class="hidden" id="pendingBox">
+            <div id="pendingDetails"></div>
+            <div class="offline-action">
+              <button id="pendingRun" class="btn btn-primary btn-sm" type="button">Gửi lệnh đã chọn</button>
+              <a id="pendingLink" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">Mở GitHub Actions ↗</a>
+              <button id="cancelPending" type="button" class="btn btn-secondary btn-sm">Bỏ lệnh chờ</button>
+            </div>
+            <small>Khi chưa có mã, mở GitHub Actions và chọn Run workflow trên nhánh main, nhập các thông số ở trên.</small>
           </div>
         </div>
       </section>
@@ -1613,19 +1654,33 @@
       "Đọc lời thoại gốc",
       "Xem cảnh & viết lời kể",
       "Đọc giọng Ngọc Huyền",
-      "Cắt ghép dựng video 2K (không phụ đề)",
+      "Khớp cảnh với lời và dựng video 2K",
       "Tự kiểm tra lại video",
       "Test bản quyền & đăng giờ vàng YouTube"
     ];
 
-    let selectedSrv = localStorage.getItem(SRV_STORE) || "auto";
+    // Private tabs and embedded browsers may reject browser storage.
+    function safeStore(kind) {
+      const fallback = new Map();
+      return {
+        getItem(k) { if (fallback.has(k)) return fallback.get(k);
+          try { return window[kind].getItem(k); } catch { return null; } },
+        setItem(k,v) { try { window[kind].setItem(k,v); fallback.delete(k); return true; }
+          catch { fallback.set(k,v); return false; } },
+        removeItem(k) { try { window[kind].removeItem(k); fallback.delete(k); }
+          catch { fallback.set(k,null); } }
+      };
+    }
+    const prefs = safeStore("localStorage"), session = safeStore("sessionStorage");
+    let pendingJob = null, keyIssue = "", temporaryKey = false;
+    let selectedSrv = prefs.getItem(SRV_STORE) || "auto";
     let currentGenre = "TRENDING";
     let studioCfg = (() => {
       try {
         return {
           auto_pick_mode: false, auto_follow_new_eps: true, auto_clean_full: true, auto_upload: true,
           test_copyright_first: true, golden_hour_slot: "auto", cadence_days: 2, ep_count: 0,
-          ...JSON.parse(localStorage.getItem(CFG_STORE) || "{}")
+          ...JSON.parse(prefs.getItem(CFG_STORE) || "{}")
         };
       } catch (_) {
         return {
@@ -1660,8 +1715,51 @@
       toast._tm = setTimeout(() => t.classList.add("hidden"), 4200);
     }
     function esc(s) { return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-    function escA(s) { return esc(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
-    function getKey() { return (localStorage.getItem(KEY_STORE) || "").trim(); }
+    function escA(s) { return esc(String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/[\r\n]/g, " ")); }
+    function storedKey() { return (prefs.getItem(KEY_STORE) || "").trim(); }
+    function getKey() { return keyIssue ? "" : storedKey(); }
+    function connectKey() {
+      switchView("settings", {scroll:false});
+      $("keyPanel").scrollIntoView({block:"center"});
+      $("inKey").focus({preventScroll:true});
+    }
+    function showHealth() {
+      if (IS_DEMO) return;
+      const failed = [s1,s2].filter(s=>s.issue);
+      const noKey = !getKey();
+      const sending = [s1,s2].filter(s=>s.submittedUntil>Date.now() && !s.busy)
+        .map(s=>`Máy ${s.slot} · Đang chờ GitHub cập nhật lượt mới.`);
+      const reason = keyIssue || (noKey ? "Chế độ xem. Kết nối GitHub để điều khiển máy và lưu cài đặt."
+        : temporaryKey ? "Mã chỉ có hiệu lực trong thẻ này." : "");
+      $("healthStrip").classList.toggle("hidden", !reason && !failed.length && !sending.length);
+      $("healthStrip").classList.toggle("warn", !!keyIssue || !!failed.length);
+      $("healthText").textContent = [reason, ...sending, ...failed.map(s=>`Máy ${s.slot} · ${s.issue}`)].filter(Boolean).join(" ");
+      $("connectKey").classList.toggle("hidden", !noKey || getHashView() === "settings");
+      $("retryNet").classList.toggle("hidden", !failed.length);
+      if (!$("btnSaveKey").disabled) $("keyNote").textContent = reason || "Đã có mã GitHub trên thiết bị này.";
+      $("btnClearKey").classList.toggle("hidden", !storedKey());
+      $("pendingRun").disabled = noKey || isSubmittingJob;
+    }
+    $("connectKey").onclick = connectKey;
+    $("retryNet").onclick = async () => {
+      $("retryNet").disabled = true;
+      try { await Promise.all([pollServer1(true),pollServer2(true)]); syncAllStatuses(); }
+      finally { $("retryNet").disabled = false; }
+    };
+    $("cancelPending").onclick = () => { pendingJob=null; $("pendingBox").classList.add("hidden"); };
+    $("pendingRun").onclick = () => { if (pendingJob) startJob(...pendingJob); };
+    function waitForKey(srv, anime, start, end, links, mode, pub, resume) {
+      pendingJob = [anime,start,end,links,srv.key,mode,pub,resume];
+      $("pendingDetails").textContent = [
+        `Chưa gửi · ${srv.name} · ${anime || (mode==="check_new_eps"?"Kiểm tra tập mới":"Tự chọn phim")}`,
+        `Tập ${start}–${end || "hết"} · ${pubModeLabel(pub)}`,
+        `mode = ${mode} · auto_upload = ${pub!=="preview"} · publish_mode = ${pub} · resume = ${resume}`,
+        links ? "Dùng lại link đã nhập trong Nguồn & Link." : ""
+      ].filter(Boolean).join("\n");
+      $("pendingLink").href = `https://github.com/${GH_OWNER}/${GH_REPO}/actions/workflows/${srv.wf}`;
+      $("pendingBox").classList.remove("hidden");
+      connectKey();
+    }
     function _encodeGhBase64(str) {
       const bytes = new TextEncoder().encode(str);
       let bin = "";
@@ -1698,6 +1796,7 @@
         try { history.replaceState({ view: target }, "", `${location.pathname}${location.search}${newHash}`); } catch (_) {}
       }
       if (opts.scroll !== false) window.scrollTo({ top: 0, behavior: "smooth" });
+      showHealth();
       if (target === "videos" && !IS_DEMO && Date.now() - previews.refreshed > 60000) loadPreviews();
     };
     document.querySelectorAll("[data-view]").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
@@ -1771,8 +1870,8 @@
     function syncPublishGroup(groupId, noteId, radioName) {
       const grp = $(groupId);
       const note = $(noteId);
-      if (!grp) return "golden_hour";
-      const chosen = grp.querySelector(`input[name="${radioName}"]:checked`)?.value || "golden_hour";
+      if (!grp) return "preview";
+      const chosen = grp.querySelector(`input[name="${radioName}"]:checked`)?.value || "preview";
       grp.querySelectorAll(".pub-opt").forEach(lbl => {
         const val = lbl.dataset.pub;
         lbl.classList.toggle("selected", val === chosen);
@@ -1780,6 +1879,7 @@
       if (note) {
         note.textContent = chosen === "preview"
           ? "Sau khi chạy xong, mở lượt chạy và tải bản MP4 trong phần Artifacts."
+          : chosen === "private" ? "Video sẽ ở chế độ riêng tư trên YouTube."
           : "Máy sẽ kiểm tra YouTube trước khi công khai theo chế độ đã chọn.";
       }
       return chosen;
@@ -1799,12 +1899,50 @@
       const srvLabel = effSrv === "live" ? "Máy chủ 1 (ARM64)" : "Máy chủ 2 (x64)";
       const epTxt = v.ok ? (v.s === v.e ? `Tập ${v.s}` : `Tập ${v.s}–${v.e}`) : "Khoảng tập chưa hợp lệ";
       $("pickSummary").textContent = `${epTxt} · ${srvLabel} · ${pubModeLabel(pub)}`;
-      $("btnConfirmPick").disabled = !v.ok || isSubmittingJob;
+      const busy = effSrv==="live"?s1.busy:s2.busy;
+      $("btnConfirmPick").disabled = !v.ok || isSubmittingJob || busy;
+      $("btnConfirmPick").textContent = busy ? "Máy đang bận, chọn máy khác" : "Bắt đầu làm phim";
     }
 
+    let requireLinks = false;
+    $("autoSource").onclick=()=>{ requireLinks=false; syncManualForm(); };
+    function sourceLines() {
+      return $("mUrls").value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+    }
     function syncManualForm() {
+      const links = sourceLines();
+      const hasLinks = links.length > 0;
+      const badLine = links.findIndex(line=>{
+        if (/^magnet:\?xt=urn:btih:/i.test(line)) return false;
+        try { const u = new URL(line); return !/^https?:\/\//.test(line) || !u.hostname || /\s/.test(line); }
+        catch { return true; }
+      });
+      // Restore the original range when all pasted links are removed.
+      const note = $("sourceNote");
+      if (hasLinks && !$("mAllAired").disabled) {
+        $("mEnd").dataset.prev = $("mEnd").value;
+        $("mAllAired").dataset.prev = String($("mAllAired").checked);
+      }
+      if (hasLinks) {
+        $("mAllAired").checked = false;
+        $("mEnd").value = String((Number($("mStart").value)||1) + links.length - 1);
+      } else if ($("mAllAired").disabled) {
+        $("mEnd").value = $("mEnd").dataset.prev || "1";
+        $("mAllAired").checked = $("mAllAired").dataset.prev === "true";
+      }
       const allAired = $("mAllAired").checked;
-      $("mEnd").disabled = allAired;
+      $("mAllAired").disabled = hasLinks;
+      $("manChips").classList.toggle("hidden", hasLinks);
+      $("mEnd").disabled = hasLinks || $("mAllAired").checked;
+      const noSource = requireLinks && !hasLinks;
+      $("autoSource").classList.toggle("hidden", !noSource);
+      const problem = noSource ? "Link của lượt này không còn trong thẻ. Dán nguồn để chạy lại hoặc đổi sang tìm theo tên."
+        : badLine >= 0 ? `Kiểm tra link thứ ${badLine+1}. Mỗi dòng cần một đường dẫn hợp lệ.`
+        : new Set(links).size !== links.length ? "Có link trùng nhau. Hãy kiểm tra từng tập."
+        : !hasLinks && !$("mName").value.trim() ? "Nhập tên phim hoặc dán link để bắt đầu." : "";
+      note.textContent = problem || (hasLinks ? `${links.length} link · tính từ tập ${$("mStart").value}. Link chỉ lưu trong thẻ này khi gửi lệnh.` : "Để trống nếu muốn máy tự tìm theo tên phim.");
+      note.style.color = problem && hasLinks ? "var(--danger-ink)" : "";
+      $("mUrls").classList.toggle("input-invalid", !!problem && hasLinks);
       const v = validateEpRange($("mStart").value, $("mEnd").value, allAired);
       $("mStart").classList.toggle("input-invalid", !v.ok);
       $("mEnd").classList.toggle("input-invalid", !allAired && !v.ok);
@@ -1821,20 +1959,47 @@
         : (allAired ? `Từ tập ${v.s} đến hết tập đã ra` : (v.s === v.e ? `Tập ${v.s}` : `Tập ${v.s}–${v.e}`));
       $("manSummary").textContent = `${epTxt} · ${srvLabel} · ${pubModeLabel(pub)}`;
       const targetBusy = (effSrv === "live" && s1.busy) || (effSrv === "cloud" && s2.busy);
-      $("btnRunMan").disabled = !v.ok || targetBusy || isSubmittingJob;
+      $("btnRunMan").disabled = !v.ok || !!problem || targetBusy || isSubmittingJob;
+      $("btnRunMan").textContent = targetBusy ? "Máy đã chọn đang bận" : isSubmittingJob ? "Đang gửi…" : "Bắt đầu làm phim";
+      return !problem && v.ok && !targetBusy && !isSubmittingJob;
     }
 
-    async function ghApi(path, method = "GET", body = null) {
-      const tok = getKey();
+    async function fetchTimed(url, init={}, ms=15000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(()=>ctrl.abort(), ms);
+      try { return await fetch(url, {...init, signal:ctrl.signal}); }
+      catch (err) {
+        if (ctrl.signal.aborted) throw new Error("Hết thời gian chờ. Hãy kiểm tra trạng thái máy trước khi thử lại.");
+        throw err;
+      } finally { clearTimeout(timer); }
+    }
+
+    async function ghApi(path, method = "GET", body = null, tokenOverride) {
+      const tok = tokenOverride ?? getKey();
+      if (method !== "GET" && !tok) throw new Error("Cần kết nối GitHub để gửi lệnh.");
       const headers = { Accept: "application/vnd.github+json" };
       if (tok) headers.Authorization = `Bearer ${tok}`;
       if (body !== null) headers["Content-Type"] = "application/json";
-      const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}${path}`, {
-        method, headers, body: body !== null ? JSON.stringify(body) : undefined
+      const res = await fetchTimed(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}${path}`, {
+        method, headers, cache:"no-store", body: body !== null ? JSON.stringify(body) : undefined
       });
       if (res.status === 204 || res.status === 202) return { ok: true, status: res.status };
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { const e = new Error(data.message || `Lỗi ${res.status}`); e.status = res.status; throw e; }
+      if (!res.ok) {
+        const unauth = res.status === 401;
+        const forbidden = res.status === 403 || res.status === 429;
+        const msg = unauth ? "Mã GitHub không hợp lệ hoặc đã hết hạn."
+          : forbidden ? (res.headers.get("X-RateLimit-Remaining")==="0" || res.status===429
+            ? "GitHub tạm giới hạn truy cập. Hãy thử lại sau."
+            : "GitHub từ chối yêu cầu. Kiểm tra quyền của mã với kho phim.")
+          : data.message || `Lỗi ${res.status}`;
+        if (unauth && tok && tokenOverride === undefined && tok === storedKey()) {
+          keyIssue = msg;
+          showHealth();
+          if (method === "GET") return ghApi(path, method, body, "");
+        }
+        const e = new Error(msg); e.status = res.status; throw e;
+      }
       return data;
     }
 
@@ -1951,19 +2116,27 @@
     }
 
     async function saveSharedConfig(patch, okMsg) {
-      if (isSavingCfg) return;
+      if (!IS_DEMO && !getKey()) {
+        renderModeUI();
+        setSaveIndicator("error", "Chưa lưu");
+        connectKey();
+        return toast("Cần kết nối GitHub trước khi thay đổi cài đặt chung.");
+      }
+      if (isSavingCfg) return renderModeUI();
       isSavingCfg = true;
       const prev = { ...studioCfg };
       studioCfg = { ...studioCfg, ...patch };
-      localStorage.setItem(CFG_STORE, JSON.stringify(studioCfg));
+      prefs.setItem(CFG_STORE, JSON.stringify(studioCfg));
       renderModeUI();
       setSaveIndicator("saving", "Đang lưu...");
 
       let ghFailed = false;
       try {
-        if (!IS_DEMO && getKey() && (s1.unlocked || s2.unlocked)) {
-          let sha = null;
-          try { sha = (await ghApi("/contents/studio_config.json?ref=main")).sha; } catch (_) {}
+        if (!IS_DEMO) {
+          const remote = await ghApi("/contents/studio_config.json?ref=main");
+          const sha = remote.sha;
+          if (!sha || !remote.content) throw new Error("Chưa đọc được cấu hình gốc.");
+          studioCfg = {...JSON.parse(_decodeGhBase64(remote.content)), ...patch};
           const body = {
             message: "Cập nhật cài đặt từ Akame Studio",
             content: _encodeGhBase64(JSON.stringify(studioCfg, null, 2) + "\n"),
@@ -1971,6 +2144,8 @@
           };
           if (sha) body.sha = sha;
           await ghApi("/contents/studio_config.json", "PUT", body);
+          prefs.setItem(CFG_STORE, JSON.stringify(studioCfg));
+          renderModeUI();
         }
       } catch (_) {
         ghFailed = true;
@@ -1980,7 +2155,7 @@
 
       if (ghFailed) {
         studioCfg = prev;
-        localStorage.setItem(CFG_STORE, JSON.stringify(studioCfg));
+        prefs.setItem(CFG_STORE, JSON.stringify(studioCfg));
         renderModeUI();
         setSaveIndicator("error", "Lưu lỗi");
         toast("Không lưu được lên GitHub Cloud — kiểm tra mạng hoặc mã GitHub rồi thử lại.");
@@ -1994,15 +2169,15 @@
 
     async function loadSharedConfigFromGitHub() {
       try {
-        const r = await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/studio_config.json?t=${Date.now()}`);
+        const r = await fetchTimed(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/studio_config.json?t=${Date.now()}`);
         if (r.ok) {
           studioCfg = { ...studioCfg, ...(await r.json()) };
-          localStorage.setItem(CFG_STORE, JSON.stringify(studioCfg));
+          prefs.setItem(CFG_STORE, JSON.stringify(studioCfg));
           renderModeUI();
         }
       } catch (_) {}
       try {
-        const br = await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/copyright_blacklist.json?t=${Date.now()}`);
+        const br = await fetchTimed(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/copyright_blacklist.json?t=${Date.now()}`);
         if (br.ok) {
           const d = await br.json();
           if (Array.isArray(d)) copyrightBlacklist = d;
@@ -2013,7 +2188,7 @@
 
     function selectServer(choice) {
       selectedSrv = choice;
-      localStorage.setItem(SRV_STORE, choice);
+      prefs.setItem(SRV_STORE, choice);
       document.querySelectorAll(".seg-btn").forEach(el => {
         el.setAttribute("aria-checked", el.dataset.srv === choice ? "true" : "false");
       });
@@ -2050,7 +2225,8 @@
         parts.push(`<span style="color:var(--warn-ink)">Thiếu nguồn: <strong>${wantCnt - foundCnt} tập (chưa rõ số)</strong></span>`);
       }
       if (currentEp > 0 && foundCnt > 0) {
-        parts.push(`<span>Đang dựng: <strong>Tập ${currentEp}/${foundCnt}</strong></span>`);
+        const ep = foundEps?.[currentEp-1] ?? (Number(selStart || 1) + currentEp-1);
+        parts.push(`<span>Đang dựng: <strong>Tập ${ep} (${currentEp}/${foundCnt})</strong></span>`);
       }
       if (typeof completedEps === "number" && foundCnt > 0) {
         parts.push(`<span>Đã hoàn tất: <strong>${Math.min(completedEps, foundCnt)}/${foundCnt} tập</strong></span>`);
@@ -2121,7 +2297,7 @@
         $(`bar${n}`).style.width = `${pct}%`;
         $(`bar${n}`).className = "bar-fill" + (isDone ? " done" : isErr ? " error" : "");
 
-        const readyEps = Number(liveSt.downloaded_eps || (liveSt.found_eps || []).length || liveSt.total_eps || 0);
+        const readyEps = Number(liveSt.downloaded_eps ?? liveSt.found_eps?.length ?? (liveSt.source_verified || isDone ? liveSt.total_eps : 0));
         const selStart = Number(liveSt.selected_start || parsedRange?.start || 0);
         const selEnd = Number(liveSt.selected_end || parsedRange?.end || 0);
         const trackedHit = [...(s1.data?.tracked || []), ...(s2.tracked || [])].find(x => String(x.anime || "").toLowerCase() === String(liveSt.anime || "").toLowerCase());
@@ -2129,7 +2305,7 @@
         const compEps = isDone ? readyEps : (typeof liveSt.completed_eps === "number" ? liveSt.completed_eps : Math.max(0, Number(liveSt.current_ep || 1) - 1));
 
         $(`p${n}Facts`).innerHTML = buildEpisodeFactsHtml({
-          currentEp: isDone ? 0 : liveSt.current_ep,
+          currentEp: isDone || isErr || !liveSt.source_verified ? 0 : liveSt.current_ep,
           completedEps: compEps,
           readyEps,
           selStart,
@@ -2143,29 +2319,32 @@
         });
 
         const cur = Number(liveSt.step || 1);
-        const curName = SEVEN_STEPS[Math.min(Math.max(cur - 1, 0), SEVEN_STEPS.length - 1)];
+        const curName = cur === 7 && liveSt.publish_mode === "preview" ? "Đóng gói MP4 xem trước" : SEVEN_STEPS[Math.min(Math.max(cur - 1, 0), SEVEN_STEPS.length - 1)];
         $(`p${n}StepNow`).textContent = isDone ? "Đã hoàn thành tất cả 7 bước" : `Bước ${cur}/7 · ${curName}`;
 
         if (isErr && !srv.busy) {
-          $(`p${n}MachineNote`).textContent = liveSt.resumable
-            ? `Trạng thái máy: ${srv.name} (${srv.arch}) đang rảnh và sẵn sàng · Trạng thái video: lượt dựng trước bị gián đoạn (đã lưu tập đã xong để tiếp tục).`
-            : `Trạng thái máy: ${srv.name} (${srv.arch}) đang rảnh và sẵn sàng · Trạng thái video: lượt dựng trước thất bại trước khi xong tập đầu.`;
+          $(`p${n}MachineNote`).textContent = srv.issue ? "Đây là lần cập nhật gần nhất." : liveSt.resumable
+            ? "Lượt trước bị gián đoạn. Có thể tiếp tục từ tập đã lưu."
+            : "Lượt trước đã dừng. Máy hiện có thể nhận lệnh mới.";
           $(`p${n}MachineNote`).classList.remove("hidden");
         } else {
           $(`p${n}MachineNote`).classList.add("hidden");
         }
 
         const rawErr = liveSt.error_detail || liveSt.error || liveSt.message || "";
-        $(`p${n}Sub`).textContent = isErr ? (liveSt.error_summary || humanizeErrorVi(rawErr, curName)) : (liveSt.message || "");
+        $(`p${n}Sub`).textContent = isErr && /ghép lời với hình|thiếu hình khớp/i.test(rawErr)
+          ? "Thiếu cảnh khớp với lời đọc. Kiểm tra nguồn rồi chạy lại để máy chọn lại cảnh."
+          : isErr ? (liveSt.error_summary || humanizeErrorVi(rawErr, curName)) : (liveSt.message || "");
         $(`errDrawer${n}`).classList.toggle("hidden", !(isErr && rawErr));
         $(`errDetail${n}`).textContent = rawErr;
 
+        $(`btnRetry${n}`).textContent = cur === 1 ? "Sửa nguồn và thử lại" : "Kiểm tra và chạy lại";
         const canRes = Boolean(isErr && !srv.busy && liveSt.resumable && liveSt.anime);
         $(`btnResume${n}`).classList.toggle("hidden", !canRes);
         $(`btnRetry${n}`).classList.toggle("hidden", !(isErr && !srv.busy && !liveSt.resumable && liveSt.anime));
         const watchBtn = $(`btnWatchFromJob${n}`);
         if (watchBtn) {
-          const histMatch = isDone ? [...(s1.data?.completed || []), ...(s2.history || [])].find(c => c.youtube_url && String(c.anime || "").toLowerCase() === String(liveSt.anime || "").toLowerCase()) : null;
+          const histMatch = isDone && liveSt.publish_mode !== "preview" ? [...(s1.data?.completed || []), ...(s2.history || [])].find(c => c.youtube_url && String(c.anime || "").toLowerCase() === String(liveSt.anime || "").toLowerCase()) : null;
           const jobYtUrl = liveSt.youtube_url || histMatch?.youtube_url || "";
           const jobYtId = _extractYtId(jobYtUrl);
           watchBtn.classList.toggle("hidden", !(isDone && jobYtId));
@@ -2178,7 +2357,7 @@
         }
         const revBtn = $(`btnReviewFromJob${n}`);
         if (revBtn) {
-          const revHit = isDone ? [...(s1.data?.completed || []), ...(s2.history || [])].find(c => (c.review_id || c._demo_review) && String(c.anime || "").toLowerCase() === String(liveSt.anime || "").toLowerCase()) : null;
+          const revHit = isDone && liveSt.publish_mode !== "preview" ? [...(s1.data?.completed || []), ...(s2.history || [])].find(c => (c.review_id || c._demo_review) && String(c.anime || "").toLowerCase() === String(liveSt.anime || "").toLowerCase()) : null;
           revBtn.classList.toggle("hidden", !revHit);
           if (revHit) {
             revBtn.dataset.jobId = revHit.review_id || revHit.id;
@@ -2190,6 +2369,7 @@
         $(`p${n}StepsSum`).textContent = `Xem toàn bộ 7 bước (${isDone ? 7 : cur}/7)`;
         $(`steps${n}`).innerHTML = SEVEN_STEPS.map((name, i) => {
           const stIdx = i + 1;
+          if (stIdx === 7 && liveSt.publish_mode === "preview") name = "Đóng gói MP4 xem trước";
           let cls = "st-item";
           if (isDone || stIdx < cur) cls += " done";
           else if (stIdx === cur && srv.busy) cls += " active";
@@ -2283,8 +2463,14 @@
     async function pollCloudServer(srv, force = false) {
       const now = Date.now();
       const hasKey = !!getKey();
-      const minGap = hasKey ? 10000 : 45000;
+      const minGap = hasKey ? 10000 : 30000;
       if (!force && (now - srv.lastCheck) < minGap) return;
+      if (srv.polling) return srv.polling;
+      srv.polling = pollCloudData(srv,force,hasKey,now).finally(()=>{srv.polling=null;});
+      return srv.polling;
+    }
+
+    async function pollCloudData(srv, force, hasKey, now) {
       srv.lastCheck = now;
 
       if (srv.slot === 2) {
@@ -2295,7 +2481,7 @@
               if (f && f.content) return JSON.parse(_decodeGhBase64(f.content));
             } catch (_) {}
           }
-          const r = await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/${path}?t=${Date.now()}`);
+          const r = await fetchTimed(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/${path}?t=${Date.now()}`);
           return r.ok ? r.json() : null;
         };
         loadRepoJson("done_history.json").then(d => { if (Array.isArray(d)) { s2.history = d; renderMergedCompleted(); } }).catch(() => {});
@@ -2304,7 +2490,18 @@
 
       const n = srv.slot;
       try {
-        const runsData = await ghApi(`/actions/workflows/${srv.wf}/runs?per_page=6`);
+        // Unauthenticated polling shares an API budget. Read the small status
+        // file often, and only refresh the workflow list when it matters.
+        let raw = null;
+        if (!hasKey) {
+          try { raw = await readPublicStatus(srv); } catch {}
+        }
+        const cached = !hasKey && !force && srv.runs && now - srv.runsAt < 180000
+          && String(raw?.run_id) === String(srv.run?.id) && (raw?.status==="running") === !!srv.busy;
+        const runsData = cached ? srv.runs : await ghApi(`/actions/workflows/${srv.wf}/runs?per_page=6`);
+        if (!Array.isArray(runsData?.workflow_runs)) throw new Error("Không đọc được danh sách tác vụ.");
+        if (!cached) { srv.runs=runsData; srv.runsAt=now; }
+        srv.issue = "";
         srv.unlocked = true;
         srv.online = true;
         const allRuns = runsData.workflow_runs || [];
@@ -2314,24 +2511,28 @@
         const queuedCnt = activeRuns.filter(r => r.id !== runningNow?.id).length;
         const focusRun = runningNow || allRuns[0] || null;
 
+        if (focusRun && srv.lastRunAtSubmit !== focusRun.id) srv.submittedUntil = 0;
         srv.run = focusRun;
         srv.activeIds = activeRuns.map(r => r.id);
         srv.busy = activeRuns.length > 0;
         if (!srv.busy) srv.stopping = false;
         srv.runId = runningNow ? runningNow.id : null;
 
-        let liveSt = null;
-        try {
-          if (hasKey) {
+        let liveSt = raw;
+        if (hasKey) {
+          try {
             const stFile = await ghApi(`/contents/${srv.statusFile}?ref=s2-status`);
-            if (stFile && stFile.content) liveSt = JSON.parse(_decodeGhBase64(stFile.content));
-          } else {
-            const sr = await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/s2-status/${srv.statusFile}?t=${Date.now()}`);
-            if (sr.ok) liveSt = await sr.json();
-          }
-        } catch (_) {}
+            if (stFile?.content) liveSt = JSON.parse(_decodeGhBase64(stFile.content));
+          } catch { try { liveSt = await readPublicStatus(srv); } catch {} }
+        }
+        if (focusRun && String(liveSt?.run_id) === String(focusRun.id) && !srv.busy
+            && (liveSt.status === "running" || (liveSt.status==="done" && focusRun.conclusion!=="success"))) {
+          // An interrupted runner can leave a permanent "running" snapshot.
+          liveSt = {...liveSt, status:"error", error_summary:focusRun.conclusion==="cancelled"
+            ? "Lượt dựng đã dừng." : "Lượt dựng đã kết thúc nhưng chưa xác nhận được kết quả. Mở nhật ký để kiểm tra."};
+        }
 
-        const localDismiss = localStorage.getItem(`akame_dismiss_s${n}`) || "";
+        const localDismiss = prefs.getItem(`akame_dismiss_s${n}`) || "";
         const remoteDismiss = String(liveSt?.dismissed_run_id || "");
         const isDismissed = Boolean(
           !srv.busy && focusRun &&
@@ -2364,19 +2565,27 @@
 
         renderCloudLiveCard(srv, matchLive ? liveSt : null, isDismissed ? null : focusRun, queuedCnt, activeGhStep, allRuns);
       } catch (err) {
-        if (err && err.status === 404) {
-          srv.unlocked = false; srv.online = false; srv.busy = false; srv.activeIds = [];
-          $(`dotS${n}`).className = "dot warn";
-          $(`txtS${n}`).textContent = "Đang khởi tạo trên GitHub";
-          $(`progCard${n}`).classList.add("hidden");
-        } else if (err && err.status === 403 && !hasKey) {
-          $(`dotS${n}`).className = "dot warn";
-          $(`txtS${n}`).textContent = "Dán mã GitHub để cập nhật nhanh";
-        } else {
-          $(`dotS${n}`).className = "dot warn";
-          $(`txtS${n}`).textContent = "Chờ kết nối GitHub";
-        }
+        srv.unlocked = srv.online = false;
+        srv.activeIds = [];
+        srv.issue = err.status===403 || err.status===429 ? err.message : "Chưa kết nối được GitHub.";
+        $(`dotS${n}`).className = "dot warn";
+        $(`txtS${n}`).textContent = "Chưa xác nhận trạng thái";
+        try {
+          const st = await readPublicStatus(srv);
+          if (st && /^\d+$/.test(String(st.run_id)) && ["running","done","error"].includes(st.status)) {
+            srv.busy = st.status==="running";
+            srv.live = st;
+            srv.issue += " Đang hiển thị bản cập nhật gần nhất.";
+            renderCloudLiveCard(srv,st,{id:st.run_id,html_url:`https://github.com/${GH_OWNER}/${GH_REPO}/actions/runs/${st.run_id}`});
+          }
+        } catch {}
       }
+    }
+
+    async function readPublicStatus(srv) {
+      const r = await fetchTimed(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/s2-status/${srv.statusFile}?t=${Date.now()}`, {}, 7000);
+      if (!r.ok) throw new Error("Thiếu trạng thái máy");
+      return r.json();
     }
 
     async function pollServer1(force = false) { return pollCloudServer(s1, force); }
@@ -2398,7 +2607,10 @@
       const onlineCnt = (s1.unlocked ? 1 : 0) + (s2.unlocked ? 1 : 0);
 
       // 1. Topbar live status pill
-      if (s1.busy && s2.busy) {
+      if (!onlineCnt && (s1.issue || s2.issue)) {
+        $("topDot").className = "dot warn";
+        $("topStatus").textContent = "Chờ kết nối lại";
+      } else if (s1.busy && s2.busy) {
         $("topDot").className = "dot running";
         const p1 = s1.live ? `${s1.live.percent}%` : "chạy";
         const p2 = s2.live ? `${s2.live.percent}%` : "chạy";
@@ -2446,6 +2658,7 @@
       // 4. Primary CTA state
       const targetBusy = (target === "live" && s1.busy) || (target === "cloud" && s2.busy);
       const isAuto = !!studioCfg.auto_pick_mode;
+      if (!$("pickModal").classList.contains("hidden")) syncPickForm();
       syncManualForm();
       if (!isAuto) {
         $("btnRunNow").disabled = false;
@@ -2458,7 +2671,7 @@
           : (target === "live" ? "Tự chọn phim hot (Máy 1 ARM64)" : "Tự chọn phim hot (Máy 2 x64)");
         $("btnHeroSec").textContent = "Chọn trong kho";
       }
-      $("btnClearKey").classList.toggle("hidden", !getKey());
+      showHealth();
     }
 
     function renderTrackedList() {
@@ -2904,9 +3117,7 @@
       $("pickEnd").value = String(initEnd);
       $("pickSrv").value = selectedSrv;
 
-      const defPub = studioCfg.auto_upload
-        ? (String(studioCfg.golden_hour_slot || "auto") === "now" ? "public" : "golden_hour")
-        : "preview";
+      const defPub = "preview";
       const rPub = $("pickPubGroup").querySelector(`input[name="pickPub"][value="${defPub}"]`) || $("pickPubGroup").querySelector(`input[name="pickPub"][value="golden_hour"]`);
       if (rPub) rPub.checked = true;
 
@@ -2930,7 +3141,7 @@
     function closePickModal() { $("pickModal").classList.add("hidden"); }
 
     async function _anilistReq(query, variables = {}) {
-      const res = await fetch("https://graphql.anilist.co", {
+      const res = await fetchTimed("https://graphql.anilist.co", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query, variables }),
@@ -2945,6 +3156,9 @@
       if (seq !== catReqSeq) return;
       catState.loading = false;
       catState.retry = retry;
+      if (listId==="hotGrid" && !catState.query && catState.genre==="TRENDING" && !append) {
+        $("homeHotGrid").innerHTML = '<div class="sec-note">Chưa tải được kho phim. Có thể chọn Nguồn &amp; Link để nhập tên.</div>';
+      }
       if (!append) $(listId).innerHTML = '<div class="sec-note" role="status">Không tải được danh sách phim.</div>';
       $("catSubNote").textContent = append ? "Chưa tải được trang tiếp theo." : "AniList chưa phản hồi.";
       $("loadMoreWrap").classList.remove("hidden");
@@ -3183,10 +3397,10 @@
         switchView("home");
         return;
       }
-      if (!getKey()) {
-        switchView("settings");
-        return toast(`Cần dán mã GitHub vào Cài đặt 1 lần để gửi lệnh cho ${srv.name}.`);
-      }
+      const hold = () => waitForKey(srv,anime,epStart,epEnd,urls,modeOverride,effPub,resumeFlag);
+      if (!getKey()) return hold();
+      if (srv.busy || srv.submittedUntil > Date.now()) return toast(`${srv.name} đang bận hoặc vừa nhận lệnh. Hãy kiểm tra tiến độ.`);
+      if (!["preview","private","public","golden_hour"].includes(effPub)) return toast("Chọn lại chế độ đăng.");
       isSubmittingJob = true;
       syncAllStatuses();
       try {
@@ -3203,13 +3417,26 @@
             resume: resumeFlag ? "true" : "false",
           }
         });
-        localStorage.removeItem(`akame_dismiss_s${srv.slot}`);
+        pendingJob = null;
+        $("pendingBox").classList.add("hidden");
+        srv.submittedUntil = Date.now()+45000;
+        srv.lastRunAtSubmit = srv.run?.id;
+        const key = "akame_source_s"+srv.slot;
+        if (urls) session.setItem(key, JSON.stringify({anime:anime||"Anime Tu Dong",start:epStart,end:epEnd,urls}));
+        else session.removeItem(key);
+        prefs.removeItem(`akame_dismiss_s${srv.slot}`);
         toast(anime ? `${srv.name} (${srv.arch}) đã nhận: ${anime} (${pubModeLabel(effPub)})` : `${srv.name} đã nhận lệnh! Tiến độ hiện sau vài giây.`);
         switchView("home");
         setTimeout(() => pollCloudServer(srv, true).then(syncAllStatuses), 3000);
         setTimeout(() => pollCloudServer(srv, true).then(syncAllStatuses), 8000);
       } catch (err) {
-        toast(`Không gửi được lệnh: ${err.message}`);
+        if ([401,403,404].includes(err.status)) hold();
+        if (!err.status) {
+          srv.submittedUntil = Date.now()+45000;
+          srv.lastRunAtSubmit = srv.run?.id;
+          pollCloudServer(srv,true).then(syncAllStatuses);
+        }
+        toast(`Chưa xác nhận lệnh. ${err.message}`);
       } finally {
         isSubmittingJob = false;
         syncAllStatuses();
@@ -3343,7 +3570,7 @@
           updated_at: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
         };
         await _writeRepoJson(srv.statusFile, "s2-status", idlePayload, `Xóa bộ đang làm dở trên ${srv.name}`);
-        if (latestId) localStorage.setItem(`akame_dismiss_s${n}`, String(latestId));
+        if (latestId) prefs.setItem(`akame_dismiss_s${n}`, String(latestId));
 
         srv.live = null;
         srv.busy = false;
@@ -3528,7 +3755,9 @@
       }
     };
 
-    window.continueSeries = (anime, s, e) => startJob(anime, s, e, "", null, "manual");
+    window.continueSeries = (anime, s, e) => {
+      editRetry({key:selectedSrv, live:{anime, selected_start:s, selected_end:e, source_mode:"search", publish_mode:"preview"}});
+    };
     window.uploadCompleted = async () => toast("Video đang chạy trên Cloud 24/7 — bật chế độ Đăng giờ vàng hoặc mở YouTube Studio để đổi chế độ hiển thị.");
     window.publishGoldenNow = async (jobId, btn) => {
       if (btn) { btn.disabled = true; btn.textContent = "Đang gửi lệnh đăng..."; }
@@ -3571,6 +3800,61 @@
     // Pre-Publish Episode Review Modal (synced beats + clickable audio warnings + YouTube link)
     let reviewData = null;
     let reviewEpIdx = 0;
+    let localVideo = "";
+    $("chooseLocal").onclick = ()=> $("localFiles").click();
+
+    function checkedSeconds(t) {
+      if (typeof t !== "number" || !Number.isFinite(t) || t < 0) throw Error("Mốc thời gian không hợp lệ.");
+      return t;
+    }
+    // Only accept timing, labels and shot data from a local manifest. Never
+    // trust URLs, markup, handlers or account actions in imported JSON.
+    function localEpisode(e, index) {
+      if (!Array.isArray(e?.beats) || !e.beats.length || e.beats.length > 5000)
+        throw Error("Gói này thiếu lời kể theo thời gian.");
+      let last = 0;
+      const beats = e.beats.map(b=>{
+        const start=checkedSeconds(b.start), end=checkedSeconds(b.end);
+        if (end<=start || start<last-.01) throw Error("Các mốc lời kể bị trùng hoặc đảo thứ tự.");
+        last=end;
+        return {start,end,text:String(b.text || ""),visual_evidence:String(b.visual_evidence || ""),
+          match_method:b.match_method==="context"?"context":b.match_method==="refit"?"refit":"direct",
+          shots:(Array.isArray(b.shots)?b.shots:[]).map(c=>({
+            source_start:checkedSeconds(c.source_start),source_end:checkedSeconds(c.source_end)
+          }))};
+      });
+      const warnings=(Array.isArray(e.warnings)?e.warnings:[]).map(w=>({
+        label:String(typeof w==="string"?w:w?.label || "Kiểm tra âm thanh"),
+        start:typeof w?.start==="number"?checkedSeconds(w.start):0
+      }));
+      return {label:String(e.label || `Tập ${index+1}`), beats, warnings, audio_analyzed:!!e.audio_analyzed,
+        audio_note:String(e.audio_note||""), duration_sec:Math.max(last,checkedSeconds(e.duration_sec??last)),
+        frame_alignment:e.frame_alignment};
+    }
+    $("localFiles").onchange = async () => {
+      const files=Array.from($("localFiles").files);
+      $("localFiles").value="";
+      const media=files.find(f=>/\.mp4$/i.test(f.name));
+      const meta=files.find(f=>/\.json$/i.test(f.name));
+      try {
+        if (!media || !meta || files.length!==2) throw Error("Chọn đúng hai tệp MP4 và preview_result.json từ cùng một gói.");
+        if (meta.size>12*1024*1024) throw Error("Tệp dữ liệu quá lớn.");
+        const data=JSON.parse(await meta.text());
+        if (!Array.isArray(data?.review) || !data.review.length || data.review.length>500) throw Error("Tệp không có dữ liệu duyệt theo tập.");
+        if (data.video && data.video!==media.name) throw Error("Tên MP4 không khớp với gói dữ liệu đã chọn.");
+        const episodes=data.review.map(localEpisode);
+        closeReviewModal();
+        localVideo=URL.createObjectURL(media);
+        reviewData={episodes, local:true, anime:String(data.anime||media.name)};
+        $("reviewTitle").textContent=reviewData.anime;
+        $("reviewSub").textContent="Bản trên thiết bị · Chọn một câu để phát từ đúng mốc.";
+        $("reviewModal").classList.remove("hidden");
+        $("localStatus").textContent="";
+        renderReviewEpisode(0);
+      } catch(err) {
+        $("localStatus").textContent=err instanceof SyntaxError?"Tệp JSON bị lỗi. Hãy dùng dữ liệu trong gói xem trước.":err.message;
+      }
+    };
 
     function _fmtMmSs(sec) {
       const s = Math.max(0, Math.floor(Number(sec || 0)));
@@ -3587,7 +3871,7 @@
         if (d > 0) off += d;
         else if (e.beats?.length) off += Number(e.beats[e.beats.length - 1].end || 0);
       }
-      return Math.floor(off);
+      return off;
     }
 
     function renderReviewEpisode(idx) {
@@ -3600,7 +3884,7 @@
 
       const ytIdRev = _extractYtId(reviewData.youtube_id || reviewData.youtube_url || "");
       const ytUrlRev = reviewData.youtube_url || (ytIdRev ? `https://youtu.be/${ytIdRev}` : "");
-      const vidSrc = ep.demo_video_url || ep.video_url || "";
+      const vidSrc = reviewData.local ? localVideo : ep.demo_video_url || ep.video_url || "";
       const epOff = _epStartOffset(reviewEpIdx);
       const playerHtml = vidSrc || (IS_DEMO && ep.has_video)
         ? `<video id="reviewPlayer" class="rev-video" controls playsinline src="${escA(vidSrc)}"></video>`
@@ -3619,7 +3903,7 @@
         </div>`;
       } else if (ep.warnings && ep.warnings.length) {
         const wBtns = ep.warnings.map((w) =>
-          `<button type="button" class="rev-warn-btn" data-t="${w.start}" onclick="window.seekReviewTo(${w.start})">⚠ ${_fmtMmSs(w.start)} · ${esc(w.label)}</button>`
+          `<button type="button" class="rev-warn-btn" data-t="${Number(w.start)||0}" onclick="window.seekReviewTo(${Number(w.start)||0})">⚠ ${_fmtMmSs(w.start)} · ${esc(typeof w==="string"?w:w.label)}</button>`
         ).join("");
         audioHtml = `<div class="rev-audio-box">
           <div class="rev-audio-head"><span class="pill pill-warn">Cần nghe lại (${ep.warnings.length} đoạn)</span><span class="sec-note">Bấm để nhảy thẳng tới đoạn lỗi</span></div>
@@ -3634,14 +3918,15 @@
 
       const beatsHtml = (ep.beats || []).length
         ? ep.beats.map((b, bi) =>
-            `<button type="button" class="rev-beat" data-bi="${bi}" data-start="${b.start}" data-end="${b.end}" onclick="window.seekReviewTo(${b.start})">
+            `<button type="button" class="rev-beat" data-bi="${bi}" data-context="${b.match_method==="context"}" data-start="${Number(b.start)||0}" data-end="${Number(b.end)||0}" onclick="window.seekReviewTo(${Number(b.start)||0})">
               <span class="rev-ts">${_fmtMmSs(b.start)}</span>
-              <span>${esc(b.text)}${b.shots?.length ? `<small class="sec-note" style="display:block;margin-top:4px">Cảnh nguồn ${b.shots.map(s => _fmtMmSs(s.source_start) + "–" + _fmtMmSs(s.source_end)).join(" · ")}${b.visual_evidence ? " · " + esc(b.visual_evidence) : ""}</small>` : ""}</span>
+              <span>${b.match_method==="context"?'<span class="pill pill-warn">Cần duyệt</span> ':b.match_method==="refit"?'<span class="pill pill-info">Đã cân cảnh</span> ':""}${esc(b.text)}${b.shots?.length ? `<small class="sec-note" style="display:block;margin-top:4px">Cảnh nguồn ${b.shots.map(s => _fmtMmSs(s.source_start) + "–" + _fmtMmSs(s.source_end)).join(" · ")}${b.visual_evidence ? " · " + esc(b.visual_evidence) : ""}</small>` : ""}</span>
             </button>`
           ).join("")
         : `<div class="sec-note">Không tìm thấy lời kể có mốc thời gian cho tập này.</div>`;
 
-      const footHtml = ytUrlRev
+      const needsReview = (ep.beats||[]).filter(b=>b.match_method==="context").length;
+      const footHtml = reviewData.local ? "" : ytUrlRev
         ? `<div class="rev-foot"><span class="pill pill-ok">${reviewData.privacy === "private" ? "Bản Riêng tư trên YouTube" : "Đã đăng YouTube"}</span><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="${escA(ytUrlRev)}" target="_blank" rel="noopener">Mở YouTube ↗</a>${ytIdRev ? `<a class="btn btn-secondary btn-sm" href="https://studio.youtube.com/video/${encodeURIComponent(ytIdRev)}/edit" target="_blank" rel="noopener">Mở YouTube Studio ↗</a>` : ""}</div></div>`
         : (IS_DEMO
             ? `<div class="rev-foot">
@@ -3664,15 +3949,27 @@
           ? `<p class="sec-note">Đã đối chiếu hình xuất với phim gốc tại ${Number(ep.frame_alignment.checked)} trong ${Number(ep.frame_alignment.total_shots)} cảnh.</p>` : ""}
         <div>
           <div class="sec-note" style="margin-bottom:6px"><strong>Lời kể khớp theo thời điểm</strong> — bấm vào bất kỳ câu nào để nhảy đúng mốc:</div>
+          ${needsReview ? `<label class="check-inline"><input id="onlyFlagged" type="checkbox"> Chỉ xem ${needsReview} câu có cảnh cần duyệt</label>` : ""}
           <div id="reviewBeats" class="rev-beats">${beatsHtml}</div>
         </div>
         ${footHtml}
       `;
 
+      $("onlyFlagged")?.addEventListener("change", ev=>{
+        $("reviewBeats").querySelectorAll(".rev-beat").forEach(btn=>btn.classList.toggle("hidden",ev.target.checked && btn.dataset.context!=="true"));
+      });
       const vp = $("reviewPlayer");
       if (vp) {
+        const offset=reviewData.local?epOff:0;
+        if (reviewData.local) {
+          vp.addEventListener("loadedmetadata", ()=>{
+            if (offset<vp.duration) vp.currentTime=offset;
+            else $("reviewSub").textContent="Video ngắn hơn dữ liệu duyệt. Kiểm tra lại hai tệp.";
+          }, {once:true});
+          vp.addEventListener("error", ()=>{ if (vp.hasAttribute("src")) $("reviewSub").textContent="Trình duyệt không phát được MP4 này."; });
+        }
         vp.addEventListener("timeupdate", () => {
-          const t = vp.currentTime || 0;
+          const t = (vp.currentTime || 0)-offset;
           const nodes = $("reviewBeats")?.querySelectorAll(".rev-beat") || [];
           nodes.forEach(n => {
             const st = Number(n.dataset.start || 0), en = Number(n.dataset.end || 0);
@@ -3690,7 +3987,7 @@
       const ytFrame = $("reviewYtFrame");
       const ytIdRev = _extractYtId(reviewData?.youtube_id || reviewData?.youtube_url || "");
       if (vp) {
-        try { vp.currentTime = target; } catch (_) {}
+        try { vp.currentTime = target + (reviewData.local ? _epStartOffset(reviewEpIdx) : 0); } catch (_) {}
         vp.play().catch(() => {});
       } else if (ytFrame && ytIdRev) {
         const absSec = Math.max(0, Math.floor(_epStartOffset(reviewEpIdx) + target));
@@ -3721,7 +4018,7 @@
             } catch (_) {}
           }
           if (!loaded) {
-            const r = await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/s2-status/reviews/${encodeURIComponent(reviewId)}.json?t=${Date.now()}`);
+            const r = await fetchTimed(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/s2-status/reviews/${encodeURIComponent(reviewId)}.json?t=${Date.now()}`);
             if (r.ok) loaded = await r.json();
           }
           if (!loaded || !loaded.episodes?.length) {
@@ -3740,7 +4037,42 @@
       if (vp) { vp.pause(); vp.removeAttribute("src"); vp.load(); }
       const ytFrame = $("reviewYtFrame");
       if (ytFrame) ytFrame.src = "about:blank";
+      if (localVideo) { URL.revokeObjectURL(localVideo); localVideo=""; }
       $("reviewModal").classList.add("hidden");
+    }
+
+    function priorSource(srv) {
+      const st = srv.live;
+      if (st.source_mode === "search") return "";
+      try {
+        const saved = JSON.parse(session.getItem("akame_source_s"+srv.slot));
+        if (saved && saved.anime === st.anime && Number(saved.start) === Number(st.selected_start)
+            && Number(saved.end) === Number(st.selected_end)) return saved.urls;
+      } catch {}
+      return "";
+    }
+
+    function editRetry(srv) {
+      const st = srv.live;
+      if (!st?.anime || srv.busy || isSubmittingJob) return;
+      const links = priorSource(srv);
+      $("mUrls").value = "";
+      syncManualForm();
+      $("mName").value = st.anime;
+      $("mSrv").value = srv.key;
+      $("mStart").value = String(st.selected_start || 1);
+      $("mEnd").value = String(st.selected_end || st.selected_start || 1);
+      $("mAllAired").checked = st.selected_end === 0;
+      requireLinks = st.source_mode==="links";
+      $("mUrls").value = links;
+      const radios = Array.from(document.querySelectorAll('input[name="manPub"]'));
+      (radios.find(r=>r.value===st.publish_mode) || radios.find(r=>r.value==="preview")).checked=true;
+      switchView("sources");
+      syncManualForm();
+      if (!links && (st.source_mode==="links" || st.step===1)) {
+        $("mUrls").focus();
+        toast("Chưa có link trong thẻ này. Dán lại nguồn để tránh tìm nhầm phim.");
+      } else toast("Đã điền lại thông tin. Kiểm tra nguồn và chế độ đăng trước khi gửi.");
     }
 
     async function handleResumeCloud(srv) {
@@ -3771,7 +4103,9 @@
           toast("Không tìm thấy thông tin tác vụ cần tiếp tục.");
           return;
         }
-        await startJob(st.anime, st.selected_start || 1, st.selected_end || 0, "", srv.key, "manual", st.publish_mode || "private", true);
+        const links = priorSource(srv);
+        if (st.source_mode==="links" && !links) return editRetry(srv);
+        await startJob(st.anime, st.selected_start || 1, st.selected_end || 0, links, srv.key, "manual", st.publish_mode || "preview", true);
       } catch (e) {
         toast(`Không thể tiếp tục: ${e.message}`);
       } finally {
@@ -3872,11 +4206,7 @@
       window.openPreview(b.dataset.ytId, b.dataset.title, b.dataset.ytUrl, b.dataset.priv);
     };
     $("btnResume1").onclick = () => handleResumeCloud(s1);
-    $("btnRetry1").onclick = () => {
-      if (isResuming || !s1.live?.anime) return;
-      const st = s1.live;
-      startJob(st.anime, st.selected_start || 1, st.selected_end || 0, "", "live", "manual", st.publish_mode || "private", false);
-    };
+    $("btnRetry1").onclick = () => editRetry(s1);
     $("btnReviewFromJob1").onclick = () => window.openReviewModal($("btnReviewFromJob1").dataset.jobId, $("btnReviewFromJob1").dataset.anime);
     $("btnReplace1").onclick = () => openReplaceModal(s1);
     $("btnDiscard1").onclick = () => discardCloudJob(s1);
@@ -3886,11 +4216,7 @@
       window.openPreview(b.dataset.ytId, b.dataset.title, b.dataset.ytUrl, b.dataset.priv);
     };
     $("btnResume2").onclick = () => handleResumeCloud(s2);
-    $("btnRetry2").onclick = () => {
-      if (isResuming || !s2.live?.anime) return;
-      const st = s2.live;
-      startJob(st.anime, st.selected_start || 1, st.selected_end || 0, "", "cloud", "manual", st.publish_mode || "golden_hour", false);
-    };
+    $("btnRetry2").onclick = () => editRetry(s2);
     $("btnReviewFromJob2").onclick = () => window.openReviewModal($("btnReviewFromJob2").dataset.jobId, $("btnReviewFromJob2").dataset.anime);
     $("btnReplace2").onclick = () => openReplaceModal(s2);
     $("btnDiscard2").onclick = () => discardCloudJob(s2);
@@ -3913,9 +4239,7 @@
     };
 
     $("btnCheckNewEps").onclick = async () => {
-      if (getKey()) return startJob("", 1, Number(studioCfg.ep_count ?? 0), "", "cloud", "check_new_eps");
-      switchView("settings");
-      toast("Dán mã GitHub vào mục Cài đặt 1 lần để kiểm tra tập mới trên Cloud 24/7.");
+      return startJob("", 1, Number(studioCfg.ep_count ?? 0), "", "cloud", "check_new_eps");
     };
 
     $("pickStart").addEventListener("input", syncPickForm);
@@ -3923,6 +4247,8 @@
     $("pickSrv").addEventListener("change", syncPickForm);
     $("pickPubGroup").addEventListener("change", syncPickForm);
 
+    $("mName").addEventListener("input", ()=>{ requireLinks=false; syncManualForm(); });
+    $("mUrls").addEventListener("input", syncManualForm);
     $("mStart").addEventListener("input", syncManualForm);
     $("mEnd").addEventListener("input", syncManualForm);
     $("mAllAired").addEventListener("change", syncManualForm);
@@ -3940,7 +4266,7 @@
       const v = validateEpRange($("pickStart").value, $("pickEnd").value, false);
       if (!v.ok) { syncPickForm(); return toast(v.error); }
       const srv = $("pickSrv").value || "auto";
-      const pub = syncPublishGroup("pickPubGroup", "pickPubNote", srv, "pickPub");
+      const pub = syncPublishGroup("pickPubGroup", "pickPubNote", "pickPub");
       closePickModal();
       startJob(pickTarget.title, v.s, v.e, "", srv, "manual", pub);
     };
@@ -3974,14 +4300,30 @@
             : `Đã khóa khung giờ vàng tự đăng lúc ${v} giờ VN (tắt chuông).`);
       saveSharedConfig({ golden_hour_slot: v }, msg);
     };
-    $("btnSaveKey").onclick = () => {
+    $("btnSaveKey").onclick = async () => {
       const v = $("inKey").value.trim();
       if (!v) return toast("Hãy dán mã GitHub vào ô trước.");
-      localStorage.setItem(KEY_STORE, v); $("inKey").value = "";
-      toast("Đã lưu mã 2 Máy chủ Đám mây 24/7 ✓");
-      Promise.all([pollServer1(true), pollServer2(true)]).then(syncAllStatuses);
+      $("btnSaveKey").disabled = true;
+      $("keyNote").textContent = "Đang kiểm tra mã với GitHub…";
+      try {
+        const result = await ghApi("/actions/workflows?per_page=10","GET",null,v);
+        if (!Array.isArray(result.workflows)) throw new Error("Chưa đọc được GitHub Actions.");
+        temporaryKey = !prefs.setItem(KEY_STORE,v);
+        keyIssue = "";
+        $("inKey").value = "";
+        $("btnSaveKey").disabled=false;
+        syncAllStatuses();
+        toast(temporaryKey ? "Trình duyệt chặn lưu. Mã chỉ dùng trong thẻ này." : "Đã kiểm tra kết nối GitHub. Có thể xem trạng thái máy.");
+        Promise.all([pollServer1(true),pollServer2(true)]).then(syncAllStatuses);
+      } catch(err) {
+        $("keyNote").textContent = "Chưa lưu mã. "+err.message;
+        toast($("keyNote").textContent);
+      } finally { $("btnSaveKey").disabled=false; }
     };
-    $("btnClearKey").onclick = () => { localStorage.removeItem(KEY_STORE); toast("Đã xóa mã điều khiển GitHub."); syncAllStatuses(); };
+    $("btnClearKey").onclick = () => {
+      prefs.removeItem(KEY_STORE); keyIssue = ""; temporaryKey=false; $("inKey").value="";
+      toast("Đã xóa mã điều khiển GitHub."); syncAllStatuses();
+    };
 
     $("fSearch").onsubmit = (e) => {
       e.preventDefault();
@@ -3991,12 +4333,13 @@
     };
     $("pMan").onsubmit = (e) => {
       e.preventDefault();
+      if (!syncManualForm()) return;
       const allAired = $("mAllAired").checked;
       const v = validateEpRange($("mStart").value, $("mEnd").value, allAired);
       if (!v.ok) { syncManualForm(); return toast(v.error); }
       const srv = $("mSrv").value || "auto";
-      const pub = syncPublishGroup("manPubGroup", "manPubNote", srv, "manPub");
-      startJob($("mName").value.trim(), v.s, allAired ? 0 : v.e, $("mUrls").value.trim(), srv, "manual", pub);
+      const pub = syncPublishGroup("manPubGroup", "manPubNote", "manPub");
+      startJob($("mName").value.trim(), v.s, allAired ? 0 : v.e, sourceLines().join("\n"), srv, "manual", pub);
     };
     $("btnCloseModal").onclick = closeModal;
     $("videoModal").onclick = (e) => { if (e.target === $("videoModal")) closeModal(); };
@@ -4128,8 +4471,12 @@
       bootDemoFixtures();
     } else {
       loadSharedConfigFromGitHub();
-      tick().then(() => loadCatalog("", "TRENDING"));
-      setInterval(tick, 12000);
+      // A slow GitHub request must not delay or overwrite an active catalogue search.
+      loadCatalog("", "TRENDING");
+      tick();
+      setInterval(()=>{ if (!document.hidden) tick(); }, 12000);
+      document.addEventListener("visibilitychange", ()=>{ if (!document.hidden) tick(); });
+      window.addEventListener("online", ()=> $("retryNet").click());
     }
   </script>
 </body>
