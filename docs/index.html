@@ -2287,9 +2287,13 @@
       if (liveSt) {
         const isDone = liveSt.status === "done";
         const isErr = liveSt.status === "error";
-        card.className = "job-card" + (isDone ? " is-done" : isErr ? " is-error" : "");
-        $(`p${n}StatePill`).className = "pill " + (isDone ? "pill-ok" : isErr ? "pill-danger" : srv.stopping ? "pill-warn" : "pill-info");
-        $(`p${n}StatePill`).textContent = isDone ? "Hoàn thành" : isErr ? "Gặp lỗi" : srv.stopping ? "Đang dừng" : (queuedCnt ? `Đang xử lý (+${queuedCnt} chờ)` : "Đang xử lý");
+        const previousError = isErr && !srv.busy && !srv.issue;
+        const rawErr = liveSt.error_detail || liveSt.error || liveSt.message || "";
+        const oldMuxError = /số khung hình khi xuất khác lịch cắt theo lời/i.test(rawErr);
+        const muxError = oldMuxError || /khung hình theo lịch cắt|thời gian hình không khớp|thời lượng tiếng và hình lệch/i.test(rawErr);
+        card.className = "job-card" + (isDone ? " is-done" : previousError ? " is-idle" : isErr ? " is-error" : "");
+        $(`p${n}StatePill`).className = "pill " + (isDone ? "pill-ok" : previousError ? "pill-warn" : isErr ? "pill-danger" : srv.stopping ? "pill-warn" : "pill-info");
+        $(`p${n}StatePill`).textContent = isDone ? "Hoàn thành" : previousError ? "Lượt trước bị lỗi" : isErr ? "Gặp lỗi" : srv.stopping ? "Đang dừng" : (queuedCnt ? `Đang xử lý (+${queuedCnt} chờ)` : "Đang xử lý");
 
         $(`p${n}Title`).textContent = liveSt.anime || srv.name;
         const pct = isDone ? 100 : (liveSt.percent || 5);
@@ -2319,21 +2323,23 @@
         });
 
         const cur = Number(liveSt.step || 1);
-        const curName = cur === 4 && isErr && /ghép lời với hình|thiếu hình khớp/i.test(liveSt.error_detail || "")
+        const curName = isErr && muxError ? "Ghép hình với lời đọc" : cur === 4 && isErr && /ghép lời với hình|thiếu hình khớp/i.test(liveSt.error_detail || "")
           ? "Chọn cảnh theo lời" : cur === 7 && liveSt.publish_mode === "preview" ? "Đóng gói MP4 xem trước" : SEVEN_STEPS[Math.min(Math.max(cur - 1, 0), SEVEN_STEPS.length - 1)];
         $(`p${n}StepNow`).textContent = isDone ? "Đã hoàn thành tất cả 7 bước" : `Bước ${cur}/7 · ${curName}`;
 
         if (isErr && !srv.busy) {
           $(`p${n}MachineNote`).textContent = srv.issue ? "Đây là lần cập nhật gần nhất." : liveSt.resumable
             ? "Lượt trước bị gián đoạn. Có thể tiếp tục từ tập đã lưu."
-            : "Lượt trước đã dừng. Máy hiện có thể nhận lệnh mới.";
+            : `Máy ${n} đang rảnh, có thể nhận lệnh mới.`;
           $(`p${n}MachineNote`).classList.remove("hidden");
         } else {
           $(`p${n}MachineNote`).classList.add("hidden");
         }
 
-        const rawErr = liveSt.error_detail || liveSt.error || liveSt.message || "";
-        $(`p${n}Sub`).textContent = isErr && /ghép lời với hình|thiếu hình khớp/i.test(rawErr)
+        $(`p${n}Sub`).textContent = isErr && oldMuxError
+          ? "Bản cũ ghép thiếu hoặc thừa khung hình. Đã cập nhật cách ghép. Hãy kiểm tra nguồn rồi dựng lại."
+          : isErr && muxError ? rawErr
+          : isErr && /ghép lời với hình|thiếu hình khớp/i.test(rawErr)
           ? "Thiếu cảnh khớp với lời đọc. Kiểm tra nguồn rồi chạy lại để máy chọn lại cảnh."
           : isErr ? (liveSt.error_summary || humanizeErrorVi(rawErr, curName)) : (liveSt.message || "");
         $(`errDrawer${n}`).classList.toggle("hidden", !(isErr && rawErr));
@@ -2430,7 +2436,7 @@
         } else {
           card.className = "job-card is-error";
           $(`p${n}StatePill`).className = "pill pill-danger";
-          $(`p${n}StatePill`).textContent = "Gặp lỗi";
+          $(`p${n}StatePill`).textContent = "Lượt trước bị lỗi";
           $(`p${n}Pct`).textContent = "Lỗi";
           $(`bar${n}`).style.width = "100%";
           $(`bar${n}`).className = "bar-fill error";
@@ -4095,13 +4101,14 @@
       requireLinks = st.source_mode==="links";
       $("mUrls").value = links;
       const radios = Array.from(document.querySelectorAll('input[name="manPub"]'));
-      (radios.find(r=>r.value===st.publish_mode) || radios.find(r=>r.value==="preview")).checked=true;
+      // Reopening a failed automatic job must not silently restore scheduled publishing.
+      radios.find(r=>r.value==="preview").checked=true;
       switchView("sources");
       syncManualForm();
       if (!links && (st.source_mode==="links" || st.step===1)) {
         $("mUrls").focus();
         toast("Chưa có link trong thẻ này. Dán lại nguồn để tránh tìm nhầm phim.");
-      } else toast("Đã điền lại thông tin. Kiểm tra nguồn và chế độ đăng trước khi gửi.");
+      } else toast("Đã chọn xem trước. Kiểm tra nguồn và khoảng tập trước khi gửi.");
     }
 
     async function handleResumeCloud(srv) {
