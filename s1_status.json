@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "error",
   "run_id": "50092966206",
   "anime": "Re:ZERO -Starting Life in Another World- Season 4",
   "step": 3,
@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 25,
-  "message": "AI đang xem cảnh & viết lời kể tiếng Việt tập 2/19...",
+  "message": "Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
   "started_at": "23:20 17/12/2026",
-  "updated_at": "00:19 18/12/2026",
+  "updated_at": "00:20 18/12/2026",
   "logs": [
-    "[23:38:15] Đã đọc 60/165 cụm lời cho tập 1.",
     "[23:38:53] Đã đọc 72/165 cụm lời cho tập 1.",
     "[23:39:31] Đã đọc 84/165 cụm lời cho tập 1.",
     "[23:40:02] Đã đọc 96/165 cụm lời cho tập 1.",
@@ -80,11 +79,12 @@
     "[00:17:25] Đã xuất 240 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[00:18:08] Đang tự kiểm tra lỗi hình & phụ đề tập 1/19...",
     "[00:19:06] Đang đọc lời thoại & chụp khung hình tập 2/19...",
-    "[00:19:30] AI đang xem cảnh & viết lời kể tiếng Việt tập 2/19..."
+    "[00:19:30] AI đang xem cảnh & viết lời kể tiếng Việt tập 2/19...",
+    "[00:20:34] Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_summary": "Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_detail": "ep02 storyboard lỗi cấu trúc sau 2 lần tự sửa: ['Không lặp đoạn giới thiệu trong thân bài hoặc tập tiếp theo.', 'Beat 33 cần ~8.4s hình nhưng chỉ có 1.7s.', 'Tổng số từ quá ngắn (1358 < 1450, cần >=6 phút).']",
   "youtube_url": "",
   "source_mode": "search"
 }
