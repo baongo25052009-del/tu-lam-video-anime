@@ -12,16 +12,17 @@
   "source_verified": false,
   "found_eps": [],
   "missing_eps": [],
-  "downloaded_eps": 0,
+  "downloaded_eps": 1,
   "series_total_eps": 13,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 8,
-  "message": "Đang tải song song 1 tập (9–9)...",
+  "percent": 20,
+  "message": "Đã tải xong tập 9 (1382 MB) — hoàn thành 1/1 tập.",
   "started_at": "12:58 17/12/2026",
-  "updated_at": "12:58 17/12/2026",
+  "updated_at": "12:59 17/12/2026",
   "logs": [
-    "[12:58:23] Đang tải song song 1 tập (9–9)..."
+    "[12:58:23] Đang tải song song 1 tập (9–9)...",
+    "[12:59:19] Đã tải xong tập 9 (1382 MB) — hoàn thành 1/1 tập."
   ],
   "error": "",
   "error_summary": "",
