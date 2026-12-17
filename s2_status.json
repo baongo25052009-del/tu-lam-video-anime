@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "error",
   "run_id": "49987833841",
   "anime": "Reincarnated as a Sword Season 2",
   "step": 3,
@@ -30,11 +30,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 22,
-  "message": "AI đang xem cảnh & viết lời kể tiếng Việt tập 1/12...",
+  "message": "Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
   "started_at": "12:58 17/12/2026",
-  "updated_at": "13:30 17/12/2026",
+  "updated_at": "13:31 17/12/2026",
   "logs": [
-    "[13:15:26] Đã khớp hình với lời 40/40 đoạn của tập 9.",
     "[13:15:27] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 1/1...",
     "[13:15:43] Đã xuất 1/241 cảnh 2K của tập 9.",
     "[13:16:23] Đã xuất 20/241 cảnh 2K của tập 9.",
@@ -73,11 +72,12 @@
     "[13:30:26] Đã tải xong tập 12 (408 MB) — hoàn thành 12/12 tập.",
     "[13:30:27] Đã xác minh & tải 12/12 tập.",
     "[13:30:29] Đang đọc lời thoại & chụp khung hình tập 1/12...",
-    "[13:30:43] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/12..."
+    "[13:30:43] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/12...",
+    "[13:31:36] Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_summary": "Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_detail": "ep01 storyboard lỗi cấu trúc sau 2 lần tự sửa: ['Chỉ có 23 beat — cần tối thiểu 25–40 beat ngắn (8–13s/beat).']",
   "youtube_url": "",
   "source_mode": "search"
 }
