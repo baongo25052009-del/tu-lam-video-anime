@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 27,
-  "message": "Đã xuất 149/240 cảnh 2K của tập 1.",
+  "message": "Đã xuất 159/240 cảnh 2K của tập 1.",
   "started_at": "23:20 17/12/2026",
-  "updated_at": "00:13 18/12/2026",
+  "updated_at": "00:14 18/12/2026",
   "logs": [
-    "[23:29:50] Đã tải xong tập 19 (2409 MB) — hoàn thành 19/19 tập.",
     "[23:29:51] Đã xác minh & tải 19/19 tập.",
     "[23:29:53] Đang đọc lời thoại & chụp khung hình tập 1/19...",
     "[23:30:23] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/19...",
@@ -80,7 +79,8 @@
     "[00:11:29] Đã xuất 110/240 cảnh 2K của tập 1.",
     "[00:12:15] Đã xuất 123/240 cảnh 2K của tập 1.",
     "[00:12:57] Đã xuất 137/240 cảnh 2K của tập 1.",
-    "[00:13:37] Đã xuất 149/240 cảnh 2K của tập 1."
+    "[00:13:37] Đã xuất 149/240 cảnh 2K của tập 1.",
+    "[00:14:17] Đã xuất 159/240 cảnh 2K của tập 1."
   ],
   "error": "",
   "error_summary": "",
