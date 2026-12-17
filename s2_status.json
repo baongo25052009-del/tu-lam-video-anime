@@ -18,10 +18,10 @@
   "series_total_eps": 13,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 74,
-  "message": "Đã xuất 1/241 cảnh 2K của tập 9.",
+  "percent": 75,
+  "message": "Đã xuất 20/241 cảnh 2K của tập 9.",
   "started_at": "12:58 17/12/2026",
-  "updated_at": "13:15 17/12/2026",
+  "updated_at": "13:16 17/12/2026",
   "logs": [
     "[12:58:23] Đang tải song song 1 tập (9–9)...",
     "[12:59:19] Đã tải xong tập 9 (1382 MB) — hoàn thành 1/1 tập.",
@@ -53,7 +53,8 @@
     "[13:14:38] Đã khớp hình với lời 36/40 đoạn của tập 9.",
     "[13:15:26] Đã khớp hình với lời 40/40 đoạn của tập 9.",
     "[13:15:27] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 1/1...",
-    "[13:15:43] Đã xuất 1/241 cảnh 2K của tập 9."
+    "[13:15:43] Đã xuất 1/241 cảnh 2K của tập 9.",
+    "[13:16:23] Đã xuất 20/241 cảnh 2K của tập 9."
   ],
   "error": "",
   "error_summary": "",
