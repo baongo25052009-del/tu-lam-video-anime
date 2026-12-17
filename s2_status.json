@@ -30,11 +30,10 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 26,
-  "message": "Đã xuất 44/187 cảnh 2K của tập 1.",
+  "message": "Đã xuất 52/187 cảnh 2K của tập 1.",
   "started_at": "04:54 18/12/2026",
-  "updated_at": "05:21 18/12/2026",
+  "updated_at": "05:22 18/12/2026",
   "logs": [
-    "[04:55:45] Đã tải xong tập 2 (904 MB) — hoàn thành 3/12 tập.",
     "[04:55:51] Đã tải xong tập 5 (902 MB) — hoàn thành 4/12 tập.",
     "[04:56:02] Đã tải xong tập 4 (1291 MB) — hoàn thành 5/12 tập.",
     "[04:56:21] Đã tải xong tập 6 (906 MB) — hoàn thành 6/12 tập.",
@@ -73,7 +72,8 @@
     "[05:19:50] Đã xuất 13/187 cảnh 2K của tập 1.",
     "[05:20:33] Đã xuất 24/187 cảnh 2K của tập 1.",
     "[05:21:15] Đã xuất 33/187 cảnh 2K của tập 1.",
-    "[05:21:58] Đã xuất 44/187 cảnh 2K của tập 1."
+    "[05:21:58] Đã xuất 44/187 cảnh 2K của tập 1.",
+    "[05:22:43] Đã xuất 52/187 cảnh 2K của tập 1."
   ],
   "error": "",
   "error_summary": "",
