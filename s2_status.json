@@ -27,10 +27,10 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 24,
-  "message": "Đã khớp hình với lời 4/38 đoạn của tập 1.",
+  "percent": 25,
+  "message": "Đã khớp hình với lời 8/38 đoạn của tập 1.",
   "started_at": "23:21 17/12/2026",
-  "updated_at": "23:40 17/12/2026",
+  "updated_at": "23:45 17/12/2026",
   "logs": [
     "[23:21:56] Đang tải song song 10 tập (1–10)...",
     "[23:22:10] Đã tải xong tập 2 (292 MB) — hoàn thành 1/10 tập.",
@@ -58,7 +58,8 @@
     "[23:32:50] Đã đọc 108/117 cụm lời cho tập 1.",
     "[23:33:14] Đã đọc 117/117 cụm lời cho tập 1.",
     "[23:33:31] Đang dò chuyển cảnh và chia hình cho 38 đoạn lời.",
-    "[23:40:37] Đã khớp hình với lời 4/38 đoạn của tập 1."
+    "[23:40:37] Đã khớp hình với lời 4/38 đoạn của tập 1.",
+    "[23:45:03] Đã khớp hình với lời 8/38 đoạn của tập 1."
   ],
   "error": "",
   "error_summary": "",
