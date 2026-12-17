@@ -672,7 +672,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
             raw_files: list[Path] = []
             if raw_urls:
                 for idx, u in enumerate(raw_urls, 1):
-                    rep.update(f"Đang tải tập {idx}/{len(raw_urls)} từ link dán vào...", step=1, percent=7 + int(13 * idx / len(raw_urls)), ep_now=idx)
+                    rep.update(f"Đang tải tập {ep_start+idx-1} từ link {idx}/{len(raw_urls)}...",
+                               step=1, percent=7 + int(13 * (idx-1) / len(raw_urls)), ep_now=idx)
                     dl = download_web_url(u, raw_dir / f"_u{idx:02d}")
                     if not dl:
                         raise RuntimeError(f"Không tải được nguồn ở dòng {idx} (tập {ep_start + idx - 1}).")
@@ -811,7 +812,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         **({"frame_alignment": json.loads(frame_check.read_text(encoding="utf-8"))} if frame_check.is_file() else {}),
                         "ep": idx,
                         "label": f"Tập {found_eps[idx-1]}",
-                        "duration_sec": round(float(beats_out[-1]["end"]), 1) if beats_out else 0.0,
+                        "duration_sec": round(float(t_sb.get("audio_duration") or beats_out[-1]["end"])*30)/30
+                                        if beats_out else 0.0,
                         "has_video": False,
                         "audio_analyzed": bool(audit.get("audio_analyzed")),
                         "audio_note": audit.get("note") or "Chưa phân tích",
