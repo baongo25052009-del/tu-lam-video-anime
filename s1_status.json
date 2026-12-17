@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "error",
   "run_id": "50089289129",
   "anime": "Sintel — Blender Foundation",
   "step": 1,
@@ -17,15 +17,16 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 8,
-  "message": "Đang tải song song 1 tập (1–1)...",
+  "message": "Đã dừng ở bước Tìm & tải phim về vì chưa tải đủ nguồn phim cho khoảng tập đã chọn.",
   "started_at": "22:32 17/12/2026",
   "updated_at": "22:32 17/12/2026",
   "logs": [
-    "[22:32:21] Đang tải song song 1 tập (1–1)..."
+    "[22:32:21] Đang tải song song 1 tập (1–1)...",
+    "[22:32:26] Đã dừng ở bước Tìm & tải phim về vì chưa tải đủ nguồn phim cho khoảng tập đã chọn."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Tìm & tải phim về vì chưa tải đủ nguồn phim cho khoảng tập đã chọn.",
+  "error_summary": "Đã dừng ở bước Tìm & tải phim về vì chưa tải đủ nguồn phim cho khoảng tập đã chọn.",
+  "error_detail": "Không tìm thấy 'Sintel — Blender Foundation' tập 01 — thử gõ tên tiếng Anh/Nhật hoặc dán link web anime trực tiếp.",
   "youtube_url": "",
   "source_mode": "search"
 }
