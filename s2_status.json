@@ -28,9 +28,9 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 25,
-  "message": "Đã khớp hình với lời 20/38 đoạn của tập 1.",
+  "message": "Đã khớp hình với lời 24/38 đoạn của tập 1.",
   "started_at": "23:21 17/12/2026",
-  "updated_at": "23:50 17/12/2026",
+  "updated_at": "23:51 17/12/2026",
   "logs": [
     "[23:21:56] Đang tải song song 10 tập (1–10)...",
     "[23:22:10] Đã tải xong tập 2 (292 MB) — hoàn thành 1/10 tập.",
@@ -62,7 +62,8 @@
     "[23:45:03] Đã khớp hình với lời 8/38 đoạn của tập 1.",
     "[23:48:07] Đã khớp hình với lời 12/38 đoạn của tập 1.",
     "[23:49:03] Đã khớp hình với lời 16/38 đoạn của tập 1.",
-    "[23:50:06] Đã khớp hình với lời 20/38 đoạn của tập 1."
+    "[23:50:06] Đã khớp hình với lời 20/38 đoạn của tập 1.",
+    "[23:51:08] Đã khớp hình với lời 24/38 đoạn của tập 1."
   ],
   "error": "",
   "error_summary": "",
