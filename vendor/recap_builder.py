@@ -590,6 +590,32 @@ def _build_shot_plan(sb: dict) -> list[dict]:
     return shots
 
 
+def _mux_timed_shots(entries, shots, audio, video, vlist):
+    """Mux losslessly. Build the 30 fps timeline from frame numbers, not
+    the rounded millisecond duration in each intermediate MP4 header."""
+    if not entries or len(entries) != len(shots):
+        raise ValueError("Thiếu tệp cảnh khi ghép video.")
+    lines = ["ffconcat version 1.0"]
+    frames = prev_us = 0
+    for path, shot in zip(entries, shots):
+        if type(shot["frames"]) is not int or shot["frames"] <= 0:
+            raise ValueError("Thời lượng cảnh không hợp lệ.")
+        frames += shot["frames"]
+        end_us = (frames*1000000+15)//30
+        escaped = str(Path(path).resolve()).replace("'", "'\\''")
+        lines.extend([f"file '{escaped}'", f"duration {(end_us-prev_us)/1000000:.6f}"])
+        prev_us = end_us
+    vlist.write_text("\n".join(lines)+"\n", encoding="utf-8")
+    # AAC packets and reordered video frames can end at different DTS.
+    # -shortest would discard the last frames on long, multi-cut episodes.
+    run([
+        "ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(vlist),
+        "-i", str(audio), "-map", "0:v:0", "-map", "1:a:0",
+        "-c", "copy", "-sn", "-movie_timescale", "30000", "-video_track_timescale", "30000",
+        "-movflags", "+faststart", str(video),
+    ], timeout=300)
+
+
 def cmd_render(args: argparse.Namespace) -> None:
     import concurrent.futures
 
@@ -738,7 +764,7 @@ def cmd_render(args: argparse.Namespace) -> None:
             "-c:v", "libx264", "-preset", "medium", "-tune", "animation", "-crf", "17",
             "-profile:v", "high", "-level", "5.1",
             "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
-            "-r", "30", "-g", "60", "-bf", "2", "-video_track_timescale", "30000",
+            "-r", "30", "-g", "60", "-bf", "2", "-video_track_timescale", "30000", "-movie_timescale", "30000",
             "-threads", "1",
             str(clip_out),
         ]
@@ -754,7 +780,6 @@ def cmd_render(args: argparse.Namespace) -> None:
             print(f"[SHOT_OK] {done}/{len(shots)}", file=sys.stderr, flush=True)
 
     vlist = clips_dir / "vlist.txt"
-    vlist.write_text("\n".join(f"file '{p}'" for p in concat_entries), encoding="utf-8")
 
     # Audio mixing (voice_master + optional subtle copyright-free BGM at -24dB below voice, YouTube -14 LUFS)
     voice_master = workdir / "voice_master.wav"
@@ -771,15 +796,7 @@ def cmd_render(args: argparse.Namespace) -> None:
     else:
         run(["ffmpeg", "-y", "-v", "error", "-i", str(voice_master), "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(audio_final)], timeout=180)
 
-    # Single-pass lossless mux (zero second video re-encode!)
-    run([
-        "ffmpeg", "-y", "-v", "error",
-        "-f", "concat", "-safe", "0", "-i", str(vlist),
-        "-i", str(audio_final),
-        "-map", "0:v:0", "-map", "1:a:0",
-        "-c:v", "copy", "-c:a", "copy", "-sn", "-shortest", "-movflags", "+faststart",
-        str(out_mp4),
-    ], timeout=300)
+    _mux_timed_shots(concat_entries, shots, audio_final, out_mp4, vlist)
 
     print(json.dumps({
         "status": "rendered",
