@@ -18,8 +18,8 @@
   "series_total_eps": 13,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 53,
-  "message": "Đã đọc 72/144 cụm lời cho tập 9.",
+  "percent": 54,
+  "message": "Đã đọc 84/144 cụm lời cho tập 9.",
   "started_at": "12:58 17/12/2026",
   "updated_at": "13:03 17/12/2026",
   "logs": [
@@ -34,7 +34,8 @@
     "[13:02:20] Đã đọc 36/144 cụm lời cho tập 9.",
     "[13:02:41] Đã đọc 48/144 cụm lời cho tập 9.",
     "[13:03:07] Đã đọc 60/144 cụm lời cho tập 9.",
-    "[13:03:33] Đã đọc 72/144 cụm lời cho tập 9."
+    "[13:03:33] Đã đọc 72/144 cụm lời cho tập 9.",
+    "[13:03:55] Đã đọc 84/144 cụm lời cho tập 9."
   ],
   "error": "",
   "error_summary": "",
