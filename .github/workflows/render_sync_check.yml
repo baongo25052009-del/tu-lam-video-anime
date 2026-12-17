@@ -1,0 +1,41 @@
+name: Kiểm tra đồng bộ hình và tiếng trên hai máy
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, akame-mux-repair]
+    paths:
+      - "vendor/recap_builder.py"
+      - "recap_agent.py"
+      - "test_render_sync.py"
+      - ".github/workflows/render_sync_check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  render-check:
+    name: Kiểm tra ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: Máy 1 ARM64
+            runner: ubuntu-24.04-arm
+          - arch: Máy 2 x64
+            runner: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cài FFmpeg và Pillow cho bài kiểm tra
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --quiet Pillow
+      - name: Dựng thử 2K và đo từng khung, không đăng video
+        run: python -m unittest -v test_scene_fit test_render_sync
