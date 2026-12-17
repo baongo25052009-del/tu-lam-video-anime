@@ -18,8 +18,8 @@
   "series_total_eps": 0,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 70,
-  "message": "Đã khớp hình với lời 28/36 đoạn của tập 1.",
+  "percent": 72,
+  "message": "Đã khớp hình với lời 32/36 đoạn của tập 1.",
   "started_at": "12:51 17/12/2026",
   "updated_at": "13:15 17/12/2026",
   "logs": [
@@ -48,7 +48,8 @@
     "[13:13:24] Đã khớp hình với lời 16/36 đoạn của tập 1.",
     "[13:14:00] Đã khớp hình với lời 20/36 đoạn của tập 1.",
     "[13:14:37] Đã khớp hình với lời 24/36 đoạn của tập 1.",
-    "[13:15:13] Đã khớp hình với lời 28/36 đoạn của tập 1."
+    "[13:15:13] Đã khớp hình với lời 28/36 đoạn của tập 1.",
+    "[13:15:55] Đã khớp hình với lời 32/36 đoạn của tập 1."
   ],
   "error": "",
   "error_summary": "",
