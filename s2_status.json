@@ -27,12 +27,11 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 26,
-  "message": "Đã xuất 97/188 cảnh 2K của tập 1.",
+  "percent": 27,
+  "message": "Đã xuất 112/188 cảnh 2K của tập 1.",
   "started_at": "22:43 17/12/2026",
-  "updated_at": "23:11 17/12/2026",
+  "updated_at": "23:12 17/12/2026",
   "logs": [
-    "[22:43:24] Đang tải song song 10 tập (1–10)...",
     "[22:43:44] Đã tải xong tập 3 (295 MB) — hoàn thành 1/10 tập.",
     "[22:43:46] Đã tải xong tập 1 (293 MB) — hoàn thành 2/10 tập.",
     "[22:43:51] Đã tải xong tập 2 (292 MB) — hoàn thành 3/10 tập.",
@@ -71,7 +70,8 @@
     "[23:09:18] Đã xuất 47/188 cảnh 2K của tập 1.",
     "[23:09:59] Đã xuất 64/188 cảnh 2K của tập 1.",
     "[23:10:39] Đã xuất 81/188 cảnh 2K của tập 1.",
-    "[23:11:30] Đã xuất 97/188 cảnh 2K của tập 1."
+    "[23:11:30] Đã xuất 97/188 cảnh 2K của tập 1.",
+    "[23:12:10] Đã xuất 112/188 cảnh 2K của tập 1."
   ],
   "error": "",
   "error_summary": "",
