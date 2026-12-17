@@ -28,9 +28,9 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 23,
-  "message": "Đã đọc 12/99 cụm lời cho tập 1.",
+  "message": "Đã đọc 24/99 cụm lời cho tập 1.",
   "started_at": "22:43 17/12/2026",
-  "updated_at": "22:47 17/12/2026",
+  "updated_at": "22:48 17/12/2026",
   "logs": [
     "[22:43:24] Đang tải song song 10 tập (1–10)...",
     "[22:43:44] Đã tải xong tập 3 (295 MB) — hoàn thành 1/10 tập.",
@@ -47,7 +47,8 @@
     "[22:44:48] Đang đọc lời thoại & chụp khung hình tập 1/10...",
     "[22:45:20] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/10...",
     "[22:46:29] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/10...",
-    "[22:47:33] Đã đọc 12/99 cụm lời cho tập 1."
+    "[22:47:33] Đã đọc 12/99 cụm lời cho tập 1.",
+    "[22:48:29] Đã đọc 24/99 cụm lời cho tập 1."
   ],
   "error": "",
   "error_summary": "",
