@@ -37,9 +37,9 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 24,
-  "message": "Đã đọc 108/165 cụm lời cho tập 1.",
+  "message": "Đã đọc 120/165 cụm lời cho tập 1.",
   "started_at": "23:20 17/12/2026",
-  "updated_at": "23:40 17/12/2026",
+  "updated_at": "23:41 17/12/2026",
   "logs": [
     "[23:20:54] Đang tải song song 19 tập (1–19)...",
     "[23:21:50] Đã tải xong tập 1 (345 MB) — hoàn thành 1/19 tập.",
@@ -73,7 +73,8 @@
     "[23:38:53] Đã đọc 72/165 cụm lời cho tập 1.",
     "[23:39:31] Đã đọc 84/165 cụm lời cho tập 1.",
     "[23:40:02] Đã đọc 96/165 cụm lời cho tập 1.",
-    "[23:40:36] Đã đọc 108/165 cụm lời cho tập 1."
+    "[23:40:36] Đã đọc 108/165 cụm lời cho tập 1.",
+    "[23:41:03] Đã đọc 120/165 cụm lời cho tập 1."
   ],
   "error": "",
   "error_summary": "",
