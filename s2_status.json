@@ -1,9 +1,9 @@
 {
   "status": "running",
   "run_id": "49987833841",
-  "anime": "Chitose Is in the Ramune Bottle",
-  "step": 7,
-  "step_name": "Ghép đầy đủ & đăng YouTube",
+  "anime": "",
+  "step": 1,
+  "step_name": "Tìm & tải phim về",
   "current_ep": 1,
   "completed_eps": 1,
   "total_eps": 1,
@@ -18,12 +18,11 @@
   "series_total_eps": 13,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 96,
-  "message": "Đang chờ YouTube quét Content ID bản riêng tư (khoảng 7 phút, tự xóa sau khi test)...",
+  "percent": 4,
+  "message": "Bộ Chitose Is in the Ramune Bottle dính bản quyền (Dính bản quyền: bị chặn xem ở Việt Nam) — đã xóa bản test riêng tư, tự bỏ qua và chuyển sang bộ khác!",
   "started_at": "12:58 17/12/2026",
-  "updated_at": "13:26 17/12/2026",
+  "updated_at": "13:27 17/12/2026",
   "logs": [
-    "[13:02:41] Đã đọc 48/144 cụm lời cho tập 9.",
     "[13:03:07] Đã đọc 60/144 cụm lời cho tập 9.",
     "[13:03:33] Đã đọc 72/144 cụm lời cho tập 9.",
     "[13:03:55] Đã đọc 84/144 cụm lời cho tập 9.",
@@ -62,7 +61,8 @@
     "[13:26:03] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
     "[13:26:26] Đang viết tiêu đề & mô tả YouTube thật thu hút...",
     "[13:26:28] Đang đăng bản riêng tư test bản quyền trên YouTube...",
-    "[13:26:52] Đang chờ YouTube quét Content ID bản riêng tư (khoảng 7 phút, tự xóa sau khi test)..."
+    "[13:26:52] Đang chờ YouTube quét Content ID bản riêng tư (khoảng 7 phút, tự xóa sau khi test)...",
+    "[13:27:56] Bộ Chitose Is in the Ramune Bottle dính bản quyền (Dính bản quyền: bị chặn xem ở Việt Nam) — đã xóa bản test riêng tư, tự bỏ qua và chuyển sang bộ khác!"
   ],
   "error": "",
   "error_summary": "",
