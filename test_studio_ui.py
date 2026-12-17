@@ -51,6 +51,10 @@ def exercise(browser, width, failed=False):
             data = {"run_id":"42","status":"error","source_verified":False,"downloaded_eps":0,
                     "found_eps":[],"total_eps":1,"selected_start":1,"selected_end":1,"step":1,
                     "current_ep":1,"publish_mode":"preview","source_mode":"links","anime":FILM,"logs":[]}
+            if path.endswith("s2_status.json"):
+                data.update(step=5, source_verified=True, downloaded_eps=1, found_eps=[1],
+                            source_mode="search", publish_mode="golden_hour",
+                            error_detail="Tập 1: số khung hình khi xuất khác lịch cắt theo lời.")
             if '/contents/' in path:return reply({"content":base64.b64encode(json.dumps(data).encode()).decode()})
             return reply(data)
         if path.endswith("artifacts"):return reply({"artifacts":[],"total_count":0})
@@ -94,6 +98,16 @@ def exercise(browser, width, failed=False):
         print(width, "PASS blocked storage + GitHub failure + offline retry + bad and good key")
         ctx.close()
         return
+    p.wait_for_selector("#btnRetry2")
+    assert p.inner_text("#p2StatePill")=="Lượt trước bị lỗi"
+    assert "Máy 2 đang rảnh" in p.inner_text("#p2MachineNote")
+    assert "Ghép hình với lời đọc" in p.inner_text("#p2StepNow")
+    assert "Đã cập nhật cách ghép" in p.inner_text("#p2Sub")
+    p.locator("#btnRetry2").click()
+    assert p.input_value("#mSrv")=="cloud"
+    assert p.is_checked('input[name="manPub"][value="preview"]')
+    assert not sends
+    p.locator('[data-view="home"]:visible').first.click()
     p.locator("#btnRetry1").click()
     assert p.input_value("#mName")==FILM
     assert p.input_value("#mEnd")=="1"
