@@ -30,11 +30,10 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 26,
-  "message": "Đã khớp hình với lời 32/33 đoạn của tập 1.",
+  "message": "Đã khớp hình với lời 33/33 đoạn của tập 1.",
   "started_at": "22:34 17/12/2026",
   "updated_at": "23:04 17/12/2026",
   "logs": [
-    "[22:34:58] Đang tự tìm bộ phim an toàn bản quyền chưa từng làm...",
     "[22:35:03] Đã chọn bộ an toàn bản quyền: FX Fighter Kurumi-chan (toàn bộ 12 tập đã ra).",
     "[22:35:04] Đang tải song song 12 tập (1–12)...",
     "[22:36:02] Đã tải xong tập 3 (1387 MB) — hoàn thành 1/12 tập.",
@@ -73,7 +72,8 @@
     "[23:01:20] Đã khớp hình với lời 20/33 đoạn của tập 1.",
     "[23:02:37] Đã khớp hình với lời 24/33 đoạn của tập 1.",
     "[23:03:37] Đã khớp hình với lời 28/33 đoạn của tập 1.",
-    "[23:04:33] Đã khớp hình với lời 32/33 đoạn của tập 1."
+    "[23:04:33] Đã khớp hình với lời 32/33 đoạn của tập 1.",
+    "[23:04:58] Đã khớp hình với lời 33/33 đoạn của tập 1."
   ],
   "error": "",
   "error_summary": "",
