@@ -2,8 +2,8 @@
   "status": "running",
   "run_id": "50091902837",
   "anime": "Even the Student Council Has Its Holes!",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 1,
   "completed_eps": 0,
   "total_eps": 10,
@@ -28,11 +28,10 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 27,
-  "message": "Đã xuất 186 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang tự kiểm tra lỗi hình & phụ đề tập 1/10...",
   "started_at": "23:21 17/12/2026",
   "updated_at": "00:05 18/12/2026",
   "logs": [
-    "[23:23:10] Đang đọc lời thoại & chụp khung hình tập 1/10...",
     "[23:23:40] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/10...",
     "[23:27:23] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/10...",
     "[23:28:12] Đã đọc 12/117 cụm lời cho tập 1.",
@@ -71,7 +70,8 @@
     "[00:03:19] Đã xuất 158/186 cảnh 2K của tập 1.",
     "[00:04:03] Đã xuất 172/186 cảnh 2K của tập 1.",
     "[00:04:52] Đã xuất 183/186 cảnh 2K của tập 1.",
-    "[00:05:04] Đã xuất 186 cảnh. Đang ghép tiếng và đối chiếu hình gốc."
+    "[00:05:04] Đã xuất 186 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[00:05:39] Đang tự kiểm tra lỗi hình & phụ đề tập 1/10..."
   ],
   "error": "",
   "error_summary": "",
