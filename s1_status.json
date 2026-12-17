@@ -18,8 +18,8 @@
   "series_total_eps": 0,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 51,
-  "message": "Đã đọc 36/97 cụm lời cho tập 1.",
+  "percent": 53,
+  "message": "Đã đọc 48/97 cụm lời cho tập 1.",
   "started_at": "12:27 17/12/2026",
   "updated_at": "12:34 17/12/2026",
   "logs": [
@@ -30,7 +30,8 @@
     "[12:31:44] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/1...",
     "[12:32:44] Đã đọc 12/97 cụm lời cho tập 1.",
     "[12:33:28] Đã đọc 24/97 cụm lời cho tập 1.",
-    "[12:34:05] Đã đọc 36/97 cụm lời cho tập 1."
+    "[12:34:05] Đã đọc 36/97 cụm lời cho tập 1.",
+    "[12:34:54] Đã đọc 48/97 cụm lời cho tập 1."
   ],
   "error": "",
   "error_summary": "",
