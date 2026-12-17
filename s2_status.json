@@ -28,7 +28,7 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 26,
-  "message": "Đã khớp hình với lời 38/38 đoạn của tập 1.",
+  "message": "Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 1/10...",
   "started_at": "23:21 17/12/2026",
   "updated_at": "23:55 17/12/2026",
   "logs": [
@@ -67,7 +67,8 @@
     "[23:52:31] Đã khớp hình với lời 28/38 đoạn của tập 1.",
     "[23:53:47] Đã khớp hình với lời 32/38 đoạn của tập 1.",
     "[23:54:40] Đã khớp hình với lời 36/38 đoạn của tập 1.",
-    "[23:55:20] Đã khớp hình với lời 38/38 đoạn của tập 1."
+    "[23:55:20] Đã khớp hình với lời 38/38 đoạn của tập 1.",
+    "[23:55:21] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 1/10..."
   ],
   "error": "",
   "error_summary": "",
