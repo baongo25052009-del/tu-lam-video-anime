@@ -18,12 +18,11 @@
   "series_total_eps": 13,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 81,
-  "message": "Đã xuất 176/241 cảnh 2K của tập 9.",
+  "percent": 82,
+  "message": "Đã xuất 194/241 cảnh 2K của tập 9.",
   "started_at": "12:58 17/12/2026",
-  "updated_at": "13:22 17/12/2026",
+  "updated_at": "13:23 17/12/2026",
   "logs": [
-    "[12:59:19] Đã tải xong tập 9 (1382 MB) — hoàn thành 1/1 tập.",
     "[12:59:20] Đã xác minh & tải 1/1 tập.",
     "[12:59:21] Đang đọc lời thoại & chụp khung hình tập 1/1...",
     "[12:59:43] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/1...",
@@ -62,7 +61,8 @@
     "[13:20:32] Đã xuất 129/241 cảnh 2K của tập 9.",
     "[13:21:12] Đã xuất 145/241 cảnh 2K của tập 9.",
     "[13:21:52] Đã xuất 166/241 cảnh 2K của tập 9.",
-    "[13:22:36] Đã xuất 176/241 cảnh 2K của tập 9."
+    "[13:22:36] Đã xuất 176/241 cảnh 2K của tập 9.",
+    "[13:23:19] Đã xuất 194/241 cảnh 2K của tập 9."
   ],
   "error": "",
   "error_summary": "",
