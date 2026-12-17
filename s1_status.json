@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 26,
-  "message": "Đã khớp hình với lời 36/36 đoạn của tập 1.",
+  "message": "Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 1/19...",
   "started_at": "23:20 17/12/2026",
   "updated_at": "00:07 18/12/2026",
   "logs": [
-    "[23:24:26] Đã tải xong tập 7 (1376 MB) — hoàn thành 8/19 tập.",
     "[23:25:04] Đã tải xong tập 9 (1384 MB) — hoàn thành 9/19 tập.",
     "[23:25:15] Đã tải xong tập 10 (1381 MB) — hoàn thành 10/19 tập.",
     "[23:25:45] Đã tải xong tập 11 (1431 MB) — hoàn thành 11/19 tập.",
@@ -80,7 +79,8 @@
     "[23:59:47] Đã khớp hình với lời 24/36 đoạn của tập 1.",
     "[00:00:41] Đã khớp hình với lời 28/36 đoạn của tập 1.",
     "[00:06:13] Đã khớp hình với lời 32/36 đoạn của tập 1.",
-    "[00:07:08] Đã khớp hình với lời 36/36 đoạn của tập 1."
+    "[00:07:08] Đã khớp hình với lời 36/36 đoạn của tập 1.",
+    "[00:07:09] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 1/19..."
   ],
   "error": "",
   "error_summary": "",
