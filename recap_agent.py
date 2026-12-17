@@ -477,9 +477,13 @@ def generate_episode_storyboard(
 
 
 def _save_storyboard(path, data):
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(path)
+    with tempfile.NamedTemporaryFile(dir=path.parent, suffix=".tmp", delete=False) as f:
+        tmp = Path(f.name)
+    try:
+        tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "auto", *, router=None, progress=None) -> Path:
@@ -743,6 +747,7 @@ def render_episode(
     out_mp4: Path,
     watermark: str = "akame review",
     intro_title: str = "",
+    *, progress=None,
 ) -> Path:
     timed_sb = work_dir / "storyboard_timed.json"
     sb = json.loads(timed_sb.read_text(encoding="utf-8"))
@@ -764,9 +769,34 @@ def render_episode(
         staged = Path(tmp.name)
     cmd[cmd.index("--out")+1] = str(staged)
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True)
-        if r.returncode != 0:
-            raise RuntimeError(f"Render ep{ep_num:02d} failed:\n{r.stderr}\n{r.stdout}")
+        # Encoders may be running in parallel, even for the same episode.
+        # Never reuse another process's partial MP4 files or concat list.
+        with tempfile.TemporaryDirectory(prefix="render-", dir=work_dir) as tmp_render:
+            scratch = Path(tmp_render)
+            voice = work_dir / "voice_master.wav"
+            try:
+                os.link(voice, scratch / voice.name)
+            except OSError:
+                shutil.copyfile(voice, scratch / voice.name)
+            (scratch / timed_sb.name).write_text(json.dumps(sb, ensure_ascii=False), encoding="utf-8")
+            cmd[cmd.index("--workdir")+1] = str(scratch)
+            cmd[cmd.index("--storyboard")+1] = str(scratch / timed_sb.name)
+            last = 0.0
+            tail = []
+            with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as proc:
+                for line in proc.stdout:
+                    match = re.fullmatch(r"\[SHOT_OK\] (\d+)/(\d+)", line.strip())
+                    if not match:
+                        tail.append(line[-1000:])
+                        tail = tail[-25:]
+                        continue
+                    done, total = map(int,match.groups())
+                    now = time.monotonic()
+                    if progress and (done==1 or done==total or now-last >= 40):
+                        progress(done,total)
+                        last = now
+                if proc.wait() != 0:
+                    raise RuntimeError(f"Render ep{ep_num:02d} failed:\n" + "".join(tail))
         if sb.get("scene_edit_version"):
             probe = subprocess.check_output([
                 "ffprobe", "-v", "error", "-show_entries", "stream=codec_type,nb_frames,duration",
@@ -784,8 +814,6 @@ def render_episode(
         staged.replace(out_mp4)
     finally:
         staged.unlink(missing_ok=True)
-    for p in (work_dir / "render_clips").glob("shot_*"):
-        p.unlink(missing_ok=True)
     return out_mp4
 
 

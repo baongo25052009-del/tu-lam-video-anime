@@ -746,7 +746,12 @@ def cmd_render(args: argparse.Namespace) -> None:
         return clip_out
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as ex:
-        concat_entries = list(ex.map(render_one, shots))
+        # Count finished encodes in completion order, concatenate in timeline order.
+        pending = {ex.submit(render_one, sh): i for i, sh in enumerate(shots)}
+        concat_entries = [None] * len(shots)
+        for done, future in enumerate(concurrent.futures.as_completed(pending), 1):
+            concat_entries[pending[future]] = future.result()
+            print(f"[SHOT_OK] {done}/{len(shots)}", file=sys.stderr, flush=True)
 
     vlist = clips_dir / "vlist.txt"
     vlist.write_text("\n".join(f"file '{p}'" for p in concat_entries), encoding="utf-8")
