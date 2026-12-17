@@ -2,8 +2,8 @@
   "status": "running",
   "run_id": "50054822619",
   "anime": "Reincarnated as a Sword Season 2",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 1,
   "completed_eps": 0,
   "total_eps": 11,
@@ -31,7 +31,7 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 24,
-  "message": "Đã đọc 140/140 cụm lời cho tập 1.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 39 đoạn lời.",
   "started_at": "19:40 17/12/2026",
   "updated_at": "19:57 17/12/2026",
   "logs": [
@@ -64,7 +64,8 @@
     "[19:55:09] Đã đọc 108/140 cụm lời cho tập 1.",
     "[19:55:57] Đã đọc 120/140 cụm lời cho tập 1.",
     "[19:56:42] Đã đọc 132/140 cụm lời cho tập 1.",
-    "[19:57:24] Đã đọc 140/140 cụm lời cho tập 1."
+    "[19:57:24] Đã đọc 140/140 cụm lời cho tập 1.",
+    "[19:57:42] Đang dò chuyển cảnh và chia hình cho 39 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
