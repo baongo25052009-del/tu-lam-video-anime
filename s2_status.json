@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "error",
   "run_id": "50091725197",
   "anime": "Even the Student Council Has Its Holes!",
   "step": 3,
@@ -28,11 +28,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 28,
-  "message": "AI đang xem cảnh & viết lời kể tiếng Việt tập 2/10...",
+  "message": "Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
   "started_at": "22:43 17/12/2026",
-  "updated_at": "23:18 17/12/2026",
+  "updated_at": "23:20 17/12/2026",
   "logs": [
-    "[22:44:45] Đã tải xong tập 10 (622 MB) — hoàn thành 10/10 tập.",
     "[22:44:46] Đã xác minh & tải 10/10 tập.",
     "[22:44:48] Đang đọc lời thoại & chụp khung hình tập 1/10...",
     "[22:45:20] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/10...",
@@ -71,11 +70,12 @@
     "[23:16:12] Đã xuất 188 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[23:16:47] Đang tự kiểm tra lỗi hình & phụ đề tập 1/10...",
     "[23:17:49] Đang đọc lời thoại & chụp khung hình tập 2/10...",
-    "[23:18:18] AI đang xem cảnh & viết lời kể tiếng Việt tập 2/10..."
+    "[23:18:18] AI đang xem cảnh & viết lời kể tiếng Việt tập 2/10...",
+    "[23:20:29] Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_summary": "Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_detail": "ep02 storyboard lỗi cấu trúc sau 2 lần tự sửa: ['Không lặp đoạn giới thiệu trong thân bài hoặc tập tiếp theo.']",
   "youtube_url": "",
   "source_mode": "search"
 }
