@@ -2,8 +2,8 @@
   "status": "running",
   "run_id": "50166657092",
   "anime": "The Ramparts of Ice Season 2",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 1,
   "completed_eps": 0,
   "total_eps": 12,
@@ -29,8 +29,8 @@
   "series_total_eps": 13,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 22,
-  "message": "AI đang xem cảnh & viết lời kể tiếng Việt tập 1/12...",
+  "percent": 23,
+  "message": "Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/12...",
   "started_at": "04:54 18/12/2026",
   "updated_at": "04:58 18/12/2026",
   "logs": [
@@ -51,7 +51,8 @@
     "[04:57:48] Đã tải xong tập 11 (908 MB) — hoàn thành 12/12 tập.",
     "[04:57:49] Đã xác minh & tải 12/12 tập.",
     "[04:57:51] Đang đọc lời thoại & chụp khung hình tập 1/12...",
-    "[04:58:26] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/12..."
+    "[04:58:26] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/12...",
+    "[04:58:48] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/12..."
   ],
   "error": "",
   "error_summary": "",
