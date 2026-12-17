@@ -482,7 +482,7 @@ def _save_storyboard(path, data):
     tmp.replace(path)
 
 
-def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "auto", *, router=None) -> Path:
+def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "auto", *, router=None, progress=None) -> Path:
     """0-VND voiceover: uses local Ngọc Huyền 4.0 Anime Pro when installed, else free edge-tts."""
     timed_path = work_dir / "storyboard_timed.json"
     voice_master = work_dir / "voice_master.wav"
@@ -533,6 +533,8 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
                 finally:
                     raw_path.unlink(missing_ok=True)
             beat_wavs.append(wpath)
+            if progress and ((idx+1) % 12 == 0 or idx+1 == len(sb["beats"])):
+                progress("voice", idx+1, len(sb["beats"]))
         voice_label = "Ngoc-Huyen-4.0-Anime-Pro"
     else:
         # 100% free edge-tts fallback with broadcast voice tightening (265-285 WPM, 92%+ density, LRA ~1.5 LU)
@@ -562,6 +564,8 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
                 _tighten_voice_clip(mp3_tmp, wpath, tempo=1.16)
                 mp3_tmp.unlink(missing_ok=True)
             beat_wavs.append(wpath)
+            if progress and ((idx+1) % 12 == 0 or idx+1 == len(sb["beats"])):
+                progress("voice", idx+1, len(sb["beats"]))
         voice_label = "Edge-TTS-HoaiMy-Pro"
 
     gap = 0.08
@@ -591,7 +595,8 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
     timed = {b["phrase_id"]: b for b in sb["beats"]}
     subs_path = work_dir / "subs.json"
     subs = json.loads(subs_path.read_text(encoding="utf-8")) if subs_path.is_file() else []
-    matched = match_storyboard(router or FreeLLMRouter(), draft, Path(draft["source_video"]), work_dir, subs, timed)
+    matched = match_storyboard(router or FreeLLMRouter(), draft, Path(draft["source_video"]), work_dir, subs, timed,
+                               (lambda done, total: progress("scene", done, total)) if progress else None)
     sb["beats"] = [{**timed[b["phrase_id"]], **b} for b in matched["beats"]]
     sb["scene_edit_version"] = EDIT_VERSION
     sb["voice"] = voice_label
@@ -621,7 +626,8 @@ def review_narration(sb):
                "start": round(float(beat.get("audio_start") or 0), 2),
                "end": round(float(beat.get("audio_end") or 0), 2)}
         if beat.get("phrase_id") in by_phrase:
-            row.update(shots=by_phrase[beat["phrase_id"]], visual_evidence=beat.get("visual_evidence", ""))
+            row.update(shots=by_phrase[beat["phrase_id"]], match_method=beat.get("match_method", "direct"),
+                       visual_evidence=beat.get("visual_evidence", ""))
         rows.append(row)
     return rows
 
@@ -1034,6 +1040,8 @@ def humanize_error_vi(raw_err: str, step_name: str = "") -> str:
     s = str(raw_err or "")
     low = s.lower()
     where = f" ở bước {step_name}" if step_name else ""
+    if "ghép lời với hình" in low or "thiếu hình khớp" in low:
+        return "Chưa ghép đủ cảnh phù hợp với lời đọc. Mở chi tiết để xem đoạn thiếu hình."
     if "429" in low or "quota" in low or "hết hạn mức" in low or "rate limit" in low:
         return f"Đã dừng{where} vì hết hạn mức AI miễn phí (Gemini 429). Chờ vài phút hoặc đổi khóa AI rồi thử lại."
     if "bản quyền" in low or "copyright" in low or "blocked_vn" in low:

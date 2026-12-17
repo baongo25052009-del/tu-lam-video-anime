@@ -559,6 +559,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
         raise ValueError(f"Khoảng tập không hợp lệ: từ tập {ep_start} đến tập {req_ep_end}.")
     ep_end = req_ep_end if req_ep_end >= ep_start else 0
     raw_urls = [ln.strip() for ln in (args.urls or "").splitlines() if ln.strip().startswith(("http://", "https://", "magnet:"))]
+    if raw_urls:
+        ep_end = ep_start + len(raw_urls) - 1
     test_cr_first = not bool(getattr(args, "no_test_copyright", False))
     pub_mode = (str(args.publish_mode or "public").lower() if args.upload else "preview")
 
@@ -571,7 +573,13 @@ def cmd_auto(args: argparse.Namespace) -> None:
         status_file=str(getattr(args, "status_file", "s2_status.json") or "s2_status.json"),
     )
 
+    rep.state["source_mode"] = "links" if raw_urls else "search"
     try:
+        if any(ln.strip() and not ln.strip().startswith(("https://", "http://", "magnet:"))
+               for ln in (args.urls or "").splitlines()):
+            raise ValueError("Có dòng không phải link nguồn. Hãy kiểm tra lại trước khi dựng.")
+        if raw_urls and req_ep_end and ep_end != req_ep_end:
+            raise ValueError("Số link phải khớp số tập đã chọn, mỗi dòng một link.")
         for attempt in range(2):
             bl_set = load_copyright_blacklist(blacklist_file)
             if args.check_new_eps and not anime_name and not raw_urls and attempt == 0:
@@ -664,13 +672,16 @@ def cmd_auto(args: argparse.Namespace) -> None:
             raw_files: list[Path] = []
             if raw_urls:
                 for idx, u in enumerate(raw_urls, 1):
-                    rep.update(f"Đang tải tập {idx}/{len(raw_urls)} từ link dán vào...", step=1, percent=7 + int(13 * idx / len(raw_urls)), ep_now=idx)
+                    rep.update(f"Đang tải tập {ep_start+idx-1} từ link {idx}/{len(raw_urls)}...",
+                               step=1, percent=7 + int(13 * (idx-1) / len(raw_urls)), ep_now=idx)
                     dl = download_web_url(u, raw_dir / f"_u{idx:02d}")
-                    if dl:
-                        src = max(dl, key=lambda p: p.stat().st_size)
-                        dst = raw_dir / f"ep{idx:02d}{src.suffix.lower()}"
-                        src.replace(dst)
-                        raw_files.append(dst)
+                    if not dl:
+                        raise RuntimeError(f"Không tải được nguồn ở dòng {idx} (tập {ep_start + idx - 1}).")
+                    src = max(dl, key=lambda p: p.stat().st_size)
+                    dst = raw_dir / f"ep{ep_start+idx-1:02d}{src.suffix.lower()}"
+                    src.replace(dst)
+                    raw_files.append(dst)
+                    rep.state["downloaded_eps"] = len(raw_files)
             else:
                 eps = list(range(ep_start, ep_end + 1))
                 done_dl = 0
@@ -695,7 +706,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 )
             if raw_urls:
                 missing_eps = []
-                found_eps = list(range(1, len(raw_files) + 1))
+                found_eps = list(range(ep_start, ep_start + len(raw_files)))
             else:
                 found_eps = [ep for ep in eps if ep not in set(missing_eps)]
 
@@ -750,8 +761,19 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     )
                     prev_summary = " ".join(b["text"] for b in sb_cached["beats"][-3:])[:400]
 
-                    rep.update(f"Đang đọc lồng tiếng giọng Ngọc Huyền cho tập {idx}/{total_eps}...", step=4, percent=base_pct + int(span * 0.58), ep_now=idx)
-                    synth_voice(idx, sb_cached, ep_work, engine=args.voice)
+                    rep.update(f"Đang đọc lồng tiếng giọng Ngọc Huyền cho tập {idx}/{total_eps}...", step=4, percent=base_pct + int(span * 0.40), ep_now=idx)
+                    def report_edit(stage, done, total):
+                        if stage == "voice":
+                            msg = f"Đã đọc {done}/{total} cụm lời cho tập {found_eps[idx-1]}."
+                            fraction = .40 + .18 * done / total
+                        else:
+                            msg = (f"Đã khớp hình với lời {done}/{total} đoạn của tập {found_eps[idx-1]}."
+                                   if done else f"Đang dò chuyển cảnh và chia hình cho {total} đoạn lời.")
+                            fraction = .59 + .20 * done / total
+                        rep.update(msg, step=4 if stage == "voice" else 5,
+                                   percent=base_pct + int(span * fraction), ep_now=idx)
+
+                    synth_voice(idx, sb_cached, ep_work, engine=args.voice, router=router, progress=report_edit)
 
                     rep.update(f"Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập {idx}/{total_eps}...", step=5, percent=base_pct + int(span * 0.80), ep_now=idx)
                     render_episode(idx, ep_work, ep_mp4, watermark=args.watermark)
@@ -789,8 +811,9 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     review_eps.append({
                         **({"frame_alignment": json.loads(frame_check.read_text(encoding="utf-8"))} if frame_check.is_file() else {}),
                         "ep": idx,
-                        "label": f"Tập {ep_start + idx - 1}",
-                        "duration_sec": round(float(beats_out[-1]["end"]), 1) if beats_out else 0.0,
+                        "label": f"Tập {found_eps[idx-1]}",
+                        "duration_sec": round(float(t_sb.get("audio_duration") or beats_out[-1]["end"])*30)/30
+                                        if beats_out else 0.0,
                         "has_video": False,
                         "audio_analyzed": bool(audit.get("audio_analyzed")),
                         "audio_note": audit.get("note") or "Chưa phân tích",
