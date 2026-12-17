@@ -2,9 +2,9 @@
   "status": "running",
   "run_id": "50166657092",
   "anime": "The Ramparts of Ice Season 2",
-  "step": 1,
-  "step_name": "Tìm & tải phim về",
-  "current_ep": 12,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 1,
   "completed_eps": 0,
   "total_eps": 12,
   "selected_start": 1,
@@ -29,8 +29,8 @@
   "series_total_eps": 13,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 20,
-  "message": "Đã xác minh & tải 12/12 tập.",
+  "percent": 21,
+  "message": "Đang đọc lời thoại & chụp khung hình tập 1/12...",
   "started_at": "04:54 18/12/2026",
   "updated_at": "04:57 18/12/2026",
   "logs": [
@@ -49,7 +49,8 @@
     "[04:57:18] Đã tải xong tập 10 (909 MB) — hoàn thành 10/12 tập.",
     "[04:57:46] Đã tải xong tập 12 (910 MB) — hoàn thành 11/12 tập.",
     "[04:57:48] Đã tải xong tập 11 (908 MB) — hoàn thành 12/12 tập.",
-    "[04:57:49] Đã xác minh & tải 12/12 tập."
+    "[04:57:49] Đã xác minh & tải 12/12 tập.",
+    "[04:57:51] Đang đọc lời thoại & chụp khung hình tập 1/12..."
   ],
   "error": "",
   "error_summary": "",
