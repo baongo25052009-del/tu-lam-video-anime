@@ -30,9 +30,9 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 23,
-  "message": "Đã đọc 12/110 cụm lời cho tập 1.",
+  "message": "Đã đọc 24/110 cụm lời cho tập 1.",
   "started_at": "04:54 18/12/2026",
-  "updated_at": "04:59 18/12/2026",
+  "updated_at": "05:00 18/12/2026",
   "logs": [
     "[04:54:43] Đang tự tìm bộ phim an toàn bản quyền chưa từng làm...",
     "[04:54:47] Đã chọn bộ an toàn bản quyền: The Ramparts of Ice Season 2 (toàn bộ 12 tập đã ra).",
@@ -53,7 +53,8 @@
     "[04:57:51] Đang đọc lời thoại & chụp khung hình tập 1/12...",
     "[04:58:26] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/12...",
     "[04:58:48] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/12...",
-    "[04:59:36] Đã đọc 12/110 cụm lời cho tập 1."
+    "[04:59:36] Đã đọc 12/110 cụm lời cho tập 1.",
+    "[05:00:18] Đã đọc 24/110 cụm lời cho tập 1."
   ],
   "error": "",
   "error_summary": "",
