@@ -18,8 +18,8 @@
   "series_total_eps": 13,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 71,
-  "message": "Đã khớp hình với lời 32/40 đoạn của tập 9.",
+  "percent": 72,
+  "message": "Đã khớp hình với lời 36/40 đoạn của tập 9.",
   "started_at": "12:58 17/12/2026",
   "updated_at": "13:14 17/12/2026",
   "logs": [
@@ -49,7 +49,8 @@
     "[13:12:06] Đã khớp hình với lời 20/40 đoạn của tập 9.",
     "[13:12:47] Đã khớp hình với lời 24/40 đoạn của tập 9.",
     "[13:13:22] Đã khớp hình với lời 28/40 đoạn của tập 9.",
-    "[13:14:00] Đã khớp hình với lời 32/40 đoạn của tập 9."
+    "[13:14:00] Đã khớp hình với lời 32/40 đoạn của tập 9.",
+    "[13:14:38] Đã khớp hình với lời 36/40 đoạn của tập 9."
   ],
   "error": "",
   "error_summary": "",
