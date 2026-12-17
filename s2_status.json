@@ -31,11 +31,10 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 27,
-  "message": "Đã xuất 232/236 cảnh 2K của tập 1.",
+  "message": "Đã xuất 236 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "19:40 17/12/2026",
-  "updated_at": "20:56 17/12/2026",
+  "updated_at": "20:57 17/12/2026",
   "logs": [
-    "[19:54:15] Đã đọc 96/140 cụm lời cho tập 1.",
     "[19:55:09] Đã đọc 108/140 cụm lời cho tập 1.",
     "[19:55:57] Đã đọc 120/140 cụm lời cho tập 1.",
     "[19:56:42] Đã đọc 132/140 cụm lời cho tập 1.",
@@ -74,7 +73,8 @@
     "[20:54:38] Đã xuất 201/236 cảnh 2K của tập 1.",
     "[20:55:18] Đã xuất 213/236 cảnh 2K của tập 1.",
     "[20:56:01] Đã xuất 223/236 cảnh 2K của tập 1.",
-    "[20:56:44] Đã xuất 232/236 cảnh 2K của tập 1."
+    "[20:56:44] Đã xuất 232/236 cảnh 2K của tập 1.",
+    "[20:57:23] Đã xuất 236 cảnh. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
