@@ -2494,12 +2494,14 @@
         // Unauthenticated polling shares an API budget. Read the small status
         // file often, and only refresh the workflow list when it matters.
         let raw = null;
-        if (!hasKey && !force) {
+        const fresh = hasKey || force || !srv.runs || (srv.busy && now - (srv.liveAt || 0) >= 300000);
+        if (!fresh) {
           try { raw = await readPublicStatus(srv); } catch {}
         }
-        const cached = !hasKey && !force && srv.runs && now - srv.runsAt < 180000
-          && String(raw?.run_id) === String(srv.run?.id) && (raw?.status==="running") === !!srv.busy;
-        const runsData = cached ? srv.runs : await ghApi(`/actions/workflows/${srv.wf}/runs?per_page=6`);
+        const cached = !hasKey && !force && srv.runs && now - srv.runsAt < 300000
+          && !fresh && (raw?.run_id == null || (Number(raw.run_id) <= Number(srv.run?.id)
+            && (String(raw.run_id)!==String(srv.run?.id) || (raw.status==="running")===!!srv.busy)));
+        const runsData = cached ? srv.runs : await ghApi(`/actions/workflows/${srv.wf}/runs?per_page=6&t=${now}`);
         if (!Array.isArray(runsData?.workflow_runs)) throw new Error("Không đọc được danh sách tác vụ.");
         if (!cached) { srv.runs=runsData; srv.runsAt=now; }
         srv.issue = "";
@@ -2520,16 +2522,19 @@
         srv.runId = runningNow ? runningNow.id : null;
 
         let liveSt = raw;
-        if (hasKey || force) {
+        if (fresh || !cached || !raw) {
           try {
-            const stFile = await ghApi(`/contents/${srv.statusFile}?ref=s2-status`);
+            const stFile = await ghApi(`/contents/${srv.statusFile}?ref=s2-status&t=${now}`);
+            srv.liveAt=now;
             if (stFile?.content) liveSt = JSON.parse(_decodeGhBase64(stFile.content));
           } catch { try { liveSt = await readPublicStatus(srv); } catch {} }
         }
         // A CDN may still serve an older status after a direct GitHub refresh.
         if (focusRun && String(srv.live?.run_id) === String(focusRun.id) && srv.live && !srv.issue) {
           const sameRun = String(liveSt?.run_id) === String(focusRun.id);
-          const behind = sameRun && liveSt.status==="running" && Number(liveSt.percent)<Number(srv.live.percent);
+          const behind = sameRun && liveSt.status==="running" && (srv.live.status!=="running" ||
+            Number(liveSt.percent)<Number(srv.live.percent) ||
+            (Number(liveSt.percent)===Number(srv.live.percent) && liveSt.logs?.length<srv.live.logs?.length));
           if (!sameRun || behind) liveSt = srv.live;
         }
         if (focusRun && String(liveSt?.run_id) === String(focusRun.id) && !srv.busy
