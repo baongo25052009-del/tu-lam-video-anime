@@ -19,11 +19,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 4,
-  "message": "Bộ Chitose Is in the Ramune Bottle dính bản quyền (Dính bản quyền: bị chặn xem ở Việt Nam) — đã xóa bản test riêng tư, tự bỏ qua và chuyển sang bộ khác!",
+  "message": "Đang tự tìm bộ phim an toàn bản quyền chưa từng làm...",
   "started_at": "12:58 17/12/2026",
   "updated_at": "13:27 17/12/2026",
   "logs": [
-    "[13:03:07] Đã đọc 60/144 cụm lời cho tập 9.",
     "[13:03:33] Đã đọc 72/144 cụm lời cho tập 9.",
     "[13:03:55] Đã đọc 84/144 cụm lời cho tập 9.",
     "[13:04:18] Đã đọc 96/144 cụm lời cho tập 9.",
@@ -62,7 +61,8 @@
     "[13:26:26] Đang viết tiêu đề & mô tả YouTube thật thu hút...",
     "[13:26:28] Đang đăng bản riêng tư test bản quyền trên YouTube...",
     "[13:26:52] Đang chờ YouTube quét Content ID bản riêng tư (khoảng 7 phút, tự xóa sau khi test)...",
-    "[13:27:56] Bộ Chitose Is in the Ramune Bottle dính bản quyền (Dính bản quyền: bị chặn xem ở Việt Nam) — đã xóa bản test riêng tư, tự bỏ qua và chuyển sang bộ khác!"
+    "[13:27:56] Bộ Chitose Is in the Ramune Bottle dính bản quyền (Dính bản quyền: bị chặn xem ở Việt Nam) — đã xóa bản test riêng tư, tự bỏ qua và chuyển sang bộ khác!",
+    "[13:27:57] Đang tự tìm bộ phim an toàn bản quyền chưa từng làm..."
   ],
   "error": "",
   "error_summary": "",
