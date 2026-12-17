@@ -30,11 +30,10 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 26,
-  "message": "Đã xuất 1/187 cảnh 2K của tập 1.",
+  "message": "Đã xuất 13/187 cảnh 2K của tập 1.",
   "started_at": "04:54 18/12/2026",
   "updated_at": "05:19 18/12/2026",
   "logs": [
-    "[04:54:47] Đã chọn bộ an toàn bản quyền: The Ramparts of Ice Season 2 (toàn bộ 12 tập đã ra).",
     "[04:54:48] Đang tải song song 12 tập (1–12)...",
     "[04:55:14] Đã tải xong tập 1 (248 MB) — hoàn thành 1/12 tập.",
     "[04:55:21] Đã tải xong tập 3 (902 MB) — hoàn thành 2/12 tập.",
@@ -73,7 +72,8 @@
     "[05:18:08] Đã khớp hình với lời 32/34 đoạn của tập 1.",
     "[05:19:02] Đã khớp hình với lời 34/34 đoạn của tập 1.",
     "[05:19:03] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 1/12...",
-    "[05:19:09] Đã xuất 1/187 cảnh 2K của tập 1."
+    "[05:19:09] Đã xuất 1/187 cảnh 2K của tập 1.",
+    "[05:19:50] Đã xuất 13/187 cảnh 2K của tập 1."
   ],
   "error": "",
   "error_summary": "",
