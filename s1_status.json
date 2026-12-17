@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "error",
   "run_id": "50089786600",
   "anime": "FX Fighter Kurumi-chan",
   "step": 3,
@@ -30,11 +30,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 27,
-  "message": "AI đang xem cảnh & viết lời kể tiếng Việt tập 2/12...",
+  "message": "Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
   "started_at": "22:34 17/12/2026",
-  "updated_at": "23:18 17/12/2026",
+  "updated_at": "23:19 17/12/2026",
   "logs": [
-    "[22:42:53] Đã đọc 36/135 cụm lời cho tập 1.",
     "[22:43:29] Đã đọc 48/135 cụm lời cho tập 1.",
     "[22:44:07] Đã đọc 60/135 cụm lời cho tập 1.",
     "[22:44:43] Đã đọc 72/135 cụm lời cho tập 1.",
@@ -73,11 +72,12 @@
     "[23:16:02] Đã xuất 218 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[23:16:40] Đang tự kiểm tra lỗi hình & phụ đề tập 1/12...",
     "[23:17:54] Đang đọc lời thoại & chụp khung hình tập 2/12...",
-    "[23:18:20] AI đang xem cảnh & viết lời kể tiếng Việt tập 2/12..."
+    "[23:18:20] AI đang xem cảnh & viết lời kể tiếng Việt tập 2/12...",
+    "[23:19:20] Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_summary": "Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_detail": "ep02 storyboard lỗi cấu trúc sau 2 lần tự sửa: ['Không lặp đoạn giới thiệu trong thân bài hoặc tập tiếp theo.']",
   "youtube_url": "",
   "source_mode": "search"
 }
