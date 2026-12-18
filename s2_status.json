@@ -42,11 +42,10 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 24,
-  "message": "Đã đọc 144/157 cụm lời cho tập 1.",
+  "message": "Đã đọc 156/157 cụm lời cho tập 1.",
   "started_at": "19:16 18/12/2026",
-  "updated_at": "19:35 18/12/2026",
+  "updated_at": "19:36 18/12/2026",
   "logs": [
-    "[19:16:34] Đã tải xong tập 2 (1379 MB) — hoàn thành 1/24 tập.",
     "[19:16:59] Đã tải xong tập 4 (1381 MB) — hoàn thành 2/24 tập.",
     "[19:17:03] Đã tải xong tập 1 (1379 MB) — hoàn thành 3/24 tập.",
     "[19:17:12] Đã tải xong tập 3 (1379 MB) — hoàn thành 4/24 tập.",
@@ -85,7 +84,8 @@
     "[19:33:40] Đã đọc 108/157 cụm lời cho tập 1.",
     "[19:34:21] Đã đọc 120/157 cụm lời cho tập 1.",
     "[19:35:04] Đã đọc 132/157 cụm lời cho tập 1.",
-    "[19:35:41] Đã đọc 144/157 cụm lời cho tập 1."
+    "[19:35:41] Đã đọc 144/157 cụm lời cho tập 1.",
+    "[19:36:24] Đã đọc 156/157 cụm lời cho tập 1."
   ],
   "error": "",
   "error_summary": "",
