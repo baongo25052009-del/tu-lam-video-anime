@@ -42,11 +42,10 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 27,
-  "message": "Đã xuất 204/232 cảnh 2K của tập 1.",
+  "message": "Đã xuất 209/232 cảnh 2K của tập 1.",
   "started_at": "19:16 18/12/2026",
   "updated_at": "20:31 18/12/2026",
   "logs": [
-    "[19:41:03] Đã khớp hình với lời 4/38 đoạn của tập 1.",
     "[19:43:01] Đã khớp hình với lời 8/38 đoạn của tập 1.",
     "[19:48:52] Đã khớp hình với lời 12/38 đoạn của tập 1.",
     "[19:50:41] Đã khớp hình với lời 16/38 đoạn của tập 1.",
@@ -85,7 +84,8 @@
     "[20:28:31] Đã xuất 187/232 cảnh 2K của tập 1.",
     "[20:29:25] Đã xuất 192/232 cảnh 2K của tập 1.",
     "[20:30:24] Đã xuất 199/232 cảnh 2K của tập 1.",
-    "[20:31:09] Đã xuất 204/232 cảnh 2K của tập 1."
+    "[20:31:09] Đã xuất 204/232 cảnh 2K của tập 1.",
+    "[20:31:51] Đã xuất 209/232 cảnh 2K của tập 1."
   ],
   "error": "",
   "error_summary": "",
