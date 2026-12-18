@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "error",
   "run_id": "50226058761",
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
   "step": 3,
@@ -42,11 +42,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 24,
-  "message": "AI đang xem cảnh & viết lời kể tiếng Việt tập 2/24...",
+  "message": "Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
   "started_at": "11:38 18/12/2026",
-  "updated_at": "12:24 18/12/2026",
+  "updated_at": "12:25 18/12/2026",
   "logs": [
-    "[11:50:51] Đã đọc 84/102 cụm lời cho tập 1.",
     "[11:51:28] Đã đọc 96/102 cụm lời cho tập 1.",
     "[11:51:56] Đã đọc 102/102 cụm lời cho tập 1.",
     "[11:52:10] Đang dò chuyển cảnh và chia hình cho 35 đoạn lời.",
@@ -85,11 +84,12 @@
     "[12:21:57] Đã xuất 180 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[12:22:34] Đang tự kiểm tra lỗi hình & phụ đề tập 1/24...",
     "[12:24:01] Đang đọc lời thoại & chụp khung hình tập 2/24...",
-    "[12:24:30] AI đang xem cảnh & viết lời kể tiếng Việt tập 2/24..."
+    "[12:24:30] AI đang xem cảnh & viết lời kể tiếng Việt tập 2/24...",
+    "[12:25:11] Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_summary": "Đã dừng ở bước Xem cảnh & viết lời kể do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_detail": "ep02 storyboard lỗi cấu trúc sau 2 lần tự sửa: ['Chỉ có 12 beat — cần tối thiểu 25–40 beat ngắn (8–13s/beat).', 'Không lặp đoạn giới thiệu trong thân bài hoặc tập tiếp theo.', 'Beat 10 thiếu clips.', 'Tổng số từ quá ngắn (1006 < 1450, cần >=6 phút).']",
   "youtube_url": "",
   "source_mode": "search"
 }
