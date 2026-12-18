@@ -4,7 +4,7 @@
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 14,
+  "current_ep": 15,
   "completed_eps": 0,
   "total_eps": 24,
   "selected_start": 1,
@@ -12,12 +12,12 @@
   "source_verified": false,
   "found_eps": [],
   "missing_eps": [],
-  "downloaded_eps": 14,
+  "downloaded_eps": 15,
   "series_total_eps": 26,
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 15,
-  "message": "Đã tải xong tập 14 (1380 MB) — hoàn thành 14/24 tập.",
+  "message": "Đã tải xong tập 16 (1381 MB) — hoàn thành 15/24 tập.",
   "started_at": "11:38 18/12/2026",
   "updated_at": "11:42 18/12/2026",
   "logs": [
@@ -37,7 +37,8 @@
     "[11:41:31] Đã tải xong tập 11 (1377 MB) — hoàn thành 11/24 tập.",
     "[11:41:34] Đã tải xong tập 12 (1376 MB) — hoàn thành 12/24 tập.",
     "[11:41:47] Đã tải xong tập 13 (1379 MB) — hoàn thành 13/24 tập.",
-    "[11:42:05] Đã tải xong tập 14 (1380 MB) — hoàn thành 14/24 tập."
+    "[11:42:05] Đã tải xong tập 14 (1380 MB) — hoàn thành 14/24 tập.",
+    "[11:42:21] Đã tải xong tập 16 (1381 MB) — hoàn thành 15/24 tập."
   ],
   "error": "",
   "error_summary": "",
