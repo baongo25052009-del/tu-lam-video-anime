@@ -19,7 +19,7 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 74,
-  "message": "Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 1/1...",
+  "message": "Đã xuất 1/294 cảnh 2K của tập 11.",
   "started_at": "04:43 19/12/2026",
   "updated_at": "05:08 19/12/2026",
   "logs": [
@@ -57,7 +57,8 @@
     "[05:06:29] Đã khớp hình với lời 32/38 đoạn của tập 11.",
     "[05:07:32] Đã khớp hình với lời 36/38 đoạn của tập 11.",
     "[05:08:01] Đã khớp hình với lời 38/38 đoạn của tập 11.",
-    "[05:08:02] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 1/1..."
+    "[05:08:02] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 1/1...",
+    "[05:08:08] Đã xuất 1/294 cảnh 2K của tập 11."
   ],
   "error": "",
   "error_summary": "",
