@@ -42,9 +42,9 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 23,
-  "message": "Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/24...",
+  "message": "Đã đọc 12/102 cụm lời cho tập 1.",
   "started_at": "11:38 18/12/2026",
-  "updated_at": "11:46 18/12/2026",
+  "updated_at": "11:47 18/12/2026",
   "logs": [
     "[11:38:39] Đang tự tìm bộ phim an toàn bản quyền chưa từng làm...",
     "[11:38:42] Đã chọn bộ an toàn bản quyền: The Exiled Heavy Knight Knows How to Game the System (toàn bộ 24 tập đã ra).",
@@ -76,7 +76,8 @@
     "[11:44:23] Đã xác minh & tải 24/24 tập.",
     "[11:44:24] Đang đọc lời thoại & chụp khung hình tập 1/24...",
     "[11:44:50] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/24...",
-    "[11:46:24] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/24..."
+    "[11:46:24] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/24...",
+    "[11:47:12] Đã đọc 12/102 cụm lời cho tập 1."
   ],
   "error": "",
   "error_summary": "",
