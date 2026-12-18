@@ -2,8 +2,8 @@
   "status": "running",
   "run_id": "50226058761",
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
-  "step": 2,
-  "step_name": "Đọc lời thoại gốc",
+  "step": 3,
+  "step_name": "Xem cảnh & viết lời kể",
   "current_ep": 1,
   "completed_eps": 0,
   "total_eps": 24,
@@ -41,8 +41,8 @@
   "series_total_eps": 26,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 21,
-  "message": "Đang đọc lời thoại & chụp khung hình tập 1/24...",
+  "percent": 22,
+  "message": "AI đang xem cảnh & viết lời kể tiếng Việt tập 1/24...",
   "started_at": "11:38 18/12/2026",
   "updated_at": "11:44 18/12/2026",
   "logs": [
@@ -74,7 +74,8 @@
     "[11:44:14] Đã tải xong tập 21 (1376 MB) — hoàn thành 23/24 tập.",
     "[11:44:22] Đã tải xong tập 24 (1379 MB) — hoàn thành 24/24 tập.",
     "[11:44:23] Đã xác minh & tải 24/24 tập.",
-    "[11:44:24] Đang đọc lời thoại & chụp khung hình tập 1/24..."
+    "[11:44:24] Đang đọc lời thoại & chụp khung hình tập 1/24...",
+    "[11:44:50] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/24..."
   ],
   "error": "",
   "error_summary": "",
