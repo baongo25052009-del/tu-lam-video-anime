@@ -19,11 +19,10 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 77,
-  "message": "Đã xuất 87/294 cảnh 2K của tập 11.",
+  "message": "Đã xuất 99/294 cảnh 2K của tập 11.",
   "started_at": "04:43 19/12/2026",
-  "updated_at": "05:11 19/12/2026",
+  "updated_at": "05:12 19/12/2026",
   "logs": [
-    "[04:44:31] Đã tải xong tập 11 (839 MB) — hoàn thành 1/1 tập.",
     "[04:44:32] Đã xác minh & tải 1/1 tập.",
     "[04:44:33] Đang đọc lời thoại & chụp khung hình tập 1/1...",
     "[04:44:47] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/1...",
@@ -62,7 +61,8 @@
     "[05:09:29] Đã xuất 43/294 cảnh 2K của tập 11.",
     "[05:10:10] Đã xuất 60/294 cảnh 2K của tập 11.",
     "[05:10:51] Đã xuất 73/294 cảnh 2K của tập 11.",
-    "[05:11:31] Đã xuất 87/294 cảnh 2K của tập 11."
+    "[05:11:31] Đã xuất 87/294 cảnh 2K của tập 11.",
+    "[05:12:13] Đã xuất 99/294 cảnh 2K của tập 11."
   ],
   "error": "",
   "error_summary": "",
