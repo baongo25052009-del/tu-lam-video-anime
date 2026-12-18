@@ -42,11 +42,10 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 26,
-  "message": "Đã khớp hình với lời 32/35 đoạn của tập 1.",
+  "message": "Đã khớp hình với lời 35/35 đoạn của tập 1.",
   "started_at": "11:38 18/12/2026",
-  "updated_at": "12:04 18/12/2026",
+  "updated_at": "12:05 18/12/2026",
   "logs": [
-    "[11:40:34] Đã tải xong tập 6 (1379 MB) — hoàn thành 7/24 tập.",
     "[11:40:52] Đã tải xong tập 7 (1377 MB) — hoàn thành 8/24 tập.",
     "[11:41:00] Đã tải xong tập 10 (1339 MB) — hoàn thành 9/24 tập.",
     "[11:41:10] Đã tải xong tập 9 (1378 MB) — hoàn thành 10/24 tập.",
@@ -85,7 +84,8 @@
     "[12:01:07] Đã khớp hình với lời 20/35 đoạn của tập 1.",
     "[12:01:48] Đã khớp hình với lời 24/35 đoạn của tập 1.",
     "[12:02:30] Đã khớp hình với lời 28/35 đoạn của tập 1.",
-    "[12:04:42] Đã khớp hình với lời 32/35 đoạn của tập 1."
+    "[12:04:42] Đã khớp hình với lời 32/35 đoạn của tập 1.",
+    "[12:05:18] Đã khớp hình với lời 35/35 đoạn của tập 1."
   ],
   "error": "",
   "error_summary": "",
