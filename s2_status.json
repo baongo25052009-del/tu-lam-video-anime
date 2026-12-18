@@ -42,7 +42,7 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 23,
-  "message": "Đã đọc 12/157 cụm lời cho tập 1.",
+  "message": "Đã đọc 24/157 cụm lời cho tập 1.",
   "started_at": "19:16 18/12/2026",
   "updated_at": "19:28 18/12/2026",
   "logs": [
@@ -77,7 +77,8 @@
     "[19:22:42] Đang đọc lời thoại & chụp khung hình tập 1/24...",
     "[19:23:10] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/24...",
     "[19:27:02] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/24...",
-    "[19:28:01] Đã đọc 12/157 cụm lời cho tập 1."
+    "[19:28:01] Đã đọc 12/157 cụm lời cho tập 1.",
+    "[19:28:37] Đã đọc 24/157 cụm lời cho tập 1."
   ],
   "error": "",
   "error_summary": "",
