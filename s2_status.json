@@ -2,9 +2,9 @@
   "status": "running",
   "run_id": "50293128821",
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
-  "step": 1,
-  "step_name": "Tìm & tải phim về",
-  "current_ep": 24,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 1,
   "completed_eps": 0,
   "total_eps": 24,
   "selected_start": 1,
@@ -41,8 +41,8 @@
   "series_total_eps": 26,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 20,
-  "message": "Đã xác minh & tải 24/24 tập.",
+  "percent": 21,
+  "message": "Đang đọc lời thoại & chụp khung hình tập 1/24...",
   "started_at": "19:16 18/12/2026",
   "updated_at": "19:22 18/12/2026",
   "logs": [
@@ -73,7 +73,8 @@
     "[19:22:28] Đã tải xong tập 21 (1376 MB) — hoàn thành 22/24 tập.",
     "[19:22:36] Đã tải xong tập 24 (1379 MB) — hoàn thành 23/24 tập.",
     "[19:22:39] Đã tải xong tập 22 (1381 MB) — hoàn thành 24/24 tập.",
-    "[19:22:40] Đã xác minh & tải 24/24 tập."
+    "[19:22:40] Đã xác minh & tải 24/24 tập.",
+    "[19:22:42] Đang đọc lời thoại & chụp khung hình tập 1/24..."
   ],
   "error": "",
   "error_summary": "",
