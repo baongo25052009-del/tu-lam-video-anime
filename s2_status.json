@@ -42,11 +42,10 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 26,
-  "message": "Đã xuất 71/232 cảnh 2K của tập 1.",
+  "message": "Đã xuất 75/232 cảnh 2K của tập 1.",
   "started_at": "19:16 18/12/2026",
-  "updated_at": "20:16 18/12/2026",
+  "updated_at": "20:17 18/12/2026",
   "logs": [
-    "[19:22:42] Đang đọc lời thoại & chụp khung hình tập 1/24...",
     "[19:23:10] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/24...",
     "[19:27:02] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/24...",
     "[19:28:01] Đã đọc 12/157 cụm lời cho tập 1.",
@@ -85,7 +84,8 @@
     "[20:14:23] Đã xuất 56/232 cảnh 2K của tập 1.",
     "[20:15:09] Đã xuất 63/232 cảnh 2K của tập 1.",
     "[20:15:59] Đã xuất 67/232 cảnh 2K của tập 1.",
-    "[20:16:46] Đã xuất 71/232 cảnh 2K của tập 1."
+    "[20:16:46] Đã xuất 71/232 cảnh 2K của tập 1.",
+    "[20:17:33] Đã xuất 75/232 cảnh 2K của tập 1."
   ],
   "error": "",
   "error_summary": "",
