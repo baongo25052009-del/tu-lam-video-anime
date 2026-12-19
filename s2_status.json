@@ -18,12 +18,11 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 94,
-  "message": "Đang viết tiêu đề & mô tả YouTube thật thu hút...",
+  "percent": 96,
+  "message": "Đang đăng bản riêng tư test bản quyền trên YouTube...",
   "started_at": "11:30 19/12/2026",
   "updated_at": "12:10 19/12/2026",
   "logs": [
-    "[11:39:40] Đã đọc 96/134 cụm lời cho tập 11.",
     "[11:40:23] Đã đọc 108/134 cụm lời cho tập 11.",
     "[11:41:05] Đã đọc 120/134 cụm lời cho tập 11.",
     "[11:41:46] Đã đọc 132/134 cụm lời cho tập 11.",
@@ -62,7 +61,8 @@
     "[12:08:53] Đã xuất 224 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[12:09:26] Đang tự kiểm tra lỗi hình & phụ đề tập 1/1...",
     "[12:10:30] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
-    "[12:10:57] Đang viết tiêu đề & mô tả YouTube thật thu hút..."
+    "[12:10:57] Đang viết tiêu đề & mô tả YouTube thật thu hút...",
+    "[12:10:59] Đang đăng bản riêng tư test bản quyền trên YouTube..."
   ],
   "error": "",
   "error_summary": "",
