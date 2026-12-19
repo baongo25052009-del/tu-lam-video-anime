@@ -2,8 +2,8 @@
   "status": "running",
   "run_id": "50512821903",
   "anime": "Firefly Wedding",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 1,
   "completed_eps": 0,
   "total_eps": 1,
@@ -18,8 +18,8 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 59,
-  "message": "Đã đọc 137/137 cụm lời cho tập 11.",
+  "percent": 60,
+  "message": "Đang dò chuyển cảnh và chia hình cho 36 đoạn lời.",
   "started_at": "23:45 19/12/2026",
   "updated_at": "23:56 19/12/2026",
   "logs": [
@@ -40,7 +40,8 @@
     "[23:55:02] Đã đọc 108/137 cụm lời cho tập 11.",
     "[23:55:40] Đã đọc 120/137 cụm lời cho tập 11.",
     "[23:56:21] Đã đọc 132/137 cụm lời cho tập 11.",
-    "[23:56:39] Đã đọc 137/137 cụm lời cho tập 11."
+    "[23:56:39] Đã đọc 137/137 cụm lời cho tập 11.",
+    "[23:56:52] Đang dò chuyển cảnh và chia hình cho 36 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
