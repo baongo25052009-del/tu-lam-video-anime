@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "error",
   "run_id": "50443539137",
   "anime": "Firefly Wedding",
   "step": 7,
@@ -19,11 +19,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 96,
-  "message": "Đang đăng bản riêng tư test bản quyền trên YouTube...",
+  "message": "Đã dừng ở bước Ghép đầy đủ & đăng YouTube vì video bị dính bản quyền trên YouTube.",
   "started_at": "11:30 19/12/2026",
-  "updated_at": "12:10 19/12/2026",
+  "updated_at": "12:11 19/12/2026",
   "logs": [
-    "[11:40:23] Đã đọc 108/134 cụm lời cho tập 11.",
     "[11:41:05] Đã đọc 120/134 cụm lời cho tập 11.",
     "[11:41:46] Đã đọc 132/134 cụm lời cho tập 11.",
     "[11:41:54] Đã đọc 134/134 cụm lời cho tập 11.",
@@ -62,11 +61,12 @@
     "[12:09:26] Đang tự kiểm tra lỗi hình & phụ đề tập 1/1...",
     "[12:10:30] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
     "[12:10:57] Đang viết tiêu đề & mô tả YouTube thật thu hút...",
-    "[12:10:59] Đang đăng bản riêng tư test bản quyền trên YouTube..."
+    "[12:10:59] Đang đăng bản riêng tư test bản quyền trên YouTube...",
+    "[12:11:01] Đã dừng ở bước Ghép đầy đủ & đăng YouTube vì video bị dính bản quyền trên YouTube."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Ghép đầy đủ & đăng YouTube vì video bị dính bản quyền trên YouTube.",
+  "error_summary": "Đã dừng ở bước Ghép đầy đủ & đăng YouTube vì video bị dính bản quyền trên YouTube.",
+  "error_detail": "Command '['python3', '/home/runner/work/tu-lam-video-anime/tu-lam-video-anime/vendor/yt_uploader.py', 'upload', '--file', '/tmp/akame_cloud2_work/out/firefly_wedding_all_in_one.mp4', '--title', '[TEST] Tiểu thư bệnh tật cầu hôn sát thủ truy sát mình? Sống chung trong lửa đạn!', '--description', 'Private copyright pre-check.', '--tags', '', '--category', '1', '--privacy', 'private', '--no-notify', '--thumbnail', '/tmp/akame_cloud2_work/out/thumbnail.jpg']' returned non-zero exit status 1.",
   "youtube_url": "",
   "source_mode": "search"
 }
