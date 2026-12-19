@@ -19,11 +19,10 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 83,
-  "message": "Đã xuất 232/253 cảnh 2K của tập 11.",
+  "message": "Đã xuất 245/253 cảnh 2K của tập 11.",
   "started_at": "18:41 19/12/2026",
-  "updated_at": "19:37 19/12/2026",
+  "updated_at": "19:38 19/12/2026",
   "logs": [
-    "[18:50:38] Đã đọc 96/153 cụm lời cho tập 11.",
     "[18:51:26] Đã đọc 108/153 cụm lời cho tập 11.",
     "[18:51:58] Đã đọc 120/153 cụm lời cho tập 11.",
     "[18:52:38] Đã đọc 132/153 cụm lời cho tập 11.",
@@ -62,7 +61,8 @@
     "[19:35:11] Đã xuất 196/253 cảnh 2K của tập 11.",
     "[19:35:53] Đã xuất 210/253 cảnh 2K của tập 11.",
     "[19:36:34] Đã xuất 219/253 cảnh 2K của tập 11.",
-    "[19:37:17] Đã xuất 232/253 cảnh 2K của tập 11."
+    "[19:37:17] Đã xuất 232/253 cảnh 2K của tập 11.",
+    "[19:38:02] Đã xuất 245/253 cảnh 2K của tập 11."
   ],
   "error": "",
   "error_summary": "",
