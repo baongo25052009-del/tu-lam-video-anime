@@ -19,11 +19,10 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 82,
-  "message": "Đã xuất 173/214 cảnh 2K của tập 11.",
+  "message": "Đã xuất 190/214 cảnh 2K của tập 11.",
   "started_at": "23:45 19/12/2026",
-  "updated_at": "00:18 20/12/2026",
+  "updated_at": "00:19 20/12/2026",
   "logs": [
-    "[23:46:43] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/1...",
     "[23:49:07] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/1...",
     "[23:50:02] Đã đọc 12/137 cụm lời cho tập 11.",
     "[23:50:47] Đã đọc 24/137 cụm lời cho tập 11.",
@@ -62,7 +61,8 @@
     "[00:16:19] Đã xuất 137/214 cảnh 2K của tập 11.",
     "[00:17:01] Đã xuất 149/214 cảnh 2K của tập 11.",
     "[00:17:43] Đã xuất 158/214 cảnh 2K của tập 11.",
-    "[00:18:28] Đã xuất 173/214 cảnh 2K của tập 11."
+    "[00:18:28] Đã xuất 173/214 cảnh 2K của tập 11.",
+    "[00:19:08] Đã xuất 190/214 cảnh 2K của tập 11."
   ],
   "error": "",
   "error_summary": "",
