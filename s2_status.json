@@ -18,8 +18,8 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 51,
-  "message": "Đã đọc 48/153 cụm lời cho tập 11.",
+  "percent": 52,
+  "message": "Đã đọc 60/153 cụm lời cho tập 11.",
   "started_at": "18:41 19/12/2026",
   "updated_at": "18:48 19/12/2026",
   "logs": [
@@ -32,7 +32,8 @@
     "[18:46:34] Đã đọc 12/153 cụm lời cho tập 11.",
     "[18:47:03] Đã đọc 24/153 cụm lời cho tập 11.",
     "[18:47:40] Đã đọc 36/153 cụm lời cho tập 11.",
-    "[18:48:14] Đã đọc 48/153 cụm lời cho tập 11."
+    "[18:48:14] Đã đọc 48/153 cụm lời cho tập 11.",
+    "[18:48:49] Đã đọc 60/153 cụm lời cho tập 11."
   ],
   "error": "",
   "error_summary": "",
