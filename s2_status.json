@@ -18,10 +18,10 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 48,
-  "message": "Đã đọc 12/105 cụm lời cho tập 11.",
+  "percent": 49,
+  "message": "Đã đọc 24/105 cụm lời cho tập 11.",
   "started_at": "04:00 20/12/2026",
-  "updated_at": "04:04 20/12/2026",
+  "updated_at": "04:05 20/12/2026",
   "logs": [
     "[04:00:54] Đang tải song song 1 tập (11–11)...",
     "[04:01:39] Đã tải xong tập 11 (839 MB) — hoàn thành 1/1 tập.",
@@ -29,7 +29,8 @@
     "[04:01:41] Đang đọc lời thoại & chụp khung hình tập 1/1...",
     "[04:01:57] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/1...",
     "[04:03:54] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/1...",
-    "[04:04:43] Đã đọc 12/105 cụm lời cho tập 11."
+    "[04:04:43] Đã đọc 12/105 cụm lời cho tập 11.",
+    "[04:05:17] Đã đọc 24/105 cụm lời cho tập 11."
   ],
   "error": "",
   "error_summary": "",
