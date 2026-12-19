@@ -18,10 +18,10 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 71,
-  "message": "Đã khớp hình với lời 32/40 đoạn của tập 11.",
+  "percent": 72,
+  "message": "Đã khớp hình với lời 36/40 đoạn của tập 11.",
   "started_at": "11:30 19/12/2026",
-  "updated_at": "11:54 19/12/2026",
+  "updated_at": "11:55 19/12/2026",
   "logs": [
     "[11:30:53] Đang tải song song 1 tập (11–11)...",
     "[11:32:10] Đã tải xong tập 11 (839 MB) — hoàn thành 1/1 tập.",
@@ -49,7 +49,8 @@
     "[11:52:49] Đã khớp hình với lời 20/40 đoạn của tập 11.",
     "[11:53:17] Đã khớp hình với lời 24/40 đoạn của tập 11.",
     "[11:53:53] Đã khớp hình với lời 28/40 đoạn của tập 11.",
-    "[11:54:22] Đã khớp hình với lời 32/40 đoạn của tập 11."
+    "[11:54:22] Đã khớp hình với lời 32/40 đoạn của tập 11.",
+    "[11:55:00] Đã khớp hình với lời 36/40 đoạn của tập 11."
   ],
   "error": "",
   "error_summary": "",
