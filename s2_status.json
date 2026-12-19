@@ -19,9 +19,9 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 77,
-  "message": "Đã xuất 49/166 cảnh 2K của tập 11.",
+  "message": "Đã xuất 58/166 cảnh 2K của tập 11.",
   "started_at": "04:00 20/12/2026",
-  "updated_at": "04:20 20/12/2026",
+  "updated_at": "04:21 20/12/2026",
   "logs": [
     "[04:00:54] Đang tải song song 1 tập (11–11)...",
     "[04:01:39] Đã tải xong tập 11 (839 MB) — hoàn thành 1/1 tập.",
@@ -52,7 +52,8 @@
     "[04:18:17] Đã xuất 1/166 cảnh 2K của tập 11.",
     "[04:19:03] Đã xuất 18/166 cảnh 2K của tập 11.",
     "[04:19:48] Đã xuất 38/166 cảnh 2K của tập 11.",
-    "[04:20:31] Đã xuất 49/166 cảnh 2K của tập 11."
+    "[04:20:31] Đã xuất 49/166 cảnh 2K của tập 11.",
+    "[04:21:16] Đã xuất 58/166 cảnh 2K của tập 11."
   ],
   "error": "",
   "error_summary": "",
