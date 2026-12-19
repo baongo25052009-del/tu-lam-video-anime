@@ -18,8 +18,8 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 77,
-  "message": "Đã xuất 71/214 cảnh 2K của tập 11.",
+  "percent": 78,
+  "message": "Đã xuất 86/214 cảnh 2K của tập 11.",
   "started_at": "23:45 19/12/2026",
   "updated_at": "00:12 20/12/2026",
   "logs": [
@@ -57,7 +57,8 @@
     "[00:09:57] Đã xuất 27/214 cảnh 2K của tập 11.",
     "[00:10:39] Đã xuất 48/214 cảnh 2K của tập 11.",
     "[00:11:20] Đã xuất 61/214 cảnh 2K của tập 11.",
-    "[00:12:03] Đã xuất 71/214 cảnh 2K của tập 11."
+    "[00:12:03] Đã xuất 71/214 cảnh 2K của tập 11.",
+    "[00:12:48] Đã xuất 86/214 cảnh 2K của tập 11."
   ],
   "error": "",
   "error_summary": "",
