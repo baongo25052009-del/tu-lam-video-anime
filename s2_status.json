@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "error",
   "run_id": "50681073511",
   "anime": "Firefly Wedding",
   "step": 7,
@@ -19,11 +19,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 96,
-  "message": "Đang đăng bản riêng tư test bản quyền trên YouTube...",
+  "message": "Đã dừng ở bước Ghép đầy đủ & đăng YouTube vì video bị dính bản quyền trên YouTube.",
   "started_at": "04:18 21/12/2026",
   "updated_at": "04:52 21/12/2026",
   "logs": [
-    "[04:25:52] Đã đọc 72/123 cụm lời cho tập 11.",
     "[04:26:30] Đã đọc 84/123 cụm lời cho tập 11.",
     "[04:27:23] Đã đọc 96/123 cụm lời cho tập 11.",
     "[04:28:01] Đã đọc 108/123 cụm lời cho tập 11.",
@@ -62,11 +61,12 @@
     "[04:51:04] Đang tự kiểm tra lỗi hình & phụ đề tập 1/1...",
     "[04:52:05] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
     "[04:52:28] Đang viết tiêu đề & mô tả YouTube thật thu hút...",
-    "[04:52:31] Đang đăng bản riêng tư test bản quyền trên YouTube..."
+    "[04:52:31] Đang đăng bản riêng tư test bản quyền trên YouTube...",
+    "[04:52:32] Đã dừng ở bước Ghép đầy đủ & đăng YouTube vì video bị dính bản quyền trên YouTube."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Ghép đầy đủ & đăng YouTube vì video bị dính bản quyền trên YouTube.",
+  "error_summary": "Đã dừng ở bước Ghép đầy đủ & đăng YouTube vì video bị dính bản quyền trên YouTube.",
+  "error_detail": "Command '['python3', '/home/runner/work/tu-lam-video-anime/tu-lam-video-anime/vendor/yt_uploader.py', 'upload', '--file', '/tmp/akame_cloud2_work/out/firefly_wedding_all_in_one.mp4', '--title', '[TEST] Tiểu thư bệnh tật cầu hôn sát thủ lấy mạng mình? Định mệnh ngang trái trong Firefly Wedd', '--description', 'Private copyright pre-check.', '--tags', '', '--category', '1', '--privacy', 'private', '--no-notify', '--thumbnail', '/tmp/akame_cloud2_work/out/thumbnail.jpg']' returned non-zero exit status 1.",
   "youtube_url": "",
   "source_mode": "search"
 }
