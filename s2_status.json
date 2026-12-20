@@ -18,8 +18,8 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 74,
-  "message": "Đã xuất 1/206 cảnh 2K của tập 11.",
+  "percent": 75,
+  "message": "Đã xuất 16/206 cảnh 2K của tập 11.",
   "started_at": "04:18 21/12/2026",
   "updated_at": "04:39 21/12/2026",
   "logs": [
@@ -52,7 +52,8 @@
     "[04:38:47] Đã khớp hình với lời 36/37 đoạn của tập 11.",
     "[04:39:00] Đã khớp hình với lời 37/37 đoạn của tập 11.",
     "[04:39:02] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 1/1...",
-    "[04:39:08] Đã xuất 1/206 cảnh 2K của tập 11."
+    "[04:39:08] Đã xuất 1/206 cảnh 2K của tập 11.",
+    "[04:39:49] Đã xuất 16/206 cảnh 2K của tập 11."
   ],
   "error": "",
   "error_summary": "",
