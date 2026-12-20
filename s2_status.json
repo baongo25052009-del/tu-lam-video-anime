@@ -2,8 +2,8 @@
   "status": "running",
   "run_id": "50579772252",
   "anime": "Firefly Wedding",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 1,
   "completed_eps": 0,
   "total_eps": 1,
@@ -18,8 +18,8 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 83,
-  "message": "Đã xuất 161 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
+  "percent": 84,
+  "message": "Đang tự kiểm tra lỗi hình & phụ đề tập 1/1...",
   "started_at": "11:16 20/12/2026",
   "updated_at": "11:39 20/12/2026",
   "logs": [
@@ -61,7 +61,8 @@
     "[11:37:13] Đã xuất 128/161 cảnh 2K của tập 11.",
     "[11:37:56] Đã xuất 139/161 cảnh 2K của tập 11.",
     "[11:38:40] Đã xuất 153/161 cảnh 2K của tập 11.",
-    "[11:39:07] Đã xuất 161 cảnh. Đang ghép tiếng và đối chiếu hình gốc."
+    "[11:39:07] Đã xuất 161 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[11:39:32] Đang tự kiểm tra lỗi hình & phụ đề tập 1/1..."
   ],
   "error": "",
   "error_summary": "",
