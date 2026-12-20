@@ -18,12 +18,11 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 91,
-  "message": "Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
+  "percent": 94,
+  "message": "Đang viết tiêu đề & mô tả YouTube thật thu hút...",
   "started_at": "11:16 20/12/2026",
   "updated_at": "11:40 20/12/2026",
   "logs": [
-    "[11:16:57] Đã tải xong tập 11 (839 MB) — hoàn thành 1/1 tập.",
     "[11:16:58] Đã xác minh & tải 1/1 tập.",
     "[11:16:59] Đang đọc lời thoại & chụp khung hình tập 1/1...",
     "[11:17:13] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/1...",
@@ -62,7 +61,8 @@
     "[11:38:40] Đã xuất 153/161 cảnh 2K của tập 11.",
     "[11:39:07] Đã xuất 161 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[11:39:32] Đang tự kiểm tra lỗi hình & phụ đề tập 1/1...",
-    "[11:40:17] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)..."
+    "[11:40:17] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
+    "[11:40:34] Đang viết tiêu đề & mô tả YouTube thật thu hút..."
   ],
   "error": "",
   "error_summary": "",
