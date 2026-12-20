@@ -19,9 +19,9 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 73,
-  "message": "Đã khớp hình với lời 36/37 đoạn của tập 11.",
+  "message": "Đã khớp hình với lời 37/37 đoạn của tập 11.",
   "started_at": "04:18 21/12/2026",
-  "updated_at": "04:38 21/12/2026",
+  "updated_at": "04:39 21/12/2026",
   "logs": [
     "[04:18:06] Đang tải song song 1 tập (11–11)...",
     "[04:19:27] Đã tải xong tập 11 (839 MB) — hoàn thành 1/1 tập.",
@@ -49,7 +49,8 @@
     "[04:36:39] Đã khớp hình với lời 24/37 đoạn của tập 11.",
     "[04:37:14] Đã khớp hình với lời 28/37 đoạn của tập 11.",
     "[04:37:48] Đã khớp hình với lời 32/37 đoạn của tập 11.",
-    "[04:38:47] Đã khớp hình với lời 36/37 đoạn của tập 11."
+    "[04:38:47] Đã khớp hình với lời 36/37 đoạn của tập 11.",
+    "[04:39:00] Đã khớp hình với lời 37/37 đoạn của tập 11."
   ],
   "error": "",
   "error_summary": "",
