@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 31,
-  "message": "Đã đọc 60/103 cụm lời cho tập 3.",
+  "message": "Đã đọc 72/103 cụm lời cho tập 3.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "17:25 21/12/2026",
+  "updated_at": "17:26 21/12/2026",
   "logs": [
-    "[16:59:54] Đã đọc 24/100 cụm lời cho tập 2.",
     "[17:00:44] Đã đọc 36/100 cụm lời cho tập 2.",
     "[17:01:18] Đã đọc 48/100 cụm lời cho tập 2.",
     "[17:01:48] Đã đọc 60/100 cụm lời cho tập 2.",
@@ -80,7 +79,8 @@
     "[17:23:09] Đã đọc 24/103 cụm lời cho tập 3.",
     "[17:23:46] Đã đọc 36/103 cụm lời cho tập 3.",
     "[17:24:45] Đã đọc 48/103 cụm lời cho tập 3.",
-    "[17:25:32] Đã đọc 60/103 cụm lời cho tập 3."
+    "[17:25:32] Đã đọc 60/103 cụm lời cho tập 3.",
+    "[17:26:05] Đã đọc 72/103 cụm lời cho tập 3."
   ],
   "error": "",
   "error_summary": "",
