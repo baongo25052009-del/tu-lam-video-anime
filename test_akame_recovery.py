@@ -80,10 +80,42 @@ class Recovery(unittest.TestCase):
                 self.assertEqual(store.read()[0]["percent"], percent)
 
     def router(self):
-        with patch.dict(os.environ, {"GEMINI_API_KEY": "fake", "GITHUB_TOKEN": "fake"}, clear=True):
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "fake", "GROQ_API_KEY": "fake", "GITHUB_TOKEN": "fake"}, clear=True):
             r = llm.FreeLLMRouter(quota_store=llm.SharedQuotaCoordinator(jc.InMemoryCASStore()))
         r._ollama_alive = lambda: False
         return r
+
+    def test_only_current_vision_models_and_no_inference_with_repo_token(self):
+        with patch.dict(os.environ, {"GITHUB_TOKEN": "repository-only"}, clear=True), \
+             patch.object(llm.FreeLLMRouter, "_ollama_alive", return_value=False):
+            empty = llm.FreeLLMRouter(quota_store=llm.SharedQuotaCoordinator(jc.InMemoryCASStore()))
+            self.assertFalse(empty.status()["configured"])
+            self.assertEqual(empty._build_chain(need_vision=True, high_iq=False), [])
+        router = self.router()
+        for high_iq in (True, False):
+            chain = router._build_chain(need_vision=True, high_iq=high_iq)
+            self.assertTrue(chain[0]["name"].startswith("gemini:gemini-3.5-flash-lite#"))
+            self.assertFalse(any(item["name"].startswith("github:") for item in chain))
+
+    def test_switch_model_after_quota_and_overload_with_single_existing_project(self):
+        router = self.router()
+        router.groq_keys = []
+        attempted = []
+        def respond(key, model, *args, **kwargs):
+            attempted.append(model)
+            if "3.1" in model or "preview" in model:
+                code = 503 if "3.1" in model else 429
+                raise urllib.error.HTTPError("mock", code, "", {"Retry-After": "90"}, io.BytesIO(b""))
+            return '{"trai":"đỏ","phai":"đen"}'
+
+        with patch.object(router, "_call_gemini", side_effect=respond), \
+             patch.object(llm.random, "sample", return_value=["đỏ", "đen"]):
+            router.quota.record_failure("gemini:gemini-3-flash-preview#k1",
+                                        state="quota_exhausted", cooldown_sec=90, http_code=429)
+            router.quota.record_failure("gemini:gemini-3.1-flash-lite#k1",
+                                        state="overloaded", cooldown_sec=90, http_code=503)
+            self.assertTrue(router.probe_health()["available"])
+            self.assertEqual(attempted, ["gemini-3.5-flash-lite"])
 
     def test_wrong_visual_answer_or_text_only_ok_is_not_ready(self):
         r = self.router()
@@ -96,7 +128,7 @@ class Recovery(unittest.TestCase):
         def fake_post(url, payload, headers, timeout):
             if "generativelanguage" in url:
                 raise urllib.error.HTTPError("mock", 429, "", {"Retry-After": "90"}, io.BytesIO(b""))
-            self.assertIn("models.github.ai", url)
+            self.assertIn("api.groq.com", url)
             src = payload["messages"][-1]["content"][-1]["image_url"]["url"]
             self.assertTrue(src.startswith("data:image/png;base64,"))
             self.assertTrue(base64.b64decode(src.split(",")[1]).startswith(bytes.fromhex("89504e47")))
@@ -109,7 +141,7 @@ class Recovery(unittest.TestCase):
             health = r.probe_health(need_vision=True)
             self.assertTrue(health["available"])
             chain = r._build_chain(need_vision=True, high_iq=True)
-            self.assertTrue(chain[0]["name"].startswith("github:"))
+            self.assertTrue(chain[0]["name"].startswith("groq:"))
             self.assertFalse(any("gemini-2.5" in x["name"] for x in chain))
 
     def test_unreadable_response_is_rejected_without_echoing_payload(self):
@@ -230,7 +262,7 @@ class Recovery(unittest.TestCase):
              patch.object(router, "_call_openai_compat", return_value="broken-json"):
             result = router.probe_health()
         self.assertFalse(result["available"])
-        for part in ("429", "503", "github:", "JSONDecodeError"):
+        for part in ("429", "503", "groq:", "JSONDecodeError"):
             self.assertIn(part, result["detail"])
         self.assertNotIn("private-detail", result["detail"])
 
