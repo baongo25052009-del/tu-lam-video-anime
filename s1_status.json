@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 65,
-  "message": "Đã đọc 24/73 cụm lời cho tập 13.",
+  "message": "Đã đọc 36/73 cụm lời cho tập 13.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "20:15 21/12/2026",
+  "updated_at": "20:16 21/12/2026",
   "logs": [
-    "[19:52:05] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 11/19...",
     "[19:52:15] Đã xuất 1/74 cảnh 2K của tập 11.",
     "[19:52:58] Đã xuất 20/74 cảnh 2K của tập 11.",
     "[19:53:41] Đã xuất 37/74 cảnh 2K của tập 11.",
@@ -80,7 +79,8 @@
     "[20:14:04] AI đang xem cảnh & viết lời kể tiếng Việt tập 13/19...",
     "[20:14:26] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 13/19...",
     "[20:15:14] Đã đọc 12/73 cụm lời cho tập 13.",
-    "[20:15:59] Đã đọc 24/73 cụm lời cho tập 13."
+    "[20:15:59] Đã đọc 24/73 cụm lời cho tập 13.",
+    "[20:16:47] Đã đọc 36/73 cụm lời cho tập 13."
   ],
   "error": "",
   "error_summary": "",
