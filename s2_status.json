@@ -2,8 +2,8 @@
   "status": "running",
   "run_id": "50791408932",
   "anime": "Even the Student Council Has Its Holes!",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 7,
   "completed_eps": 6,
   "total_eps": 11,
@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 61,
-  "message": "Đã đọc 70/70 cụm lời cho tập 7.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
   "started_at": "18:34 21/12/2026",
   "updated_at": "20:42 21/12/2026",
   "logs": [
-    "[20:15:17] Đã xuất 141/155 cảnh 2K của tập 5.",
     "[20:16:01] Đã xuất 151/155 cảnh 2K của tập 5.",
     "[20:16:17] Đã xuất 155 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[20:16:49] Đang tự kiểm tra lỗi hình & phụ đề tập 5/11...",
@@ -72,7 +71,8 @@
     "[20:39:50] Đã đọc 36/70 cụm lời cho tập 7.",
     "[20:40:46] Đã đọc 48/70 cụm lời cho tập 7.",
     "[20:41:24] Đã đọc 60/70 cụm lời cho tập 7.",
-    "[20:42:05] Đã đọc 70/70 cụm lời cho tập 7."
+    "[20:42:05] Đã đọc 70/70 cụm lời cho tập 7.",
+    "[20:42:16] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
