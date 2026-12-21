@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 13,
-  "next_fencing_token": 6,
-  "updated_at": "22:16:55 21/12/2026",
+  "version": 14,
+  "next_fencing_token": 7,
+  "updated_at": "22:20:05 21/12/2026",
   "leases": [
     {
       "lease_id": "s1:50831696542:5",
@@ -32,6 +32,36 @@
       "heartbeat_at": 1797866215.66,
       "expires_at": 1797868915.66,
       "updated_at": "22:16:55 21/12/2026"
+    },
+    {
+      "lease_id": "s2:50832303508:6",
+      "series_key": "anilist:191656",
+      "anilist_id": 191656,
+      "anime": "Even the Student Council Has Its Holes!",
+      "aliases": [
+        "Even the Student Council Has Its Holes!",
+        "Seitokai ni mo Ana wa Aru!",
+        "生徒会にも穴はある！",
+        "生穴る",
+        "NamaAnaru",
+        "สภานักเรียนฉบับรั่ว!"
+      ],
+      "alias_keys": [
+        "even_the_student_council_has_its_holes::s1p1",
+        "seitokai_ni_mo_ana_wa_aru::s1p1",
+        "untitled::s1p1",
+        "namaanaru::s1p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 11,
+      "owner_run_id": "50832303508",
+      "server_id": "s2",
+      "source_mode": "search",
+      "fencing_token": 6,
+      "acquired_at": 1797866405.911,
+      "heartbeat_at": 1797866405.911,
+      "expires_at": 1797869105.911,
+      "updated_at": "22:20:05 21/12/2026"
     }
   ],
   "alias_registry": {
@@ -41,7 +71,10 @@
     "re_zero_4::s1p1": "anilist:189046",
     "firefly_wedding::s1p1": "anilist:205909",
     "hotaru_no_yomeiri::s1p1": "anilist:205909",
-    "untitled::s1p1": "anilist:205909",
-    "les_noces_des_lucioles::s1p1": "anilist:205909"
+    "untitled::s1p1": "anilist:191656",
+    "les_noces_des_lucioles::s1p1": "anilist:205909",
+    "even_the_student_council_has_its_holes::s1p1": "anilist:191656",
+    "seitokai_ni_mo_ana_wa_aru::s1p1": "anilist:191656",
+    "namaanaru::s1p1": "anilist:191656"
   }
 }
