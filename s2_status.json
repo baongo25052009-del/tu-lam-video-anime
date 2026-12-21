@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 29,
-  "message": "Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 2/11...",
+  "message": "Đã đọc 12/62 cụm lời cho tập 2.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "18:54 21/12/2026",
+  "updated_at": "18:55 21/12/2026",
   "logs": [
-    "[18:34:43] Đã tải xong tập 5 (306 MB) — hoàn thành 5/11 tập.",
     "[18:34:45] Đã tải xong tập 6 (316 MB) — hoàn thành 6/11 tập.",
     "[18:35:01] Đã tải xong tập 8 (283 MB) — hoàn thành 7/11 tập.",
     "[18:35:02] Đã tải xong tập 7 (326 MB) — hoàn thành 8/11 tập.",
@@ -72,7 +71,8 @@
     "[18:53:31] Đang tự kiểm tra lỗi hình & phụ đề tập 1/11...",
     "[18:54:13] Đang đọc lời thoại & chụp khung hình tập 2/11...",
     "[18:54:45] AI đang xem cảnh & viết lời kể tiếng Việt tập 2/11...",
-    "[18:54:57] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 2/11..."
+    "[18:54:57] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 2/11...",
+    "[18:55:36] Đã đọc 12/62 cụm lời cho tập 2."
   ],
   "error": "",
   "error_summary": "",
