@@ -4,7 +4,7 @@
   "anime": "Even the Student Council Has Its Holes!",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 0,
+  "current_ep": 1,
   "completed_eps": 0,
   "total_eps": 11,
   "selected_start": 1,
@@ -16,12 +16,13 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 7,
-  "message": "Đã giữ chỗ Even the Student Council Has Its Holes! (tập 1–11) — chế độ chỉ đăng riêng tư.",
+  "percent": 8,
+  "message": "Đang tải song song 11 tập cần dựng (đã xác minh 0 tập từ mốc lưu)...",
   "started_at": "22:28 21/12/2026",
   "updated_at": "22:28 21/12/2026",
   "logs": [
-    "[22:28:13] Đã giữ chỗ Even the Student Council Has Its Holes! (tập 1–11) — chế độ chỉ đăng riêng tư."
+    "[22:28:13] Đã giữ chỗ Even the Student Council Has Its Holes! (tập 1–11) — chế độ chỉ đăng riêng tư.",
+    "[22:28:14] Đang tải song song 11 tập cần dựng (đã xác minh 0 tập từ mốc lưu)..."
   ],
   "error": "",
   "error_summary": "",
@@ -33,5 +34,12 @@
   "eta_sec": null,
   "avg_ep_sec": null,
   "done_eps": [],
-  "updated_ts": 1797866893.0
+  "updated_ts": 1797866894.3,
+  "series_key": "anilist:191656",
+  "anilist_id": 191656,
+  "lease_id": "s2:50834007430:7",
+  "cache_prefix": "akame-ckpt-v2-c2-a221e9aaa087aa4a-",
+  "cache_key": "akame-ckpt-v2-c2-a221e9aaa087aa4a-e1-11-50834007430",
+  "legacy_cache_prefix": "akame-c2-325b8352d0df-",
+  "legacy_cache_prefix_all": "akame-c2-87315bff1736-"
 }
