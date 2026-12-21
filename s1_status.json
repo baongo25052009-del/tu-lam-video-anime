@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 51,
-  "message": "Đã khớp hình với lời 20/25 đoạn của tập 8.",
+  "message": "Đã khớp hình với lời 24/25 đoạn của tập 8.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "19:00 21/12/2026",
   "logs": [
-    "[18:34:45] AI đang xem cảnh & viết lời kể tiếng Việt tập 7/19...",
     "[18:35:10] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 7/19...",
     "[18:36:01] Đã đọc 12/63 cụm lời cho tập 7.",
     "[18:36:43] Đã đọc 24/63 cụm lời cho tập 7.",
@@ -80,7 +79,8 @@
     "[18:59:16] Đã khớp hình với lời 8/25 đoạn của tập 8.",
     "[18:59:52] Đã khớp hình với lời 12/25 đoạn của tập 8.",
     "[19:00:28] Đã khớp hình với lời 16/25 đoạn của tập 8.",
-    "[19:00:38] Đã khớp hình với lời 20/25 đoạn của tập 8."
+    "[19:00:38] Đã khớp hình với lời 20/25 đoạn của tập 8.",
+    "[19:00:57] Đã khớp hình với lời 24/25 đoạn của tập 8."
   ],
   "error": "",
   "error_summary": "",
