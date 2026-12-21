@@ -28,12 +28,11 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 42,
-  "message": "Đang dò chuyển cảnh và chia hình cho 19 đoạn lời.",
+  "percent": 43,
+  "message": "Đã khớp hình với lời 4/19 đoạn của tập 4.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "19:34 21/12/2026",
+  "updated_at": "19:37 21/12/2026",
   "logs": [
-    "[19:11:04] Đã xuất 92/110 cảnh 2K của tập 2.",
     "[19:11:47] Đã xuất 106/110 cảnh 2K của tập 2.",
     "[19:11:55] Đã xuất 110 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[19:12:16] Đang tự kiểm tra lỗi hình & phụ đề tập 2/11...",
@@ -72,7 +71,8 @@
     "[19:33:14] Đã đọc 36/60 cụm lời cho tập 4.",
     "[19:33:56] Đã đọc 48/60 cụm lời cho tập 4.",
     "[19:34:34] Đã đọc 60/60 cụm lời cho tập 4.",
-    "[19:34:44] Đang dò chuyển cảnh và chia hình cho 19 đoạn lời."
+    "[19:34:44] Đang dò chuyển cảnh và chia hình cho 19 đoạn lời.",
+    "[19:37:40] Đã khớp hình với lời 4/19 đoạn của tập 4."
   ],
   "error": "",
   "error_summary": "",
