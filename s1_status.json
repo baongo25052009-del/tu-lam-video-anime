@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 43,
-  "message": "Đã khớp hình với lời 16/18 đoạn của tập 6.",
+  "message": "Đã khớp hình với lời 18/18 đoạn của tập 6.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "18:28 21/12/2026",
   "logs": [
-    "[18:03:23] Đã đọc 12/86 cụm lời cho tập 5.",
     "[18:03:58] Đã đọc 24/86 cụm lời cho tập 5.",
     "[18:04:36] Đã đọc 36/86 cụm lời cho tập 5.",
     "[18:05:15] Đã đọc 48/86 cụm lời cho tập 5.",
@@ -80,7 +79,8 @@
     "[18:26:51] Đã khớp hình với lời 4/18 đoạn của tập 6.",
     "[18:27:22] Đã khớp hình với lời 8/18 đoạn của tập 6.",
     "[18:27:55] Đã khớp hình với lời 12/18 đoạn của tập 6.",
-    "[18:28:12] Đã khớp hình với lời 16/18 đoạn của tập 6."
+    "[18:28:12] Đã khớp hình với lời 16/18 đoạn của tập 6.",
+    "[18:28:27] Đã khớp hình với lời 18/18 đoạn của tập 6."
   ],
   "error": "",
   "error_summary": "",
