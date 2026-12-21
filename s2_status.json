@@ -28,12 +28,11 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 37,
-  "message": "Đã khớp hình với lời 20/26 đoạn của tập 3.",
+  "percent": 38,
+  "message": "Đã khớp hình với lời 24/26 đoạn của tập 3.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "19:22 21/12/2026",
+  "updated_at": "19:23 21/12/2026",
   "logs": [
-    "[18:54:57] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 2/11...",
     "[18:55:36] Đã đọc 12/62 cụm lời cho tập 2.",
     "[18:56:13] Đã đọc 24/62 cụm lời cho tập 2.",
     "[18:56:55] Đã đọc 36/62 cụm lời cho tập 2.",
@@ -72,7 +71,8 @@
     "[19:20:47] Đã khớp hình với lời 8/26 đoạn của tập 3.",
     "[19:21:36] Đã khớp hình với lời 12/26 đoạn của tập 3.",
     "[19:22:09] Đã khớp hình với lời 16/26 đoạn của tập 3.",
-    "[19:22:39] Đã khớp hình với lời 20/26 đoạn của tập 3."
+    "[19:22:39] Đã khớp hình với lời 20/26 đoạn của tập 3.",
+    "[19:23:22] Đã khớp hình với lời 24/26 đoạn của tập 3."
   ],
   "error": "",
   "error_summary": "",
