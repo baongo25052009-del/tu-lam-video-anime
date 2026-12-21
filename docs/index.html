@@ -2502,6 +2502,15 @@
       return m ? { start: Number(m[1]), end: Number(m[2]) } : null;
     }
 
+    function _describeRecordPubMode(rawMode) {
+      const pm = String(rawMode || "").trim().toLowerCase();
+      if (pm === "preview") return { pill: "Xem trước MP4", cls: "pill-neutral", fact: "Chỉ xem trước MP4" };
+      if (pm === "private") return { pill: "Chỉ riêng tư", cls: "pill-policy", fact: "Chỉ riêng tư (test)" };
+      if (pm === "golden_hour") return { pill: "Bản cũ: Giờ vàng", cls: "pill-warn", fact: "Bản ghi cũ: Hẹn giờ (chính sách mới ép Riêng tư)" };
+      if (pm === "public") return { pill: "Bản cũ: Công khai", cls: "pill-warn", fact: "Bản ghi cũ: Công khai (chính sách mới ép Riêng tư)" };
+      return { pill: "Chưa rõ chế độ", cls: "pill-neutral", fact: "Chưa rõ chế độ bản ghi" };
+    }
+
     function buildEpisodeFactsHtml({
       currentEp, completedEps, readyEps, selStart, selEnd, seriesTotal,
       sourceVerified, foundEps, missingEps, publishMode, updatedAt, etaText,
@@ -2526,8 +2535,9 @@
         parts.push(`<span style="color:var(--warn-ink)">Thiếu nguồn: <strong>${wantCnt - foundCnt} tập (chưa rõ số)</strong></span>`);
       }
       if (currentEp > 0 && foundCnt > 0) {
-        const ep = foundEps?.[currentEp-1] ?? (Number(selStart || 1) + currentEp-1);
-        parts.push(`<span>Đang dựng: <strong>Tập ${ep} (${currentEp}/${foundCnt})</strong></span>`);
+        const idxPos = Array.isArray(foundEps) && foundEps.length ? foundEps.indexOf(Number(currentEp)) : -1;
+        const posNum = idxPos >= 0 ? (idxPos + 1) : Math.min(Number(currentEp), foundCnt);
+        parts.push(`<span>Đang dựng: <strong>Tập ${Number(currentEp)} (${posNum}/${foundCnt})</strong></span>`);
       }
       if (typeof completedEps === "number" && foundCnt > 0) {
         parts.push(`<span>Hoàn tất: <strong>${Math.min(completedEps, foundCnt)}/${foundCnt} tập</strong></span>`);
@@ -2539,9 +2549,8 @@
         parts.push(`<span style="color:#7dd3fc">Ước tính còn: <strong>${esc(etaText)}</strong></span>`);
       }
       if (publishMode) {
-        const pm = String(publishMode).toLowerCase();
-        const pmTxt = pm === "preview" ? "Chỉ xem trước MP4" : "Chỉ riêng tư (test)";
-        parts.push(`<span>Chế độ: <strong>${pmTxt}</strong></span>`);
+        const pmInfo = _describeRecordPubMode(publishMode);
+        parts.push(`<span>Chế độ: <strong>${esc(pmInfo.fact)}</strong></span>`);
       }
       if (updatedAt) {
         parts.push(`<span>Cập nhật: <strong>${esc(updatedAt)}</strong></span>`);
@@ -2584,8 +2593,8 @@
       if (r.status === "in_progress") return `<span class="pill pill-info">Đang chạy · ${_fmtAgo(r.run_started_at || r.created_at)}</span>`;
       if (["queued", "pending", "waiting", "requested"].includes(r.status)) return `<span class="pill pill-warn">Đang chờ lượt</span>`;
       if (r.conclusion === "success") return `<span class="pill pill-ok">Hoàn thành</span>`;
-      if (r.conclusion === "cancelled") return `<span class="pill pill-neutral">Đã dừng</span>`;
-      return `<span class="pill pill-danger">Gặp lỗi</span>`;
+      if (r.conclusion === "cancelled") return `<span class="pill pill-neutral">Đã hủy</span>`;
+      return `<span class="pill pill-danger">Thất bại</span>`;
     }
 
     function renderCloudLiveCard(srv, liveSt, focusRun, queuedCnt = 0, activeGhStep = "", allRuns = []) {
@@ -2600,7 +2609,7 @@
       $(`btnStop${n}`).textContent = srv.stopping ? "Đang ngắt..." : `■ Dừng Máy ${n}`;
       $(`btnForceStop${n}`).classList.toggle("hidden", !(srv.busy && srv.stopping));
       const runLink = $(`linkRun${n}`);
-      const previewRunId = liveSt?.status === "done" && liveSt.publish_mode === "preview"
+      const previewRunId = liveSt?.status === "done" && liveSt.publish_mode === "preview" && liveSt.preview_artifact_verified !== false
         ? String(liveSt.run_id || "") : "";
       const runHref = /^\d+$/.test(previewRunId)
         ? `https://github.com/${GH_OWNER}/${GH_REPO}/actions/runs/${previewRunId}`
@@ -2615,19 +2624,20 @@
       if (liveSt) {
         const isDone = liveSt.status === "done";
         const isPaused = liveSt.status === "checkpoint_paused";
+        const isWaitingLlm = liveSt.status === "waiting_llm";
         const isErr = liveSt.status === "error";
         const previousError = isErr && !srv.busy && !srv.issue;
         const rawErr = liveSt.error_detail || liveSt.error || liveSt.message || "";
         const oldMuxError = /số khung hình khi xuất khác lịch cắt theo lời/i.test(rawErr);
         const muxError = oldMuxError || /khung hình theo lịch cắt|thời gian hình không khớp|thời lượng tiếng và hình lệch/i.test(rawErr);
-        card.className = "job-card" + (isDone ? " is-done" : (previousError || isPaused) ? " is-idle" : isErr ? " is-error" : "");
-        $(`p${n}StatePill`).className = "pill " + (isDone ? "pill-ok" : isPaused ? "pill-warn" : previousError ? "pill-warn" : isErr ? "pill-danger" : srv.stopping ? "pill-warn" : "pill-info");
-        $(`p${n}StatePill`).textContent = isDone ? "Hoàn thành" : isPaused ? "Đã lưu mốc" : previousError ? "Lượt trước bị lỗi" : isErr ? "Gặp lỗi" : srv.stopping ? "Đang dừng" : (queuedCnt ? `Đang xử lý (+${queuedCnt} chờ)` : "Đang xử lý");
+        card.className = "job-card" + (isDone ? " is-done" : (previousError || isPaused || isWaitingLlm) ? " is-idle" : isErr ? " is-error" : "");
+        $(`p${n}StatePill`).className = "pill " + (isDone ? "pill-ok" : (isPaused || isWaitingLlm) ? "pill-warn" : previousError ? "pill-warn" : isErr ? "pill-danger" : srv.stopping ? "pill-warn" : "pill-info");
+        $(`p${n}StatePill`).textContent = isDone ? "Hoàn thành" : isWaitingLlm ? "Chờ hạn mức AI" : isPaused ? "Đã lưu mốc" : previousError ? "Lượt trước bị lỗi" : isErr ? "Gặp lỗi" : srv.stopping ? "Đang dừng" : (queuedCnt ? `Đang xử lý (+${queuedCnt} chờ)` : "Đang xử lý");
 
         if (polPill) {
-          const isPrev = String(liveSt.publish_mode || "").toLowerCase() === "preview";
-          polPill.className = "pill " + (isPrev ? "pill-neutral" : "pill-policy");
-          polPill.textContent = isPrev ? "Xem trước MP4" : "Chỉ riêng tư";
+          const pmInfo = _describeRecordPubMode(liveSt.publish_mode);
+          polPill.className = "pill " + pmInfo.cls;
+          polPill.textContent = pmInfo.pill;
         }
 
         $(`p${n}Title`).textContent = liveSt.anime || srv.name;
@@ -2642,10 +2652,10 @@
         const trackedHit = [...(s1.data?.tracked || []), ...(s2.tracked || [])].find(x => String(x.anime || "").toLowerCase() === String(liveSt.anime || "").toLowerCase());
         const seriesTotal = Number(liveSt.series_total_eps || trackedHit?.total_episodes || 0);
         const compEps = isDone ? readyEps : (typeof liveSt.completed_eps === "number" ? liveSt.completed_eps : Math.max(0, Number(liveSt.current_ep || 1) - 1));
-        const etaText = _fmtEta(liveSt, focusRun, srv.busy && !isDone && !isErr && !isPaused);
+        const etaText = _fmtEta(liveSt, focusRun, srv.busy && !isDone && !isErr && !isPaused && !isWaitingLlm);
 
         $(`p${n}Facts`).innerHTML = buildEpisodeFactsHtml({
-          currentEp: isDone || isErr || isPaused || !liveSt.source_verified ? 0 : liveSt.current_ep,
+          currentEp: isDone || isErr || isPaused || isWaitingLlm || !liveSt.source_verified ? 0 : liveSt.current_ep,
           completedEps: compEps,
           readyEps,
           selStart,
@@ -2662,12 +2672,21 @@
         const cur = Number(liveSt.step || 1);
         const curName = isErr && muxError ? "Ghép hình với lời đọc" : cur === 4 && isErr && /ghép lời với hình|thiếu hình khớp/i.test(liveSt.error_detail || "")
           ? "Chọn cảnh theo lời" : cur === 7 && liveSt.publish_mode === "preview" ? "Đóng gói MP4 xem trước" : SEVEN_STEPS[Math.min(Math.max(cur - 1, 0), SEVEN_STEPS.length - 1)];
-        $(`p${n}StepNow`).textContent = isDone ? "Đã hoàn thành tất cả 7 bước" : isPaused ? "Đã lưu checkpoint an toàn trước giới hạn thời gian" : `Bước ${cur}/7 · ${curName}`;
+        $(`p${n}StepNow`).textContent = isDone
+          ? "Đã hoàn thành tất cả 7 bước"
+          : isWaitingLlm
+            ? (liveSt.retry_at_vn ? `Tạm chờ AI hồi phục · dự kiến thử lại sau ${liveSt.retry_at_vn}` : "Tạm chờ AI hồi phục (đã lưu bản nháp & checkpoint)")
+            : isPaused
+              ? "Đã lưu checkpoint an toàn trước giới hạn thời gian"
+              : `Bước ${cur}/7 · ${curName}`;
 
-        if ((isErr || isPaused) && !srv.busy) {
-          $(`p${n}MachineNote`).textContent = srv.issue ? "Đây là lần cập nhật gần nhất." : (liveSt.resumable || isPaused)
-            ? `Máy ${n} đang rảnh · Có thể tiếp tục ngay từ tập đã lưu checkpoint.`
-            : `Máy ${n} đang rảnh, có thể nhận lệnh mới.`;
+        if ((isErr || isPaused || isWaitingLlm) && !srv.busy) {
+          $(`p${n}MachineNote`).textContent = srv.issue ? "Đây là lần cập nhật gần nhất."
+            : isWaitingLlm
+              ? `Máy ${n} đang rảnh · Tạm dừng do AI (${liveSt.llm_state || "429/503"})${liveSt.retry_at_vn ? ` — có thể thử lại sau ${liveSt.retry_at_vn}` : ""}.`
+              : (liveSt.resumable || isPaused)
+                ? `Máy ${n} đang rảnh · Có thể tiếp tục ngay từ tập đã lưu checkpoint.`
+                : `Máy ${n} đang rảnh, có thể nhận lệnh mới.`;
           $(`p${n}MachineNote`).classList.remove("hidden");
         } else {
           $(`p${n}MachineNote`).classList.add("hidden");
@@ -2679,13 +2698,13 @@
           : isErr && /ghép lời với hình|thiếu hình khớp/i.test(rawErr)
           ? "Thiếu cảnh khớp với lời đọc. Kiểm tra nguồn rồi chạy lại để máy chọn lại cảnh."
           : isErr ? (liveSt.error_summary || humanizeErrorVi(rawErr, curName)) : (liveSt.message || "");
-        $(`errDrawer${n}`).classList.toggle("hidden", !(isErr && rawErr));
+        $(`errDrawer${n}`).classList.toggle("hidden", !((isErr || isWaitingLlm) && rawErr));
         $(`errDetail${n}`).textContent = rawErr;
 
         $(`btnRetry${n}`).textContent = cur === 1 ? "Sửa nguồn và thử lại" : "Kiểm tra và chạy lại";
-        const canRes = Boolean((isErr || isPaused) && !srv.busy && (liveSt.resumable || isPaused) && liveSt.anime);
+        const canRes = Boolean((isErr || isPaused || isWaitingLlm) && !srv.busy && liveSt.resumable && liveSt.anime);
         $(`btnResume${n}`).classList.toggle("hidden", !canRes);
-        $(`btnRetry${n}`).classList.toggle("hidden", !(isErr && !srv.busy && !canRes && liveSt.anime));
+        $(`btnRetry${n}`).classList.toggle("hidden", !((isErr || isWaitingLlm) && !srv.busy && !canRes && liveSt.anime));
         const watchBtn = $(`btnWatchFromJob${n}`);
         if (watchBtn) {
           const histMatch = isDone && liveSt.publish_mode !== "preview" ? [...(s1.data?.completed || []), ...(s2.history || [])].find(c => c.youtube_url && String(c.anime || "").toLowerCase() === String(liveSt.anime || "").toLowerCase()) : null;
@@ -3111,8 +3130,9 @@
       const ytId = _extractYtId(item.youtube_id) || _extractYtId(item.youtube_url);
       const priv = String(item.privacy || item.copyright?.privacy || (ytId ? "private" : "preview")).toLowerCase();
       if (priv === "removed" || priv === "deleted" || priv === "archived") return "removed";
+      if (priv === "rejected") return "preview_rescue";
       if (ytId && priv === "public") return "public";
-      if (ytId && (priv === "private" || priv === "unlisted")) return "private";
+      if (ytId && (priv === "private" || priv === "unlisted" || priv === "unverified")) return "private";
       return "preview_rescue";
     }
 
@@ -3203,24 +3223,30 @@
         const hasReview = Boolean(revKey);
         const ytUrl = item.youtube_url || (ytId ? `https://youtu.be/${ytId}` : "");
         const studioUrl = item.studio_url || (ytId ? `https://studio.youtube.com/video/${encodeURIComponent(ytId)}/edit` : "");
-        const thumbSrc = item._demo_thumb || (ytId ? `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg` : "");
+        const isPrivateThumb = item._bucket === "private" || priv === "private";
+        // Private YouTube videos return HTTP 404 on i.ytimg.com — use local placeholder directly + onerror fallback on public thumbs!
+        const thumbSrc = item._demo_thumb || (isPrivateThumb ? "./akame_avatar.jpg" : (ytId ? `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg` : ""));
         const thumbClick = ytId
           ? `window.openPreview('${escA(ytId)}','${escA(item.anime || item.title)}','${escA(ytUrl)}','${escA(priv)}')`
           : `window.openReviewModal('${escA(revKey || item.id)}','${escA(item.anime)}')`;
         const thumb = thumbSrc
           ? `<div class="vthumb-wrap" onclick="${thumbClick}" role="button" tabindex="0" aria-label="Xem video ${escA(item.anime || item.title)}">
-               <img class="vthumb" src="${thumbSrc}" alt="${escA(item.anime || item.title)}" loading="lazy" />
+               <img class="vthumb" src="${thumbSrc}" alt="${escA(item.anime || item.title)}" loading="lazy" onerror="this.onerror=null;this.src='./akame_avatar.jpg'" />
                <div class="vplay"><span>▶</span></div>
              </div>`
           : "";
 
-        const ytStatus = item._bucket === "removed"
-          ? `<span class="pill pill-danger">Đã gỡ / Lưu trữ</span>`
-          : item._bucket === "public"
-            ? `<span class="pill pill-ok">Công khai</span>`
-            : item._bucket === "private"
-              ? `<span class="pill pill-policy">Riêng tư (chờ chủ kênh duyệt)</span>`
-              : `<span class="pill pill-warn">Bản xem trước / Chưa đăng</span>`;
+        const ytStatus = priv === "rejected"
+          ? `<span class="pill pill-danger">YouTube từ chối · Đã giữ MP4 cứu hộ</span>`
+          : priv === "unverified"
+            ? `<span class="pill pill-warn">Chưa xác minh lại chế độ hiển thị · Xem Studio</span>`
+            : item._bucket === "removed"
+              ? `<span class="pill pill-danger">Đã gỡ / Lưu trữ</span>`
+              : item._bucket === "public"
+                ? `<span class="pill pill-ok">Công khai</span>`
+                : item._bucket === "private"
+                  ? `<span class="pill pill-policy">Riêng tư (chờ chủ kênh duyệt)</span>`
+                  : `<span class="pill pill-warn">Bản xem trước / Chưa đăng</span>`;
 
         const cr = item.copyright || null;
         const crHtml = _truthfulYtBadge(cr, ytUrl);
@@ -3287,7 +3313,7 @@
       if (!d || typeof d !== "object" || !d.health) {
         badge.className = "pill pill-neutral";
         badge.textContent = "Chưa có lần quét";
-        sum.textContent = "Self-Heal quét định kỳ 6 giờ/lần và sau sự cố. Tình trạng thực của 2 máy nằm ở thẻ phía trên.";
+        sum.textContent = "Self-Heal quét định kỳ 6 giờ/lần và sau lượt chạy. Tình trạng thực của 2 máy nằm ở thẻ phía trên.";
         facts.innerHTML = `<span class="sec-note">4 vai trò: Điều phối · QA hình · QA giọng · Tăng trưởng</span>`;
         if (rolesEl) rolesEl.innerHTML = "";
         logEl.textContent = "";
@@ -3298,7 +3324,7 @@
       }
       const h = String(d.health || "healthy");
       badge.className = "pill " + (h === "healthy" ? "pill-ok" : (h === "degraded" ? "pill-warn" : h === "unknown" ? "pill-neutral" : "pill-danger"));
-      badge.textContent = h === "healthy" ? "Ổn định" : (h === "degraded" ? "Đã phân loại lỗi" : h === "unknown" ? "Chưa rõ (API lỗi)" : "Cần kiểm tra");
+      badge.textContent = h === "healthy" ? "Ổn định" : (h === "degraded" ? "Có cảnh báo / Chờ hồi phục" : h === "unknown" ? "Chưa rõ (API lỗi)" : "Cần kiểm tra");
       if (sub && d.checked_at) sub.textContent = `Lần quét gần nhất: ${d.checked_at} (riêng với trạng thái máy hiện tại)`;
       sum.textContent = d.headline || "Đã hoàn tất kiểm tra hệ thống.";
       const chips = [];
@@ -3306,17 +3332,41 @@
         ? `<span style="color:var(--ok-ink)">YouTube: <strong>${esc(d.youtube_channel || "Kết nối tốt")}</strong></span>`
         : `<span style="color:var(--danger-ink)">YouTube: <strong>Lỗi xác thực (tự chuyển preview)</strong></span>`);
       const provList = Array.isArray(d.llm_providers) ? d.llm_providers : [];
-      chips.push(d.llm_ready
-        ? `<span>AI miễn phí: <strong>${provList.length ? esc(provList.join(", ")) : "Sẵn sàng"}</strong></span>`
-        : `<span style="color:var(--danger-ink)">AI miễn phí: <strong>Chưa có khóa</strong></span>`);
+      const provTxt = provList.length ? ` (${provList.join(", ")})` : "";
+      const llmSt = String(d.llm_state || (d.llm_ready ? "configured_unverified" : "unconfigured"));
+      const llmRetry = d.llm_retry_at_vn ? ` · thử lại sau ${esc(d.llm_retry_at_vn)}` : "";
+      if (llmSt === "available") {
+        chips.push(`<span style="color:var(--ok-ink)">Dịch vụ AI: <strong>Đã xác minh phản hồi${esc(provTxt)}</strong></span>`);
+      } else if (llmSt === "quota_exhausted") {
+        chips.push(`<span style="color:var(--warn-ink)">Dịch vụ AI: <strong>Hết hạn mức (429)${llmRetry}</strong></span>`);
+      } else if (llmSt === "overloaded") {
+        chips.push(`<span style="color:var(--warn-ink)">Dịch vụ AI: <strong>Đang quá tải (503)${llmRetry}</strong></span>`);
+      } else if (llmSt === "configured_unverified") {
+        chips.push(`<span style="color:var(--warn-ink)">Dịch vụ AI: <strong>Đã cấu hình${esc(provTxt)} · Chưa xác minh</strong></span>`);
+      } else {
+        chips.push(`<span style="color:var(--danger-ink)">Dịch vụ AI: <strong>Chưa có khóa hợp lệ</strong></span>`);
+      }
       facts.innerHTML = chips.join("");
 
       if (rolesEl) {
         const r = d.roles || {};
+        const visSt = String(r.editorial_visual_qa?.status || "not_run");
+        const visTxt = r.editorial_visual_qa?.summary || (
+          visSt === "alert" ? "Phát hiện lỗi khớp hình / cảnh"
+          : visSt === "passed" ? "Đã kiểm tra khớp hình đạt"
+          : "Chưa chạy QA hình ở lượt gần nhất"
+        );
+        const audSt = String(r.audio_asr_qa?.status || "not_run");
+        const audTxt = r.audio_asr_qa?.summary || (
+          audSt === "alert" ? "Phát hiện lỗi âm thanh / ASR"
+          : audSt === "passed" ? "Đã so ASR & kiểm âm thanh đạt"
+          : audSt === "passed_no_asr" ? "Đã kiểm âm thanh · Chưa chạy ASR"
+          : "Chưa chạy QA âm thanh / ASR ở lượt gần nhất"
+        );
         const tiles = [
           { t: "1. Điều phối chống trùng", s: r.coordinator ? `Đang giữ ${Number(r.coordinator.active_leases || 0)} chỗ · ${r.coordinator.status === "unknown" ? "API chưa rõ" : "Ổn định"}` : "Hàng đợi CAS nguyên tử" },
-          { t: "2. Biên tập & QA hình", s: r.editorial_visual_qa?.status === "alert" ? "Có cảnh cần kiểm tra" : "Khớp câu-hình · 0 OP/ED" },
-          { t: "3. QA giọng & âm thanh", s: r.audio_asr_qa?.status === "alert" ? "Có cảnh báo âm thanh" : "So ASR · kiểm im lặng" },
+          { t: "2. Biên tập & QA hình (nội dung)", s: visTxt },
+          { t: "3. QA giọng & ASR (nội dung)", s: audTxt },
           { t: "4. Tăng trưởng akame review", s: r.growth_analyst?.schedule || "2 lần/tuần + chạy tay" },
         ];
         rolesEl.innerHTML = tiles.map(x => `<div class="role-tile"><strong>${esc(x.t)}</strong><span>${esc(x.s)}</span></div>`).join("");
@@ -4987,16 +5037,17 @@
       };
       renderHealCard({
         health: "healthy",
-        headline: "Hệ thống ổn định · YouTube (akame review) & AI sẵn sàng · Chế độ chỉ đăng riêng tư.",
+        headline: "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
         checked_at: "18:00 21/12/2026",
         youtube_ok: true,
         youtube_channel: "akame review",
+        llm_state: "available",
         llm_ready: true,
         llm_providers: ["gemini", "groq"],
         roles: {
           coordinator: { status: "ok", active_leases: 1 },
-          editorial_visual_qa: { status: "ok" },
-          audio_asr_qa: { status: "ok" },
+          editorial_visual_qa: { status: "passed", summary: "Đã kiểm tra khớp hình đạt" },
+          audio_asr_qa: { status: "passed_no_asr", summary: "Đã kiểm âm thanh · Chưa chạy ASR" },
           growth_analyst: { schedule: "Thứ 2 & Thứ 5 + chạy tay" },
         },
         actions_taken: ["Đã kiểm tra hàng đợi CAS và 2 máy chủ."],

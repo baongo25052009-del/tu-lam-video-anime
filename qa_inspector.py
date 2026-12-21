@@ -116,14 +116,15 @@ def audit_audio_and_asr(
                 "detail": f"Video kết thúc sớm hơn câu cuối {-tail_delta:.2f}s (nguy cơ mất chữ cuối).",
             })
 
-    # 4. Optional local ASR comparison (faster-whisper, 0 VND)
-    asr_report: dict[str, Any] = {"ran": False, "reason": "disabled"}
+    # 4. Real local ASR comparison when enabled/available (0 VND faster-whisper)
+    asr_report: dict[str, Any] = {"ran": False, "status": "not_run", "reason": "Chưa bật so lời ASR", "defective_beats": []}
     if run_asr and intended_text:
         try:
             from faster_whisper import WhisperModel
 
             model = WhisperModel(whisper_model, device="cpu", compute_type="int8")
-            segs, _ = model.transcribe(str(video_mp4), language="vi", vad_filter=True)
+            segs_raw, _ = model.transcribe(str(video_mp4), language="vi", vad_filter=True)
+            segs = list(segs_raw)
             hyp_text = " ".join(s.text.strip() for s in segs if s.text.strip())
             ref_toks = _tokenize_vi(intended_text)
             hyp_toks = set(_tokenize_vi(hyp_text))
@@ -133,25 +134,75 @@ def audit_audio_and_asr(
             last_sent = str(beats[-1].get("text") or "") if beats else ""
             last_toks = _tokenize_vi(last_sent)
             tail_recall = round(sum(1 for t in last_toks if t in hyp_toks) / max(1, len(last_toks)), 3) if last_toks else None
+
+            # Pinpoint individual beats whose spoken words dropped or mismatched
+            defective_beats: list[dict[str, Any]] = []
+            for idx, b in enumerate(beats, 1):
+                bt = str(b.get("text") or "").strip()
+                bt_toks = _tokenize_vi(bt)
+                if len(bt_toks) < 4:
+                    continue
+                bs = float(b.get("audio_start") or 0.0)
+                be = float(b.get("audio_end") or 0.0)
+                if be > bs:
+                    win_txt = " ".join(
+                        s.text.strip() for s in segs
+                        if float(getattr(s, "end", 0.0)) >= bs - 0.6 and float(getattr(s, "start", 0.0)) <= be + 0.6
+                    )
+                    win_toks = set(_tokenize_vi(win_txt))
+                else:
+                    win_toks = hyp_toks
+                b_ov = round(sum(1 for t in bt_toks if t in win_toks) / max(1, len(bt_toks)), 3)
+                if b_ov < 0.28:
+                    defective_beats.append({
+                        "beat_index": idx - 1,
+                        "phrase_id": str(b.get("phrase_id") or idx),
+                        "overlap": b_ov,
+                        "audio_start": round(bs, 2),
+                        "audio_end": round(be, 2),
+                        "expected_text": bt[:160],
+                    })
+
+            asr_has_issues = (overlap < 0.45) or (tail_recall is not None and tail_recall < 0.35) or bool(defective_beats)
             asr_report = {
                 "ran": True,
+                "status": "issues" if asr_has_issues else "passed",
                 "word_overlap": overlap,
                 "tail_recall": tail_recall,
                 "proper_nouns_total": len(proper_nouns),
                 "proper_nouns_missed": missed_nouns[:15],
+                "defective_beats": defective_beats[:12],
                 "transcript_preview": hyp_text[:300],
             }
             if overlap < 0.45:
                 issues.append({"type": "asr_low_overlap", "severity": "warning", "detail": f"Độ khớp ASR với kịch bản thấp ({overlap:.0%})."})
             if tail_recall is not None and tail_recall < 0.35:
                 issues.append({"type": "asr_tail_missing", "severity": "warning", "detail": f"Câu cuối chỉ khớp ASR {tail_recall:.0%} — kiểm tra ngắt lời cuối."})
+            for db in defective_beats[:5]:
+                issues.append({
+                    "type": "asr_beat_mismatch",
+                    "severity": "warning",
+                    "timestamp": db["audio_start"],
+                    "beat_index": db["beat_index"],
+                    "detail": f"Câu/đoạn {db['phrase_id']} tại {db['audio_start']}s chỉ khớp ASR {db['overlap']:.0%}.",
+                })
         except Exception as exc:
-            asr_report = {"ran": False, "reason": f"ASR skipped: {str(exc)[:120]}"}
+            asr_report = {
+                "ran": False,
+                "status": "not_run",
+                "reason": f"Chưa chạy được ASR ({str(exc)[:120]})",
+                "defective_beats": [],
+            }
+    elif run_asr and not intended_text:
+        asr_report = {"ran": False, "status": "not_run", "reason": "Thiếu kịch bản lời kể để so ASR", "defective_beats": []}
 
     metrics["asr"] = asr_report
     hard_errors = [i for i in issues if i.get("severity") == "error"]
     return {
         "passed": len(hard_errors) == 0,
+        "asr_status": asr_report["status"],
+        "asr_ran": bool(asr_report["ran"]),
+        "defective_beats": asr_report.get("defective_beats") or [],
         "metrics": metrics,
         "issues": issues,
     }
@@ -275,18 +326,35 @@ def audit_visual_frames(
     }
 
 
+def is_asr_available() -> bool:
+    import importlib.util
+    import os
+    if os.environ.get("AKAME_SKIP_ASR", "").strip().lower() in ("1", "true", "yes"):
+        return False
+    return importlib.util.find_spec("faster_whisper") is not None
+
+
 def run_full_qa(
     video_mp4: Path,
     timed_sb: dict[str, Any] | None = None,
     frame_alignment_json: Path | None = None,
     *,
-    run_asr: bool = False,
+    run_asr: bool | str = "auto",
 ) -> dict[str, Any]:
-    """Run independent audio + visual QA and return combined structured report."""
-    audio_qa = audit_audio_and_asr(video_mp4, timed_sb, run_asr=run_asr)
+    """Run independent audio + visual QA and return truthful structured states (never pretends ASR ran)."""
+    eff_asr = is_asr_available() if run_asr == "auto" else bool(run_asr)
+    audio_qa = audit_audio_and_asr(video_mp4, timed_sb, run_asr=eff_asr)
     visual_qa = audit_visual_frames(video_mp4, frame_alignment_json)
+    asr_st = str(audio_qa.get("asr_status") or "not_run")
+    audio_state = "failed" if not audio_qa.get("passed") else ("issues" if asr_st == "issues" else ("passed" if audio_qa.get("asr_ran") else "passed_no_asr"))
+    visual_state = "passed" if visual_qa.get("passed") else "failed"
     return {
         "passed": bool(audio_qa.get("passed") and visual_qa.get("passed")),
+        "audio_state": audio_state,
+        "visual_state": visual_state,
+        "asr_ran": bool(audio_qa.get("asr_ran")),
+        "asr_status": asr_st,
+        "defective_beats": audio_qa.get("defective_beats") or [],
         "audio": audio_qa,
         "visual": visual_qa,
     }

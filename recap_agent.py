@@ -72,7 +72,29 @@ BANNED_RE = re.compile(
     r"(tập\s+(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|\d+)|"
     r"phần\s+trước|tập\s+trước|mở\s+đầu\s+phần|"
     r"người\s+xem|khán\s+giả|khung\s+hình|cú\s+twist|bẻ\s+lái|"
-    r"đỉnh\s+cao\s+cảm\s+xúc|phân\s+tích|tập\s+phim|đạo\s+diễn|cực\s+cháy)",
+    r"đỉnh\s+cao\s+cảm\s+xúc|phân\s+tích|tập\s+phim|đạo\s+diễn|cực\s+cháy|"
+    r"anh\s+em\s+(?:ạ|ơi|nhé|nha|nhỉ|thấy\s+sao)|các\s+bạn\s+(?:ạ|ơi|nhé|thấy\s+sao)|"
+    r"mọi\s+người\s+(?:ạ|ơi|nhé)|bà\s+con\s+ơi|chào\s+mừng\s+(?:anh\s+em|các\s+bạn)|"
+    r"nhớ\s+like|đăng\s+ký\s+kênh|bấm\s+chuông|comment\s+bên\s+dưới|"
+    r"(?:^|[.!?…]\s*)vâng[\s,…!]+)",
+    re.IGNORECASE,
+)
+
+AUDIENCE_BANTER_RE = re.compile(
+    r"(anh\s+em\s+(?:ạ|ơi|nhé|nha|nhỉ|thấy\s+sao)|các\s+bạn\s+(?:ạ|ơi|nhé|thấy\s+sao)|"
+    r"mọi\s+người\s+(?:ạ|ơi|nhé)|bà\s+con\s+ơi|chào\s+mừng\s+(?:anh\s+em|các\s+bạn)|"
+    r"nhớ\s+like|đăng\s+ký\s+kênh|comment\s+bên\s+dưới|(?:^|[.!?…]\s*)vâng[\s,…!]+)",
+    re.IGNORECASE,
+)
+
+_CLIMAX_CUE_RE = re.compile(
+    r"\b(hy\s+sinh|tuyệt\s+vọng|nước\s+mắt|khóc\s+nức\s+nở|ngã\s+gục|sinh\s+tử|án\s+tử|"
+    r"sống\s+chết|trút\s+hơi\s+thở|đổ\s+máu|phản\s+bội|tan\s+nát|đau\s+đớn|gục\s+ngã|mất\s+mạng)\b",
+    re.IGNORECASE,
+)
+_INAPPROPRIATE_JOKE_RE = re.compile(
+    r"\b(haha|hihi|cười\s+ỉa|tấu\s+hài|cà\s+khịa|ảo\s+ma\s+canada|hết\s+nước\s+chấm|"
+    r"xu\s+cà\s+na|tới\s+công\s+chuyện|ố\s+dề|vãi\s+chưởng|quê\s+một\s+cục)\b",
     re.IGNORECASE,
 )
 
@@ -136,18 +158,20 @@ def detect_op_ed_blackouts(video_path: Path, duration: float) -> list[tuple[floa
     return _merge_intervals(blackouts)
 
 
-STORYBOARD_SYSTEM = """Viết kịch bản tóm tắt anime bằng tiếng Việt tự nhiên, có giọng kể riêng, dí dỏm và giàu cảm xúc, gọn gàng trong 5–6 phút mỗi tập.
+STORYBOARD_SYSTEM = """Viết kịch bản tóm tắt anime bằng tiếng Việt theo đúng phong cách kênh Akame Review: kể trọn theo mạch phim, nhân quả rõ ràng, cảm xúc tự nhiên, hài hước bật ra từ chính tình huống của nhân vật, gọn gàng trong 5–6 phút mỗi tập.
 
 LUẬT BẮT BUỘC 100% (vi phạm là bị hệ thống từ chối):
 1. ĐOẠN ĐẦU MỞ MÀN & GIỚI THIỆU ANIME (CHỈ KHI LÀ TẬP MỞ ĐẦU):
    - Khi đề bài yêu cầu phần mở đầu, CHỈ 2 beat đầu tiên (Beat 1 và Beat 2, tổng ~85–115 từ, ~18–25 giây) gắn `"is_intro": true, "flashback": true`.
-   - 3–5 giây đầu tiên (câu đầu của Beat 1) PHẢI mở bằng một xung đột/tình huống cụ thể có thật trong tập (ví dụ: nhân vật đối mặt án tử, lời đề nghị tréo ngoe, hay bí mật sắp bại lộ), rồi nối tự nhiên sang giới thiệu tên anime, bối cảnh, nhân vật chính và câu hỏi giữ chân — KHÔNG đọc khô khan kiểu Wikipedia.
-   - Hình ảnh 2 beat đầu: Chọn 2–4 mảnh cảnh highlight đẹp/ngầu/biểu cảm đắt nhất rải trong tập (tránh sạch OP/ED), mỗi beat tổng clips >= 20 giây để dựng Intro Montage nhanh.
+   - 3–5 giây đầu (câu mở của Beat 1) PHẢI vào thẳng một xung đột/tình huống cụ thể có thật trong tập, rồi nối tự nhiên sang giới thiệu tên anime, bối cảnh, nhân vật chính và nút thắt mở màn — KHÔNG đọc khô khan kiểu Wikipedia.
+   - Hình ảnh 2 beat đầu: Chọn 2–4 mảnh cảnh highlight đẹp/biểu cảm đắt nhất rải trong tập (tránh sạch OP/ED), mỗi beat tổng clips >= 20 giây.
    - Từ Beat 3 trở đi (hoặc toàn bộ các tập nối tiếp): KHÔNG BAO GIỜ gắn `is_intro` hay `flashback`, không lặp lại mở bài, đi thẳng vào diễn biến câu chuyện tăng dần 1 chiều từ đầu đến cuối.
-2. KỂ NHÂN QUẢ & BÌNH LUẬN NGUYÊN GỐC:
-   - TUYỆT ĐỐI KHÔNG dịch từng câu thoại gốc và KHÔNG bịa chi tiết ngoài tập! Tóm gọn tình tiết dài dòng theo mạch nguyên nhân -> hành động -> hệ quả, đan xen góc nhìn/bình luận riêng dí dỏm đúng tình huống (giữ giọng chân thành ở cảnh xúc động hoặc căng thẳng).
+2. GU KỂ CHUYỆN CHỦ KÊNH (KỂ MẠCH PHIM · NHÂN QUẢ RÕ · KHÔNG PHÁ NHỊP CAO TRÀO):
+   - Kể liền mạch theo diễn biến thật: nguyên nhân -> lựa chọn/hành động -> hệ quả, cảm xúc tự nhiên khớp đúng sắc thái cảnh phim.
+   - Chỉ tạo nét duyên/hài khi chính tình huống nhân vật buồn cười hoặc tréo ngoe; TUYỆT ĐỐI KHÔNG đùa cợt, dùng tiếng lóng meme hay cà khịa cắt ngang những đoạn căng thẳng, xúc động, sinh tử hoặc cao trào.
+   - TUYỆT ĐỐI KHÔNG chen câu nói trực tiếp với khán giả như "Vâng... anh em ạ", "anh em ơi", "các bạn thấy sao", "mọi người ơi", "nhớ like/đăng ký kênh".
    - CẤM nói: "Tập 1/2/3", "phần trước", "tập trước", "mở đầu phần", "người xem", "khán giả", "phân tích", "cú twist", "bẻ lái", "khung hình", "tập phim", "đạo diễn", "cực cháy".
-   - Kể rõ ai làm gì, động cơ, phản ứng và hệ quả; không ngắt lửng ý ở câu cuối.
+   - TUYỆT ĐỐI KHÔNG dịch từng câu thoại gốc và KHÔNG bịa chi tiết ngoài tập. Câu kết thúc cuối tập phải tròn ý, dứt câu rõ ràng, không bị ngắt lửng.
 3. CHỌN CẢNH PHỤC VỤ LỜI KỂ:
    - Chọn cảnh thể hiện hành động, phản ứng hoặc bước ngoặt đang kể. Bỏ cảnh đứng nói chuyện lê thê, logo, bảng chữ tên phim và đoạn OP/ED.
    - Đối chiếu mốc giây trên khung hình với lời thoại và diễn biến. Không thêm chi tiết không có trong tập.
@@ -234,6 +258,8 @@ def validate_storyboard(
         hits = BANNED_RE.findall(txt)
         if hits:
             errs.append(f"Beat {i} chứa từ cấm: {hits}")
+        if _CLIMAX_CUE_RE.search(txt) and _INAPPROPRIATE_JOKE_RE.search(txt):
+            errs.append(f"Beat {i} chèn đùa cợt/tiếng lóng cắt ngang đoạn cao trào/xúc động.")
         clips = b.get("clips") or []
         if not clips:
             errs.append(f"Beat {i} thiếu clips.")
@@ -263,6 +289,99 @@ def validate_storyboard(
     if total_words > 1750:
         errs.append(f"Tổng số từ quá dài ({total_words} > 1750, vượt quá 6 phút/tập).")
     return errs
+
+
+def audit_narration_quality(
+    sb: dict[str, Any],
+    *,
+    is_opening_ep: bool = True,
+    video_mp4: Path | None = None,
+) -> dict[str, Any]:
+    """Verify narration matches owner's channel style: plot-driven, natural tone, opening/ending, & real MP4 check."""
+    beats = [b for b in (sb.get("beats") or []) if isinstance(b, dict)]
+    issues: list[dict[str, Any]] = []
+    if not beats:
+        return {"passed": False, "issues": [{"type": "empty_storyboard", "detail": "Kịch bản không có đoạn lời nào."}]}
+
+    intro_count = sum(1 for b in beats[:2] if b.get("is_intro") is True)
+    if is_opening_ep:
+        if intro_count != 2:
+            issues.append({"type": "opening_intro", "beat": 1, "detail": f"Tập mở đầu cần 2 beat mở màn (hiện có {intro_count})."})
+        first_txt = str(beats[0].get("text") or "").strip()
+        if len(first_txt.split()) < 10:
+            issues.append({"type": "opening_too_short", "beat": 1, "detail": "Câu mở đầu quá ngắn, chưa đặt rõ tình huống xung đột."})
+    else:
+        if any(b.get("is_intro") is True for b in beats):
+            issues.append({"type": "repeat_intro", "beat": 1, "detail": "Tập nối tiếp không được lặp lại đoạn giới thiệu mở đầu."})
+
+    for idx, b in enumerate(beats, 1):
+        txt = str(b.get("text") or "").strip()
+        if not txt:
+            issues.append({"type": "empty_beat", "beat": idx, "detail": f"Đoạn {idx} bị rỗng lời."})
+            continue
+        banter = AUDIENCE_BANTER_RE.findall(txt)
+        if banter:
+            issues.append({
+                "type": "audience_banter",
+                "beat": idx,
+                "detail": f"Đoạn {idx} nói trực tiếp với khán giả ({banter[:2]}).",
+            })
+        elif BANNED_RE.search(txt):
+            issues.append({
+                "type": "banned_phrase",
+                "beat": idx,
+                "detail": f"Đoạn {idx} chứa cụm từ cấm ({BANNED_RE.findall(txt)[:2]}).",
+            })
+        if _CLIMAX_CUE_RE.search(txt) and _INAPPROPRIATE_JOKE_RE.search(txt):
+            issues.append({
+                "type": "climax_joke_clash",
+                "beat": idx,
+                "detail": f"Đoạn {idx} chèn tiếng lóng/đùa cợt cắt ngang đoạn cao trào xúc động.",
+            })
+
+    last_txt = str(beats[-1].get("text") or "").strip()
+    if len(last_txt.split()) < 6:
+        issues.append({"type": "ending_too_short", "beat": len(beats), "detail": "Đoạn kết tập quá ngắn, có nguy cơ bị hụt ý."})
+    if last_txt and not re.search(r"[.!?…\"'”)]$", last_txt):
+        issues.append({"type": "ending_unterminated", "beat": len(beats), "detail": "Câu kết cuối tập chưa kết thúc trọn câu (thiếu dấu ngắt câu)."})
+
+    mp4_check: dict[str, Any] = {"checked": False}
+    if video_mp4 is not None and Path(video_mp4).is_file():
+        from checkpoint_utils import verify_mp4_integrity
+
+        mp4_p = Path(video_mp4)
+        chk = verify_mp4_integrity(mp4_p, min_duration_sec=2.0)
+        mp4_check = {"checked": True, **chk}
+        if not chk["ok"]:
+            issues.append({"type": "mp4_corrupt", "detail": chk["reason"]})
+        else:
+            last_end = float(beats[-1].get("audio_end") or 0.0)
+            if last_end > 0 and chk["duration_sec"] < last_end - 0.2:
+                issues.append({
+                    "type": "mp4_tail_cutoff",
+                    "beat": len(beats),
+                    "detail": f"MP4 thực ({chk['duration_sec']:.2f}s) ngắn hơn lời cuối ({last_end:.2f}s).",
+                })
+            pr = subprocess.run(
+                ["ffprobe", "-v", "quiet", "-print_format", "json", "-show_streams", str(mp4_p)],
+                capture_output=True, text=True, check=False, timeout=20,
+            )
+            if pr.returncode == 0 and pr.stdout.strip():
+                streams = (json.loads(pr.stdout) or {}).get("streams") or []
+                sub_cnt = sum(1 for s in streams if s.get("codec_type") == "subtitle")
+                mp4_check["subtitle_streams"] = sub_cnt
+                if sub_cnt > 0:
+                    issues.append({"type": "subtitle_present", "detail": f"MP4 chứa {sub_cnt} luồng phụ đề (yêu cầu 0)."})
+                if chk["width"] != 2560 or chk["height"] != 1440:
+                    issues.append({"type": "not_2k_1440p", "detail": f"Độ phân giải {chk['width']}x{chk['height']} khác 2560x1440."})
+
+    return {
+        "passed": len(issues) == 0,
+        "beat_count": len(beats),
+        "total_words": sum(len(str(b.get("text") or "").split()) for b in beats),
+        "mp4_check": mp4_check,
+        "issues": issues,
+    }
 
 
 def _normalize_storyboard(raw: Any, require_intro: bool | None = None) -> dict[str, Any]:
@@ -472,20 +591,58 @@ def generate_episode_storyboard(
         cached["source_video"] = str(video_path.resolve())
         return cached
 
+    ctx_path = work_dir / "storyboard_context.json"
+    draft_path = work_dir / "storyboard_draft.json"
+    is_opening_ep = (ep_num == 1 and not prev_summary)
+
+    # Fast-path draft recovery: if Step 3 already produced a valid draft & saved context before an outage, finalize immediately!
+    if draft_path.is_file() and ctx_path.is_file():
+        try:
+            ctx_loaded = json.loads(ctx_path.read_text(encoding="utf-8"))
+            draft_loaded = json.loads(draft_path.read_text(encoding="utf-8"))
+            dur_ctx = float(ctx_loaded.get("duration") or 0.0)
+            bl_ctx = [(float(a), float(b)) for a, b in (ctx_loaded.get("blackouts") or [])]
+            if dur_ctx > 0 and isinstance(draft_loaded, dict) and len(draft_loaded.get("beats") or []) >= 10:
+                cand = _normalize_storyboard(draft_loaded, require_intro=is_opening_ep)
+                _sanitize_storyboard_clips(cand, dur_ctx, blackouts=bl_ctx, require_intro=is_opening_ep)
+                if not validate_storyboard(cand, dur_ctx, bl_ctx, require_intro=is_opening_ep):
+                    cand["source_video"] = str(video_path.resolve())
+                    cand["source_duration"] = dur_ctx
+                    cand["episode"] = ep_num
+                    cand["title"] = anime_title
+                    cand["blackouts"] = [list(x) for x in bl_ctx]
+                    _save_storyboard(sb_path, cand)
+                    draft_path.unlink(missing_ok=True)
+                    print(f"[LLM_SB ep{ep_num:02d}] Khôi phục trọn vẹn bản nháp lời kể ({len(cand['beats'])} beat) từ mốc lưu!", flush=True)
+                    return cand
+        except Exception:
+            pass
+
     dur = probe_duration(video_path)
     if on_stage:
         on_stage(2)
     subs = extract_or_transcribe(video_path, work_dir / "subs.json", language=language)
     sheets = build_accurate_sheet(video_path, work_dir / "sheets", step_sec=16)
 
-    # Preserve dialogue from the whole episode when the provider needs a shorter prompt.
     selected_subs = subs
     if len(subs) > 450:
         selected_subs = [subs[round(i * (len(subs) - 1) / 449)] for i in range(450)]
     sub_lines = "\n".join(f"[{int(s['start'])}s] {s['text']}" for s in selected_subs)
     blackouts = detect_op_ed_blackouts(video_path, dur)
     bl_str = ", ".join(f"{a:.0f}s..{b:.0f}s" for a, b in blackouts)
-    is_opening_ep = (ep_num == 1 and not prev_summary)
+
+    try:
+        _save_storyboard(ctx_path, {
+            "anime": anime_title,
+            "episode": ep_num,
+            "duration": dur,
+            "blackouts": [list(x) for x in blackouts],
+            "is_opening_ep": is_opening_ep,
+            "sheet_count": len(sheets),
+            "sub_count": len(subs),
+        })
+    except Exception:
+        pass
 
     intro_ctx = ""
     if is_opening_ep:
@@ -505,7 +662,7 @@ def generate_episode_storyboard(
             f"{f' ({year_txt})' if year_txt else ''}"
             f"{f' | Thể loại: {genres_txt}' if genres_txt else ''}.\n"
             f"{f'- Bối cảnh tóm lược: {syn_txt}' if syn_txt else ''}\n"
-            "- Cách viết 2 beat mở đầu (~18–25 giây, 85–115 từ): Giới thiệu ngắn gọn, cuốn hút thế giới/thể loại, nhân vật chính cùng nghịch lý nổi bật + 1 câu móc câu tò mò, kèm 2–4 mảnh cảnh highlight rải trong tập. Từ Beat 3 trở đi KHÔNG gắn is_intro/flashback, kể liền mạch diễn biến tăng dần 1 chiều.\n"
+            "- Cách viết 2 beat mở đầu (~18–25 giây, 85–115 từ): Vào thẳng tình huống xung đột cụ thể, giới thiệu tự nhiên bối cảnh & nhân vật chính, KHÔNG nói chuyện trực tiếp với khán giả. Từ Beat 3 trở đi KHÔNG gắn is_intro/flashback, kể liền mạch diễn biến tăng dần 1 chiều.\n"
         )
     else:
         intro_ctx = (
@@ -517,16 +674,31 @@ def generate_episode_storyboard(
         f"Anime: {anime_title} (nội dung đoạn #{ep_num}, tổng thời lượng file gốc: {dur:.1f}s).\n"
         f"{intro_ctx}"
         f"Khoảng cấm OP/ED/Preview đã dò tự động (TUYỆT ĐỐI KHÔNG CHẠM): {bl_str} (và né mọi logo/bảng chữ tên phim Nhật thấy trong ảnh).\n"
-        f"Hãy viết 26–32 beat ngắn tiếng Việt (tổng 1,220–1,480 từ để đọc gọn 5–6 phút/tập) mang dấu ấn kể lại & bình luận hài hước riêng (KHÔNG dịch phụ đề), "
-        f"mỗi beat thân bài cấp khoảng clips rộng >= 22s (hoặc 2–3 mảnh cảnh đắt giá) khớp 1-1 với ảnh khung hình và thoại gốc sau:\n\n{sub_lines}"
+        f"Hãy viết 26–32 beat ngắn tiếng Việt (tổng 1,220–1,480 từ để đọc gọn 5–6 phút/tập), kể theo mạch phim, nhân quả rõ, cảm xúc tự nhiên, hài từ tình huống, "
+        f"KHÔNG chen câu nói với khán giả ('Vâng… anh em ạ'), KHÔNG đùa cợt cắt ngang đoạn cao trào, "
+        f"mỗi beat thân bài cấp khoảng clips rộng >= 22s khớp 1-1 với ảnh khung hình và thoại gốc sau:\n\n{sub_lines}"
     )
 
     if on_stage:
         on_stage(3)
     img_sample = sheets
-    raw_data, provider = router.generate_json(prompt, system=STORYBOARD_SYSTEM, images=img_sample, high_iq=True)
-    data = _normalize_storyboard(raw_data, require_intro=is_opening_ep)
-    print(f"[LLM_SB ep{ep_num:02d}] Generated by {provider} | beats={len(data.get('beats') or [])} | blackouts={bl_str}", flush=True)
+
+    data: dict[str, Any] | None = None
+    provider = "draft_resume"
+    if draft_path.is_file():
+        try:
+            loaded_draft = json.loads(draft_path.read_text(encoding="utf-8"))
+            if isinstance(loaded_draft, dict) and len(loaded_draft.get("beats") or []) >= 10:
+                data = _normalize_storyboard(loaded_draft, require_intro=is_opening_ep)
+                print(f"[LLM_SB ep{ep_num:02d}] Khôi phục bản nháp lời kể đang dở ({len(data['beats'])} beat) từ mốc lưu!", flush=True)
+        except Exception:
+            data = None
+
+    if data is None:
+        raw_data, provider = router.generate_json(prompt, system=STORYBOARD_SYSTEM, images=img_sample, high_iq=True)
+        data = _normalize_storyboard(raw_data, require_intro=is_opening_ep)
+        _save_storyboard(draft_path, data)
+        print(f"[LLM_SB ep{ep_num:02d}] Generated by {provider} | beats={len(data.get('beats') or [])} | blackouts={bl_str}", flush=True)
 
     # Auto-repair loop (max 2 retries) if any validator rule fails
     for attempt in range(2):
@@ -539,6 +711,7 @@ def generate_episode_storyboard(
             f"Storyboard vừa viết vi phạm các lỗi sau:\n- " + "\n- ".join(errs[:20])
             + f"\n\nKhoảng OP/ED cần loại: {bl_str}. Mục tiêu gọn 5–6 phút (26–32 beat, tổng 1,220–1,480 từ). "
             + ("Giữ is_intro=true CHỈ ở Beat 1 và Beat 2. " if is_opening_ep else "XÓA SẠCH mọi is_intro=true trên tất cả các beat. ")
+            + "Cấm câu nói với khán giả ('Vâng… anh em ạ') và cấm đùa cắt ngang đoạn cao trào. "
             + "Trả JSON hoàn chỉnh:\n"
             + json.dumps(data, ensure_ascii=False)
         )
@@ -546,6 +719,7 @@ def generate_episode_storyboard(
         candidate = _normalize_storyboard(raw_fixed, require_intro=is_opening_ep)
         if len(candidate.get("beats") or []) >= max(10, len(data.get("beats") or []) - 6):
             data = candidate
+            _save_storyboard(draft_path, data)
 
     _sanitize_storyboard_clips(data, dur, blackouts=blackouts, require_intro=is_opening_ep)
     final_errs = validate_storyboard(data, dur, blackouts, require_intro=is_opening_ep)
@@ -562,6 +736,7 @@ def generate_episode_storyboard(
     data["title"] = anime_title
     data["blackouts"] = [list(x) for x in blackouts]
     _save_storyboard(sb_path, data)
+    draft_path.unlink(missing_ok=True)
     return data
 
 
@@ -1303,10 +1478,17 @@ def check_copyright_youtube(video_id: str, wait_s: int = 0, min_wait_s: int = 0)
         return {"verdict": "error", "label": f"Lỗi kiểm tra bản quyền: {str(exc)[:120]}", "video_id": video_id}
 
 
-def _yt_find_recent(marker: str = "", title: str = "", limit: int = 15) -> dict[str, Any] | None:
-    """Reconcile recent channel uploads before retrying after a lost network response."""
+class UploadUncertainError(RuntimeError):
+    """Raised when upload outcome cannot be verified on YouTube; caller MUST preserve MP4 and NOT double-upload."""
+
+
+def _yt_find_recent_status(marker: str = "", title: str = "", limit: int = 15) -> dict[str, Any]:
+    """Tri-state YouTube reconciliation: 'found' | 'not_found' | 'unverified'.
+
+    NEVER treats API error / HTTP 503 / timeout as 'not_found'!
+    """
     if not marker and not title:
-        return None
+        return {"state": "unverified", "video": None, "error": "Thiếu marker/tiêu đề để đối soát."}
     try:
         cmd = ["python3", str(YT_UPLOADER), "find-recent", f"--limit={int(limit)}"]
         if marker:
@@ -1314,13 +1496,46 @@ def _yt_find_recent(marker: str = "", title: str = "", limit: int = 15) -> dict[
         elif title:
             cmd += ["--title", title[:100]]
         r = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=45)
-        parsed = _parse_json_output(r.stdout) or {}
+        parsed = _parse_json_output(r.stdout)
+        if r.returncode != 0 or not isinstance(parsed, dict):
+            err = (r.stderr or r.stdout or f"exit {r.returncode}").strip()[-240:]
+            return {"state": "unverified", "video": None, "error": err}
         matches = parsed.get("matches") or []
         if matches and isinstance(matches[0], dict) and matches[0].get("video_id"):
-            return matches[0]
+            return {"state": "found", "video": matches[0], "error": ""}
+        if "found" in parsed or "matches" in parsed:
+            return {"state": "not_found", "video": None, "error": ""}
+        return {"state": "unverified", "video": None, "error": "Phản hồi đối soát YouTube thiếu trường hợp lệ."}
+    except Exception as exc:
+        return {"state": "unverified", "video": None, "error": str(exc)[:200]}
+
+
+def _yt_find_recent(marker: str = "", title: str = "", limit: int = 15) -> dict[str, Any] | None:
+    """Backward-compatible wrapper returning matched video dict when found, else None."""
+    st = _yt_find_recent_status(marker=marker, title=title, limit=limit)
+    return st["video"] if st["state"] == "found" else None
+
+
+def _write_upload_state(state_file: Path | None, payload: dict[str, Any]) -> None:
+    if state_file is None:
+        return
+    try:
+        state_file.parent.mkdir(parents=True, exist_ok=True)
+        tmp = state_file.with_suffix(".tmp")
+        tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        tmp.replace(state_file)
     except Exception:
         pass
-    return None
+
+
+def _read_upload_state(state_file: Path | None) -> dict[str, Any]:
+    if state_file is None or not state_file.is_file():
+        return {}
+    try:
+        d = json.loads(state_file.read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
 
 
 def _yt_upload_raw(
@@ -1331,11 +1546,40 @@ def _yt_upload_raw(
     tags: str,
     privacy: str = "private",
     upload_marker: str = "",
+    state_file: Path | None = None,
 ) -> dict[str, Any]:
+    """Idempotent single-shot upload with durable build marker and tri-state reconciliation.
+
+    Guarantees:
+      - Persists upload state BEFORE initiating upload.
+      - Reconciles before uploading (zero duplicates across retry / run_id change / machine switch).
+      - NEVER sends a second upload when post-upload outcome is TimeoutExpired or reconciliation is unverified (503/err).
+    """
     eff_desc = (description or "").strip()
     marker_tag = f"[akame-ref:{upload_marker}]" if upload_marker else ""
     if marker_tag and marker_tag not in eff_desc:
         eff_desc = f"{eff_desc}\n\n{marker_tag}".strip()
+
+    prev_st = _read_upload_state(state_file)
+    prior_attempted = bool(prev_st and prev_st.get("marker") == marker_tag and prev_st.get("status") in ("in_flight", "uploaded", "uncertain"))
+
+    # 1. Pre-upload reconciliation (handles retries across run_id changes and machine switches!)
+    if marker_tag:
+        pre = _yt_find_recent_status(marker=marker_tag, title=title[:100])
+        if pre["state"] == "found":
+            existing = dict(pre["video"])
+            existing["reconciled"] = True
+            existing["verified"] = True
+            existing["privacy_verified"] = bool(existing.get("privacyStatus"))
+            existing["channel_verified"] = bool(existing.get("channel_id"))
+            _write_upload_state(state_file, {"status": "uploaded", "marker": marker_tag, "video_id": existing["video_id"]})
+            print(f"[YT_RECONCILE] Video với mã {upload_marker} đã có trên kênh ({existing['video_id']}) — không đăng trùng!", flush=True)
+            return existing
+        if pre["state"] == "unverified" and prior_attempted:
+            raise UploadUncertainError(
+                f"Đã từng gửi bản dựng {upload_marker} nhưng API đối soát YouTube đang lỗi ({pre['error'][:120]}) — "
+                "dừng đăng và giữ MP4 cứu hộ để tránh đăng trùng."
+            )
 
     cmd = [
         "python3", str(YT_UPLOADER), "upload",
@@ -1349,53 +1593,69 @@ def _yt_upload_raw(
     ]
     if thumb_jpg and thumb_jpg.exists():
         cmd += ["--thumbnail", str(thumb_jpg)]
+
+    # 2. Persist state BEFORE sending bytes to YouTube
+    _write_upload_state(state_file, {
+        "status": "in_flight",
+        "marker": marker_tag,
+        "title": title[:100],
+        "requested_privacy": privacy,
+        "started_at": datetime.now(timezone(timedelta(hours=7))).strftime("%H:%M:%S %d/%m/%Y"),
+    })
+
+    # 3. Execute upload ONCE; on TimeoutExpired or ambiguous failure, reconcile ONLY (NEVER upload twice!)
+    timed_out = False
     last_detail = ""
-    for attempt in range(1, 3):
-        # Before retrying after a lost response, reconcile on YouTube first so we NEVER double-upload!
-        if attempt > 1:
-            existing = _yt_find_recent(marker=marker_tag, title=title[:100])
-            if existing:
-                print(f"[YT_RECONCILE] Video đã lên kênh từ lần trước ({existing['video_id']}) — không đăng trùng!", flush=True)
-                existing["reconciled"] = True
-                return existing
-        try:
-            r = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=1800)
-        except subprocess.TimeoutExpired:
-            last_detail = "Upload timed out after waiting for YouTube response"
-            print(f"[YT_UPLOAD_ERR attempt={attempt}] {last_detail}", flush=True)
-            existing = _yt_find_recent(marker=marker_tag, title=title[:100])
-            if existing:
-                print(f"[YT_RECONCILE] Tìm thấy video đã lên kênh ({existing['video_id']}) sau timeout — không đăng trùng!", flush=True)
-                existing["reconciled"] = True
-                return existing
-            if attempt < 2:
-                time.sleep(10)
-                continue
-            break
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=1800)
         parsed = _parse_json_output(r.stdout)
-        if r.returncode == 0 and parsed is not None:
+        if r.returncode == 0 and isinstance(parsed, dict) and parsed.get("video_id"):
+            _write_upload_state(state_file, {
+                "status": "uploaded",
+                "marker": marker_tag,
+                "video_id": str(parsed["video_id"]),
+                "verified": bool(parsed.get("verified")),
+            })
             return parsed
         raw_err = (r.stderr or "").strip()
         raw_out = (r.stdout or "").strip()
         last_detail = (raw_err or raw_out or f"exit {r.returncode}")[-900:]
-        print(f"[YT_UPLOAD_ERR attempt={attempt} rc={r.returncode}] {last_detail}", flush=True)
-        low = last_detail.lower()
-        transient = any(k in low for k in (
-            "500", "502", "503", "504", "timed out", "timeout", "connection reset",
-            "connection aborted", "remote end closed", "temporary failure", "eof occurred",
-            "without returning a video id",
-        ))
-        if transient and attempt < 2:
-            time.sleep(10)
-            continue
-        break
-    # Final reconciliation in case the last attempt lost its response after succeeding server-side
-    existing = _yt_find_recent(marker=marker_tag, title=title[:100])
-    if existing:
-        print(f"[YT_RECONCILE] Tìm thấy bản đã lên kênh ({existing['video_id']}) sau khi mất phản hồi.", flush=True)
-        existing["reconciled"] = True
-        return existing
-    raise RuntimeError(f"YouTube upload failed: {last_detail}")
+        print(f"[YT_UPLOAD_ERR rc={r.returncode}] {last_detail}", flush=True)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        last_detail = "Upload timed out after waiting for YouTube response"
+        print(f"[YT_UPLOAD_ERR] {last_detail}", flush=True)
+
+    # 4. Post-failure reconciliation ONLY (never sends a 2nd upload when uncertain/timed out/503!)
+    reconcile_st: dict[str, Any] = {"state": "unverified", "video": None, "error": "Chưa đối soát"}
+    for chk_try in range(2):
+        reconcile_st = _yt_find_recent_status(marker=marker_tag, title=title[:100])
+        if reconcile_st["state"] == "found":
+            existing = dict(reconcile_st["video"])
+            existing["reconciled"] = True
+            existing["verified"] = True
+            existing["privacy_verified"] = bool(existing.get("privacyStatus"))
+            existing["channel_verified"] = bool(existing.get("channel_id"))
+            _write_upload_state(state_file, {"status": "uploaded", "marker": marker_tag, "video_id": existing["video_id"]})
+            print(f"[YT_RECONCILE] Tìm thấy video đã lên kênh ({existing['video_id']}) sau mất phản hồi — không đăng trùng!", flush=True)
+            return existing
+        if reconcile_st["state"] == "not_found" and not timed_out:
+            break
+        if chk_try == 0:
+            time.sleep(2)
+
+    _write_upload_state(state_file, {
+        "status": "uncertain",
+        "marker": marker_tag,
+        "reconcile_state": reconcile_st["state"],
+        "last_error": last_detail[:400],
+    })
+    if timed_out or reconcile_st["state"] == "unverified":
+        raise UploadUncertainError(
+            f"Mất phản hồi khi đăng YouTube và trạng thái đối soát là '{reconcile_st['state']}' "
+            f"({reconcile_st.get('error') or last_detail[:180]}) — đã giữ MP4 cứu hộ, KHÔNG đăng lần 2 để chống trùng!"
+        )
+    raise RuntimeError(f"YouTube upload failed (confirmed not_found on channel): {last_detail}")
 
 
 def humanize_error_vi(raw_err: str, step_name: str = "") -> str:
@@ -1404,6 +1664,8 @@ def humanize_error_vi(raw_err: str, step_name: str = "") -> str:
     low = s.lower()
     low_clean = low.replace("private copyright pre-check", "")
     where = f" ở bước {step_name}" if step_name else ""
+    if "uploaduncertainerror" in low or "không đăng lần 2" in low or "tránh đăng trùng" in low:
+        return "Mất phản hồi lúc đăng YouTube và chưa đối soát được — đã giữ MP4 cứu hộ, không tự đăng lại để tránh trùng."
     if "ghép lời với hình" in low or "thiếu hình khớp" in low:
         return "Chưa ghép đủ cảnh phù hợp với lời đọc. Mở chi tiết để xem đoạn thiếu hình."
     if any(k in low_clean for k in (
@@ -1413,8 +1675,10 @@ def humanize_error_vi(raw_err: str, step_name: str = "") -> str:
         return f"Đã dừng{where} vì phiên kết nối YouTube bị lỗi hoặc đã hết hạn. Hãy chạy Agent tự sửa lỗi hoặc cập nhật lại mã YouTube."
     if any(k in low_clean for k in ("uploadlimitexceeded", "quotaexceeded", "exceeded the number of videos")):
         return f"Đã dừng{where} vì kênh YouTube đã đạt giới hạn đăng video trong ngày (hệ thống tự giữ lại bản dựng 2K)."
+    if any(k in low_clean for k in ("503", "high demand", "overloaded", "unavailable")):
+        return f"Đã dừng{where} vì dịch vụ AI miễn phí đang quá tải (503). Đã lưu tiến độ để chờ thử lại."
     if any(k in low_clean for k in ("429", "resource_exhausted", "hết hạn mức", "rate limit", "quota")):
-        return f"Đã dừng{where} vì hết hạn mức AI miễn phí (Gemini 429). Chờ vài phút hoặc bật tự tiếp tục."
+        return f"Đã dừng{where} vì hết hạn mức AI miễn phí (429). Đã lưu tiến độ để chờ hạn mức hồi phục."
     if any(k in low_clean for k in ("copyrightblockederror", "blocked_vn", "blocked_some", "region_blocked", "bản quyền", "content id")):
         return f"YouTube báo giới hạn lãnh thổ hoặc cảnh báo bản quyền{where} — mở mục Kiểm tra trong YouTube Studio để xem chi tiết."
     if any(k in low_clean for k in ("lease", "giữ chỗ", "đang được máy")):
@@ -1517,7 +1781,7 @@ def next_golden_hour_vn(slot_pref: str = "auto", min_lead_minutes: int = 15) -> 
 
 
 def _stage_rescue_copy(video_mp4: Path, thumb_jpg: Path | None, stage_dir: Path | None, meta: dict[str, Any]) -> bool:
-    """Preserve rendered MP4 + thumbnail in stage_dir whenever YouTube rejects or upload fails."""
+    """Preserve rendered MP4 + thumbnail in stage_dir whenever YouTube rejects or upload fails/uncertain."""
     if stage_dir is None or not video_mp4.is_file():
         return False
     try:
@@ -1525,8 +1789,9 @@ def _stage_rescue_copy(video_mp4: Path, thumb_jpg: Path | None, stage_dir: Path 
         shutil.copy2(video_mp4, stage_dir / "video.mp4")
         if thumb_jpg and thumb_jpg.is_file():
             shutil.copy2(thumb_jpg, stage_dir / "thumbnail.jpg")
+        payload = {"video": "video.mp4", **meta}
         (stage_dir / "rescue_meta.json").write_text(
-            json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
+            json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
         )
         return True
     except Exception:
@@ -1547,51 +1812,77 @@ def upload_youtube_clean(
     stage_dir: Path | None = None,
     max_inline_wait_s: int = 9000,
     upload_marker: str = "",
+    state_file: Path | None = None,
 ) -> dict[str, Any]:
     """
     P0 PRIVATE-ONLY TEST POLICY (Akame Review 21/12/2026):
-      - ALWAYS uploads ONCE with `--privacy private --no-notify` (never public, never publishAt, never golden_hour auto-publish!).
+      - ALWAYS uploads AT MOST ONCE with `--privacy private --no-notify` using durable build marker.
       - NEVER deletes the private test video (zero calls to delete_youtube_video).
       - NEVER raises CopyrightBlockedError or switches series.
-      - Reads back actual channel_id/channel_title/privacyStatus/publishAt & Studio URL.
-      - Reconciles before retrying if upload response drops (zero duplicate uploads).
-      - Keeps local/staged MP4 copy if YouTube rejects the video.
-      - Never claims 'Sạch bản quyền' from uploadStatus=='processed' — reports exact processing/region state
-        and directs the channel owner to inspect YouTube Studio Checks before deciding whether to publish.
+      - NEVER defaults privacyStatus='private' as verified if YouTube API read-back failed!
+      - Preserves rendered MP4 in stage_dir on upload failure, uncertainty, OR rejection.
     """
     req_mode = str(privacy or "private").strip().lower()
     if req_mode != "private":
         print(f"[POLICY_PRIVATE_ONLY] Chuyển chế độ '{req_mode}' -> 'private' (chỉ đăng riêng tư để chủ kênh tự duyệt trong YouTube Studio).", flush=True)
 
     if on_progress:
-        on_progress("Đang đăng 1 bản Riêng tư duy nhất lên YouTube để test (tắt thông báo, không tự công khai)...")
+        on_progress("Đang đối soát & đăng 1 bản Riêng tư duy nhất lên YouTube để test (tắt thông báo, không tự công khai)...")
 
-    res = _yt_upload_raw(
-        video_mp4, thumb_jpg, title, description, tags,
-        privacy="private",
-        upload_marker=upload_marker,
-    )
+    eff_state_file = state_file or (stage_dir / "upload_state.json" if stage_dir is not None else None)
+    try:
+        res = _yt_upload_raw(
+            video_mp4, thumb_jpg, title, description, tags,
+            privacy="private",
+            upload_marker=upload_marker,
+            state_file=eff_state_file,
+        )
+    except Exception as exc:
+        _stage_rescue_copy(video_mp4, thumb_jpg, stage_dir, {
+            "title": title[:100],
+            "upload_marker": upload_marker,
+            "verdict": "upload_uncertain" if isinstance(exc, UploadUncertainError) else "upload_failed",
+            "reason": str(exc)[:300],
+            "saved_at": datetime.now(timezone(timedelta(hours=7))).strftime("%H:%M %d/%m/%Y"),
+        })
+        raise
+
     vid = str(res.get("video_id") or "")
-    res["privacyStatus"] = str(res.get("privacyStatus") or "private")
-    res["publishAt"] = str(res.get("publishAt") or "")
+    # Truthful verification flags — NEVER pretend privacy/channel were verified if read-back failed!
+    explicit_unverified = (res.get("verified") is False)
+    privacy_verified = bool(
+        res.get("privacy_verified")
+        or (not explicit_unverified and bool(res.get("privacyStatus")))
+    )
+    channel_verified = bool(
+        res.get("channel_verified")
+        or (not explicit_unverified and bool(res.get("channel_id")))
+    )
+    res["privacyStatus"] = str(res.get("privacyStatus") or "") if privacy_verified else ""
+    res["publishAt"] = str(res.get("publishAt") or "") if privacy_verified else ""
+    res["privacy_verified"] = privacy_verified
+    res["channel_verified"] = channel_verified
     res["studio_url"] = res.get("studio_url") or (f"https://studio.youtube.com/video/{vid}/edit" if vid else "")
     res["url"] = res.get("url") or (f"https://youtu.be/{vid}" if vid else "")
 
     if vid:
         if on_progress:
-            on_progress("Đang đọc trạng thái xử lý & giới hạn lãnh thổ từ YouTube (không tự xóa, không tự công khai)...")
+            on_progress("Đang đọc lại đúng kênh, chế độ riêng tư & giới hạn lãnh thổ từ YouTube...")
         cr = check_copyright_youtube(vid, wait_s=300, min_wait_s=60)
         res["copyright"] = cr
         if cr.get("privacy"):
             res["privacyStatus"] = str(cr["privacy"])
-        if cr.get("publish_at") is not None:
+            res["privacy_verified"] = True
+        if cr.get("publish_at") is not None and res["privacy_verified"]:
             res["publishAt"] = str(cr.get("publish_at") or "")
-        if cr.get("channel_id") and not res.get("channel_id"):
-            res["channel_id"] = str(cr["channel_id"])
+        if cr.get("channel_id"):
+            if not res.get("channel_id"):
+                res["channel_id"] = str(cr["channel_id"])
+            res["channel_verified"] = True
         if cr.get("channel_title") and not res.get("channel_title"):
             res["channel_title"] = str(cr["channel_title"])
-        # Preserve MP4 if YouTube rejected/failed processing so the owner still has the rendered file!
         if str(cr.get("verdict") or "") == "rejected":
+            res["rejected"] = True
             _stage_rescue_copy(video_mp4, thumb_jpg, stage_dir, {
                 "title": title[:100],
                 "video_id": vid,

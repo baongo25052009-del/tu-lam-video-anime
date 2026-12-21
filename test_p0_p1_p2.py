@@ -137,13 +137,20 @@ class TestP0PrivatePolicyAndTruthfulYouTube(unittest.TestCase):
 
             with mock.patch.object(recap_agent, "bootstrap_youtube_creds"), \
                  mock.patch.object(recap_agent.subprocess, "run", side_effect=fake_run), \
-                 mock.patch.object(recap_agent, "_yt_find_recent", return_value={
-                     "found": True,
-                     "video_id": "VID_DEDUP_99",
-                     "privacyStatus": "private",
-                     "publishAt": "",
-                     "studio_url": "https://studio.youtube.com/video/VID_DEDUP_99/edit",
-                 }):
+                 mock.patch.object(recap_agent, "_yt_find_recent_status", side_effect=[
+                     {"state": "not_found", "video": None, "error": ""},
+                     {
+                         "state": "found",
+                         "video": {
+                             "found": True,
+                             "video_id": "VID_DEDUP_99",
+                             "privacyStatus": "private",
+                             "publishAt": "",
+                             "studio_url": "https://studio.youtube.com/video/VID_DEDUP_99/edit",
+                         },
+                         "error": "",
+                     },
+                 ]):
                 res = recap_agent._yt_upload_raw(
                     mp4, jpg, "Reconcile Title", "Desc", "anime",
                     privacy="private", upload_marker="slug_run123",
@@ -529,29 +536,58 @@ class TestP1Firefly264AndOperationalReliability(unittest.TestCase):
             r0 = agent._verify_checkpoint_manifest(proj, series_key="anilist:1", source_mode="search", edit_version=3)
             self.assertFalse(r0["valid"])
 
-            # Manifest exists but ep01_final.mp4 is tiny/corrupt -> invalid
+            # Manifest exists but ep01_final.mp4 is tiny -> invalid
             agent._write_checkpoint_manifest(
                 proj, anime_name="A", anilist_id=1, series_key="anilist:1", source_mode="links",
                 urls_sha="abc123", edit_version=3, selected_eps=[1, 2], done_eps=[1], missing_eps=[], avg_ep_sec=60.0,
             )
-            (proj / "out" / "ep01_final.mp4").write_bytes(b"small")
+            ep1 = proj / "out" / "ep01_final.mp4"
+            ep1.write_bytes(b"small")
             self.assertFalse(agent._verify_checkpoint_manifest(
                 proj, series_key="anilist:1", source_mode="links", edit_version=3, urls_sha="abc123",
             )["valid"])
 
-            # Write >1MB real file -> valid ONLY for matching series_key + source_mode + urls_sha + edit_version
-            (proj / "out" / "ep01_final.mp4").write_bytes(b"\x00" * 1_100_000)
+            # Exact regression: 1,000,001 zero bytes MUST BE REJECTED (valid=False)!
+            ep1.write_bytes(b"\x00" * 1_000_001)
+            zero_res = agent._verify_checkpoint_manifest(
+                proj, series_key="anilist:1", source_mode="links", edit_version=3, urls_sha="abc123",
+            )
+            self.assertFalse(zero_res["valid"], "1,000,001 zero-byte MP4 MUST be rejected by ffprobe check!")
+            self.assertIn(1, zero_res.get("rejected_eps") or {})
+
+            # Generate a REAL 6-second FFmpeg H.264+AAC MP4
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error",
+                "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=24:duration=6",
+                "-f", "lavfi", "-i", "sine=frequency=440:duration=6",
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast",
+                "-c:a", "aac", "-shortest", str(ep1),
+            ], check=True)
+            real_bytes = ep1.read_bytes()
+
+            # Truncated mid-write MP4 (first 55% of real MP4) MUST BE REJECTED!
+            ep1.write_bytes(real_bytes[: int(len(real_bytes) * 0.55)])
+            trunc_res = agent._verify_checkpoint_manifest(
+                proj, series_key="anilist:1", source_mode="links", edit_version=3, urls_sha="abc123",
+            )
+            self.assertFalse(trunc_res["valid"], "Truncated MP4 MUST be rejected by ffprobe/tail decode!")
+
+            # Restore full real MP4 -> valid ONLY for matching series_key + source_mode + urls_sha + edit_version
+            ep1.write_bytes(real_bytes)
             ok = agent._verify_checkpoint_manifest(
                 proj, series_key="anilist:1", source_mode="links", edit_version=3, urls_sha="abc123",
             )
-            self.assertTrue(ok["valid"])
+            self.assertTrue(ok["valid"], ok)
             self.assertEqual(ok["done_eps"], [1])
-            # Wrong urls_sha or source_mode -> rejected!
+            # Wrong urls_sha, source_mode, or edit_version -> rejected!
             self.assertFalse(agent._verify_checkpoint_manifest(
                 proj, series_key="anilist:1", source_mode="search", edit_version=3, urls_sha="abc123",
             )["valid"])
             self.assertFalse(agent._verify_checkpoint_manifest(
                 proj, series_key="anilist:1", source_mode="links", edit_version=3, urls_sha="DIFFERENT",
+            )["valid"])
+            self.assertFalse(agent._verify_checkpoint_manifest(
+                proj, series_key="anilist:1", source_mode="links", edit_version=99, urls_sha="abc123",
             )["valid"])
 
     def test_self_heal_api_error_never_returns_empty_or_false_unlocks(self):
@@ -643,18 +679,506 @@ class TestP2QAInspectorGrowthAndWorkflows(unittest.TestCase):
         on_cfg = ghp.get("on") or ghp.get(True) or {}
         self.assertNotIn("schedule", on_cfg, "golden_hour_publish.yml MUST NOT run on cron schedule!")
 
-        # 2) cloud_agent_1.yml & auto_anime.yml: private/preview only, no `|| sleep 3`, unified check_new_eps
-        for fname in ("cloud_agent_1.yml", "auto_anime.yml"):
+        # 2) cloud_agent_1.yml & auto_anime.yml: private/preview only, no `|| sleep 3`, unified check_new_eps,
+        #    ZERO hashFiles('/tmp/...'), IDENTICAL restore_v2 and save_ckpt path, and confirm-artifacts step!
+        for slot, fname in ((1, "cloud_agent_1.yml"), (2, "auto_anime.yml")):
             raw = (wf_dir / fname).read_text(encoding="utf-8")
             self.assertNotIn("|| sleep 3", raw, f"{fname} must use state_sync.py push-state, not silent `|| sleep 3`")
+            self.assertNotIn("hashFiles('/tmp/", raw, f"{fname} must NOT use unreliable hashFiles('/tmp/...')!")
             self.assertIn("state_sync.py push-state", raw)
             self.assertIn("akame-rescue-", raw)
+            self.assertIn("checkpoint_utils.py inspect-artifacts", raw)
+            self.assertIn("agent.py confirm-artifacts", raw)
             parsed = yaml.safe_load(raw)
             on_block = parsed.get("on") or parsed.get(True) or {}
             inputs = on_block["workflow_dispatch"]["inputs"]
             self.assertEqual(inputs["publish_mode"]["default"], "private")
             self.assertNotIn("golden_hour", inputs["publish_mode"]["description"].lower())
             self.assertIn("check_new_eps", inputs["mode"]["description"])
+            steps = next(iter(parsed["jobs"].values()))["steps"]
+            restore_v2 = next(s for s in steps if s.get("id") == "restore_v2")
+            save_ckpt = next(s for s in steps if s.get("id") == "save_ckpt")
+            expected_path = f"/tmp/akame_cloud{slot}_ckpt"
+            self.assertEqual(restore_v2["with"]["path"], expected_path)
+            self.assertEqual(save_ckpt["with"]["path"], expected_path)
+
+        # 3) self_heal_agent.yml MUST NOT ignore conclusion == 'success' (checkpoint_paused/waiting_llm exit 0!)
+        sh_raw = (wf_dir / "self_heal_agent.yml").read_text(encoding="utf-8")
+        self.assertNotIn("conclusion != 'success'", sh_raw, "self_heal_agent.yml must run on checkpoint_paused (conclusion=success)!")
+
+
+class TestPostDeployFixesDec21(unittest.TestCase):
+    """Evidence-backed regression suite for Items 1–5 (21/12/2026 post-deploy audit)."""
+
+    def _make_tiny_mp4(self, path: Path, duration: int = 6, size: str = "320x180") -> Path:
+        subprocess.run([
+            "ffmpeg", "-y", "-v", "error",
+            "-f", "lavfi", "-i", f"testsrc2=size={size}:rate=24:duration={duration}",
+            "-f", "lavfi", "-i", f"sine=frequency=440:sample_rate=48000:duration={duration}",
+            "-af", "volume=-14dB", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast",
+            "-c:a", "aac", "-b:a", "128k", "-shortest", str(path),
+        ], check=True)
+        return path
+
+    def test_item1_llm_429_503_retry_after_shared_cooldown_vision_filter_and_recovery(self):
+        import io
+        import urllib.error
+        from email.message import Message
+        import llm_router
+
+        # 1) Parse Retry-After numeric, HTTP-date, and Gemini JSON retryDelay
+        self.assertEqual(llm_router.parse_retry_after({"Retry-After": "90"}, ""), 90.0)
+        self.assertEqual(llm_router.parse_retry_after({}, '{"error":{"details":[{"retryDelay":"47s"}]}}'), 47.0)
+
+        # 2) Shared cross-machine cooldown across 2 routers sharing InMemoryCASStore
+        now = {"t": 1_700_000_000.0}
+        store = jc.InMemoryCASStore()
+        q1 = llm_router.SharedQuotaCoordinator(store, clock=lambda: now["t"])
+        q2 = llm_router.SharedQuotaCoordinator(store, clock=lambda: now["t"])
+
+        with mock.patch.dict("os.environ", {
+            "GEMINI_API_KEY": "fake_gem_key",
+            "GEMINI_API_KEYS": "",
+            "GROQ_API_KEY": "",
+            "OPENROUTER_API_KEY": "",
+            "CEREBRAS_API_KEY": "fake_cer_key",
+            "GITHUB_TOKEN": "",
+        }, clear=False):
+            r1 = llm_router.FreeLLMRouter(quota_store=q1, clock=lambda: now["t"])
+            r2 = llm_router.FreeLLMRouter(quota_store=q2, clock=lambda: now["t"])
+            r1._ollama_alive = lambda: False
+            r2._ollama_alive = lambda: False
+
+            # Capability filter: need_vision=True MUST exclude Cerebras & Gemma text-only!
+            vis_names = [c["name"] for c in r1._build_chain(need_vision=True, high_iq=True)]
+            self.assertTrue(all("cerebras" not in n and "gemma-" not in n for n in vis_names), vis_names)
+            self.assertTrue(any("gemini-2.5-flash" in n for n in vis_names), vis_names)
+
+            # live_probe=False MUST report configured_unverified (NEVER falsely 'available'!)
+            unver = r1.probe_health(live_probe=False)
+            self.assertEqual(unver["state"], "configured_unverified")
+            self.assertFalse(unver["available"])
+
+            # Simulate Gemini HTTP 429 with retryDelay=120s on Machine 1
+            hdrs = Message()
+            hdrs["Retry-After"] = "120"
+
+            def err_429(*_a, **_kw):
+                raise urllib.error.HTTPError(
+                    "https://generativelanguage.googleapis.com/test", 429, "Too Many Requests",
+                    hdrs, io.BytesIO(b'{"error":{"code":429,"details":[{"retryDelay":"120s"}]}}'),
+                )
+
+            with mock.patch.object(llm_router.urllib.request, "urlopen", side_effect=err_429), \
+                 mock.patch.object(llm_router.time, "sleep"):
+                with self.assertRaises(llm_router.LLMUnavailableError) as ctx:
+                    r1.generate_json("test", images=[Path(__file__)], high_iq=True)
+                self.assertEqual(ctx.exception.state, "quota_exhausted")
+                self.assertGreater(ctx.exception.retry_at_ts, now["t"])
+                self.assertTrue(bool(ctx.exception.retry_at_vn))
+
+            # Machine 2 IMMEDIATELY sees shared cooldown without calling dead Gemini again!
+            p2 = r2.probe_health(live_probe=True)
+            self.assertEqual(p2["state"], "quota_exhausted")
+            self.assertFalse(p2["available"])
+            self.assertGreater(p2["retry_at_ts"], now["t"])
+
+            # Advance clock past cooldown & simulate 503 overloaded
+            now["t"] += 200.0
+
+            def err_503(*_a, **_kw):
+                raise urllib.error.HTTPError(
+                    "https://generativelanguage.googleapis.com/test", 503, "Service Unavailable",
+                    Message(), io.BytesIO(b'{"error":{"code":503,"status":"UNAVAILABLE"}}'),
+                )
+
+            with mock.patch.object(llm_router.urllib.request, "urlopen", side_effect=err_503), \
+                 mock.patch.object(llm_router.time, "sleep"):
+                p_503 = r1.probe_health(live_probe=True)
+                self.assertEqual(p_503["state"], "overloaded")
+                self.assertFalse(p_503["available"])
+
+            # Advance clock past 503 cooldown & simulate healthy 200 OK recovery!
+            now["t"] += 300.0
+
+            class FakeResp:
+                def __enter__(self): return self
+                def __exit__(self, *a): return False
+                def read(self):
+                    return json.dumps({"candidates": [{"content": {"parts": [{"text": '{"ok": true}'}]}}]}).encode()
+
+            with mock.patch.object(llm_router.urllib.request, "urlopen", return_value=FakeResp()):
+                p_ok = r2.probe_health(live_probe=True)
+                self.assertEqual(p_ok["state"], "available")
+                self.assertTrue(p_ok["available"])
+                data, prov = r2.generate_json("test", images=[Path(__file__)], high_iq=True)
+                self.assertEqual(data, {"ok": True})
+                self.assertIn("gemini:", prov)
+
+    def test_item1_self_heal_waits_during_llm_outage_and_resumes_paused_success_run(self):
+        import argparse
+        import time as _t
+
+        now_ts = _t.time()
+        dispatches = []
+
+        class FakeGH:
+            enabled = True
+            repo = "owner/repo"
+            token = "tok"
+            branch = "s2-status"
+            last_error = ""
+
+            def __init__(self, st_map, caches):
+                self._st = st_map
+                self._caches = caches
+
+            def read_json(self, p):
+                return (dict(self._st[p]), "sha1") if p in self._st else (None, None)
+
+            def write_json(self, *_a, **_kw):
+                return True
+
+            def list_runs(self, wf, per_page=10):
+                iso = "2026-12-21T14:55:00Z"
+                return [{"id": 9001, "status": "completed", "conclusion": "success", "updated_at": iso, "html_url": "https://gh/9001"}]
+
+            def list_caches(self, key_prefix="", per_page=100):
+                return self._caches
+
+            def dispatch_workflow(self, wf, inputs, ref="main"):
+                dispatches.append((wf, inputs))
+                return True
+
+        # Case A: waiting_llm + LLM quota_exhausted -> MUST NOT dispatch yet & roles QA MUST be 'not_run' (NEVER 'ok'!)
+        st_wait = {
+            "s1_status.json": {
+                "status": "waiting_llm", "anime": "Re:ZERO Season 4", "selected_start": 1, "selected_end": 19,
+                "publish_mode": "private", "source_mode": "search", "retry_at_ts": now_ts + 1200, "retry_at_vn": "23:00 21/12/2026",
+                "cache_prefix": "akame-ckpt-v2-c1-abc-", "error_detail": "HTTP 429 quota",
+            },
+            "s2_status.json": {"status": "idle"},
+        }
+        fake_gh_a = FakeGH(st_wait, [{"key": "akame-ckpt-v2-c1-abc-e1-19-9001", "size_in_bytes": 50_000_000}])
+        with mock.patch.object(self_heal, "_GitHubClient", return_value=fake_gh_a), \
+             mock.patch.object(self_heal, "SharedQueueCoordinator") as m_coord, \
+             mock.patch.object(self_heal, "check_youtube_health", return_value={"ok": True, "channel": "akame review"}), \
+             mock.patch.object(self_heal, "check_llm_health", return_value={
+                 "ready": False, "state": "quota_exhausted", "configured": True, "available": False,
+                 "providers": ["gemini"], "retry_at_ts": now_ts + 1200, "retry_at_vn": "23:00 21/12/2026", "detail": "429",
+             }), \
+             mock.patch.object(self_heal, "repair_json_files", return_value=[]), \
+             mock.patch("builtins.print") as m_print:
+            m_coord.return_value.list_active_leases.return_value = []
+            self_heal.cmd_auto_heal(argparse.Namespace(auto_retry=True, dry_run=False, publish=False))
+            self.assertEqual(len(dispatches), 0, "Must NOT auto-retry while AI is quota_exhausted!")
+            out_payload = json.loads(m_print.call_args[0][0])
+            self.assertEqual(out_payload["llm_state"], "quota_exhausted")
+            self.assertFalse(out_payload["llm_ready"])
+            self.assertEqual(out_payload["roles"]["audio_asr_qa"]["status"], "not_run")
+            self.assertEqual(out_payload["roles"]["editorial_visual_qa"]["status"], "not_run")
+
+        # Case B: checkpoint_paused with conclusion='success' + LLM available + remote cache present -> RESUMES in private!
+        st_pause = {
+            "s1_status.json": {
+                "status": "checkpoint_paused", "anime": "Re:ZERO Season 4", "selected_start": 1, "selected_end": 19,
+                "publish_mode": "golden_hour", "source_mode": "search", "cache_prefix": "akame-ckpt-v2-c1-abc-",
+                "qa_summary": {"visual_state": "passed", "audio_state": "passed", "asr_ran": False},
+            },
+            "s2_status.json": {"status": "idle"},
+        }
+        fake_gh_b = FakeGH(st_pause, [{"key": "akame-ckpt-v2-c1-abc-e1-19-9001", "size_in_bytes": 50_000_000}])
+        with mock.patch.object(self_heal, "_GitHubClient", return_value=fake_gh_b), \
+             mock.patch.object(self_heal, "SharedQueueCoordinator") as m_coord, \
+             mock.patch.object(self_heal, "check_youtube_health", return_value={"ok": True, "channel": "akame review"}), \
+             mock.patch.object(self_heal, "check_llm_health", return_value={
+                 "ready": True, "state": "available", "configured": True, "available": True,
+                 "providers": ["gemini"], "retry_at_ts": 0.0, "retry_at_vn": "", "detail": "OK",
+             }), \
+             mock.patch.object(self_heal, "repair_json_files", return_value=[]), \
+             mock.patch.object(self_heal.time, "time", return_value=self_heal._parse_iso("2026-12-21T15:00:00Z")), \
+             mock.patch("builtins.print") as m_print:
+            m_coord.return_value.list_active_leases.return_value = []
+            self_heal.cmd_auto_heal(argparse.Namespace(auto_retry=True, dry_run=False, publish=False))
+            self.assertEqual(len(dispatches), 1)
+            wf, inp = dispatches[0]
+            self.assertEqual(wf, "cloud_agent_1.yml")
+            self.assertEqual(inp["resume"], "true")
+            self.assertEqual(inp["publish_mode"], "private", "Old golden_hour MUST resume strictly as private!")
+            out_b = json.loads(m_print.call_args[0][0])
+            self.assertEqual(out_b["roles"]["editorial_visual_qa"]["status"], "passed")
+            self.assertEqual(out_b["roles"]["audio_asr_qa"]["status"], "passed_no_asr")
+
+    def test_item1_storyboard_draft_recovery_after_step3_llm_outage(self):
+        import llm_router
+
+        with tempfile.TemporaryDirectory() as td:
+            ep_work = Path(td) / "ep01"
+            ep_work.mkdir()
+            # Pre-seed storyboard_context.json & storyboard_draft.json as saved right before a 429/503 outage
+            (ep_work / "storyboard_context.json").write_text(json.dumps({
+                "duration": 1420.0, "blackouts": [[0.0, 90.0]], "subs": [{"start": 100.0, "end": 105.0, "text": "hello"}],
+                "sheets": [], "anime_title": "Test Show", "ep_num": 1,
+            }), encoding="utf-8")
+            draft_beats = [
+                {"text": " ".join(f"w{i}_{j}" for j in range(48)), "clips": [{"start": 100.0 + i * 20, "end": 116.0 + i * 20}], "is_intro": i == 0, "flashback": False}
+                for i in range(26)
+            ]
+            (ep_work / "storyboard_draft.json").write_text(json.dumps({
+                "title": "Test Show", "beats": draft_beats, "source_duration": 1420.0, "blackouts": [[0.0, 90.0]],
+            }), encoding="utf-8")
+
+            router = mock.Mock()
+            with mock.patch.object(recap_agent, "extract_or_transcribe") as m_tr, \
+                 mock.patch.object(recap_agent, "build_accurate_sheet") as m_sh:
+                sb = recap_agent.generate_episode_storyboard(
+                    router, "Test Show", 1, Path(td) / "ep01.mp4", ep_work,
+                )
+                self.assertEqual(m_tr.call_count, 0, "Draft recovery must skip re-running Whisper ASR!")
+                self.assertEqual(m_sh.call_count, 0, "Draft recovery must skip re-extracting contact sheets!")
+                self.assertEqual(router.generate_json.call_count, 0, "Valid draft must recover without re-calling LLM!")
+                self.assertEqual(len(sb["beats"]), 26)
+                self.assertTrue((ep_work / "storyboard.json").is_file())
+
+    def test_item2_unified_cache_keys_legacy_migration_and_inspect_artifacts(self):
+        import checkpoint_utils as cu
+
+        # 1) auto_pick/prep (ep_end=0) vs resolved resume (ep_end=19) share IDENTICAL cache_prefix!
+        k_prep = cu.build_cache_keys(server_slot=1, anime="Re:ZERO -Starting Life in Another World- Season 4", ep_start=1, ep_end=0, source_mode="search", edit_version=7, run_id="100")
+        k_res = cu.build_cache_keys(server_slot=1, anime="Re:ZERO -Starting Life in Another World- Season 4", ep_start=1, ep_end=19, source_mode="search", edit_version=7, run_id="200")
+        k_s3 = cu.build_cache_keys(server_slot=1, anime="Re:ZERO -Starting Life in Another World- Season 3", ep_start=1, ep_end=19, source_mode="search", edit_version=7, run_id="200")
+        k_links = cu.build_cache_keys(server_slot=1, anime="Re:ZERO -Starting Life in Another World- Season 4", ep_start=1, ep_end=19, source_mode="links", urls_sha="deadbeef", edit_version=7, run_id="200")
+        self.assertEqual(k_prep["cache_prefix"], k_res["cache_prefix"])
+        self.assertTrue(k_res["cache_key"].startswith(k_prep["cache_prefix"]))
+        self.assertNotEqual(k_res["cache_prefix"], k_s3["cache_prefix"], "Season 3 vs Season 4 MUST NOT collide!")
+        self.assertNotEqual(k_res["cache_prefix"], k_links["cache_prefix"], "links vs search MUST NOT collide!")
+
+        # 2) Safe legacy migration (read-only on legacy work dir)
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            legacy_work, ckpt, stage = tdp / "legacy_work", tdp / "ckpt", tdp / "stage"
+            (legacy_work / "out").mkdir(parents=True)
+            (legacy_work / "work" / "ep01").mkdir(parents=True)
+            (legacy_work / "work" / "ep02").mkdir(parents=True)
+            (legacy_work / "work" / "ep03").mkdir(parents=True)
+            stage.mkdir()
+
+            # Ep 1: valid real MP4 + matching title & edit_version -> MIGRATES!
+            ep1_leg = self._make_tiny_mp4(legacy_work / "out" / "ep01_final.mp4", duration=6)
+            (legacy_work / "work" / "ep01" / "storyboard.json").write_text(json.dumps({
+                "title": "Re:ZERO Season 4", "scene_edit_version": 7,
+            }), encoding="utf-8")
+            # Ep 2: wrong series title -> REFUSED!
+            self._make_tiny_mp4(legacy_work / "out" / "ep02_final.mp4", duration=6)
+            (legacy_work / "work" / "ep02" / "storyboard.json").write_text(json.dumps({
+                "title": "Totally Different Anime", "scene_edit_version": 7,
+            }), encoding="utf-8")
+            # Ep 3: 1,000,001 zero bytes -> REFUSED!
+            (legacy_work / "out" / "ep03_final.mp4").write_bytes(b"\x00" * 1_000_001)
+            (legacy_work / "work" / "ep03" / "storyboard.json").write_text(json.dumps({
+                "title": "Re:ZERO Season 4", "scene_edit_version": 7,
+            }), encoding="utf-8")
+
+            # Must refuse migration when source_mode='links'
+            ref_links = cu.migrate_legacy_checkpoint(
+                legacy_work, ckpt, anime_name="Re:ZERO Season 4", series_key="anilist:176301",
+                anilist_id=176301, source_mode="links", urls_sha="abc", edit_version=7, selected_eps=[1, 2, 3],
+            )
+            self.assertFalse(ref_links["migrated"])
+
+            # Valid search migration copies ONLY ep 1 and preserves legacy_work untouched!
+            mig = cu.migrate_legacy_checkpoint(
+                legacy_work, ckpt, anime_name="Re:ZERO Season 4", series_key="anilist:176301",
+                anilist_id=176301, source_mode="search", urls_sha="", edit_version=7, selected_eps=[1, 2, 3],
+            )
+            self.assertTrue(mig["migrated"])
+            self.assertEqual(mig["done_eps"], [1])
+            self.assertIn(2, mig["skipped"])
+            self.assertIn(3, mig["skipped"])
+            self.assertTrue(ep1_leg.is_file(), "Legacy cache file MUST NOT be deleted!")
+
+            # 3) inspect_run_outputs finds real {slug}_all_in_one.mp4 via preview_result.json + rescue + paused + resolved key!
+            slug_mp4 = self._make_tiny_mp4(stage / "re_zero_s4_all_in_one.mp4", duration=4)
+            (stage / "preview_result.json").write_text(json.dumps({
+                "anime": "Re:ZERO Season 4", "episodes": [1], "video": slug_mp4.name, "duration_sec": 4.0,
+            }), encoding="utf-8")
+            (legacy_work / ".resolved_ckpt.json").write_text(json.dumps({"cache_key": k_res["cache_key"]}), encoding="utf-8")
+            ins = cu.inspect_run_outputs(legacy_work, ckpt, stage, default_cache_key="", min_duration_sec=2.0)
+            self.assertTrue(ins["has_preview"])
+            self.assertEqual(ins["preview_video"], "re_zero_s4_all_in_one.mp4")
+            self.assertEqual(ins["cache_key"], k_res["cache_key"])
+
+            # 4) confirm-artifacts ONLY writes pending_publish.json when preview_uploaded='true'!
+            import argparse
+            pending_f = tdp / "pending_publish.json"
+            with mock.patch.dict("os.environ", {"GITHUB_REPOSITORY": "", "GITHUB_TOKEN": ""}):
+                agent.cmd_confirm_artifacts(argparse.Namespace(
+                    status_file="s1_status.json", stage_dir=str(stage), pending=str(pending_f),
+                    run_id="555", preview_uploaded="false", preview_artifact="akame-preview-555",
+                    rescue_uploaded="false", rescue_artifact="", cache_saved="false", cache_key="",
+                ))
+                self.assertFalse(pending_f.exists(), "Unconfirmed preview MUST NOT be marked downloadable!")
+                agent.cmd_confirm_artifacts(argparse.Namespace(
+                    status_file="s1_status.json", stage_dir=str(stage), pending=str(pending_f),
+                    run_id="555", preview_uploaded="true", preview_artifact="akame-preview-555",
+                    rescue_uploaded="false", rescue_artifact="", cache_saved="true", cache_key=k_res["cache_key"],
+                ))
+                entries = json.loads(pending_f.read_text(encoding="utf-8"))
+                self.assertEqual(len(entries), 1)
+                self.assertTrue(entries[0]["artifact_verified"])
+                self.assertEqual(entries[0]["artifact_name"], "akame-preview-555")
+
+    def test_item3_timeout_plus_503_find_recent_strictly_one_upload_and_durable_marker(self):
+        import checkpoint_utils as cu
+
+        # 1) Durable upload marker identical across retries and server switches (zero run_id drift!)
+        m1 = cu.stable_upload_marker("anilist:176301", [1, 2, 3], source_mode="search", edit_version=7)
+        m2 = cu.stable_upload_marker("anilist:176301", [3, 1, 2], source_mode="search", edit_version=7)
+        m_diff = cu.stable_upload_marker("anilist:176301", [1, 2], source_mode="search", edit_version=7)
+        self.assertEqual(m1, m2)
+        self.assertNotEqual(m1, m_diff)
+
+        # 2) Exact reproduction of double-upload bug: upload -> TimeoutExpired, find-recent -> rc=1 HTTP 503
+        #    MUST invoke upload STRICTLY ONCE, raise UploadUncertainError, persist upload_state.json & rescue MP4!
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            mp4 = tdp / "final.mp4"
+            jpg = tdp / "thumb.jpg"
+            stage = tdp / "rescue"
+            state_f = tdp / "upload_state.json"
+            mp4.write_bytes(b"REAL_MP4_DATA" * 100)
+            jpg.write_bytes(b"\xff\xd8\xff\xd9")
+
+            calls = []
+
+            def fake_subprocess_run(cmd, **_kw):
+                subcmd = cmd[2] if len(cmd) > 2 else ""
+                calls.append(subcmd)
+                if subcmd == "upload":
+                    raise subprocess.TimeoutExpired(cmd=cmd, timeout=10)
+                if subcmd == "find-recent":
+                    return mock.Mock(returncode=1, stdout="", stderr="HTTP 503 Service Unavailable")
+                return mock.Mock(returncode=0, stdout="{}", stderr="")
+
+            with mock.patch.object(recap_agent, "bootstrap_youtube_creds"), \
+                 mock.patch.object(recap_agent.subprocess, "run", side_effect=fake_subprocess_run), \
+                 mock.patch.object(recap_agent.time, "sleep"):
+                with self.assertRaises(recap_agent.UploadUncertainError):
+                    recap_agent.upload_youtube_clean(
+                        mp4, jpg, "Double Upload Guard Test", "Desc", "anime",
+                        privacy="private", stage_dir=stage, upload_marker=m1, state_file=state_f,
+                    )
+            self.assertEqual(calls.count("upload"), 1, f"CRITICAL: uploaded more than once! calls={calls}")
+            self.assertTrue(state_f.is_file(), "upload_state.json must be persisted before/after upload attempt")
+            st_saved = json.loads(state_f.read_text(encoding="utf-8"))
+            self.assertIn(m1, str(st_saved.get("marker") or ""))
+            self.assertEqual(st_saved["status"], "uncertain")
+            self.assertEqual(st_saved["reconcile_state"], "unverified")
+            self.assertTrue((stage / "video.mp4").is_file(), "Rescue MP4 must be preserved on UploadUncertainError!")
+            self.assertTrue((stage / "rescue_meta.json").is_file())
+
+            # 3) Unverified read-back in upload_youtube_clean MUST NOT fake privacy_verified=True!
+            with mock.patch.object(recap_agent, "_yt_upload_raw", return_value={
+                "video_id": "VID_UNVER", "verified": False, "privacy_verified": False,
+                "channel_verified": False, "privacyStatus": "", "publishAt": "",
+            }), mock.patch.object(recap_agent, "check_copyright_youtube", return_value={
+                "verdict": "check_failed", "label": "Không đọc lại được", "privacy": "",
+            }):
+                res_u = recap_agent.upload_youtube_clean(
+                    mp4, jpg, "Unverified Readback", "Desc", "anime", privacy="private", stage_dir=stage,
+                )
+                self.assertFalse(res_u["privacy_verified"])
+                self.assertEqual(res_u["privacyStatus"], "")
+
+    def test_item4_qa_truthful_asr_status_and_monotonic_progress_19_eps(self):
+        with tempfile.TemporaryDirectory() as td:
+            mp4 = self._make_tiny_mp4(Path(td) / "ep.mp4", duration=4, size="2560x1440")
+            sb = {
+                "beats": [
+                    {"text": "Mở đầu nhân vật chính bước vào khu rừng tối giữa đêm mưa.", "audio_start": 0.0, "audio_end": 2.0},
+                    {"text": "Hắn rút thanh kiếm ra và tuyên bố sẽ không bao giờ lùi bước trước kẻ thù.", "audio_start": 2.0, "audio_end": 4.0},
+                ]
+            }
+            # 1) When faster-whisper is missing, run_asr='auto' MUST report asr_ran=False, asr_status='not_run', audio_state='passed_no_asr'!
+            with mock.patch.object(qa_inspector, "is_asr_available", return_value=False):
+                r_no_asr = qa_inspector.run_full_qa(mp4, timed_sb=sb, run_asr="auto")
+                self.assertFalse(r_no_asr["asr_ran"])
+                self.assertEqual(r_no_asr["asr_status"], "not_run")
+                self.assertEqual(r_no_asr["audio_state"], "passed_no_asr")
+                self.assertEqual(r_no_asr["visual_state"], "passed")
+
+            # 2) When real ASR runs and catches dropped tail on beat 2 -> defective_beats includes beat_index=1, asr_status='issues'!
+            import types
+            fake_seg = types.SimpleNamespace(start=0.0, end=1.9, text="mở đầu nhân vật chính bước vào khu rừng tối giữa đêm mưa")
+
+            class FakeWhisperModel:
+                def __init__(self, *_a, **_kw): pass
+                def transcribe(self, *_a, **_kw): return [fake_seg], None
+
+            fake_fw = types.SimpleNamespace(WhisperModel=FakeWhisperModel)
+            with mock.patch.object(qa_inspector, "is_asr_available", return_value=True), \
+                 mock.patch.dict(sys.modules, {"faster_whisper": fake_fw}):
+                r_asr_bad = qa_inspector.run_full_qa(mp4, timed_sb=sb, run_asr="auto")
+                self.assertTrue(r_asr_bad["asr_ran"])
+                self.assertEqual(r_asr_bad["asr_status"], "issues")
+                self.assertEqual(r_asr_bad["audio_state"], "issues")
+                self.assertTrue(any(d["beat_index"] == 1 for d in r_asr_bad["defective_beats"]), r_asr_bad["defective_beats"])
+
+        # 3) Monotonic progress across 19 episodes (fixes old ep_span=max(8, int(68/19)) drop bug!)
+        rep = agent._CloudStatusReporter("Re:ZERO S4", 19, ep_start=1, ep_end=19, publish_mode="private")
+        rep.token = ""  # local only
+        seen_pcts = []
+        total_eps = 19
+        for ep_idx in range(1, total_eps + 1):
+            ep_lo = 20.0 + 70.0 * (ep_idx - 1) / total_eps
+            ep_hi = 20.0 + 70.0 * ep_idx / total_eps
+            ep_span = ep_hi - ep_lo
+            for frac in (0.05, 0.25, 0.45, 0.72, 0.90, 1.0):
+                rep.update(f"ep {ep_idx}", step=3, percent=min(90, int(round(ep_lo + ep_span * frac))))
+                seen_pcts.append(rep.state["percent"])
+        for a, b in zip(seen_pcts, seen_pcts[1:]):
+            self.assertLessEqual(a, b, f"Progress dropped backwards: {a}% -> {b}%!")
+
+    def test_item5_owner_narration_taste_opening_ending_and_mp4_audit(self):
+        # 1) Must reject fourth-wall audience chatter ("Vâng… anh em ạ")
+        bad_banter_sb = {
+            "beats": [
+                {"text": "Vâng, chào anh em ạ, hôm nay chúng ta cùng xem tập đầu bộ anime này nhé.", "is_intro": True},
+                {"text": "Cậu ấy chạy tới cứu bạn rồi cả hai kịp thoát khỏi tòa nhà sụp đổ.", "is_intro": True},
+            ]
+        }
+        r_banter = recap_agent.audit_narration_quality(bad_banter_sb, is_opening_ep=True)
+        self.assertFalse(r_banter["passed"])
+        self.assertTrue(any(i["type"] == "audience_banter" for i in r_banter["issues"]), r_banter)
+        self.assertIsNotNone(recap_agent.AUDIENCE_BANTER_RE.search("Vâng, thực sự rất kịch tính anh em ạ"))
+
+        # 2) Must reject joking slang inside a dramatic climax beat
+        bad_climax_sb = {
+            "beats": [
+                {"text": "Trong khu phố bị phong tỏa, cậu thiếu niên mang năng lực đặc biệt buộc phải tự vệ để sống sót.", "is_intro": True},
+                {"text": "Cậu lao vào trận chiến đầu tiên khi mọi lối thoát đều đã bị khóa kín.", "is_intro": True},
+                {"text": "Đồng đội cậu ấy ngã xuống hy sinh trong vũng máu đầy tuyệt vọng, nhìn cảnh đó mà cười xỉu vãi chưởng luôn."},
+            ]
+        }
+        r_climax = recap_agent.audit_narration_quality(bad_climax_sb, is_opening_ep=True)
+        self.assertFalse(r_climax["passed"])
+        self.assertTrue(any(i["type"] == "climax_joke_clash" for i in r_climax["issues"]), r_climax)
+
+        # 3) Clean plot-driven 2-beat opening + cause-effect + complete ending + real 2K 0-subtitle MP4 passes!
+        good_sb = {
+            "beats": [
+                {"text": "Giữa đêm mưa bão ở thành cổ, một cậu thiếu niên bình thường bất ngờ bị kéo vào vòng xoáy sinh tử của gia tộc săn quỷ.", "is_intro": True},
+                {"text": "Không ai ngờ kẻ tưởng chừng yếu ớt nhất lại nắm giữ chìa khóa mở ra bí mật bị chôn vùi suốt trăm năm.", "is_intro": True},
+                {"text": "Vì không chịu đầu hàng trước kẻ phục kích, cậu buộc phải đánh cược cả tính mạng để mở lối thoát cho người em gái đang bị truy đuổi."},
+                {"text": "Cánh cổng sắt vừa khép lại sau lưng họ thì bóng dáng kẻ chủ mưu thực sự mới chậm rãi bước ra từ màn sương, khép lại mở màn đầy nghẹt thở."},
+            ]
+        }
+        with tempfile.TemporaryDirectory() as td:
+            mp4_2k = self._make_tiny_mp4(Path(td) / "ep01_2k.mp4", duration=4, size="2560x1440")
+            r_good = recap_agent.audit_narration_quality(good_sb, is_opening_ep=True, video_mp4=mp4_2k)
+            self.assertTrue(r_good["passed"], r_good)
+            self.assertEqual(r_good["mp4_check"]["height"], 1440)
+            self.assertEqual(r_good["mp4_check"]["subtitle_streams"], 0)
 
 
 if __name__ == "__main__":

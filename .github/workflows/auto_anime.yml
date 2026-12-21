@@ -56,7 +56,7 @@ jobs:
       - name: Tải mã nguồn mới nhất
         uses: actions/checkout@v4
 
-      - name: Kiểm tra nhanh chế độ, lịch ngày & tập mới (5 giây)
+      - name: Kiểm tra nhanh chế độ, lịch ngày & khóa điểm dừng thống nhất (5 giây)
         id: gate
         env:
           EV_NAME: ${{ github.event_name }}
@@ -69,7 +69,9 @@ jobs:
           IN_PUB_MODE: ${{ github.event.inputs.publish_mode }}
         run: |
           python3 - <<'PY'
-          import datetime, hashlib, json, os, pathlib
+          import datetime, json, os, pathlib
+          from checkpoint_utils import build_cache_keys, urls_digest
+          from scene_editor import EDIT_VERSION
 
           ev = os.environ.get("EV_NAME", "")
           mode = (os.environ.get("IN_MODE") or "").strip().lower()
@@ -181,8 +183,21 @@ jobs:
                               "reason": f"Tới lịch tự động ({cadence} ngày/lần) — tự chọn phim & đăng test riêng tư.",
                           })
 
-          slug_hash = hashlib.md5(f"{out['anime'].lower()}|{out['ep_start']}|{out['ep_end']}".encode()).hexdigest()[:12]
-          print("GATE_DECISION:", json.dumps(out, ensure_ascii=False))
+          source_mode = "links" if out["urls"] else "search"
+          u_sha = urls_digest(out["urls"])
+          keys = build_cache_keys(
+              server_slot=2,
+              anime=out["anime"],
+              ep_start=out["ep_start"],
+              ep_end=out["ep_end"],
+              source_mode=source_mode,
+              urls_sha=u_sha,
+              edit_version=EDIT_VERSION,
+              run_id=os.environ.get("GITHUB_RUN_ID", "0"),
+          )
+          safe_log = {k: v for k, v in out.items() if k != "urls"}
+          safe_log["urls_count"] = len([ln for ln in out["urls"].splitlines() if ln.strip()])
+          print("GATE_DECISION:", json.dumps(safe_log, ensure_ascii=False))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"should_run={'true' if out['should_run'] else 'false'}\n")
               fh.write(f"mode={out['mode']}\n")
@@ -191,8 +206,11 @@ jobs:
               fh.write(f"ep_end={out['ep_end']}\n")
               fh.write(f"auto_upload={'true' if out['auto_upload'] else 'false'}\n")
               fh.write(f"publish_mode={out['publish_mode']}\n")
-              fh.write(f"cache_prefix=akame-c2-{slug_hash}-\n")
-              fh.write(f"cache_key=akame-c2-{slug_hash}-{os.environ.get('GITHUB_RUN_ID', '0')}\n")
+              fh.write(f"cache_prefix={keys['cache_prefix']}\n")
+              fh.write(f"cache_range_prefix={keys['cache_range_prefix']}\n")
+              fh.write(f"cache_key={keys['cache_key']}\n")
+              fh.write(f"legacy_cache_prefix={keys['legacy_cache_prefix']}\n")
+              fh.write(f"legacy_cache_prefix_all={keys['legacy_cache_prefix_all']}\n")
           PY
 
       - name: Cài Python 3.12
@@ -243,14 +261,27 @@ jobs:
           python -m pip install --upgrade pip -q
           pip install -q -r requirements.txt
 
-      - name: Khôi phục tiến độ tập đã dựng trước (nếu tiếp tục)
-        if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && github.event.inputs.resume == 'true'
+      - name: Khôi phục điểm dừng v2 thống nhất (cùng path save/restore)
+        id: restore_v2
+        if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && github.event.inputs.resume == 'true' && steps.gate.outputs.cache_prefix != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/akame_cloud2_ckpt
+          key: ${{ steps.gate.outputs.cache_range_prefix }}
+          restore-keys: |
+            ${{ steps.gate.outputs.cache_range_prefix }}
+            ${{ steps.gate.outputs.cache_prefix }}
+
+      - name: Khôi phục chỉ đọc cache cũ để chuyển đổi an toàn (nếu chưa có v2)
+        id: restore_legacy
+        if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && github.event.inputs.resume == 'true' && steps.restore_v2.outputs.cache-hit != 'true' && steps.gate.outputs.legacy_cache_prefix != ''
         uses: actions/cache/restore@v4
         with:
           path: /tmp/akame_cloud2_work
-          key: ${{ steps.gate.outputs.cache_prefix }}
+          key: ${{ steps.gate.outputs.legacy_cache_prefix }}
           restore-keys: |
-            ${{ steps.gate.outputs.cache_prefix }}
+            ${{ steps.gate.outputs.legacy_cache_prefix }}
+            ${{ steps.gate.outputs.legacy_cache_prefix_all }}
 
       - name: Tự chạy A -> Z (Giữ chỗ nguyên tử -> Tải -> Viết -> Đọc Ngọc Huyền -> Dựng 2K -> QA -> Đăng Riêng tư)
         if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true'
@@ -259,6 +290,10 @@ jobs:
           HF_HUB_DISABLE_PROGRESS_BARS: "1"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
           YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
           YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
@@ -271,7 +306,7 @@ jobs:
           IN_UPLOAD: ${{ steps.gate.outputs.auto_upload }}
           IN_PUB_MODE: ${{ steps.preflight.outputs.effective_publish_mode || steps.gate.outputs.publish_mode }}
         run: |
-          mkdir -p /tmp/akame_cloud2_work /tmp/akame_pending_publish
+          mkdir -p /tmp/akame_cloud2_work /tmp/akame_cloud2_ckpt /tmp/akame_pending_publish
           EP_S="${IN_EP_START:-1}"
           EP_E="${IN_EP_END:-0}"
           PUB_M="${IN_PUB_MODE:-private}"
@@ -288,6 +323,7 @@ jobs:
             --ep-end "$EP_E" \
             --urls "$IN_URLS" \
             --workdir /tmp/akame_cloud2_work \
+            --ckpt-dir /tmp/akame_cloud2_ckpt \
             --status-file s2_status.json \
             --publish-mode "$PUB_M" \
             --stage-dir /tmp/akame_pending_publish \
@@ -300,18 +336,31 @@ jobs:
             --cleanup-raw \
             $UP_FLAG
 
+      - name: Kiểm tra tệp thực tế (preview · rescue · checkpoint · paused)
+        id: artifacts_check
+        if: always() && steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true'
+        run: |
+          python3 checkpoint_utils.py inspect-artifacts \
+            --workdir /tmp/akame_cloud2_work \
+            --ckpt-dir /tmp/akame_cloud2_ckpt \
+            --stage-dir /tmp/akame_pending_publish \
+            --default-cache-key "${{ steps.gate.outputs.cache_key }}" \
+            --min-duration 2.0
+
       - name: Lưu MP4 xem trước (không đăng YouTube)
-        if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && (steps.preflight.outputs.effective_publish_mode || steps.gate.outputs.publish_mode) == 'preview' && hashFiles('/tmp/akame_cloud2_work/.checkpoint_paused') == '' && hashFiles('/tmp/akame_pending_publish/video.mp4') != ''
+        id: upload_preview
+        if: always() && steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && (steps.preflight.outputs.effective_publish_mode || steps.gate.outputs.publish_mode) == 'preview' && steps.artifacts_check.outputs.has_paused != 'true' && steps.artifacts_check.outputs.has_preview == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: akame-preview-${{ github.run_id }}
           path: /tmp/akame_pending_publish
           retention-days: 4
           compression-level: 0
-          if-no-files-found: ignore
+          if-no-files-found: error
 
       - name: Lưu gói cứu hộ video 2K nếu YouTube từ chối hoặc lỗi mạng
-        if: always() && steps.gate.outputs.should_run == 'true' && hashFiles('/tmp/akame_pending_publish/rescue_meta.json') != ''
+        id: upload_rescue
+        if: always() && steps.gate.outputs.should_run == 'true' && steps.artifacts_check.outputs.has_rescue == 'true'
         uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
@@ -319,18 +368,34 @@ jobs:
           path: /tmp/akame_pending_publish
           retention-days: 4
           compression-level: 0
-          if-no-files-found: ignore
+          if-no-files-found: error
 
-      - name: Lưu điểm dừng các tập đã dựng (cho phép bấm Tiếp tục khi lỗi hoặc chạm ngưỡng thời gian)
-        if: (failure() || hashFiles('/tmp/akame_cloud2_work/.checkpoint_paused') != '') && steps.gate.outputs.should_run == 'true'
+      - name: Lưu điểm dừng thống nhất v2 (cùng path với bước restore)
+        id: save_ckpt
+        if: (failure() || steps.artifacts_check.outputs.has_paused == 'true') && steps.gate.outputs.should_run == 'true' && steps.artifacts_check.outputs.has_checkpoint == 'true' && steps.artifacts_check.outputs.cache_key != ''
         uses: actions/cache/save@v4
         continue-on-error: true
         with:
-          path: |
-            /tmp/akame_cloud2_work/checkpoint_manifest.json
-            /tmp/akame_cloud2_work/out/ep*_final.mp4
-            /tmp/akame_cloud2_work/work/*/storyboard*.json
-          key: ${{ steps.gate.outputs.cache_key }}
+          path: /tmp/akame_cloud2_ckpt
+          key: ${{ steps.artifacts_check.outputs.cache_key }}
+
+      - name: Xác nhận artifact & checkpoint thực trước khi báo có thể tải/tiếp tục
+        if: always() && steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 agent.py confirm-artifacts \
+            --status-file s2_status.json \
+            --stage-dir /tmp/akame_pending_publish \
+            --pending pending_publish.json \
+            --run-id "${{ github.run_id }}" \
+            --preview-uploaded "${{ steps.upload_preview.outcome == 'success' }}" \
+            --preview-artifact "akame-preview-${{ github.run_id }}" \
+            --rescue-uploaded "${{ steps.upload_rescue.outcome == 'success' }}" \
+            --rescue-artifact "akame-rescue-${{ github.run_id }}" \
+            --cache-saved "${{ steps.save_ckpt.outcome == 'success' }}" \
+            --cache-key "${{ steps.artifacts_check.outputs.cache_key }}"
 
       - name: Đồng bộ lịch sử, danh sách theo dõi & lịch sử cảnh báo an toàn (ID-merge)
         if: always() && steps.gate.outputs.should_run == 'true'

@@ -448,6 +448,97 @@ def exercise_full(browser, width, shot_path=None):
     ctx.close()
 
 
+def exercise_truthfulness_dec21(browser, width=390):
+    """Verify Dec 21 Item 4 truthfulness: historical golden_hour label, 429/503 AI status, real QA tiles, 0 private ytimg 404."""
+    ctx = browser.new_context(viewport={"width": width, "height": 844}, has_touch=True, is_mobile=True)
+    p = ctx.new_page()
+    p.set_default_timeout(4500)
+    errors, sends, requested_urls = [], [], []
+    p.on("pageerror", lambda err: errors.append(str(err)))
+    base_responder = _make_responder(sends)
+
+    def custom_responder(route):
+        req = route.request
+        requested_urls.append(req.url)
+        path = urlsplit(req.url).path
+        headers = {
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS",
+            "Access-Control-Allow-Headers": "*,Authorization,Content-Type,Cache-Control,Pragma",
+        }
+        if req.method == "OPTIONS":
+            return route.fulfill(status=200, headers=headers, json={})
+        def _wrap(obj):
+            if "/contents/" in path:
+                return route.fulfill(status=200, headers=headers, json={"content": base64.b64encode(json.dumps(obj).encode()).decode()})
+            return route.fulfill(status=200, headers=headers, json=obj)
+        if path.endswith("s1_status.json"):
+            st1 = {
+                "run_id": "42", "status": "waiting_llm", "anime": "Re:ZERO -Starting Life in Another World- Season 4",
+                "step": 3, "percent": 22, "current_ep": 1, "completed_eps": 0, "total_eps": 19,
+                "selected_start": 1, "selected_end": 19, "source_verified": True, "downloaded_eps": 19,
+                "found_eps": list(range(1, 20)), "publish_mode": "private", "source_mode": "search",
+                "llm_state": "quota_exhausted", "retry_at_vn": "22:30 21/12/2026", "resumable": True,
+                "updated_at": "21:24 21/12/2026", "error_detail": "HTTP 429 + 503 Gemini",
+            }
+            return _wrap(st1)
+        if path.endswith("s2_status.json"):
+            st2 = {
+                "run_id": "42", "status": "error", "anime": "Even the Student Council Has Its Holes!",
+                "step": 3, "percent": 22, "current_ep": 1, "completed_eps": 0, "total_eps": 11,
+                "selected_start": 1, "selected_end": 11, "source_verified": True, "downloaded_eps": 11,
+                "found_eps": list(range(1, 12)), "publish_mode": "golden_hour", "source_mode": "search",
+                "updated_at": "21:21 21/12/2026", "error_detail": "HTTP 503 Service Unavailable",
+            }
+            return _wrap(st2)
+        if path.endswith("heal_status.json"):
+            h = {
+                "health": "degraded",
+                "headline": "Dịch vụ AI đang hết hạn mức (429) — dự kiến thử lại sau 22:30 21/12/2026.",
+                "checked_at": "21:30 21/12/2026", "youtube_ok": True, "youtube_channel": "akame review",
+                "llm_state": "quota_exhausted", "llm_ready": False, "llm_configured": True,
+                "llm_providers": ["gemini"], "llm_retry_at_vn": "22:30 21/12/2026",
+                "roles": {
+                    "coordinator": {"status": "ok", "active_leases": 0},
+                    "editorial_visual_qa": {"status": "not_run", "summary": "Chưa chạy QA hình ở lượt gần nhất"},
+                    "audio_asr_qa": {"status": "not_run", "summary": "Chưa chạy QA âm thanh / ASR ở lượt gần nhất"},
+                    "growth_analyst": {"schedule": "2 lần/tuần + chạy tay"},
+                },
+                "actions_taken": ["Tạm chờ AI hồi phục đến 22:30 21/12/2026."],
+            }
+            return _wrap(h)
+        return base_responder(route)
+
+    p.route("**/*", custom_responder)
+    p.goto(APP, wait_until="domcontentloaded")
+    p.wait_for_selector("#btnRetry2")
+    p.wait_for_function("document.querySelector('#p1StatePill')?.textContent.includes('Chờ hạn mức AI')")
+    p.wait_for_function("document.querySelector('#healFacts')?.textContent.includes('429')")
+
+    # 1) Historical golden_hour shown truthfully on Máy 2 (NOT mislabeled 'Chỉ riêng tư'!)
+    assert "Bản cũ: Giờ vàng" in p.inner_text("#p2PolicyPill"), p.inner_text("#p2PolicyPill")
+    assert "Bản ghi cũ: Hẹn giờ" in p.inner_text("#p2Facts"), p.inner_text("#p2Facts")
+    # 2) waiting_llm shown truthfully on Máy 1 with retry_at_vn
+    assert "Chờ hạn mức AI" in p.inner_text("#p1StatePill"), p.inner_text("#p1StatePill")
+    assert "22:30 21/12/2026" in p.inner_text("#p1StepNow"), p.inner_text("#p1StepNow")
+    # 3) HealCard shows truthful 429 status + retry time + unverified QA tiles (NEVER 'Sẵn sàng' or 'So ASR'!)
+    heal_facts = p.inner_text("#healFacts")
+    heal_roles = p.inner_text("#healRoles")
+    assert "Hết hạn mức (429)" in heal_facts and "22:30 21/12/2026" in heal_facts, heal_facts
+    assert "AI sẵn sàng" not in heal_facts
+    assert "Chưa chạy QA âm thanh / ASR" in heal_roles, heal_roles
+    assert "So ASR · kiểm im lặng" not in heal_roles
+    # 4) Library MUST NOT request i.ytimg.com for private YouTube video YT_PRIV_001 (0 private thumbnail 404s!)
+    p.locator('[data-view="videos"]:visible').first.click()
+    p.wait_for_selector("#doneList .vrow")
+    priv_ytimg_hits = [u for u in requested_urls if "i.ytimg.com" in u and "YT_PRIV_001" in u]
+    assert not priv_ytimg_hits, f"Private video thumbnail must NOT hit i.ytimg.com (404): {priv_ytimg_hits}"
+    assert p.evaluate("document.body.scrollWidth<=innerWidth+1")
+    assert not errors, errors
+    print(f"{width} PASS Dec21 truthfulness suite (historical golden_hour, waiting_llm, 429 HealCard, real QA tiles, 0 private ytimg 404)")
+    ctx.close()
+
+
 if __name__ == "__main__":
     shots_dir = Path(os.environ["AKAME_UI_SHOTS_DIR"]) if os.environ.get("AKAME_UI_SHOTS_DIR") else None
     with sync_playwright() as pw:
@@ -457,6 +548,8 @@ if __name__ == "__main__":
         exercise_failure_modes(browser, 412, "429")
         exercise_failure_modes(browser, 390, "offline")
         exercise_failure_modes(browser, 390, "stale")
+        # Dec 21 truthfulness checks (historical golden_hour, 429/503 AI, QA not_run, 0 private ytimg 404)
+        exercise_truthfulness_dec21(browser, 390)
         # Responsive full suites across ALL 5 required viewports: 360, 390, 412, 768, 1366
         for w in (360, 390, 412, 768, 1366):
             shot = None

@@ -1,5 +1,5 @@
 name: Agent Tự Kiểm Tra & Sửa Lỗi 24/7
-run-name: "Agent Tự Sửa Lỗi · ${{ github.event_name == 'workflow_run' && 'Phản ứng sau sự cố' || (github.event_name == 'workflow_dispatch' && 'Quét & sửa lỗi theo yêu cầu' || 'Khám sức khỏe định kỳ 6h') }}"
+run-name: "Agent Tự Sửa Lỗi · ${{ github.event_name == 'workflow_run' && 'Phản ứng sau lượt chạy' || (github.event_name == 'workflow_dispatch' && 'Quét & sửa lỗi theo yêu cầu' || 'Khám sức khỏe định kỳ 6h') }}"
 
 on:
   workflow_run:
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       auto_retry:
-        description: "Tự kích hoạt chạy tiếp các lỗi tạm thời ở chế độ riêng tư/xem trước (true/false)"
+        description: "Tự kích hoạt chạy tiếp các lỗi tạm thời / điểm dừng an toàn ở chế độ riêng tư/xem trước (true/false)"
         required: false
         default: "true"
 
@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   self-heal-doctor:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'success'
+    # Run on ALL workflow_run completions (including conclusion == 'success') so checkpoint_paused & waiting_llm runs are resumed safely!
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     steps:
@@ -39,12 +39,16 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Quét 4 vai trò, kiểm tra hàng đợi, mở khóa xác minh & tự sửa 24/7
+      - name: Quét 4 vai trò, kiểm tra AI/cache/hàng đợi, mở khóa xác minh & tự nối tiếp 24/7
         env:
           PYTHONUNBUFFERED: "1"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
           YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
           YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}

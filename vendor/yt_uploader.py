@@ -638,21 +638,30 @@ def cmd_upload(args: argparse.Namespace) -> None:
             thumb_result = _upload_thumbnail(access_token, video_id, thumb_path)
 
     verified = _verify_uploaded_video(access_token, video_id)
-    v_snip = verified.get("snippet") or result_payload.get("snippet") or {}
-    v_stat = verified.get("status") or result_payload.get("status") or {}
+    v_snip = verified.get("snippet") or {}
+    v_stat = verified.get("status") or {}
+    is_verified = bool(verified and verified.get("id") == video_id)
+    read_privacy = str(v_stat.get("privacyStatus") or "")
+    read_channel_id = str(v_snip.get("channelId") or "")
+    read_channel_title = str(v_snip.get("channelTitle") or "")
+    expected_ch = os.environ.get("AKAME_EXPECTED_CHANNEL_ID", "").strip()
+    channel_matches = (not expected_ch) or (read_channel_id == expected_ch)
 
     output = {
         "status": "uploaded",
         "video_id": video_id,
         "url": f"https://youtu.be/{video_id}",
         "studio_url": f"https://studio.youtube.com/video/{video_id}/edit",
-        "title": v_snip.get("title", args.title),
-        "channel_id": v_snip.get("channelId", ""),
-        "channel_title": v_snip.get("channelTitle", ""),
-        "privacyStatus": v_stat.get("privacyStatus", privacy),
-        "publishAt": v_stat.get("publishAt") or "",
-        "uploadStatus": v_stat.get("uploadStatus", ""),
-        "verified": bool(verified),
+        "title": v_snip.get("title") or (result_payload.get("snippet") or {}).get("title") or args.title,
+        "channel_id": read_channel_id,
+        "channel_title": read_channel_title,
+        "requestedPrivacy": privacy,
+        "privacyStatus": read_privacy if is_verified else "",
+        "publishAt": str(v_stat.get("publishAt") or "") if is_verified else "",
+        "uploadStatus": str(v_stat.get("uploadStatus") or ""),
+        "verified": is_verified,
+        "privacy_verified": bool(is_verified and read_privacy),
+        "channel_verified": bool(is_verified and read_channel_id and channel_matches),
     }
     if thumb_result is not None:
         output["thumbnail"] = thumb_result

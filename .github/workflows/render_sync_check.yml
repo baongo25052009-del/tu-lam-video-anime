@@ -1,4 +1,4 @@
-name: Kiểm tra đồng bộ hình, tiếng, hàng đợi & giao diện trên hai máy
+name: Kiểm tra đồng bộ hình, tiếng, hàng đợi, checkpoint 2-runner & giao diện trên hai máy
 on:
   workflow_dispatch:
   pull_request:
@@ -39,8 +39,327 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
           python -m pip install --quiet Pillow PyYAML
-      - name: Chạy kiểm thử đồng bộ khung hình, chống trùng 100 cặp, riêng tư, Firefly 26.4 & QA
+      - name: Chạy kiểm thử đồng bộ khung hình, chống trùng 100 cặp, riêng tư, Firefly 26.4, LLM 429/503, Checkpoint & QA
         run: python -m unittest -v test_scene_fit test_render_sync test_self_heal test_p0_p1_p2
+
+  artifact-pipeline-check:
+    name: Xác minh thật Preview, Rescue & Paused (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: Máy 1 ARM64
+            tag: arm64
+            runner: ubuntu-24.04-arm
+          - arch: Máy 2 x64
+            tag: x64
+            runner: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cài FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: Tạo clip giả nhỏ & kiểm tra inspect-artifacts (Preview + Rescue + Paused)
+        id: stage
+        run: |
+          python3 - <<'PY'
+          import json, os, shutil, subprocess
+          from pathlib import Path
+          from checkpoint_utils import inspect_run_outputs, verify_mp4_integrity
+
+          base = Path("/tmp/akame_ci_art")
+          shutil.rmtree(base, ignore_errors=True)
+          work = base / "work"
+          ckpt = base / "ckpt"
+          prev_stage = base / "preview_stage"
+          resc_stage = base / "rescue_stage"
+          for d in (work, ckpt / "out", prev_stage, resc_stage):
+              d.mkdir(parents=True, exist_ok=True)
+
+          clip = base / "tiny_sample.mp4"
+          subprocess.run([
+              "ffmpeg", "-y", "-v", "error",
+              "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=24:duration=3",
+              "-f", "lavfi", "-i", "sine=frequency=440:duration=3",
+              "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast",
+              "-c:a", "aac", "-shortest", str(clip),
+          ], check=True)
+          assert verify_mp4_integrity(clip, min_duration_sec=2.0)["ok"]
+
+          # 1) Preview staging: real {slug}_all_in_one.mp4 (NO video.mp4 required, inspect-artifacts reads preview_result.json!)
+          slug_mp4 = prev_stage / "ci_demo_all_in_one.mp4"
+          shutil.copy2(clip, slug_mp4)
+          (prev_stage / "preview_result.json").write_text(json.dumps({
+              "anime": "CI Demo Preview", "episodes": [1], "video": slug_mp4.name, "duration_sec": 3.0,
+          }), encoding="utf-8")
+          out_prev = inspect_run_outputs(work, ckpt, prev_stage, default_cache_key="ci-k1", min_duration_sec=2.0)
+          assert out_prev["has_preview"] is True, out_prev
+          assert out_prev["preview_video"] == "ci_demo_all_in_one.mp4", out_prev
+          assert out_prev["has_paused"] is False, out_prev
+
+          # 2) Rescue + checkpoint paused staging
+          shutil.copy2(clip, resc_stage / "video.mp4")
+          (resc_stage / "rescue_meta.json").write_text(json.dumps({
+              "anime": "CI Demo Rescue", "video": "video.mp4", "episodes": [1], "upload_error": "simulated_503",
+          }), encoding="utf-8")
+          shutil.copy2(clip, ckpt / "out" / "ep01_final.mp4")
+          (ckpt / "checkpoint_manifest.json").write_text(json.dumps({"done_eps": [1]}), encoding="utf-8")
+          (work / ".checkpoint_paused").write_text("checkpoint_paused\n", encoding="utf-8")
+          out_resc = inspect_run_outputs(work, ckpt, resc_stage, default_cache_key="ci-k2", min_duration_sec=2.0)
+          assert out_resc["has_rescue"] is True, out_resc
+          assert out_resc["has_paused"] is True, out_resc
+          assert out_resc["has_checkpoint"] is True, out_resc
+          print("STAGE_OK:", json.dumps({"preview": out_prev, "rescue": out_resc}, ensure_ascii=False))
+          PY
+      - name: Upload artifact Preview thật
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-preview-${{ matrix.tag }}-${{ github.run_id }}
+          path: /tmp/akame_ci_art/preview_stage
+          retention-days: 1
+          if-no-files-found: error
+      - name: Upload artifact Rescue thật
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-rescue-${{ matrix.tag }}-${{ github.run_id }}
+          path: /tmp/akame_ci_art/rescue_stage
+          retention-days: 1
+          if-no-files-found: error
+      - name: Tải lại artifact Preview & kiểm tra ffprobe
+        uses: actions/download-artifact@v4
+        with:
+          name: ci-preview-${{ matrix.tag }}-${{ github.run_id }}
+          path: /tmp/akame_ci_dl_preview
+      - name: Tải lại artifact Rescue & kiểm tra ffprobe
+        uses: actions/download-artifact@v4
+        with:
+          name: ci-rescue-${{ matrix.tag }}-${{ github.run_id }}
+          path: /tmp/akame_ci_dl_rescue
+      - name: Xác minh toàn vẹn MP4 tải lại bằng ffprobe + tail-decode
+        run: |
+          python3 checkpoint_utils.py verify-mp4 /tmp/akame_ci_dl_preview/ci_demo_all_in_one.mp4 --min-duration 2.0
+          python3 checkpoint_utils.py verify-mp4 /tmp/akame_ci_dl_rescue/video.mp4 --min-duration 2.0
+
+  checkpoint-runner-a:
+    name: Checkpoint 2-Runner · Bước A lưu tập 1 (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: Máy 1 ARM64
+            tag: arm64
+            slot: 1
+            runner: ubuntu-24.04-arm
+          - arch: Máy 2 x64
+            tag: x64
+            slot: 2
+            runner: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cài FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: Runner A dựng tập 1 giả, ghi .resolved_ckpt.json & checkpoint_paused
+        id: run_a
+        env:
+          TAG: ${{ matrix.tag }}
+          SLOT: ${{ matrix.slot }}
+          RID: ${{ github.run_id }}
+          ATT: ${{ github.run_attempt }}
+        run: |
+          python3 - <<'PY'
+          import json, os, shutil, subprocess
+          from pathlib import Path
+          from agent import _write_checkpoint_manifest
+          from checkpoint_utils import build_cache_keys, inspect_run_outputs, sync_episode_to_ckpt, verify_mp4_integrity
+          from job_coordinator import canonical_series_key
+          from scene_editor import EDIT_VERSION
+
+          tag, slot, rid, att = os.environ["TAG"], int(os.environ["SLOT"]), os.environ["RID"], os.environ["ATT"]
+          anime = f"CI TwoRunner Anime {tag} {rid} a{att}"
+          s_key = canonical_series_key(anime)
+          work = Path(f"/tmp/akame_ci_work_{tag}")
+          ckpt = Path(f"/tmp/akame_ci_ckpt_{tag}")
+          stage = Path(f"/tmp/akame_ci_stage_{tag}")
+          for d in (work, ckpt, stage):
+              shutil.rmtree(d, ignore_errors=True)
+              d.mkdir(parents=True, exist_ok=True)
+          (work / "out").mkdir(parents=True, exist_ok=True)
+          (work / "work" / "ep01").mkdir(parents=True, exist_ok=True)
+
+          # Runner A builds ONLY ep 1 (simulating pause before ep 2)
+          ep1 = work / "out" / "ep01_final.mp4"
+          subprocess.run([
+              "ffmpeg", "-y", "-v", "error",
+              "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=24:duration=6",
+              "-f", "lavfi", "-i", "sine=frequency=520:duration=6",
+              "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast",
+              "-c:a", "aac", "-shortest", str(ep1),
+          ], check=True)
+          assert verify_mp4_integrity(ep1, min_duration_sec=5.0)["ok"]
+          (work / "work" / "ep01" / "storyboard.json").write_text(json.dumps({
+              "title": anime, "ep": 1, "scene_edit_version": EDIT_VERSION,
+          }), encoding="utf-8")
+
+          sync_episode_to_ckpt(work, ckpt, 1)
+          _write_checkpoint_manifest(
+              ckpt, anime_name=anime, anilist_id=None, series_key=s_key,
+              source_mode="search", urls_sha="", edit_version=EDIT_VERSION,
+              selected_eps=[1, 2], done_eps=[1], missing_eps=[], avg_ep_sec=3.0,
+              extra={"pause_reason": "time_budget"},
+          )
+          keys = build_cache_keys(
+              server_slot=slot, anime=anime, ep_start=1, ep_end=2,
+              source_mode="search", urls_sha="", edit_version=EDIT_VERSION,
+              run_id=f"{rid}_{att}",
+          )
+          (work / ".resolved_ckpt.json").write_text(json.dumps(keys), encoding="utf-8")
+          (work / ".checkpoint_paused").write_text("checkpoint_paused\n", encoding="utf-8")
+          (ckpt / ".checkpoint_paused").write_text("checkpoint_paused\n", encoding="utf-8")
+
+          # Verify inspect-artifacts picks up resolved key even if default_cache_key was empty (auto_pick!)
+          ins = inspect_run_outputs(work, ckpt, stage, default_cache_key="", min_duration_sec=2.0)
+          assert ins["has_paused"] is True and ins["has_checkpoint"] is True, ins
+          assert ins["cache_key"] == keys["cache_key"], ins
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"cache_key={ins['cache_key']}\n")
+          print("RUNNER_A_SAVED:", ins["cache_key"])
+          PY
+      - name: Lưu checkpoint từ Runner A bằng actions/cache/save@v4
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/akame_ci_ckpt_${{ matrix.tag }}
+          key: ${{ steps.run_a.outputs.cache_key }}
+
+  checkpoint-runner-b:
+    name: Checkpoint 2-Runner · Bước B nối tiếp chỉ dựng tập 2 (${{ matrix.arch }})
+    needs: checkpoint-runner-a
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: Máy 1 ARM64
+            tag: arm64
+            slot: 1
+            runner: ubuntu-24.04-arm
+          - arch: Máy 2 x64
+            tag: x64
+            slot: 2
+            runner: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cài FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: Tính khóa restore (giả lập resume khi ep_end=0 hoặc ep_end=2)
+        id: prep_b
+        env:
+          TAG: ${{ matrix.tag }}
+          SLOT: ${{ matrix.slot }}
+          RID: ${{ github.run_id }}
+          ATT: ${{ github.run_attempt }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from checkpoint_utils import build_cache_keys
+          from scene_editor import EDIT_VERSION
+
+          tag, slot, rid, att = os.environ["TAG"], int(os.environ["SLOT"]), os.environ["RID"], os.environ["ATT"]
+          anime = f"CI TwoRunner Anime {tag} {rid} a{att}"
+          # Even with ep_end=0 at workflow prep, series prefix MUST hit Runner A's ep_end=2 cache!
+          keys = build_cache_keys(
+              server_slot=slot, anime=anime, ep_start=1, ep_end=0,
+              source_mode="search", urls_sha="", edit_version=EDIT_VERSION,
+              run_id=f"{rid}_{att}",
+          )
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"cache_range_prefix={keys['cache_range_prefix']}\n")
+              fh.write(f"cache_prefix={keys['cache_prefix']}\n")
+          PY
+      - name: Runner B khôi phục checkpoint bằng actions/cache/restore@v4 (cùng path)
+        id: restore_b
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/akame_ci_ckpt_${{ matrix.tag }}
+          key: ${{ steps.prep_b.outputs.cache_range_prefix }}
+          restore-keys: |
+            ${{ steps.prep_b.outputs.cache_range_prefix }}
+            ${{ steps.prep_b.outputs.cache_prefix }}
+      - name: Xác minh Runner B bỏ qua tập 1 đã dựng và chỉ dựng tập 2 còn thiếu
+        env:
+          TAG: ${{ matrix.tag }}
+          RID: ${{ github.run_id }}
+          ATT: ${{ github.run_attempt }}
+          MATCHED_KEY: ${{ steps.restore_b.outputs.cache-matched-key }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, subprocess
+          from pathlib import Path
+          from checkpoint_utils import restore_ckpt_into_proj, verify_checkpoint_dir, verify_mp4_integrity
+          from job_coordinator import canonical_series_key
+          from scene_editor import EDIT_VERSION
+
+          tag, rid, att = os.environ["TAG"], os.environ["RID"], os.environ["ATT"]
+          matched = os.environ.get("MATCHED_KEY", "")
+          assert matched, "Runner B did NOT restore Runner A cache!"
+          anime = f"CI TwoRunner Anime {tag} {rid} a{att}"
+          s_key = canonical_series_key(anime)
+          ckpt = Path(f"/tmp/akame_ci_ckpt_{tag}")
+          work = Path(f"/tmp/akame_ci_work_b_{tag}")
+          work.mkdir(parents=True, exist_ok=True)
+
+          restored = restore_ckpt_into_proj(ckpt, work)
+          assert restored == [1], f"Expected restored [1], got {restored}"
+          chk = verify_checkpoint_dir(
+              ckpt, series_key=s_key, source_mode="search", edit_version=EDIT_VERSION,
+              selected_eps=[1, 2], anime_name=anime,
+          )
+          assert chk["valid"] is True and chk["done_eps"] == [1], chk
+          ep1_sha_before = hashlib.sha256((work / "out" / "ep01_final.mp4").read_bytes()).hexdigest()
+
+          # Process ONLY missing episodes (must be strictly [2], NEVER re-rendering 1!)
+          missing_to_render = [e for e in [1, 2] if e not in set(chk["done_eps"])]
+          assert missing_to_render == [2], f"Expected only ep 2 to render, got {missing_to_render}"
+
+          ep2 = work / "out" / "ep02_final.mp4"
+          subprocess.run([
+              "ffmpeg", "-y", "-v", "error",
+              "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=24:duration=6",
+              "-f", "lavfi", "-i", "sine=frequency=660:duration=6",
+              "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast",
+              "-c:a", "aac", "-shortest", str(ep2),
+          ], check=True)
+
+          ep1_sha_after = hashlib.sha256((work / "out" / "ep01_final.mp4").read_bytes()).hexdigest()
+          assert ep1_sha_before == ep1_sha_after, "Ep 1 was modified instead of skipped!"
+          assert verify_mp4_integrity(work / "out" / "ep01_final.mp4", min_duration_sec=5.0)["ok"]
+          assert verify_mp4_integrity(ep2, min_duration_sec=5.0)["ok"]
+          print(f"RUNNER_B_OK: restored={matched}, skipped=[1], rendered={missing_to_render}")
+          PY
 
   studio-ui-check:
     name: Kiểm tra giao diện mobile & desktop (360-1366px + mô phỏng lỗi mạng)
