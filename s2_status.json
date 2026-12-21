@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 45,
-  "message": "Đã xuất 71/112 cảnh 2K của tập 4.",
+  "message": "Đã xuất 80/112 cảnh 2K của tập 4.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "19:44 21/12/2026",
+  "updated_at": "19:45 21/12/2026",
   "logs": [
-    "[19:17:16] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
     "[19:19:47] Đã khớp hình với lời 4/26 đoạn của tập 3.",
     "[19:20:47] Đã khớp hình với lời 8/26 đoạn của tập 3.",
     "[19:21:36] Đã khớp hình với lời 12/26 đoạn của tập 3.",
@@ -72,7 +71,8 @@
     "[19:42:18] Đã xuất 28/112 cảnh 2K của tập 4.",
     "[19:43:04] Đã xuất 46/112 cảnh 2K của tập 4.",
     "[19:43:48] Đã xuất 60/112 cảnh 2K của tập 4.",
-    "[19:44:29] Đã xuất 71/112 cảnh 2K của tập 4."
+    "[19:44:29] Đã xuất 71/112 cảnh 2K của tập 4.",
+    "[19:45:11] Đã xuất 80/112 cảnh 2K của tập 4."
   ],
   "error": "",
   "error_summary": "",
