@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 66,
-  "message": "Đã xuất 118/135 cảnh 2K của tập 12.",
+  "message": "Đã xuất 135 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "20:11 21/12/2026",
+  "updated_at": "20:12 21/12/2026",
   "logs": [
-    "[19:45:29] Đã đọc 40/40 cụm lời cho tập 11.",
     "[19:45:35] Đang dò chuyển cảnh và chia hình cho 20 đoạn lời.",
     "[19:48:06] Đã khớp hình với lời 4/20 đoạn của tập 11.",
     "[19:49:13] Đã khớp hình với lời 8/20 đoạn của tập 11.",
@@ -80,7 +79,8 @@
     "[20:09:45] Đã xuất 67/135 cảnh 2K của tập 12.",
     "[20:10:25] Đã xuất 80/135 cảnh 2K của tập 12.",
     "[20:11:07] Đã xuất 102/135 cảnh 2K của tập 12.",
-    "[20:11:48] Đã xuất 118/135 cảnh 2K của tập 12."
+    "[20:11:48] Đã xuất 118/135 cảnh 2K của tập 12.",
+    "[20:12:29] Đã xuất 135 cảnh. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
