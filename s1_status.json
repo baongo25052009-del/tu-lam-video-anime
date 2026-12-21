@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 29,
-  "message": "Đã khớp hình với lời 25/25 đoạn của tập 2.",
+  "message": "Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 2/19...",
   "started_at": "16:31 21/12/2026",
   "updated_at": "17:10 21/12/2026",
   "logs": [
-    "[16:42:00] Đã đọc 76/76 cụm lời cho tập 1.",
     "[16:42:11] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
     "[16:45:15] Đã khớp hình với lời 4/21 đoạn của tập 1.",
     "[16:46:39] Đã khớp hình với lời 8/21 đoạn của tập 1.",
@@ -80,7 +79,8 @@
     "[17:09:02] Đã khớp hình với lời 16/25 đoạn của tập 2.",
     "[17:09:44] Đã khớp hình với lời 20/25 đoạn của tập 2.",
     "[17:10:19] Đã khớp hình với lời 24/25 đoạn của tập 2.",
-    "[17:10:27] Đã khớp hình với lời 25/25 đoạn của tập 2."
+    "[17:10:27] Đã khớp hình với lời 25/25 đoạn của tập 2.",
+    "[17:10:28] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 2/19..."
   ],
   "error": "",
   "error_summary": "",
