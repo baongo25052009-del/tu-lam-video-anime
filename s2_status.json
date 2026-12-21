@@ -18,8 +18,8 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 70,
-  "message": "Đã khớp hình với lời 28/36 đoạn của tập 11.",
+  "percent": 72,
+  "message": "Đã khớp hình với lời 32/36 đoạn của tập 11.",
   "started_at": "11:45 21/12/2026",
   "updated_at": "12:03 21/12/2026",
   "logs": [
@@ -47,7 +47,8 @@
     "[12:00:56] Đã khớp hình với lời 16/36 đoạn của tập 11.",
     "[12:01:25] Đã khớp hình với lời 20/36 đoạn của tập 11.",
     "[12:02:13] Đã khớp hình với lời 24/36 đoạn của tập 11.",
-    "[12:03:24] Đã khớp hình với lời 28/36 đoạn của tập 11."
+    "[12:03:24] Đã khớp hình với lời 28/36 đoạn của tập 11.",
+    "[12:03:58] Đã khớp hình với lời 32/36 đoạn của tập 11."
   ],
   "error": "",
   "error_summary": "",
