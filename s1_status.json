@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 52,
-  "message": "Đã đọc 48/65 cụm lời cho tập 9.",
+  "message": "Đã đọc 60/65 cụm lời cho tập 9.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "19:11 21/12/2026",
+  "updated_at": "19:12 21/12/2026",
   "logs": [
-    "[18:48:58] Đã xuất 81/118 cảnh 2K của tập 7.",
     "[18:49:39] Đã xuất 107/118 cảnh 2K của tập 7.",
     "[18:50:07] Đã xuất 118 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[18:50:34] Đang tự kiểm tra lỗi hình & phụ đề tập 7/19...",
@@ -80,7 +79,8 @@
     "[19:09:32] Đã đọc 12/65 cụm lời cho tập 9.",
     "[19:10:15] Đã đọc 24/65 cụm lời cho tập 9.",
     "[19:10:57] Đã đọc 36/65 cụm lời cho tập 9.",
-    "[19:11:43] Đã đọc 48/65 cụm lời cho tập 9."
+    "[19:11:43] Đã đọc 48/65 cụm lời cho tập 9.",
+    "[19:12:30] Đã đọc 60/65 cụm lời cho tập 9."
   ],
   "error": "",
   "error_summary": "",
