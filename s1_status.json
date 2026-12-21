@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 34,
-  "message": "Đã xuất 153/165 cảnh 2K của tập 3.",
+  "message": "Đã xuất 165 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "17:43 21/12/2026",
+  "updated_at": "17:44 21/12/2026",
   "logs": [
-    "[17:17:10] Đã xuất 116/155 cảnh 2K của tập 2.",
     "[17:17:51] Đã xuất 128/155 cảnh 2K của tập 2.",
     "[17:18:33] Đã xuất 141/155 cảnh 2K của tập 2.",
     "[17:19:18] Đã xuất 150/155 cảnh 2K của tập 2.",
@@ -80,7 +79,8 @@
     "[17:41:52] Đã xuất 121/165 cảnh 2K của tập 3.",
     "[17:42:35] Đã xuất 128/165 cảnh 2K của tập 3.",
     "[17:43:15] Đã xuất 139/165 cảnh 2K của tập 3.",
-    "[17:43:57] Đã xuất 153/165 cảnh 2K của tập 3."
+    "[17:43:57] Đã xuất 153/165 cảnh 2K của tập 3.",
+    "[17:44:30] Đã xuất 165 cảnh. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
