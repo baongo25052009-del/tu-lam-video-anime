@@ -36,12 +36,11 @@
   "series_total_eps": 19,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 33,
-  "message": "Đã đọc 24/55 cụm lời cho tập 4.",
+  "percent": 34,
+  "message": "Đã đọc 36/55 cụm lời cho tập 4.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "17:48 21/12/2026",
+  "updated_at": "17:49 21/12/2026",
   "logs": [
-    "[17:21:18] AI đang xem cảnh & viết lời kể tiếng Việt tập 3/19...",
     "[17:21:43] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 3/19...",
     "[17:22:32] Đã đọc 12/103 cụm lời cho tập 3.",
     "[17:23:09] Đã đọc 24/103 cụm lời cho tập 3.",
@@ -80,7 +79,8 @@
     "[17:46:18] AI đang xem cảnh & viết lời kể tiếng Việt tập 4/19...",
     "[17:46:35] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 4/19...",
     "[17:47:25] Đã đọc 12/55 cụm lời cho tập 4.",
-    "[17:48:12] Đã đọc 24/55 cụm lời cho tập 4."
+    "[17:48:12] Đã đọc 24/55 cụm lời cho tập 4.",
+    "[17:49:01] Đã đọc 36/55 cụm lời cho tập 4."
   ],
   "error": "",
   "error_summary": "",
