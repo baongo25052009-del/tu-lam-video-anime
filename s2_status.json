@@ -29,7 +29,7 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 25,
-  "message": "Đã khớp hình với lời 8/26 đoạn của tập 1.",
+  "message": "Đã khớp hình với lời 12/26 đoạn của tập 1.",
   "started_at": "16:48 21/12/2026",
   "updated_at": "16:58 21/12/2026",
   "logs": [
@@ -59,7 +59,8 @@
     "[16:55:32] Đã đọc 94/94 cụm lời cho tập 1.",
     "[16:55:41] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
     "[16:57:51] Đã khớp hình với lời 4/26 đoạn của tập 1.",
-    "[16:58:19] Đã khớp hình với lời 8/26 đoạn của tập 1."
+    "[16:58:19] Đã khớp hình với lời 8/26 đoạn của tập 1.",
+    "[16:58:54] Đã khớp hình với lời 12/26 đoạn của tập 1."
   ],
   "error": "",
   "error_summary": "",
