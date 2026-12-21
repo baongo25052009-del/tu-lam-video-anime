@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 30,
-  "message": "Đã đọc 60/62 cụm lời cho tập 2.",
+  "message": "Đã đọc 62/62 cụm lời cho tập 2.",
   "started_at": "18:34 21/12/2026",
   "updated_at": "18:58 21/12/2026",
   "logs": [
-    "[18:35:18] Đã tải xong tập 10 (622 MB) — hoàn thành 10/11 tập.",
     "[18:35:20] Đã tải xong tập 11 (640 MB) — hoàn thành 11/11 tập.",
     "[18:35:21] Đã xác minh & tải 11/11 tập.",
     "[18:35:23] Đang đọc lời thoại & chụp khung hình tập 1/11...",
@@ -72,7 +71,8 @@
     "[18:56:13] Đã đọc 24/62 cụm lời cho tập 2.",
     "[18:56:55] Đã đọc 36/62 cụm lời cho tập 2.",
     "[18:57:34] Đã đọc 48/62 cụm lời cho tập 2.",
-    "[18:58:10] Đã đọc 60/62 cụm lời cho tập 2."
+    "[18:58:10] Đã đọc 60/62 cụm lời cho tập 2.",
+    "[18:58:16] Đã đọc 62/62 cụm lời cho tập 2."
   ],
   "error": "",
   "error_summary": "",
