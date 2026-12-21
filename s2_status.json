@@ -28,12 +28,11 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 43,
-  "message": "Đã khớp hình với lời 12/18 đoạn của tập 4.",
+  "percent": 44,
+  "message": "Đã khớp hình với lời 16/18 đoạn của tập 4.",
   "started_at": "16:48 21/12/2026",
-  "updated_at": "17:53 21/12/2026",
+  "updated_at": "17:54 21/12/2026",
   "logs": [
-    "[17:24:50] Đang tự kiểm tra lỗi hình & phụ đề tập 2/11...",
     "[17:25:22] Đang đọc lời thoại & chụp khung hình tập 3/11...",
     "[17:25:47] AI đang xem cảnh & viết lời kể tiếng Việt tập 3/11...",
     "[17:26:00] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 3/11...",
@@ -72,7 +71,8 @@
     "[17:49:35] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
     "[17:51:49] Đã khớp hình với lời 4/18 đoạn của tập 4.",
     "[17:52:48] Đã khớp hình với lời 8/18 đoạn của tập 4.",
-    "[17:53:50] Đã khớp hình với lời 12/18 đoạn của tập 4."
+    "[17:53:50] Đã khớp hình với lời 12/18 đoạn của tập 4.",
+    "[17:54:49] Đã khớp hình với lời 16/18 đoạn của tập 4."
   ],
   "error": "",
   "error_summary": "",
