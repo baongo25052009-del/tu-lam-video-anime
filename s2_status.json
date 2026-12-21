@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 49,
-  "message": "Đã khớp hình với lời 12/32 đoạn của tập 5.",
+  "message": "Đã khớp hình với lời 16/32 đoạn của tập 5.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "20:03 21/12/2026",
+  "updated_at": "20:04 21/12/2026",
   "logs": [
-    "[19:29:57] Đang đọc lời thoại & chụp khung hình tập 4/11...",
     "[19:30:33] AI đang xem cảnh & viết lời kể tiếng Việt tập 4/11...",
     "[19:30:54] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 4/11...",
     "[19:31:42] Đã đọc 12/60 cụm lời cho tập 4.",
@@ -72,7 +71,8 @@
     "[19:56:36] Đang dò chuyển cảnh và chia hình cho 32 đoạn lời.",
     "[19:59:34] Đã khớp hình với lời 4/32 đoạn của tập 5.",
     "[20:00:54] Đã khớp hình với lời 8/32 đoạn của tập 5.",
-    "[20:03:40] Đã khớp hình với lời 12/32 đoạn của tập 5."
+    "[20:03:40] Đã khớp hình với lời 12/32 đoạn của tập 5.",
+    "[20:04:36] Đã khớp hình với lời 16/32 đoạn của tập 5."
   ],
   "error": "",
   "error_summary": "",
