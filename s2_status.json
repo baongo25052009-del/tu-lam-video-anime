@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 37,
-  "message": "Đã khớp hình với lời 8/26 đoạn của tập 3.",
+  "message": "Đã khớp hình với lời 12/26 đoạn của tập 3.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "19:20 21/12/2026",
+  "updated_at": "19:21 21/12/2026",
   "logs": [
-    "[18:53:31] Đang tự kiểm tra lỗi hình & phụ đề tập 1/11...",
     "[18:54:13] Đang đọc lời thoại & chụp khung hình tập 2/11...",
     "[18:54:45] AI đang xem cảnh & viết lời kể tiếng Việt tập 2/11...",
     "[18:54:57] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 2/11...",
@@ -72,7 +71,8 @@
     "[19:17:06] Đã đọc 56/56 cụm lời cho tập 3.",
     "[19:17:16] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
     "[19:19:47] Đã khớp hình với lời 4/26 đoạn của tập 3.",
-    "[19:20:47] Đã khớp hình với lời 8/26 đoạn của tập 3."
+    "[19:20:47] Đã khớp hình với lời 8/26 đoạn của tập 3.",
+    "[19:21:36] Đã khớp hình với lời 12/26 đoạn của tập 3."
   ],
   "error": "",
   "error_summary": "",
