@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 69,
-  "message": "Đã xuất 91/117 cảnh 2K của tập 13.",
+  "message": "Đã xuất 107/117 cảnh 2K của tập 13.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "20:34 21/12/2026",
+  "updated_at": "20:35 21/12/2026",
   "logs": [
-    "[20:05:51] Đã khớp hình với lời 16/21 đoạn của tập 12.",
     "[20:06:26] Đã khớp hình với lời 20/21 đoạn của tập 12.",
     "[20:06:49] Đã khớp hình với lời 21/21 đoạn của tập 12.",
     "[20:06:51] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 12/19...",
@@ -80,7 +79,8 @@
     "[20:32:13] Đã xuất 52/117 cảnh 2K của tập 13.",
     "[20:32:55] Đã xuất 66/117 cảnh 2K của tập 13.",
     "[20:33:37] Đã xuất 75/117 cảnh 2K của tập 13.",
-    "[20:34:23] Đã xuất 91/117 cảnh 2K của tập 13."
+    "[20:34:23] Đã xuất 91/117 cảnh 2K của tập 13.",
+    "[20:35:05] Đã xuất 107/117 cảnh 2K của tập 13."
   ],
   "error": "",
   "error_summary": "",
