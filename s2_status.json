@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 48,
-  "message": "Đã đọc 48/85 cụm lời cho tập 5.",
+  "message": "Đã đọc 60/85 cụm lời cho tập 5.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "19:53 21/12/2026",
+  "updated_at": "19:54 21/12/2026",
   "logs": [
-    "[19:25:17] Đã xuất 29/94 cảnh 2K của tập 3.",
     "[19:26:00] Đã xuất 40/94 cảnh 2K của tập 3.",
     "[19:26:41] Đã xuất 48/94 cảnh 2K của tập 3.",
     "[19:27:21] Đã xuất 62/94 cảnh 2K của tập 3.",
@@ -72,7 +71,8 @@
     "[19:51:28] Đã đọc 12/85 cụm lời cho tập 5.",
     "[19:52:13] Đã đọc 24/85 cụm lời cho tập 5.",
     "[19:53:07] Đã đọc 36/85 cụm lời cho tập 5.",
-    "[19:53:57] Đã đọc 48/85 cụm lời cho tập 5."
+    "[19:53:57] Đã đọc 48/85 cụm lời cho tập 5.",
+    "[19:54:39] Đã đọc 60/85 cụm lời cho tập 5."
   ],
   "error": "",
   "error_summary": "",
