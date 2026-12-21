@@ -7,9 +7,8 @@ Priority order (0 VND forever — skips any provider without key/server or on sh
   1. Google Gemini Free Tier (Vision + strong Vietnamese, multi-key rotation)
   2. Groq Free Tier (Llama 4 Scout Vision <=4 imgs / Llama 3.3 70B text)
   3. OpenRouter :free Vision/Text models
-  4. GitHub Models Free (openai/gpt-4.1-mini Vision <=4 imgs / openai/gpt-4.1 text)
-  5. Cerebras Free Tier (text-only — NEVER used when images are required)
-  6. Local Ollama (offline)
+  4. Cerebras Free Tier (text-only — NEVER used when images are required)
+  5. Local Ollama (offline)
 """
 from __future__ import annotations
 
@@ -331,7 +330,6 @@ class FreeLLMRouter:
         self.groq_keys = _split_keys("GROQ_API_KEYS", "GROQ_API_KEY")
         self.cerebras_keys = _split_keys("CEREBRAS_API_KEYS", "CEREBRAS_API_KEY")
         self.openrouter_keys = _split_keys("OPENROUTER_API_KEYS", "OPENROUTER_API_KEY")
-        self.github_tokens = _split_keys("GITHUB_MODELS_TOKEN", "GITHUB_TOKEN")
         self.ollama_url = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
         self.ollama_model = os.environ.get("OLLAMA_MODEL", "qwen2.5:14b")
         self.ollama_vision_model = os.environ.get("OLLAMA_VISION_MODEL", "qwen2.5vl:7b")
@@ -356,8 +354,6 @@ class FreeLLMRouter:
             out.append("groq")
         if self.openrouter_keys:
             out.append("openrouter")
-        if self.github_tokens:
-            out.append("github_models")
         if self.cerebras_keys:
             out.append("cerebras (chỉ text)")
         if self._ollama_alive():
@@ -372,7 +368,6 @@ class FreeLLMRouter:
             "groq_free_keys": len(self.groq_keys),
             "cerebras_free_keys": len(self.cerebras_keys),
             "openrouter_free_keys": len(self.openrouter_keys),
-            "github_models_keys": len(self.github_tokens),
             "ollama_local_alive": "ollama" in provs,
             "providers": provs,
             "configured": configured,
@@ -607,8 +602,9 @@ class FreeLLMRouter:
 
         # 1. Google Gemini Free Tier (verified stable pools first; avoid wasting calls on known-404/quota-dead pools)
         # The 2.5 endpoints returned 404 on both production runners.
-        gemini_models = (["gemini-3-flash-preview", "gemini-3.1-flash-lite"] if high_iq
-                         else ["gemini-3.1-flash-lite", "gemini-3-flash-preview"])
+        gemini_models = ["gemini-3.5-flash-lite"]
+        gemini_models.extend(["gemini-3-flash-preview", "gemini-3.1-flash-lite"] if high_iq
+                             else ["gemini-3.1-flash-lite", "gemini-3-flash-preview"])
         if not need_vision:
             gemini_models.extend(["gemma-4-31b-it", "gemma-4-26b-a4b-it"])
         for m in gemini_models:
@@ -664,23 +660,7 @@ class FreeLLMRouter:
                         ),
                     })
 
-        # 4. GitHub Models Free (GPT-4.1-mini supports vision + strong Vietnamese; cap to 4 images for payload limit)
-        gh_models = [("openai/gpt-4.1-mini", True, 4)] if need_vision else [("openai/gpt-4.1", False, 0), ("openai/gpt-4.1-mini", True, 4)]
-        for m, vis, max_i in gh_models:
-            for idx, k in enumerate(self.github_tokens):
-                name = f"github:{m}#k{idx+1}"
-                if name not in self._dead_providers:
-                    chain.append({
-                        "name": name,
-                        "vision": vis,
-                        "vi": True,
-                        "max_images": max_i,
-                        "fn": lambda s, p, imgs, j, t=120, k=k, m=m: self._call_openai_compat(
-                            "https://models.github.ai/inference", k, m, s, p, imgs, j, timeout=t
-                        ),
-                    })
-
-        # 5. Cerebras Free Tier (text-only — NEVER included when need_vision=True)
+        # 4. Cerebras Free Tier (text-only — NEVER included when need_vision=True)
         if not need_vision:
             for m in ("qwen-3-235b-a22b", "llama-3.3-70b"):
                 for idx, k in enumerate(self.cerebras_keys):
@@ -696,7 +676,7 @@ class FreeLLMRouter:
                             ),
                         })
 
-        # 6. Local Ollama offline
+        # 5. Local Ollama offline
         if self._ollama_alive():
             chain.append({
                 "name": f"ollama:{self.ollama_vision_model if need_vision else self.ollama_model}",
