@@ -36,7 +36,7 @@
   "eta_sec": null,
   "avg_ep_sec": null,
   "done_eps": [],
-  "updated_ts": 1797876461.5,
+  "updated_ts": 1797876463.9,
   "series_key": "anilist:130298",
   "anilist_id": 130298,
   "lease_id": "s1:50865343632:8",
@@ -71,5 +71,7 @@
   "retry_at_vn": "01:08:21 22/12/2026",
   "retry_at_ts": 1797876501.1,
   "ai_preflight": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false
 }
