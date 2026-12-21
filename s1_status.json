@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 63,
-  "message": "Đã đọc 60/83 cụm lời cho tập 12.",
+  "message": "Đã đọc 72/83 cụm lời cho tập 12.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "19:59 21/12/2026",
+  "updated_at": "20:00 21/12/2026",
   "logs": [
-    "[19:34:19] Đã xuất 1/137 cảnh 2K của tập 10.",
     "[19:35:00] Đã xuất 21/137 cảnh 2K của tập 10.",
     "[19:35:41] Đã xuất 42/137 cảnh 2K của tập 10.",
     "[19:36:24] Đã xuất 55/137 cảnh 2K của tập 10.",
@@ -80,7 +79,8 @@
     "[19:58:00] Đã đọc 24/83 cụm lời cho tập 12.",
     "[19:58:35] Đã đọc 36/83 cụm lời cho tập 12.",
     "[19:59:15] Đã đọc 48/83 cụm lời cho tập 12.",
-    "[19:59:59] Đã đọc 60/83 cụm lời cho tập 12."
+    "[19:59:59] Đã đọc 60/83 cụm lời cho tập 12.",
+    "[20:00:35] Đã đọc 72/83 cụm lời cho tập 12."
   ],
   "error": "",
   "error_summary": "",
