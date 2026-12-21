@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 52,
-  "message": "Đã xuất 99/125 cảnh 2K của tập 8.",
+  "message": "Đã xuất 111/125 cảnh 2K của tập 8.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "19:05 21/12/2026",
+  "updated_at": "19:06 21/12/2026",
   "logs": [
-    "[18:42:19] Đã khớp hình với lời 8/23 đoạn của tập 7.",
     "[18:43:08] Đã khớp hình với lời 12/23 đoạn của tập 7.",
     "[18:44:00] Đã khớp hình với lời 16/23 đoạn của tập 7.",
     "[18:44:44] Đã khớp hình với lời 20/23 đoạn của tập 7.",
@@ -80,7 +79,8 @@
     "[19:03:16] Đã xuất 51/125 cảnh 2K của tập 8.",
     "[19:03:58] Đã xuất 67/125 cảnh 2K của tập 8.",
     "[19:04:39] Đã xuất 84/125 cảnh 2K của tập 8.",
-    "[19:05:20] Đã xuất 99/125 cảnh 2K của tập 8."
+    "[19:05:20] Đã xuất 99/125 cảnh 2K của tập 8.",
+    "[19:06:03] Đã xuất 111/125 cảnh 2K của tập 8."
   ],
   "error": "",
   "error_summary": "",
