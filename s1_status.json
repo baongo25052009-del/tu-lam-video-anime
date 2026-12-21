@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 36,
-  "message": "Đã xuất 36/128 cảnh 2K của tập 4.",
+  "message": "Đã xuất 56/128 cảnh 2K của tập 4.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "17:56 21/12/2026",
+  "updated_at": "17:57 21/12/2026",
   "logs": [
-    "[17:32:23] Đã khớp hình với lời 16/26 đoạn của tập 3.",
     "[17:33:40] Đã khớp hình với lời 20/26 đoạn của tập 3.",
     "[17:35:01] Đã khớp hình với lời 24/26 đoạn của tập 3.",
     "[17:35:18] Đã khớp hình với lời 26/26 đoạn của tập 3.",
@@ -80,7 +79,8 @@
     "[17:55:18] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 4/19...",
     "[17:55:26] Đã xuất 1/128 cảnh 2K của tập 4.",
     "[17:56:08] Đã xuất 19/128 cảnh 2K của tập 4.",
-    "[17:56:50] Đã xuất 36/128 cảnh 2K của tập 4."
+    "[17:56:50] Đã xuất 36/128 cảnh 2K của tập 4.",
+    "[17:57:30] Đã xuất 56/128 cảnh 2K của tập 4."
   ],
   "error": "",
   "error_summary": "",
