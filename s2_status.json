@@ -12,16 +12,17 @@
   "source_verified": false,
   "found_eps": [],
   "missing_eps": [],
-  "downloaded_eps": 0,
+  "downloaded_eps": 1,
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 8,
-  "message": "Đang tải song song 11 tập (1–11)...",
+  "percent": 9,
+  "message": "Đã tải xong tập 1 (293 MB) — hoàn thành 1/11 tập.",
   "started_at": "18:34 21/12/2026",
   "updated_at": "18:34 21/12/2026",
   "logs": [
-    "[18:34:13] Đang tải song song 11 tập (1–11)..."
+    "[18:34:13] Đang tải song song 11 tập (1–11)...",
+    "[18:34:28] Đã tải xong tập 1 (293 MB) — hoàn thành 1/11 tập."
   ],
   "error": "",
   "error_summary": "",
