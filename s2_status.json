@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 56,
-  "message": "Đã khớp hình với lời 20/20 đoạn của tập 6.",
+  "message": "Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 6/11...",
   "started_at": "18:34 21/12/2026",
   "updated_at": "20:29 21/12/2026",
   "logs": [
-    "[19:56:36] Đang dò chuyển cảnh và chia hình cho 32 đoạn lời.",
     "[19:59:34] Đã khớp hình với lời 4/32 đoạn của tập 5.",
     "[20:00:54] Đã khớp hình với lời 8/32 đoạn của tập 5.",
     "[20:03:40] Đã khớp hình với lời 12/32 đoạn của tập 5.",
@@ -72,7 +71,8 @@
     "[20:27:02] Đã khớp hình với lời 8/20 đoạn của tập 6.",
     "[20:27:57] Đã khớp hình với lời 12/20 đoạn của tập 6.",
     "[20:28:50] Đã khớp hình với lời 16/20 đoạn của tập 6.",
-    "[20:29:41] Đã khớp hình với lời 20/20 đoạn của tập 6."
+    "[20:29:41] Đã khớp hình với lời 20/20 đoạn của tập 6.",
+    "[20:29:43] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 6/11..."
   ],
   "error": "",
   "error_summary": "",
