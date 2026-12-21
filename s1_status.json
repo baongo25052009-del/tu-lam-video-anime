@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 47,
-  "message": "Đã xuất 10/118 cảnh 2K của tập 7.",
+  "message": "Đã xuất 24/118 cảnh 2K của tập 7.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "18:46 21/12/2026",
   "logs": [
-    "[18:21:55] Đã đọc 12/55 cụm lời cho tập 6.",
     "[18:22:44] Đã đọc 24/55 cụm lời cho tập 6.",
     "[18:23:18] Đã đọc 36/55 cụm lời cho tập 6.",
     "[18:24:00] Đã đọc 48/55 cụm lời cho tập 6.",
@@ -80,7 +79,8 @@
     "[18:45:17] Đã khớp hình với lời 23/23 đoạn của tập 7.",
     "[18:45:18] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 7/19...",
     "[18:45:30] Đã xuất 1/118 cảnh 2K của tập 7.",
-    "[18:46:14] Đã xuất 10/118 cảnh 2K của tập 7."
+    "[18:46:14] Đã xuất 10/118 cảnh 2K của tập 7.",
+    "[18:46:55] Đã xuất 24/118 cảnh 2K của tập 7."
   ],
   "error": "",
   "error_summary": "",
