@@ -36,12 +36,11 @@
   "series_total_eps": 19,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 35,
-  "message": "Đã khớp hình với lời 20/26 đoạn của tập 4.",
+  "percent": 36,
+  "message": "Đã khớp hình với lời 24/26 đoạn của tập 4.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "17:54 21/12/2026",
+  "updated_at": "17:55 21/12/2026",
   "logs": [
-    "[17:27:25] Đã đọc 96/103 cụm lời cho tập 3.",
     "[17:27:46] Đã đọc 103/103 cụm lời cho tập 3.",
     "[17:27:59] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
     "[17:30:19] Đã khớp hình với lời 4/26 đoạn của tập 3.",
@@ -80,7 +79,8 @@
     "[17:53:18] Đã khớp hình với lời 8/26 đoạn của tập 4.",
     "[17:53:57] Đã khớp hình với lời 12/26 đoạn của tập 4.",
     "[17:54:24] Đã khớp hình với lời 16/26 đoạn của tập 4.",
-    "[17:54:43] Đã khớp hình với lời 20/26 đoạn của tập 4."
+    "[17:54:43] Đã khớp hình với lời 20/26 đoạn của tập 4.",
+    "[17:55:02] Đã khớp hình với lời 24/26 đoạn của tập 4."
   ],
   "error": "",
   "error_summary": "",
