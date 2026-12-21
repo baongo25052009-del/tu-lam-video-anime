@@ -28,12 +28,11 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 49,
-  "message": "Đã khớp hình với lời 12/20 đoạn của tập 5.",
+  "percent": 50,
+  "message": "Đã khớp hình với lời 16/20 đoạn của tập 5.",
   "started_at": "16:48 21/12/2026",
-  "updated_at": "18:10 21/12/2026",
+  "updated_at": "18:11 21/12/2026",
   "logs": [
-    "[17:42:34] Đã xuất 89/117 cảnh 2K của tập 3.",
     "[17:43:16] Đã xuất 103/117 cảnh 2K của tập 3.",
     "[17:43:58] Đã xuất 117 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[17:44:19] Đang tự kiểm tra lỗi hình & phụ đề tập 3/11...",
@@ -72,7 +71,8 @@
     "[18:05:12] Đang dò chuyển cảnh và chia hình cho 20 đoạn lời.",
     "[18:07:27] Đã khớp hình với lời 4/20 đoạn của tập 5.",
     "[18:09:03] Đã khớp hình với lời 8/20 đoạn của tập 5.",
-    "[18:10:22] Đã khớp hình với lời 12/20 đoạn của tập 5."
+    "[18:10:22] Đã khớp hình với lời 12/20 đoạn của tập 5.",
+    "[18:11:53] Đã khớp hình với lời 16/20 đoạn của tập 5."
   ],
   "error": "",
   "error_summary": "",
