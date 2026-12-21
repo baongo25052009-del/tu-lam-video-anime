@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 61,
-  "message": "Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 11/19...",
+  "message": "Đã xuất 1/74 cảnh 2K của tập 11.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "19:52 21/12/2026",
   "logs": [
-    "[19:24:30] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 10/19...",
     "[19:25:10] Đã đọc 12/67 cụm lời cho tập 10.",
     "[19:26:00] Đã đọc 24/67 cụm lời cho tập 10.",
     "[19:26:38] Đã đọc 36/67 cụm lời cho tập 10.",
@@ -80,7 +79,8 @@
     "[19:50:23] Đã khớp hình với lời 12/20 đoạn của tập 11.",
     "[19:51:16] Đã khớp hình với lời 16/20 đoạn của tập 11.",
     "[19:52:04] Đã khớp hình với lời 20/20 đoạn của tập 11.",
-    "[19:52:05] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 11/19..."
+    "[19:52:05] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 11/19...",
+    "[19:52:15] Đã xuất 1/74 cảnh 2K của tập 11."
   ],
   "error": "",
   "error_summary": "",
