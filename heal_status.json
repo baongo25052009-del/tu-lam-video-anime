@@ -1,8 +1,8 @@
 {
-  "health": "degraded",
-  "headline": "YouTube & AI đang sẵn sàng · Có lượt dựng trước bị lỗi (đã phân loại và sẵn sàng chạy tiếp).",
-  "checked_at": "18:22 21/12/2026",
-  "checked_ts": 1797852160.8,
+  "health": "healthy",
+  "headline": "Hệ thống khỏe mạnh 100% · YouTube (akame review) & AI sẵn sàng 24/7.",
+  "checked_at": "21:05 21/12/2026",
+  "checked_ts": 1797861917.6,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -22,8 +22,8 @@
       "auto_retried": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/50770427438",
       "anime": "Re:ZERO -Starting Life in Another World- Season 4",
-      "percent": 40,
-      "completed_eps": 5
+      "percent": 73,
+      "completed_eps": 13
     },
     "s2": {
       "label": "Máy chủ 2 (x64)",
@@ -31,19 +31,19 @@
       "status": "error",
       "active_runs": 0,
       "last_conclusion": "failure",
-      "last_run_id": "50773384681",
-      "error_class": "scene_match",
-      "error_summary": "Lỗi khớp cảnh với lời đọc",
+      "last_run_id": "50791408932",
+      "error_class": "llm_429",
+      "error_summary": "Hết hạn mức AI miễn phí tạm thời (429)",
       "ghost_unlocked": false,
-      "auto_retried": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/50773384681",
+      "auto_retried": true,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/50791408932",
       "anime": "Even the Student Council Has Its Holes!",
-      "percent": 50,
-      "completed_eps": 4
+      "percent": 62,
+      "completed_eps": 6
     }
   },
   "actions_taken": [
-    "Đã quét toàn bộ YouTube, AI, JSON trạng thái và 2 máy chủ — không phát hiện lỗi treo."
+    "Đã tự kích hoạt chạy tiếp 'Even the Student Council Has Its Holes!' (tập 1–11) trên Máy chủ 2 (x64) sau lỗi llm_429 (lần 1/2)."
   ],
   "failure_events": {
     "firefly wedding": [
@@ -51,18 +51,28 @@
       1797846191.0
     ],
     "even the student council has its holes!": [
-      1797851577.0
+      1797851577.0,
+      1797861905.0
     ]
   },
   "failure_counts_24h": {
     "firefly wedding": 2,
-    "even the student council has its holes!": 1
+    "even the student council has its holes!": 2
   },
-  "retry_ledger": [],
+  "retry_ledger": [
+    {
+      "server": "s2",
+      "anime": "Even the Student Council Has Its Holes!",
+      "ts": 1797861917.6,
+      "reason": "llm_429",
+      "at": "21:05 21/12/2026"
+    }
+  ],
   "seen_failed_run_ids": [
     "50092966206",
     "50730161431",
     "50770445027",
-    "50773384681"
+    "50773384681",
+    "50791408932"
   ]
 }
