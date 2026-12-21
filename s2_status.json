@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 42,
-  "message": "Đã đọc 48/51 cụm lời cho tập 4.",
+  "message": "Đã đọc 51/51 cụm lời cho tập 4.",
   "started_at": "16:48 21/12/2026",
   "updated_at": "17:49 21/12/2026",
   "logs": [
-    "[17:22:01] Đã xuất 56/125 cảnh 2K của tập 2.",
     "[17:22:41] Đã xuất 75/125 cảnh 2K của tập 2.",
     "[17:23:21] Đã xuất 95/125 cảnh 2K của tập 2.",
     "[17:24:06] Đã xuất 112/125 cảnh 2K của tập 2.",
@@ -72,7 +71,8 @@
     "[17:46:22] Đã đọc 12/51 cụm lời cho tập 4.",
     "[17:47:11] Đã đọc 24/51 cụm lời cho tập 4.",
     "[17:48:03] Đã đọc 36/51 cụm lời cho tập 4.",
-    "[17:49:09] Đã đọc 48/51 cụm lời cho tập 4."
+    "[17:49:09] Đã đọc 48/51 cụm lời cho tập 4.",
+    "[17:49:28] Đã đọc 51/51 cụm lời cho tập 4."
   ],
   "error": "",
   "error_summary": "",
