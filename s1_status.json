@@ -4,7 +4,7 @@
   "anime": "Re:ZERO -Starting Life in Another World- Season 4",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 7,
+  "current_ep": 5,
   "completed_eps": 0,
   "total_eps": 19,
   "selected_start": 1,
@@ -12,12 +12,12 @@
   "source_verified": false,
   "found_eps": [],
   "missing_eps": [],
-  "downloaded_eps": 5,
+  "downloaded_eps": 6,
   "series_total_eps": 19,
   "publish_mode": "private",
   "resumable": false,
   "percent": 11,
-  "message": "Đã tải xong tập 7 (1376 MB) — hoàn thành 5/19 tập.",
+  "message": "Đã tải xong tập 5 (1382 MB) — hoàn thành 6/19 tập.",
   "started_at": "21:44 21/12/2026",
   "updated_at": "21:47 21/12/2026",
   "logs": [
@@ -27,7 +27,8 @@
     "[21:46:19] Đã tải xong tập 3 (1386 MB) — hoàn thành 2/19 tập.",
     "[21:46:26] Đã tải xong tập 4 (1384 MB) — hoàn thành 3/19 tập.",
     "[21:46:28] Đã tải xong tập 2 (1389 MB) — hoàn thành 4/19 tập.",
-    "[21:47:29] Đã tải xong tập 7 (1376 MB) — hoàn thành 5/19 tập."
+    "[21:47:29] Đã tải xong tập 7 (1376 MB) — hoàn thành 5/19 tập.",
+    "[21:47:43] Đã tải xong tập 5 (1382 MB) — hoàn thành 6/19 tập."
   ],
   "error": "",
   "error_summary": "",
