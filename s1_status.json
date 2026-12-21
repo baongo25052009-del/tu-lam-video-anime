@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 45,
-  "message": "Đã đọc 60/63 cụm lời cho tập 7.",
+  "message": "Đã đọc 63/63 cụm lời cho tập 7.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "18:38 21/12/2026",
+  "updated_at": "18:39 21/12/2026",
   "logs": [
-    "[18:15:24] Đã xuất 37/133 cảnh 2K của tập 5.",
     "[18:16:06] Đã xuất 49/133 cảnh 2K của tập 5.",
     "[18:16:47] Đã xuất 67/133 cảnh 2K của tập 5.",
     "[18:17:30] Đã xuất 83/133 cảnh 2K của tập 5.",
@@ -80,7 +79,8 @@
     "[18:36:43] Đã đọc 24/63 cụm lời cho tập 7.",
     "[18:37:28] Đã đọc 36/63 cụm lời cho tập 7.",
     "[18:38:01] Đã đọc 48/63 cụm lời cho tập 7.",
-    "[18:38:41] Đã đọc 60/63 cụm lời cho tập 7."
+    "[18:38:41] Đã đọc 60/63 cụm lời cho tập 7.",
+    "[18:39:01] Đã đọc 63/63 cụm lời cho tập 7."
   ],
   "error": "",
   "error_summary": "",
