@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 40,
-  "message": "Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 6/19...",
+  "message": "Đã đọc 12/55 cụm lời cho tập 6.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "18:21 21/12/2026",
   "logs": [
-    "[17:57:30] Đã xuất 56/128 cảnh 2K của tập 4.",
     "[17:58:13] Đã xuất 68/128 cảnh 2K của tập 4.",
     "[17:58:54] Đã xuất 83/128 cảnh 2K của tập 4.",
     "[17:59:36] Đã xuất 99/128 cảnh 2K của tập 4.",
@@ -80,7 +79,8 @@
     "[18:19:45] Đang tự kiểm tra lỗi hình & phụ đề tập 5/19...",
     "[18:20:23] Đang đọc lời thoại & chụp khung hình tập 6/19...",
     "[18:20:50] AI đang xem cảnh & viết lời kể tiếng Việt tập 6/19...",
-    "[18:21:19] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 6/19..."
+    "[18:21:19] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 6/19...",
+    "[18:21:55] Đã đọc 12/55 cụm lời cho tập 6."
   ],
   "error": "",
   "error_summary": "",
