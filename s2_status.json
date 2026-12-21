@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 29,
-  "message": "Đã đọc 24/76 cụm lời cho tập 2.",
+  "message": "Đã đọc 36/76 cụm lời cho tập 2.",
   "started_at": "16:48 21/12/2026",
   "updated_at": "17:10 21/12/2026",
   "logs": [
-    "[16:49:38] Đã tải xong tập 8 (283 MB) — hoàn thành 8/11 tập.",
     "[16:50:02] Đã tải xong tập 9 (318 MB) — hoàn thành 9/11 tập.",
     "[16:50:05] Đã tải xong tập 10 (622 MB) — hoàn thành 10/11 tập.",
     "[16:50:15] Đã tải xong tập 11 (640 MB) — hoàn thành 11/11 tập.",
@@ -72,7 +71,8 @@
     "[17:07:51] AI đang xem cảnh & viết lời kể tiếng Việt tập 2/11...",
     "[17:08:42] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 2/11...",
     "[17:09:25] Đã đọc 12/76 cụm lời cho tập 2.",
-    "[17:10:04] Đã đọc 24/76 cụm lời cho tập 2."
+    "[17:10:04] Đã đọc 24/76 cụm lời cho tập 2.",
+    "[17:10:51] Đã đọc 36/76 cụm lời cho tập 2."
   ],
   "error": "",
   "error_summary": "",
