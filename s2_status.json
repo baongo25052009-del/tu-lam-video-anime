@@ -28,12 +28,11 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 60,
-  "message": "Đã đọc 36/70 cụm lời cho tập 7.",
+  "percent": 61,
+  "message": "Đã đọc 48/70 cụm lời cho tập 7.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "20:39 21/12/2026",
+  "updated_at": "20:40 21/12/2026",
   "logs": [
-    "[20:13:08] Đã xuất 106/155 cảnh 2K của tập 5.",
     "[20:13:49] Đã xuất 118/155 cảnh 2K của tập 5.",
     "[20:14:36] Đã xuất 130/155 cảnh 2K của tập 5.",
     "[20:15:17] Đã xuất 141/155 cảnh 2K của tập 5.",
@@ -72,7 +71,8 @@
     "[20:37:52] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 7/11...",
     "[20:38:35] Đã đọc 12/70 cụm lời cho tập 7.",
     "[20:39:14] Đã đọc 24/70 cụm lời cho tập 7.",
-    "[20:39:50] Đã đọc 36/70 cụm lời cho tập 7."
+    "[20:39:50] Đã đọc 36/70 cụm lời cho tập 7.",
+    "[20:40:46] Đã đọc 48/70 cụm lời cho tập 7."
   ],
   "error": "",
   "error_summary": "",
