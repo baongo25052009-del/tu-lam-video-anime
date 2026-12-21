@@ -1,9 +1,40 @@
 {
   "schema_version": 2,
-  "version": 18,
-  "next_fencing_token": 7,
-  "updated_at": "22:26:53 21/12/2026",
-  "leases": [],
+  "version": 19,
+  "next_fencing_token": 8,
+  "updated_at": "22:28:11 21/12/2026",
+  "leases": [
+    {
+      "lease_id": "s2:50834007430:7",
+      "series_key": "anilist:191656",
+      "anilist_id": 191656,
+      "anime": "Even the Student Council Has Its Holes!",
+      "aliases": [
+        "Even the Student Council Has Its Holes!",
+        "Seitokai ni mo Ana wa Aru!",
+        "生徒会にも穴はある！",
+        "生穴る",
+        "NamaAnaru",
+        "สภานักเรียนฉบับรั่ว!"
+      ],
+      "alias_keys": [
+        "even_the_student_council_has_its_holes::s1p1",
+        "seitokai_ni_mo_ana_wa_aru::s1p1",
+        "untitled::s1p1",
+        "namaanaru::s1p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 11,
+      "owner_run_id": "50834007430",
+      "server_id": "s2",
+      "source_mode": "search",
+      "fencing_token": 7,
+      "acquired_at": 1797866891.922,
+      "heartbeat_at": 1797866891.922,
+      "expires_at": 1797869591.922,
+      "updated_at": "22:28:11 21/12/2026"
+    }
+  ],
   "alias_registry": {
     "re_zero_starting_life_in_another_world::s4p1": "anilist:189046",
     "re_zero_kara_hajimeru_isekai_seikatsu::s4p1": "anilist:189046",
