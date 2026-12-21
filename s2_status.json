@@ -28,12 +28,11 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 35,
-  "message": "Đã đọc 24/56 cụm lời cho tập 3.",
+  "percent": 36,
+  "message": "Đã đọc 36/56 cụm lời cho tập 3.",
   "started_at": "18:34 21/12/2026",
   "updated_at": "19:15 21/12/2026",
   "logs": [
-    "[18:49:51] Đã xuất 60/128 cảnh 2K của tập 1.",
     "[18:50:36] Đã xuất 79/128 cảnh 2K của tập 1.",
     "[18:51:17] Đã xuất 96/128 cảnh 2K của tập 1.",
     "[18:52:00] Đã xuất 111/128 cảnh 2K của tập 1.",
@@ -72,7 +71,8 @@
     "[19:13:26] AI đang xem cảnh & viết lời kể tiếng Việt tập 3/11...",
     "[19:13:57] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 3/11...",
     "[19:14:38] Đã đọc 12/56 cụm lời cho tập 3.",
-    "[19:15:21] Đã đọc 24/56 cụm lời cho tập 3."
+    "[19:15:21] Đã đọc 24/56 cụm lời cho tập 3.",
+    "[19:15:59] Đã đọc 36/56 cụm lời cho tập 3."
   ],
   "error": "",
   "error_summary": "",
