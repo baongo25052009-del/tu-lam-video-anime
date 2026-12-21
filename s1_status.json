@@ -4,7 +4,7 @@
   "anime": "Re:ZERO -Starting Life in Another World- Season 4",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 0,
+  "current_ep": 1,
   "completed_eps": 0,
   "total_eps": 19,
   "selected_start": 1,
@@ -16,12 +16,13 @@
   "series_total_eps": 19,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 7,
-  "message": "Đã giữ chỗ Re:ZERO -Starting Life in Another World- Season 4 (tập 1–19) — chế độ chỉ đăng riêng tư.",
+  "percent": 8,
+  "message": "Đang tải song song 19 tập cần dựng (đã có 0 tập từ mốc lưu)...",
   "started_at": "21:09 21/12/2026",
   "updated_at": "21:09 21/12/2026",
   "logs": [
-    "[21:09:28] Đã giữ chỗ Re:ZERO -Starting Life in Another World- Season 4 (tập 1–19) — chế độ chỉ đăng riêng tư."
+    "[21:09:28] Đã giữ chỗ Re:ZERO -Starting Life in Another World- Season 4 (tập 1–19) — chế độ chỉ đăng riêng tư.",
+    "[21:09:29] Đang tải song song 19 tập cần dựng (đã có 0 tập từ mốc lưu)..."
   ],
   "error": "",
   "error_summary": "",
@@ -32,5 +33,8 @@
   "private_only_policy": true,
   "eta_sec": null,
   "avg_ep_sec": null,
-  "done_eps": []
+  "done_eps": [],
+  "series_key": "anilist:189046",
+  "anilist_id": 189046,
+  "lease_id": "s1:50818398785:1"
 }
