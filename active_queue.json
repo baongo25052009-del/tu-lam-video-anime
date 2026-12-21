@@ -1,13 +1,47 @@
 {
   "schema_version": 2,
-  "version": 3,
-  "next_fencing_token": 2,
-  "updated_at": "21:24:30 21/12/2026",
-  "leases": [],
+  "version": 4,
+  "next_fencing_token": 3,
+  "updated_at": "21:39:22 21/12/2026",
+  "leases": [
+    {
+      "lease_id": "s2:50824261080:2",
+      "series_key": "anilist:205909",
+      "anilist_id": 205909,
+      "anime": "Firefly Wedding",
+      "aliases": [
+        "Firefly Wedding",
+        "Hotaru no Yomeiri",
+        "ホタルの嫁入り",
+        "Les Noces des Lucioles",
+        "วิวาห์แห่งหิ่งห้อย"
+      ],
+      "alias_keys": [
+        "firefly_wedding::s1p1",
+        "hotaru_no_yomeiri::s1p1",
+        "untitled::s1p1",
+        "les_noces_des_lucioles::s1p1"
+      ],
+      "ep_start": 11,
+      "ep_end": 11,
+      "owner_run_id": "50824261080",
+      "server_id": "s2",
+      "source_mode": "search",
+      "fencing_token": 2,
+      "acquired_at": 1797863962.496,
+      "heartbeat_at": 1797863962.496,
+      "expires_at": 1797866662.496,
+      "updated_at": "21:39:22 21/12/2026"
+    }
+  ],
   "alias_registry": {
     "re_zero_starting_life_in_another_world::s4p1": "anilist:189046",
     "re_zero_kara_hajimeru_isekai_seikatsu::s4p1": "anilist:189046",
     "re::s4p1": "anilist:189046",
-    "re_zero_4::s1p1": "anilist:189046"
+    "re_zero_4::s1p1": "anilist:189046",
+    "firefly_wedding::s1p1": "anilist:205909",
+    "hotaru_no_yomeiri::s1p1": "anilist:205909",
+    "untitled::s1p1": "anilist:205909",
+    "les_noces_des_lucioles::s1p1": "anilist:205909"
   }
 }
