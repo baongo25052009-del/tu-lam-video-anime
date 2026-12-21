@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 30,
-  "message": "Đang dò chuyển cảnh và chia hình cho 27 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/27 đoạn của tập 2.",
   "started_at": "16:48 21/12/2026",
-  "updated_at": "17:13 21/12/2026",
+  "updated_at": "17:15 21/12/2026",
   "logs": [
-    "[16:50:40] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/11...",
     "[16:51:07] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/11...",
     "[16:51:50] Đã đọc 12/94 cụm lời cho tập 1.",
     "[16:52:16] Đã đọc 24/94 cụm lời cho tập 1.",
@@ -72,7 +71,8 @@
     "[17:12:02] Đã đọc 60/76 cụm lời cho tập 2.",
     "[17:12:39] Đã đọc 72/76 cụm lời cho tập 2.",
     "[17:12:55] Đã đọc 76/76 cụm lời cho tập 2.",
-    "[17:13:03] Đang dò chuyển cảnh và chia hình cho 27 đoạn lời."
+    "[17:13:03] Đang dò chuyển cảnh và chia hình cho 27 đoạn lời.",
+    "[17:15:08] Đã khớp hình với lời 4/27 đoạn của tập 2."
   ],
   "error": "",
   "error_summary": "",
