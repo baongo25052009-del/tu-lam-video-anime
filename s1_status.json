@@ -36,12 +36,11 @@
   "series_total_eps": 19,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 61,
-  "message": "Đã xuất 37/74 cảnh 2K của tập 11.",
+  "percent": 62,
+  "message": "Đã xuất 57/74 cảnh 2K của tập 11.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "19:53 21/12/2026",
+  "updated_at": "19:54 21/12/2026",
   "logs": [
-    "[19:26:38] Đã đọc 36/67 cụm lời cho tập 10.",
     "[19:27:22] Đã đọc 48/67 cụm lời cho tập 10.",
     "[19:27:59] Đã đọc 60/67 cụm lời cho tập 10.",
     "[19:28:29] Đã đọc 67/67 cụm lời cho tập 10.",
@@ -80,7 +79,8 @@
     "[19:52:05] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 11/19...",
     "[19:52:15] Đã xuất 1/74 cảnh 2K của tập 11.",
     "[19:52:58] Đã xuất 20/74 cảnh 2K của tập 11.",
-    "[19:53:41] Đã xuất 37/74 cảnh 2K của tập 11."
+    "[19:53:41] Đã xuất 37/74 cảnh 2K của tập 11.",
+    "[19:54:23] Đã xuất 57/74 cảnh 2K của tập 11."
   ],
   "error": "",
   "error_summary": "",
