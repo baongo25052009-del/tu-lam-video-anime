@@ -1,39 +1,9 @@
 {
   "schema_version": 2,
-  "version": 11,
+  "version": 12,
   "next_fencing_token": 5,
-  "updated_at": "21:53:31 21/12/2026",
-  "leases": [
-    {
-      "lease_id": "s1:50825344050:3",
-      "series_key": "anilist:189046",
-      "anilist_id": 189046,
-      "anime": "Re:ZERO -Starting Life in Another World- Season 4",
-      "aliases": [
-        "Re:ZERO -Starting Life in Another World- Season 4",
-        "Re:Zero kara Hajimeru Isekai Seikatsu 4th Season",
-        "Re:ゼロから始める異世界生活 4th season",
-        "Re:ZERO รีเซทชีวิต ฝ่าวิกฤตต่างโลก ซีซั่น 4",
-        "Re:ZERO – Жизнь с нуля в альтернативном мире 4"
-      ],
-      "alias_keys": [
-        "re_zero_starting_life_in_another_world::s4p1",
-        "re_zero_kara_hajimeru_isekai_seikatsu::s4p1",
-        "re::s4p1",
-        "re_zero_4::s1p1"
-      ],
-      "ep_start": 1,
-      "ep_end": 19,
-      "owner_run_id": "50825344050",
-      "server_id": "s1",
-      "source_mode": "search",
-      "fencing_token": 3,
-      "acquired_at": 1797864300.554,
-      "heartbeat_at": 1797864811.331,
-      "expires_at": 1797867511.331,
-      "updated_at": "21:53:31 21/12/2026"
-    }
-  ],
+  "updated_at": "21:55:45 21/12/2026",
+  "leases": [],
   "alias_registry": {
     "re_zero_starting_life_in_another_world::s4p1": "anilist:189046",
     "re_zero_kara_hajimeru_isekai_seikatsu::s4p1": "anilist:189046",
