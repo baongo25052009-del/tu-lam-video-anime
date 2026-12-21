@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 66,
-  "message": "Đã đọc 72/73 cụm lời cho tập 13.",
+  "message": "Đã đọc 73/73 cụm lời cho tập 13.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "20:18 21/12/2026",
   "logs": [
-    "[19:54:23] Đã xuất 57/74 cảnh 2K của tập 11.",
     "[19:55:04] Đã xuất 74 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[19:55:22] Đang tự kiểm tra lỗi hình & phụ đề tập 11/19...",
     "[19:55:46] Đang đọc lời thoại & chụp khung hình tập 12/19...",
@@ -80,7 +79,8 @@
     "[20:16:47] Đã đọc 36/73 cụm lời cho tập 13.",
     "[20:17:21] Đã đọc 48/73 cụm lời cho tập 13.",
     "[20:18:00] Đã đọc 60/73 cụm lời cho tập 13.",
-    "[20:18:39] Đã đọc 72/73 cụm lời cho tập 13."
+    "[20:18:39] Đã đọc 72/73 cụm lời cho tập 13.",
+    "[20:18:44] Đã đọc 73/73 cụm lời cho tập 13."
   ],
   "error": "",
   "error_summary": "",
