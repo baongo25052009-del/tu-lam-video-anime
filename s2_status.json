@@ -2,8 +2,8 @@
   "status": "running",
   "run_id": "50824261080",
   "anime": "Firefly Wedding",
-  "step": 2,
-  "step_name": "Đọc lời thoại gốc",
+  "step": 3,
+  "step_name": "Xem cảnh & viết lời kể",
   "current_ep": 11,
   "completed_eps": 0,
   "total_eps": 1,
@@ -18,8 +18,8 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 30,
-  "message": "Đang đọc lời thoại & chụp khung hình tập 11 (1/1)...",
+  "percent": 43,
+  "message": "AI đang xem cảnh & viết lời kể 5–6 phút tập 11 (1/1)...",
   "started_at": "21:39 21/12/2026",
   "updated_at": "21:40 21/12/2026",
   "logs": [
@@ -27,7 +27,8 @@
     "[21:39:24] Đang tải song song 1 tập cần dựng (đã có 0 tập từ mốc lưu)...",
     "[21:39:56] Đã tải xong tập 11 (839 MB) — hoàn thành 1/1 tập.",
     "[21:39:57] Đã xác minh & sẵn sàng 1/1 tập.",
-    "[21:40:00] Đang đọc lời thoại & chụp khung hình tập 11 (1/1)..."
+    "[21:40:00] Đang đọc lời thoại & chụp khung hình tập 11 (1/1)...",
+    "[21:40:14] AI đang xem cảnh & viết lời kể 5–6 phút tập 11 (1/1)..."
   ],
   "error": "",
   "error_summary": "",
