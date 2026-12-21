@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 64,
-  "message": "Đã khớp hình với lời 4/21 đoạn của tập 12.",
+  "message": "Đã khớp hình với lời 8/21 đoạn của tập 12.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "20:03 21/12/2026",
+  "updated_at": "20:04 21/12/2026",
   "logs": [
-    "[19:37:09] Đã xuất 63/137 cảnh 2K của tập 10.",
     "[19:37:52] Đã xuất 71/137 cảnh 2K của tập 10.",
     "[19:38:32] Đã xuất 81/137 cảnh 2K của tập 10.",
     "[19:39:15] Đã xuất 91/137 cảnh 2K của tập 10.",
@@ -80,7 +79,8 @@
     "[20:00:35] Đã đọc 72/83 cụm lời cho tập 12.",
     "[20:01:03] Đã đọc 83/83 cụm lời cho tập 12.",
     "[20:01:13] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
-    "[20:03:37] Đã khớp hình với lời 4/21 đoạn của tập 12."
+    "[20:03:37] Đã khớp hình với lời 4/21 đoạn của tập 12.",
+    "[20:04:17] Đã khớp hình với lời 8/21 đoạn của tập 12."
   ],
   "error": "",
   "error_summary": "",
