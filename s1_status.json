@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 47,
-  "message": "Đã xuất 42/118 cảnh 2K của tập 7.",
+  "message": "Đã xuất 62/118 cảnh 2K của tập 7.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "18:47 21/12/2026",
+  "updated_at": "18:48 21/12/2026",
   "logs": [
-    "[18:23:18] Đã đọc 36/55 cụm lời cho tập 6.",
     "[18:24:00] Đã đọc 48/55 cụm lời cho tập 6.",
     "[18:24:23] Đã đọc 55/55 cụm lời cho tập 6.",
     "[18:24:30] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
@@ -80,7 +79,8 @@
     "[18:45:30] Đã xuất 1/118 cảnh 2K của tập 7.",
     "[18:46:14] Đã xuất 10/118 cảnh 2K của tập 7.",
     "[18:46:55] Đã xuất 24/118 cảnh 2K của tập 7.",
-    "[18:47:35] Đã xuất 42/118 cảnh 2K của tập 7."
+    "[18:47:35] Đã xuất 42/118 cảnh 2K của tập 7.",
+    "[18:48:15] Đã xuất 62/118 cảnh 2K của tập 7."
   ],
   "error": "",
   "error_summary": "",
