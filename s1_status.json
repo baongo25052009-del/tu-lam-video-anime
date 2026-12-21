@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 33,
-  "message": "Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 3/19...",
+  "message": "Đã xuất 1/165 cảnh 2K của tập 3.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "17:35 21/12/2026",
   "logs": [
-    "[17:09:44] Đã khớp hình với lời 20/25 đoạn của tập 2.",
     "[17:10:19] Đã khớp hình với lời 24/25 đoạn của tập 2.",
     "[17:10:27] Đã khớp hình với lời 25/25 đoạn của tập 2.",
     "[17:10:28] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 2/19...",
@@ -80,7 +79,8 @@
     "[17:33:40] Đã khớp hình với lời 20/26 đoạn của tập 3.",
     "[17:35:01] Đã khớp hình với lời 24/26 đoạn của tập 3.",
     "[17:35:18] Đã khớp hình với lời 26/26 đoạn của tập 3.",
-    "[17:35:19] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 3/19..."
+    "[17:35:19] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 3/19...",
+    "[17:35:24] Đã xuất 1/165 cảnh 2K của tập 3."
   ],
   "error": "",
   "error_summary": "",
