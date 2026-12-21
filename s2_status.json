@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 50,
-  "message": "Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 5/11...",
+  "message": "Đã xuất 1/155 cảnh 2K của tập 5.",
   "started_at": "18:34 21/12/2026",
   "updated_at": "20:07 21/12/2026",
   "logs": [
-    "[19:33:56] Đã đọc 48/60 cụm lời cho tập 4.",
     "[19:34:34] Đã đọc 60/60 cụm lời cho tập 4.",
     "[19:34:44] Đang dò chuyển cảnh và chia hình cho 19 đoạn lời.",
     "[19:37:40] Đã khớp hình với lời 4/19 đoạn của tập 4.",
@@ -72,7 +71,8 @@
     "[20:05:52] Đã khớp hình với lời 24/32 đoạn của tập 5.",
     "[20:06:24] Đã khớp hình với lời 28/32 đoạn của tập 5.",
     "[20:07:02] Đã khớp hình với lời 32/32 đoạn của tập 5.",
-    "[20:07:03] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 5/11..."
+    "[20:07:03] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 5/11...",
+    "[20:07:12] Đã xuất 1/155 cảnh 2K của tập 5."
   ],
   "error": "",
   "error_summary": "",
