@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 55,
-  "message": "Đã xuất 122/126 cảnh 2K của tập 9.",
+  "message": "Đã xuất 126 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "19:22 21/12/2026",
   "logs": [
-    "[19:01:02] Đã khớp hình với lời 25/25 đoạn của tập 8.",
     "[19:01:05] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 8/19...",
     "[19:01:10] Đã xuất 1/125 cảnh 2K của tập 8.",
     "[19:01:53] Đã xuất 17/125 cảnh 2K của tập 8.",
@@ -80,7 +79,8 @@
     "[19:20:33] Đã xuất 76/126 cảnh 2K của tập 9.",
     "[19:21:17] Đã xuất 94/126 cảnh 2K của tập 9.",
     "[19:22:01] Đã xuất 107/126 cảnh 2K của tập 9.",
-    "[19:22:42] Đã xuất 122/126 cảnh 2K của tập 9."
+    "[19:22:42] Đã xuất 122/126 cảnh 2K của tập 9.",
+    "[19:22:49] Đã xuất 126 cảnh. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
