@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 40,
-  "message": "Đã khớp hình với lời 24/24 đoạn của tập 5.",
+  "message": "Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 5/19...",
   "started_at": "16:31 21/12/2026",
   "updated_at": "18:13 21/12/2026",
   "logs": [
-    "[17:49:01] Đã đọc 36/55 cụm lời cho tập 4.",
     "[17:49:40] Đã đọc 48/55 cụm lời cho tập 4.",
     "[17:50:03] Đã đọc 55/55 cụm lời cho tập 4.",
     "[17:50:11] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
@@ -80,7 +79,8 @@
     "[18:10:59] Đã khớp hình với lời 12/24 đoạn của tập 5.",
     "[18:11:55] Đã khớp hình với lời 16/24 đoạn của tập 5.",
     "[18:12:36] Đã khớp hình với lời 20/24 đoạn của tập 5.",
-    "[18:13:14] Đã khớp hình với lời 24/24 đoạn của tập 5."
+    "[18:13:14] Đã khớp hình với lời 24/24 đoạn của tập 5.",
+    "[18:13:15] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 5/19..."
   ],
   "error": "",
   "error_summary": "",
