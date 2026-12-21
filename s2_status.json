@@ -2,8 +2,8 @@
   "status": "running",
   "run_id": "50791408932",
   "anime": "Even the Student Council Has Its Holes!",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 2,
   "completed_eps": 1,
   "total_eps": 11,
@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 30,
-  "message": "Đã đọc 62/62 cụm lời cho tập 2.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
   "started_at": "18:34 21/12/2026",
   "updated_at": "18:58 21/12/2026",
   "logs": [
-    "[18:35:20] Đã tải xong tập 11 (640 MB) — hoàn thành 11/11 tập.",
     "[18:35:21] Đã xác minh & tải 11/11 tập.",
     "[18:35:23] Đang đọc lời thoại & chụp khung hình tập 1/11...",
     "[18:35:55] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/11...",
@@ -72,7 +71,8 @@
     "[18:56:55] Đã đọc 36/62 cụm lời cho tập 2.",
     "[18:57:34] Đã đọc 48/62 cụm lời cho tập 2.",
     "[18:58:10] Đã đọc 60/62 cụm lời cho tập 2.",
-    "[18:58:16] Đã đọc 62/62 cụm lời cho tập 2."
+    "[18:58:16] Đã đọc 62/62 cụm lời cho tập 2.",
+    "[18:58:26] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
