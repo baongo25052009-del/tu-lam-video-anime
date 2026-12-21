@@ -11,8 +11,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PIL import Image, ImageDraw
+from checkpoint_utils import EDIT_VERSION
 
-EDIT_VERSION = 7
 ROLES = {"action", "reaction", "dialogue", "setting", "detail"}
 
 

@@ -70,8 +70,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import datetime, json, os, pathlib
-          from checkpoint_utils import build_cache_keys, urls_digest
-          from scene_editor import EDIT_VERSION
+          from checkpoint_utils import EDIT_VERSION, build_cache_keys, urls_digest
 
           ev = os.environ.get("EV_NAME", "")
           mode = (os.environ.get("IN_MODE") or "").strip().lower()

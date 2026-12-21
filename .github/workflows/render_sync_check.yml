@@ -171,10 +171,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Cài FFmpeg
+      - name: Cài FFmpeg và Pillow (Runner A)
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
+          python -m pip install --quiet Pillow
       - name: Runner A dựng tập 1 giả, ghi .resolved_ckpt.json & checkpoint_paused
         id: run_a
         env:
@@ -187,9 +188,8 @@ jobs:
           import json, os, shutil, subprocess
           from pathlib import Path
           from agent import _write_checkpoint_manifest
-          from checkpoint_utils import build_cache_keys, inspect_run_outputs, sync_episode_to_ckpt, verify_mp4_integrity
+          from checkpoint_utils import EDIT_VERSION, build_cache_keys, inspect_run_outputs, sync_episode_to_ckpt, verify_mp4_integrity
           from job_coordinator import canonical_series_key
-          from scene_editor import EDIT_VERSION
 
           tag, slot, rid, att = os.environ["TAG"], int(os.environ["SLOT"]), os.environ["RID"], os.environ["ATT"]
           anime = f"CI TwoRunner Anime {tag} {rid} a{att}"
@@ -285,8 +285,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import os
-          from checkpoint_utils import build_cache_keys
-          from scene_editor import EDIT_VERSION
+          from checkpoint_utils import EDIT_VERSION, build_cache_keys
 
           tag, slot, rid, att = os.environ["TAG"], int(os.environ["SLOT"]), os.environ["RID"], os.environ["ATT"]
           anime = f"CI TwoRunner Anime {tag} {rid} a{att}"
@@ -319,9 +318,8 @@ jobs:
           python3 - <<'PY'
           import hashlib, os, subprocess
           from pathlib import Path
-          from checkpoint_utils import restore_ckpt_into_proj, verify_checkpoint_dir, verify_mp4_integrity
+          from checkpoint_utils import EDIT_VERSION, restore_ckpt_into_proj, verify_checkpoint_dir, verify_mp4_integrity
           from job_coordinator import canonical_series_key
-          from scene_editor import EDIT_VERSION
 
           tag, rid, att = os.environ["TAG"], os.environ["RID"], os.environ["ATT"]
           matched = os.environ.get("MATCHED_KEY", "")

@@ -67,8 +67,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import os
-          from checkpoint_utils import build_cache_keys, urls_digest
-          from scene_editor import EDIT_VERSION
+          from checkpoint_utils import EDIT_VERSION, build_cache_keys, urls_digest
 
           mode = (os.environ.get("IN_MODE") or "manual").strip().lower()
           if mode not in ("manual", "auto_pick", "check_new_eps"):

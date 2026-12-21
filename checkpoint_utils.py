@@ -26,6 +26,7 @@ from typing import Any
 from job_coordinator import canonical_series_key
 
 TZ_VN = timezone(timedelta(hours=7))
+EDIT_VERSION = 7
 
 
 def _vn_now_str() -> str:
