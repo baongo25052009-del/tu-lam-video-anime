@@ -36,12 +36,11 @@
   "series_total_eps": 19,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 55,
-  "message": "Đã đọc 36/67 cụm lời cho tập 10.",
+  "percent": 56,
+  "message": "Đã đọc 48/67 cụm lời cho tập 10.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "19:26 21/12/2026",
+  "updated_at": "19:27 21/12/2026",
   "logs": [
-    "[19:05:20] Đã xuất 99/125 cảnh 2K của tập 8.",
     "[19:06:03] Đã xuất 111/125 cảnh 2K của tập 8.",
     "[19:06:48] Đã xuất 119/125 cảnh 2K của tập 8.",
     "[19:07:14] Đã xuất 125 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
@@ -80,7 +79,8 @@
     "[19:24:30] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 10/19...",
     "[19:25:10] Đã đọc 12/67 cụm lời cho tập 10.",
     "[19:26:00] Đã đọc 24/67 cụm lời cho tập 10.",
-    "[19:26:38] Đã đọc 36/67 cụm lời cho tập 10."
+    "[19:26:38] Đã đọc 36/67 cụm lời cho tập 10.",
+    "[19:27:22] Đã đọc 48/67 cụm lời cho tập 10."
   ],
   "error": "",
   "error_summary": "",
