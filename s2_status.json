@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 62,
-  "message": "Đã khớp hình với lời 4/21 đoạn của tập 7.",
+  "message": "Đã khớp hình với lời 8/21 đoạn của tập 7.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "20:45 21/12/2026",
+  "updated_at": "20:51 21/12/2026",
   "logs": [
-    "[20:16:17] Đã xuất 155 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[20:16:49] Đang tự kiểm tra lỗi hình & phụ đề tập 5/11...",
     "[20:17:43] Đang đọc lời thoại & chụp khung hình tập 6/11...",
     "[20:18:17] AI đang xem cảnh & viết lời kể tiếng Việt tập 6/11...",
@@ -72,7 +71,8 @@
     "[20:41:24] Đã đọc 60/70 cụm lời cho tập 7.",
     "[20:42:05] Đã đọc 70/70 cụm lời cho tập 7.",
     "[20:42:16] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
-    "[20:45:54] Đã khớp hình với lời 4/21 đoạn của tập 7."
+    "[20:45:54] Đã khớp hình với lời 4/21 đoạn của tập 7.",
+    "[20:51:10] Đã khớp hình với lời 8/21 đoạn của tập 7."
   ],
   "error": "",
   "error_summary": "",
