@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 52,
-  "message": "Đang dò chuyển cảnh và chia hình cho 30 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/30 đoạn của tập 9.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "19:12 21/12/2026",
+  "updated_at": "19:15 21/12/2026",
   "logs": [
-    "[18:50:34] Đang tự kiểm tra lỗi hình & phụ đề tập 7/19...",
     "[18:51:10] Đang đọc lời thoại & chụp khung hình tập 8/19...",
     "[18:51:39] AI đang xem cảnh & viết lời kể tiếng Việt tập 8/19...",
     "[18:52:00] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 8/19...",
@@ -80,7 +79,8 @@
     "[19:11:43] Đã đọc 48/65 cụm lời cho tập 9.",
     "[19:12:30] Đã đọc 60/65 cụm lời cho tập 9.",
     "[19:12:46] Đã đọc 65/65 cụm lời cho tập 9.",
-    "[19:12:55] Đang dò chuyển cảnh và chia hình cho 30 đoạn lời."
+    "[19:12:55] Đang dò chuyển cảnh và chia hình cho 30 đoạn lời.",
+    "[19:15:07] Đã khớp hình với lời 4/30 đoạn của tập 9."
   ],
   "error": "",
   "error_summary": "",
