@@ -18,11 +18,12 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 7,
-  "message": "Đã giữ chỗ The Eminence in Shadow (tập 1–20) — chế độ chỉ đăng riêng tư.",
+  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
   "started_at": "01:07 22/12/2026",
   "updated_at": "01:07 22/12/2026",
   "logs": [
-    "[01:07:37] Đã giữ chỗ The Eminence in Shadow (tập 1–20) — chế độ chỉ đăng riêng tư."
+    "[01:07:37] Đã giữ chỗ The Eminence in Shadow (tập 1–20) — chế độ chỉ đăng riêng tư.",
+    "[01:07:38] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
   ],
   "error": "",
   "error_summary": "",
@@ -34,5 +35,12 @@
   "eta_sec": null,
   "avg_ep_sec": null,
   "done_eps": [],
-  "updated_ts": 1797876457.3
+  "updated_ts": 1797876458.4,
+  "series_key": "anilist:130298",
+  "anilist_id": 130298,
+  "lease_id": "s1:50865343632:8",
+  "cache_prefix": "akame-ckpt-v2-c1-68b8e907bf8e47af-",
+  "cache_key": "akame-ckpt-v2-c1-68b8e907bf8e47af-e1-20-50865343632",
+  "legacy_cache_prefix": "akame-c1-8b156ff7b3a7-",
+  "legacy_cache_prefix_all": "akame-c1-104f64a4f3cb-"
 }
