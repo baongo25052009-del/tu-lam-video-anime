@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 44,
-  "message": "Đã khớp hình với lời 18/18 đoạn của tập 4.",
+  "message": "Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 4/11...",
   "started_at": "16:48 21/12/2026",
   "updated_at": "17:55 21/12/2026",
   "logs": [
-    "[17:25:47] AI đang xem cảnh & viết lời kể tiếng Việt tập 3/11...",
     "[17:26:00] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 3/11...",
     "[17:26:45] Đã đọc 12/84 cụm lời cho tập 3.",
     "[17:27:23] Đã đọc 24/84 cụm lời cho tập 3.",
@@ -72,7 +71,8 @@
     "[17:52:48] Đã khớp hình với lời 8/18 đoạn của tập 4.",
     "[17:53:50] Đã khớp hình với lời 12/18 đoạn của tập 4.",
     "[17:54:49] Đã khớp hình với lời 16/18 đoạn của tập 4.",
-    "[17:55:34] Đã khớp hình với lời 18/18 đoạn của tập 4."
+    "[17:55:34] Đã khớp hình với lời 18/18 đoạn của tập 4.",
+    "[17:55:35] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 4/11..."
   ],
   "error": "",
   "error_summary": "",
