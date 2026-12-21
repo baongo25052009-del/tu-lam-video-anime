@@ -36,12 +36,11 @@
   "series_total_eps": 19,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 38,
-  "message": "Đã khớp hình với lời 4/24 đoạn của tập 5.",
+  "percent": 39,
+  "message": "Đã khớp hình với lời 8/24 đoạn của tập 5.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "18:09 21/12/2026",
+  "updated_at": "18:10 21/12/2026",
   "logs": [
-    "[17:45:47] Đang đọc lời thoại & chụp khung hình tập 4/19...",
     "[17:46:18] AI đang xem cảnh & viết lời kể tiếng Việt tập 4/19...",
     "[17:46:35] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 4/19...",
     "[17:47:25] Đã đọc 12/55 cụm lời cho tập 4.",
@@ -80,7 +79,8 @@
     "[18:06:48] Đã đọc 84/86 cụm lời cho tập 5.",
     "[18:06:55] Đã đọc 86/86 cụm lời cho tập 5.",
     "[18:07:06] Đang dò chuyển cảnh và chia hình cho 24 đoạn lời.",
-    "[18:09:30] Đã khớp hình với lời 4/24 đoạn của tập 5."
+    "[18:09:30] Đã khớp hình với lời 4/24 đoạn của tập 5.",
+    "[18:10:16] Đã khớp hình với lời 8/24 đoạn của tập 5."
   ],
   "error": "",
   "error_summary": "",
