@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 71,
-  "message": "Đã khớp hình với lời 4/20 đoạn của tập 14.",
+  "message": "Đã khớp hình với lời 8/20 đoạn của tập 14.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "20:44 21/12/2026",
+  "updated_at": "20:48 21/12/2026",
   "logs": [
-    "[20:14:26] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 13/19...",
     "[20:15:14] Đã đọc 12/73 cụm lời cho tập 13.",
     "[20:15:59] Đã đọc 24/73 cụm lời cho tập 13.",
     "[20:16:47] Đã đọc 36/73 cụm lời cho tập 13.",
@@ -80,7 +79,8 @@
     "[20:41:51] Đã đọc 84/90 cụm lời cho tập 14.",
     "[20:42:08] Đã đọc 90/90 cụm lời cho tập 14.",
     "[20:42:18] Đang dò chuyển cảnh và chia hình cho 20 đoạn lời.",
-    "[20:44:33] Đã khớp hình với lời 4/20 đoạn của tập 14."
+    "[20:44:33] Đã khớp hình với lời 4/20 đoạn của tập 14.",
+    "[20:48:06] Đã khớp hình với lời 8/20 đoạn của tập 14."
   ],
   "error": "",
   "error_summary": "",
