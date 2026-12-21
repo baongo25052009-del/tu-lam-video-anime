@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 59,
-  "message": "Đã xuất 81/137 cảnh 2K của tập 10.",
+  "message": "Đã xuất 91/137 cảnh 2K của tập 10.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "19:38 21/12/2026",
+  "updated_at": "19:39 21/12/2026",
   "logs": [
-    "[19:15:57] Đã khớp hình với lời 12/30 đoạn của tập 9.",
     "[19:16:17] Đã khớp hình với lời 16/30 đoạn của tập 9.",
     "[19:16:40] Đã khớp hình với lời 20/30 đoạn của tập 9.",
     "[19:17:04] Đã khớp hình với lời 24/30 đoạn của tập 9.",
@@ -80,7 +79,8 @@
     "[19:36:24] Đã xuất 55/137 cảnh 2K của tập 10.",
     "[19:37:09] Đã xuất 63/137 cảnh 2K của tập 10.",
     "[19:37:52] Đã xuất 71/137 cảnh 2K của tập 10.",
-    "[19:38:32] Đã xuất 81/137 cảnh 2K của tập 10."
+    "[19:38:32] Đã xuất 81/137 cảnh 2K của tập 10.",
+    "[19:39:15] Đã xuất 91/137 cảnh 2K của tập 10."
   ],
   "error": "",
   "error_summary": "",
