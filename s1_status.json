@@ -36,12 +36,11 @@
   "series_total_eps": 19,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 37,
-  "message": "Đã đọc 36/86 cụm lời cho tập 5.",
+  "percent": 38,
+  "message": "Đã đọc 48/86 cụm lời cho tập 5.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "18:04 21/12/2026",
+  "updated_at": "18:05 21/12/2026",
   "logs": [
-    "[17:41:08] Đã xuất 112/165 cảnh 2K của tập 3.",
     "[17:41:52] Đã xuất 121/165 cảnh 2K của tập 3.",
     "[17:42:35] Đã xuất 128/165 cảnh 2K của tập 3.",
     "[17:43:15] Đã xuất 139/165 cảnh 2K của tập 3.",
@@ -80,7 +79,8 @@
     "[18:02:50] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 5/19...",
     "[18:03:23] Đã đọc 12/86 cụm lời cho tập 5.",
     "[18:03:58] Đã đọc 24/86 cụm lời cho tập 5.",
-    "[18:04:36] Đã đọc 36/86 cụm lời cho tập 5."
+    "[18:04:36] Đã đọc 36/86 cụm lời cho tập 5.",
+    "[18:05:15] Đã đọc 48/86 cụm lời cho tập 5."
   ],
   "error": "",
   "error_summary": "",
