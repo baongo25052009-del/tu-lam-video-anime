@@ -28,12 +28,11 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 49,
-  "message": "Đã khớp hình với lời 24/32 đoạn của tập 5.",
+  "percent": 50,
+  "message": "Đã khớp hình với lời 28/32 đoạn của tập 5.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "20:05 21/12/2026",
+  "updated_at": "20:06 21/12/2026",
   "logs": [
-    "[19:31:42] Đã đọc 12/60 cụm lời cho tập 4.",
     "[19:32:30] Đã đọc 24/60 cụm lời cho tập 4.",
     "[19:33:14] Đã đọc 36/60 cụm lời cho tập 4.",
     "[19:33:56] Đã đọc 48/60 cụm lời cho tập 4.",
@@ -72,7 +71,8 @@
     "[20:03:40] Đã khớp hình với lời 12/32 đoạn của tập 5.",
     "[20:04:36] Đã khớp hình với lời 16/32 đoạn của tập 5.",
     "[20:05:14] Đã khớp hình với lời 20/32 đoạn của tập 5.",
-    "[20:05:52] Đã khớp hình với lời 24/32 đoạn của tập 5."
+    "[20:05:52] Đã khớp hình với lời 24/32 đoạn của tập 5.",
+    "[20:06:24] Đã khớp hình với lời 28/32 đoạn của tập 5."
   ],
   "error": "",
   "error_summary": "",
