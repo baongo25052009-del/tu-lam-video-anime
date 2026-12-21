@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 59,
-  "message": "Đã xuất 133/137 cảnh 2K của tập 10.",
+  "message": "Đã xuất 137 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "19:40 21/12/2026",
   "logs": [
-    "[19:17:04] Đã khớp hình với lời 24/30 đoạn của tập 9.",
     "[19:17:28] Đã khớp hình với lời 28/30 đoạn của tập 9.",
     "[19:17:42] Đã khớp hình với lời 30/30 đoạn của tập 9.",
     "[19:17:43] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 9/19...",
@@ -80,7 +79,8 @@
     "[19:38:32] Đã xuất 81/137 cảnh 2K của tập 10.",
     "[19:39:15] Đã xuất 91/137 cảnh 2K của tập 10.",
     "[19:39:56] Đã xuất 117/137 cảnh 2K của tập 10.",
-    "[19:40:36] Đã xuất 133/137 cảnh 2K của tập 10."
+    "[19:40:36] Đã xuất 133/137 cảnh 2K của tập 10.",
+    "[19:40:56] Đã xuất 137 cảnh. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
