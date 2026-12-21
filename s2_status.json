@@ -4,7 +4,7 @@
   "anime": "Firefly Wedding",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 0,
+  "current_ep": 1,
   "completed_eps": 0,
   "total_eps": 1,
   "selected_start": 11,
@@ -13,16 +13,19 @@
   "found_eps": [],
   "missing_eps": [],
   "downloaded_eps": 0,
-  "series_total_eps": 0,
+  "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 2,
-  "message": "Máy chủ đám mây 24/7 đã khởi động xong, bắt đầu xử lý...",
+  "percent": 8,
+  "message": "Đang tải song song 1 tập (11–11)...",
   "started_at": "11:45 21/12/2026",
   "updated_at": "11:45 21/12/2026",
-  "logs": [],
+  "logs": [
+    "[11:45:11] Đang tải song song 1 tập (11–11)..."
+  ],
   "error": "",
   "error_summary": "",
   "error_detail": "",
-  "youtube_url": ""
+  "youtube_url": "",
+  "source_mode": "search"
 }
