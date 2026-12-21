@@ -28,12 +28,11 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 31,
-  "message": "Đã khớp hình với lời 20/26 đoạn của tập 2.",
+  "percent": 32,
+  "message": "Đã khớp hình với lời 24/26 đoạn của tập 2.",
   "started_at": "18:34 21/12/2026",
   "updated_at": "19:05 21/12/2026",
   "logs": [
-    "[18:37:57] Đã đọc 24/73 cụm lời cho tập 1.",
     "[18:38:46] Đã đọc 36/73 cụm lời cho tập 1.",
     "[18:39:23] Đã đọc 48/73 cụm lời cho tập 1.",
     "[18:40:06] Đã đọc 60/73 cụm lời cho tập 1.",
@@ -72,7 +71,8 @@
     "[19:02:02] Đã khớp hình với lời 8/26 đoạn của tập 2.",
     "[19:02:55] Đã khớp hình với lời 12/26 đoạn của tập 2.",
     "[19:04:15] Đã khớp hình với lời 16/26 đoạn của tập 2.",
-    "[19:05:06] Đã khớp hình với lời 20/26 đoạn của tập 2."
+    "[19:05:06] Đã khớp hình với lời 20/26 đoạn của tập 2.",
+    "[19:05:57] Đã khớp hình với lời 24/26 đoạn của tập 2."
   ],
   "error": "",
   "error_summary": "",
