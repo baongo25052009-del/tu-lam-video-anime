@@ -287,6 +287,7 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
           HF_HUB_DISABLE_PROGRESS_BARS: "1"
+          AKAME_RESTORED_KEY: ${{ steps.restore_v2.outputs.cache-matched-key }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
@@ -378,6 +379,16 @@ jobs:
           path: /tmp/akame_cloud2_ckpt
           key: ${{ steps.artifacts_check.outputs.cache_key }}
 
+      - name: Kiểm tra đúng khóa vừa lưu (không tải lại video)
+        id: verify_saved
+        if: always() && steps.save_ckpt.outcome == 'success' && steps.artifacts_check.outputs.cache_key != ''
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: /tmp/akame_cloud2_ckpt
+          key: ${{ steps.artifacts_check.outputs.cache_key }}
+          lookup-only: true
+
       - name: Xác nhận artifact & checkpoint thực trước khi báo có thể tải/tiếp tục
         if: always() && steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true'
         env:
@@ -393,7 +404,7 @@ jobs:
             --preview-artifact "akame-preview-${{ github.run_id }}" \
             --rescue-uploaded "${{ steps.upload_rescue.outcome == 'success' }}" \
             --rescue-artifact "akame-rescue-${{ github.run_id }}" \
-            --cache-saved "${{ steps.save_ckpt.outcome == 'success' }}" \
+            --cache-saved "${{ steps.save_ckpt.outcome == 'success' && steps.verify_saved.outputs.cache-hit == 'true' }}" \
             --cache-key "${{ steps.artifacts_check.outputs.cache_key }}"
 
       - name: Đồng bộ lịch sử, danh sách theo dõi & lịch sử cảnh báo an toàn (ID-merge)
