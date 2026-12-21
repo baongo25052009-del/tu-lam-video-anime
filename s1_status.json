@@ -36,12 +36,11 @@
   "series_total_eps": 19,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 69,
-  "message": "Đã đọc 48/90 cụm lời cho tập 14.",
+  "percent": 70,
+  "message": "Đã đọc 60/90 cụm lời cho tập 14.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "20:40 21/12/2026",
   "logs": [
-    "[20:11:07] Đã xuất 102/135 cảnh 2K của tập 12.",
     "[20:11:48] Đã xuất 118/135 cảnh 2K của tập 12.",
     "[20:12:29] Đã xuất 135 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[20:12:55] Đang tự kiểm tra lỗi hình & phụ đề tập 12/19...",
@@ -80,7 +79,8 @@
     "[20:38:12] Đã đọc 12/90 cụm lời cho tập 14.",
     "[20:38:43] Đã đọc 24/90 cụm lời cho tập 14.",
     "[20:39:24] Đã đọc 36/90 cụm lời cho tập 14.",
-    "[20:40:04] Đã đọc 48/90 cụm lời cho tập 14."
+    "[20:40:04] Đã đọc 48/90 cụm lời cho tập 14.",
+    "[20:40:34] Đã đọc 60/90 cụm lời cho tập 14."
   ],
   "error": "",
   "error_summary": "",
