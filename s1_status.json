@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 65,
-  "message": "Đã xuất 52/135 cảnh 2K của tập 12.",
+  "message": "Đã xuất 67/135 cảnh 2K của tập 12.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "20:09 21/12/2026",
   "logs": [
-    "[19:42:59] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 11/19...",
     "[19:43:51] Đã đọc 12/40 cụm lời cho tập 11.",
     "[19:44:26] Đã đọc 24/40 cụm lời cho tập 11.",
     "[19:45:14] Đã đọc 36/40 cụm lời cho tập 11.",
@@ -80,7 +79,8 @@
     "[20:07:01] Đã xuất 1/135 cảnh 2K của tập 12.",
     "[20:07:42] Đã xuất 21/135 cảnh 2K của tập 12.",
     "[20:08:23] Đã xuất 39/135 cảnh 2K của tập 12.",
-    "[20:09:04] Đã xuất 52/135 cảnh 2K của tập 12."
+    "[20:09:04] Đã xuất 52/135 cảnh 2K của tập 12.",
+    "[20:09:45] Đã xuất 67/135 cảnh 2K của tập 12."
   ],
   "error": "",
   "error_summary": "",
