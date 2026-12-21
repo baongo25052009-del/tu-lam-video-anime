@@ -28,12 +28,11 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 56,
-  "message": "Đã xuất 58/115 cảnh 2K của tập 6.",
+  "percent": 57,
+  "message": "Đã xuất 71/115 cảnh 2K của tập 6.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "20:32 21/12/2026",
+  "updated_at": "20:33 21/12/2026",
   "logs": [
-    "[20:05:52] Đã khớp hình với lời 24/32 đoạn của tập 5.",
     "[20:06:24] Đã khớp hình với lời 28/32 đoạn của tập 5.",
     "[20:07:02] Đã khớp hình với lời 32/32 đoạn của tập 5.",
     "[20:07:03] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 5/11...",
@@ -72,7 +71,8 @@
     "[20:30:37] Đã xuất 18/115 cảnh 2K của tập 6.",
     "[20:31:20] Đã xuất 33/115 cảnh 2K của tập 6.",
     "[20:32:00] Đã xuất 47/115 cảnh 2K của tập 6.",
-    "[20:32:42] Đã xuất 58/115 cảnh 2K của tập 6."
+    "[20:32:42] Đã xuất 58/115 cảnh 2K của tập 6.",
+    "[20:33:23] Đã xuất 71/115 cảnh 2K của tập 6."
   ],
   "error": "",
   "error_summary": "",
