@@ -1,9 +1,44 @@
 {
   "schema_version": 2,
-  "version": 21,
-  "next_fencing_token": 8,
-  "updated_at": "22:30:47 21/12/2026",
-  "leases": [],
+  "version": 22,
+  "next_fencing_token": 9,
+  "updated_at": "01:07:36 22/12/2026",
+  "leases": [
+    {
+      "lease_id": "s1:50865343632:8",
+      "series_key": "anilist:130298",
+      "anilist_id": 130298,
+      "anime": "The Eminence in Shadow",
+      "aliases": [
+        "The Eminence in Shadow",
+        "Kage no Jitsuryokusha ni Naritakute!",
+        "陰の実力者になりたくて！",
+        "To Be a Power in the Shadows!",
+        "ชีวิตไม่ต้องเด่น ขอแค่เป็นเทพในเงา",
+        "Un giorno sarò l'eminenza grigia",
+        "TEIS",
+        "Кардинал теней"
+      ],
+      "alias_keys": [
+        "the_eminence_in_shadow::s1p1",
+        "kage_no_jitsuryokusha_ni_naritakute::s1p1",
+        "untitled::s1p1",
+        "to_be_a_power_in_the_shadows::s1p1",
+        "un_giorno_saro_l_eminenza_grigia::s1p1",
+        "teis::s1p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 20,
+      "owner_run_id": "50865343632",
+      "server_id": "s1",
+      "source_mode": "search",
+      "fencing_token": 8,
+      "acquired_at": 1797876456.113,
+      "heartbeat_at": 1797876456.113,
+      "expires_at": 1797879156.113,
+      "updated_at": "01:07:36 22/12/2026"
+    }
+  ],
   "alias_registry": {
     "re_zero_starting_life_in_another_world::s4p1": "anilist:189046",
     "re_zero_kara_hajimeru_isekai_seikatsu::s4p1": "anilist:189046",
@@ -11,10 +46,15 @@
     "re_zero_4::s1p1": "anilist:189046",
     "firefly_wedding::s1p1": "anilist:205909",
     "hotaru_no_yomeiri::s1p1": "anilist:205909",
-    "untitled::s1p1": "anilist:191656",
+    "untitled::s1p1": "anilist:130298",
     "les_noces_des_lucioles::s1p1": "anilist:205909",
     "even_the_student_council_has_its_holes::s1p1": "anilist:191656",
     "seitokai_ni_mo_ana_wa_aru::s1p1": "anilist:191656",
-    "namaanaru::s1p1": "anilist:191656"
+    "namaanaru::s1p1": "anilist:191656",
+    "the_eminence_in_shadow::s1p1": "anilist:130298",
+    "kage_no_jitsuryokusha_ni_naritakute::s1p1": "anilist:130298",
+    "to_be_a_power_in_the_shadows::s1p1": "anilist:130298",
+    "un_giorno_saro_l_eminenza_grigia::s1p1": "anilist:130298",
+    "teis::s1p1": "anilist:130298"
   }
 }
