@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 60,
-  "message": "Đã khớp hình với lời 4/20 đoạn của tập 11.",
+  "message": "Đã khớp hình với lời 8/20 đoạn của tập 11.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "19:48 21/12/2026",
+  "updated_at": "19:49 21/12/2026",
   "logs": [
-    "[19:22:42] Đã xuất 122/126 cảnh 2K của tập 9.",
     "[19:22:49] Đã xuất 126 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[19:23:13] Đang tự kiểm tra lỗi hình & phụ đề tập 9/19...",
     "[19:23:44] Đang đọc lời thoại & chụp khung hình tập 10/19...",
@@ -80,7 +79,8 @@
     "[19:45:14] Đã đọc 36/40 cụm lời cho tập 11.",
     "[19:45:29] Đã đọc 40/40 cụm lời cho tập 11.",
     "[19:45:35] Đang dò chuyển cảnh và chia hình cho 20 đoạn lời.",
-    "[19:48:06] Đã khớp hình với lời 4/20 đoạn của tập 11."
+    "[19:48:06] Đã khớp hình với lời 4/20 đoạn của tập 11.",
+    "[19:49:13] Đã khớp hình với lời 8/20 đoạn của tập 11."
   ],
   "error": "",
   "error_summary": "",
