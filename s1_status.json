@@ -37,9 +37,9 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 23,
-  "message": "Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/19...",
+  "message": "Đã đọc 12/76 cụm lời cho tập 1.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "16:37 21/12/2026",
+  "updated_at": "16:38 21/12/2026",
   "logs": [
     "[16:31:18] Đang tải song song 19 tập (1–19)...",
     "[16:31:54] Đã tải xong tập 2 (1389 MB) — hoàn thành 1/19 tập.",
@@ -64,7 +64,8 @@
     "[16:36:49] Đã xác minh & tải 19/19 tập.",
     "[16:36:51] Đang đọc lời thoại & chụp khung hình tập 1/19...",
     "[16:37:28] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/19...",
-    "[16:37:51] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/19..."
+    "[16:37:51] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/19...",
+    "[16:38:37] Đã đọc 12/76 cụm lời cho tập 1."
   ],
   "error": "",
   "error_summary": "",
