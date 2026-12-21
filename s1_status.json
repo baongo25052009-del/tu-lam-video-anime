@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 59,
-  "message": "Đã đọc 36/40 cụm lời cho tập 11.",
+  "message": "Đã đọc 40/40 cụm lời cho tập 11.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "19:45 21/12/2026",
   "logs": [
-    "[19:20:33] Đã xuất 76/126 cảnh 2K của tập 9.",
     "[19:21:17] Đã xuất 94/126 cảnh 2K của tập 9.",
     "[19:22:01] Đã xuất 107/126 cảnh 2K của tập 9.",
     "[19:22:42] Đã xuất 122/126 cảnh 2K của tập 9.",
@@ -80,7 +79,8 @@
     "[19:42:59] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 11/19...",
     "[19:43:51] Đã đọc 12/40 cụm lời cho tập 11.",
     "[19:44:26] Đã đọc 24/40 cụm lời cho tập 11.",
-    "[19:45:14] Đã đọc 36/40 cụm lời cho tập 11."
+    "[19:45:14] Đã đọc 36/40 cụm lời cho tập 11.",
+    "[19:45:29] Đã đọc 40/40 cụm lời cho tập 11."
   ],
   "error": "",
   "error_summary": "",
