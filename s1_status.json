@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 56,
-  "message": "Đã đọc 60/67 cụm lời cho tập 10.",
+  "message": "Đã đọc 67/67 cụm lời cho tập 10.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "19:27 21/12/2026",
+  "updated_at": "19:28 21/12/2026",
   "logs": [
-    "[19:06:48] Đã xuất 119/125 cảnh 2K của tập 8.",
     "[19:07:14] Đã xuất 125 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[19:07:39] Đang tự kiểm tra lỗi hình & phụ đề tập 8/19...",
     "[19:08:16] Đang đọc lời thoại & chụp khung hình tập 9/19...",
@@ -80,7 +79,8 @@
     "[19:26:00] Đã đọc 24/67 cụm lời cho tập 10.",
     "[19:26:38] Đã đọc 36/67 cụm lời cho tập 10.",
     "[19:27:22] Đã đọc 48/67 cụm lời cho tập 10.",
-    "[19:27:59] Đã đọc 60/67 cụm lời cho tập 10."
+    "[19:27:59] Đã đọc 60/67 cụm lời cho tập 10.",
+    "[19:28:29] Đã đọc 67/67 cụm lời cho tập 10."
   ],
   "error": "",
   "error_summary": "",
