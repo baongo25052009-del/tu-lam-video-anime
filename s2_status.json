@@ -2,8 +2,8 @@
   "status": "running",
   "run_id": "50791408932",
   "anime": "Even the Student Council Has Its Holes!",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 4,
   "completed_eps": 3,
   "total_eps": 11,
@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 45,
-  "message": "Đã xuất 112 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang tự kiểm tra lỗi hình & phụ đề tập 4/11...",
   "started_at": "18:34 21/12/2026",
   "updated_at": "19:46 21/12/2026",
   "logs": [
-    "[19:21:36] Đã khớp hình với lời 12/26 đoạn của tập 3.",
     "[19:22:09] Đã khớp hình với lời 16/26 đoạn của tập 3.",
     "[19:22:39] Đã khớp hình với lời 20/26 đoạn của tập 3.",
     "[19:23:22] Đã khớp hình với lời 24/26 đoạn của tập 3.",
@@ -72,7 +71,8 @@
     "[19:44:29] Đã xuất 71/112 cảnh 2K của tập 4.",
     "[19:45:11] Đã xuất 80/112 cảnh 2K của tập 4.",
     "[19:45:58] Đã xuất 98/112 cảnh 2K của tập 4.",
-    "[19:46:29] Đã xuất 112 cảnh. Đang ghép tiếng và đối chiếu hình gốc."
+    "[19:46:29] Đã xuất 112 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[19:46:56] Đang tự kiểm tra lỗi hình & phụ đề tập 4/11..."
   ],
   "error": "",
   "error_summary": "",
