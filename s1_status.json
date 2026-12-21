@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 31,
-  "message": "Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/26 đoạn của tập 3.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "17:27 21/12/2026",
+  "updated_at": "17:30 21/12/2026",
   "logs": [
-    "[17:02:59] Đã đọc 84/100 cụm lời cho tập 2.",
     "[17:03:35] Đã đọc 96/100 cụm lời cho tập 2.",
     "[17:03:52] Đã đọc 100/100 cụm lời cho tập 2.",
     "[17:04:05] Đang dò chuyển cảnh và chia hình cho 25 đoạn lời.",
@@ -80,7 +79,8 @@
     "[17:26:44] Đã đọc 84/103 cụm lời cho tập 3.",
     "[17:27:25] Đã đọc 96/103 cụm lời cho tập 3.",
     "[17:27:46] Đã đọc 103/103 cụm lời cho tập 3.",
-    "[17:27:59] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời."
+    "[17:27:59] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
+    "[17:30:19] Đã khớp hình với lời 4/26 đoạn của tập 3."
   ],
   "error": "",
   "error_summary": "",
