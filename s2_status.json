@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 35,
-  "message": "Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 3/11...",
+  "message": "Đã đọc 12/56 cụm lời cho tập 3.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "19:13 21/12/2026",
+  "updated_at": "19:14 21/12/2026",
   "logs": [
-    "[18:48:25] Đã xuất 29/128 cảnh 2K của tập 1.",
     "[18:49:05] Đã xuất 44/128 cảnh 2K của tập 1.",
     "[18:49:51] Đã xuất 60/128 cảnh 2K của tập 1.",
     "[18:50:36] Đã xuất 79/128 cảnh 2K của tập 1.",
@@ -72,7 +71,8 @@
     "[19:12:16] Đang tự kiểm tra lỗi hình & phụ đề tập 2/11...",
     "[19:12:53] Đang đọc lời thoại & chụp khung hình tập 3/11...",
     "[19:13:26] AI đang xem cảnh & viết lời kể tiếng Việt tập 3/11...",
-    "[19:13:57] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 3/11..."
+    "[19:13:57] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 3/11...",
+    "[19:14:38] Đã đọc 12/56 cụm lời cho tập 3."
   ],
   "error": "",
   "error_summary": "",
