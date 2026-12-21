@@ -398,7 +398,7 @@ class AutoAnimeEngine:
             self.active_job = {
                 "id": job_id,
                 "mode": mode,
-                "anime": anime.strip() if anime.strip() else "Đang tự chọn phim an toàn bản quyền...",
+                "anime": anime.strip() if anime.strip() else "Đang tự chọn phim hot...",
                 "status": "running",
                 "step": 1,
                 "step_name": STEPS_VI[0],
@@ -462,8 +462,9 @@ class AutoAnimeEngine:
                 self.active_job["message"] = "Đang dừng lại an toàn..."
             return {"stopped": True, "message": "Đã gửi lệnh dừng. Máy sẽ dừng ngay sau bước hiện tại."}
 
-    def upload_completed(self, job_id: str, privacy: str = "public") -> dict[str, Any]:
-        target_priv = "private" if str(privacy).lower() == "private" else "public"
+    def upload_completed(self, job_id: str, privacy: str = "private") -> dict[str, Any]:
+        # P0 Policy: always upload private test copy; owner publishes manually in YouTube Studio.
+        target_priv = "private"
         with self._lock:
             item = next((c for c in self.state.get("completed", []) if c["id"] == job_id), None)
             if not item:
@@ -472,49 +473,36 @@ class AutoAnimeEngine:
                 return {"youtube_url": item["youtube_url"], "message": "Video này đã đăng YouTube rồi."}
             vpath = Path(item["video_path"])
             tpath = Path(item["thumb_path"])
-            test_cr = bool(self.state["settings"].get("test_copyright_first", True))
             if not vpath.exists():
                 raise HTTPException(status_code=404, detail="File video không còn trên máy.")
 
-        try:
-            res = upload_youtube_clean(
-                vpath,
-                tpath,
-                item.get("title") or f"Tóm Tắt Anime {item['anime']} Full",
-                item.get("description") or f"Tóm tắt trọn bộ {item['anime']}.",
-                item.get("tags") or f"tóm tắt anime,{item['anime']},review anime",
-                schedule_vn=None,
-                test_copyright_first=test_cr,
-                privacy=target_priv,
-            )
-        except CopyrightBlockedError as cbe:
-            add_copyright_blacklist(BLACKLIST_FILE, item.get("anime", ""), cbe.label)
-            cr = dict(cbe.check_result)
-            cr["checked_text"] = _now_str()
-            with self._lock:
-                item["copyright"] = cr
-                item["status"] = f"Đã bỏ ({cbe.label})"
-                self._save()
-            raise HTTPException(
-                status_code=422,
-                detail=f"{cbe.label} — đã xóa bản test riêng tư và đưa bộ này vào danh sách tự tránh.",
-            )
+        res = upload_youtube_clean(
+            vpath,
+            tpath,
+            item.get("title") or f"Tóm Tắt Anime {item['anime']} Full",
+            item.get("description") or f"Tóm tắt trọn bộ {item['anime']}.",
+            item.get("tags") or f"tóm tắt anime,{item['anime']},review anime",
+            schedule_vn=None,
+            test_copyright_first=False,
+            privacy="private",
+        )
         yt_url = res.get("url") or (f"https://youtu.be/{res['video_id']}" if res.get("video_id") else "")
         cr_res = res.get("copyright") or None
         if cr_res:
             cr_res["checked_text"] = _now_str()
+            if str(cr_res.get("verdict") or "") in ("rejected", "region_blocked_all", "region_blocked_vn", "region_restricted"):
+                add_copyright_blacklist(BLACKLIST_FILE, item.get("anime", ""), str(cr_res.get("label") or cr_res.get("verdict")))
         with self._lock:
             item["youtube_url"] = yt_url
             item["youtube_id"] = res.get("video_id", "")
-            item["privacy"] = target_priv
-            item["publish_mode"] = target_priv
-            item["status"] = "Đã đăng Riêng tư trên YouTube" if target_priv == "private" else "Đã đăng YouTube (tắt thông báo)"
+            item["studio_url"] = res.get("studio_url", "")
+            item["privacy"] = str(res.get("privacyStatus") or "private")
+            item["publish_mode"] = "private"
+            item["status"] = "Đã đăng Riêng tư trên YouTube (chờ chủ kênh duyệt trong Studio)"
             if cr_res:
                 item["copyright"] = cr_res
             self._save()
-        if not cr_res:
-            self.check_copyright_async(job_id, wait_s=900)
-        msg_ok = "Đã đăng Riêng tư & quét bản quyền xong." if target_priv == "private" else "Đã qua test bản quyền & đăng công khai YouTube (tắt chuông)."
+        msg_ok = "Đã đăng bản test Riêng tư — mở mục Kiểm tra trong YouTube Studio để xem kết quả."
         return {"youtube_url": yt_url, "privacy": target_priv, "message": msg_ok}
 
     def get_review_data(self, job_id: str) -> dict[str, Any]:
@@ -761,7 +749,7 @@ class AutoAnimeEngine:
                 bl_set = load_copyright_blacklist(BLACKLIST_FILE)
                 search_query = anime_name
                 if mode == "auto" or not anime_name:
-                    self._log("Đang tự tìm bộ phim an toàn bản quyền chưa từng làm...", step=1, percent=4)
+                    self._log("Đang tự tìm bộ phim hot chưa từng làm...", step=1, percent=4)
                     done_set = {c.get("anime", "") for c in self.state.get("completed", [])}
                     want_eps = (ep_end - ep_start + 1) if ep_end >= ep_start else int(cfg.get("ep_count") or 0)
                     picked = pick_best_hot_anime(done_set, target_eps=want_eps, blacklist=bl_set)
@@ -776,7 +764,7 @@ class AutoAnimeEngine:
                             self.active_job["selected_start"] = ep_start
                             self.active_job["selected_end"] = ep_end
                             self.active_job["series_total_eps"] = int(picked.get("total_episodes") or 0)
-                    self._log(f"Đã chọn bộ an toàn bản quyền: {anime_name} (toàn bộ {ep_end} tập đã ra).", step=1, percent=7)
+                    self._log(f"Đã chọn bộ phim: {anime_name} (toàn bộ {ep_end} tập đã ra).", step=1, percent=7)
 
                 # Resolve all aired episodes automatically when ep_end <= 0 ("ra bao nhiêu tập làm bấy nhiêu")
                 if not urls and ep_end < ep_start:
@@ -947,40 +935,28 @@ class AutoAnimeEngine:
                 yt_id = ""
                 cr_res = None
                 status_text = "Đã làm xong (chưa đăng)"
-                pub_mode = str(cfg.get("publish_mode") or ("public" if cfg.get("auto_upload", True) else "preview")).lower()
+                raw_pub_mode = str(cfg.get("publish_mode") or ("private" if cfg.get("auto_upload", True) else "preview")).lower()
+                pub_mode = "preview" if raw_pub_mode == "preview" else "private"
                 if pub_mode != "preview" and YT_UPLOADER.exists():
-                    sched = _next_schedule_vn(cfg.get("post_time", "now")) if pub_mode == "public" else None
-                    test_cr = bool(cfg.get("test_copyright_first", True))
-                    try:
-                        up = upload_youtube_clean(
-                            Path(aio["video"]),
-                            Path(aio["thumbnail"]),
-                            yt_meta.get("title") or f"Tóm Tắt {anime_name} Full",
-                            yt_meta.get("description") or "",
-                            yt_meta.get("tags") or f"tóm tắt anime,{anime_name}",
-                            schedule_vn=sched,
-                            test_copyright_first=test_cr,
-                            on_progress=lambda m: self._log(m, step=7, percent=96),
-                            privacy=("private" if pub_mode == "private" else "public"),
-                        )
-                    except CopyrightBlockedError as cbe:
-                        add_copyright_blacklist(BLACKLIST_FILE, anime_name, cbe.label)
-                        shutil.rmtree(proj, ignore_errors=True)
-                        if attempt == 0:
-                            self._log(
-                                f"Bộ {anime_name} dính bản quyền ({cbe.label}) — đã xóa bản test riêng tư, tự bỏ qua và chuyển sang bộ khác!",
-                                step=1, percent=4, ep_now=0,
-                            )
-                            mode, anime_name, urls = "auto", "", []
-                            ep_start, ep_end = 1, 0
-                            continue
-                        raise RuntimeError(f"Bộ {anime_name} dính bản quyền ({cbe.label}) — đã xóa bản test và đưa vào danh sách tránh.")
+                    up = upload_youtube_clean(
+                        Path(aio["video"]),
+                        Path(aio["thumbnail"]),
+                        yt_meta.get("title") or f"Tóm Tắt {anime_name} Full",
+                        yt_meta.get("description") or "",
+                        yt_meta.get("tags") or f"tóm tắt anime,{anime_name}",
+                        schedule_vn=None,
+                        test_copyright_first=False,
+                        on_progress=lambda m: self._log(m, step=7, percent=96),
+                        privacy="private",
+                    )
                     yt_id = up.get("video_id", "")
                     yt_url = up.get("url") or (f"https://youtu.be/{yt_id}" if yt_id else "")
                     cr_res = up.get("copyright") or None
                     if cr_res:
                         cr_res["checked_text"] = _now_str()
-                    status_text = "Đã đăng Riêng tư trên YouTube" if pub_mode == "private" else "Đã đăng YouTube (tắt thông báo)"
+                        if str(cr_res.get("verdict") or "") in ("rejected", "region_blocked_all", "region_blocked_vn", "region_restricted"):
+                            add_copyright_blacklist(BLACKLIST_FILE, anime_name, str(cr_res.get("label") or cr_res.get("verdict")))
+                    status_text = "Đã đăng Riêng tư trên YouTube (chờ chủ kênh duyệt trong Studio)"
 
                 # Refresh AniList completion status & auto-clean heavy files ONLY if 100% full series!
                 try:

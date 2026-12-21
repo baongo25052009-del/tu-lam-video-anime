@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       auto_retry:
-        description: "Tự kích hoạt chạy tiếp các lỗi tạm thời (true/false)"
+        description: "Tự kích hoạt chạy tiếp các lỗi tạm thời ở chế độ riêng tư/xem trước (true/false)"
         required: false
         default: "true"
 
@@ -39,7 +39,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Quét toàn bộ lỗi, mở khóa trạng thái treo & tự sửa 24/7
+      - name: Quét 4 vai trò, kiểm tra hàng đợi, mở khóa xác minh & tự sửa 24/7
         env:
           PYTHONUNBUFFERED: "1"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -58,14 +58,6 @@ jobs:
           fi
           python3 self_heal.py auto-heal --publish $RETRY_FLAG
 
-      - name: Lưu tệp dữ liệu đã tự sửa (nếu có)
+      - name: Đồng bộ tệp dữ liệu đã tự sửa (ID-merge)
         run: |
-          git config user.name "Akame Self-Heal Agent"
-          git config user.email "bot@users.noreply.github.com"
-          git add done_history.json tracked_series.json copyright_blacklist.json studio_config.json pending_publish.json || true
-          if ! git diff --cached --quiet; then
-            git commit -m "Agent Tự Sửa Lỗi: tự khôi phục tệp dữ liệu JSON"
-            for i in 1 2 3; do
-              git pull --rebase origin main && git push && break || sleep 3
-            done
-          fi
+          python3 state_sync.py push-state --message "Agent Tự Sửa Lỗi: đồng bộ tệp dữ liệu JSON"

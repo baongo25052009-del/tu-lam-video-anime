@@ -1,20 +1,22 @@
-name: Kiểm tra đồng bộ hình và tiếng trên hai máy
+name: Kiểm tra đồng bộ hình, tiếng, hàng đợi & giao diện trên hai máy
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: [main, akame-mux-repair]
     paths:
-      - "vendor/recap_builder.py"
-      - "recap_agent.py"
-      - "test_render_sync.py"
-      - ".github/workflows/render_sync_check.yml"
+      - "*.py"
+      - "vendor/*.py"
+      - "docs/**"
+      - ".github/workflows/**"
 
 permissions:
   contents: read
 
 jobs:
-  render-check:
-    name: Kiểm tra ${{ matrix.arch }}
+  render-and-core-check:
+    name: Kiểm tra lõi & dựng 2K (${{ matrix.arch }})
     strategy:
       fail-fast: false
       matrix:
@@ -24,7 +26,7 @@ jobs:
           - arch: Máy 2 x64
             runner: ubuntu-24.04
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,10 +34,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Cài FFmpeg và Pillow cho bài kiểm tra
+      - name: Cài FFmpeg và Pillow cho bộ kiểm thử
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
           python -m pip install --quiet Pillow
-      - name: Dựng thử 2K và đo từng khung, không đăng video
-        run: python -m unittest -v test_scene_fit test_render_sync
+      - name: Chạy kiểm thử đồng bộ khung hình, chống trùng 100 cặp, riêng tư, Firefly 26.4 & QA
+        run: python -m unittest -v test_scene_fit test_render_sync test_self_heal test_p0_p1_p2
+
+  studio-ui-check:
+    name: Kiểm tra giao diện mobile & desktop (360-1366px + mô phỏng lỗi mạng)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cài Playwright & Chromium
+        run: |
+          python -m pip install --quiet playwright
+          python -m playwright install chromium
+      - name: Chạy kiểm thử UI trên mọi khung hình và lỗi mạng
+        run: |
+          CHROMIUM=$(python -c "from playwright.sync_api import sync_playwright; pw=sync_playwright().start(); print(pw.chromium.executable_path); pw.stop()")
+          CHROMIUM="$CHROMIUM" python3 test_studio_ui.py

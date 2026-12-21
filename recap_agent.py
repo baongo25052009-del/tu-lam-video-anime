@@ -139,15 +139,15 @@ def detect_op_ed_blackouts(video_path: Path, duration: float) -> list[tuple[floa
 STORYBOARD_SYSTEM = """Viết kịch bản tóm tắt anime bằng tiếng Việt tự nhiên, có giọng kể riêng, dí dỏm và giàu cảm xúc, gọn gàng trong 5–6 phút mỗi tập.
 
 LUẬT BẮT BUỘC 100% (vi phạm là bị hệ thống từ chối):
-1. ĐOẠN ĐẦU GIỚI THIỆU ANIME (CHỈ KHI LÀ TẬP MỞ ĐẦU):
+1. ĐOẠN ĐẦU MỞ MÀN & GIỚI THIỆU ANIME (CHỈ KHI LÀ TẬP MỞ ĐẦU):
    - Khi đề bài yêu cầu phần mở đầu, CHỈ 2 beat đầu tiên (Beat 1 và Beat 2, tổng ~85–115 từ, ~18–25 giây) gắn `"is_intro": true, "flashback": true`.
-   - Nội dung 2 beat đầu: Giới thiệu thật cuốn hút bộ anime này (bối cảnh thế giới, thể loại nổi bật, nhân vật chính là ai, nghịch lý/điểm đặc biệt nào khiến câu chuyện hấp dẫn, kèm 1 câu móc câu tò mò kiểu "Sẽ ra sao khi..." / "Trong thế giới này..." — KHÔNG đọc khô khan kiểu Wikipedia).
+   - 3–5 giây đầu tiên (câu đầu của Beat 1) PHẢI mở bằng một xung đột/tình huống cụ thể có thật trong tập (ví dụ: nhân vật đối mặt án tử, lời đề nghị tréo ngoe, hay bí mật sắp bại lộ), rồi nối tự nhiên sang giới thiệu tên anime, bối cảnh, nhân vật chính và câu hỏi giữ chân — KHÔNG đọc khô khan kiểu Wikipedia.
    - Hình ảnh 2 beat đầu: Chọn 2–4 mảnh cảnh highlight đẹp/ngầu/biểu cảm đắt nhất rải trong tập (tránh sạch OP/ED), mỗi beat tổng clips >= 20 giây để dựng Intro Montage nhanh.
-   - Từ Beat 3 trở đi (hoặc toàn bộ các tập nối tiếp): KHÔNG BAO GIỜ gắn `is_intro` hay `flashback`, đi thẳng vào diễn biến câu chuyện tăng dần 1 chiều từ đầu đến cuối.
-2. KỂ LẠI & BÌNH LUẬN RIÊNG (CHỐNG REUSED CONTENT):
-   - TUYỆT ĐỐI KHÔNG dịch từng câu thoại gốc! Tóm gọn tình tiết dài dòng, viết lại theo góc nhìn người kể Việt Nam và đan xen lời bình duyên dáng, ví von đời thường hài hước (ví dụ: "sáng farm quái chiều farm hóa đơn", "hệ gánh team", "đăng xuất khỏi server", "đơn giản như đan rổ"), lý giải nhanh động cơ/cảm xúc nhân vật.
+   - Từ Beat 3 trở đi (hoặc toàn bộ các tập nối tiếp): KHÔNG BAO GIỜ gắn `is_intro` hay `flashback`, không lặp lại mở bài, đi thẳng vào diễn biến câu chuyện tăng dần 1 chiều từ đầu đến cuối.
+2. KỂ NHÂN QUẢ & BÌNH LUẬN NGUYÊN GỐC:
+   - TUYỆT ĐỐI KHÔNG dịch từng câu thoại gốc và KHÔNG bịa chi tiết ngoài tập! Tóm gọn tình tiết dài dòng theo mạch nguyên nhân -> hành động -> hệ quả, đan xen góc nhìn/bình luận riêng dí dỏm đúng tình huống (giữ giọng chân thành ở cảnh xúc động hoặc căng thẳng).
    - CẤM nói: "Tập 1/2/3", "phần trước", "tập trước", "mở đầu phần", "người xem", "khán giả", "phân tích", "cú twist", "bẻ lái", "khung hình", "tập phim", "đạo diễn", "cực cháy".
-   - Kể rõ ai làm gì, động cơ, phản ứng và hệ quả. Dùng câu đùa khi tình huống tạo điểm gây cười; giữ giọng chân thành ở cảnh buồn hoặc căng thẳng.
+   - Kể rõ ai làm gì, động cơ, phản ứng và hệ quả; không ngắt lửng ý ở câu cuối.
 3. CHỌN CẢNH PHỤC VỤ LỜI KỂ:
    - Chọn cảnh thể hiện hành động, phản ứng hoặc bước ngoặt đang kể. Bỏ cảnh đứng nói chuyện lê thê, logo, bảng chữ tên phim và đoạn OP/ED.
    - Đối chiếu mốc giây trên khung hình với lời thoại và diễn biến. Không thêm chi tiết không có trong tập.
@@ -683,32 +683,134 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
     gap_wav = tts_dir / "gap.wav"
     run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-t", str(gap), str(gap_wav)], timeout=30)
 
-    concat_list: list[Path] = []
-    cur_t = 0.0
-    for idx, (beat, wp) in enumerate(zip(sb["beats"], beat_wavs)):
-        dur = probe_duration(wp)
-        if dur <= 0.02:
-            raise ValueError(f"Đoạn đọc {idx + 1} của tập {ep_num} bị rỗng.")
+    def _synth_one(phrase_idx: int, txt: str, is_first_intro: bool = False) -> Path:
+        if nh40_reader is not None:
+            tag = "[mở đầu] " if is_first_intro else ""
+            h = hashlib.sha256(f"nh40-48k|{tag}{txt}".encode()).hexdigest()[:12]
+            cand = tts_dir / f"b_{phrase_idx:04d}_{h}.wav"
+            try:
+                if not cand.exists():
+                    parts = nh40_plan(tag + txt, pacing="nhanh")
+                    waves = [nh40_reader.render(p, seed=(ep_num * 10007 + phrase_idx * 313 + j * 41) % (2**31), turn=0, max_auto_tries=3)[0] for j, p in enumerate(parts)]
+                    joined = nh40_join(waves, nh40_rate, [p.pause for p in parts[:-1]])
+                    raw_path = cand.with_suffix(".raw.wav")
+                    nh40_sf.write(raw_path, joined, nh40_rate, subtype="PCM_16")
+                    try:
+                        run(["ffmpeg", "-y", "-v", "error", "-i", str(raw_path), "-ac", "1", "-ar", "48000", str(cand)], timeout=60)
+                    finally:
+                        raw_path.unlink(missing_ok=True)
+                return cand
+            except Exception as exc:
+                print(f"[VOICE_FALLBACK ep{ep_num:02d} re-tts] Ngọc Huyền 4.0 lỗi ({exc}) -> dùng Edge-TTS.", flush=True)
+        return _synth_edge_beat(phrase_idx, txt)
+
+    def _rebuild_voice_master(rows: list[dict[str, Any]]) -> float:
+        c_list: list[Path] = []
+        t_cur = 0.0
+        for row_i, row in enumerate(rows):
+            wp = Path(row["audio_file"])
+            dur_r = probe_duration(wp)
+            if dur_r <= 0.02:
+                raise ValueError(f"Đoạn đọc {row_i + 1} của tập {ep_num} bị rỗng.")
+            row["audio_start"] = round(t_cur, 3)
+            row["audio_dur"] = round(dur_r, 3)
+            row["audio_end"] = round(t_cur + dur_r, 3)
+            c_list.extend([wp, gap_wav])
+            t_cur += dur_r + gap
+        lf = tts_dir / "concat.txt"
+        lf.write_text("\n".join(f"file '{p}'" for p in c_list), encoding="utf-8")
+        rv = work_dir / "voice_raw.wav"
+        run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lf), "-c:a", "pcm_s16le", str(rv)], timeout=300)
+        run(["ffmpeg", "-y", "-v", "error", "-i", str(rv), "-af", "loudnorm=I=-14:LRA=2.0:TP=-1.5", "-ac", "2", "-ar", "48000", str(voice_master)], timeout=300)
+        rv.unlink(missing_ok=True)
+        return t_cur
+
+    for beat, wp in zip(sb["beats"], beat_wavs):
         beat["audio_file"] = str(wp)
-        beat["audio_start"] = round(cur_t, 3)
-        beat["audio_dur"] = round(dur, 3)
-        beat["audio_end"] = round(cur_t + dur, 3)
-        concat_list.extend([wp, gap_wav])
-        cur_t += dur + gap
-
-    list_file = tts_dir / "concat.txt"
-    list_file.write_text("\n".join(f"file '{p}'" for p in concat_list), encoding="utf-8")
-    raw_voice = work_dir / "voice_raw.wav"
-    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(list_file), "-c:a", "pcm_s16le", str(raw_voice)], timeout=300)
-    run(["ffmpeg", "-y", "-v", "error", "-i", str(raw_voice), "-af", "loudnorm=I=-14:LRA=2.0:TP=-1.5", "-ac", "2", "-ar", "48000", str(voice_master)], timeout=300)
-    raw_voice.unlink(missing_ok=True)
-
+    cur_t = _rebuild_voice_master(sb["beats"])
     timed = {b["phrase_id"]: b for b in sb["beats"]}
     subs_path = work_dir / "subs.json"
     subs = json.loads(subs_path.read_text(encoding="utf-8")) if subs_path.is_file() else []
-    matched = match_storyboard(router or FreeLLMRouter(), draft, Path(draft["source_video"]), work_dir, subs, timed,
-                               (lambda done, total: progress("scene", done, total)) if progress else None)
+    eff_router = router or FreeLLMRouter()
+    any_resynthed = False
+
+    def _tighten_text_for_footage(n_beat: int, beat: dict[str, Any], avail_spans: list[tuple[float, float]], target_sec: float, max_words: int, sub_rows: list[dict]) -> str:
+        orig_text = str(beat.get("text") or "").strip()
+        dlg = [
+            str(s.get("text") or "")
+            for s in (sub_rows or [])
+            if any(float(s.get("start", 0)) < hi and float(s.get("end", float(s.get("start", 0)) + 1)) > lo for lo, hi in avail_spans)
+        ]
+        # Try LLM evidence-grounded condensation first when router is ready
+        try:
+            if eff_router.status().get("ready"):
+                prompt = (
+                    f"Rút gọn duy nhất đoạn lời kể sau xuống TỐI ĐA {max_words} từ tiếng Việt "
+                    f"(đọc gọn trong ~{target_sec:.1f} giây) để khớp sát lượng cảnh thật còn lại ({sum(b-a for a,b in avail_spans):.1f}s), "
+                    "giữ đúng nhân vật, hành động, hệ quả và kết câu trọn ý (KHÔNG ngắt lửng, KHÔNG bịa tình tiết, KHÔNG dùng từ cấm).\n"
+                    f"Lời gốc: {orig_text}\n"
+                    f"Thoại gốc tại cảnh: {' '.join(dlg)[:500]}\n"
+                    'Trả về ĐÚNG JSON: {"text": "..."}'
+                )
+                res_j, _ = eff_router.generate_json(prompt, high_iq=False)
+                cand_txt = _soften_sensitive_vi(re.sub(r"\s{2,}", " ", BANNED_RE.sub("", str(res_j.get("text") or ""))).strip())
+                if cand_txt and 4 <= len(cand_txt.split()) <= max_words + 2:
+                    return cand_txt
+        except Exception:
+            pass
+        # Deterministic sentence-preserving fallback (never cuts mid-word or leaves dangling clause)
+        sents = [s.strip() for s in re.split(r"(?<=[.!?…])\s+", orig_text) if s.strip()]
+        picked = []
+        wc = 0
+        for s in sents:
+            sw = len(s.split())
+            if picked and wc + sw > max_words:
+                break
+            picked.append(s)
+            wc += sw
+        if picked and wc <= max_words:
+            return " ".join(picked)
+        words = orig_text.split()[:max(6, max_words)]
+        joined = " ".join(words).rstrip(",;:-—")
+        if joined and joined[-1] not in ".!?…":
+            joined += "."
+        return joined
+
+    def _resynth_beat_cb(n_beat: int, beat: dict[str, Any], avail_spans: list[tuple[float, float]], target_sec: float, max_words: int, sub_rows: list[dict]):
+        nonlocal any_resynthed
+        budget_words = max(6, int(max_words))
+        for shrink_round in range(3):
+            new_txt = _tighten_text_for_footage(n_beat, beat, avail_spans, target_sec, budget_words, sub_rows)
+            phrases_new = narration_phrases(new_txt) or [new_txt]
+            rows_new = []
+            tot_dur = 0.0
+            for j, phr in enumerate(phrases_new, 1):
+                pid = f"{n_beat}.{j}"
+                wp = _synth_one(9000 + n_beat * 20 + shrink_round * 5 + j, phr, is_first_intro=False)
+                d_sec = probe_duration(wp)
+                tot_dur += d_sec + 0.10
+                rows_new.append({
+                    **beat,
+                    "text": phr,
+                    "phrase_id": pid,
+                    "audio_file": str(wp),
+                    "audio_dur": round(d_sec, 3),
+                })
+            avail_total = sum(b - a for a, b in avail_spans)
+            if tot_dur * 0.75 <= avail_total or shrink_round == 2:
+                any_resynthed = True
+                return phrases_new, rows_new
+            budget_words = max(5, int(budget_words * 0.72))
+        return None
+
+    matched = match_storyboard(
+        eff_router, draft, Path(draft["source_video"]), work_dir, subs, timed,
+        (lambda done, total: progress("scene", done, total)) if progress else None,
+        resynth_beat=_resynth_beat_cb,
+    )
     sb["beats"] = [{**timed[b["phrase_id"]], **b} for b in matched["beats"]]
+    if any_resynthed:
+        cur_t = _rebuild_voice_master(sb["beats"])
     sb["scene_edit_version"] = EDIT_VERSION
     sb["voice"] = voice_label
     sb["voice_input"] = voice_input
@@ -813,39 +915,74 @@ def _comparison_frames(path: Path, at: float, count: int, *, until: float | None
     return frames
 
 
-def audit_selected_frames(video: Path, plan: list[dict]) -> dict:
+def audit_selected_frames(video: Path, plan: list[dict], *, report_path: Path | None = None, max_checks: int = 36) -> dict:
     selected = [s for s in plan if s.get("phrase_id")]
-    count = min(12, len(selected))
+    # Pick one shot per unique phrase_id first so every spoken phrase gets verified!
+    by_phrase: list[dict] = []
+    seen_pid: set[str] = set()
+    for s in selected:
+        pid = str(s.get("phrase_id"))
+        if pid not in seen_pid:
+            seen_pid.add(pid)
+            by_phrase.append(s)
+    if len(by_phrase) > max_checks:
+        picked = [by_phrase[round(i * (len(by_phrase) - 1) / (max_checks - 1))] for i in range(max_checks)]
+    else:
+        picked = by_phrase
     results = []
-    for i in range(count):
-        shot = selected[round(i*(len(selected)-1)/max(1,count-1))]
-        # Retry inside the shot if a flash or a fast movement made one frame ambiguous.
+    mismatches = []
+    for shot in picked:
+        matched_ok = False
+        at = source_at = difference = local_error = 0.0
         for fraction in (0.50, 0.72):
-            offset = min(shot["frames"]-1, int(shot["frames"]*fraction))/30
-            at = shot["timeline_start"]+offset
-            source_at = shot["start"]+offset*shot["speed"]
-            reference = _comparison_frames(Path(shot["source"]), max(shot["start"],source_at-0.08), 5, until=shot["src_end"])
+            offset = min(shot["frames"] - 1, int(shot["frames"] * fraction)) / 30
+            at = shot["timeline_start"] + offset
+            source_at = shot["start"] + offset * shot["speed"]
+            reference = _comparison_frames(Path(shot["source"]), max(shot["start"], source_at - 0.08), 5, until=shot["src_end"])
             actual = _comparison_frames(video, at, 1)[0]
             comparisons = []
             for f in reference:
                 delta = ImageChops.difference(actual, f)
-                mean = sum(ImageStat.Stat(delta).mean)/3
-                # A face or moving object may occupy only one part of an otherwise
-                # identical background. Check the two most different tiles as well.
-                tiles = [sum(ImageStat.Stat(delta.crop((x,y,x+30,y+26))).mean)/3
-                         for x in range(0,120,30) for y in (0,26)]
-                local = sum(sorted(tiles)[-2:])/2
-                comparisons.append((max(mean/20, local/42), mean, local))
+                mean = sum(ImageStat.Stat(delta).mean) / 3
+                tiles = [sum(ImageStat.Stat(delta.crop((x, y, x + 30, y + 26))).mean) / 3
+                         for x in range(0, 120, 30) for y in (0, 26)]
+                local = sum(sorted(tiles)[-2:]) / 2
+                comparisons.append((max(mean / 20, local / 42), mean, local))
             score, difference, local_error = min(comparisons)
             if score <= 1:
+                matched_ok = True
                 break
-        else:
-            raise ValueError(f'Hình MP4 không khớp cảnh nguồn của câu {shot["phrase_id"]} '
-                             f'(bản dựng {at:.2f}s, phim gốc {source_at:.2f}s).')
-        results.append({"phrase_id": shot["phrase_id"], "output_sec": round(at,3),
-                        "source_sec": round(source_at,3), "mean_pixel_error": round(difference,2),
-                        "local_pixel_error": round(local_error,2)})
-    return {"checked": count, "total_shots": len(selected), "samples": results}
+        row = {
+            "phrase_id": shot["phrase_id"],
+            "output_sec": round(at, 3),
+            "source_sec": round(source_at, 3),
+            "mean_pixel_error": round(difference, 2),
+            "local_pixel_error": round(local_error, 2),
+            "matched": matched_ok,
+        }
+        results.append(row)
+        if not matched_ok:
+            mismatches.append(row)
+    report = {
+        "checked": len(picked),
+        "total_shots": len(selected),
+        "total_phrases": len(by_phrase),
+        "passed": len(mismatches) == 0,
+        "mismatches": mismatches,
+        "samples": results,
+    }
+    if report_path is not None:
+        try:
+            _save_storyboard(report_path, report)
+        except Exception:
+            pass
+    if mismatches:
+        m0 = mismatches[0]
+        raise ValueError(
+            f'Hình MP4 không khớp cảnh nguồn của câu {m0["phrase_id"]} '
+            f'(bản dựng {m0["output_sec"]:.2f}s, phim gốc {m0["source_sec"]:.2f}s; tổng {len(mismatches)} mốc lệch).'
+        )
+    return report
 
 
 def render_episode(
@@ -919,9 +1056,8 @@ def render_episode(
             print(f"[MUX_OK ep{ep_num:02d}] {actual}/{frames} khung, {len(plan)} cảnh.", flush=True)
             if abs(float(streams["audio"]["duration"]) - frames/30) > 0.08:
                 raise ValueError(f"Tập {ep_num}: thời lượng tiếng và hình lệch quá 80 ms.")
-            alignment = audit_selected_frames(staged, plan)
-            _save_storyboard(work_dir / "frame_alignment.json", alignment)
-            print(f"[FRAME_ALIGNMENT ep{ep_num:02d}] {alignment['checked']}/{len(plan)} cảnh đã đối chiếu với phim nguồn.", flush=True)
+            alignment = audit_selected_frames(staged, plan, report_path=work_dir / "frame_alignment.json")
+            print(f"[FRAME_ALIGNMENT ep{ep_num:02d}] {alignment['checked']}/{alignment['total_phrases']} cụm lời đã đối chiếu với phim nguồn.", flush=True)
         staged.replace(out_mp4)
     finally:
         staged.unlink(missing_ok=True)
@@ -1167,19 +1303,45 @@ def check_copyright_youtube(video_id: str, wait_s: int = 0, min_wait_s: int = 0)
         return {"verdict": "error", "label": f"Lỗi kiểm tra bản quyền: {str(exc)[:120]}", "video_id": video_id}
 
 
+def _yt_find_recent(marker: str = "", title: str = "", limit: int = 15) -> dict[str, Any] | None:
+    """Reconcile recent channel uploads before retrying after a lost network response."""
+    if not marker and not title:
+        return None
+    try:
+        cmd = ["python3", str(YT_UPLOADER), "find-recent", f"--limit={int(limit)}"]
+        if marker:
+            cmd += ["--marker", marker]
+        elif title:
+            cmd += ["--title", title[:100]]
+        r = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=45)
+        parsed = _parse_json_output(r.stdout) or {}
+        matches = parsed.get("matches") or []
+        if matches and isinstance(matches[0], dict) and matches[0].get("video_id"):
+            return matches[0]
+    except Exception:
+        pass
+    return None
+
+
 def _yt_upload_raw(
     video_mp4: Path,
     thumb_jpg: Path,
     title: str,
     description: str,
     tags: str,
-    privacy: str = "public",
+    privacy: str = "private",
+    upload_marker: str = "",
 ) -> dict[str, Any]:
+    eff_desc = (description or "").strip()
+    marker_tag = f"[akame-ref:{upload_marker}]" if upload_marker else ""
+    if marker_tag and marker_tag not in eff_desc:
+        eff_desc = f"{eff_desc}\n\n{marker_tag}".strip()
+
     cmd = [
         "python3", str(YT_UPLOADER), "upload",
         "--file", str(video_mp4),
         "--title", title[:100],
-        "--description", description,
+        "--description", eff_desc,
         "--tags", tags[:470],
         "--category", "1",
         "--privacy", privacy,
@@ -1189,7 +1351,27 @@ def _yt_upload_raw(
         cmd += ["--thumbnail", str(thumb_jpg)]
     last_detail = ""
     for attempt in range(1, 3):
-        r = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=1800)
+        # Before retrying after a lost response, reconcile on YouTube first so we NEVER double-upload!
+        if attempt > 1:
+            existing = _yt_find_recent(marker=marker_tag, title=title[:100])
+            if existing:
+                print(f"[YT_RECONCILE] Video đã lên kênh từ lần trước ({existing['video_id']}) — không đăng trùng!", flush=True)
+                existing["reconciled"] = True
+                return existing
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=1800)
+        except subprocess.TimeoutExpired:
+            last_detail = "Upload timed out after waiting for YouTube response"
+            print(f"[YT_UPLOAD_ERR attempt={attempt}] {last_detail}", flush=True)
+            existing = _yt_find_recent(marker=marker_tag, title=title[:100])
+            if existing:
+                print(f"[YT_RECONCILE] Tìm thấy video đã lên kênh ({existing['video_id']}) sau timeout — không đăng trùng!", flush=True)
+                existing["reconciled"] = True
+                return existing
+            if attempt < 2:
+                time.sleep(10)
+                continue
+            break
         parsed = _parse_json_output(r.stdout)
         if r.returncode == 0 and parsed is not None:
             return parsed
@@ -1201,11 +1383,18 @@ def _yt_upload_raw(
         transient = any(k in low for k in (
             "500", "502", "503", "504", "timed out", "timeout", "connection reset",
             "connection aborted", "remote end closed", "temporary failure", "eof occurred",
+            "without returning a video id",
         ))
         if transient and attempt < 2:
             time.sleep(10)
             continue
         break
+    # Final reconciliation in case the last attempt lost its response after succeeding server-side
+    existing = _yt_find_recent(marker=marker_tag, title=title[:100])
+    if existing:
+        print(f"[YT_RECONCILE] Tìm thấy bản đã lên kênh ({existing['video_id']}) sau khi mất phản hồi.", flush=True)
+        existing["reconciled"] = True
+        return existing
     raise RuntimeError(f"YouTube upload failed: {last_detail}")
 
 
@@ -1213,7 +1402,6 @@ def humanize_error_vi(raw_err: str, step_name: str = "") -> str:
     """Convert raw technical exception text into a short plain-Vietnamese explanation."""
     s = str(raw_err or "")
     low = s.lower()
-    # Strip benign CLI pre-check description so upload auth/quota errors are never mislabeled as copyright!
     low_clean = low.replace("private copyright pre-check", "")
     where = f" ở bước {step_name}" if step_name else ""
     if "ghép lời với hình" in low or "thiếu hình khớp" in low:
@@ -1227,11 +1415,10 @@ def humanize_error_vi(raw_err: str, step_name: str = "") -> str:
         return f"Đã dừng{where} vì kênh YouTube đã đạt giới hạn đăng video trong ngày (hệ thống tự giữ lại bản dựng 2K)."
     if any(k in low_clean for k in ("429", "resource_exhausted", "hết hạn mức", "rate limit", "quota")):
         return f"Đã dừng{where} vì hết hạn mức AI miễn phí (Gemini 429). Chờ vài phút hoặc bật tự tiếp tục."
-    if any(k in low_clean for k in (
-        "copyrightblockederror", "dính bản quyền", "blocked_vn", "blocked_some",
-        "content id", "bị chặn bản quyền", "bản quyền youtube",
-    )):
-        return f"Đã dừng{where} vì video bị dính bản quyền trên YouTube."
+    if any(k in low_clean for k in ("copyrightblockederror", "blocked_vn", "blocked_some", "region_blocked", "bản quyền", "content id")):
+        return f"YouTube báo giới hạn lãnh thổ hoặc cảnh báo bản quyền{where} — mở mục Kiểm tra trong YouTube Studio để xem chi tiết."
+    if any(k in low_clean for k in ("lease", "giữ chỗ", "đang được máy")):
+        return f"Đã dừng{where} vì bộ phim này đang có máy khác giữ chỗ xử lý (chống trùng lặp)."
     if any(k in low_clean for k in ("không tải được", "không tìm thấy", "seeders", "aria2")):
         return f"Đã dừng{where} vì chưa tải đủ nguồn phim cho khoảng tập đã chọn."
     if any(k in low_clean for k in ("401", "403", "unauthorized", "api_key")):
@@ -1273,7 +1460,6 @@ def analyze_episode_audio(ep_mp4: Path, timed_sb: dict[str, Any] | None, cache_j
                     "type": "long_pause",
                     "label": f"Lời đọc dừng {dur_s:.1f}s (cần nghe lại)",
                 })
-        # Also detect unusually large gaps between storyboard beats
         beats = (timed_sb or {}).get("beats") or []
         for i in range(len(beats) - 1):
             a_end = float(beats[i].get("audio_end") or 0)
@@ -1330,6 +1516,23 @@ def next_golden_hour_vn(slot_pref: str = "auto", min_lead_minutes: int = 15) -> 
     return target.strftime("%Y-%m-%d %H:%M"), int(target.timestamp()), wait_s
 
 
+def _stage_rescue_copy(video_mp4: Path, thumb_jpg: Path | None, stage_dir: Path | None, meta: dict[str, Any]) -> bool:
+    """Preserve rendered MP4 + thumbnail in stage_dir whenever YouTube rejects or upload fails."""
+    if stage_dir is None or not video_mp4.is_file():
+        return False
+    try:
+        stage_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(video_mp4, stage_dir / "video.mp4")
+        if thumb_jpg and thumb_jpg.is_file():
+            shutil.copy2(thumb_jpg, stage_dir / "thumbnail.jpg")
+        (stage_dir / "rescue_meta.json").write_text(
+            json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
+        )
+        return True
+    except Exception:
+        return False
+
+
 def upload_youtube_clean(
     video_mp4: Path,
     thumb_jpg: Path,
@@ -1339,143 +1542,64 @@ def upload_youtube_clean(
     schedule_vn: str | None = None,
     test_copyright_first: bool = True,
     on_progress: Any = None,
-    privacy: str = "public",
+    privacy: str = "private",
     golden_slot: str = "auto",
     stage_dir: Path | None = None,
     max_inline_wait_s: int = 9000,
+    upload_marker: str = "",
 ) -> dict[str, Any]:
     """
-    Safe publish flow (ALWAYS preserves notifySubscribers=false — never calls videos.update/publishAt!):
-      - privacy == 'private': uploads `--privacy private --no-notify`, runs 7-min Content ID check, keeps private video.
-      - privacy == 'golden_hour':
-          1. ALWAYS runs private copyright pre-test (7-min Content ID soak) & deletes test video.
-             If blocked -> raises CopyrightBlockedError. If check failed -> saves as private safely.
-          2. If clean: computes next Vietnam golden hour (11:30 / 18:30 / 20:00 VN).
-             - If <= max_inline_wait_s (2.5h): waits inline then uploads 1-shot `--privacy public --no-notify`.
-             - If > max_inline_wait_s and stage_dir provided: stages video + thumbnail + metadata for
-               `golden_hour_publish.yml` to upload 1-shot `--privacy public --no-notify` at golden hour!
-      - privacy == 'public': private pre-test (if enabled) -> 1-shot `--privacy public --no-notify` + 60s verification.
+    P0 PRIVATE-ONLY TEST POLICY (Akame Review 21/12/2026):
+      - ALWAYS uploads ONCE with `--privacy private --no-notify` (never public, never publishAt, never golden_hour auto-publish!).
+      - NEVER deletes the private test video (zero calls to delete_youtube_video).
+      - NEVER raises CopyrightBlockedError or switches series.
+      - Reads back actual channel_id/channel_title/privacyStatus/publishAt & Studio URL.
+      - Reconciles before retrying if upload response drops (zero duplicate uploads).
+      - Keeps local/staged MP4 copy if YouTube rejects the video.
+      - Never claims 'Sạch bản quyền' from uploadStatus=='processed' — reports exact processing/region state
+        and directs the channel owner to inspect YouTube Studio Checks before deciding whether to publish.
     """
-    mode = str(privacy or "public").lower()
-    if mode == "private":
-        if on_progress:
-            on_progress("Đang đăng ở chế độ Riêng tư lên YouTube (tắt thông báo)...")
-        res = _yt_upload_raw(video_mp4, thumb_jpg, title, description, tags, privacy="private")
-        vid = str(res.get("video_id") or "")
-        if vid:
-            if on_progress:
-                on_progress("Đang chờ YouTube quét Content ID & bản quyền bản Riêng tư (khoảng 7 phút)...")
-            cr = check_copyright_youtube(vid, wait_s=900, min_wait_s=(420 if test_copyright_first else 60))
-            res["copyright"] = cr
-            res["privacyStatus"] = "private"
-            if test_copyright_first and str(cr.get("verdict") or "") in ("rejected", "blocked_vn", "blocked_some", "removed"):
-                delete_youtube_video(vid)
-                raise CopyrightBlockedError(str(cr.get("label") or "Video dính bản quyền YouTube"), cr)
-        return res
-
-    need_pretest = True if mode == "golden_hour" else bool(test_copyright_first)
-    check_res: dict[str, Any] | None = None
-    verified_clean = not need_pretest
-    if need_pretest:
-        if on_progress:
-            on_progress("Đang đăng bản riêng tư test bản quyền trên YouTube...")
-        test_up = _yt_upload_raw(
-            video_mp4, thumb_jpg,
-            f"[TEST] {title[:88]}",
-            "Private copyright pre-check.",
-            "",
-            privacy="private",
-        )
-        test_id = str(test_up.get("video_id") or "")
-        if test_id:
-            if on_progress:
-                on_progress("Đang chờ YouTube quét Content ID bản riêng tư (khoảng 7 phút, tự xóa sau khi test)...")
-            check_res = check_copyright_youtube(test_id, wait_s=900, min_wait_s=420)
-            delete_youtube_video(test_id)
-            verdict = str(check_res.get("verdict") or "")
-            if verdict in ("rejected", "blocked_vn", "blocked_some", "removed"):
-                raise CopyrightBlockedError(
-                    str(check_res.get("label") or "Video dính bản quyền YouTube"),
-                    check_res,
-                )
-            verified_clean = (verdict == "clean")
-            if not verified_clean:
-                print(
-                    f"[COPYRIGHT] Pre-check không trả kết quả sạch ({verdict}: {check_res.get('label')}) — chuyển sang đăng Riêng tư để tránh bị chặn công khai.",
-                    flush=True,
-                )
-
-    if not verified_clean:
-        if on_progress:
-            on_progress("Chưa xác nhận xong bản quyền — tự chuyển sang đăng Riêng tư để kiểm tra an toàn...")
-        res = _yt_upload_raw(video_mp4, thumb_jpg, title, description, tags, privacy="private")
-        res["privacyStatus"] = "private"
-        if check_res:
-            res["copyright"] = check_res
-        return res
-
-    # Compute golden-hour schedule when requested
-    sched_vn = schedule_vn
-    sched_ts = 0
-    wait_s = 0.0
-    if mode == "golden_hour" and not sched_vn and str(golden_slot or "auto").lower() != "now":
-        sched_vn, sched_ts, wait_s = next_golden_hour_vn(golden_slot)
-    elif sched_vn:
-        tz_vn = timezone(timedelta(hours=7))
-        target = datetime.strptime(sched_vn, "%Y-%m-%d %H:%M").replace(tzinfo=tz_vn)
-        sched_ts = int(target.timestamp())
-        wait_s = max(0.0, (target - datetime.now(tz_vn)).total_seconds())
-
-    if sched_vn and wait_s > 0:
-        if stage_dir is not None and wait_s > max_inline_wait_s:
-            stage_dir.mkdir(parents=True, exist_ok=True)
-            staged_mp4 = stage_dir / "video.mp4"
-            staged_jpg = stage_dir / "thumbnail.jpg"
-            shutil.copy2(video_mp4, staged_mp4)
-            if thumb_jpg and thumb_jpg.exists():
-                shutil.copy2(thumb_jpg, staged_jpg)
-            meta = {
-                "title": title[:100],
-                "description": description,
-                "tags": tags[:470],
-                "scheduled_vn": sched_vn,
-                "scheduled_ts": sched_ts,
-                "copyright": check_res or {"verdict": "clean", "label": "Sạch bản quyền"},
-            }
-            (stage_dir / "publish_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
-            if on_progress:
-                on_progress(f"Sạch bản quyền! Đã hẹn tự đăng khung giờ vàng {sched_vn} giờ VN (tắt chuông).")
-            print(f"[GOLDEN_HOUR_STAGED] Sạch bản quyền -> lưu gói chờ tự đăng lúc {sched_vn} giờ VN (tắt chuông).", flush=True)
-            return {
-                "status": "scheduled_golden_hour",
-                "video_id": "",
-                "url": "",
-                "privacyStatus": "scheduled",
-                "scheduled_vn": sched_vn,
-                "scheduled_ts": sched_ts,
-                "copyright": check_res or {"verdict": "clean", "label": "Sạch bản quyền"},
-            }
-        if on_progress:
-            on_progress(f"Sạch bản quyền! Đang đợi tới khung giờ vàng {sched_vn} giờ VN để đăng công khai (tắt chuông)...")
-        print(f"[SCHEDULER] Đợi tới {sched_vn} giờ VN ({int(wait_s)}s) rồi up 1 phát --privacy public --no-notify...", flush=True)
-        time.sleep(wait_s)
+    req_mode = str(privacy or "private").strip().lower()
+    if req_mode != "private":
+        print(f"[POLICY_PRIVATE_ONLY] Chuyển chế độ '{req_mode}' -> 'private' (chỉ đăng riêng tư để chủ kênh tự duyệt trong YouTube Studio).", flush=True)
 
     if on_progress:
-        on_progress("Đã qua test bản quyền! Đang đăng công khai (tắt thông báo người đăng ký cũ)...")
-    res = _yt_upload_raw(video_mp4, thumb_jpg, title, description, tags, privacy="public")
-    res["privacyStatus"] = "public"
-    pub_id = str(res.get("video_id") or "")
-    if pub_id and need_pretest:
+        on_progress("Đang đăng 1 bản Riêng tư duy nhất lên YouTube để test (tắt thông báo, không tự công khai)...")
+
+    res = _yt_upload_raw(
+        video_mp4, thumb_jpg, title, description, tags,
+        privacy="private",
+        upload_marker=upload_marker,
+    )
+    vid = str(res.get("video_id") or "")
+    res["privacyStatus"] = str(res.get("privacyStatus") or "private")
+    res["publishAt"] = str(res.get("publishAt") or "")
+    res["studio_url"] = res.get("studio_url") or (f"https://studio.youtube.com/video/{vid}/edit" if vid else "")
+    res["url"] = res.get("url") or (f"https://youtu.be/{vid}" if vid else "")
+
+    if vid:
         if on_progress:
-            on_progress("Đang xác minh lại bản công khai trên YouTube (60 giây)...")
-        post_cr = check_copyright_youtube(pub_id, wait_s=120, min_wait_s=60)
-        if str(post_cr.get("verdict") or "") in ("rejected", "blocked_vn", "blocked_some", "removed"):
-            delete_youtube_video(pub_id)
-            raise CopyrightBlockedError(str(post_cr.get("label") or "Video dính bản quyền YouTube"), post_cr)
-        if str(post_cr.get("verdict") or "") == "clean":
-            check_res = post_cr
-    if check_res:
-        res["copyright"] = check_res
+            on_progress("Đang đọc trạng thái xử lý & giới hạn lãnh thổ từ YouTube (không tự xóa, không tự công khai)...")
+        cr = check_copyright_youtube(vid, wait_s=300, min_wait_s=60)
+        res["copyright"] = cr
+        if cr.get("privacy"):
+            res["privacyStatus"] = str(cr["privacy"])
+        if cr.get("publish_at") is not None:
+            res["publishAt"] = str(cr.get("publish_at") or "")
+        if cr.get("channel_id") and not res.get("channel_id"):
+            res["channel_id"] = str(cr["channel_id"])
+        if cr.get("channel_title") and not res.get("channel_title"):
+            res["channel_title"] = str(cr["channel_title"])
+        # Preserve MP4 if YouTube rejected/failed processing so the owner still has the rendered file!
+        if str(cr.get("verdict") or "") == "rejected":
+            _stage_rescue_copy(video_mp4, thumb_jpg, stage_dir, {
+                "title": title[:100],
+                "video_id": vid,
+                "studio_url": res["studio_url"],
+                "verdict": cr.get("verdict"),
+                "reason": cr.get("label") or cr.get("reason") or "YouTube từ chối video",
+                "saved_at": datetime.now(timezone(timedelta(hours=7))).strftime("%H:%M %d/%m/%Y"),
+            })
     return res
 
 
@@ -1486,20 +1610,22 @@ def cleanup_if_full_series(
 ) -> dict[str, Any]:
     """
     Delete heavy local video/raw/work files ONLY when the anime is 100% FULL
-    (series_status == 'FINISHED' and total_episodes > 0 and done_up_to >= total_episodes).
-    Partial or still-airing series are NEVER deleted.
+    (series_status == 'FINISHED', total_episodes > 0, contiguous done_up_to >= total_episodes, AND zero missing_eps).
+    Partial, missing-middle, or still-airing series are NEVER deleted.
     """
     import shutil
 
     status = str(record.get("series_status") or "").upper()
     total_eps = int(record.get("total_episodes") or 0)
     done_up_to = int(record.get("done_up_to") or record.get("episodes") or 0)
+    missing_eps = list(record.get("missing_eps") or [])
 
-    if status != "FINISHED" or total_eps <= 0 or done_up_to < total_eps:
+    if missing_eps or status != "FINISHED" or total_eps <= 0 or done_up_to < total_eps:
+        miss_txt = f", thiếu tập {missing_eps}" if missing_eps else ""
         return {
             "cleaned": False,
             "freed_mb": 0.0,
-            "reason": f"Chưa full trọn bộ ({done_up_to}/{total_eps or '?'} tập, trạng thái {status or 'chưa rõ'}) — giữ lại để theo dõi tập mới.",
+            "reason": f"Chưa đủ trọn bộ liên tục ({done_up_to}/{total_eps or '?'} tập{miss_txt}, trạng thái {status or 'chưa rõ'}) — giữ lại tệp để nối tập thiếu.",
         }
 
     if require_uploaded and not record.get("youtube_url"):

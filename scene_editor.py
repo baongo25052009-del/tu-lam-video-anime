@@ -376,6 +376,43 @@ def _merge_spans(clips, blackouts=None):
     return out
 
 
+def _available_event_spans(sb, n: int, beat: dict, min_lo: float = 0.0) -> list[tuple[float, float]]:
+    """Compute all clean, unused, non-blackout footage inside beat n's event boundary."""
+    blackouts = sb.get("blackouts", []) if sb else []
+    is_fb = bool(beat.get("flashback") or beat.get("is_intro"))
+    floor_lo = 0.0 if is_fb else max(0.0, float(min_lo))
+    if sb is not None and 1 <= n <= len(sb.get("beats") or []):
+        beats = sb.get("beats") or []
+        src_dur = float(sb.get("source_duration") or 0.0)
+        lo, hi = floor_lo, max(src_dur - 1.0, 0.0)
+        if not is_fb:
+            prev = next((b for b in reversed(beats[:n - 1]) if not b.get("flashback") and not b.get("is_intro") and b.get("clips")), None)
+            nxt = next((b for b in beats[n:] if not b.get("flashback") and not b.get("is_intro") and b.get("clips")), None)
+            if prev:
+                lo = max(lo, max(float(c["end"]) for c in prev["clips"]) + 0.05)
+            if nxt:
+                hi = min(hi, min(float(c["start"]) for c in nxt["clips"]) - 0.05)
+        # Never jump across an OP/ED blackout into another act or post-ED preview!
+        if beat.get("clips"):
+            c_lo = min(float(c["start"]) for c in beat["clips"])
+            c_hi = max(float(c["end"]) for c in beat["clips"])
+            for bx, by in blackouts:
+                bx, by = float(bx), float(by)
+                if by <= c_lo:
+                    lo = max(lo, by)
+                elif bx >= c_hi:
+                    hi = min(hi, bx)
+        if hi - lo > 0.4:
+            spans = _merge_spans([{"start": lo, "end": hi}], blackouts)
+            if spans:
+                return spans
+    clamped = [
+        {"start": max(floor_lo, float(c["start"])), "end": float(c["end"])}
+        for c in (beat.get("clips") or []) if float(c["end"]) > max(floor_lo, float(c["start"])) + 0.25
+    ]
+    return _merge_spans(clamped, blackouts)
+
+
 def _rescue_nearby(sb, entry, timed, min_lo: float = 0.0):
     """Last-resort recovery for a beat whose own clips are slightly shorter than its TTS voiceover.
     Expands ONLY into unused non-blackout footage between neighboring beats (never crosses neighbors).
@@ -401,21 +438,10 @@ def _rescue_nearby(sb, entry, timed, min_lo: float = 0.0):
             except ValueError:
                 pass
         # Tier 2: full unused gap between previous beat end and next beat start (still zero-repeat!)
-        beats = sb.get("beats") or []
-        src_dur = float(sb.get("source_duration") or 0.0)
-        lo, hi = floor_lo, max(src_dur - 1.0, 0.0)
-        if not is_fb:
-            prev = next((b for b in reversed(beats[:n - 1]) if not b.get("flashback") and not b.get("is_intro") and b.get("clips")), None)
-            nxt = next((b for b in beats[n:] if not b.get("flashback") and not b.get("is_intro") and b.get("clips")), None)
-            if prev:
-                lo = max(lo, max(float(c["end"]) for c in prev["clips"]) + 0.05)
-            if nxt:
-                hi = min(hi, min(float(c["start"]) for c in nxt["clips"]) - 0.05)
-        if hi - lo > 0.5:
-            spans = _merge_spans([{"start": lo, "end": hi}], blackouts)
-            if spans:
-                b_copy = {**beat, "clips": [{"start": a, "end": b} for a, b in spans]}
-                return _fit_phrases(b_copy, phrases, rows, spans, timed, context=True)
+        spans = _available_event_spans(sb, n, beat, min_lo=floor_lo)
+        if spans:
+            b_copy = {**beat, "clips": [{"start": a, "end": b} for a, b in spans]}
+            return _fit_phrases(b_copy, phrases, rows, spans, timed, context=True)
     raise ValueError(f"Đoạn {n} không đủ hình liền kề ngoài OP/ED để bù thời lượng lời.")
 
 
@@ -453,7 +479,7 @@ def _source_rows(sb, index, cuts, timed):
     return windows
 
 
-def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *, sb=None, min_lo: float = 0.0):
+def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *, sb=None, min_lo: float = 0.0, resynth_beat=None):
     """Commit good beats once. Ask for missing IDs only, keeping the same row numbers."""
     rows, finished, problems, sheets = {}, {}, {}, {}
     provider = "storyboard"
@@ -513,13 +539,53 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
             try:
                 finished[n] = _review_only(entry, timed)
             except ValueError as error:
+                rescued = False
                 if sb is not None:
                     try:
                         finished[n] = _rescue_nearby(sb, entry, timed, min_lo=running_lo)
                         print(f"[SCENE_RESCUE] Đoạn {n}: đã tự mở rộng cảnh liền kề an toàn (không trùng/không OP-ED).", flush=True)
+                        rescued = True
                     except ValueError:
-                        raise ValueError(f"Không thể ghép lời với hình nguồn ở đoạn {n}: {error}") from exc
-                else:
+                        pass
+                # Firefly 26.4 regression recovery: when real non-blackout footage in this event is
+                # physically shorter than spoken audio, tighten/rewrite ONLY this beat grounded in visual
+                # evidence + dialogue, re-synthesize ONLY this beat's voice, and re-fit cleanly!
+                if not rescued and resynth_beat is not None:
+                    avail_spans = _available_event_spans(sb, n, beat, min_lo=running_lo)
+                    avail_sec = sum(b - a for a, b in avail_spans)
+                    if avail_spans and avail_sec >= 1.8:
+                        target_speech_sec = max(1.8, avail_sec / 0.82 - 0.12)
+                        max_words = max(8, int(target_speech_sec * 3.7))
+                        res = resynth_beat(n, beat, avail_spans, target_speech_sec, max_words, subs)
+                        if res:
+                            new_phrases, new_timed_rows = res
+                            if new_phrases and new_timed_rows:
+                                # Update timed dict for beat n with exact re-measured durations
+                                for k in [k for k in list(timed.keys()) if k.startswith(f"{n}.")]:
+                                    del timed[k]
+                                for row_t in new_timed_rows:
+                                    timed[row_t["phrase_id"]] = row_t
+                                new_rows = [
+                                    dict(id=row_t["phrase_id"], shots=[], visible="Cảnh đã rút gọn lời khớp đúng hình nguồn.", role="action")
+                                    for row_t in new_timed_rows
+                                ]
+                                b_tight = {
+                                    **beat,
+                                    "text": " ".join(new_phrases),
+                                    "clips": [{"start": a, "end": b} for a, b in avail_spans],
+                                    "beat_rewritten_for_footage": True,
+                                }
+                                fitted = _fit_phrases(b_tight, new_phrases, new_rows, avail_spans, timed, context=True)
+                                for f_row in fitted:
+                                    f_row["beat_rewritten_for_footage"] = True
+                                finished[n] = fitted
+                                print(
+                                    f"[SCENE_TIGHTEN] Đoạn {n}: nguồn sạch chỉ có {avail_sec:.2f}s -> "
+                                    f"đã rút gọn & đọc lại riêng đoạn {n} ({len(new_phrases)} cụm, khớp 100% không lặp hình).",
+                                    flush=True,
+                                )
+                                rescued = True
+                if not rescued:
                     raise ValueError(f"Không thể ghép lời với hình nguồn ở đoạn {n}: {error}") from exc
         if not is_fb:
             ends = [float(c["end"]) for b in finished[n] for c in b.get("clips") or []]
@@ -528,7 +594,7 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
     return [b for n, *_ in entries for b in finished[n]], provider
 
 
-def match_storyboard(router, sb, source, work_dir, subs, timed, progress=None):
+def match_storyboard(router, sb, source, work_dir, subs, timed, progress=None, *, resynth_beat=None):
     stat = source.stat()
     signature = hashlib.sha256(json.dumps([EDIT_VERSION, str(source.resolve()), stat.st_size, stat.st_mtime_ns,
                                           sb["beats"], [b["audio_dur"] for b in timed.values()]],
@@ -566,7 +632,10 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                 chosen = json.loads(cache.read_text())["chosen"]
                 provider = "cache"
             else:
-                chosen, provider = _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, sb=sb, min_lo=committed_end)
+                chosen, provider = _choose_batch(
+                    router, entries, source, folder, pool, subs, timed, prompt,
+                    sb=sb, min_lo=committed_end, resynth_beat=resynth_beat,
+                )
                 tmp = cache.with_suffix(".tmp")
                 tmp.write_text(json.dumps({"chosen":chosen}, ensure_ascii=False))
                 tmp.replace(cache)

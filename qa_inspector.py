@@ -1,0 +1,309 @@
+#!/usr/bin/env python3
+"""
+Akame Studio — Independent Voice/Audio ASR & Visual QA Inspector (P2).
+
+Code-first, 0-VND verification gate covering:
+  1. Audio & ASR QA: silence gaps, clipping/distortion, loudness/LRA, tail-sentence cutoff,
+     and optional local faster-whisper transcript vs intended script (proper nouns & recall).
+  2. Visual QA: 2K 1440p check, zero subtitle streams, black-frame detection (`blackdetect`),
+     bottom-strip hardsub detection heuristic, and per-phrase frame alignment report verification.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+from typing import Any
+
+from PIL import Image, ImageFilter, ImageStat
+
+
+def _run_cmd(cmd: list[str], timeout: int = 180) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=timeout)
+
+
+def _extract_proper_nouns(text: str) -> list[str]:
+    """Extract likely character/place proper nouns (capitalized tokens not at sentence start)."""
+    nouns: set[str] = set()
+    for sent in re.split(r"[.!?…\n]+", str(text or "")):
+        words = [w.strip(".,;:!?\"'()[]{}-—") for w in sent.strip().split()]
+        for w in words[1:]:
+            if len(w) >= 3 and w[0].isupper() and any(ch.islower() for ch in w[1:]):
+                nouns.add(w)
+    return sorted(nouns)
+
+
+def _tokenize_vi(text: str) -> list[str]:
+    return re.findall(r"[0-9A-Za-zÀ-ỹ]+", str(text or "").lower())
+
+
+def audit_audio_and_asr(
+    video_mp4: Path,
+    timed_sb: dict[str, Any] | None = None,
+    *,
+    run_asr: bool = False,
+    whisper_model: str = "tiny",
+) -> dict[str, Any]:
+    """Independent audio integrity + optional ASR verification against intended narration."""
+    video_mp4 = Path(video_mp4)
+    if not video_mp4.is_file():
+        return {"passed": False, "error": f"Không tìm thấy tệp video: {video_mp4}"}
+
+    issues: list[dict[str, Any]] = []
+    metrics: dict[str, Any] = {}
+
+    # 1. Probe audio stream & duration
+    pr = _run_cmd([
+        "ffprobe", "-v", "quiet", "-print_format", "json",
+        "-show_format", "-show_streams", str(video_mp4),
+    ], timeout=30)
+    meta = json.loads(pr.stdout or "{}") if pr.returncode == 0 else {}
+    streams = meta.get("streams") or []
+    a_streams = [s for s in streams if s.get("codec_type") == "audio"]
+    vid_dur = float((meta.get("format") or {}).get("duration") or 0.0)
+    metrics["audio_streams"] = len(a_streams)
+    metrics["duration_sec"] = round(vid_dur, 2)
+    if len(a_streams) != 1:
+        issues.append({"type": "audio_stream_count", "severity": "error", "detail": f"Có {len(a_streams)} luồng âm thanh (yêu cầu đúng 1)."})
+
+    # 2. Silencedetect + Volumedetect (clipping / dead air)
+    r_vol = _run_cmd([
+        "ffmpeg", "-nostdin", "-v", "info", "-i", str(video_mp4),
+        "-vn", "-af", "silencedetect=noise=-34dB:d=1.6,volumedetect",
+        "-f", "null", "-",
+    ], timeout=120)
+    stderr = r_vol.stderr or ""
+    silences = []
+    for end_s, dur_s in re.findall(r"silence_end:\s*([0-9.]+)\s*\|\s*silence_duration:\s*([0-9.]+)", stderr):
+        e_f, d_f = float(end_s), float(dur_s)
+        s_f = max(0.0, round(e_f - d_f, 2))
+        if d_f >= 1.6 and s_f > 0.4 and e_f < max(0.0, vid_dur - 0.5):
+            silences.append({"start": s_f, "end": round(e_f, 2), "duration": round(d_f, 2)})
+            issues.append({
+                "type": "long_silence",
+                "severity": "warning",
+                "timestamp": s_f,
+                "detail": f"Khoảng lặng {d_f:.1f}s tại {s_f:.1f}s–{e_f:.1f}s",
+            })
+    m_mean = re.search(r"mean_volume:\s*([-\d.]+)\s*dB", stderr)
+    m_max = re.search(r"max_volume:\s*([-\d.]+)\s*dB", stderr)
+    mean_db = float(m_mean.group(1)) if m_mean else None
+    max_db = float(m_max.group(1)) if m_max else None
+    metrics["silence_count"] = len(silences)
+    metrics["silences"] = silences[:20]
+    metrics["mean_volume_db"] = mean_db
+    metrics["max_volume_db"] = max_db
+    if max_db is not None and max_db >= -0.1:
+        issues.append({"type": "clipping_risk", "severity": "warning", "detail": f"Âm đỉnh {max_db:.1f} dB có nguy cơ méo/rè tiếng."})
+    if mean_db is not None and mean_db < -28.0:
+        issues.append({"type": "too_quiet", "severity": "warning", "detail": f"Âm lượng trung bình quá nhỏ ({mean_db:.1f} dB)."})
+
+    # 3. Tail-sentence cutoff check against timed storyboard
+    beats = (timed_sb or {}).get("beats") or []
+    intended_text = " ".join(str(b.get("text") or "").strip() for b in beats if isinstance(b, dict)).strip()
+    if beats and vid_dur > 0:
+        last_end = float(beats[-1].get("audio_end") or 0.0)
+        tail_delta = round(vid_dur - last_end, 3)
+        metrics["tail_delta_sec"] = tail_delta
+        if last_end > 0 and tail_delta < -0.15:
+            issues.append({
+                "type": "tail_cutoff",
+                "severity": "error",
+                "timestamp": round(vid_dur, 2),
+                "detail": f"Video kết thúc sớm hơn câu cuối {-tail_delta:.2f}s (nguy cơ mất chữ cuối).",
+            })
+
+    # 4. Optional local ASR comparison (faster-whisper, 0 VND)
+    asr_report: dict[str, Any] = {"ran": False, "reason": "disabled"}
+    if run_asr and intended_text:
+        try:
+            from faster_whisper import WhisperModel
+
+            model = WhisperModel(whisper_model, device="cpu", compute_type="int8")
+            segs, _ = model.transcribe(str(video_mp4), language="vi", vad_filter=True)
+            hyp_text = " ".join(s.text.strip() for s in segs if s.text.strip())
+            ref_toks = _tokenize_vi(intended_text)
+            hyp_toks = set(_tokenize_vi(hyp_text))
+            overlap = round(sum(1 for t in ref_toks if t in hyp_toks) / max(1, len(ref_toks)), 3)
+            proper_nouns = _extract_proper_nouns(intended_text)
+            missed_nouns = [n for n in proper_nouns if n.lower() not in hyp_text.lower()]
+            last_sent = str(beats[-1].get("text") or "") if beats else ""
+            last_toks = _tokenize_vi(last_sent)
+            tail_recall = round(sum(1 for t in last_toks if t in hyp_toks) / max(1, len(last_toks)), 3) if last_toks else None
+            asr_report = {
+                "ran": True,
+                "word_overlap": overlap,
+                "tail_recall": tail_recall,
+                "proper_nouns_total": len(proper_nouns),
+                "proper_nouns_missed": missed_nouns[:15],
+                "transcript_preview": hyp_text[:300],
+            }
+            if overlap < 0.45:
+                issues.append({"type": "asr_low_overlap", "severity": "warning", "detail": f"Độ khớp ASR với kịch bản thấp ({overlap:.0%})."})
+            if tail_recall is not None and tail_recall < 0.35:
+                issues.append({"type": "asr_tail_missing", "severity": "warning", "detail": f"Câu cuối chỉ khớp ASR {tail_recall:.0%} — kiểm tra ngắt lời cuối."})
+        except Exception as exc:
+            asr_report = {"ran": False, "reason": f"ASR skipped: {str(exc)[:120]}"}
+
+    metrics["asr"] = asr_report
+    hard_errors = [i for i in issues if i.get("severity") == "error"]
+    return {
+        "passed": len(hard_errors) == 0,
+        "metrics": metrics,
+        "issues": issues,
+    }
+
+
+def _bottom_strip_edge_score(img: Image.Image) -> float:
+    """Estimate high-contrast horizontal/text edge density in the bottom 16% subtitle zone."""
+    w, h = img.size
+    strip = img.crop((int(w * 0.12), int(h * 0.80), int(w * 0.88), int(h * 0.96))).convert("L")
+    edges = strip.filter(ImageFilter.FIND_EDGES)
+    mean_edge = ImageStat.Stat(edges).mean[0]
+    # Also check high-brightness pixel ratio typical of white hardsubs
+    bright = sum(1 for px in strip.tobytes() if px >= 235) / max(1, strip.width * strip.height)
+    return round(mean_edge * (1.0 + 4.0 * bright), 2)
+
+
+def audit_visual_frames(
+    video_mp4: Path,
+    frame_alignment_json: Path | None = None,
+    *,
+    expect_width: int = 2560,
+    expect_height: int = 1440,
+) -> dict[str, Any]:
+    """Independent visual QA: resolution, 0 subtitle streams, black frames, hardsub zone, frame alignment."""
+    video_mp4 = Path(video_mp4)
+    if not video_mp4.is_file():
+        return {"passed": False, "error": f"Không tìm thấy tệp video: {video_mp4}"}
+
+    issues: list[dict[str, Any]] = []
+    metrics: dict[str, Any] = {}
+
+    pr = _run_cmd([
+        "ffprobe", "-v", "quiet", "-print_format", "json",
+        "-show_format", "-show_streams", str(video_mp4),
+    ], timeout=30)
+    meta = json.loads(pr.stdout or "{}") if pr.returncode == 0 else {}
+    streams = meta.get("streams") or []
+    v = next((s for s in streams if s.get("codec_type") == "video"), {})
+    subs_cnt = sum(1 for s in streams if s.get("codec_type") == "subtitle")
+    dur = float((meta.get("format") or {}).get("duration") or 0.0)
+    w, h = int(v.get("width") or 0), int(v.get("height") or 0)
+    metrics.update({"width": w, "height": h, "subtitle_streams": subs_cnt, "duration_sec": round(dur, 2)})
+
+    if subs_cnt > 0:
+        issues.append({"type": "subtitle_stream_present", "severity": "error", "detail": f"Phát hiện {subs_cnt} luồng phụ đề (yêu cầu 0)."})
+    if expect_width and expect_height and (w != expect_width or h != expect_height):
+        issues.append({"type": "resolution_mismatch", "severity": "warning", "detail": f"Độ phân giải {w}x{h} khác mục tiêu {expect_width}x{expect_height}."})
+
+    # 1. Black frame detection (ignore tiny <0.45s fade or very start/end 0.3s)
+    r_blk = _run_cmd([
+        "ffmpeg", "-nostdin", "-v", "info", "-i", str(video_mp4),
+        "-an", "-vf", "blackdetect=d=0.45:pix_th=0.08",
+        "-f", "null", "-",
+    ], timeout=120)
+    blacks = []
+    for bs, be, bd in re.findall(r"black_start:([0-9.]+)\s+black_end:([0-9.]+)\s+black_duration:([0-9.]+)", r_blk.stderr or ""):
+        bs_f, be_f, bd_f = float(bs), float(be), float(bd)
+        is_interior = bs_f > 0.3 and be_f < max(0.0, dur - 0.3)
+        if (bd_f >= 0.45 and is_interior) or bd_f >= 1.5:
+            blacks.append({"start": round(bs_f, 2), "end": round(be_f, 2), "duration": round(bd_f, 2)})
+            issues.append({
+                "type": "black_frame",
+                "severity": "error" if bd_f >= 1.2 else "warning",
+                "timestamp": round(bs_f, 2),
+                "detail": f"Khung hình đen {bd_f:.2f}s tại {bs_f:.2f}s–{be_f:.2f}s",
+            })
+    metrics["black_segments"] = blacks
+
+    # 2. Sample 8 frames for bottom-strip hardsub heuristic
+    hardsub_scores: list[dict[str, Any]] = []
+    if dur >= 2.0 and shutil.which("ffmpeg"):
+        stamps = [round(dur * (i + 0.5) / 8, 2) for i in range(8)]
+        import tempfile
+        with tempfile.TemporaryDirectory(prefix="akame-vqa-") as td:
+            for idx, ts in enumerate(stamps):
+                fp = Path(td) / f"f_{idx}.jpg"
+                rr = _run_cmd([
+                    "ffmpeg", "-nostdin", "-y", "-v", "error", "-ss", str(ts),
+                    "-i", str(video_mp4), "-frames:v", "1", "-vf", "scale=640:360", str(fp),
+                ], timeout=25)
+                if rr.returncode == 0 and fp.is_file():
+                    with Image.open(fp) as im:
+                        sc = _bottom_strip_edge_score(im)
+                        hardsub_scores.append({"ts": ts, "score": sc})
+    high_sub_frames = [x for x in hardsub_scores if x["score"] >= 58.0]
+    metrics["hardsub_probe"] = hardsub_scores
+    if len(high_sub_frames) >= 4:
+        issues.append({
+            "type": "possible_hardsub",
+            "severity": "warning",
+            "timestamps": [x["ts"] for x in high_sub_frames],
+            "detail": f"Nghi ngờ chữ/phụ đề cứng ở vùng đáy ({len(high_sub_frames)}/8 khung vượt ngưỡng).",
+        })
+
+    # 3. Frame alignment report audit
+    if frame_alignment_json and Path(frame_alignment_json).is_file():
+        try:
+            fa = json.loads(Path(frame_alignment_json).read_text(encoding="utf-8"))
+            metrics["frame_alignment"] = {
+                "checked": fa.get("checked"),
+                "total_phrases": fa.get("total_phrases"),
+                "passed": fa.get("passed", True),
+                "mismatches": fa.get("mismatches") or [],
+            }
+            if not fa.get("passed", True):
+                for mm in (fa.get("mismatches") or [])[:5]:
+                    issues.append({
+                        "type": "frame_mismatch",
+                        "severity": "error",
+                        "timestamp": mm.get("output_sec"),
+                        "detail": f"Lệch hình câu {mm.get('phrase_id')} tại {mm.get('output_sec')}s (nguồn {mm.get('source_sec')}s).",
+                    })
+        except Exception as exc:
+            issues.append({"type": "alignment_unreadable", "severity": "warning", "detail": str(exc)[:120]})
+
+    hard_errors = [i for i in issues if i.get("severity") == "error"]
+    return {
+        "passed": len(hard_errors) == 0,
+        "metrics": metrics,
+        "issues": issues,
+    }
+
+
+def run_full_qa(
+    video_mp4: Path,
+    timed_sb: dict[str, Any] | None = None,
+    frame_alignment_json: Path | None = None,
+    *,
+    run_asr: bool = False,
+) -> dict[str, Any]:
+    """Run independent audio + visual QA and return combined structured report."""
+    audio_qa = audit_audio_and_asr(video_mp4, timed_sb, run_asr=run_asr)
+    visual_qa = audit_visual_frames(video_mp4, frame_alignment_json)
+    return {
+        "passed": bool(audio_qa.get("passed") and visual_qa.get("passed")),
+        "audio": audio_qa,
+        "visual": visual_qa,
+    }
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Akame Studio Independent Audio/Visual QA Inspector")
+    ap.add_argument("--video", required=True)
+    ap.add_argument("--storyboard", default="")
+    ap.add_argument("--alignment", default="")
+    ap.add_argument("--asr", action="store_true")
+    args = ap.parse_args()
+    sb = json.loads(Path(args.storyboard).read_text(encoding="utf-8")) if args.storyboard and Path(args.storyboard).is_file() else None
+    align = Path(args.alignment) if args.alignment else None
+    rep = run_full_qa(Path(args.video), sb, align, run_asr=args.asr)
+    print(json.dumps(rep, indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

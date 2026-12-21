@@ -637,19 +637,95 @@ def cmd_upload(args: argparse.Namespace) -> None:
         else:
             thumb_result = _upload_thumbnail(access_token, video_id, thumb_path)
 
+    verified = _verify_uploaded_video(access_token, video_id)
+    v_snip = verified.get("snippet") or result_payload.get("snippet") or {}
+    v_stat = verified.get("status") or result_payload.get("status") or {}
+
     output = {
         "status": "uploaded",
         "video_id": video_id,
         "url": f"https://youtu.be/{video_id}",
         "studio_url": f"https://studio.youtube.com/video/{video_id}/edit",
-        "title": result_payload.get("snippet", {}).get("title", args.title),
-        "privacyStatus": result_payload.get("status", {}).get("privacyStatus"),
-        "publishAt": result_payload.get("status", {}).get("publishAt"),
+        "title": v_snip.get("title", args.title),
+        "channel_id": v_snip.get("channelId", ""),
+        "channel_title": v_snip.get("channelTitle", ""),
+        "privacyStatus": v_stat.get("privacyStatus", privacy),
+        "publishAt": v_stat.get("publishAt") or "",
+        "uploadStatus": v_stat.get("uploadStatus", ""),
+        "verified": bool(verified),
     }
     if thumb_result is not None:
         output["thumbnail"] = thumb_result
 
     print(json.dumps(output, indent=2, ensure_ascii=False))
+
+
+def _verify_uploaded_video(access_token: str, video_id: str) -> dict:
+    """Read back the uploaded video from YouTube Data API to verify channel, privacyStatus, and publishAt."""
+    url = f"https://www.googleapis.com/youtube/v3/videos?part=snippet,status&id={urllib.parse.quote(video_id)}"
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {access_token}"}, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            items = json.loads(resp.read().decode("utf-8")).get("items") or []
+            return items[0] if items else {}
+    except Exception:
+        return {}
+
+
+def cmd_find_recent(args: argparse.Namespace) -> None:
+    """Reconcile recently uploaded videos on the authorized channel before retrying an interrupted upload."""
+    _bootstrap_env_files()
+    token = _get_valid_access_token()
+    ch_url = f"{YOUTUBE_CHANNELS_URL}?part=snippet,contentDetails&mine=true"
+    req = urllib.request.Request(ch_url, headers={"Authorization": f"Bearer {token}"}, method="GET")
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        ch_items = json.loads(resp.read().decode("utf-8")).get("items") or []
+    if not ch_items:
+        print(json.dumps({"found": False, "matches": []}, ensure_ascii=False))
+        return
+    ch = ch_items[0]
+    uploads_pl = ((ch.get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads") or ""
+    if not uploads_pl:
+        print(json.dumps({"found": False, "matches": []}, ensure_ascii=False))
+        return
+
+    pl_url = (
+        "https://www.googleapis.com/youtube/v3/playlistItems"
+        f"?part=contentDetails&playlistId={urllib.parse.quote(uploads_pl)}&maxResults={max(1, min(30, int(args.limit)))}"
+    )
+    req2 = urllib.request.Request(pl_url, headers={"Authorization": f"Bearer {token}"}, method="GET")
+    with urllib.request.urlopen(req2, timeout=20) as resp:
+        pl_items = json.loads(resp.read().decode("utf-8")).get("items") or []
+    vids = [it["contentDetails"]["videoId"] for it in pl_items if (it.get("contentDetails") or {}).get("videoId")]
+    matches = []
+    if vids:
+        v_url = f"https://www.googleapis.com/youtube/v3/videos?part=snippet,status&id={urllib.parse.quote(','.join(vids))}"
+        req3 = urllib.request.Request(v_url, headers={"Authorization": f"Bearer {token}"}, method="GET")
+        with urllib.request.urlopen(req3, timeout=20) as resp:
+            v_items = json.loads(resp.read().decode("utf-8")).get("items") or []
+        marker = (args.marker or "").strip()
+        title_q = (args.title or "").strip().lower()
+        for it in v_items:
+            snip = it.get("snippet") or {}
+            stat = it.get("status") or {}
+            desc = str(snip.get("description") or "")
+            tit = str(snip.get("title") or "")
+            hit = (bool(marker) and marker in desc) or (not marker and bool(title_q) and tit.strip().lower() == title_q)
+            if hit:
+                vid = it["id"]
+                matches.append({
+                    "video_id": vid,
+                    "url": f"https://youtu.be/{vid}",
+                    "studio_url": f"https://studio.youtube.com/video/{vid}/edit",
+                    "title": tit,
+                    "channel_id": snip.get("channelId", ""),
+                    "channel_title": snip.get("channelTitle", ""),
+                    "privacyStatus": stat.get("privacyStatus", ""),
+                    "publishAt": stat.get("publishAt") or "",
+                    "uploadStatus": stat.get("uploadStatus", ""),
+                    "publishedAt": snip.get("publishedAt", ""),
+                })
+    print(json.dumps({"found": bool(matches), "matches": matches}, indent=2, ensure_ascii=False))
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -692,13 +768,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_upload.add_argument("--no-notify", action="store_true", help="Do not notify subscribers")
     p_upload.set_defaults(func=cmd_upload)
 
-    p_check = sub.add_parser("check", help="Read-only copyright/processing check (never changes privacy)")
+    p_recent = sub.add_parser("find-recent", help="Reconcile recently uploaded videos by run marker or title")
+    p_recent.add_argument("--marker", default="", help="Unique run/job marker in video description")
+    p_recent.add_argument("--title", default="", help="Exact title fallback if no marker")
+    p_recent.add_argument("--limit", type=int, default=15)
+    p_recent.set_defaults(func=cmd_find_recent)
+
+    p_check = sub.add_parser("check", help="Read-only processing/region/status check (never changes privacy)")
     p_check.add_argument("--video-id", required=True)
     p_check.add_argument("--wait", type=int, default=0, help="Max seconds to wait for YouTube processing")
-    p_check.add_argument("--min-wait", dest="min_wait", type=int, default=0, help="Min seconds to wait for Content ID scan before declaring clean")
+    p_check.add_argument("--min-wait", dest="min_wait", type=int, default=0, help="Min seconds to poll status")
     p_check.set_defaults(func=cmd_check)
 
-    p_del = sub.add_parser("delete", help="Delete a YouTube video (used to remove private copyright-test or blocked uploads)")
+    p_del = sub.add_parser("delete", help="Delete a YouTube video (manual owner tool only)")
     p_del.add_argument("--video-id", required=True)
     p_del.set_defaults(func=cmd_delete)
 
@@ -732,46 +814,143 @@ REASON_VI = {
 }
 
 
+def interpret_video_status(item: dict, video_id: str) -> dict:
+    """Pure parser for YouTube Data API v3 video resource.
+
+    Correctly separates:
+      - absent regionRestriction.allowed / .blocked keys vs empty arrays []
+      - upload/processing state vs territorial restriction vs rejection/claim vs unverified Studio Checks
+    Never labels uploadStatus=='processed' as 'Sạch bản quyền'.
+    """
+    snip = item.get("snippet") or {}
+    st = item.get("status") or {}
+    cd = item.get("contentDetails") or {}
+    rr = cd.get("regionRestriction")
+    rr = rr if isinstance(rr, dict) else {}
+    pd = item.get("processingDetails") or {}
+
+    upload_status = str(st.get("uploadStatus") or "")
+    proc_status = str(pd.get("processingStatus") or "")
+    rejection_reason = str(st.get("rejectionReason") or "")
+    failure_reason = str(st.get("failureReason") or "")
+    reason = rejection_reason or failure_reason
+
+    allowed_present = "allowed" in rr and rr["allowed"] is not None
+    blocked_present = "blocked" in rr and rr["blocked"] is not None
+    allowed = sorted(str(x).upper() for x in (rr.get("allowed") or [])) if allowed_present else None
+    blocked = sorted(str(x).upper() for x in (rr.get("blocked") or [])) if blocked_present else None
+
+    # 1. Territorial restriction semantics per YouTube Data API v3:
+    #    - allowed=[] (present & empty) => viewable NOWHERE (blocked worldwide)
+    #    - allowed=[...] (non-empty)    => viewable ONLY in listed regions
+    #    - blocked=[] (present & empty) => NO region blocked
+    #    - blocked=[...] (non-empty)    => blocked in listed regions
+    region_state = "unrestricted"
+    region_label = ""
+    if allowed_present:
+        if len(allowed or []) == 0:
+            region_state = "blocked_all"
+            region_label = "Giới hạn lãnh thổ: không có quốc gia nào được phép xem (allowed=[])"
+        elif "VN" not in (allowed or []):
+            region_state = "blocked_vn"
+            region_label = f"Giới hạn lãnh thổ: chỉ xem được ở {len(allowed or [])} vùng (không gồm Việt Nam)"
+        else:
+            region_state = "allowed_subset"
+            region_label = f"Giới hạn lãnh thổ: chỉ xem được ở {len(allowed or [])} vùng (có Việt Nam)"
+    elif blocked_present and len(blocked or []) > 0:
+        if "VN" in (blocked or []):
+            region_state = "blocked_vn"
+            region_label = f"Giới hạn lãnh thổ: bị chặn xem ở Việt Nam ({len(blocked or [])} vùng bị chặn)"
+        else:
+            region_state = "blocked_some"
+            region_label = f"Giới hạn lãnh thổ: bị chặn xem ở {len(blocked or [])} vùng"
+
+    # 2. Processing & upload state
+    if upload_status in ("rejected", "failed", "deleted"):
+        processing_state = upload_status
+    elif upload_status == "processed" and proc_status in ("", "succeeded"):
+        processing_state = "succeeded"
+    elif proc_status in ("failed", "terminated"):
+        processing_state = "failed"
+    elif upload_status in ("uploaded", "") or proc_status == "processing":
+        processing_state = "processing"
+    else:
+        processing_state = "unknown"
+
+    # 3. Claim/rejection state (Data API v3 does not expose Content ID claims directly!)
+    if upload_status == "rejected" and rejection_reason == "copyright":
+        claim_state = "rejected_copyright"
+    elif upload_status in ("rejected", "failed"):
+        claim_state = "rejected_other"
+    else:
+        claim_state = "unverified_needs_studio"
+
+    res = {
+        "video_id": video_id,
+        "studio_url": f"https://studio.youtube.com/video/{video_id}/edit",
+        "channel_id": str(snip.get("channelId") or ""),
+        "channel_title": str(snip.get("channelTitle") or ""),
+        "title": str(snip.get("title") or ""),
+        "upload_status": upload_status,
+        "processing_status": proc_status,
+        "processing_state": processing_state,
+        "region_state": region_state,
+        "claim_state": claim_state,
+        "auth_error": False,
+        "privacy": str(st.get("privacyStatus") or ""),
+        "publish_at": str(st.get("publishAt") or ""),
+        "reason": reason,
+        "blocked_regions": blocked if blocked is not None else [],
+        "allowed_regions": allowed if allowed is not None else [],
+        "allowed_present": allowed_present,
+        "blocked_present": blocked_present,
+    }
+
+    if processing_state in ("rejected", "failed", "deleted"):
+        res["verdict"] = "rejected"
+        res["label"] = f"YouTube từ chối/lỗi xử lý: {REASON_VI.get(reason, reason or processing_state)}"
+    elif region_state == "blocked_all":
+        res["verdict"] = "region_blocked_all"
+        res["label"] = region_label
+    elif region_state == "blocked_vn":
+        res["verdict"] = "region_blocked_vn"
+        res["label"] = region_label
+    elif region_state in ("blocked_some", "allowed_subset"):
+        res["verdict"] = "region_restricted"
+        res["label"] = region_label
+    elif processing_state == "succeeded":
+        res["verdict"] = "needs_studio_check"
+        res["label"] = "Đã xử lý trên YouTube · Cần xem mục Kiểm tra trong Studio"
+    elif processing_state == "processing":
+        res["verdict"] = "processing"
+        res["label"] = "YouTube đang xử lý video"
+    else:
+        res["verdict"] = "unknown"
+        res["label"] = "Chưa xác định trạng thái · Cần xem mục Kiểm tra trong Studio"
+    return res
+
+
 def _check_once(access_token: str, video_id: str) -> dict:
-    url = f"https://www.googleapis.com/youtube/v3/videos?part=status,contentDetails,processingDetails&id={urllib.parse.quote(video_id)}"
+    url = (
+        "https://www.googleapis.com/youtube/v3/videos"
+        f"?part=snippet,status,contentDetails,processingDetails&id={urllib.parse.quote(video_id)}"
+    )
     req = urllib.request.Request(url, headers={"Authorization": f"Bearer {access_token}"}, method="GET")
     with urllib.request.urlopen(req, timeout=30) as resp:
         payload = json.loads(resp.read().decode("utf-8"))
-    items = payload.get("items", [])
+    items = payload.get("items") or []
     if not items:
-        return {"verdict": "removed", "label": "Video đã bị gỡ hoặc không còn tồn tại", "video_id": video_id}
-    st = items[0].get("status", {})
-    rr = (items[0].get("contentDetails", {}) or {}).get("regionRestriction") or {}
-    pd = items[0].get("processingDetails") or {}
-    upload_status = st.get("uploadStatus", "")
-    proc_status = pd.get("processingStatus", "")
-    reason = st.get("rejectionReason") or st.get("failureReason") or ""
-    blocked = sorted(rr.get("blocked") or [])
-    allowed = sorted(rr.get("allowed") or [])
-    res = {
-        "video_id": video_id,
-        "upload_status": upload_status,
-        "processing_status": proc_status,
-        "privacy": st.get("privacyStatus", ""),
-        "reason": reason,
-        "blocked_regions": blocked,
-        "allowed_regions": allowed,
-    }
-    if upload_status in ("rejected", "failed", "deleted"):
-        res["verdict"] = "rejected"
-        res["label"] = f"YouTube chặn video: {REASON_VI.get(reason, reason or upload_status)}"
-    elif blocked or allowed:
-        vn_blocked = ("VN" in blocked) or (allowed and "VN" not in allowed)
-        res["verdict"] = "blocked_vn" if vn_blocked else "blocked_some"
-        where = "Việt Nam" if vn_blocked else f"{len(blocked)} nước"
-        res["label"] = f"Dính bản quyền: bị chặn xem ở {where}"
-    elif upload_status == "processed" and proc_status in ("", "succeeded"):
-        res["verdict"] = "clean"
-        res["label"] = "Sạch bản quyền"
-    else:
-        res["verdict"] = "processing"
-        res["label"] = "YouTube đang xử lý, chưa kiểm tra xong"
-    return res
+        return {
+            "verdict": "removed",
+            "processing_state": "deleted",
+            "region_state": "unknown",
+            "claim_state": "unknown",
+            "auth_error": False,
+            "label": "Video đã bị gỡ hoặc không còn tồn tại trên kênh",
+            "video_id": video_id,
+            "studio_url": f"https://studio.youtube.com/video/{video_id}/edit",
+        }
+    return interpret_video_status(items[0], video_id)
 
 
 def cmd_check(args: argparse.Namespace) -> None:
@@ -779,23 +958,51 @@ def cmd_check(args: argparse.Namespace) -> None:
     start_t = time.time()
     deadline = start_t + max(0, args.wait)
     min_deadline = start_t + max(0, min(args.min_wait, args.wait))
-    res: dict = {"verdict": "error", "label": "Không kiểm tra được bản quyền", "video_id": args.video_id}
+    res: dict = {
+        "verdict": "error",
+        "processing_state": "unknown",
+        "region_state": "unknown",
+        "claim_state": "unknown",
+        "auth_error": False,
+        "label": "Không kiểm tra được trạng thái video trên YouTube",
+        "video_id": args.video_id,
+        "studio_url": f"https://studio.youtube.com/video/{args.video_id}/edit",
+    }
     while True:
         try:
             token = _get_valid_access_token()
             res = _check_once(token, args.video_id)
         except urllib.error.HTTPError as exc:
-            res = {"verdict": "error", "label": f"Lỗi kiểm tra (HTTP {exc.code})", "video_id": args.video_id}
+            is_auth = exc.code in (401, 403)
+            res = {
+                "verdict": "auth_error" if is_auth else "error",
+                "processing_state": "unknown",
+                "region_state": "unknown",
+                "claim_state": "unknown",
+                "auth_error": is_auth,
+                "label": f"Lỗi xác thực YouTube (HTTP {exc.code})" if is_auth else f"Lỗi kiểm tra YouTube (HTTP {exc.code})",
+                "video_id": args.video_id,
+                "studio_url": f"https://studio.youtube.com/video/{args.video_id}/edit",
+            }
         except Exception as exc:
-            res = {"verdict": "error", "label": f"Lỗi kiểm tra: {str(exc)[:140]}", "video_id": args.video_id}
-        # Stop immediately if blocked, rejected, or removed
-        if res["verdict"] in ("rejected", "blocked_vn", "blocked_some", "removed"):
+            low_e = str(exc).lower()
+            is_auth = any(k in low_e for k in ("invalid_grant", "unauthorized", "not authorized", "token"))
+            res = {
+                "verdict": "auth_error" if is_auth else "error",
+                "processing_state": "unknown",
+                "region_state": "unknown",
+                "claim_state": "unknown",
+                "auth_error": is_auth,
+                "label": f"Lỗi xác thực YouTube: {str(exc)[:140]}" if is_auth else f"Lỗi kiểm tra YouTube: {str(exc)[:140]}",
+                "video_id": args.video_id,
+                "studio_url": f"https://studio.youtube.com/video/{args.video_id}/edit",
+            }
+        if res["verdict"] in ("rejected", "region_blocked_all", "region_blocked_vn", "region_restricted", "removed", "auth_error"):
             break
         now = time.time()
         if now >= deadline:
             break
-        # Keep polling during Content ID scan window even if upload_status already flipped to processed
-        if res["verdict"] == "clean" and now >= min_deadline:
+        if res["verdict"] == "needs_studio_check" and now >= min_deadline:
             break
         time.sleep(30)
     res["checked_at"] = int(time.time())

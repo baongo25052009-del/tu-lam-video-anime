@@ -1,5 +1,5 @@
 name: Máy Chủ 1 — Cloud ARM64 24/7 (4 vCPU · 16GB RAM)
-run-name: "${{ inputs.mode == 'check_new_eps' && 'Máy 1 · Kiểm tra tập mới' || (inputs.anime && format('Máy 1 · {0} (Tập {1}-{2})', inputs.anime, inputs.ep_start || '1', (inputs.ep_end == '0' || !inputs.ep_end) && 'hết' || inputs.ep_end) || 'Máy 1 · Tự chọn phim an toàn bản quyền') }}"
+run-name: "${{ inputs.mode == 'check_new_eps' && 'Máy 1 · Kiểm tra tập mới' || (inputs.anime && format('Máy 1 · {0} (Tập {1}-{2})', inputs.anime, inputs.ep_start || '1', (inputs.ep_end == '0' || !inputs.ep_end) && 'hết' || inputs.ep_end) || 'Máy 1 · Tự chọn phim (Chỉ riêng tư)') }}"
 
 on:
   workflow_dispatch:
@@ -25,13 +25,13 @@ on:
         required: false
         default: ""
       auto_upload:
-        description: "Tự đăng YouTube (tắt thông báo)"
+        description: "Đăng bản test Riêng tư lên YouTube (false = chỉ dựng MP4 xem trước)"
         required: false
         default: "true"
       publish_mode:
-        description: "Chế độ video: preview | golden_hour | public | private"
+        description: "Chế độ video: private (mặc định test riêng tư) | preview (chỉ dựng MP4)"
         required: false
-        default: "golden_hour"
+        default: "private"
       resume:
         description: "Tiếp tục từ điểm dừng trước (bỏ qua tập đã dựng xong)"
         required: false
@@ -53,9 +53,10 @@ jobs:
       - name: Tải mã nguồn mới nhất
         uses: actions/checkout@v4
 
-      - name: Chuẩn bị khóa lưu điểm dừng & cấu hình
+      - name: Chuẩn bị khóa lưu điểm dừng & chế độ riêng tư
         id: prep
         env:
+          IN_MODE: ${{ github.event.inputs.mode }}
           IN_ANIME: ${{ github.event.inputs.anime }}
           IN_EP_START: ${{ github.event.inputs.ep_start }}
           IN_EP_END: ${{ github.event.inputs.ep_end }}
@@ -64,31 +65,26 @@ jobs:
           IN_RESUME: ${{ github.event.inputs.resume }}
         run: |
           python3 - <<'PY'
-          import hashlib, json, os, pathlib
+          import hashlib, os
 
+          mode = (os.environ.get("IN_MODE") or "manual").strip().lower()
+          if mode not in ("manual", "auto_pick", "check_new_eps"):
+              mode = "manual"
           anime = (os.environ.get("IN_ANIME") or "").strip()
           ep_s = (os.environ.get("IN_EP_START") or "1").strip()
           ep_e = (os.environ.get("IN_EP_END") or "0").strip()
-          pub_in = (os.environ.get("IN_PUB_MODE") or "").strip().lower()
-          up = (os.environ.get("IN_UPLOAD") or "true").strip()
+          pub_in = (os.environ.get("IN_PUB_MODE") or "private").strip().lower()
+          up = (os.environ.get("IN_UPLOAD") or "true").strip().lower()
 
-          cfg = {"test_copyright_first": True, "golden_hour_slot": "auto"}
-          cp = pathlib.Path("studio_config.json")
-          if cp.exists():
-              try:
-                  cfg.update(json.loads(cp.read_text(encoding="utf-8")))
-              except Exception:
-                  pass
-          default_pub = "golden_hour" if str(cfg.get("golden_hour_slot", "auto")) != "now" else "public"
-          eff_pub = "preview" if up == "false" else (pub_in if pub_in in ("preview", "golden_hour", "public", "private") else default_pub)
+          # P0 Policy: ONLY 'private' (test upload) or 'preview' (MP4 only). Never auto-public/golden_hour.
+          eff_pub = "preview" if (up == "false" or pub_in == "preview") else "private"
           slug_hash = hashlib.md5(f"{anime.lower()}|{ep_s}|{ep_e}".encode()).hexdigest()[:12]
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"mode={mode}\n")
               fh.write(f"anime={anime}\n")
               fh.write(f"ep_start={ep_s}\n")
               fh.write(f"ep_end={ep_e}\n")
               fh.write(f"publish_mode={eff_pub}\n")
-              fh.write(f"golden_slot={cfg.get('golden_hour_slot', 'auto')}\n")
-              fh.write(f"test_copyright={'true' if cfg.get('test_copyright_first', True) else 'false'}\n")
               fh.write(f"cache_prefix=akame-c1-{slug_hash}-\n")
               fh.write(f"cache_key=akame-c1-{slug_hash}-{os.environ.get('GITHUB_RUN_ID', '0')}\n")
           PY
@@ -135,11 +131,11 @@ jobs:
           IN_ANIME: ${{ steps.prep.outputs.anime }}
         run: |
           python3 self_heal.py preflight \
-            --publish-mode "${REQ_PUB:-golden_hour}" \
+            --publish-mode "${REQ_PUB:-private}" \
             --anime "$IN_ANIME" \
             --workdir /tmp/akame_cloud1_work
 
-      - name: Chạy Agent Đám Mây 1 (ARM64 4 vCPU · 16GB RAM)
+      - name: Chạy Agent Đám Mây 1 (ARM64 4 vCPU · 16GB RAM · Chỉ đăng riêng tư)
         env:
           PYTHONUNBUFFERED: "1"
           HF_HUB_DISABLE_PROGRESS_BARS: "1"
@@ -150,22 +146,24 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          IN_MODE: ${{ steps.prep.outputs.mode }}
           IN_ANIME: ${{ steps.prep.outputs.anime }}
           IN_EP_START: ${{ steps.prep.outputs.ep_start }}
           IN_EP_END: ${{ steps.prep.outputs.ep_end }}
           IN_URLS: ${{ github.event.inputs.urls }}
           IN_PUB_MODE: ${{ steps.preflight.outputs.effective_publish_mode || steps.prep.outputs.publish_mode }}
-          IN_GOLDEN_SLOT: ${{ steps.prep.outputs.golden_slot }}
-          IN_TEST_CR: ${{ steps.prep.outputs.test_copyright }}
         run: |
           mkdir -p /tmp/akame_cloud1_work /tmp/akame_pending_publish
-          UP_FLAG=--upload
-          if [ "${IN_PUB_MODE:-golden_hour}" = "preview" ]; then
+          UP_FLAG="--upload"
+          PUB_M="${IN_PUB_MODE:-private}"
+          if [ "$PUB_M" = "preview" ]; then
             UP_FLAG=""
+          else
+            PUB_M="private"
           fi
-          CR_FLAG=""
-          if [ "${IN_TEST_CR:-true}" = "false" ]; then
-            CR_FLAG="--no-test-copyright"
+          MODE_FLAG=""
+          if [ "${IN_MODE:-manual}" = "check_new_eps" ]; then
+            MODE_FLAG="--check-new-eps"
           fi
           python3 agent.py auto \
             --anime "$IN_ANIME" \
@@ -174,39 +172,29 @@ jobs:
             --urls "$IN_URLS" \
             --workdir /tmp/akame_cloud1_work \
             --status-file s1_status.json \
-            --publish-mode "${IN_PUB_MODE:-golden_hour}" \
-            --golden-slot "${IN_GOLDEN_SLOT:-auto}" \
+            --publish-mode "$PUB_M" \
             --stage-dir /tmp/akame_pending_publish \
             --pending pending_publish.json \
             --history done_history.json \
             --tracked tracked_series.json \
             --blacklist copyright_blacklist.json \
             --config studio_config.json \
+            --time-budget-min 275 \
             --cleanup-raw \
-            $UP_FLAG $CR_FLAG
+            $UP_FLAG $MODE_FLAG
 
-      - name: Lưu MP4 xem trước
-        if: (steps.preflight.outputs.effective_publish_mode || steps.prep.outputs.publish_mode) == 'preview'
+      - name: Lưu MP4 xem trước (không đăng YouTube)
+        if: (steps.preflight.outputs.effective_publish_mode || steps.prep.outputs.publish_mode) == 'preview' && hashFiles('/tmp/akame_cloud1_work/.checkpoint_paused') == '' && hashFiles('/tmp/akame_pending_publish/video.mp4') != ''
         uses: actions/upload-artifact@v4
         with:
           name: akame-preview-${{ github.run_id }}
           path: /tmp/akame_pending_publish
           retention-days: 4
           compression-level: 0
-          if-no-files-found: error
-
-      - name: Lưu gói video 2K chờ tự đăng đúng khung giờ vàng
-        if: hashFiles('/tmp/akame_pending_publish/publish_meta.json') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: akame-golden-${{ github.run_id }}
-          path: /tmp/akame_pending_publish
-          retention-days: 4
-          compression-level: 0
           if-no-files-found: ignore
 
-      - name: Lưu gói cứu hộ video 2K nếu lỗi khi đăng YouTube
-        if: failure() && hashFiles('/tmp/akame_pending_publish/rescue_meta.json') != ''
+      - name: Lưu gói cứu hộ video 2K nếu YouTube từ chối hoặc lỗi mạng
+        if: always() && hashFiles('/tmp/akame_pending_publish/rescue_meta.json') != ''
         uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
@@ -216,25 +204,18 @@ jobs:
           compression-level: 0
           if-no-files-found: ignore
 
-      - name: Lưu điểm dừng các tập đã dựng (cho phép bấm Tiếp tục nếu lỗi giữa chừng)
-        if: failure()
+      - name: Lưu điểm dừng các tập đã dựng (cho phép bấm Tiếp tục khi lỗi hoặc chạm ngưỡng thời gian)
+        if: failure() || hashFiles('/tmp/akame_cloud1_work/.checkpoint_paused') != ''
         uses: actions/cache/save@v4
         continue-on-error: true
         with:
           path: |
+            /tmp/akame_cloud1_work/checkpoint_manifest.json
             /tmp/akame_cloud1_work/out/ep*_final.mp4
             /tmp/akame_cloud1_work/work/*/storyboard*.json
           key: ${{ steps.prep.outputs.cache_key }}
 
-      - name: Lưu lịch sử, theo dõi tập mới, hàng chờ giờ vàng & danh sách tránh bản quyền
+      - name: Đồng bộ lịch sử, danh sách theo dõi & lịch sử cảnh báo an toàn (ID-merge)
         if: always()
         run: |
-          git config user.name "Anime Auto Bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add done_history.json tracked_series.json copyright_blacklist.json studio_config.json pending_publish.json || true
-          if ! git diff --cached --quiet; then
-            git commit -m "Máy chủ 1 (Cloud ARM64): cập nhật lịch sử, lịch giờ vàng & danh sách tránh bản quyền"
-            for i in 1 2 3; do
-              git pull --rebase origin main && git push && break || sleep 3
-            done
-          fi
+          python3 state_sync.py push-state --message "Máy chủ 1 (Cloud ARM64): cập nhật lịch sử & theo dõi tập mới"

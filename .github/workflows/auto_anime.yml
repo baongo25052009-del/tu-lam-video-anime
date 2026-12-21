@@ -1,9 +1,9 @@
 name: Tự Động Làm Video Anime 24/7
-run-name: "${{ inputs.mode == 'check_new_eps' && 'Kiểm tra tập mới tự động' || (inputs.anime && format('Làm phim: {0} (Tập {1}-{2})', inputs.anime, inputs.ep_start || '1', (inputs.ep_end == '0' || !inputs.ep_end) && 'hết' || inputs.ep_end) || 'Tự động canh tập mới / chọn phim') }}"
+run-name: "${{ inputs.mode == 'check_new_eps' && 'Máy 2 · Kiểm tra tập mới' || (inputs.anime && format('Máy 2 · {0} (Tập {1}-{2})', inputs.anime, inputs.ep_start || '1', (inputs.ep_end == '0' || !inputs.ep_end) && 'hết' || inputs.ep_end) || 'Máy 2 · Tự động canh tập mới / chọn phim (Chỉ riêng tư)') }}"
 
 on:
   schedule:
-    # Kiểm tra tập mới của các bộ đang theo dõi mỗi 6 tiếng (và chỉ tự chọn phim mới khi chế độ Tự động chọn phim đang BẬT)
+    # Kiểm tra tập mới của các bộ đang theo dõi mỗi 6 tiếng (chỉ đăng bản test riêng tư khi bật)
     - cron: "0 */6 * * *"
   workflow_dispatch:
     inputs:
@@ -28,13 +28,13 @@ on:
         required: false
         default: ""
       auto_upload:
-        description: "Tự đăng YouTube (tắt thông báo)"
+        description: "Đăng bản test Riêng tư lên YouTube (false = chỉ dựng MP4 xem trước)"
         required: false
         default: "true"
       publish_mode:
-        description: "Chế độ video: preview | golden_hour | public | private"
+        description: "Chế độ video: private (mặc định test riêng tư) | preview (chỉ dựng MP4)"
         required: false
-        default: ""
+        default: "private"
       resume:
         description: "Tiếp tục từ điểm dừng trước (bỏ qua tập đã dựng xong)"
         required: false
@@ -72,18 +72,18 @@ jobs:
           import datetime, hashlib, json, os, pathlib
 
           ev = os.environ.get("EV_NAME", "")
-          mode = (os.environ.get("IN_MODE") or "").strip()
+          mode = (os.environ.get("IN_MODE") or "").strip().lower()
           anime = (os.environ.get("IN_ANIME") or "").strip()
           urls = (os.environ.get("IN_URLS") or "").strip()
           ep_s = (os.environ.get("IN_EP_START") or "1").strip()
           ep_e = (os.environ.get("IN_EP_END") or "0").strip()
-          up = (os.environ.get("IN_UPLOAD") or "true").strip()
+          up = (os.environ.get("IN_UPLOAD") or "true").strip().lower()
           pub_in = (os.environ.get("IN_PUB_MODE") or "").strip().lower()
 
           cfg = {
-              "auto_pick_mode": False, "auto_follow_new_eps": True, "auto_clean_full": True,
+              "auto_pick_mode": False, "auto_follow_new_eps": True, "auto_clean_full": False,
               "auto_upload": True, "test_copyright_first": True, "cadence_days": 2,
-              "ep_count": 0, "last_auto_date": "", "golden_hour_slot": "auto",
+              "ep_count": 0, "last_auto_date": "", "publish_mode": "private",
           }
           cfg_p = pathlib.Path("studio_config.json")
           if cfg_p.exists():
@@ -91,72 +91,71 @@ jobs:
                   cfg.update(json.loads(cfg_p.read_text(encoding="utf-8")))
               except Exception:
                   pass
-          test_cr = bool(cfg.get("test_copyright_first", True))
-          g_slot = str(cfg.get("golden_hour_slot") or "auto").strip()
-          auto_upload = bool(cfg.get("auto_upload", True))
-          default_auto_pub = ("golden_hour" if g_slot != "now" else "public") if auto_upload else "preview"
-          eff_pub = "preview" if up == "false" else (pub_in if pub_in in ("preview", "golden_hour", "public", "private") else default_auto_pub)
+          auto_upload_cfg = bool(cfg.get("auto_upload", True))
+          # P0 Policy: ONLY 'private' (test upload) or 'preview' (MP4 only). Never auto-public/golden_hour.
+          default_auto_pub = "private" if auto_upload_cfg else "preview"
+          eff_pub = "preview" if (up == "false" or pub_in == "preview") else ("private" if pub_in else default_auto_pub)
 
           if ev == "workflow_dispatch" and mode != "check_new_eps":
               out = {
                   "should_run": True,
+                  "mode": mode or "manual",
                   "anime": anime,
                   "ep_start": ep_s,
                   "ep_end": ep_e,
                   "urls": urls,
                   "auto_upload": eff_pub != "preview",
                   "publish_mode": eff_pub,
-                  "golden_slot": g_slot,
-                  "test_copyright": test_cr,
-                  "reason": f"Chạy theo lệnh từ web ({anime or 'Tự chọn phim hot'})",
+                  "reason": f"Chạy theo lệnh từ web ({anime or 'Tự chọn phim hot'} · {eff_pub})",
               }
           else:
-              from anime_finder import find_new_episode_batch, load_copyright_blacklist
+              from anime_finder import find_new_episode_batch
 
               tr_p = pathlib.Path("tracked_series.json")
               tracked = json.loads(tr_p.read_text(encoding="utf-8")) if tr_p.exists() else []
-              bl_set = load_copyright_blacklist(pathlib.Path("copyright_blacklist.json"))
               raw_ep_cnt = int(cfg.get("ep_count") if cfg.get("ep_count") is not None else 0)
               ep_cnt = 0 if raw_ep_cnt <= 0 else max(2, min(24, raw_ep_cnt))
               cadence = max(0, int(cfg.get("cadence_days") if cfg.get("cadence_days") is not None else 2))
 
+              # P1 fix: allow manual 'check_new_eps' even when auto_upload is false (renders preview MP4!)
+              check_pub = "preview" if (not auto_upload_cfg or eff_pub == "preview") else "private"
               out = {
                   "should_run": False,
+                  "mode": "check_new_eps" if mode == "check_new_eps" else "auto_pick",
                   "anime": "",
                   "ep_start": "1",
                   "ep_end": str(ep_cnt),
                   "urls": "",
-                  "auto_upload": bool(cfg.get("auto_upload", True)),
-                  "publish_mode": default_auto_pub,
-                  "golden_slot": g_slot,
-                  "test_copyright": test_cr,
-                  "reason": "Chế độ tự động chọn phim đang TẮT và chưa có tập mới.",
+                  "auto_upload": check_pub != "preview",
+                  "publish_mode": check_pub,
+                  "reason": "Chưa có tập mới và chế độ tự chọn đang chờ.",
               }
-              if not auto_upload:
-                  out["reason"] = "Đã tắt tự đăng. Có thể tạo bản xem trước bằng nút Chọn tập."
-              if auto_upload and (cfg.get("auto_follow_new_eps", True) or mode == "check_new_eps"):
+
+              # Never block tracked series solely due to prior warnings (P0 policy)
+              should_check_new = (mode == "check_new_eps") or (auto_upload_cfg and cfg.get("auto_follow_new_eps", True))
+              if should_check_new:
                   for entry in tracked:
                       if not entry.get("auto_follow", True) or entry.get("series_full"):
-                          continue
-                      if str(entry.get("anime", "")).strip().lower() in bl_set:
                           continue
                       try:
                           batch = find_new_episode_batch(entry, max_batch=(ep_cnt if ep_cnt > 0 else 24))
                       except Exception:
                           batch = None
                       if batch:
-                          tr_p.write_text(json.dumps(tracked, indent=2, ensure_ascii=False), encoding="utf-8")
+                          tr_p.write_text(json.dumps(tracked, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
                           out.update({
                               "should_run": True,
                               "anime": batch["anime"],
                               "ep_start": str(batch["ep_start"]),
                               "ep_end": str(batch["ep_end"]),
-                              "reason": f"Có tập mới cho {batch['anime']}: tập {batch['ep_start']}–{batch['ep_end']}",
+                              "reason": f"Có tập mới cho {batch['anime']}: tập {batch['ep_start']}–{batch['ep_end']} ({check_pub})",
                           })
                           break
 
-              if auto_upload and not out["should_run"] and mode != "check_new_eps" and cfg.get("auto_pick_mode", False):
-                  if cadence == 0:
+              if not out["should_run"] and mode != "check_new_eps" and cfg.get("auto_pick_mode", False):
+                  if not auto_upload_cfg:
+                      out["reason"] = "Đã tắt tự đăng. Bấm Kiểm tra tập mới hoặc Chọn tập để dựng bản xem trước."
+                  elif cadence == 0:
                       out["reason"] = "Lịch tự chạy theo ngày đang TẮT (cadence_days=0)."
                   else:
                       today_vn = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).date()
@@ -177,20 +176,21 @@ jobs:
                               "anime": "",
                               "ep_start": "1",
                               "ep_end": str(ep_cnt),
-                              "reason": f"Tới lịch tự động ({cadence} ngày/lần) — tự chọn phim an toàn bản quyền.",
+                              "publish_mode": "private",
+                              "auto_upload": True,
+                              "reason": f"Tới lịch tự động ({cadence} ngày/lần) — tự chọn phim & đăng test riêng tư.",
                           })
 
           slug_hash = hashlib.md5(f"{out['anime'].lower()}|{out['ep_start']}|{out['ep_end']}".encode()).hexdigest()[:12]
           print("GATE_DECISION:", json.dumps(out, ensure_ascii=False))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"should_run={'true' if out['should_run'] else 'false'}\n")
+              fh.write(f"mode={out['mode']}\n")
               fh.write(f"anime={out['anime']}\n")
               fh.write(f"ep_start={out['ep_start']}\n")
               fh.write(f"ep_end={out['ep_end']}\n")
               fh.write(f"auto_upload={'true' if out['auto_upload'] else 'false'}\n")
               fh.write(f"publish_mode={out['publish_mode']}\n")
-              fh.write(f"golden_slot={out.get('golden_slot', 'auto')}\n")
-              fh.write(f"test_copyright={'true' if out['test_copyright'] else 'false'}\n")
               fh.write(f"cache_prefix=akame-c2-{slug_hash}-\n")
               fh.write(f"cache_key=akame-c2-{slug_hash}-{os.environ.get('GITHUB_RUN_ID', '0')}\n")
           PY
@@ -225,7 +225,7 @@ jobs:
           fi
           python3 self_heal.py preflight \
             --soft \
-            --publish-mode "${REQ_PUB:-golden_hour}" \
+            --publish-mode "${REQ_PUB:-private}" \
             --anime "$IN_ANIME" \
             --workdir /tmp/akame_cloud2_work \
             $CRON_FLAG
@@ -252,7 +252,7 @@ jobs:
           restore-keys: |
             ${{ steps.gate.outputs.cache_prefix }}
 
-      - name: Tự chạy A -> Z (Tìm phim -> Tải -> Viết -> Đọc Ngọc Huyền -> Dựng 2K -> Test bản quyền -> Hẹn giờ vàng)
+      - name: Tự chạy A -> Z (Giữ chỗ nguyên tử -> Tải -> Viết -> Đọc Ngọc Huyền -> Dựng 2K -> QA -> Đăng Riêng tư)
         if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true'
         env:
           PYTHONUNBUFFERED: "1"
@@ -270,21 +270,17 @@ jobs:
           IN_URLS: ${{ github.event.inputs.urls }}
           IN_UPLOAD: ${{ steps.gate.outputs.auto_upload }}
           IN_PUB_MODE: ${{ steps.preflight.outputs.effective_publish_mode || steps.gate.outputs.publish_mode }}
-          IN_GOLDEN_SLOT: ${{ steps.gate.outputs.golden_slot }}
-          IN_TEST_CR: ${{ steps.gate.outputs.test_copyright }}
         run: |
           mkdir -p /tmp/akame_cloud2_work /tmp/akame_pending_publish
           EP_S="${IN_EP_START:-1}"
           EP_E="${IN_EP_END:-0}"
-          PUB_M="${IN_PUB_MODE:-golden_hour}"
+          PUB_M="${IN_PUB_MODE:-private}"
           UP_FLAG="--upload"
           if [ "${IN_UPLOAD:-true}" = "false" ] || [ "$PUB_M" = "preview" ]; then
             UP_FLAG=""
             PUB_M="preview"
-          fi
-          CR_FLAG=""
-          if [ "${IN_TEST_CR:-true}" = "false" ]; then
-            CR_FLAG="--no-test-copyright"
+          else
+            PUB_M="private"
           fi
           python3 agent.py auto \
             --anime "$IN_ANIME" \
@@ -294,38 +290,28 @@ jobs:
             --workdir /tmp/akame_cloud2_work \
             --status-file s2_status.json \
             --publish-mode "$PUB_M" \
-            --golden-slot "${IN_GOLDEN_SLOT:-auto}" \
             --stage-dir /tmp/akame_pending_publish \
             --pending pending_publish.json \
             --history done_history.json \
             --tracked tracked_series.json \
             --blacklist copyright_blacklist.json \
             --config studio_config.json \
+            --time-budget-min 275 \
             --cleanup-raw \
-            $UP_FLAG $CR_FLAG
+            $UP_FLAG
 
-      - name: Lưu MP4 xem trước
-        if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && (steps.preflight.outputs.effective_publish_mode || steps.gate.outputs.publish_mode) == 'preview'
+      - name: Lưu MP4 xem trước (không đăng YouTube)
+        if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && (steps.preflight.outputs.effective_publish_mode || steps.gate.outputs.publish_mode) == 'preview' && hashFiles('/tmp/akame_cloud2_work/.checkpoint_paused') == '' && hashFiles('/tmp/akame_pending_publish/video.mp4') != ''
         uses: actions/upload-artifact@v4
         with:
           name: akame-preview-${{ github.run_id }}
           path: /tmp/akame_pending_publish
           retention-days: 4
           compression-level: 0
-          if-no-files-found: error
-
-      - name: Lưu gói video 2K chờ tự đăng đúng khung giờ vàng
-        if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && hashFiles('/tmp/akame_pending_publish/publish_meta.json') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: akame-golden-${{ github.run_id }}
-          path: /tmp/akame_pending_publish
-          retention-days: 4
-          compression-level: 0
           if-no-files-found: ignore
 
-      - name: Lưu gói cứu hộ video 2K nếu lỗi khi đăng YouTube
-        if: failure() && steps.gate.outputs.should_run == 'true' && hashFiles('/tmp/akame_pending_publish/rescue_meta.json') != ''
+      - name: Lưu gói cứu hộ video 2K nếu YouTube từ chối hoặc lỗi mạng
+        if: always() && steps.gate.outputs.should_run == 'true' && hashFiles('/tmp/akame_pending_publish/rescue_meta.json') != ''
         uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
@@ -335,25 +321,18 @@ jobs:
           compression-level: 0
           if-no-files-found: ignore
 
-      - name: Lưu điểm dừng các tập đã dựng (nếu lỗi giữa chừng)
-        if: failure() && steps.gate.outputs.should_run == 'true'
+      - name: Lưu điểm dừng các tập đã dựng (cho phép bấm Tiếp tục khi lỗi hoặc chạm ngưỡng thời gian)
+        if: (failure() || hashFiles('/tmp/akame_cloud2_work/.checkpoint_paused') != '') && steps.gate.outputs.should_run == 'true'
         uses: actions/cache/save@v4
         continue-on-error: true
         with:
           path: |
+            /tmp/akame_cloud2_work/checkpoint_manifest.json
             /tmp/akame_cloud2_work/out/ep*_final.mp4
             /tmp/akame_cloud2_work/work/*/storyboard*.json
           key: ${{ steps.gate.outputs.cache_key }}
 
-      - name: Lưu lịch sử, danh sách theo dõi, hàng chờ giờ vàng & danh sách tránh bản quyền
+      - name: Đồng bộ lịch sử, danh sách theo dõi & lịch sử cảnh báo an toàn (ID-merge)
         if: always() && steps.gate.outputs.should_run == 'true'
         run: |
-          git config user.name "Anime Auto Bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add done_history.json tracked_series.json copyright_blacklist.json studio_config.json pending_publish.json || true
-          if ! git diff --cached --quiet; then
-            git commit -m "Máy chủ 2 (Cloud x64): cập nhật video xong, lịch giờ vàng & danh sách tránh bản quyền"
-            for i in 1 2 3; do
-              git pull --rebase origin main && git push && break || sleep 3
-            done
-          fi
+          python3 state_sync.py push-state --message "Máy chủ 2 (Cloud x64): cập nhật lịch sử & theo dõi tập mới"

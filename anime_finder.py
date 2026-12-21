@@ -137,6 +137,7 @@ def trending_anime(limit: int = 10) -> list[dict[str, Any]]:
         media(type: ANIME, sort: TRENDING_DESC, isAdult: false) {
           id
           title { romaji english native }
+          synonyms
           episodes
           status
           nextAiringEpisode { episode airingAt }
@@ -161,6 +162,7 @@ def search_anime(query: str, limit: int = 8) -> list[dict[str, Any]]:
         media(type: ANIME, search: $search, isAdult: false, sort: POPULARITY_DESC) {
           id
           title { romaji english native }
+          synonyms
           episodes
           status
           nextAiringEpisode { episode airingAt }
@@ -179,13 +181,14 @@ def search_anime(query: str, limit: int = 8) -> list[dict[str, Any]]:
 
 
 def get_series_info(anime_name: str, anilist_id: int | None = None) -> dict[str, Any]:
-    """Fetch exact episode count, airing status (FINISHED/RELEASING), and intro metadata from AniList."""
+    """Fetch exact episode count, airing status (FINISHED/RELEASING), aliases, and intro metadata from AniList."""
     if anilist_id:
         q = """
         query($id: Int) {
           Media(id: $id, type: ANIME) {
             id
-            title { romaji english }
+            title { romaji english native }
+            synonyms
             episodes
             status
             seasonYear
@@ -203,7 +206,8 @@ def get_series_info(anime_name: str, anilist_id: int | None = None) -> dict[str,
           Page(perPage: 3) {
             media(type: ANIME, search: $search, isAdult: false, sort: POPULARITY_DESC) {
               id
-              title { romaji english }
+              title { romaji english native }
+              synonyms
               episodes
               status
               seasonYear
@@ -223,6 +227,8 @@ def get_series_info(anime_name: str, anilist_id: int | None = None) -> dict[str,
             "anilist_id": anilist_id,
             "title": anime_name,
             "search_name": anime_name,
+            "alt_search": "",
+            "aliases": [anime_name] if anime_name else [],
             "total_episodes": 0,
             "aired_episodes": 0,
             "series_status": "UNKNOWN",
@@ -232,8 +238,12 @@ def get_series_info(anime_name: str, anilist_id: int | None = None) -> dict[str,
             "cover": "",
         }
 
-    t_en = (m.get("title") or {}).get("english") or ""
-    t_ro = (m.get("title") or {}).get("romaji") or ""
+    t_obj = m.get("title") or {}
+    t_en = t_obj.get("english") or ""
+    t_ro = t_obj.get("romaji") or ""
+    t_na = t_obj.get("native") or ""
+    syns = [str(s).strip() for s in (m.get("synonyms") or []) if str(s).strip()]
+    aliases = list(dict.fromkeys([x for x in (t_en, t_ro, t_na, *syns) if x]))
     status = str(m.get("status") or "UNKNOWN").upper()
     total_eps = int(m.get("episodes") or 0)
     nxt = m.get("nextAiringEpisode") or {}
@@ -251,6 +261,7 @@ def get_series_info(anime_name: str, anilist_id: int | None = None) -> dict[str,
         "title": t_en or t_ro or anime_name,
         "search_name": t_en or t_ro or anime_name,
         "alt_search": t_ro if t_ro and t_ro != t_en else "",
+        "aliases": aliases,
         "total_episodes": total_eps,
         "aired_episodes": aired,
         "series_status": status,
@@ -281,12 +292,19 @@ def _episode_downloadable(names: list[str], ep: int) -> str | None:
 
 def find_new_episode_batch(entry: dict[str, Any], max_batch: int = 24) -> dict[str, Any] | None:
     """
-    Check if a tracked anime has newly released episodes beyond `done_up_to`.
+    Check if a tracked anime has newly released episodes beyond contiguous `done_up_to` (or missing gaps).
     Updates `entry` metadata in-place and returns {anime, search_name, ep_start, ep_end, info} or None.
     """
     if not entry.get("auto_follow", True) or entry.get("series_full"):
         return None
-    done_up_to = int(entry.get("done_up_to") or 0)
+    done_eps_set = {int(e) for e in (entry.get("done_eps") or []) if int(e) >= 1}
+    if done_eps_set:
+        contig = 0
+        while (contig + 1) in done_eps_set:
+            contig += 1
+        done_up_to = contig
+    else:
+        done_up_to = int(entry.get("done_up_to") or 0)
     info = get_series_info(entry.get("anime", ""), anilist_id=entry.get("anilist_id"))
     if info.get("anilist_id"):
         entry["anilist_id"] = info["anilist_id"]
@@ -302,7 +320,8 @@ def find_new_episode_batch(entry: dict[str, Any], max_batch: int = 24) -> dict[s
     total_eps = int(entry.get("total_episodes") or 0)
     aired_eps = int(info.get("aired_episodes") or entry.get("aired_episodes") or 0)
     status = str(entry.get("series_status") or "UNKNOWN")
-    if status == "FINISHED" and total_eps > 0 and done_up_to >= total_eps:
+    missing_gaps = [int(x) for x in (entry.get("missing_eps") or []) if int(x) >= 1]
+    if status == "FINISHED" and total_eps > 0 and done_up_to >= total_eps and not missing_gaps:
         entry["series_full"] = True
         return None
 
@@ -316,7 +335,6 @@ def find_new_episode_batch(entry: dict[str, Any], max_batch: int = 24) -> dict[s
     if not matched_q:
         return None
 
-    # Probe ALL consecutive newly aired episodes (up to max_batch or aired_episodes)
     eff_batch = max_batch if max_batch > 0 else 24
     cap = next_ep + eff_batch - 1
     if total_eps > 0:
@@ -332,6 +350,8 @@ def find_new_episode_batch(entry: dict[str, Any], max_batch: int = 24) -> dict[s
 
     return {
         "anime": entry.get("anime") or info["title"],
+        "anilist_id": entry.get("anilist_id") or info.get("anilist_id"),
+        "aliases": info.get("aliases") or [entry.get("anime", "")],
         "search_name": matched_q,
         "ep_start": next_ep,
         "ep_end": end_ep,
@@ -352,30 +372,43 @@ def _size_mb(size_str: str) -> float:
     return val
 
 
-def pick_best_hot_anime(
+def list_hot_anime_candidates(
     skip_titles: set[str],
     target_eps: int = 0,
-    blacklist: set[str] | None = None,
+    warning_history: set[str] | None = None,
     max_cap: int = 24,
-) -> dict[str, Any]:
+    skip_series_keys: set[str] | None = None,
+    max_candidates: int = 12,
+) -> list[dict[str, Any]]:
+    """Return ordered hot anime candidates ready for atomic lease claiming.
+
+    P0 Policy: NEVER blocks an anime purely because of prior copyright warnings or studio reputation.
+    Warning history is attached as metadata (`has_warning`) for transparent display in UI/logs.
     """
-    Choose the hottest trending anime not yet made that:
-      - is NOT in copyright blacklist and NOT a notoriously strict worldwide-block franchise/studio
-      - has fast, well-seeded downloads right now
-      - when target_eps <= 0: takes ALL aired episodes available right now (up to max_cap=24).
-    """
-    skip_low = {s.strip().lower() for s in (skip_titles | (blacklist or set())) if s and s.strip()}
-    candidates = trending_anime(limit=35)
+    from job_coordinator import canonical_series_key, normalize_alias_key
+
+    skip_low = {s.strip().lower() for s in (skip_titles or set()) if s and s.strip()}
+    skip_norm = {normalize_alias_key(s) for s in (skip_titles or set()) if s and s.strip()}
+    skip_keys = set(skip_series_keys or set())
+    warn_low = {s.strip().lower() for s in (warning_history or set()) if s and s.strip()}
+
+    candidates = trending_anime(limit=40)
+    ready: list[dict[str, Any]] = []
     for m in candidates:
-        t_en = (m.get("title") or {}).get("english") or ""
-        t_ro = (m.get("title") or {}).get("romaji") or ""
+        t_obj = m.get("title") or {}
+        t_en = t_obj.get("english") or ""
+        t_ro = t_obj.get("romaji") or ""
+        t_na = t_obj.get("native") or ""
+        syns = [str(s).strip() for s in (m.get("synonyms") or []) if str(s).strip()]
         title = t_en or t_ro
         if not title:
             continue
-        if t_en.lower() in skip_low or t_ro.lower() in skip_low or title.lower() in skip_low:
+        aliases = list(dict.fromkeys([x for x in (t_en, t_ro, t_na, *syns) if x]))
+        aid = m.get("id")
+        s_key = canonical_series_key(title, anilist_id=aid, aliases=aliases)
+        if s_key in skip_keys:
             continue
-        studios = [n.get("name", "") for n in ((m.get("studios") or {}).get("nodes") or [])]
-        if is_high_risk_copyright(t_en, t_ro, studios):
+        if any(a.lower() in skip_low or normalize_alias_key(a) in skip_norm for a in aliases):
             continue
 
         status = str(m.get("status") or "").upper()
@@ -390,7 +423,9 @@ def pick_best_hot_anime(
         if aired < 2:
             continue
 
-        # Verify at least ep 1 has active seeders (>= 5) right now
+        studios = [n.get("name", "") for n in ((m.get("studios") or {}).get("nodes") or [])]
+        warned = any(a.lower() in warn_low for a in aliases) or is_high_risk_copyright(t_en, t_ro, studios)
+
         for q_name in dict.fromkeys([t_en, t_ro]):
             if not q_name:
                 continue
@@ -404,17 +439,64 @@ def pick_best_hot_anime(
                     want_end -= 1
                 if want_end < 2:
                     continue
-                return {
+                ready.append({
+                    "anilist_id": aid,
+                    "series_key": s_key,
                     "title": title,
                     "search_name": q_name,
+                    "alt_search": t_ro if t_ro and t_ro != q_name else "",
+                    "aliases": aliases,
+                    "ep_start": 1,
+                    "ep_end": want_end,
                     "episodes": want_end,
                     "aired_episodes": aired,
                     "total_episodes": total_eps,
+                    "series_status": status,
                     "cover": (m.get("coverImage") or {}).get("large") or "",
                     "score": m.get("averageScore"),
                     "year": m.get("seasonYear"),
-                }
-    raise RuntimeError("Hiện chưa tìm thấy phim mới an toàn bản quyền có đủ nguồn tải nhanh, thử chọn tên phim trực tiếp.")
+                    "has_warning": warned,
+                })
+                break
+        if len(ready) >= max_candidates:
+            break
+    # Prefer unwarned candidates first, while NEVER blocking warned titles from private testing!
+    ready.sort(key=lambda x: (1 if x.get("has_warning") else 0))
+    return ready
+
+
+def pick_best_hot_anime(
+    skip_titles: set[str],
+    target_eps: int = 0,
+    blacklist: set[str] | None = None,
+    max_cap: int = 24,
+    *,
+    coordinator: Any = None,
+    owner_run_id: str = "",
+    server_id: str = "s2",
+    skip_series_keys: set[str] | None = None,
+) -> dict[str, Any]:
+    """Choose the next hot anime not yet made; uses atomic CAS lease claiming when coordinator is provided."""
+    candidates = list_hot_anime_candidates(
+        skip_titles=skip_titles,
+        target_eps=target_eps,
+        warning_history=blacklist,
+        max_cap=max_cap,
+        skip_series_keys=skip_series_keys,
+    )
+    if not candidates:
+        raise RuntimeError("Hiện chưa tìm thấy bộ anime mới có đủ nguồn tải nhanh, thử chọn tên phim trực tiếp.")
+    if coordinator is not None and owner_run_id:
+        picked, acq = coordinator.claim_next_candidate(
+            candidates,
+            owner_run_id=owner_run_id,
+            server_id=server_id,
+        )
+        if picked is None:
+            raise RuntimeError(acq.reason or "Tất cả phim ứng viên đều đang được máy khác xử lý — tạm chờ.")
+        picked["lease"] = acq.lease
+        return picked
+    return candidates[0]
 
 
 def _matches_exact_episode(title: str, ep: int) -> bool:

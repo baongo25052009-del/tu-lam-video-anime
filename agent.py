@@ -386,13 +386,60 @@ class _CloudStatusReporter:
                 self.state["error_detail"] = error_detail
             if youtube_url is not None:
                 self.state["youtube_url"] = youtube_url
-            self.state["message"] = msg
+            safe_msg = _redact_public(msg)
+            self.state["message"] = safe_msg
+            if self.state.get("error"):
+                self.state["error"] = _redact_public(self.state["error"])
+            if self.state.get("error_summary"):
+                self.state["error_summary"] = _redact_public(self.state["error_summary"])
+            if self.state.get("error_detail"):
+                self.state["error_detail"] = _redact_public(self.state["error_detail"])
             self.state["updated_at"] = now.strftime("%H:%M %d/%m/%Y")
-            self.state["logs"].append(f"[{now.strftime('%H:%M:%S')}] {msg}")
+            self.state["logs"].append(f"[{now.strftime('%H:%M:%S')}] {safe_msg}")
             if len(self.state["logs"]) > 40:
                 del self.state["logs"][:-40]
-            print(f"[S2 {self.state['percent']:3d}%] {msg}", flush=True)
+            print(f"[S2 {self.state['percent']:3d}%] {safe_msg}", flush=True)
             self._push_locked()
+
+
+_SECRET_PATTERNS = (
+    re.compile(r"(ghp_|github_pat_|AIzaSy|hf_|ya29\.|1//)[A-Za-z0-9_\-\.]{10,}"),
+    re.compile(r"(Bearer\s+)[A-Za-z0-9_\-\.]{10,}", re.I),
+    re.compile(r"([?&](?:token|key|api_key|access_token|secret|auth|sig)=)[^&\s]+", re.I),
+    re.compile(r"https?://[^\s\"'<>]*(?:gofile\.io|token=|key=|auth=|private)[^\s\"'<>]*", re.I),
+)
+
+
+def _redact_public(text: Any) -> str:
+    """Strip secrets, API keys, and private source links before writing to public status JSON."""
+    s = str(text or "")
+    for pat in _SECRET_PATTERNS:
+        s = pat.sub("[REDACTED]", s)
+    return s
+
+
+def _contiguous_done(eps: list[int]) -> int:
+    ep_set = {int(e) for e in eps if int(e) >= 1}
+    k = 0
+    while (k + 1) in ep_set:
+        k += 1
+    return k
+
+
+def _format_ep_ranges(eps: list[int]) -> str:
+    nums = sorted({int(e) for e in eps if int(e) >= 1})
+    if not nums:
+        return ""
+    ranges = []
+    start = prev = nums[0]
+    for n in nums[1:]:
+        if n == prev + 1:
+            prev = n
+        else:
+            ranges.append(f"{start}–{prev}" if prev > start else str(start))
+            start = prev = n
+    ranges.append(f"{start}–{prev}" if prev > start else str(start))
+    return "Tập " + ", ".join(ranges)
 
 
 def _load_json_list(path: Path) -> list[dict]:
@@ -410,24 +457,51 @@ def _upsert_tracked(
     tracked_file: Path,
     anime_name: str,
     search_name: str,
-    ep_end: int,
+    done_eps: list[int] | int,
     youtube_url: str,
     info: dict,
     cleaned_full: bool = False,
+    missing_eps: list[int] | None = None,
 ) -> dict:
     from datetime import datetime, timedelta, timezone
+    from job_coordinator import canonical_series_key
 
     vn_date = datetime.now(timezone(timedelta(hours=7))).strftime("%d/%m/%Y")
     items = _load_json_list(tracked_file)
-    low = anime_name.strip().lower()
-    entry = next((x for x in items if str(x.get("anime", "")).strip().lower() == low), None)
+    target_key = canonical_series_key(
+        anime_name,
+        anilist_id=info.get("anilist_id"),
+        aliases=[search_name, *(info.get("aliases") or [])],
+    )
+    entry = next(
+        (
+            x for x in items
+            if canonical_series_key(
+                str(x.get("anime", "")),
+                anilist_id=x.get("anilist_id"),
+                aliases=[str(x.get("search_name", ""))],
+            ) == target_key
+        ),
+        None,
+    )
+    new_eps = (
+        sorted({int(e) for e in done_eps if int(e) >= 1})
+        if isinstance(done_eps, (list, tuple, set))
+        else list(range(1, max(0, int(done_eps)) + 1))
+    )
     aired_eps = int(info.get("aired_episodes") or 0)
     if entry is None:
+        all_done = list(new_eps)
+        contig = _contiguous_done(all_done)
+        max_seen = max(all_done) if all_done else 0
+        gaps = sorted(set(int(m) for m in (missing_eps or []) if int(m) not in set(all_done)) | {e for e in range(1, max_seen + 1) if e not in set(all_done)})
         entry = {
             "anime": anime_name,
             "search_name": search_name or anime_name,
             "anilist_id": info.get("anilist_id"),
-            "done_up_to": ep_end,
+            "done_eps": all_done,
+            "done_up_to": contig,
+            "missing_eps": gaps,
             "aired_episodes": aired_eps,
             "total_episodes": int(info.get("total_episodes") or 0),
             "series_status": str(info.get("series_status") or "UNKNOWN"),
@@ -439,7 +513,16 @@ def _upsert_tracked(
         }
         items.insert(0, entry)
     else:
-        entry["done_up_to"] = max(int(entry.get("done_up_to") or 0), ep_end)
+        prev_eps = {int(e) for e in (entry.get("done_eps") or []) if int(e) >= 1}
+        if not prev_eps and int(entry.get("done_up_to") or 0) > 0:
+            prev_eps = set(range(1, int(entry["done_up_to"]) + 1))
+        all_done = sorted(prev_eps | set(new_eps))
+        contig = _contiguous_done(all_done)
+        max_seen = max(all_done) if all_done else 0
+        gaps = sorted(set(int(m) for m in (missing_eps or []) if int(m) not in set(all_done)) | {e for e in range(1, max_seen + 1) if e not in set(all_done)})
+        entry["done_eps"] = all_done
+        entry["done_up_to"] = contig
+        entry["missing_eps"] = gaps
         if aired_eps:
             entry["aired_episodes"] = aired_eps
         if info.get("anilist_id"):
@@ -456,13 +539,13 @@ def _upsert_tracked(
 
     tot = int(entry.get("total_episodes") or 0)
     st = str(entry.get("series_status") or "").upper()
-    is_full = (st == "FINISHED" and tot > 0 and int(entry["done_up_to"]) >= tot)
+    is_full = (st == "FINISHED" and tot > 0 and int(entry["done_up_to"]) >= tot and not entry.get("missing_eps"))
     entry["series_full"] = is_full
     if is_full:
         entry["auto_follow"] = False
         if cleaned_full:
             entry["cleaned_full"] = True
-    tracked_file.write_text(json.dumps(items, indent=2, ensure_ascii=False), encoding="utf-8")
+    tracked_file.write_text(json.dumps(items, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return entry
 
 
@@ -531,8 +614,80 @@ def cmd_check_gate(args: argparse.Namespace) -> None:
     print(json.dumps(decision, ensure_ascii=False))
 
 
+def _verify_checkpoint_manifest(
+    proj: Path,
+    *,
+    series_key: str,
+    source_mode: str,
+    edit_version: int,
+    urls_sha: str = "",
+) -> dict:
+    """Verify on-disk checkpoint manifest & rendered epNN_final.mp4 files before claiming resumable=True."""
+    mf = proj / "checkpoint_manifest.json"
+    out_dir = proj / "out"
+    if not mf.is_file():
+        return {"valid": False, "done_eps": [], "reason": "Chưa có checkpoint_manifest.json"}
+    try:
+        data = json.loads(mf.read_text(encoding="utf-8"))
+    except Exception:
+        return {"valid": False, "done_eps": [], "reason": "checkpoint_manifest.json bị hỏng"}
+    if str(data.get("series_key") or "") != str(series_key):
+        return {"valid": False, "done_eps": [], "reason": "Checkpoint thuộc bộ phim/mùa khác"}
+    if str(data.get("source_mode") or "") != str(source_mode):
+        return {"valid": False, "done_eps": [], "reason": "Checkpoint khác chế độ nguồn (link tay vs tìm tên)"}
+    if source_mode == "links" and urls_sha and str(data.get("urls_sha") or "") != urls_sha:
+        return {"valid": False, "done_eps": [], "reason": "Danh sách link tay khác với checkpoint"}
+    if int(data.get("edit_version") or 0) != int(edit_version):
+        return {"valid": False, "done_eps": [], "reason": "Phiên bản dựng cảnh đã thay đổi"}
+    verified_eps = []
+    for ep in sorted({int(e) for e in (data.get("done_eps") or []) if int(e) >= 1}):
+        mp4 = out_dir / f"ep{ep:02d}_final.mp4"
+        if mp4.is_file() and mp4.stat().st_size > 1_000_000:
+            verified_eps.append(ep)
+    return {"valid": len(verified_eps) > 0, "done_eps": verified_eps, "manifest": data}
+
+
+def _write_checkpoint_manifest(
+    proj: Path,
+    *,
+    anime_name: str,
+    anilist_id: int | None,
+    series_key: str,
+    source_mode: str,
+    urls_sha: str,
+    edit_version: int,
+    selected_eps: list[int],
+    done_eps: list[int],
+    missing_eps: list[int],
+    avg_ep_sec: float,
+) -> Path:
+    from datetime import datetime, timedelta, timezone
+
+    remaining = [e for e in selected_eps if e not in set(done_eps) and e not in set(missing_eps)]
+    payload = {
+        "anime": anime_name,
+        "anilist_id": anilist_id,
+        "series_key": series_key,
+        "source_mode": source_mode,
+        "urls_sha": urls_sha,
+        "edit_version": int(edit_version),
+        "selected_eps": list(selected_eps),
+        "done_eps": sorted(set(done_eps)),
+        "missing_eps": sorted(set(missing_eps)),
+        "remaining_eps": remaining,
+        "avg_ep_sec": round(avg_ep_sec, 1),
+        "saved_at": datetime.now(timezone(timedelta(hours=7))).strftime("%H:%M %d/%m/%Y"),
+    }
+    mf = proj / "checkpoint_manifest.json"
+    mf.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return mf
+
+
 def cmd_auto(args: argparse.Namespace) -> None:
-    """100% hands-free run: manual, new-episode continuation, or auto-pick -> render -> private copyright test -> skip/retry if hit -> 1-shot public upload."""
+    """P0/P1 Autonomous pipeline: atomic CAS queue lease -> download -> recap -> QA -> single PRIVATE YouTube test upload (never auto-public/auto-delete)."""
+    import hashlib
+    import os
+    import time
     from datetime import datetime, timedelta, timezone
     from anime_finder import (
         add_copyright_blacklist,
@@ -542,7 +697,13 @@ def cmd_auto(args: argparse.Namespace) -> None:
         pick_best_hot_anime,
         resolve_aired_episodes,
     )
-    from recap_agent import CopyrightBlockedError, cleanup_if_full_series, humanize_error_vi
+    from job_coordinator import LeaseLostError, build_default_coordinator, canonical_series_key
+    from qa_inspector import run_full_qa
+    from recap_agent import analyze_episode_audio, cleanup_if_full_series, humanize_error_vi
+    from scene_editor import EDIT_VERSION
+
+    run_start_mono = time.monotonic()
+    time_budget_sec = max(1800, int(getattr(args, "time_budget_min", 280) or 280) * 60)
 
     history_file = Path(args.history).resolve()
     history = _load_json_list(history_file)
@@ -561,8 +722,20 @@ def cmd_auto(args: argparse.Namespace) -> None:
     raw_urls = [ln.strip() for ln in (args.urls or "").splitlines() if ln.strip().startswith(("http://", "https://", "magnet:"))]
     if raw_urls:
         ep_end = ep_start + len(raw_urls) - 1
-    test_cr_first = not bool(getattr(args, "no_test_copyright", False))
-    pub_mode = (str(args.publish_mode or "public").lower() if args.upload else "preview")
+    urls_sha = hashlib.sha256("\n".join(raw_urls).encode("utf-8")).hexdigest()[:16] if raw_urls else ""
+
+    # P0 PRIVATE-ONLY POLICY: automated uploads are strictly 'private' (or 'preview' without upload).
+    req_pub = str(getattr(args, "publish_mode", "") or "").strip().lower()
+    if (not args.upload) or req_pub == "preview":
+        pub_mode = "preview"
+    else:
+        if req_pub and req_pub != "private":
+            print(f"[POLICY_PRIVATE_ONLY] Tự động chuyển '{req_pub}' -> 'private' (chỉ đăng riêng tư để test trước).", flush=True)
+        pub_mode = "private"
+
+    status_file_name = str(getattr(args, "status_file", "s2_status.json") or "s2_status.json")
+    server_id = "s1" if "s1" in status_file_name else "s2"
+    owner_run_id = os.environ.get("GITHUB_RUN_ID", "").strip() or f"local_{int(time.time())}"
 
     rep = _CloudStatusReporter(
         anime_name,
@@ -570,527 +743,693 @@ def cmd_auto(args: argparse.Namespace) -> None:
         ep_start=ep_start,
         ep_end=ep_end,
         publish_mode=pub_mode,
-        status_file=str(getattr(args, "status_file", "s2_status.json") or "s2_status.json"),
+        status_file=status_file_name,
     )
-
     rep.state["source_mode"] = "links" if raw_urls else "search"
+    rep.state["urls_count"] = len(raw_urls)
+    rep.state["private_only_policy"] = True
+    rep.state["eta_sec"] = None
+    rep.state["avg_ep_sec"] = None
+    rep.state["done_eps"] = []
+
+    coord = build_default_coordinator()
+    active_lease: dict | None = None
+
     try:
         if any(ln.strip() and not ln.strip().startswith(("https://", "http://", "magnet:"))
                for ln in (args.urls or "").splitlines()):
             raise ValueError("Có dòng không phải link nguồn. Hãy kiểm tra lại trước khi dựng.")
         if raw_urls and req_ep_end and ep_end != req_ep_end:
             raise ValueError("Số link phải khớp số tập đã chọn, mỗi dòng một link.")
-        for attempt in range(2):
-            bl_set = load_copyright_blacklist(blacklist_file)
-            if args.check_new_eps and not anime_name and not raw_urls and attempt == 0:
-                rep.update("Đang kiểm tra tập mới cho các bộ anime đang theo dõi...", step=1, percent=4)
-                found = None
-                for entry in tracked:
-                    if not entry.get("auto_follow", True) or entry.get("series_full"):
-                        continue
-                    if str(entry.get("anime", "")).strip().lower() in bl_set:
-                        continue
-                    found = find_new_episode_batch(entry, max_batch=(ep_end - ep_start + 1 if ep_end >= ep_start else 24))
-                    if found:
-                        break
-                if not found:
-                    rep.update("Chưa có tập mới nào vừa ra mắt cho các bộ đang theo dõi.", step=7, percent=100, status="done")
-                    print(json.dumps({"status": "no_new_episodes"}, ensure_ascii=False))
-                    return
-                anime_name = found["anime"]
-                search_name = found["search_name"]
-                ep_start = int(found["ep_start"])
-                ep_end = int(found["ep_end"])
-                rep.update(
-                    f"Phát hiện tập mới {anime_name}: tập {ep_start}–{ep_end}! Bắt đầu tải...",
-                    step=1, percent=7, anime=anime_name,
-                    total_eps=(ep_end - ep_start + 1),
-                    selected_start=ep_start, selected_end=ep_end,
-                    series_total_eps=int((found.get("info") or {}).get("total_episodes") or 0),
-                )
-            elif not anime_name and not raw_urls:
-                rep.update("Đang tự tìm bộ phim an toàn bản quyền chưa từng làm...", step=1, percent=4)
-                done_set = {str(x.get("anime", "")).strip() for x in history} | {str(x.get("anime", "")).strip() for x in tracked}
-                target_eps = (ep_end - ep_start + 1) if ep_end >= ep_start else 0
-                picked = pick_best_hot_anime(done_set, target_eps=target_eps, blacklist=bl_set)
-                anime_name = picked["title"]
-                search_name = picked["search_name"]
-                ep_start = 1
-                ep_end = picked["episodes"]
-                rep.update(
-                    f"Đã chọn bộ an toàn bản quyền: {anime_name} (toàn bộ {ep_end} tập đã ra).",
-                    step=1, percent=7, anime=anime_name, total_eps=ep_end,
-                    selected_start=ep_start, selected_end=ep_end,
-                    series_total_eps=int(picked.get("total_episodes") or 0),
-                )
-            elif not anime_name:
-                anime_name = "Anime Tu Dong"
-                rep.update("Bắt đầu tải phim từ danh sách link dán vào...", step=1, percent=7, anime=anime_name)
-            else:
-                search_name = anime_name
 
-            # Resolve exact aired episode count when ep_end == 0 ("ra bao nhiêu tập làm bấy nhiêu")
-            series_total_eps = 0
-            pre_info: dict = {}
-            alt_names: list[str] = []
+        warn_set = load_copyright_blacklist(blacklist_file)
+        pre_info: dict = {}
+        alt_names: list[str] = []
+        series_total_eps = 0
+
+        # 1. Resolve target anime & atomically acquire shared queue lease BEFORE downloading!
+        if args.check_new_eps and not anime_name and not raw_urls:
+            rep.update("Đang kiểm tra tập mới cho các bộ đang theo dõi (không chặn bộ từng cảnh báo)...", step=1, percent=4)
+            found = None
+            for entry in tracked:
+                if not entry.get("auto_follow", True) or entry.get("series_full"):
+                    continue
+                cand = find_new_episode_batch(entry, max_batch=(ep_end - ep_start + 1 if ep_end >= ep_start else 24))
+                if not cand:
+                    continue
+                acq = coord.acquire_lease(
+                    anime=cand["anime"],
+                    owner_run_id=owner_run_id,
+                    server_id=server_id,
+                    ep_start=int(cand["ep_start"]),
+                    ep_end=int(cand["ep_end"]),
+                    anilist_id=cand.get("anilist_id"),
+                    aliases=cand.get("aliases"),
+                    source_mode="search",
+                )
+                if acq.acquired:
+                    found = cand
+                    active_lease = acq.lease
+                    break
+                print(f"[QUEUE_SKIP] {acq.reason}", flush=True)
+            if not found:
+                rep.update("Chưa có tập mới khả dụng (hoặc đang được máy khác xử lý).", step=7, percent=100, status="done")
+                print(json.dumps({"status": "no_new_episodes"}, ensure_ascii=False))
+                return
+            anime_name = found["anime"]
+            search_name = found["search_name"]
+            ep_start = int(found["ep_start"])
+            ep_end = int(found["ep_end"])
+            pre_info = found.get("info") or {}
+            series_total_eps = int(pre_info.get("total_episodes") or 0)
+            rep.update(
+                f"Đã giữ chỗ tập mới {anime_name}: tập {ep_start}–{ep_end} (chỉ đăng riêng tư test)!",
+                step=1, percent=7, anime=anime_name,
+                total_eps=(ep_end - ep_start + 1),
+                selected_start=ep_start, selected_end=ep_end,
+                series_total_eps=series_total_eps,
+            )
+        elif not anime_name and not raw_urls:
+            rep.update("Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...", step=1, percent=4)
+            done_set = {str(x.get("anime", "")).strip() for x in history if x.get("privacy") != "removed"} | {
+                str(x.get("anime", "")).strip() for x in tracked
+            }
+            done_keys = {
+                canonical_series_key(str(x.get("anime", "")), anilist_id=x.get("anilist_id"))
+                for x in tracked if x.get("anime")
+            }
+            target_eps = (ep_end - ep_start + 1) if ep_end >= ep_start else 0
+            try:
+                picked = pick_best_hot_anime(
+                    done_set,
+                    target_eps=target_eps,
+                    blacklist=warn_set,
+                    coordinator=coord,
+                    owner_run_id=owner_run_id,
+                    server_id=server_id,
+                    skip_series_keys=done_keys,
+                )
+            except RuntimeError as q_err:
+                if "hàng chờ" in str(q_err).lower() or "máy khác" in str(q_err).lower():
+                    rep.update(str(q_err), step=1, percent=0, status="done")
+                    print(json.dumps({"status": "waiting_queue", "reason": str(q_err)}, ensure_ascii=False))
+                    return
+                raise
+            active_lease = picked.get("lease")
+            anime_name = picked["title"]
+            search_name = picked["search_name"]
+            ep_start = 1
+            ep_end = picked["episodes"]
+            pre_info = {
+                "anilist_id": picked.get("anilist_id"),
+                "title": anime_name,
+                "search_name": search_name,
+                "alt_search": picked.get("alt_search", ""),
+                "aliases": picked.get("aliases") or [anime_name],
+                "total_episodes": int(picked.get("total_episodes") or 0),
+                "aired_episodes": int(picked.get("aired_episodes") or ep_end),
+                "series_status": picked.get("series_status") or "UNKNOWN",
+            }
+            series_total_eps = int(pre_info.get("total_episodes") or 0)
+            warn_note = " (lưu ý: bộ từng có cảnh báo, chỉ test riêng tư)" if picked.get("has_warning") else ""
+            rep.update(
+                f"Đã giữ chỗ độc quyền: {anime_name} (tập 1–{ep_end}){warn_note}.",
+                step=1, percent=7, anime=anime_name, total_eps=ep_end,
+                selected_start=ep_start, selected_end=ep_end,
+                series_total_eps=series_total_eps,
+            )
+        else:
+            if not anime_name:
+                anime_name = "Anime Tu Dong"
+            search_name = anime_name
             if not raw_urls and ep_end < ep_start:
                 rep.update(f"Đang kiểm tra số tập đã ra của {anime_name}...", step=1, percent=6, anime=anime_name)
                 ep_end, pre_info = resolve_aired_episodes(anime_name, ep_start=ep_start, max_cap=24)
                 series_total_eps = int(pre_info.get("total_episodes") or 0)
                 if pre_info.get("search_name"):
                     search_name = pre_info["search_name"]
-                if pre_info.get("alt_search"):
-                    alt_names.append(str(pre_info["alt_search"]))
-                rep.update(
-                    f"{anime_name} hiện đã ra tới tập {ep_end} — sẽ làm trọn {ep_start}–{ep_end}.",
-                    step=1, percent=7, anime=anime_name, total_eps=(ep_end - ep_start + 1),
-                    selected_start=ep_start, selected_end=ep_end, series_total_eps=series_total_eps,
-                )
             else:
                 try:
                     pre_info = get_series_info(anime_name)
                     series_total_eps = int(pre_info.get("total_episodes") or 0)
-                    if pre_info.get("alt_search"):
-                        alt_names.append(str(pre_info["alt_search"]))
-                    if pre_info.get("search_name"):
-                        alt_names.append(str(pre_info["search_name"]))
-                    if series_total_eps:
-                        rep.state["series_total_eps"] = series_total_eps
                 except Exception:
-                    pass
-            if anime_name and anime_name != search_name:
-                alt_names.append(anime_name)
+                    pre_info = {}
+            # Acquire atomic lease for manual / link / retry / replace run BEFORE downloading!
+            acq = coord.acquire_lease(
+                anime=anime_name,
+                owner_run_id=owner_run_id,
+                server_id=server_id,
+                ep_start=ep_start,
+                ep_end=ep_end,
+                anilist_id=pre_info.get("anilist_id"),
+                aliases=pre_info.get("aliases") or [anime_name, search_name],
+                source_mode="links" if raw_urls else "search",
+            )
+            if not acq.acquired:
+                rep.update(f"Trùng hàng chờ: {acq.reason}", step=1, percent=0, status="error", error=acq.reason, error_summary=acq.reason)
+                raise RuntimeError(acq.reason)
+            active_lease = acq.lease
+            rep.update(
+                f"Đã giữ chỗ {anime_name} (tập {ep_start}–{ep_end or 'hết'}) — chế độ chỉ đăng riêng tư.",
+                step=1, percent=7, anime=anime_name,
+                total_eps=(ep_end - ep_start + 1 if ep_end >= ep_start else 0),
+                selected_start=ep_start, selected_end=ep_end, series_total_eps=series_total_eps,
+            )
 
-            router = FreeLLMRouter()
-            slug = _slug(anime_name)
-            proj = Path(args.workdir or (Path.home() / f"anime-agent-jobs/{slug}")).resolve()
-            raw_dir, work_root, out_dir = proj / "raw", proj / "work", proj / "out"
-            raw_dir.mkdir(parents=True, exist_ok=True)
-            work_root.mkdir(parents=True, exist_ok=True)
-            out_dir.mkdir(parents=True, exist_ok=True)
+        if pre_info.get("alt_search"):
+            alt_names.append(str(pre_info["alt_search"]))
+        if pre_info.get("search_name"):
+            alt_names.append(str(pre_info["search_name"]))
+        if anime_name and anime_name != search_name:
+            alt_names.append(anime_name)
 
-            raw_files: list[Path] = []
-            if raw_urls:
-                for idx, u in enumerate(raw_urls, 1):
-                    rep.update(f"Đang tải tập {ep_start+idx-1} từ link {idx}/{len(raw_urls)}...",
-                               step=1, percent=7 + int(13 * (idx-1) / len(raw_urls)), ep_now=idx)
-                    dl = download_web_url(u, raw_dir / f"_u{idx:02d}")
-                    if not dl:
-                        raise RuntimeError(f"Không tải được nguồn ở dòng {idx} (tập {ep_start + idx - 1}).")
-                    src = max(dl, key=lambda p: p.stat().st_size)
-                    dst = raw_dir / f"ep{ep_start+idx-1:02d}{src.suffix.lower()}"
-                    src.replace(dst)
-                    raw_files.append(dst)
-                    rep.state["downloaded_eps"] = len(raw_files)
-            else:
-                eps = list(range(ep_start, ep_end + 1))
-                done_dl = 0
+        series_key = (active_lease or {}).get("series_key") or canonical_series_key(
+            anime_name, anilist_id=pre_info.get("anilist_id"), aliases=pre_info.get("aliases")
+        )
+        rep.state["series_key"] = series_key
+        rep.state["anilist_id"] = pre_info.get("anilist_id")
+        rep.state["lease_id"] = (active_lease or {}).get("lease_id", "")
+
+        router = FreeLLMRouter()
+        slug = _slug(anime_name)
+        proj = Path(args.workdir or (Path.home() / f"anime-agent-jobs/{slug}")).resolve()
+        raw_dir, work_root, out_dir = proj / "raw", proj / "work", proj / "out"
+        raw_dir.mkdir(parents=True, exist_ok=True)
+        work_root.mkdir(parents=True, exist_ok=True)
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        # Verify whether a valid checkpoint exists for THIS exact series/source_mode/edit_version
+        (proj / ".checkpoint_paused").unlink(missing_ok=True)
+        ckpt_check = _verify_checkpoint_manifest(
+            proj,
+            series_key=series_key,
+            source_mode=rep.state["source_mode"],
+            edit_version=EDIT_VERSION,
+            urls_sha=urls_sha,
+        )
+        valid_cached_eps = set(ckpt_check["done_eps"]) if ckpt_check["valid"] else set()
+
+        selected_eps = list(range(ep_start, ep_end + 1)) if ep_end >= ep_start else [ep_start]
+        raw_by_ep: dict[int, Path] = {}
+        missing_eps: list[int] = []
+
+        if raw_urls:
+            for idx, u in enumerate(raw_urls, 1):
+                actual_ep = ep_start + idx - 1
+                if actual_ep in valid_cached_eps:
+                    raw_by_ep[actual_ep] = raw_dir / f"ep{actual_ep:02d}.cached"
+                    continue
                 rep.update(
-                    f"Đang tải song song {len(eps)} tập ({ep_start}–{ep_end})...",
-                    step=1, percent=8, ep_now=1, selected_start=ep_start, selected_end=ep_end, series_total_eps=series_total_eps,
+                    f"Đang tải tập {actual_ep} từ link tay ({idx}/{len(raw_urls)})...",
+                    step=1, percent=7 + int(13 * (idx - 1) / len(raw_urls)), ep_now=actual_ep,
+                )
+                dl = download_web_url(u, raw_dir / f"_u{actual_ep:02d}")
+                if not dl:
+                    raise RuntimeError(f"Không tải được nguồn ở dòng {idx} (tập {actual_ep}).")
+                src = max(dl, key=lambda p: p.stat().st_size)
+                dst = raw_dir / f"ep{actual_ep:02d}{src.suffix.lower()}"
+                src.replace(dst)
+                raw_by_ep[actual_ep] = dst
+                rep.state["downloaded_eps"] = len(raw_by_ep)
+            found_eps = sorted(raw_by_ep.keys())
+        else:
+            eps_to_dl = [e for e in selected_eps if e not in valid_cached_eps]
+            done_dl = len(valid_cached_eps)
+            rep.update(
+                f"Đang tải song song {len(eps_to_dl)} tập cần dựng (đã có {done_dl} tập từ mốc lưu)...",
+                step=1, percent=8, ep_now=selected_eps[0],
+                selected_start=ep_start, selected_end=ep_end, series_total_eps=series_total_eps,
+            )
+
+            def _on_ep(ep_num: int, p: Path, _n_eps: int = max(1, len(selected_eps))) -> None:
+                nonlocal done_dl
+                done_dl += 1
+                mb = p.stat().st_size / (1024 * 1024)
+                rep.update(
+                    f"Đã tải xong tập {ep_num} ({mb:.0f} MB) — hoàn thành {done_dl}/{_n_eps} tập.",
+                    step=1, percent=8 + int(12 * done_dl / _n_eps), ep_now=ep_num, downloaded_eps=done_dl,
                 )
 
-                def _on_ep(ep_num: int, p: Path, _n_eps: int = len(eps)) -> None:
-                    nonlocal done_dl
-                    done_dl += 1
-                    mb = p.stat().st_size / (1024 * 1024)
-                    rep.update(
-                        f"Đã tải xong tập {ep_num} ({mb:.0f} MB) — hoàn thành {done_dl}/{_n_eps} tập.",
-                        step=1, percent=8 + int(12 * done_dl / _n_eps), ep_now=done_dl, downloaded_eps=done_dl,
-                    )
-
-                missing_eps: list[int] = []
-                raw_files = auto_download_episodes(
-                    search_name, eps, raw_dir, max_workers=3,
+            if eps_to_dl:
+                dl_paths = auto_download_episodes(
+                    search_name, eps_to_dl, raw_dir, max_workers=3,
                     on_ep_done=_on_ep, missing_out=missing_eps, alt_names=alt_names,
                 )
-            if raw_urls:
-                missing_eps = []
-                found_eps = list(range(ep_start, ep_start + len(raw_files)))
-            else:
-                found_eps = [ep for ep in eps if ep not in set(missing_eps)]
+                for p in dl_paths:
+                    m_ep = re.search(r"ep(\d+)", p.stem, re.I)
+                    if m_ep:
+                        raw_by_ep[int(m_ep.group(1))] = p
+            for ep in valid_cached_eps:
+                raw_by_ep.setdefault(ep, raw_dir / f"ep{ep:02d}.cached")
+            found_eps = sorted(e for e in selected_eps if e in raw_by_ep)
 
-            if not raw_files:
-                raise RuntimeError(f"Không tải được tập nào cho {anime_name}.")
+        if not found_eps:
+            raise RuntimeError(f"Không tải được tập nào cho {anime_name}.")
 
-            total_eps = len(raw_files)
-            miss_note = f" (thiếu nguồn: tập {', '.join(map(str, missing_eps))})" if missing_eps else ""
-            rep.update(
-                f"Đã xác minh & tải {total_eps}/{len(eps) if not raw_urls else total_eps} tập{miss_note}.",
-                step=1, percent=20, total_eps=total_eps, downloaded_eps=total_eps,
-                source_verified=True, found_eps=found_eps, missing_eps=missing_eps, completed_eps=0,
-            )
-            ep_mp4s: list[Path] = []
-            review_eps: list[dict] = []
-            prev_summary = ""
-            story_excerpt = ""
-            from recap_agent import analyze_episode_audio
+        total_eps = len(found_eps)
+        miss_note = f" (thiếu nguồn: tập {', '.join(map(str, missing_eps))})" if missing_eps else ""
+        rep.update(
+            f"Đã xác minh & sẵn sàng {total_eps}/{len(selected_eps)} tập{miss_note}.",
+            step=1, percent=20, total_eps=total_eps, downloaded_eps=total_eps,
+            source_verified=True, found_eps=found_eps, missing_eps=missing_eps, completed_eps=len(valid_cached_eps),
+        )
 
-            for idx, vpath in enumerate(raw_files, 1):
-                base_pct = 20 + int(68 * (idx - 1) / total_eps)
-                span = max(8, int(68 / total_eps))
-                ep_work = work_root / f"ep{idx:02d}"
-                ep_work.mkdir(parents=True, exist_ok=True)
-                ep_mp4 = out_dir / f"ep{idx:02d}_final.mp4"
+        ep_mp4s: list[Path] = []
+        done_eps_actual: list[int] = []
+        review_eps: list[dict] = []
+        prev_summary = ""
+        story_excerpt = ""
+        ep_durations_wall: list[float] = []
+        checkpoint_paused = False
 
-                if ep_mp4.exists() and ep_mp4.stat().st_size > 1_000_000:
+        for pos_idx, actual_ep in enumerate(found_eps, 1):
+            base_pct = 20 + int(68 * (pos_idx - 1) / total_eps)
+            span = max(8, int(68 / total_eps))
+            ep_work = work_root / f"ep{actual_ep:02d}"
+            ep_work.mkdir(parents=True, exist_ok=True)
+            ep_mp4 = out_dir / f"ep{actual_ep:02d}_final.mp4"
+            vpath = raw_by_ep[actual_ep]
+
+            # Renew shared lease before each episode so multi-hour jobs never expire prematurely!
+            if active_lease is not None:
+                active_lease = coord.renew_lease(
+                    active_lease["lease_id"], owner_run_id, active_lease["fencing_token"]
+                )
+
+            # Time-budget guard BEFORE starting a brand-new episode render (avoid hard 330m SIGKILL!)
+            already_built = (actual_ep in valid_cached_eps) and ep_mp4.is_file() and ep_mp4.stat().st_size > 1_000_000
+            if not already_built and done_eps_actual:
+                elapsed = time.monotonic() - run_start_mono
+                avg_s = (sum(ep_durations_wall) / len(ep_durations_wall)) if ep_durations_wall else 1100.0
+                rem_budget = time_budget_sec - elapsed
+                if rem_budget < max(1200.0, avg_s * 1.35):
+                    _write_checkpoint_manifest(
+                        proj,
+                        anime_name=anime_name,
+                        anilist_id=pre_info.get("anilist_id"),
+                        series_key=series_key,
+                        source_mode=rep.state["source_mode"],
+                        urls_sha=urls_sha,
+                        edit_version=EDIT_VERSION,
+                        selected_eps=selected_eps,
+                        done_eps=done_eps_actual,
+                        missing_eps=missing_eps,
+                        avg_ep_sec=avg_s,
+                    )
+                    rem_eps = [e for e in found_eps if e not in set(done_eps_actual)]
+                    rep.state["done_eps"] = list(done_eps_actual)
+                    rep.state["resumable"] = True
+                    rep.state["checkpoint_verified"] = True
+                    rep.state["next_remaining_eps"] = rem_eps
                     rep.update(
-                        f"Dùng lại tập {idx}/{total_eps} đã dựng sẵn từ điểm dừng trước...",
-                        step=5, percent=base_pct + int(span * 0.92), ep_now=idx,
+                        f"Đã lưu mốc bền vững sau {len(done_eps_actual)}/{total_eps} tập (còn tập {', '.join(map(str, rem_eps))}) "
+                        "trước giới hạn 330 phút — bấm Tiếp tục để nối phần còn thiếu!",
+                        step=5, percent=base_pct, ep_now=actual_ep, status="checkpoint_paused",
                     )
-                    sb_cached: dict = {}
-                    for cand_sb in (ep_work / "storyboard_timed.json", ep_work / "storyboard.json"):
-                        if cand_sb.exists():
-                            try:
-                                sb_cached = json.loads(cand_sb.read_text(encoding="utf-8"))
-                                break
-                            except Exception:
-                                pass
-                    if sb_cached.get("beats"):
-                        prev_summary = " ".join(str(b.get("text") or "") for b in sb_cached["beats"][-3:])[:400]
-                else:
-                    def _on_stage(st_num: int, _i: int = idx, _b: int = base_pct, _s: int = span, _tot: int = total_eps) -> None:
-                        if st_num == 2:
-                            rep.update(f"Đang đọc lời thoại & chụp khung hình tập {_i}/{_tot}...", step=2, percent=_b + int(_s * 0.15), ep_now=_i, total_eps=_tot)
-                        elif st_num == 3:
-                            rep.update(f"AI đang xem cảnh & viết lời kể tiếng Việt tập {_i}/{_tot}...", step=3, percent=_b + int(_s * 0.35), ep_now=_i)
+                    checkpoint_paused = True
+                    break
 
-                    sb_cached = generate_episode_storyboard(
-                        router, anime_name, idx, vpath, ep_work,
-                        prev_summary=prev_summary, on_stage=_on_stage, anime_info=pre_info,
-                    )
-                    prev_summary = " ".join(b["text"] for b in sb_cached["beats"][-3:])[:400]
+            ep_t0 = time.monotonic()
+            if already_built:
+                rep.update(
+                    f"Dùng lại tập {actual_ep} đã kiểm chứng từ mốc lưu trước ({pos_idx}/{total_eps})...",
+                    step=5, percent=base_pct + int(span * 0.92), ep_now=actual_ep,
+                )
+                sb_cached: dict = {}
+                for cand_sb in (ep_work / "storyboard_timed.json", ep_work / "storyboard.json"):
+                    if cand_sb.exists():
+                        try:
+                            sb_cached = json.loads(cand_sb.read_text(encoding="utf-8"))
+                            break
+                        except Exception:
+                            pass
+                if sb_cached.get("beats"):
+                    prev_summary = " ".join(str(b.get("text") or "") for b in sb_cached["beats"][-3:])[:400]
+            else:
+                def _on_stage(st_num: int, _ep: int = actual_ep, _b: int = base_pct, _s: int = span, _p: int = pos_idx, _tot: int = total_eps) -> None:
+                    if st_num == 2:
+                        rep.update(f"Đang đọc lời thoại & chụp khung hình tập {_ep} ({_p}/{_tot})...", step=2, percent=_b + int(_s * 0.15), ep_now=_ep, total_eps=_tot)
+                    elif st_num == 3:
+                        rep.update(f"AI đang xem cảnh & viết lời kể 5–6 phút tập {_ep} ({_p}/{_tot})...", step=3, percent=_b + int(_s * 0.35), ep_now=_ep)
 
-                    rep.update(f"Đang đọc lồng tiếng giọng Ngọc Huyền cho tập {idx}/{total_eps}...", step=4, percent=base_pct + int(span * 0.40), ep_now=idx)
-                    def report_edit(stage, done, total):
-                        if stage == "voice":
-                            msg = f"Đã đọc {done}/{total} cụm lời cho tập {found_eps[idx-1]}."
-                            fraction = .40 + .18 * done / total
-                        else:
-                            msg = (f"Đã khớp hình với lời {done}/{total} đoạn của tập {found_eps[idx-1]}."
-                                   if done else f"Đang dò chuyển cảnh và chia hình cho {total} đoạn lời.")
-                            fraction = .59 + .20 * done / total
-                        rep.update(msg, step=4 if stage == "voice" else 5,
-                                   percent=base_pct + int(span * fraction), ep_now=idx)
+                sb_cached = generate_episode_storyboard(
+                    router, anime_name, actual_ep, vpath, ep_work,
+                    prev_summary=prev_summary, on_stage=_on_stage, anime_info=pre_info,
+                )
+                prev_summary = " ".join(b["text"] for b in sb_cached["beats"][-3:])[:400]
 
-                    synth_voice(idx, sb_cached, ep_work, engine=args.voice, router=router, progress=report_edit)
+                rep.update(f"Đang đọc giọng Ngọc Huyền cho tập {actual_ep} ({pos_idx}/{total_eps})...", step=4, percent=base_pct + int(span * 0.40), ep_now=actual_ep)
 
-                    rep.update(f"Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập {idx}/{total_eps}...", step=5, percent=base_pct + int(span * 0.80), ep_now=idx)
-                    def shot_progress(done, total):
-                        message = (f"Đã xuất {done}/{total} cảnh 2K của tập {found_eps[idx-1]}."
-                                   if done < total else f"Đã xuất {total} cảnh. Đang ghép tiếng và đối chiếu hình gốc.")
-                        rep.update(message, step=5, percent=base_pct+int(span*(.80+.14*done/total)), ep_now=idx)
-                    render_episode(idx, ep_work, ep_mp4, watermark=args.watermark, progress=shot_progress)
-
-                    rep.update(f"Đang tự kiểm tra lỗi hình & phụ đề tập {idx}/{total_eps}...", step=6, percent=base_pct + int(span * 0.95), ep_now=idx)
-                    grids = build_qa_grids(ep_mp4, out_dir / "qa_grids", idx)
-                    ai_vision_qa(router, grids, idx)
-
-                    try:
-                        from thumbnail_studio import harvest_clean_candidates
-                        harvest_clean_candidates(idx, vpath, sb_cached, out_dir / "thumb_candidates")
-                    except Exception:
-                        pass
-
-                if idx == 1:
-                    story_excerpt = " ".join(str(b.get("text") or "") for b in (sb_cached.get("beats") or [])[:2])
-                ep_mp4s.append(ep_mp4)
-                rep.state["completed_eps"] = len(ep_mp4s)
-                rep.state["resumable"] = True
-
-                # Extract compact review metadata (beats + ffmpeg audio pause check)
-                try:
-                    t_sb_p = ep_work / "storyboard_timed.json"
-                    t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else (sb_cached or {})
-                    audit = analyze_episode_audio(ep_mp4, t_sb, ep_work / "audio_audit.json")
-                    edit_report_path = ep_work / "edit_audit.json"
-                    if edit_report_path.is_file():
-                        edit_report = json.loads(edit_report_path.read_text(encoding="utf-8"))
+                def report_edit(stage, done, total, _ep=actual_ep, _b=base_pct, _s=span):
+                    if stage == "voice":
+                        msg = f"Đã đọc {done}/{total} cụm lời cho tập {_ep}."
+                        fraction = .40 + .18 * done / max(1, total)
                     else:
-                        edit_report = audit_transformative_video(ep_mp4, float(t_sb.get("source_duration", 0)), t_sb)
-                        if "warning" not in edit_report:
-                            edit_report_path.write_text(json.dumps(edit_report, ensure_ascii=False), encoding="utf-8")
-                    beats_out = review_narration(t_sb)
-                    frame_check = ep_work / "frame_alignment.json"
-                    review_eps.append({
-                        **({"frame_alignment": json.loads(frame_check.read_text(encoding="utf-8"))} if frame_check.is_file() else {}),
-                        "ep": idx,
-                        "label": f"Tập {found_eps[idx-1]}",
-                        "duration_sec": round(float(t_sb.get("audio_duration") or beats_out[-1]["end"])*30)/30
-                                        if beats_out else 0.0,
-                        "has_video": False,
-                        "audio_analyzed": bool(audit.get("audio_analyzed")),
-                        "audio_note": audit.get("note") or "Chưa phân tích",
-                        "warnings": (audit.get("warnings") or []) + (
-                            [] if edit_report.get("passed") else [
-                                edit_report.get("warning") or "Cần xem lại thời lượng, nhịp dựng và phần cuối lời kể."
-                            ]
-                        ),
-                        "beats": beats_out,
-                    })
+                        msg = (f"Đã khớp hình với lời {done}/{total} đoạn của tập {_ep}."
+                               if done else f"Đang dò chuyển cảnh và chia hình cho {total} đoạn lời.")
+                        fraction = .59 + .20 * done / max(1, total)
+                    rep.update(msg, step=4 if stage == "voice" else 5, percent=_b + int(_s * fraction), ep_now=_ep)
+
+                synth_voice(actual_ep, sb_cached, ep_work, engine=args.voice, router=router, progress=report_edit)
+
+                rep.update(f"Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập {actual_ep} ({pos_idx}/{total_eps})...", step=5, percent=base_pct + int(span * 0.80), ep_now=actual_ep)
+
+                def shot_progress(done, total, _ep=actual_ep, _b=base_pct, _s=span):
+                    message = (f"Đã xuất {done}/{total} cảnh 2K của tập {_ep}."
+                               if done < total else f"Đã xuất {total} cảnh tập {_ep}. Đang ghép tiếng và đối chiếu hình gốc.")
+                    rep.update(message, step=5, percent=_b + int(_s * (.80 + .14 * done / max(1, total))), ep_now=_ep)
+
+                render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark, progress=shot_progress)
+
+                rep.update(f"Đang chạy QA hình ảnh, âm thanh & khung hình tập {actual_ep}...", step=6, percent=base_pct + int(span * 0.95), ep_now=actual_ep)
+                grids = build_qa_grids(ep_mp4, out_dir / "qa_grids", actual_ep)
+                ai_vision_qa(router, grids, actual_ep)
+                try:
+                    from thumbnail_studio import harvest_clean_candidates
+                    harvest_clean_candidates(actual_ep, vpath, sb_cached, out_dir / "thumb_candidates")
                 except Exception:
                     pass
+                ep_durations_wall.append(time.monotonic() - ep_t0)
 
-                if args.cleanup_raw:
-                    vpath.unlink(missing_ok=True)
-                    shutil.rmtree(ep_work / "tts", ignore_errors=True)
-                    shutil.rmtree(ep_work / "scene_evidence", ignore_errors=True)
-                    shutil.rmtree(ep_work / "sheets" / "_frames", ignore_errors=True)
+            if pos_idx == 1:
+                story_excerpt = " ".join(str(b.get("text") or "") for b in (sb_cached.get("beats") or [])[:2])
+            ep_mp4s.append(ep_mp4)
+            done_eps_actual.append(actual_ep)
+            rep.state["completed_eps"] = len(done_eps_actual)
+            rep.state["done_eps"] = list(done_eps_actual)
 
-            rep.update("Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...", step=7, percent=91, ep_now=total_eps)
-            aio = assemble_all_in_one(
-                ep_mp4s, out_dir, slug,
-                router=router, anime_title=anime_name, work_root=work_root, raw_dir=raw_dir,
-                ep_start=ep_start, ep_end=ep_start + total_eps - 1,
+            avg_s_now = (sum(ep_durations_wall) / len(ep_durations_wall)) if ep_durations_wall else 1080.0
+            rem_count = max(0, total_eps - len(done_eps_actual))
+            rep.state["avg_ep_sec"] = round(avg_s_now, 1)
+            rep.state["eta_sec"] = int(round(rem_count * avg_s_now + 180)) if rem_count > 0 else 180
+
+            # Persist verified checkpoint manifest after EVERY completed episode!
+            _write_checkpoint_manifest(
+                proj,
+                anime_name=anime_name,
+                anilist_id=pre_info.get("anilist_id"),
+                series_key=series_key,
+                source_mode=rep.state["source_mode"],
+                urls_sha=urls_sha,
+                edit_version=EDIT_VERSION,
+                selected_eps=selected_eps,
+                done_eps=done_eps_actual,
+                missing_eps=missing_eps,
+                avg_ep_sec=avg_s_now,
             )
+            rep.state["resumable"] = True
+            rep.state["checkpoint_verified"] = True
 
-            ep_label = (
-                "Trọn bộ" if series_total_eps and found_eps == list(range(1, series_total_eps + 1)) and pre_info.get("series_status") == "FINISHED"
-                else f"{total_eps} tập đã chọn"
-            )
-            rep.update("Đang viết tiêu đề & mô tả YouTube thật thu hút...", step=7, percent=94)
-            yt_meta = build_youtube_metadata(router, anime_name, ep_label, story_excerpt, pre_info)
-
-            if pub_mode == "preview":
-                preview_dir = Path(args.stage_dir).resolve() if args.stage_dir else out_dir
-                preview_dir.mkdir(parents=True, exist_ok=True)
-                video_path = Path(aio["video"])
-                thumb_path = Path(aio["thumbnail"])
-                if preview_dir != out_dir:
-                    shutil.copy2(video_path, preview_dir / video_path.name)
-                    shutil.copy2(thumb_path, preview_dir / thumb_path.name)
-                preview = {
-                    "anime": anime_name, "episodes": found_eps,
-                    "video": video_path.name, "thumbnail": thumb_path.name,
-                    "duration_sec": aio["duration_sec"], "metadata": yt_meta, "review": review_eps,
-                }
-                (preview_dir / "preview_result.json").write_text(
-                    json.dumps(preview, indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
-                )
-                rep.update(
-                    "Đã dựng xong bản xem trước. Mở lượt chạy để tải MP4 khi gói video sẵn sàng.",
-                    step=7, percent=100, status="done",
-                )
-                return
-
-            yt_url, yt_id = "", ""
-            status_text = "Đã làm xong"
-            copyright_res: dict = {}
-            up: dict = {}
-            scheduled_vn = ""
-            scheduled_ts = 0
-            cfg_now = json.loads(config_file.read_text(encoding="utf-8")) if config_file.exists() else {}
-            golden_slot = str(getattr(args, "golden_slot", "") or cfg_now.get("golden_hour_slot") or "auto").strip()
-            stage_dir = Path(args.stage_dir).resolve() if getattr(args, "stage_dir", "") else None
-            if args.upload and pub_mode != "preview":
-                try:
-                    up = upload_youtube_clean(
-                        Path(aio["video"]), Path(aio["thumbnail"]),
-                        yt_meta.get("title") or f"Tóm Tắt {anime_name} {ep_label}",
-                        yt_meta.get("description") or "",
-                        yt_meta.get("tags") or f"tóm tắt anime,{anime_name}",
-                        schedule_vn=None,
-                        test_copyright_first=test_cr_first,
-                        on_progress=lambda m: rep.update(m, step=7, percent=96),
-                        privacy=(pub_mode if pub_mode in ("golden_hour", "private", "public") else "public"),
-                        golden_slot=golden_slot,
-                        stage_dir=stage_dir,
-                    )
-                except CopyrightBlockedError as cbe:
-                    add_copyright_blacklist(blacklist_file, anime_name, cbe.label)
-                    shutil.rmtree(proj, ignore_errors=True)
-                    if attempt == 0:
-                        rep.update(
-                            f"Bộ {anime_name} dính bản quyền ({cbe.label}) — đã xóa bản test riêng tư, tự bỏ qua và chuyển sang bộ khác!",
-                            step=1, percent=4, anime="",
-                        )
-                        anime_name, search_name, raw_urls = "", "", []
-                        ep_start, ep_end = 1, 0
-                        continue
-                    rep.update(
-                        f"Bộ {anime_name} cũng dính bản quyền ({cbe.label}) — đã xóa bản test và lưu vào danh sách tránh.",
-                        step=7, percent=100, status="done",
-                    )
-                    print(json.dumps({"status": "skipped_copyright", "anime": anime_name, "reason": cbe.label}, ensure_ascii=False))
-                    return
-                except Exception as up_exc:
-                    if stage_dir is not None and Path(aio["video"]).is_file():
-                        try:
-                            stage_dir.mkdir(parents=True, exist_ok=True)
-                            shutil.copy2(Path(aio["video"]), stage_dir / "video.mp4")
-                            if Path(aio["thumbnail"]).is_file():
-                                shutil.copy2(Path(aio["thumbnail"]), stage_dir / "thumbnail.jpg")
-                            rescue_meta = {
-                                "anime": anime_name,
-                                "ep_start": ep_start,
-                                "ep_end": ep_start + total_eps - 1,
-                                "episodes": found_eps,
-                                "title": yt_meta.get("title") or f"Tóm Tắt {anime_name} {ep_label}",
-                                "description": yt_meta.get("description") or "",
-                                "tags": yt_meta.get("tags") or f"tóm tắt anime,{anime_name}",
-                                "duration_sec": aio.get("duration_sec", 0),
-                                "publish_mode": pub_mode,
-                                "upload_error": str(up_exc)[:600],
-                                "saved_at": datetime.now(timezone(timedelta(hours=7))).strftime("%H:%M %d/%m/%Y"),
-                            }
-                            (stage_dir / "rescue_meta.json").write_text(
-                                json.dumps(rescue_meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
-                            )
-                            rep.state["rescue_artifact"] = f"akame-rescue-{rep.run_id}" if rep.run_id else "akame-rescue"
-                            print(f"[RESCUE_SAVED] Đã giữ an toàn video 2K tại {stage_dir / 'video.mp4'} trước khi báo lỗi đăng YouTube.", flush=True)
-                        except Exception as r_exc:
-                            print(f"[RESCUE_WARN] Không lưu được bản cứu hộ: {r_exc}", flush=True)
-                    raise
-                yt_id = up.get("video_id", "")
-                yt_url = up.get("url") or (f"https://youtu.be/{yt_id}" if yt_id else "")
-                scheduled_vn = str(up.get("scheduled_vn") or "")
-                scheduled_ts = int(up.get("scheduled_ts") or 0)
-                actual_priv = str(up.get("privacyStatus") or ("private" if pub_mode == "private" else "public")).lower()
-                if actual_priv == "scheduled" and scheduled_vn:
-                    status_text = f"Sạch bản quyền · Hẹn tự đăng giờ vàng {scheduled_vn} giờ VN (tắt chuông)"
-                elif actual_priv == "private" and pub_mode != "private":
-                    status_text = "Đã đăng Riêng tư (chưa xác nhận xong bản quyền để mở công khai)"
+            # Independent audio/visual QA + review metadata
+            try:
+                t_sb_p = ep_work / "storyboard_timed.json"
+                t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else (sb_cached or {})
+                audit = analyze_episode_audio(ep_mp4, t_sb, ep_work / "audio_audit.json")
+                qa_full = run_full_qa(ep_mp4, t_sb, ep_work / "frame_alignment.json", run_asr=False)
+                (ep_work / "qa_report.json").write_text(json.dumps(qa_full, indent=2, ensure_ascii=False), encoding="utf-8")
+                edit_report_path = ep_work / "edit_audit.json"
+                if edit_report_path.is_file():
+                    edit_report = json.loads(edit_report_path.read_text(encoding="utf-8"))
                 else:
-                    status_text = "Đã đăng Riêng tư trên YouTube" if actual_priv == "private" else "Đã đăng YouTube (tắt thông báo)"
-                copyright_res = up.get("copyright") or {}
-                if yt_id and not copyright_res:
-                    rep.update("Đang tự kiểm tra bản quyền trên YouTube (chờ xử lý xong)...", step=7, percent=98)
-                    copyright_res = check_copyright_youtube(yt_id, wait_s=900, min_wait_s=180)
-                print(f"[COPYRIGHT] {copyright_res.get('label')}", flush=True)
-
-            # Check AniList whether series is 100% FULL (FINISHED & done_up_to >= total_episodes)
-            try:
-                info = get_series_info(anime_name)
-            except Exception:
-                info = {"total_episodes": 0, "series_status": "UNKNOWN"}
-
-            done_up_to = ep_start + total_eps - 1
-            rec_check = {
-                "done_up_to": done_up_to,
-                "total_episodes": int(info.get("total_episodes") or 0),
-                "series_status": str(info.get("series_status") or "UNKNOWN"),
-                "youtube_url": yt_url,
-                "video_path": aio["video"],
-            }
-            clean_res = cleanup_if_full_series(rec_check, proj_dir=proj, require_uploaded=bool(args.upload))
-            t_entry = _upsert_tracked(
-                tracked_file, anime_name, search_name, done_up_to, yt_url, info, cleaned_full=clean_res["cleaned"],
-            )
-
-            sec = int(round(aio["duration_sec"]))
-            mm, ss = divmod(sec, 60)
-            hh, mm = divmod(mm, 60)
-            dur_text = f"{hh} giờ {mm:02d} phút" if hh else f"{mm} phút {ss:02d} giây"
-            vn_now = datetime.now(timezone(timedelta(hours=7)))
-            vn_date = vn_now.strftime("%d/%m/%Y")
-            if isinstance(copyright_res, dict) and copyright_res and not copyright_res.get("checked_text"):
-                copyright_res["checked_text"] = vn_now.strftime("%H:%M %d/%m/%Y")
-
-            ep_range_str = f"Tập {ep_start}–{done_up_to}" if done_up_to > ep_start else f"Tập {ep_start}"
-            review_id = f"{slug}_{rep.run_id or vn_now.strftime('%Y%m%d%H%M')}"
-            saved_priv = (
-                str(up.get("privacyStatus") or "").lower()
-                if args.upload and (yt_url or scheduled_vn)
-                else ("private" if pub_mode == "private" else ("public" if yt_url else "preview"))
-            ) or ("public" if yt_url else "preview")
-            has_review_pub = False
-            if review_eps:
-                has_review_pub = rep.publish_json(f"reviews/{review_id}.json", {
-                    "job_id": review_id,
-                    "anime": anime_name,
-                    "title": yt_meta.get("title") or f"Tóm Tắt {anime_name} {ep_label}",
-                    "ep_range": ep_range_str,
-                    "youtube_url": yt_url,
-                    "youtube_id": yt_id,
-                    "privacy": saved_priv,
-                    "scheduled_vn": scheduled_vn,
-                    "episodes": review_eps,
+                    edit_report = audit_transformative_video(ep_mp4, float(t_sb.get("source_duration", 0)), t_sb)
+                    if "warning" not in edit_report:
+                        edit_report_path.write_text(json.dumps(edit_report, ensure_ascii=False), encoding="utf-8")
+                beats_out = review_narration(t_sb)
+                frame_check = ep_work / "frame_alignment.json"
+                qa_warns = [i.get("detail") for i in (qa_full.get("audio", {}).get("issues") or []) + (qa_full.get("visual", {}).get("issues") or []) if i.get("detail")]
+                review_eps.append({
+                    **({"frame_alignment": json.loads(frame_check.read_text(encoding="utf-8"))} if frame_check.is_file() else {}),
+                    "ep": actual_ep,
+                    "label": f"Tập {actual_ep}",
+                    "duration_sec": round(float(t_sb.get("audio_duration") or beats_out[-1]["end"]) * 30) / 30 if beats_out else 0.0,
+                    "has_video": False,
+                    "audio_analyzed": bool(audit.get("audio_analyzed")),
+                    "audio_note": audit.get("note") or "Chưa phân tích",
+                    "qa_passed": bool(qa_full.get("passed")),
+                    "warnings": (audit.get("warnings") or []) + qa_warns + (
+                        [] if edit_report.get("passed") else [
+                            edit_report.get("warning") or "Cần xem lại thời lượng, nhịp dựng và phần cuối lời kể."
+                        ]
+                    ),
+                    "beats": beats_out,
                 })
-
-            if saved_priv == "scheduled" and scheduled_vn:
-                pending_file = Path(getattr(args, "pending", str(Path(__file__).resolve().parent / "pending_publish.json"))).resolve()
-                pending_list: list[dict] = json.loads(pending_file.read_text(encoding="utf-8")) if pending_file.exists() else []
-                pending_list = [p for p in pending_list if p.get("id") != review_id]
-                pending_list.insert(0, {
-                    "id": review_id,
-                    "review_id": review_id if has_review_pub else "",
-                    "anime": anime_name,
-                    "title": yt_meta.get("title") or f"Tóm Tắt {anime_name} {ep_label}",
-                    "episodes": total_eps,
-                    "ep_range": ep_range_str,
-                    "duration_text": dur_text,
-                    "scheduled_vn": scheduled_vn,
-                    "scheduled_ts": scheduled_ts,
-                    "artifact_name": f"akame-golden-{rep.run_id}" if rep.run_id else f"akame-golden-{review_id}",
-                    "run_id": rep.run_id,
-                    "copyright": copyright_res or {"verdict": "clean", "label": "Sạch bản quyền"},
-                    "created_at": vn_date,
-                })
-                pending_file.write_text(json.dumps(pending_list, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-            history.insert(0, {
-                "id": review_id,
-                "review_id": review_id if has_review_pub else "",
-                "anime": anime_name,
-                "title": yt_meta.get("title") or f"Tóm Tắt {anime_name} {ep_label}",
-                "episodes": total_eps,
-                "ep_range": ep_range_str,
-                "done_up_to": done_up_to,
-                "total_episodes": t_entry.get("total_episodes", 0),
-                "series_status": t_entry.get("series_status", "UNKNOWN"),
-                "series_full": bool(t_entry.get("series_full")),
-                "cleaned_full": bool(clean_res["cleaned"]),
-                "duration_text": dur_text,
-                "copyright": copyright_res or None,
-                "publish_mode": pub_mode,
-                "privacy": saved_priv,
-                "scheduled_vn": scheduled_vn,
-                "youtube_url": yt_url,
-                "youtube_id": yt_id,
-                "status": status_text,
-                "created_at": vn_date,
-            })
-            history_file.write_text(json.dumps(history, indent=2, ensure_ascii=False), encoding="utf-8")
-
-            # Record last_auto_date in studio_config.json for N-day cadence scheduling
-            try:
-                cfg_obj = json.loads(config_file.read_text(encoding="utf-8")) if config_file.exists() else {}
-                cfg_obj["last_auto_date"] = vn_now.strftime("%Y-%m-%d")
-                config_file.write_text(json.dumps(cfg_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
             except Exception:
                 pass
 
-            done_note = f"Hoàn thành 100% bộ {anime_name} ({ep_label})!"
-            if saved_priv == "scheduled" and scheduled_vn:
-                done_note += f" Đã qua test bản quyền & hẹn tự đăng khung giờ vàng {scheduled_vn} giờ VN (tắt chuông)."
-            elif yt_url:
-                done_note += (
-                    " Đã đăng Riêng tư & quét bản quyền trên YouTube."
-                    if saved_priv == "private"
-                    else " Đã qua test bản quyền & đăng công khai YouTube (tắt chuông)."
-                )
-            if clean_res["cleaned"]:
-                done_note += f" {clean_res['reason']}"
-            rep.update(done_note, step=7, percent=100, status="done", youtube_url=yt_url)
-            print(json.dumps({"anime": anime_name, "episodes": total_eps, "youtube_url": yt_url, "cleaned_full": clean_res["cleaned"]}, indent=2, ensure_ascii=False))
+            if args.cleanup_raw and vpath.is_file():
+                vpath.unlink(missing_ok=True)
+                shutil.rmtree(ep_work / "tts", ignore_errors=True)
+                shutil.rmtree(ep_work / "scene_evidence", ignore_errors=True)
+                shutil.rmtree(ep_work / "sheets" / "_frames", ignore_errors=True)
+
+        if checkpoint_paused:
+            (proj / ".checkpoint_paused").write_text("1\n", encoding="utf-8")
+            print(json.dumps({"status": "checkpoint_paused", "anime": anime_name, "done_eps": done_eps_actual}, ensure_ascii=False))
             return
+
+        rep.update("Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...", step=7, percent=91, ep_now=done_eps_actual[-1])
+        aio = assemble_all_in_one(
+            ep_mp4s, out_dir, slug,
+            router=router, anime_title=anime_name, work_root=work_root, raw_dir=raw_dir,
+            ep_start=done_eps_actual[0], ep_end=done_eps_actual[-1],
+        )
+
+        # NEVER claim "Trọn bộ" if any requested or series episode is missing!
+        ep_range_str = _format_ep_ranges(done_eps_actual)
+        is_exact_full_range = bool(
+            not missing_eps
+            and series_total_eps > 0
+            and done_eps_actual == list(range(1, series_total_eps + 1))
+            and pre_info.get("series_status") == "FINISHED"
+        )
+        ep_label = "Trọn bộ" if is_exact_full_range else (
+            f"{ep_range_str} (thiếu tập {', '.join(map(str, missing_eps))})" if missing_eps else ep_range_str
+        )
+        rep.update("Đang viết tiêu đề & mô tả YouTube trung thực, cuốn hút...", step=7, percent=94)
+        yt_meta = build_youtube_metadata(router, anime_name, ep_label, story_excerpt, pre_info)
+
+        stage_dir = Path(args.stage_dir).resolve() if getattr(args, "stage_dir", "") else None
+        if pub_mode == "preview":
+            preview_dir = stage_dir or out_dir
+            preview_dir.mkdir(parents=True, exist_ok=True)
+            video_path = Path(aio["video"])
+            thumb_path = Path(aio["thumbnail"])
+            if preview_dir != out_dir:
+                shutil.copy2(video_path, preview_dir / video_path.name)
+                shutil.copy2(thumb_path, preview_dir / thumb_path.name)
+            preview = {
+                "anime": anime_name, "episodes": done_eps_actual, "missing_eps": missing_eps,
+                "video": video_path.name, "thumbnail": thumb_path.name,
+                "duration_sec": aio["duration_sec"], "metadata": yt_meta, "review": review_eps,
+            }
+            (preview_dir / "preview_result.json").write_text(
+                json.dumps(preview, indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
+            )
+            rep.update(
+                "Đã dựng xong bản xem trước MP4 (không upload). Mở Thư viện để tải MP4.",
+                step=7, percent=100, status="done",
+            )
+            return
+
+        # Mandatory pre-upload lease verification (blocks zombie runners from duplicate uploads!)
+        if active_lease is not None:
+            coord.verify_lease_owner(active_lease["lease_id"], owner_run_id, active_lease["fencing_token"])
+
+        yt_url, yt_id, studio_url = "", "", ""
+        verified_channel, verified_privacy, verified_publish_at = "", "private", ""
+        status_text = "Đã đăng Riêng tư để test (chủ kênh tự kiểm tra trong Studio)"
+        copyright_res: dict = {}
+        up: dict = {}
+        upload_marker = f"{slug}_{owner_run_id}"
+
+        if args.upload and pub_mode == "private":
+            try:
+                up = upload_youtube_clean(
+                    Path(aio["video"]), Path(aio["thumbnail"]),
+                    yt_meta.get("title") or f"Tóm Tắt {anime_name} {ep_label}",
+                    yt_meta.get("description") or "",
+                    yt_meta.get("tags") or f"tóm tắt anime,{anime_name}",
+                    on_progress=lambda m: rep.update(m, step=7, percent=96),
+                    privacy="private",
+                    stage_dir=stage_dir,
+                    upload_marker=upload_marker,
+                )
+            except Exception as up_exc:
+                if stage_dir is not None and Path(aio["video"]).is_file():
+                    try:
+                        stage_dir.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(Path(aio["video"]), stage_dir / "video.mp4")
+                        if Path(aio["thumbnail"]).is_file():
+                            shutil.copy2(Path(aio["thumbnail"]), stage_dir / "thumbnail.jpg")
+                        rescue_meta = {
+                            "anime": anime_name,
+                            "ep_start": done_eps_actual[0],
+                            "ep_end": done_eps_actual[-1],
+                            "episodes": done_eps_actual,
+                            "missing_eps": missing_eps,
+                            "title": yt_meta.get("title") or f"Tóm Tắt {anime_name} {ep_label}",
+                            "description": yt_meta.get("description") or "",
+                            "tags": yt_meta.get("tags") or f"tóm tắt anime,{anime_name}",
+                            "duration_sec": aio.get("duration_sec", 0),
+                            "publish_mode": "private",
+                            "upload_error": _redact_public(str(up_exc)[:600]),
+                            "saved_at": datetime.now(timezone(timedelta(hours=7))).strftime("%H:%M %d/%m/%Y"),
+                        }
+                        (stage_dir / "rescue_meta.json").write_text(
+                            json.dumps(rescue_meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
+                        )
+                        rep.state["rescue_artifact"] = f"akame-rescue-{rep.run_id}" if rep.run_id else "akame-rescue"
+                    except Exception as r_exc:
+                        print(f"[RESCUE_WARN] Không lưu được bản cứu hộ: {r_exc}", flush=True)
+                raise
+
+            yt_id = str(up.get("video_id") or "")
+            yt_url = str(up.get("url") or (f"https://youtu.be/{yt_id}" if yt_id else ""))
+            studio_url = str(up.get("studio_url") or (f"https://studio.youtube.com/video/{yt_id}/edit" if yt_id else ""))
+            verified_channel = str(up.get("channel_title") or "")
+            verified_privacy = str(up.get("privacyStatus") or "private").lower()
+            verified_publish_at = str(up.get("publishAt") or "")
+            copyright_res = up.get("copyright") or {}
+            verdict = str(copyright_res.get("verdict") or "")
+            # Record non-blocking warning history if YouTube reported rejection or territorial restriction
+            if verdict in ("rejected", "region_blocked_all", "region_blocked_vn", "region_restricted"):
+                add_copyright_blacklist(blacklist_file, anime_name, str(copyright_res.get("label") or verdict))
+                status_text = f"Đã đăng Riêng tư ({copyright_res.get('label') or 'có cảnh báo YouTube'}) — xem Studio"
+            else:
+                status_text = "Đã đăng Riêng tư để test · Cần xem mục Kiểm tra trong Studio"
+
+        # Check AniList & update tracked series with EXACT done_eps & contiguous done_up_to!
+        try:
+            info = get_series_info(anime_name, anilist_id=pre_info.get("anilist_id"))
+        except Exception:
+            info = pre_info or {"total_episodes": 0, "series_status": "UNKNOWN"}
+
+        t_entry = _upsert_tracked(
+            tracked_file,
+            anime_name,
+            search_name,
+            done_eps_actual,
+            yt_url,
+            info,
+            cleaned_full=False,
+            missing_eps=missing_eps,
+        )
+        rec_check = {
+            "done_up_to": int(t_entry.get("done_up_to") or 0),
+            "total_episodes": int(t_entry.get("total_episodes") or 0),
+            "series_status": str(t_entry.get("series_status") or "UNKNOWN"),
+            "missing_eps": list(t_entry.get("missing_eps") or []),
+            "youtube_url": yt_url,
+            "video_path": aio["video"],
+        }
+        clean_res = cleanup_if_full_series(rec_check, proj_dir=proj, require_uploaded=bool(args.upload))
+        if clean_res["cleaned"]:
+            t_entry = _upsert_tracked(
+                tracked_file, anime_name, search_name, done_eps_actual, yt_url, info,
+                cleaned_full=True, missing_eps=missing_eps,
+            )
+
+        sec = int(round(aio["duration_sec"]))
+        mm, ss = divmod(sec, 60)
+        hh, mm = divmod(mm, 60)
+        dur_text = f"{hh} giờ {mm:02d} phút" if hh else f"{mm} phút {ss:02d} giây"
+        vn_now = datetime.now(timezone(timedelta(hours=7)))
+        vn_date = vn_now.strftime("%d/%m/%Y")
+        if isinstance(copyright_res, dict) and copyright_res and not copyright_res.get("checked_text"):
+            copyright_res["checked_text"] = vn_now.strftime("%H:%M %d/%m/%Y")
+
+        review_id = f"{slug}_{rep.run_id or vn_now.strftime('%Y%m%d%H%M')}"
+        has_review_pub = False
+        if review_eps:
+            has_review_pub = rep.publish_json(f"reviews/{review_id}.json", {
+                "job_id": review_id,
+                "anime": anime_name,
+                "title": yt_meta.get("title") or f"Tóm Tắt {anime_name} {ep_label}",
+                "ep_range": ep_range_str,
+                "done_eps": done_eps_actual,
+                "missing_eps": missing_eps,
+                "youtube_url": yt_url,
+                "youtube_id": yt_id,
+                "studio_url": studio_url,
+                "privacy": verified_privacy,
+                "publish_at": verified_publish_at,
+                "episodes": review_eps,
+            })
+
+        history.insert(0, {
+            "id": review_id,
+            "review_id": review_id if has_review_pub else "",
+            "anime": anime_name,
+            "anilist_id": t_entry.get("anilist_id"),
+            "title": yt_meta.get("title") or f"Tóm Tắt {anime_name} {ep_label}",
+            "episodes": len(done_eps_actual),
+            "done_eps": done_eps_actual,
+            "missing_eps": missing_eps,
+            "ep_range": ep_range_str,
+            "done_up_to": int(t_entry.get("done_up_to") or 0),
+            "total_episodes": t_entry.get("total_episodes", 0),
+            "series_status": t_entry.get("series_status", "UNKNOWN"),
+            "series_full": bool(t_entry.get("series_full")),
+            "cleaned_full": bool(clean_res["cleaned"]),
+            "duration_sec": aio.get("duration_sec", 0),
+            "duration_text": dur_text,
+            "copyright": copyright_res or None,
+            "publish_mode": "private",
+            "privacy": verified_privacy,
+            "publish_at": verified_publish_at,
+            "channel_title": verified_channel,
+            "youtube_url": yt_url,
+            "youtube_id": yt_id,
+            "studio_url": studio_url,
+            "status": status_text,
+            "created_at": vn_date,
+        })
+        history_file.write_text(json.dumps(history, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+        try:
+            cfg_obj = json.loads(config_file.read_text(encoding="utf-8")) if config_file.exists() else {}
+            cfg_obj["last_auto_date"] = vn_now.strftime("%Y-%m-%d")
+            config_file.write_text(json.dumps(cfg_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        except Exception:
+            pass
+
+        done_note = f"Hoàn thành {anime_name} ({ep_label}) — đã đăng Riêng tư (ID: {yt_id}). Chủ kênh mở YouTube Studio kiểm tra trước khi tự quyết định phát hành."
+        if clean_res["cleaned"]:
+            done_note += f" {clean_res['reason']}"
+        rep.update(done_note, step=7, percent=100, status="done", youtube_url=yt_url)
+        print(json.dumps({
+            "anime": anime_name, "done_eps": done_eps_actual, "missing_eps": missing_eps,
+            "youtube_id": yt_id, "youtube_url": yt_url, "studio_url": studio_url,
+            "privacy": verified_privacy, "channel": verified_channel,
+        }, indent=2, ensure_ascii=False))
+        return
     except Exception as exc:
-        raw_err = str(exc).strip()[:1600]
+        raw_err = _redact_public(str(exc).strip()[:1600])
         step_nm = rep.state.get("step_name") or ""
         friendly = humanize_error_vi(raw_err, step_nm)
         if rep.state.get("rescue_artifact"):
             friendly += " (Video 2K đã dựng xong đã được lưu an toàn trong gói cứu hộ để tải hoặc đăng lại.)"
         rep.update(friendly, status="error", error=friendly, error_summary=friendly, error_detail=raw_err)
         raise
+    finally:
+        if active_lease is not None:
+            try:
+                coord.release_lease(
+                    active_lease["lease_id"],
+                    owner_run_id,
+                    fencing_token=active_lease["fencing_token"],
+                )
+            except Exception as rel_exc:
+                print(f"[QUEUE_RELEASE_WARN] {rel_exc}", flush=True)
 
 
 def cmd_check_copyright(args: argparse.Namespace) -> None:
-    """Re-check copyright status of an existing YouTube video and update done_history.json (24/7 Cloud)."""
+    """Re-check YouTube processing & region status of an existing video and update done_history.json."""
     from datetime import datetime, timedelta, timezone
 
     vid = str(args.video_id or "").strip()
     if not vid:
-        raise ValueError("Thiếu video_id YouTube cần kiểm tra bản quyền.")
+        raise ValueError("Thiếu video_id YouTube cần kiểm tra.")
     history_file = Path(args.history).resolve()
     history: list[dict] = json.loads(history_file.read_text(encoding="utf-8")) if history_file.exists() else []
     res = check_copyright_youtube(vid, wait_s=int(args.wait_s))
@@ -1103,9 +1442,14 @@ def cmd_check_copyright(args: argparse.Namespace) -> None:
         if y_id == vid or vid in y_u:
             item["copyright"] = res
             item["youtube_id"] = vid
+            item["studio_url"] = res.get("studio_url") or f"https://studio.youtube.com/video/{vid}/edit"
+            if res.get("privacy"):
+                item["privacy"] = res["privacy"]
+            if res.get("publish_at") is not None:
+                item["publish_at"] = res.get("publish_at") or ""
             updated = True
     if updated:
-        history_file.write_text(json.dumps(history, indent=2, ensure_ascii=False), encoding="utf-8")
+        history_file.write_text(json.dumps(history, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({"video_id": vid, "updated_history": updated, "copyright": res}, indent=2, ensure_ascii=False))
 
 
@@ -1145,8 +1489,8 @@ def main() -> None:
     p_run.add_argument("--voice", choices=["auto", "nh40", "edge"], default="auto")
     p_run.add_argument("--watermark", default="akame review")
     p_run.add_argument("--workdir", default=None)
-    p_run.add_argument("--upload", action="store_true", help="Tự đăng YouTube 1 phát (--privacy public --no-notify)")
-    p_run.add_argument("--schedule-vn", default=None, help='Hẹn giờ VN "YYYY-MM-DD HH:MM" (ngủ chờ tới giờ rồi up 1 phát)')
+    p_run.add_argument("--upload", action="store_true", help="Đăng 1 bản Riêng tư lên YouTube để chủ kênh duyệt trong Studio")
+    p_run.add_argument("--schedule-vn", default=None, help="(Đã tắt tự công khai theo chính sách chỉ đăng riêng tư)")
     p_run.set_defaults(func=cmd_run)
 
     p_gate = sub.add_parser("check-gate")
@@ -1175,13 +1519,14 @@ def main() -> None:
     p_auto.add_argument("--blacklist", default=str(Path(__file__).resolve().parent / "copyright_blacklist.json"))
     p_auto.add_argument("--config", default=str(Path(__file__).resolve().parent / "studio_config.json"))
     p_auto.add_argument("--pending", default=str(Path(__file__).resolve().parent / "pending_publish.json"))
-    p_auto.add_argument("--stage-dir", default="", help="Thư mục lưu gói video sạch bản quyền chờ đăng đúng giờ vàng")
-    p_auto.add_argument("--golden-slot", default="", help="Khung giờ vàng VN: auto | 11:30 | 18:30 | 20:00 | now")
+    p_auto.add_argument("--stage-dir", default="", help="Thư mục lưu bản xem trước / gói cứu hộ MP4")
+    p_auto.add_argument("--golden-slot", default="", help="(Chính sách mới: chỉ đăng riêng tư để test)")
     p_auto.add_argument("--check-new-eps", action="store_true", help="Chỉ tự tìm tập mới cho các bộ đang theo dõi")
     p_auto.add_argument("--upload", action="store_true")
-    p_auto.add_argument("--publish-mode", choices=["golden_hour", "public", "private", "preview"], default="")
-    p_auto.add_argument("--no-test-copyright", action="store_true", help="Bỏ qua bước đăng riêng tư test bản quyền trước")
+    p_auto.add_argument("--publish-mode", choices=["golden_hour", "public", "private", "preview"], default="private")
+    p_auto.add_argument("--no-test-copyright", action="store_true", help="(Giữ tương thích tham số cũ)")
     p_auto.add_argument("--cleanup-raw", action="store_true", help="Xóa file thô sau khi dựng xong từng tập để tránh đầy ổ đĩa")
+    p_auto.add_argument("--time-budget-min", type=int, default=280, help="Ngân sách thời gian (phút) trước khi tự lưu checkpoint an toàn")
     p_auto.set_defaults(func=cmd_auto)
 
     args = ap.parse_args()

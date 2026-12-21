@@ -1,21 +1,17 @@
-name: Tự Đăng Khung Giờ Vàng YouTube (Tắt Chuông)
-run-name: "${{ inputs.publish_now == 'true' && 'Đăng ngay video đã qua test bản quyền' || 'Tự đăng khung giờ vàng VN (11:30 / 18:30 / 20:00)' }}"
+name: Phát Hành Thủ Công (Đã Tắt Tự Công Khai)
+run-name: "Phát hành thủ công bởi chủ kênh (${{ inputs.job_id || 'chưa chọn mã' }})"
 
 on:
-  schedule:
-    # 11:25 VN (04:25 UTC), 18:25 VN (11:25 UTC), 19:55 VN (12:55 UTC)
-    - cron: "25 4 * * *"
-    - cron: "25 11 * * *"
-    - cron: "55 12 * * *"
+  # P0 POLICY: ĐÃ TẮT HOÀN TOÀN LỊCH TỰ CÔNG KHAI (schedule).
+  # Mọi bản thử chỉ đăng Riêng tư; chỉ chủ kênh tự quyết định phát hành bằng tay (khuyến nghị trực tiếp trong YouTube Studio).
   workflow_dispatch:
     inputs:
-      publish_now:
-        description: "Đăng công khai ngay không chờ giờ vàng (true/false)"
-        required: false
-        default: "false"
       job_id:
-        description: "Chỉ đăng đúng mã video này (để trống = đăng tất cả video tới hạn)"
-        required: false
+        description: "Mã bản dựng cần chủ kênh phát hành thủ công"
+        required: true
+      confirm_public:
+        description: "Nhập chính xác CONG_KHAI_CHU_KENH để xác nhận bạn đã tự duyệt trong Studio"
+        required: true
         default: ""
 
 permissions:
@@ -23,51 +19,32 @@ permissions:
   actions: read
 
 concurrency:
-  group: anime-golden-publish
+  group: anime-manual-publish
   cancel-in-progress: false
 
 jobs:
-  publish-golden-hour:
+  manual-owner-release:
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
+      - name: Kiểm tra xác nhận thủ công của chủ kênh
+        env:
+          CONFIRM: ${{ github.event.inputs.confirm_public }}
+        run: |
+          if [ "${CONFIRM:-}" != "CONG_KHAI_CHU_KENH" ]; then
+            echo "Đã chặn tự động công khai theo chính sách P0. Chủ kênh cần tự duyệt trong YouTube Studio hoặc nhập đúng CONG_KHAI_CHU_KENH."
+            exit 1
+          fi
+
       - name: Tải mã nguồn
         uses: actions/checkout@v4
 
-      - name: Kiểm tra hàng chờ giờ vàng
-        id: check
-        env:
-          PUB_NOW: ${{ github.event.inputs.publish_now }}
-          TARGET_ID: ${{ github.event.inputs.job_id }}
-        run: |
-          python3 - <<'PY'
-          import json, os, pathlib, time
-
-          pf = pathlib.Path("pending_publish.json")
-          items = json.loads(pf.read_text(encoding="utf-8")) if pf.exists() else []
-          now = time.time()
-          pub_now = (os.environ.get("PUB_NOW") or "false").lower() == "true"
-          tid = (os.environ.get("TARGET_ID") or "").strip()
-          due = []
-          for it in items:
-              if tid and it.get("id") != tid:
-                  continue
-              ts = int(it.get("scheduled_ts") or 0)
-              if pub_now or ts <= now + 1500:
-                  due.append(it)
-          print(f"PENDING_TOTAL={len(items)} DUE={len(due)}")
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
-              fh.write(f"has_due={'true' if due else 'false'}\n")
-          PY
-
       - name: Cài Python 3.12 (ARM64)
-        if: steps.check.outputs.has_due == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Tải gói video sạch bản quyền & đăng công khai đúng giờ vàng (tắt chuông)
-        if: steps.check.outputs.has_due == 'true'
+      - name: Đăng bản chủ kênh đã duyệt (chỉ theo đúng job_id chỉ định)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -76,21 +53,25 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-          PUB_NOW: ${{ github.event.inputs.publish_now }}
           TARGET_ID: ${{ github.event.inputs.job_id }}
         run: |
           python3 - <<'PY'
-          import datetime, json, os, pathlib, shutil, subprocess, sys, tempfile, time, urllib.request, zipfile
+          import datetime, json, os, pathlib, shutil, subprocess, sys, tempfile, urllib.parse, urllib.request, zipfile
 
           repo = os.environ["GITHUB_REPOSITORY"]
           gh_tok = os.environ["GITHUB_TOKEN"]
-          pub_now = (os.environ.get("PUB_NOW") or "false").lower() == "true"
           tid = (os.environ.get("TARGET_ID") or "").strip()
+          if not tid:
+              raise SystemExit("Thiếu job_id.")
 
           pf = pathlib.Path("pending_publish.json")
           hf = pathlib.Path("done_history.json")
           pending = json.loads(pf.read_text(encoding="utf-8")) if pf.exists() else []
           history = json.loads(hf.read_text(encoding="utf-8")) if hf.exists() else []
+
+          target = next((it for it in pending if str(it.get("id") or "") == tid), None)
+          if not target:
+              raise SystemExit(f"Không tìm thấy job_id={tid} trong pending_publish.json. Hãy phát hành trực tiếp bản Riêng tư trong YouTube Studio.")
 
           def gh_get(path):
               req = urllib.request.Request(
@@ -98,7 +79,7 @@ jobs:
                   headers={
                       "Authorization": f"Bearer {gh_tok}",
                       "Accept": "application/vnd.github+json",
-                      "User-Agent": "AkameGoldenPublisher/1.0",
+                      "User-Agent": "AkameManualRelease/2.0",
                   },
               )
               with urllib.request.urlopen(req, timeout=60) as r:
@@ -109,13 +90,12 @@ jobs:
               arts = [a for a in data.get("artifacts", []) if not a.get("expired")]
               if not arts:
                   raise RuntimeError(f"Không còn artifact {name} (đã hết hạn hoặc chưa lưu).")
-              dl_url = arts[0]["archive_download_url"]
               req = urllib.request.Request(
-                  dl_url,
+                  arts[0]["archive_download_url"],
                   headers={
                       "Authorization": f"Bearer {gh_tok}",
                       "Accept": "application/vnd.github+json",
-                      "User-Agent": "AkameGoldenPublisher/1.0",
+                      "User-Agent": "AkameManualRelease/2.0",
                   },
               )
               zip_path = dest_dir / "art.zip"
@@ -125,107 +105,81 @@ jobs:
                   zf.extractall(dest_dir)
               zip_path.unlink(missing_ok=True)
 
-          import urllib.parse
+          with tempfile.TemporaryDirectory() as td:
+              tdp = pathlib.Path(td)
+              download_artifact(target["artifact_name"], tdp)
+              meta = json.loads((tdp / "publish_meta.json").read_text(encoding="utf-8"))
+              vid_mp4 = tdp / "video.mp4"
+              thumb_jpg = tdp / "thumbnail.jpg"
+              cmd = [
+                  sys.executable, "vendor/yt_uploader.py", "upload",
+                  "--file", str(vid_mp4),
+                  "--title", str(meta.get("title") or target.get("title") or target.get("anime"))[:100],
+                  "--description", str(meta.get("description") or ""),
+                  "--tags", str(meta.get("tags") or "")[:470],
+                  "--category", "1",
+                  "--privacy", "public",
+                  "--no-notify",
+              ]
+              if thumb_jpg.is_file():
+                  cmd += ["--thumbnail", str(thumb_jpg)]
+              p = subprocess.run(cmd, capture_output=True, text=True, check=False)
+              if p.returncode != 0:
+                  raise RuntimeError(f"YouTube upload failed ({p.returncode}): {(p.stderr or p.stdout)[-600:]}")
+              up = json.loads(p.stdout)
+              yt_id = str(up.get("video_id") or "")
+              yt_url = up.get("url") or (f"https://youtu.be/{yt_id}" if yt_id else "")
+              studio_url = up.get("studio_url") or (f"https://studio.youtube.com/video/{yt_id}/edit" if yt_id else "")
 
-          remaining = []
-          for item in pending:
-              if tid and item.get("id") != tid:
-                  remaining.append(item)
-                  continue
-              ts = int(item.get("scheduled_ts") or 0)
-              now = time.time()
-              if not pub_now and ts > now + 1500:
-                  remaining.append(item)
-                  continue
-              if not pub_now and ts > now:
-                  wait_s = min(1500, ts - now)
-                  print(f"[GOLDEN_HOUR] Chờ {int(wait_s)}s tới đúng giờ vàng {item.get('scheduled_vn')}...", flush=True)
-                  time.sleep(wait_s)
+              cr = {"verdict": "needs_studio_check", "label": "Cần xem mục Kiểm tra trong Studio"}
+              if yt_id:
+                  chk = subprocess.run(
+                      [sys.executable, "vendor/yt_uploader.py", "check", f"--video-id={yt_id}", "--wait=0"],
+                      capture_output=True, text=True, check=False,
+                  )
+                  for ln in reversed((chk.stdout or "").splitlines()):
+                      if ln.strip().startswith("{"):
+                          try:
+                              cr = json.loads(ln.strip())
+                              break
+                          except Exception:
+                              pass
 
-              with tempfile.TemporaryDirectory() as td:
-                  tdp = pathlib.Path(td)
-                  download_artifact(item["artifact_name"], tdp)
-                  meta = json.loads((tdp / "publish_meta.json").read_text(encoding="utf-8"))
-                  vid_mp4 = tdp / "video.mp4"
-                  thumb_jpg = tdp / "thumbnail.jpg"
-                  cmd = [
-                      sys.executable, "vendor/yt_uploader.py", "upload",
-                      "--file", str(vid_mp4),
-                      "--title", str(meta.get("title") or item.get("title") or item.get("anime"))[:100],
-                      "--description", str(meta.get("description") or ""),
-                      "--tags", str(meta.get("tags") or "")[:470],
-                      "--category", "1",
-                      "--privacy", "public",
-                      "--no-notify",
-                  ]
-                  if thumb_jpg.is_file():
-                      cmd += ["--thumbnail", str(thumb_jpg)]
-                  p = subprocess.run(cmd, capture_output=True, text=True, check=False)
-                  if p.returncode != 0:
-                      raise RuntimeError(f"YouTube upload failed ({p.returncode}): {(p.stderr or p.stdout)[-600:]}")
-                  up = json.loads(p.stdout)
-                  yt_id = str(up.get("video_id") or "")
-                  yt_url = up.get("url") or (f"https://youtu.be/{yt_id}" if yt_id else "")
+              vn_now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)))
+              cr["checked_text"] = vn_now.strftime("%H:%M %d/%m/%Y")
 
-                  # Post-public 60s verification
-                  cr = meta.get("copyright") or {"verdict": "clean", "label": "Sạch bản quyền"}
-                  if yt_id:
-                      chk = subprocess.run(
-                          [sys.executable, "vendor/yt_uploader.py", "check", f"--video-id={yt_id}", "--wait=120", "--min-wait=60"],
-                          capture_output=True, text=True, check=False,
-                      )
-                      for ln in reversed((chk.stdout or "").splitlines()):
-                          if ln.strip().startswith("{"):
-                              try:
-                                  cr = json.loads(ln.strip())
-                                  break
-                              except Exception:
-                                  pass
-
-                  vn_now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)))
-                  cr["checked_text"] = vn_now.strftime("%H:%M %d/%m/%Y")
-
-                  matched = False
-                  for h in history:
-                      if h.get("id") == item.get("id"):
-                          h["youtube_url"] = yt_url
-                          h["youtube_id"] = yt_id
-                          h["privacy"] = "public"
-                          h["copyright"] = cr
-                          h["status"] = "Đã đăng công khai đúng giờ vàng (tắt thông báo)"
-                          matched = True
-                          break
-                  if not matched:
-                      history.insert(0, {
-                          "id": item.get("id"),
-                          "review_id": item.get("review_id", ""),
-                          "anime": item.get("anime", ""),
-                          "title": item.get("title", ""),
-                          "episodes": item.get("episodes", 0),
-                          "ep_range": item.get("ep_range", ""),
-                          "duration_text": item.get("duration_text", ""),
-                          "youtube_url": yt_url,
-                          "youtube_id": yt_id,
-                          "privacy": "public",
-                          "copyright": cr,
-                          "status": "Đã đăng công khai đúng giờ vàng (tắt thông báo)",
-                          "created_at": vn_now.strftime("%d/%m/%Y"),
-                      })
-                  print("GOLDEN_PUBLISHED:", json.dumps({"anime": item.get("anime"), "youtube_url": yt_url, "verdict": cr.get("verdict")}, ensure_ascii=False))
-
-          pf.write_text(json.dumps(remaining, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-          hf.write_text(json.dumps(history, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+              remaining = [it for it in pending if str(it.get("id") or "") != tid]
+              matched = False
+              for h in history:
+                  if str(h.get("id") or "") == tid:
+                      h["youtube_url"] = yt_url
+                      h["youtube_id"] = yt_id
+                      h["studio_url"] = studio_url
+                      h["privacy"] = str(up.get("privacyStatus") or "public")
+                      h["copyright"] = cr
+                      h["status"] = "Đã phát hành công khai theo lệnh thủ công của chủ kênh"
+                      matched = True
+                      break
+              if not matched:
+                  history.insert(0, {
+                      "id": tid,
+                      "anime": target.get("anime", ""),
+                      "title": target.get("title", ""),
+                      "episodes": target.get("episodes", 0),
+                      "ep_range": target.get("ep_range", ""),
+                      "duration_text": target.get("duration_text", ""),
+                      "youtube_url": yt_url,
+                      "youtube_id": yt_id,
+                      "studio_url": studio_url,
+                      "privacy": str(up.get("privacyStatus") or "public"),
+                      "copyright": cr,
+                      "status": "Đã phát hành công khai theo lệnh thủ công của chủ kênh",
+                      "created_at": vn_now.strftime("%d/%m/%Y"),
+                  })
+              pf.write_text(json.dumps(remaining, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+              hf.write_text(json.dumps(history, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
           PY
 
-      - name: Lưu kết quả đăng giờ vàng lên GitHub
-        if: steps.check.outputs.has_due == 'true'
+      - name: Đồng bộ kết quả phát hành thủ công an toàn (ID-merge)
         run: |
-          git config user.name "Anime Auto Bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add done_history.json pending_publish.json || true
-          if ! git diff --cached --quiet; then
-            git commit -m "Tự đăng thành công video khung giờ vàng YouTube (tắt chuông)"
-            for i in 1 2 3; do
-              git pull --rebase origin main && git push && break || sleep 3
-            done
-          fi
+          python3 state_sync.py push-state --message "Cập nhật phát hành thủ công (${{ github.event.inputs.job_id }})"

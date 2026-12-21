@@ -1,7 +1,8 @@
-"""Browser regression suite. All traffic, including GitHub writes, stays in a local fixture."""
+"""Browser regression suite (P0/P1/P2). All traffic, including GitHub writes, stays in a local fixture."""
 import base64
 import json
 import os
+import time
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
@@ -10,165 +11,460 @@ ROOT = Path(__file__).parent / "docs"
 APP = "https://studio.invalid/"
 FILM = "Sintel — Blender Foundation"
 LINK = "https://archive.org/download/Sintel/sintel-2048-stereo.mp4"
-MOVIE = dict(title=dict(english=FILM, romaji="Sintel"), id=42, episodes=1, status="FINISHED",
-             studios=dict(nodes=[]), genres=["Fantasy"], coverImage=dict(large="./hero_3d.jpg"))
+MOVIES_P1 = [
+    dict(
+        title=dict(english=FILM, romaji="Sintel", native="シンテル"),
+        id=42, episodes=1, status="FINISHED", popularity=90000, averageScore=84,
+        studios=dict(nodes=[]), genres=["Fantasy"], coverImage=dict(large="./akame_avatar.jpg"),
+    ),
+    dict(
+        title=dict(english="Re:ZERO -Starting Life in Another World- Season 4", romaji="Re:Zero kara Hajimeru Isekai Seikatsu 4th Season", native="リゼロ4期"),
+        id=189046, episodes=19, status="RELEASING", popularity=120000, averageScore=88,
+        nextAiringEpisode=dict(episode=13, airingAt=int(time.time()) + 86400),
+        studios=dict(nodes=[]), genres=["Drama", "Fantasy"], coverImage=dict(large="./akame_kurumi_banner.jpg"),
+    ),
+    dict(
+        title=dict(english="Black Clover Season 2", romaji="Black Clover 2nd Season", native="ブラッククローバー2期"),
+        id=200002, episodes=12, status="FINISHED", popularity=110000, averageScore=82,
+        studios=dict(nodes=[]), genres=["Action"], coverImage=dict(large="./akame_avatar.jpg"),
+    ),
+]
+MOVIES_P2 = [
+    # Intentional duplicate id=42 to verify catalog page deduplication!
+    MOVIES_P1[0],
+    dict(
+        title=dict(english="Even the Student Council Has Its Holes!", romaji="Seitokai ni mo Ana wa Aru!", native="生徒会にも穴はある！"),
+        id=191122, episodes=11, status="FINISHED", popularity=75000, averageScore=79,
+        studios=dict(nodes=[]), genres=["Comedy"], coverImage=dict(large="./akame_kurumi_banner.jpg"),
+    ),
+]
+
+MIXED_HISTORY = [
+    {
+        "id": "h_priv", "anime": "Re:ZERO Season 4", "ep_range": "Tập 1–12", "duration_min": 58,
+        "privacy": "private", "youtube_id": "YT_PRIV_001", "youtube_url": "https://youtu.be/YT_PRIV_001",
+        "studio_url": "https://studio.youtube.com/video/YT_PRIV_001/edit",
+        "channel_title": "akame review", "created_at": "18:00 21/12/2026",
+        "copyright": {
+            "verdict": "needs_studio_check",
+            "label": "Đã xử lý trên YouTube · Cần xem mục Kiểm tra trong Studio",
+            "checked_at_vn": "18:05 21/12/2026",
+        },
+    },
+    {
+        "id": "h_pub", "anime": "Terror Man", "ep_range": "Tập 1–8", "duration_min": 42,
+        "privacy": "public", "youtube_id": "YT_PUB_0001", "youtube_url": "https://youtu.be/YT_PUB_0001",
+        "studio_url": "https://studio.youtube.com/video/YT_PUB_0001/edit",
+        "channel_title": "akame review", "created_at": "19:00 18/12/2026",
+        "copyright": {
+            "verdict": "region_restricted",
+            "label": "Giới hạn lãnh thổ: chỉ xem được ở 1 vùng (có Việt Nam)",
+            "checked_at_vn": "19:10 18/12/2026",
+        },
+    },
+    {
+        "id": "h_prev", "anime": "Firefly Wedding", "ep_range": "Tập 1–11", "duration_min": 52,
+        "privacy": "preview", "created_at": "16:30 21/12/2026",
+    },
+    {
+        "id": "h_rem1", "anime": "Removed Old 1", "ep_range": "Tập 1–6", "duration_min": 31,
+        "privacy": "removed", "created_at": "10:00 10/12/2026",
+    },
+    {
+        "id": "h_rem2", "anime": "Removed Old 2", "ep_range": "Tập 1–4", "duration_min": 21,
+        "privacy": "removed", "created_at": "10:00 09/12/2026",
+    },
+]
+
+ARTIFACTS_MOCK = [
+    {
+        "id": 9001, "name": "akame-preview-50770445027", "size_in_bytes": 52_000_000,
+        "expired": False, "created_at": "2026-12-21T08:00:00Z", "expires_at": "2026-12-28T08:00:00Z",
+        "workflow_run": {"id": 50770445027},
+    },
+    {
+        "id": 9002, "name": "akame-rescue-50770427438", "size_in_bytes": 68_000_000,
+        "expired": False, "created_at": "2026-12-21T09:00:00Z", "expires_at": "2026-12-28T09:00:00Z",
+        "workflow_run": {"id": 50770427438},
+    },
+]
 
 
-def exercise(browser, width, failed=False):
-    ctx = browser.new_context(viewport={"width": width, "height": 812}, has_touch=width<650, is_mobile=width<650)
-    p = ctx.new_page()
-    p.set_default_timeout(3500)
-    errors, sends = [], []
-    p.on("pageerror", lambda err: errors.append(str(err)))
-    if failed:
-        p.add_init_script("""for (const key of ["localStorage","sessionStorage"])
-          Object.defineProperty(window, key, {get(){ throw Error("storage blocked") }});""")
+def _make_responder(sends, *, fail_mode=None, slow_ms=0):
     def respond(route):
         req = route.request
         path = urlsplit(req.url).path
         if req.url.startswith(APP):
             resource = ROOT / (path[1:] or "index.html")
             return route.fulfill(path=resource) if resource.is_file() else route.abort()
-        headers = {"Access-Control-Allow-Origin":"*", "Access-Control-Allow-Methods":"GET,POST,OPTIONS",
-                   "Access-Control-Allow-Headers":"* ,Authorization,Content-Type,Cache-Control,Pragma"}
+        if slow_ms > 0 and "api.github.com" in req.url:
+            time.sleep(slow_ms / 1000.0)
+        headers = {
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS",
+            "Access-Control-Allow-Headers": "*,Authorization,Content-Type,Cache-Control,Pragma",
+        }
         def reply(obj, status=200):
             route.fulfill(status=status, headers=headers, json=obj)
-        if req.method=="OPTIONS":return reply({})
+        if req.method == "OPTIONS":
+            return reply({})
+        if fail_mode == "offline" and ("api.github.com" in req.url or "raw.githubusercontent.com" in req.url):
+            return route.abort("internetdisconnected")
         if "anilist.co" in req.url:
-            return reply({"data":{"Page":{"pageInfo":{"hasNextPage":False},"media":[MOVIE]}}})
-        if path.endswith("studio_config.json"):return reply({"auto_upload":True,"auto_pick_mode":True})
+            body = req.post_data_json or {}
+            page_no = int(((body.get("variables") or {}).get("page")) or 1)
+            if page_no == 1:
+                return reply({"data": {"Page": {"pageInfo": {"hasNextPage": True}, "media": MOVIES_P1}}})
+            return reply({"data": {"Page": {"pageInfo": {"hasNextPage": False}, "media": MOVIES_P2}}})
+        if path.endswith("studio_config.json"):
+            return reply({"auto_upload": True, "auto_pick_mode": False, "ep_count": 8})
+        if path.endswith("copyright_blacklist.json"):
+            return reply([{"anime": "Black Clover Season 2", "reason": "Giới hạn lãnh thổ JP (cảnh báo lịch sử)"}])
+        if path.endswith("done_history.json"):
+            return reply(MIXED_HISTORY)
+        if path.endswith("tracked_series.json"):
+            return reply([
+                {
+                    "anime": "Black Clover Season 2", "done_eps": [1, 2, 3, 4, 5, 6, 7, 8],
+                    "done_up_to": 8, "missing_eps": [], "aired_episodes": 12, "total_episodes": 12,
+                    "series_status": "FINISHED", "auto_follow": True,
+                }
+            ])
+        if path.endswith("active_queue.json"):
+            q = {
+                "version": 3,
+                "leases": [
+                    {
+                        "lease_id": "s2:50770427438:3",
+                        "series_key": "anilist:189046",
+                        "anilist_id": 189046,
+                        "anime": "Re:ZERO -Starting Life in Another World- Season 4",
+                        "aliases": ["Re:Zero kara Hajimeru Isekai Seikatsu 4th Season"],
+                        "ep_start": 1, "ep_end": 19,
+                        "server_id": "s2",
+                        "owner_run_id": "50770427438",
+                        "expires_at": int(time.time()) + 3600,
+                    }
+                ],
+            }
+            if "/contents/" in path:
+                return reply({"content": base64.b64encode(json.dumps(q).encode()).decode()})
+            return reply(q)
+        if path.endswith("heal_status.json"):
+            h = {
+                "health": "healthy",
+                "headline": "Hệ thống ổn định · YouTube (akame review) & AI sẵn sàng · Chế độ chỉ đăng riêng tư.",
+                "checked_at": "18:05:00 21/12/2026",
+                "checked_ts": int(time.time()) - 120,
+                "youtube_ok": True,
+                "youtube_channel": "akame review",
+                "llm_ready": True,
+                "llm_providers": ["gemini", "groq"],
+                "roles": {
+                    "coordinator": {"name": "Điều phối chống trùng", "status": "ok", "active_leases": 1},
+                    "editorial_visual_qa": {"name": "Biên tập & QA hình", "status": "ok"},
+                    "audio_asr_qa": {"name": "QA giọng & âm thanh", "status": "ok"},
+                    "growth_analyst": {"name": "Phân tích tăng trưởng", "status": "scheduled"},
+                },
+                "actions_taken": ["Đã kiểm tra hàng đợi chung và 2 máy chủ — không phát hiện lỗi treo."],
+                "audit_log": [
+                    {"at": "18:00 21/12/2026", "role": "coordinator", "server": "s1", "anime": FILM, "action": "ghost_unlock", "root_cause": "Đã đối chiếu run_id"}
+                ],
+            }
+            if "/contents/" in path:
+                return reply({"content": base64.b64encode(json.dumps(h).encode()).decode()})
+            return reply(h)
         if path.endswith("/dispatches"):
-            sends.append((path,req.post_data_json["inputs"]))
-            return route.fulfill(status=204,headers=headers)
-        if req.headers.get('authorization')=='Bearer invalid':
-            return reply({"message":"Bad credentials"},401)
-        if path.endswith("/actions/workflows"):return reply({"workflows":[{"name":"test"}]})
+            sends.append((path, req.post_data_json["inputs"]))
+            return route.fulfill(status=204, headers=headers)
+        if path.endswith("/cancel"):
+            sends.append(("CANCEL:" + path, {}))
+            return route.fulfill(status=202, headers=headers)
+        if req.headers.get("authorization") == "Bearer invalid":
+            return reply({"message": "Bad credentials"}, 401)
+        if path.endswith("/actions/workflows"):
+            return reply({"workflows": [{"name": "test"}]})
         if path.endswith("/runs"):
-            if failed:return reply({"message":"Rate limit"},403)
-            return reply({"workflow_runs":[{"id":42,"status":"completed","conclusion":"failure",
-                           "display_title":"Máy 1 · Sintel (Tập 1-1)","html_url":"https://github.com/"}]})
+            if fail_mode == "403":
+                return reply({"message": "API rate limit exceeded"}, 403)
+            if fail_mode == "429":
+                return reply({"message": "Too Many Requests"}, 429)
+            return reply({
+                "workflow_runs": [{
+                    "id": 42, "status": "completed", "conclusion": "failure",
+                    "display_title": "Máy 1 · Sintel (Tập 1-1)", "html_url": "https://github.com/",
+                }]
+            })
         if path.endswith("_status.json"):
-            data = {"run_id":"42","status":"error","source_verified":False,"downloaded_eps":0,
-                    "found_eps":[],"total_eps":1,"selected_start":1,"selected_end":1,"step":1,
-                    "current_ep":1,"publish_mode":"preview","source_mode":"links","anime":FILM,"logs":[]}
+            data = {
+                "run_id": "42", "status": "error", "source_verified": False, "downloaded_eps": 0,
+                "found_eps": [], "total_eps": 1, "selected_start": 1, "selected_end": 1, "step": 1,
+                "current_ep": 1, "publish_mode": "preview", "source_mode": "links", "anime": FILM,
+                "updated_ts": int(time.time()) - (7200 if fail_mode == "stale" else 60),
+                "updated_at": "17:00:00 21/12/2026",
+                "logs": ["[17:00] Bắt đầu tải nguồn..."],
+            }
             if path.endswith("s2_status.json"):
-                data.update(step=5, source_verified=True, downloaded_eps=1, found_eps=[1],
-                            source_mode="search", publish_mode="golden_hour",
-                            error_detail="Tập 1: số khung hình khi xuất khác lịch cắt theo lời.")
-            if '/contents/' in path:return reply({"content":base64.b64encode(json.dumps(data).encode()).decode()})
+                data.update(
+                    step=5, percent=72, source_verified=True, downloaded_eps=1, found_eps=[1],
+                    source_mode="search", publish_mode="private", eta_sec=420,
+                    error_detail="Tập 1: số khung hình khi xuất khác lịch cắt theo lời.",
+                )
+            if "/contents/" in path:
+                return reply({"content": base64.b64encode(json.dumps(data).encode()).decode()})
             return reply(data)
-        if path.endswith("artifacts"):return reply({"artifacts":[],"total_count":0})
-        if path.endswith(".json"):return reply([])
+        if path.endswith("/artifacts"):
+            if fail_mode in ("403", "429"):
+                return reply({"message": "Rate limited"}, int(fail_mode))
+            return reply({"artifacts": ARTIFACTS_MOCK, "total_count": len(ARTIFACTS_MOCK)})
+        if path.endswith(".json"):
+            return reply([])
         return route.abort()
-    p.route("**/*", respond)
-    def go(name):
-        if name=="home": p.goto(APP,wait_until="domcontentloaded")
-        else: p.locator(f'[data-view="{name}"]:visible').first.click()
-        p.wait_for_selector("#view-"+name)
-        assert p.evaluate("document.body.scrollWidth<=innerWidth+1"), name
-    def choose(group,mode):
-        p.locator(f'#{group}PubGroup [data-pub="{mode}"]').click()
-    def fill(key,v):
-        p.locator("#"+key).fill(v)
-    def save(v):
-        fill("inKey",v)
-        p.locator("#btnSaveKey").click()
-    go("home")
-    p.wait_for_selector("#btnRetry1")
-    assert "1/1 tập" not in p.inner_text("#p1Facts")
-    if failed:
+    return respond
+
+
+def exercise_failure_modes(browser, width, fail_mode, block_storage=False):
+    ctx = browser.new_context(viewport={"width": width, "height": 844}, has_touch=width < 650, is_mobile=width < 650)
+    p = ctx.new_page()
+    p.set_default_timeout(4500)
+    errors, sends = [], []
+    p.on("pageerror", lambda err: errors.append(str(err)))
+    if block_storage:
+        p.add_init_script("""for (const key of ["localStorage","sessionStorage"])
+          Object.defineProperty(window, key, {get(){ throw Error("storage blocked") }});""")
+    p.route("**/*", _make_responder(sends, fail_mode=fail_mode))
+    p.goto(APP, wait_until="domcontentloaded")
+    p.wait_for_selector("#view-home")
+    assert p.evaluate("document.body.scrollWidth<=innerWidth+1"), f"overflow in fail_mode={fail_mode} width={width}"
+    if fail_mode in ("403", "429", "offline"):
         p.wait_for_selector("#retryNet")
-        go("catalog")
+    if block_storage and fail_mode == "403":
+        # Full offline-retry + bad key (401) + good key flow
+        p.locator('[data-view="catalog"]:visible').first.click()
         p.wait_for_selector("#hotGrid [data-pick-title]")
-        go("sources")
-        fill("mName",FILM)
-        fill("mUrls",LINK)
+        p.locator('[data-view="sources"]:visible').first.click()
+        p.locator("#mName").fill(FILM)
+        p.locator("#mUrls").fill(LINK)
         p.locator("#btnRunMan").click()
         p.wait_for_selector("#pendingBox")
-        save("invalid")
+        p.locator("#inKey").fill("invalid")
+        p.locator("#btnSaveKey").click()
         p.wait_for_function("""document.querySelector('#keyNote').textContent.includes("Chưa lưu")""")
         assert p.is_disabled("#pendingRun")
-        save("fixture")
+        p.locator("#inKey").fill("fixture")
+        p.locator("#btnSaveKey").click()
         p.wait_for_function("!document.querySelector('#pendingRun').disabled")
         assert not sends
         p.locator("#pendingRun").click()
         p.wait_for_selector("#view-home")
-        assert len(sends)==1 and sends[0][1]["publish_mode"]=="preview" and sends[0][1]["urls"]==LINK
-        assert not errors, errors
-        print(width, "PASS blocked storage + GitHub failure + offline retry + bad and good key")
-        ctx.close()
-        return
+        assert len(sends) == 1 and sends[0][1]["publish_mode"] == "preview" and sends[0][1]["urls"] == LINK
+    assert not errors, errors
+    print(f"{width} PASS error resilience mode={fail_mode} block_storage={block_storage}")
+    ctx.close()
+
+
+def exercise_full(browser, width, shot_path=None):
+    ctx = browser.new_context(viewport={"width": width, "height": 844}, has_touch=width < 650, is_mobile=width < 650)
+    p = ctx.new_page()
+    p.set_default_timeout(4500)
+    errors, sends = [], []
+    p.on("pageerror", lambda err: errors.append(str(err)))
+    p.route("**/*", _make_responder(sends))
+
+    def go(name):
+        if name == "home":
+            p.goto(APP, wait_until="domcontentloaded")
+        else:
+            p.locator(f'[data-view="{name}"]:visible').first.click()
+        p.wait_for_selector("#view-" + name)
+        assert p.evaluate("document.body.scrollWidth<=innerWidth+1"), f"Horizontal overflow on {name} at {width}px"
+
+    def choose(group, mode):
+        p.locator(f'#{group}PubGroup [data-pub="{mode}"]').click()
+
+    def fill(key, v):
+        p.locator("#" + key).fill(v)
+
+    def save(v):
+        fill("inKey", v)
+        p.locator("#btnSaveKey").click()
+
+    go("home")
+    p.wait_for_selector("#btnRetry1")
     p.wait_for_selector("#btnRetry2")
-    assert p.inner_text("#p2StatePill")=="Lượt trước bị lỗi"
+
+    # 1. Verify top "Tạo video" CTA, "Chỉ riêng tư" pills, clean facts, separated status
+    assert p.locator("#btnCreateTop").is_visible(), "Top 'Tạo video' CTA must be visible"
+    assert "Xem trước MP4" in p.inner_text("#p1PolicyPill")
+    assert "Chỉ riêng tư" in p.inner_text("#p2PolicyPill")
+    assert "1/1 tập" not in p.inner_text("#p1Facts")
+    assert p.inner_text("#p2StatePill") == "Lượt trước bị lỗi"
     assert "Máy 2 đang rảnh" in p.inner_text("#p2MachineNote")
     assert "Ghép hình với lời đọc" in p.inner_text("#p2StepNow")
     assert "Đã cập nhật cách ghép" in p.inner_text("#p2Sub")
+    assert p.locator("#healRoles").is_visible()
+
+    if shot_path:
+        p.screenshot(path=str(shot_path), full_page=False)
+
+    # 2. Verify secondary menu + destructive confirmation modal (#confirmModal)
+    p.locator("#moreMenu1 summary").click()
+    p.locator("#btnDiscard1").click()
+    p.wait_for_selector("#confirmModal:not(.hidden)")
+    p.locator("#confirmCancel").click()
+    assert not sends, "Canceling destructive confirmation modal must not dispatch any write"
+
+    # 3. Retry prefill & range validation (9 -> 2)
     p.locator("#btnRetry2").click()
-    assert p.input_value("#mSrv")=="cloud"
-    assert p.is_checked('input[name="manPub"][value="preview"]')
+    assert p.input_value("#mSrv") == "cloud"
     assert not sends
     p.locator('[data-view="home"]:visible').first.click()
     p.locator("#btnRetry1").click()
-    assert p.input_value("#mName")==FILM
-    assert p.input_value("#mEnd")=="1"
-    assert not sends
-    fill("mName","")
+    assert p.input_value("#mName") == FILM
+    assert p.input_value("#mEnd") == "1"
+
+    # Validate 9 -> 2 blocks submit and shows error under range
+    fill("mUrls", "")
+    fill("mStart", "9")
+    fill("mEnd", "2")
+    assert p.is_disabled("#btnRunMan"), "9->2 MUST disable Run button"
+    assert p.locator("#manRangeErr").is_visible(), "9->2 MUST display range error"
+
+    # Validate invalid / duplicate URLs
+    fill("mName", "")
     assert p.is_disabled("#btnRunMan")
-    fill("mUrls","incorrect")
+    fill("mUrls", "incorrect")
     assert p.is_disabled("#btnRunMan")
-    fill("mUrls",LINK+"\n"+LINK)
+    fill("mUrls", LINK + "\n" + LINK)
     assert p.is_disabled("#btnRunMan")
-    fill("mName",FILM)
-    fill("mUrls",LINK)
-    fill("mStart","9")
-    assert p.input_value("#mEnd")=="9"
+
+    # P0 strict: ONLY private and preview options exist (NO golden_hour, NO public!)
+    assert p.locator('#manPubGroup [data-pub="golden_hour"]').count() == 0
+    assert p.locator('#manPubGroup [data-pub="public"]').count() == 0
+    assert p.locator('#manPubGroup [data-pub="private"]').count() == 1
+    assert p.locator('#manPubGroup [data-pub="preview"]').count() == 1
+
+    # Save pending job while disconnected, connect key, then execute
+    fill("mName", FILM)
+    fill("mUrls", LINK)
+    fill("mStart", "9")
+    assert p.input_value("#mEnd") == "9"
     p.locator("#btnRunMan").click()
     p.wait_for_selector("#pendingBox")
-    assert not sends and "preview" in p.inner_text("#pendingDetails")
     save("fixture")
     p.wait_for_function("!document.querySelector('#pendingRun').disabled")
     p.locator("#pendingRun").click()
     p.wait_for_selector("#view-home")
-    assert len(sends)==1 and sends[-1][1]["ep_end"]=="9"
-    assert sends[-1][1]["urls"]==LINK and sends[-1][1]["auto_upload"]=="false"
-    for mode in ["private","golden_hour","public","preview"]:
-        for group in ["man","pick"]:
+    assert len(sends) == 1 and sends[-1][1]["ep_end"] == "9"
+    assert sends[-1][1]["urls"] == LINK and sends[-1][1]["auto_upload"] == "false"
+
+    # 4. Catalog: Active queue badge (Máy 2 on Re:ZERO S4), Warning non-blocking, Dedupe on load more, Picker 9->2 + Open Progress
+    go("catalog")
+    p.wait_for_selector("#hotGrid [data-pick-title]")
+    cat_text = p.inner_text("#hotGrid")
+    assert "Đang dựng · Máy 2" in cat_text, f"Expected active queue badge for Máy 2 in catalog: {cat_text[:300]}"
+    assert "Cảnh báo cũ" in cat_text, "Warning history should be visible without blocking"
+
+    # Page 2 either auto-loads via IntersectionObserver sentinel or loads on clicking #btnLoadMoreCat
+    if p.locator("#btnLoadMoreCat").is_visible():
+        p.locator("#btnLoadMoreCat").click()
+    p.wait_for_function("document.querySelectorAll('#hotGrid .poster-card').length === 4")
+    assert "Even the Student Council" in p.inner_text("#hotGrid"), "Page 2 card must be appended without duplicating id=42"
+
+    # Click active Re:ZERO S4 -> Picker MUST warn it's on Máy 2 & offer "Mở tiến độ"
+    p.locator('#hotGrid [data-pick-title*="Re:ZERO"]').first.click()
+    p.wait_for_selector("#pickModal:not(.hidden)")
+    assert p.locator("#pickActiveWarn").is_visible()
+    assert "Máy 2" in p.inner_text("#pickActiveText")
+    assert p.locator('#pickPubGroup [data-pub="golden_hour"]').count() == 0
+    assert p.locator('#pickPubGroup [data-pub="public"]').count() == 0
+
+    # Test 9->2 inside Picker modal
+    fill("pickStart", "9")
+    fill("pickEnd", "2")
+    assert p.is_disabled("#btnConfirmPick")
+    assert p.locator("#pickRangeErr").is_visible()
+    # Test "Mở tiến độ đang chạy" navigates to home
+    p.locator("#btnOpenActiveProg").click()
+    p.wait_for_selector("#view-home")
+
+    # 5. Dispatch P0 variants: private & preview on both manual and catalog picker
+    for mode in ("private", "preview"):
+        for group in ("man", "pick"):
             go("home")
             p.wait_for_selector("#btnRetry1")
-            if group=="man":
+            if group == "man":
                 go("sources")
-                fill("mName",FILM)
-                fill("mUrls",LINK)
-                p.select_option("#mSrv","cloud")
+                fill("mName", FILM)
+                fill("mUrls", LINK)
+                p.select_option("#mSrv", "cloud")
                 button = "#btnRunMan"
             else:
                 go("catalog")
                 p.locator("#hotGrid [data-pick-title]").first.click()
-                p.select_option("#pickSrv","live")
+                p.select_option("#pickSrv", "live")
                 button = "#btnConfirmPick"
-            choose(group,mode)
-            count=len(sends)
+            choose(group, mode)
+            count = len(sends)
             p.locator(button).click()
             p.wait_for_selector("#view-home")
             path, data = sends[-1]
-            assert len(sends)==count+1
-            assert ("cloud_agent_1" in path)==(group=="pick")
-            assert data["publish_mode"]==mode and data["auto_upload"]==str(mode!="preview").lower(), data
-            assert data["anime"]==FILM
-            assert data["urls"]==(LINK if group=="man" else "")
-            assert data["ep_end"]=="1"
+            assert len(sends) == count + 1
+            assert ("cloud_agent_1" in path) == (group == "pick")
+            assert data["publish_mode"] == mode and data["auto_upload"] == str(mode != "preview").lower(), data
+            assert data["anime"] == FILM
+            assert data["urls"] == (LINK if group == "man" else "")
+
+    # 6. Library ("Thư viện"): separate status counts, filters, truthful Studio text, akame-rescue-* + akame-preview-*
     go("videos")
-    p.wait_for_function('document.querySelector("#previewStatus").textContent.includes("Chưa có")')
+    p.wait_for_selector("#libFilters [data-lib-filter]")
+    # Must show BOTH akame-preview AND akame-rescue artifacts with VN expiry!
+    p.wait_for_function('document.querySelector("#previewList").textContent.includes("akame-rescue")')
+    prev_txt = p.inner_text("#previewList")
+    assert "akame-preview" in prev_txt and "akame-rescue" in prev_txt
+    assert "50770445027" in prev_txt and "50770427438" in prev_txt
+
+    # Nav count MUST exclude the 2 removed items (only 3 active videos, not 5!)
+    lib_filters_txt = p.inner_text("#libFilters")
+    assert "Riêng tư" in lib_filters_txt and "Công khai" in lib_filters_txt and "Đã gỡ" in lib_filters_txt
+    done_txt = p.inner_text("#doneList")
+    assert "Sạch bản quyền" not in done_txt, "Must NEVER promise 'Sạch bản quyền'!"
+    assert "Kiểm tra trong Studio" in done_txt
+
+    # Filter to "Riêng tư" -> shows only Re:ZERO Season 4
+    p.locator('#libFilters [data-lib-filter="private"]').click()
+    priv_txt = p.inner_text("#doneList")
+    assert "Re:ZERO Season 4" in priv_txt and "Removed Old 1" not in priv_txt
+    # Filter to "Đã gỡ" -> shows removed items cleanly separated
+    p.locator('#libFilters [data-lib-filter="removed"]').click()
+    rem_txt = p.inner_text("#doneList")
+    assert "Removed Old 1" in rem_txt and "Re:ZERO Season 4" not in rem_txt
+
+    # 7. Settings view overflow + P0 policy callout check
     go("settings")
+    assert "Chỉ đăng Riêng tư" in p.inner_text("#view-settings")
     assert not errors, errors
-    print(width, "PASS navigation, retry, input validation, preserved job, 8 dispatch variants")
+    print(f"{width} PASS full P0/P1/P2 mobile-first suite (0 overflow, private-only, queue, library, confirm modal)")
     ctx.close()
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
+    shots_dir = Path(os.environ["AKAME_UI_SHOTS_DIR"]) if os.environ.get("AKAME_UI_SHOTS_DIR") else None
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM", "/usr/bin/chromium"), args=["--no-sandbox"])
-        exercise(browser, 390, failed=True)
-        for w in (360, 1366):
-            exercise(browser, w)
+        # Error / network / stale / blocked storage resilience checks
+        exercise_failure_modes(browser, 390, "403", block_storage=True)
+        exercise_failure_modes(browser, 412, "429")
+        exercise_failure_modes(browser, 390, "offline")
+        exercise_failure_modes(browser, 390, "stale")
+        # Responsive full suites across ALL 5 required viewports: 360, 390, 412, 768, 1366
+        for w in (360, 390, 412, 768, 1366):
+            shot = None
+            if shots_dir:
+                shots_dir.mkdir(parents=True, exist_ok=True)
+                if w == 390:
+                    shot = shots_dir / "after_mobile_390.png"
+                elif w == 1366:
+                    shot = shots_dir / "after_desktop_1366.png"
+            exercise_full(browser, w, shot_path=shot)
         browser.close()

@@ -1,0 +1,74 @@
+name: Báo Cáo Tăng Trưởng Kênh Akame Review (2 lần/tuần)
+run-name: "Phân tích tăng trưởng akame review (${{ github.event_name == 'schedule' && 'Định kỳ' || 'Chạy tay' }})"
+
+on:
+  schedule:
+    # Thứ Hai & Thứ Năm lúc 08:00 giờ VN (01:00 UTC)
+    - cron: "0 1 * * 1,4"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: akame-growth-analyst
+  cancel-in-progress: false
+
+jobs:
+  growth-analyst:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - name: Tải mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài Python 3.12 (ARM64)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cài Pillow cho bảng thử đọc thumbnail 192x108
+        run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq fonts-dejavu-core
+          python -m pip install --quiet Pillow
+
+      - name: Phân tích số liệu thực kênh akame review (chỉ đọc · tách số liệu thiếu khỏi 0)
+        env:
+          PYTHONUNBUFFERED: "1"
+          YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          mkdir -p /tmp/akame_growth
+          python3 growth_analyst.py \
+            --out-json /tmp/akame_growth/growth_report.json \
+            --out-md /tmp/akame_growth/growth_report.md \
+            --thumb-board /tmp/akame_growth/thumb_192x108_board.jpg
+
+      - name: Lưu báo cáo & bảng thumbnail 192x108 (14 ngày)
+        uses: actions/upload-artifact@v4
+        with:
+          name: akame-growth-report-${{ github.run_id }}
+          path: /tmp/akame_growth
+          retention-days: 14
+
+      - name: Xuất bản growth_report.json lên nhánh s2-status (chỉ đọc cho web)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          from self_heal import _GitHubClient
+
+          p = pathlib.Path("/tmp/akame_growth/growth_report.json")
+          if p.is_file():
+              gh = _GitHubClient(os.environ.get("GITHUB_REPOSITORY", ""), os.environ.get("GITHUB_TOKEN", ""))
+              if gh.enabled:
+                  data = json.loads(p.read_text(encoding="utf-8"))
+                  ok = gh.write_json("growth_report.json", data, "Growth Analyst: cập nhật báo cáo tăng trưởng akame review")
+                  print("PUBLISHED_GROWTH_REPORT:", ok)
+          PY
