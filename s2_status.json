@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 47,
-  "message": "Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 5/11...",
+  "message": "Đã đọc 12/85 cụm lời cho tập 5.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "19:50 21/12/2026",
+  "updated_at": "19:51 21/12/2026",
   "logs": [
-    "[19:23:48] Đã khớp hình với lời 26/26 đoạn của tập 3.",
     "[19:23:49] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 3/11...",
     "[19:23:54] Đã xuất 1/94 cảnh 2K của tập 3.",
     "[19:24:36] Đã xuất 10/94 cảnh 2K của tập 3.",
@@ -72,7 +71,8 @@
     "[19:46:56] Đang tự kiểm tra lỗi hình & phụ đề tập 4/11...",
     "[19:47:38] Đang đọc lời thoại & chụp khung hình tập 5/11...",
     "[19:48:12] AI đang xem cảnh & viết lời kể tiếng Việt tập 5/11...",
-    "[19:50:43] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 5/11..."
+    "[19:50:43] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 5/11...",
+    "[19:51:28] Đã đọc 12/85 cụm lời cho tập 5."
   ],
   "error": "",
   "error_summary": "",
