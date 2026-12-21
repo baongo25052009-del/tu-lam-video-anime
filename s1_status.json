@@ -2,8 +2,8 @@
   "status": "running",
   "run_id": "50770427438",
   "anime": "Re:ZERO -Starting Life in Another World- Season 4",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 8,
   "completed_eps": 7,
   "total_eps": 19,
@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 52,
-  "message": "Đã xuất 125 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang tự kiểm tra lỗi hình & phụ đề tập 8/19...",
   "started_at": "16:31 21/12/2026",
   "updated_at": "19:07 21/12/2026",
   "logs": [
-    "[18:44:44] Đã khớp hình với lời 20/23 đoạn của tập 7.",
     "[18:45:17] Đã khớp hình với lời 23/23 đoạn của tập 7.",
     "[18:45:18] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 7/19...",
     "[18:45:30] Đã xuất 1/118 cảnh 2K của tập 7.",
@@ -80,7 +79,8 @@
     "[19:05:20] Đã xuất 99/125 cảnh 2K của tập 8.",
     "[19:06:03] Đã xuất 111/125 cảnh 2K của tập 8.",
     "[19:06:48] Đã xuất 119/125 cảnh 2K của tập 8.",
-    "[19:07:14] Đã xuất 125 cảnh. Đang ghép tiếng và đối chiếu hình gốc."
+    "[19:07:14] Đã xuất 125 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[19:07:39] Đang tự kiểm tra lỗi hình & phụ đề tập 8/19..."
   ],
   "error": "",
   "error_summary": "",
