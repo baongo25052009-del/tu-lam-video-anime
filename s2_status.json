@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 36,
-  "message": "Đã đọc 48/56 cụm lời cho tập 3.",
+  "message": "Đã đọc 56/56 cụm lời cho tập 3.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "19:16 21/12/2026",
+  "updated_at": "19:17 21/12/2026",
   "logs": [
-    "[18:51:17] Đã xuất 96/128 cảnh 2K của tập 1.",
     "[18:52:00] Đã xuất 111/128 cảnh 2K của tập 1.",
     "[18:52:50] Đã xuất 124/128 cảnh 2K của tập 1.",
     "[18:53:06] Đã xuất 128 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
@@ -72,7 +71,8 @@
     "[19:14:38] Đã đọc 12/56 cụm lời cho tập 3.",
     "[19:15:21] Đã đọc 24/56 cụm lời cho tập 3.",
     "[19:15:59] Đã đọc 36/56 cụm lời cho tập 3.",
-    "[19:16:37] Đã đọc 48/56 cụm lời cho tập 3."
+    "[19:16:37] Đã đọc 48/56 cụm lời cho tập 3.",
+    "[19:17:06] Đã đọc 56/56 cụm lời cho tập 3."
   ],
   "error": "",
   "error_summary": "",
