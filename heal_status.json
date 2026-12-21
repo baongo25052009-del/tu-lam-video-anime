@@ -1,8 +1,9 @@
 {
-  "health": "healthy",
-  "headline": "Hệ thống khỏe mạnh 100% · YouTube (akame review) & AI sẵn sàng 24/7.",
-  "checked_at": "21:05 21/12/2026",
-  "checked_ts": 1797861917.6,
+  "health": "degraded",
+  "headline": "YouTube & AI sẵn sàng · Có lượt dựng trước bị lỗi (đã phân loại, sẵn sàng xử lý).",
+  "policy": "private_only_test",
+  "checked_at": "21:07 21/12/2026",
+  "checked_ts": 1797862076.1,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -12,38 +13,87 @@
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "running",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
+      "status": "error",
+      "api_ok": true,
+      "api_error": "",
+      "active_runs": 0,
+      "last_conclusion": "failure",
       "last_run_id": "50770427438",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
+      "error_class": "llm_429",
+      "error_summary": "Hết hạn mức AI miễn phí tạm thời (429)",
       "ghost_unlocked": false,
-      "auto_retried": false,
+      "auto_retried": true,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/50770427438",
       "anime": "Re:ZERO -Starting Life in Another World- Season 4",
-      "percent": 73,
-      "completed_eps": 13
+      "percent": 72,
+      "completed_eps": 14,
+      "run_id": "50770427438",
+      "source_mode": "search"
     },
     "s2": {
       "label": "Máy chủ 2 (x64)",
       "workflow": "auto_anime.yml",
       "status": "error",
-      "active_runs": 0,
-      "last_conclusion": "failure",
-      "last_run_id": "50791408932",
+      "api_ok": true,
+      "api_error": "",
+      "active_runs": 1,
+      "last_conclusion": "in_progress",
+      "last_run_id": "50817890184",
       "error_class": "llm_429",
       "error_summary": "Hết hạn mức AI miễn phí tạm thời (429)",
       "ghost_unlocked": false,
-      "auto_retried": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/50791408932",
+      "auto_retried": false,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/50817890184",
       "anime": "Even the Student Council Has Its Holes!",
       "percent": 62,
-      "completed_eps": 6
+      "completed_eps": 6,
+      "run_id": "50791408932",
+      "source_mode": "search"
+    }
+  },
+  "active_leases": [],
+  "roles": {
+    "coordinator": {
+      "name": "Điều phối chống trùng & hàng đợi",
+      "status": "ok",
+      "active_leases": 0,
+      "reaped_this_scan": 0
+    },
+    "editorial_visual_qa": {
+      "name": "Biên tập & QA khớp hình",
+      "status": "ok",
+      "rule": "Khớp từng câu với hình thực · Không lặp hình/OP-ED"
+    },
+    "audio_asr_qa": {
+      "name": "QA giọng đọc & âm thanh độc lập",
+      "status": "ok",
+      "rule": "Kiểm tra im lặng, méo tiếng, mất câu cuối & ASR"
+    },
+    "growth_analyst": {
+      "name": "Phân tích tăng trưởng akame review",
+      "status": "scheduled",
+      "schedule": "2 lần/tuần + chạy tay (growth_report.yml)"
     }
   },
   "actions_taken": [
-    "Đã tự kích hoạt chạy tiếp 'Even the Student Council Has Its Holes!' (tập 1–11) trên Máy chủ 2 (x64) sau lỗi llm_429 (lần 1/2)."
+    "Đã tự kích hoạt chạy tiếp 'Re:ZERO -Starting Life in Another World- Season 4' (tập 1–19, chế độ private) trên Máy chủ 1 (ARM64) (lần 1/2)."
+  ],
+  "audit_log": [
+    {
+      "ts": 1797862076.1,
+      "at": "21:07 21/12/2026",
+      "role": "coordinator",
+      "server": "s1",
+      "anime": "Re:ZERO -Starting Life in Another World- Season 4",
+      "run_id": "50770427438",
+      "error_class": "llm_429",
+      "root_cause": "Hết hạn mức AI miễn phí tạm thời (429)",
+      "action": "auto_retry_resume (private)",
+      "regression_note": "Giữ riêng tư/xem trước, có backoff & giới hạn thử",
+      "rollback_state": {
+        "resume": false
+      }
+    }
   ],
   "failure_events": {
     "firefly wedding": [
@@ -53,11 +103,15 @@
     "even the student council has its holes!": [
       1797851577.0,
       1797861905.0
+    ],
+    "re:zero -starting life in another world- season 4": [
+      1797862066.0
     ]
   },
   "failure_counts_24h": {
     "firefly wedding": 2,
-    "even the student council has its holes!": 2
+    "even the student council has its holes!": 2,
+    "re:zero -starting life in another world- season 4": 1
   },
   "retry_ledger": [
     {
@@ -66,11 +120,20 @@
       "ts": 1797861917.6,
       "reason": "llm_429",
       "at": "21:05 21/12/2026"
+    },
+    {
+      "server": "s1",
+      "anime": "Re:ZERO -Starting Life in Another World- Season 4",
+      "ts": 1797862076.1,
+      "reason": "llm_429",
+      "publish_mode": "private",
+      "at": "21:07 21/12/2026"
     }
   ],
   "seen_failed_run_ids": [
     "50092966206",
     "50730161431",
+    "50770427438",
     "50770445027",
     "50773384681",
     "50791408932"
