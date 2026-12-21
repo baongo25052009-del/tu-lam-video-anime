@@ -11,7 +11,18 @@
     "auto_follow": false,
     "youtube_url": "https://youtu.be/5XVqflbdlHg",
     "updated_at": "14/12/2026",
-    "aired_episodes": 8
+    "aired_episodes": 8,
+    "done_eps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "missing_eps": []
   },
   {
     "anime": "Firefly Wedding",
@@ -26,7 +37,20 @@
     "youtube_url": "",
     "updated_at": "14/12/2026",
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx205909-DM0fAzNQulod.jpg",
-    "aired_episodes": 11
+    "aired_episodes": 11,
+    "done_eps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "missing_eps": []
   },
   {
     "anime": "Chitose Is in the Ramune Bottle",
@@ -41,6 +65,17 @@
     "youtube_url": "",
     "updated_at": "14/12/2026",
     "aired_episodes": 13,
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx180082-IZAlf06G2VVm.png"
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx180082-IZAlf06G2VVm.png",
+    "done_eps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "missing_eps": []
   }
 ]
