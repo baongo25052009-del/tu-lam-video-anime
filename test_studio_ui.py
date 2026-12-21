@@ -521,6 +521,11 @@ def exercise_truthfulness_dec21(browser, width=390):
     # 2) waiting_llm shown truthfully on Máy 1 with retry_at_vn
     assert "Chờ hạn mức AI" in p.inner_text("#p1StatePill"), p.inner_text("#p1StatePill")
     assert "22:30 21/12/2026" in p.inner_text("#p1StepNow"), p.inner_text("#p1StepNow")
+    facts = p.evaluate("""() => buildEpisodeFactsHtml({
+        currentEp:0, completedEps:0, readyEps:7, selStart:1, selEnd:11, seriesTotal:12,
+        sourceVerified:false, foundEps:[], missingEps:[], publishMode:"private", updatedAt:"", etaText:""
+    })""")
+    assert "7/11 tập" in facts and "0/11 tập" in facts and "Thiếu nguồn" not in facts, facts
     # 3) HealCard shows truthful 429 status + retry time + unverified QA tiles (NEVER 'Sẵn sàng' or 'So ASR'!)
     heal_facts = p.inner_text("#healFacts")
     heal_roles = p.inner_text("#healRoles")

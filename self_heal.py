@@ -852,7 +852,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                 st_retry_ts = float(st_data.get("retry_at_ts") or 0.0)
                 eff_wait_ts = max(st_retry_ts, llm_retry_at_ts if llm_state in ("quota_exhausted", "overloaded") else 0.0)
                 if retryable_now and (is_llm_blocked or llm_state in ("quota_exhausted", "overloaded", "unconfigured")):
-                    if llm_state in ("quota_exhausted", "overloaded", "unconfigured"):
+                    if llm_state != "available":
                         retryable_now = False
                         wait_vn = llm_retry_at_vn or str(st_data.get("retry_at_vn") or "")
                         srv_state["waiting_until_vn"] = wait_vn

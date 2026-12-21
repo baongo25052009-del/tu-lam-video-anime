@@ -20,6 +20,7 @@ import os
 import random
 import re
 import time
+import tempfile
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -140,11 +141,27 @@ def _http_json(url: str, payload: dict, headers: dict[str, str], timeout: int = 
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+        body = resp.read()
+        if not body.strip():
+            raise ValueError("API trả nội dung rỗng")
+        try:
+            result = json.loads(body)
+        except ValueError:
+            raise ValueError(f"Phản hồi HTTP không phải JSON ({len(body)} byte)") from None
+        if not isinstance(result, dict):
+            raise ValueError("Phản hồi API thiếu đối tượng JSON")
+        return result
 
 
 def _extract_json(text: str) -> Any:
-    s = text.strip()
+    s = text.strip().lstrip("\ufeff")
+    if s.startswith('"'):
+        try:
+            nested = json.loads(s)
+            if isinstance(nested, str):
+                s = nested.strip()
+        except ValueError:
+            pass
     m = re.search(r"```(?:json)?\s*([\s\S]*?)```", s)
     if m:
         s = m.group(1).strip()
@@ -164,6 +181,42 @@ def _extract_json(text: str) -> Any:
             if i != -1 and j > i:
                 return _loads_relaxed(s[i : j + 1])
         raise
+
+
+def _probe_response(entry: dict[str, Any], vision: bool) -> bool:
+    """Exercise the same image transport and JSON decoder as production. No film or user data."""
+    import struct
+    import zlib
+
+    if not vision:
+        out = entry["fn"]("", 'Trả về đúng JSON {"ok":true}', [], True, 12)
+        return _extract_json(out) == {"ok": True}
+
+    # Self-Heal runs on a stock Python install. Generate a 128px two-colour PNG.
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    palette = {"đỏ": bytes((255, 0, 0)), "vàng": bytes((255, 255, 0)),
+               "trắng": bytes((255, 255, 255)), "đen": bytes((0, 0, 0))}
+    left, right = random.sample(list(palette), 2)
+    row = bytes([0]) + palette[left] * 64 + palette[right] * 64
+    png = (bytes.fromhex("89504e470d0a1a0a")
+           + chunk(b"IHDR", struct.pack(">IIBBBBB", 128, 128, 8, 2, 0, 0, 0))
+           + chunk(b"IDAT", zlib.compress(row * 128)) + chunk(b"IEND", b""))
+    with tempfile.TemporaryDirectory() as td:
+        img = Path(td) / "test.png"
+        img.write_bytes(png)
+        out = entry["fn"]("", 'Nhìn hai nửa của ảnh. Trả đúng JSON {"trai":"màu nửa trái",'
+                          '"phai":"màu nửa phải"}. Chỉ dùng tên màu đỏ, vàng, trắng hoặc đen.',
+                          [img], True, 15)
+    data = _extract_json(out)
+    if not isinstance(data, dict):
+        return False
+
+    def colour(key: str) -> str:
+        return str(data.get(key, "")).strip().lower().removeprefix("màu ").strip()
+
+    return colour("trai") == left and colour("phai") == right
 
 
 class SharedQuotaCoordinator:
@@ -283,6 +336,7 @@ class FreeLLMRouter:
         self.ollama_model = os.environ.get("OLLAMA_MODEL", "qwen2.5:14b")
         self.ollama_vision_model = os.environ.get("OLLAMA_VISION_MODEL", "qwen2.5vl:7b")
         self._dead_providers: set[str] = set()
+        self._verified_vision = ""
         self.quota = quota_store or SharedQuotaCoordinator.default()
         self._sleep = sleep_fn
         self._clock = clock
@@ -393,16 +447,22 @@ class FreeLLMRouter:
                 "detail": "Đã cấu hình khóa AI nhưng chưa xác minh trạng thái trực tiếp.",
             }
 
-        # Live minimal ping against up to 3 eligible providers (no images, 1-word reply, 10s timeout)
-        saw_429 = False
-        saw_503 = False
-        earliest_retry = 0.0
-        last_err = ""
-        for entry in active_chain[:3]:
+        # Give distinct providers a chance before trying more models of the same provider.
+        primary, remaining, seen = [], [], set()
+        for entry in active_chain:
+            family = entry["name"].split(":")[0]
+            (remaining if family in seen else primary).append(entry)
+            seen.add(family)
+        saw_429 = any(r == "quota_exhausted" for r, _ in cooldown_reasons)
+        saw_503 = any(r == "overloaded" for r, _ in cooldown_reasons)
+        earliest_retry = min((u for _, u in cooldown_reasons), default=0.0)
+        errors = []
+        for entry in primary + remaining[:2]:
             name = entry["name"]
             try:
-                out = entry["fn"]("", "Trả lời đúng 1 chữ: OK", [], False, 12)
-                if out and out.strip():
+                if _probe_response(entry, need_vision):
+                    if need_vision:
+                        self._verified_vision = name
                     self.quota.record_success(name)
                     return {
                         "state": "available",
@@ -412,12 +472,13 @@ class FreeLLMRouter:
                         "verified_provider": name,
                         "retry_at_ts": 0.0,
                         "retry_at_vn": "",
-                        "detail": f"Đã xác minh trực tiếp nguồn AI {name} phản hồi bình thường.",
+                        "detail": f"{name} đã đọc đúng ảnh thử và trả JSON tiếng Việt." if need_vision else f"{name} đã trả đúng JSON chữ.",
                     }
+                errors.append(f"{name} trả sai kết quả kiểm tra JSON")
             except urllib.error.HTTPError as exc:
-                raw = exc.read().decode("utf-8", errors="replace")[:240]
-                last_err = f"{name}: HTTP {exc.code}"
-                if exc.code == 404:
+                raw = exc.read(16384).decode("utf-8", errors="replace")
+                errors.append(f"{name}: HTTP {exc.code}")
+                if exc.code in (401, 403, 404):
                     self._dead_providers.add(name)
                 elif exc.code == 429:
                     saw_429 = True
@@ -430,10 +491,13 @@ class FreeLLMRouter:
                     u = self.quota.record_failure(name, state="overloaded", cooldown_sec=ra, http_code=exc.code)
                     earliest_retry = u if earliest_retry == 0.0 else min(earliest_retry, u)
             except Exception as exc:
-                last_err = f"{name}: {str(exc)[:100]}"
+                errors.append(f"{name}: {type(exc).__name__}")
 
+        last_err = " · ".join(errors)
         if saw_429 or saw_503:
             st_code = "overloaded" if (saw_503 and not saw_429) else "quota_exhausted"
+            headline = ("AI chạm hạn mức (429) và quá tải (503)" if saw_429 and saw_503
+                        else "Dịch vụ AI đang quá tải (503)" if saw_503 else "AI chạm hạn mức (429)")
             rt = earliest_retry or (now + (DEFAULT_503_COOLDOWN_SEC if st_code == "overloaded" else DEFAULT_429_COOLDOWN_SEC))
             return {
                 "state": st_code,
@@ -443,8 +507,7 @@ class FreeLLMRouter:
                 "retry_at_ts": rt,
                 "retry_at_vn": _vn_str(rt),
                 "detail": (
-                    f"{'Dịch vụ AI đang quá tải (503)' if st_code == 'overloaded' else 'Hết hạn mức AI miễn phí (429)'} "
-                    f"({last_err}) — có thể thử lại sau {_vn_str(rt)}."
+                    f"{headline} — có thể thử lại sau {_vn_str(rt)}. {last_err}"
                 ),
             }
         return {
@@ -507,7 +570,24 @@ class FreeLLMRouter:
             body["response_format"] = {"type": "json_object"}
         headers = {"Authorization": f"Bearer {api_key}", **(extra_headers or {})}
         res = _http_json(f"{base_url.rstrip('/')}/chat/completions", body, headers=headers, timeout=timeout)
-        return res["choices"][0]["message"]["content"]
+        choices = res.get("choices")
+        if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+            raise ValueError("Thiếu lựa chọn trả lời từ AI")
+        choice = choices[0]
+        if choice.get("finish_reason") in ("length", "content_filter"):
+            raise ValueError("AI không trả lời đầy đủ — " + choice["finish_reason"])
+        msg = choice.get("message") or {}
+        if not isinstance(msg, dict) or msg.get("refusal"):
+            raise ValueError("AI từ chối hoặc thiếu nội dung")
+        value = msg.get("content")
+        if isinstance(value, list):
+            value = "".join(x["text"] for x in value if isinstance(x, dict) and
+                            x.get("type") in ("text", "output_text") and isinstance(x.get("text"), str))
+        if isinstance(value, dict) and want_json:
+            value = json.dumps(value, ensure_ascii=False)
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("Phản hồi AI rỗng")
+        return value
 
     def _call_ollama(self, system: str, prompt: str, images: list[Path], want_json: bool, timeout: int = 300) -> str:
         model = self.ollama_vision_model if images else self.ollama_model
@@ -526,11 +606,9 @@ class FreeLLMRouter:
         chain: list[dict[str, Any]] = []
 
         # 1. Google Gemini Free Tier (verified stable pools first; avoid wasting calls on known-404/quota-dead pools)
-        gemini_models = (
-            ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3-flash-preview", "gemini-3.1-flash-lite"]
-            if high_iq
-            else ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-3.1-flash-lite", "gemini-3-flash-preview"]
-        )
+        # The 2.5 endpoints returned 404 on both production runners.
+        gemini_models = (["gemini-3-flash-preview", "gemini-3.1-flash-lite"] if high_iq
+                         else ["gemini-3.1-flash-lite", "gemini-3-flash-preview"])
         if not need_vision:
             gemini_models.extend(["gemma-4-31b-it", "gemma-4-26b-a4b-it"])
         for m in gemini_models:
@@ -628,6 +706,8 @@ class FreeLLMRouter:
                 "fn": lambda s, p, imgs, j, t=300: self._call_ollama(s, p, imgs, j, timeout=t),
             })
 
+        if need_vision and self._verified_vision:
+            chain.sort(key=lambda c: c["name"] != self._verified_vision)
         return [c for c in chain if (not need_vision or c["vision"]) and c["vi"]]
 
     def _run_chain(
@@ -641,6 +721,8 @@ class FreeLLMRouter:
         expect_dict: bool = True,
     ) -> tuple[Any, str]:
         img_paths = [Path(x) for x in (images or []) if Path(x).is_file()]
+        if images and len(img_paths) != len(images):
+            raise ValueError("Thiếu tệp ảnh đầu vào, không thể xác minh cảnh.")
         need_vision = bool(img_paths)
         chain = self._build_chain(need_vision=need_vision, high_iq=high_iq)
         if not chain:
@@ -696,8 +778,8 @@ class FreeLLMRouter:
                     self.quota.record_success(name)
                     return result, name
                 except urllib.error.HTTPError as exc:
-                    raw = exc.read().decode("utf-8", errors="replace")[:220]
-                    errors.append(f"{name}: HTTP {exc.code} {raw}")
+                    raw = exc.read(16384).decode("utf-8", errors="replace")
+                    errors.append(f"{name}: HTTP {exc.code}")
                     if exc.code in (401, 403, 404):
                         # Dead/unauthorized model on this key — do not retry this model in this run
                         self._dead_providers.add(name)
@@ -719,8 +801,9 @@ class FreeLLMRouter:
                     else:
                         provider_states[name] = {"state": f"http_{exc.code}"}
                 except Exception as exc:
-                    errors.append(f"{name}: {exc}")
-                    provider_states[name] = {"state": "error"}
+                    reason = str(exc) if type(exc) is ValueError else type(exc).__name__
+                    errors.append(f"{name}: {reason[:100]}")
+                    provider_states[name] = {"state": "invalid_response" if isinstance(exc, ValueError) else "error"}
 
             if round_retry_secs:
                 min_retry_after = min(round_retry_secs)
