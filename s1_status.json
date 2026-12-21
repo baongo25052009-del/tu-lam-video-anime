@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 70,
-  "message": "Đã đọc 72/90 cụm lời cho tập 14.",
+  "message": "Đã đọc 84/90 cụm lời cho tập 14.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "20:41 21/12/2026",
   "logs": [
-    "[20:12:29] Đã xuất 135 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[20:12:55] Đang tự kiểm tra lỗi hình & phụ đề tập 12/19...",
     "[20:13:32] Đang đọc lời thoại & chụp khung hình tập 13/19...",
     "[20:14:04] AI đang xem cảnh & viết lời kể tiếng Việt tập 13/19...",
@@ -80,7 +79,8 @@
     "[20:39:24] Đã đọc 36/90 cụm lời cho tập 14.",
     "[20:40:04] Đã đọc 48/90 cụm lời cho tập 14.",
     "[20:40:34] Đã đọc 60/90 cụm lời cho tập 14.",
-    "[20:41:18] Đã đọc 72/90 cụm lời cho tập 14."
+    "[20:41:18] Đã đọc 72/90 cụm lời cho tập 14.",
+    "[20:41:51] Đã đọc 84/90 cụm lời cho tập 14."
   ],
   "error": "",
   "error_summary": "",
