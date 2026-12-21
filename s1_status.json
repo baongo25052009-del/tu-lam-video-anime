@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 65,
-  "message": "Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 13/19...",
+  "message": "Đã đọc 12/73 cụm lời cho tập 13.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "20:14 21/12/2026",
+  "updated_at": "20:15 21/12/2026",
   "logs": [
-    "[19:51:16] Đã khớp hình với lời 16/20 đoạn của tập 11.",
     "[19:52:04] Đã khớp hình với lời 20/20 đoạn của tập 11.",
     "[19:52:05] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 11/19...",
     "[19:52:15] Đã xuất 1/74 cảnh 2K của tập 11.",
@@ -80,7 +79,8 @@
     "[20:12:55] Đang tự kiểm tra lỗi hình & phụ đề tập 12/19...",
     "[20:13:32] Đang đọc lời thoại & chụp khung hình tập 13/19...",
     "[20:14:04] AI đang xem cảnh & viết lời kể tiếng Việt tập 13/19...",
-    "[20:14:26] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 13/19..."
+    "[20:14:26] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 13/19...",
+    "[20:15:14] Đã đọc 12/73 cụm lời cho tập 13."
   ],
   "error": "",
   "error_summary": "",
