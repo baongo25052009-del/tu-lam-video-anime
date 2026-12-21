@@ -38,7 +38,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
-          python -m pip install --quiet Pillow PyYAML
+          python -m pip install --quiet Pillow PyYAML numpy
       - name: Chạy kiểm thử đồng bộ khung hình, chống trùng 100 cặp, riêng tư, Firefly 26.4, LLM 429/503, Checkpoint & QA
         run: python -m unittest -v test_scene_fit test_render_sync test_self_heal test_p0_p1_p2 test_akame_recovery
 
