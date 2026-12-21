@@ -223,20 +223,23 @@ def sync_episode_to_ckpt(proj: Path, ckpt_dir: Path, ep_num: int) -> None:
                 _copy_if_newer(fp, ckpt_dir / "work" / f"ep{ep_num:02d}" / fname)
 
 
-def restore_ckpt_into_proj(ckpt_dir: Path, proj: Path) -> list[int]:
+def restore_ckpt_into_proj(ckpt_dir: Path, proj: Path, *, verified: set[int] | None = None,
+                           selected: set[int] | None = None) -> list[int]:
     """Copy verified checkpoint MP4s and storyboard drafts from unified ckpt_dir into working proj."""
     restored_eps: list[int] = []
     out_src = ckpt_dir / "out"
     if out_src.is_dir():
         for mp4 in sorted(out_src.glob("ep*_final.mp4")):
             m = re.match(r"ep(\d+)_final\.mp4$", mp4.name, re.I)
-            if m:
+            if m and (verified is None or int(m.group(1)) in verified):
                 _copy_if_newer(mp4, proj / "out" / mp4.name)
                 restored_eps.append(int(m.group(1)))
     work_src = ckpt_dir / "work"
     if work_src.is_dir():
         for ep_d in sorted(work_src.glob("ep*")):
-            if not ep_d.is_dir():
+            if not ep_d.is_dir() or not re.fullmatch(r"ep[0-9]+", ep_d.name):
+                continue
+            if selected is not None and int(ep_d.name[2:]) not in selected:
                 continue
             for fp in ep_d.iterdir():
                 if fp.is_file():
@@ -268,6 +271,8 @@ def verify_checkpoint_dir(
     except Exception:
         return {"valid": False, "done_eps": [], "rejected_eps": {}, "reason": "checkpoint_manifest.json bị hỏng"}
 
+    if not isinstance(data, dict) or not isinstance(data.get("done_eps", []), list):
+        return {"valid": False, "done_eps": [], "rejected_eps": {}, "reason": "Mốc lưu sai định dạng"}
     mf_skey = str(data.get("series_key") or "")
     skey_match = (mf_skey == str(series_key))
     if not skey_match:
@@ -281,14 +286,14 @@ def verify_checkpoint_dir(
         return {"valid": False, "done_eps": [], "rejected_eps": {}, "reason": "Checkpoint khác chế độ nguồn (link tay vs tìm tên)"}
     if source_mode == "links" and urls_sha and str(data.get("urls_sha") or "") != urls_sha:
         return {"valid": False, "done_eps": [], "rejected_eps": {}, "reason": "Danh sách link tay khác với checkpoint"}
-    if int(data.get("edit_version") or 0) != int(edit_version):
+    if str(data.get("edit_version") or 0) != str(edit_version):
         return {"valid": False, "done_eps": [], "rejected_eps": {}, "reason": "Phiên bản dựng cảnh đã thay đổi"}
 
     allowed_eps = set(selected_eps) if selected_eps else None
     verified_eps: list[int] = []
     rejected_eps: dict[int, str] = {}
     out_dir = ckpt_dir / "out"
-    for ep in sorted({int(e) for e in (data.get("done_eps") or []) if int(e) >= 1}):
+    for ep in sorted({int(e) for e in data.get("done_eps", []) if re.fullmatch(r"[1-9][0-9]{0,5}", str(e))}):
         if allowed_eps is not None and ep not in allowed_eps:
             continue
         mp4 = out_dir / f"ep{ep:02d}_final.mp4"
@@ -323,6 +328,7 @@ def migrate_legacy_checkpoint(
     edit_version: int,
     selected_eps: list[int],
     min_duration_sec: float = 5.0,
+    keep_verified: list[int] | None = None,
 ) -> dict[str, Any]:
     """Safely convert pre-manifest legacy cache (e.g. #50770427438 / #50791408932) without deleting it.
 
@@ -341,6 +347,7 @@ def migrate_legacy_checkpoint(
         return {"migrated": False, "done_eps": [], "reason": "Không có thư mục out/ cũ để chuyển đổi."}
 
     sel_set = set(int(e) for e in selected_eps)
+    existing = set(keep_verified or []).intersection(sel_set)
     valid_eps: list[int] = []
     skipped: dict[int, str] = {}
     for mp4 in sorted(legacy_out.glob("ep*_final.mp4")):
@@ -348,7 +355,7 @@ def migrate_legacy_checkpoint(
         if not m:
             continue
         ep = int(m.group(1))
-        if sel_set and ep not in sel_set:
+        if ep in existing or (sel_set and ep not in sel_set):
             continue
 
         # Verify provenance via storyboard_timed.json / storyboard.json so we NEVER cross-contaminate series!
@@ -366,15 +373,17 @@ def migrate_legacy_checkpoint(
             continue
 
         sb_title = str(sb_meta.get("title") or "").strip()
-        if sb_title:
-            sb_key = canonical_series_key(sb_title)
-            cur_name_key = canonical_series_key(anime_name)
-            if sb_key != cur_name_key and sb_key != series_key:
-                skipped[ep] = f"Sai bộ phim ({sb_title} != {anime_name})"
-                continue
+        if not sb_title or str(sb_meta.get("episode", ep)) != str(ep):
+            skipped[ep] = "Không xác minh được tên phim hoặc số tập"
+            continue
+        sb_key = canonical_series_key(sb_title)
+        cur_name_key = canonical_series_key(anime_name)
+        if sb_key != cur_name_key and sb_key != series_key:
+            skipped[ep] = f"Sai bộ phim ({sb_title} != {anime_name})"
+            continue
 
-        sb_ev = int(sb_meta.get("scene_edit_version") or 0)
-        if sb_ev and sb_ev != int(edit_version):
+        sb_ev = sb_meta.get("scene_edit_version")
+        if sb_ev and str(sb_ev) != str(edit_version):
             skipped[ep] = f"Khác phiên bản dựng cảnh (v{sb_ev} != v{edit_version})"
             continue
 
@@ -396,6 +405,7 @@ def migrate_legacy_checkpoint(
     if not valid_eps:
         return {"migrated": False, "done_eps": [], "skipped": skipped, "reason": "Không có tập nào từ cache cũ đạt đủ điều kiện xác minh."}
 
+    combined = existing.union(valid_eps)
     manifest = {
         "anime": anime_name,
         "anilist_id": anilist_id,
@@ -404,9 +414,9 @@ def migrate_legacy_checkpoint(
         "urls_sha": urls_sha,
         "edit_version": int(edit_version),
         "selected_eps": list(selected_eps),
-        "done_eps": sorted(valid_eps),
+        "done_eps": sorted(combined),
         "missing_eps": [],
-        "remaining_eps": [e for e in selected_eps if e not in set(valid_eps)],
+        "remaining_eps": [e for e in selected_eps if e not in combined],
         "migrated_from_legacy": True,
         "saved_at": _vn_now_str(),
     }

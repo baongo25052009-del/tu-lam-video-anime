@@ -701,6 +701,11 @@ class TestP2QAInspectorGrowthAndWorkflows(unittest.TestCase):
             expected_path = f"/tmp/akame_cloud{slot}_ckpt"
             self.assertEqual(restore_v2["with"]["path"], expected_path)
             self.assertEqual(save_ckpt["with"]["path"], expected_path)
+            verify = next(s for s in steps if s.get("id") == "verify_saved")
+            self.assertIs(verify["with"]["lookup-only"], True)
+            self.assertEqual(verify["with"]["key"], save_ckpt["with"]["key"])
+            self.assertEqual(verify["with"]["path"], expected_path)
+            self.assertIn("steps.verify_saved.outputs.cache-hit == 'true'", raw)
 
         # 3) self_heal_agent.yml MUST NOT ignore conclusion == 'success' (checkpoint_paused/waiting_llm exit 0!)
         sh_raw = (wf_dir / "self_heal_agent.yml").read_text(encoding="utf-8")
@@ -752,7 +757,7 @@ class TestPostDeployFixesDec21(unittest.TestCase):
             # Capability filter: need_vision=True MUST exclude Cerebras & Gemma text-only!
             vis_names = [c["name"] for c in r1._build_chain(need_vision=True, high_iq=True)]
             self.assertTrue(all("cerebras" not in n and "gemma-" not in n for n in vis_names), vis_names)
-            self.assertTrue(any("gemini-2.5-flash" in n for n in vis_names), vis_names)
+            self.assertTrue(any("gemini-3.1-flash-lite" in n for n in vis_names), vis_names)
 
             # live_probe=False MUST report configured_unverified (NEVER falsely 'available'!)
             unver = r1.probe_health(live_probe=False)
@@ -805,9 +810,12 @@ class TestPostDeployFixesDec21(unittest.TestCase):
                 def __enter__(self): return self
                 def __exit__(self, *a): return False
                 def read(self):
-                    return json.dumps({"candidates": [{"content": {"parts": [{"text": '{"ok": true}'}]}}]}).encode()
+                    text = '{"trai":"đỏ","phai":"đen"}' if not getattr(self, "sent", False) else '{"ok": true}'
+                    self.sent = True
+                    return json.dumps({"candidates": [{"content": {"parts": [{"text": text}]}}]}).encode()
 
-            with mock.patch.object(llm_router.urllib.request, "urlopen", return_value=FakeResp()):
+            with mock.patch.object(llm_router.urllib.request, "urlopen", return_value=FakeResp()), \
+                 mock.patch.object(llm_router.random, "sample", return_value=["đỏ", "đen"]):
                 p_ok = r2.probe_health(live_probe=True)
                 self.assertEqual(p_ok["state"], "available")
                 self.assertTrue(p_ok["available"])
