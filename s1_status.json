@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 53,
-  "message": "Đã khớp hình với lời 12/30 đoạn của tập 9.",
+  "message": "Đã khớp hình với lời 16/30 đoạn của tập 9.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "19:15 21/12/2026",
+  "updated_at": "19:16 21/12/2026",
   "logs": [
-    "[18:52:00] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 8/19...",
     "[18:52:41] Đã đọc 12/65 cụm lời cho tập 8.",
     "[18:53:23] Đã đọc 24/65 cụm lời cho tập 8.",
     "[18:54:06] Đã đọc 36/65 cụm lời cho tập 8.",
@@ -80,7 +79,8 @@
     "[19:12:55] Đang dò chuyển cảnh và chia hình cho 30 đoạn lời.",
     "[19:15:07] Đã khớp hình với lời 4/30 đoạn của tập 9.",
     "[19:15:34] Đã khớp hình với lời 8/30 đoạn của tập 9.",
-    "[19:15:57] Đã khớp hình với lời 12/30 đoạn của tập 9."
+    "[19:15:57] Đã khớp hình với lời 12/30 đoạn của tập 9.",
+    "[19:16:17] Đã khớp hình với lời 16/30 đoạn của tập 9."
   ],
   "error": "",
   "error_summary": "",
