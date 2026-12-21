@@ -36,12 +36,11 @@
   "series_total_eps": 19,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 32,
-  "message": "Đã khớp hình với lời 20/26 đoạn của tập 3.",
+  "percent": 33,
+  "message": "Đã khớp hình với lời 24/26 đoạn của tập 3.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "17:33 21/12/2026",
+  "updated_at": "17:35 21/12/2026",
   "logs": [
-    "[17:07:03] Đã khớp hình với lời 8/25 đoạn của tập 2.",
     "[17:08:21] Đã khớp hình với lời 12/25 đoạn của tập 2.",
     "[17:09:02] Đã khớp hình với lời 16/25 đoạn của tập 2.",
     "[17:09:44] Đã khớp hình với lời 20/25 đoạn của tập 2.",
@@ -80,7 +79,8 @@
     "[17:31:06] Đã khớp hình với lời 8/26 đoạn của tập 3.",
     "[17:31:49] Đã khớp hình với lời 12/26 đoạn của tập 3.",
     "[17:32:23] Đã khớp hình với lời 16/26 đoạn của tập 3.",
-    "[17:33:40] Đã khớp hình với lời 20/26 đoạn của tập 3."
+    "[17:33:40] Đã khớp hình với lời 20/26 đoạn của tập 3.",
+    "[17:35:01] Đã khớp hình với lời 24/26 đoạn của tập 3."
   ],
   "error": "",
   "error_summary": "",
