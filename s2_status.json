@@ -28,12 +28,11 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 55,
-  "message": "Đã khớp hình với lời 12/20 đoạn của tập 6.",
+  "percent": 56,
+  "message": "Đã khớp hình với lời 16/20 đoạn của tập 6.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "20:27 21/12/2026",
+  "updated_at": "20:28 21/12/2026",
   "logs": [
-    "[19:56:17] Đã đọc 84/85 cụm lời cho tập 5.",
     "[19:56:22] Đã đọc 85/85 cụm lời cho tập 5.",
     "[19:56:36] Đang dò chuyển cảnh và chia hình cho 32 đoạn lời.",
     "[19:59:34] Đã khớp hình với lời 4/32 đoạn của tập 5.",
@@ -72,7 +71,8 @@
     "[20:22:50] Đang dò chuyển cảnh và chia hình cho 20 đoạn lời.",
     "[20:26:16] Đã khớp hình với lời 4/20 đoạn của tập 6.",
     "[20:27:02] Đã khớp hình với lời 8/20 đoạn của tập 6.",
-    "[20:27:57] Đã khớp hình với lời 12/20 đoạn của tập 6."
+    "[20:27:57] Đã khớp hình với lời 12/20 đoạn của tập 6.",
+    "[20:28:50] Đã khớp hình với lời 16/20 đoạn của tập 6."
   ],
   "error": "",
   "error_summary": "",
