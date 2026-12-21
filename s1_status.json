@@ -36,12 +36,11 @@
   "series_total_eps": 19,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 36,
-  "message": "Đã xuất 68/128 cảnh 2K của tập 4.",
+  "percent": 37,
+  "message": "Đã xuất 83/128 cảnh 2K của tập 4.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "17:58 21/12/2026",
   "logs": [
-    "[17:35:01] Đã khớp hình với lời 24/26 đoạn của tập 3.",
     "[17:35:18] Đã khớp hình với lời 26/26 đoạn của tập 3.",
     "[17:35:19] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 3/19...",
     "[17:35:24] Đã xuất 1/165 cảnh 2K của tập 3.",
@@ -80,7 +79,8 @@
     "[17:56:08] Đã xuất 19/128 cảnh 2K của tập 4.",
     "[17:56:50] Đã xuất 36/128 cảnh 2K của tập 4.",
     "[17:57:30] Đã xuất 56/128 cảnh 2K của tập 4.",
-    "[17:58:13] Đã xuất 68/128 cảnh 2K của tập 4."
+    "[17:58:13] Đã xuất 68/128 cảnh 2K của tập 4.",
+    "[17:58:54] Đã xuất 83/128 cảnh 2K của tập 4."
   ],
   "error": "",
   "error_summary": "",
