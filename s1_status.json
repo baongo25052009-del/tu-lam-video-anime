@@ -36,12 +36,11 @@
   "series_total_eps": 19,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 46,
-  "message": "Đã khớp hình với lời 16/23 đoạn của tập 7.",
+  "percent": 47,
+  "message": "Đã khớp hình với lời 20/23 đoạn của tập 7.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "18:44 21/12/2026",
   "logs": [
-    "[18:19:19] Đã xuất 133 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[18:19:45] Đang tự kiểm tra lỗi hình & phụ đề tập 5/19...",
     "[18:20:23] Đang đọc lời thoại & chụp khung hình tập 6/19...",
     "[18:20:50] AI đang xem cảnh & viết lời kể tiếng Việt tập 6/19...",
@@ -80,7 +79,8 @@
     "[18:41:32] Đã khớp hình với lời 4/23 đoạn của tập 7.",
     "[18:42:19] Đã khớp hình với lời 8/23 đoạn của tập 7.",
     "[18:43:08] Đã khớp hình với lời 12/23 đoạn của tập 7.",
-    "[18:44:00] Đã khớp hình với lời 16/23 đoạn của tập 7."
+    "[18:44:00] Đã khớp hình với lời 16/23 đoạn của tập 7.",
+    "[18:44:44] Đã khớp hình với lời 20/23 đoạn của tập 7."
   ],
   "error": "",
   "error_summary": "",
