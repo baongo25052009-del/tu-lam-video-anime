@@ -36,12 +36,11 @@
   "series_total_eps": 19,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 56,
-  "message": "Đang dò chuyển cảnh và chia hình cho 20 đoạn lời.",
+  "percent": 57,
+  "message": "Đã khớp hình với lời 4/20 đoạn của tập 10.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "19:28 21/12/2026",
+  "updated_at": "19:31 21/12/2026",
   "logs": [
-    "[19:07:39] Đang tự kiểm tra lỗi hình & phụ đề tập 8/19...",
     "[19:08:16] Đang đọc lời thoại & chụp khung hình tập 9/19...",
     "[19:08:44] AI đang xem cảnh & viết lời kể tiếng Việt tập 9/19...",
     "[19:08:57] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 9/19...",
@@ -80,7 +79,8 @@
     "[19:27:22] Đã đọc 48/67 cụm lời cho tập 10.",
     "[19:27:59] Đã đọc 60/67 cụm lời cho tập 10.",
     "[19:28:29] Đã đọc 67/67 cụm lời cho tập 10.",
-    "[19:28:38] Đang dò chuyển cảnh và chia hình cho 20 đoạn lời."
+    "[19:28:38] Đang dò chuyển cảnh và chia hình cho 20 đoạn lời.",
+    "[19:31:18] Đã khớp hình với lời 4/20 đoạn của tập 10."
   ],
   "error": "",
   "error_summary": "",
