@@ -1,9 +1,9 @@
 {
   "health": "degraded",
-  "headline": "Dịch vụ AI đang hết hạn mức (429) — dự kiến thử lại sau 01:08:21 22/12/2026.",
+  "headline": "Dịch vụ AI đang hết hạn mức (429) — dự kiến thử lại sau 01:15:53 22/12/2026.",
   "policy": "private_only_test",
-  "checked_at": "01:08 22/12/2026",
-  "checked_ts": 1797876480.9,
+  "checked_at": "01:14 22/12/2026",
+  "checked_ts": 1797876888.4,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -11,12 +11,11 @@
   "llm_configured": true,
   "llm_ready": false,
   "llm_providers": [
-    "gemini",
-    "github_models"
+    "gemini"
   ],
-  "llm_retry_at_ts": 1797876501.1,
-  "llm_retry_at_vn": "01:08:21 22/12/2026",
-  "llm_detail": "AI chạm hạn mức (429) và quá tải (503) — có thể thử lại sau 01:08:21 22/12/2026. github:openai/gpt-4.1-mini#k1: ValueError",
+  "llm_retry_at_ts": 1797876953.2,
+  "llm_retry_at_vn": "01:15:53 22/12/2026",
+  "llm_detail": "AI chạm hạn mức (429) và quá tải (503) — có thể thử lại sau 01:15:53 22/12/2026. gemini:gemini-3.5-flash-lite#k1: HTTP 429 · gemini:gemini-3.1-flash-lite#k1: HTTP 503",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -32,7 +31,7 @@
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": false,
-      "waiting_until_vn": "01:08:21 22/12/2026",
+      "waiting_until_vn": "",
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/50865343632",
       "anime": "The Eminence in Shadow",
       "percent": 7,
@@ -93,7 +92,7 @@
     }
   },
   "actions_taken": [
-    "Tạm chờ AI hồi phục trước khi chạy tiếp 'The Eminence in Shadow' trên Máy chủ 1 (ARM64) (trạng thái AI: quota_exhausted, thử lại sau 01:08:21 22/12/2026)."
+    "Đã kiểm tra YouTube, phản hồi AI trực tiếp, hàng đợi chung, cache và 2 máy chủ."
   ],
   "audit_log": [
     {
