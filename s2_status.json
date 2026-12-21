@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 42,
-  "message": "Đã đọc 36/60 cụm lời cho tập 4.",
+  "message": "Đã đọc 48/60 cụm lời cho tập 4.",
   "started_at": "18:34 21/12/2026",
   "updated_at": "19:33 21/12/2026",
   "logs": [
-    "[19:08:58] Đã xuất 45/110 cảnh 2K của tập 2.",
     "[19:09:39] Đã xuất 59/110 cảnh 2K của tập 2.",
     "[19:10:20] Đã xuất 76/110 cảnh 2K của tập 2.",
     "[19:11:04] Đã xuất 92/110 cảnh 2K của tập 2.",
@@ -72,7 +71,8 @@
     "[19:30:54] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 4/11...",
     "[19:31:42] Đã đọc 12/60 cụm lời cho tập 4.",
     "[19:32:30] Đã đọc 24/60 cụm lời cho tập 4.",
-    "[19:33:14] Đã đọc 36/60 cụm lời cho tập 4."
+    "[19:33:14] Đã đọc 36/60 cụm lời cho tập 4.",
+    "[19:33:56] Đã đọc 48/60 cụm lời cho tập 4."
   ],
   "error": "",
   "error_summary": "",
