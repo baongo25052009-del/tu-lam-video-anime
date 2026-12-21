@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 9,
+  "version": 10,
   "next_fencing_token": 5,
-  "updated_at": "21:45:47 21/12/2026",
+  "updated_at": "21:51:28 21/12/2026",
   "leases": [
     {
       "lease_id": "s1:50825344050:3",
@@ -32,35 +32,6 @@
       "heartbeat_at": 1797864300.554,
       "expires_at": 1797867000.554,
       "updated_at": "21:45:00 21/12/2026"
-    },
-    {
-      "lease_id": "s2:50825350595:4",
-      "series_key": "anilist:205909",
-      "anilist_id": 205909,
-      "anime": "Firefly Wedding",
-      "aliases": [
-        "Firefly Wedding",
-        "Hotaru no Yomeiri",
-        "ホタルの嫁入り",
-        "Les Noces des Lucioles",
-        "วิวาห์แห่งหิ่งห้อย"
-      ],
-      "alias_keys": [
-        "firefly_wedding::s1p1",
-        "hotaru_no_yomeiri::s1p1",
-        "untitled::s1p1",
-        "les_noces_des_lucioles::s1p1"
-      ],
-      "ep_start": 11,
-      "ep_end": 11,
-      "owner_run_id": "50825350595",
-      "server_id": "s2",
-      "source_mode": "search",
-      "fencing_token": 4,
-      "acquired_at": 1797864307.264,
-      "heartbeat_at": 1797864347.794,
-      "expires_at": 1797867047.794,
-      "updated_at": "21:45:47 21/12/2026"
     }
   ],
   "alias_registry": {
