@@ -57,9 +57,25 @@ def _bootstrap_env_files() -> None:
     ):
         val = os.environ.get(env_key, "").strip()
         if val and not dst.exists():
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            dst.write_text(val, encoding="utf-8")
-            os.chmod(dst, stat.S_IRUSR | stat.S_IWUSR)
+            try:
+                parsed = json.loads(val)
+                if isinstance(parsed, dict) and parsed:
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    dst.write_text(json.dumps(parsed, indent=2), encoding="utf-8")
+                    os.chmod(dst, stat.S_IRUSR | stat.S_IWUSR)
+            except Exception as exc:
+                sys.stderr.write(f"Warning: Ignoring malformed {env_key}: {exc}\n")
+        if not dst.exists():
+            # Fallback to discrete env vars (YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN)
+            if dst == TOKEN_FILE:
+                rt = (os.environ.get("YT_REFRESH_TOKEN") or os.environ.get("YOUTUBE_REFRESH_TOKEN") or "").strip()
+                if rt:
+                    _write_secure_json(dst, {"refresh_token": rt, "access_token": "", "expires_at": 0, "scope": YOUTUBE_SCOPE})
+            elif dst == CLIENT_SECRET_FILE:
+                cid = (os.environ.get("YOUTUBE_CLIENT_ID") or os.environ.get("YT_CLIENT_ID") or "").strip()
+                csec = (os.environ.get("YOUTUBE_CLIENT_SECRET") or os.environ.get("YT_CLIENT_SECRET") or "").strip()
+                if cid and csec:
+                    _write_secure_json(dst, {"installed": {"client_id": cid, "client_secret": csec, "redirect_uris": [DEFAULT_REDIRECT_URI]}})
 
 
 def _require_client_creds() -> tuple[str, str, str]:
@@ -70,18 +86,21 @@ def _require_client_creds() -> tuple[str, str, str]:
     redirect_uri = DEFAULT_REDIRECT_URI
 
     if CLIENT_SECRET_FILE.exists():
-        raw = _read_json(CLIENT_SECRET_FILE)
-        section = raw.get("installed") or raw.get("web") or raw
-        client_id = str(section.get("client_id", "")).strip()
-        client_secret = str(section.get("client_secret", "")).strip()
-        uris = section.get("redirect_uris")
-        if isinstance(uris, list) and uris:
-            redirect_uri = str(uris[0]).strip()
+        try:
+            raw = _read_json(CLIENT_SECRET_FILE)
+            section = raw.get("installed") or raw.get("web") or raw
+            client_id = str(section.get("client_id", "")).strip()
+            client_secret = str(section.get("client_secret", "")).strip()
+            uris = section.get("redirect_uris")
+            if isinstance(uris, list) and uris:
+                redirect_uri = str(uris[0]).strip()
+        except Exception as exc:
+            sys.stderr.write(f"Warning: Could not parse {CLIENT_SECRET_FILE.name}: {exc}\n")
 
     if not client_id:
-        client_id = os.environ.get("YOUTUBE_CLIENT_ID", "").strip()
+        client_id = (os.environ.get("YOUTUBE_CLIENT_ID") or os.environ.get("YT_CLIENT_ID") or "").strip()
     if not client_secret:
-        client_secret = os.environ.get("YOUTUBE_CLIENT_SECRET", "").strip()
+        client_secret = (os.environ.get("YOUTUBE_CLIENT_SECRET") or os.environ.get("YT_CLIENT_SECRET") or "").strip()
 
     missing = []
     if not client_id:

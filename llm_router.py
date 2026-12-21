@@ -72,18 +72,26 @@ def _extract_json(text: str) -> Any:
     m = re.search(r"```(?:json)?\s*([\s\S]*?)```", s)
     if m:
         s = m.group(1).strip()
+
+    def _loads_relaxed(raw: str) -> Any:
+        try:
+            return json.loads(raw)
+        except json.JSONDecodeError:
+            fixed = re.sub(r",\s*([}\]])", r"\1", raw)
+            return json.loads(fixed)
+
     try:
-        return json.loads(s)
+        return _loads_relaxed(s)
     except json.JSONDecodeError:
         for open_c, close_c in (("{", "}"), ("[", "]")):
             i, j = s.find(open_c), s.rfind(close_c)
             if i != -1 and j > i:
-                return json.loads(s[i : j + 1])
+                return _loads_relaxed(s[i : j + 1])
         raise
 
 
 class FreeLLMRouter:
-    """Zero-cost multi-provider router with automatic 429/5xx failover."""
+    """Zero-cost multi-provider router with automatic 429/5xx failover and 404 model caching."""
 
     def __init__(self) -> None:
         _load_dotenv()
@@ -95,6 +103,7 @@ class FreeLLMRouter:
         self.ollama_url = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
         self.ollama_model = os.environ.get("OLLAMA_MODEL", "qwen2.5:14b")
         self.ollama_vision_model = os.environ.get("OLLAMA_VISION_MODEL", "qwen2.5vl:7b")
+        self._dead_providers: set[str] = set()
 
     def _ollama_alive(self) -> bool:
         try:
@@ -187,24 +196,24 @@ class FreeLLMRouter:
     def _build_chain(self, need_vision: bool, high_iq: bool) -> list[tuple[str, Any]]:
         chain: list[tuple[str, Any]] = []
 
-        # 1. Gemini Free Tier (independent per-model free quota pools — auto-rotates models & keys)
+        # 1. Gemini Free Tier (prioritize verified live pools first; skip dead 404 models automatically)
         gemini_models = (
             [
                 "gemini-2.5-flash",
-                "gemini-3.5-flash",
-                "gemini-3-flash-preview",
-                "gemini-2.5-flash-lite",
                 "gemini-3.5-flash-lite",
                 "gemini-3.1-flash-lite",
+                "gemini-2.5-flash-lite",
+                "gemini-3.5-flash",
+                "gemini-3-flash-preview",
                 "gemini-3.6-flash",
                 "gemini-3.7-flash",
                 "gemini-3.8-flash",
             ]
             if high_iq
             else [
-                "gemini-2.5-flash-lite",
                 "gemini-3.5-flash-lite",
                 "gemini-3.1-flash-lite",
+                "gemini-2.5-flash-lite",
                 "gemini-2.5-flash",
                 "gemini-3.5-flash",
                 "gemini-3-flash-preview",
@@ -217,7 +226,9 @@ class FreeLLMRouter:
             gemini_models.extend(["gemma-4-31b-it", "gemma-4-26b-a4b-it"])
         for m in gemini_models:
             for idx, k in enumerate(self.gemini_keys):
-                chain.append((f"gemini:{m}#k{idx+1}", lambda s, p, imgs, j, k=k, m=m: self._call_gemini(k, m, s, p, imgs, j)))
+                name = f"gemini:{m}#k{idx+1}"
+                if name not in self._dead_providers:
+                    chain.append((name, lambda s, p, imgs, j, k=k, m=m: self._call_gemini(k, m, s, p, imgs, j)))
 
         # 2. Groq Free Tier (Llama 4 Scout supports vision; Llama 3.3 70B text)
         groq_models = ["meta-llama/llama-4-scout-17b-16e-instruct"] if need_vision else [
@@ -226,19 +237,23 @@ class FreeLLMRouter:
         ]
         for m in groq_models:
             for idx, k in enumerate(self.groq_keys):
-                chain.append((
-                    f"groq:{m}#k{idx+1}",
-                    lambda s, p, imgs, j, k=k, m=m: self._call_openai_compat("https://api.groq.com/openai/v1", k, m, s, p, imgs, j),
-                ))
+                name = f"groq:{m}#k{idx+1}"
+                if name not in self._dead_providers:
+                    chain.append((
+                        name,
+                        lambda s, p, imgs, j, k=k, m=m: self._call_openai_compat("https://api.groq.com/openai/v1", k, m, s, p, imgs, j),
+                    ))
 
         # 3. Cerebras Free Tier (text-only ultra fast, 1M tokens/day)
         if not need_vision:
             for m in ["qwen-3-235b-a22b", "llama-3.3-70b"]:
                 for idx, k in enumerate(self.cerebras_keys):
-                    chain.append((
-                        f"cerebras:{m}#k{idx+1}",
-                        lambda s, p, imgs, j, k=k, m=m: self._call_openai_compat("https://api.cerebras.ai/v1", k, m, s, p, [], j),
-                    ))
+                    name = f"cerebras:{m}#k{idx+1}"
+                    if name not in self._dead_providers:
+                        chain.append((
+                            name,
+                            lambda s, p, imgs, j, k=k, m=m: self._call_openai_compat("https://api.cerebras.ai/v1", k, m, s, p, [], j),
+                        ))
 
         # 4. OpenRouter :free models
         or_models = (
@@ -248,22 +263,26 @@ class FreeLLMRouter:
         )
         for m in or_models:
             for idx, k in enumerate(self.openrouter_keys):
-                chain.append((
-                    f"openrouter:{m}#k{idx+1}",
-                    lambda s, p, imgs, j, k=k, m=m: self._call_openai_compat(
-                        "https://openrouter.ai/api/v1", k, m, s, p, imgs, j,
-                        extra_headers={"HTTP-Referer": "https://github.com/zero-cost-anime-agent", "X-Title": "Zero-Cost Anime Agent"},
-                    ),
-                ))
+                name = f"openrouter:{m}#k{idx+1}"
+                if name not in self._dead_providers:
+                    chain.append((
+                        name,
+                        lambda s, p, imgs, j, k=k, m=m: self._call_openai_compat(
+                            "https://openrouter.ai/api/v1", k, m, s, p, imgs, j,
+                            extra_headers={"HTTP-Referer": "https://github.com/zero-cost-anime-agent", "X-Title": "Zero-Cost Anime Agent"},
+                        ),
+                    ))
 
         # 5. GitHub Models Free
         gh_models = ["openai/gpt-4.1-mini"] if need_vision else ["openai/gpt-4.1", "deepseek/DeepSeek-R1"]
         for m in gh_models:
             for idx, k in enumerate(self.github_tokens):
-                chain.append((
-                    f"github:{m}#k{idx+1}",
-                    lambda s, p, imgs, j, k=k, m=m: self._call_openai_compat("https://models.github.ai/inference", k, m, s, p, imgs, j),
-                ))
+                name = f"github:{m}#k{idx+1}"
+                if name not in self._dead_providers:
+                    chain.append((
+                        name,
+                        lambda s, p, imgs, j, k=k, m=m: self._call_openai_compat("https://models.github.ai/inference", k, m, s, p, imgs, j),
+                    ))
 
         # 6. Local Ollama offline unlimited
         if self._ollama_alive():
@@ -292,10 +311,12 @@ class FreeLLMRouter:
             )
 
         errors: list[str] = []
-        for attempt in range(2):
+        for attempt, wait_s in enumerate((15.0, 35.0, 0.0)):
             hit_transient = False
             errors = []
             for name, fn in chain:
+                if name in self._dead_providers:
+                    continue
                 try:
                     text = fn(system, prompt, img_paths, want_json)
                     if text and text.strip():
@@ -303,14 +324,17 @@ class FreeLLMRouter:
                 except urllib.error.HTTPError as exc:
                     raw = exc.read().decode("utf-8", errors="replace")[:200]
                     errors.append(f"{name}: HTTP {exc.code} {raw}")
-                    if exc.code in (429, 503):
+                    if exc.code == 404:
+                        self._dead_providers.add(name)
+                    elif exc.code in (429, 500, 502, 503, 504):
                         hit_transient = True
                         time.sleep(1.2)
                 except Exception as exc:
                     errors.append(f"{name}: {exc}")
-            if attempt == 0 and hit_transient:
-                print("[LLM] Tạm chờ 25 giây để làm mới hạn mức miễn phí (429/503) rồi thử lại...", flush=True)
-                time.sleep(25.0)
+                    hit_transient = True
+            if wait_s > 0 and hit_transient:
+                print(f"[LLM] Tạm chờ {int(wait_s)} giây để làm mới hạn mức miễn phí (429/503, lần {attempt+1}/2)...", flush=True)
+                time.sleep(wait_s)
                 continue
             break
         raise RuntimeError("Tất cả provider miễn phí đều lỗi/hết hạn mức:\n" + "\n".join(errors))
@@ -329,10 +353,12 @@ class FreeLLMRouter:
             return self.generate(prompt, system=system, images=images, want_json=True, high_iq=high_iq)
 
         errors: list[str] = []
-        for attempt in range(2):
+        for attempt, wait_s in enumerate((15.0, 35.0, 0.0)):
             hit_transient = False
             errors = []
             for name, fn in chain:
+                if name in self._dead_providers:
+                    continue
                 try:
                     text = fn(system, prompt, img_paths, True)
                     if not text or not text.strip():
@@ -344,14 +370,17 @@ class FreeLLMRouter:
                 except urllib.error.HTTPError as exc:
                     raw = exc.read().decode("utf-8", errors="replace")[:200]
                     errors.append(f"{name}: HTTP {exc.code} {raw}")
-                    if exc.code in (429, 503):
+                    if exc.code == 404:
+                        self._dead_providers.add(name)
+                    elif exc.code in (429, 500, 502, 503, 504):
                         hit_transient = True
                         time.sleep(1.2)
                 except Exception as exc:
                     errors.append(f"{name}: {exc}")
-            if attempt == 0 and hit_transient:
-                print("[LLM] Tạm chờ 25 giây để làm mới hạn mức JSON miễn phí (429/503) rồi thử lại...", flush=True)
-                time.sleep(25.0)
+                    hit_transient = True
+            if wait_s > 0 and hit_transient:
+                print(f"[LLM] Tạm chờ {int(wait_s)} giây để làm mới hạn mức JSON miễn phí (429/503, lần {attempt+1}/2)...", flush=True)
+                time.sleep(wait_s)
                 continue
             break
         raise RuntimeError("Tất cả provider miễn phí đều lỗi/hết hạn mức JSON:\n" + "\n".join(errors))

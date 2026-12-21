@@ -1,0 +1,71 @@
+name: Agent Tự Kiểm Tra & Sửa Lỗi 24/7
+run-name: "Agent Tự Sửa Lỗi · ${{ github.event_name == 'workflow_run' && 'Phản ứng sau sự cố' || (github.event_name == 'workflow_dispatch' && 'Quét & sửa lỗi theo yêu cầu' || 'Khám sức khỏe định kỳ 6h') }}"
+
+on:
+  workflow_run:
+    workflows:
+      - "Máy Chủ 1 — Cloud ARM64 24/7 (4 vCPU · 16GB RAM)"
+      - "Tự Động Làm Video Anime 24/7"
+    types: [completed]
+  schedule:
+    - cron: "30 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      auto_retry:
+        description: "Tự kích hoạt chạy tiếp các lỗi tạm thời (true/false)"
+        required: false
+        default: "true"
+
+permissions:
+  contents: write
+  actions: write
+  models: read
+
+concurrency:
+  group: akame-self-heal
+  cancel-in-progress: false
+
+jobs:
+  self-heal-doctor:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - name: Tải mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài Python 3.12 (ARM64)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Quét toàn bộ lỗi, mở khóa trạng thái treo & tự sửa 24/7
+        env:
+          PYTHONUNBUFFERED: "1"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          AUTO_RETRY: ${{ github.event.inputs.auto_retry || 'true' }}
+        run: |
+          RETRY_FLAG="--auto-retry"
+          if [ "${AUTO_RETRY:-true}" = "false" ]; then
+            RETRY_FLAG=""
+          fi
+          python3 self_heal.py auto-heal --publish $RETRY_FLAG
+
+      - name: Lưu tệp dữ liệu đã tự sửa (nếu có)
+        run: |
+          git config user.name "Akame Self-Heal Agent"
+          git config user.email "bot@users.noreply.github.com"
+          git add done_history.json tracked_series.json copyright_blacklist.json studio_config.json pending_publish.json || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Agent Tự Sửa Lỗi: tự khôi phục tệp dữ liệu JSON"
+            for i in 1 2 3; do
+              git pull --rebase origin main && git push && break || sleep 3
+            done
+          fi

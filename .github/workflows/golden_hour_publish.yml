@@ -73,6 +73,9 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
           YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           PUB_NOW: ${{ github.event.inputs.publish_now }}
           TARGET_ID: ${{ github.event.inputs.job_id }}
         run: |
@@ -157,7 +160,9 @@ jobs:
                   ]
                   if thumb_jpg.is_file():
                       cmd += ["--thumbnail", str(thumb_jpg)]
-                  p = subprocess.run(cmd, capture_output=True, text=True, check=True)
+                  p = subprocess.run(cmd, capture_output=True, text=True, check=False)
+                  if p.returncode != 0:
+                      raise RuntimeError(f"YouTube upload failed ({p.returncode}): {(p.stderr or p.stdout)[-600:]}")
                   up = json.loads(p.stdout)
                   yt_id = str(up.get("video_id") or "")
                   yt_url = up.get("url") or (f"https://youtu.be/{yt_id}" if yt_id else "")

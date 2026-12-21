@@ -913,6 +913,34 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     )
                     print(json.dumps({"status": "skipped_copyright", "anime": anime_name, "reason": cbe.label}, ensure_ascii=False))
                     return
+                except Exception as up_exc:
+                    if stage_dir is not None and Path(aio["video"]).is_file():
+                        try:
+                            stage_dir.mkdir(parents=True, exist_ok=True)
+                            shutil.copy2(Path(aio["video"]), stage_dir / "video.mp4")
+                            if Path(aio["thumbnail"]).is_file():
+                                shutil.copy2(Path(aio["thumbnail"]), stage_dir / "thumbnail.jpg")
+                            rescue_meta = {
+                                "anime": anime_name,
+                                "ep_start": ep_start,
+                                "ep_end": ep_start + total_eps - 1,
+                                "episodes": found_eps,
+                                "title": yt_meta.get("title") or f"Tóm Tắt {anime_name} {ep_label}",
+                                "description": yt_meta.get("description") or "",
+                                "tags": yt_meta.get("tags") or f"tóm tắt anime,{anime_name}",
+                                "duration_sec": aio.get("duration_sec", 0),
+                                "publish_mode": pub_mode,
+                                "upload_error": str(up_exc)[:600],
+                                "saved_at": datetime.now(timezone(timedelta(hours=7))).strftime("%H:%M %d/%m/%Y"),
+                            }
+                            (stage_dir / "rescue_meta.json").write_text(
+                                json.dumps(rescue_meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
+                            )
+                            rep.state["rescue_artifact"] = f"akame-rescue-{rep.run_id}" if rep.run_id else "akame-rescue"
+                            print(f"[RESCUE_SAVED] Đã giữ an toàn video 2K tại {stage_dir / 'video.mp4'} trước khi báo lỗi đăng YouTube.", flush=True)
+                        except Exception as r_exc:
+                            print(f"[RESCUE_WARN] Không lưu được bản cứu hộ: {r_exc}", flush=True)
+                    raise
                 yt_id = up.get("video_id", "")
                 yt_url = up.get("url") or (f"https://youtu.be/{yt_id}" if yt_id else "")
                 scheduled_vn = str(up.get("scheduled_vn") or "")
@@ -1050,6 +1078,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
         raw_err = str(exc).strip()[:1600]
         step_nm = rep.state.get("step_name") or ""
         friendly = humanize_error_vi(raw_err, step_nm)
+        if rep.state.get("rescue_artifact"):
+            friendly += " (Video 2K đã dựng xong đã được lưu an toàn trong gói cứu hộ để tải hoặc đăng lại.)"
         rep.update(friendly, status="error", error=friendly, error_summary=friendly, error_detail=raw_err)
         raise
 

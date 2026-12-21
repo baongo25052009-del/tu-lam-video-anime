@@ -930,14 +930,14 @@
         <div class="banner-scrim" aria-hidden="true"></div>
         <div class="banner-content">
           <h1>Akame Studio</h1>
-          <p class="banner-sub">Tóm tắt anime giọng Ngọc Huyền 4.0 · Tự canh tập mới.</p>
+          <p class="banner-sub">Tóm tắt 5–6 phút/tập · Giọng Ngọc Huyền 4.0 · 2K không phụ đề · Tự sửa lỗi 24/7.</p>
           <div class="banner-acts">
             <button id="btnRunNow" class="btn btn-primary" type="button">Chọn phim để làm</button>
             <button id="btnHeroSec" class="btn btn-secondary" type="button">Nhập tên / dán link</button>
           </div>
           <details class="more-info">
             <summary>Xem thêm về quy trình tự động</summary>
-            <p>Hệ thống tải song song 3 tập (cả tên tiếng Anh lẫn tên Nhật), giữ trọn cảnh hành động và cảnh đẹp nổi bật, đọc giọng Ngọc Huyền 4.0, dựng 2K 1440p sắc nét không phụ đề, tự test bản quyền bản riêng tư 7 phút rồi tự hẹn đăng khung giờ vàng VN (tắt chuông người đăng ký cũ).</p>
+            <p>Hệ thống tải song song 3 tập (cả tên tiếng Anh lẫn tên Nhật), viết lời kể cô đọng 5–6 phút/tập khớp cảnh thật, đọc giọng Ngọc Huyền 4.0 (tự dự phòng Edge-TTS nếu lỗi), dựng 2K 1440p hoàn toàn không phụ đề, tự test bản quyền 7 phút rồi hẹn đăng khung giờ vàng VN (tắt chuông). Agent Tự Sửa Lỗi 24/7 canh YouTube, AI và 2 máy chủ để tự mở khóa treo và chạy tiếp khi có sự cố.</p>
           </details>
         </div>
       </section>
@@ -1103,6 +1103,23 @@
                   <span class="slider"></span>
                 </label>
               </div>
+            </div>
+          </section>
+
+          <section id="healCard" class="section" aria-label="Agent Tự Kiểm Tra & Sửa Lỗi 24/7">
+            <div class="sec-head" style="margin-bottom:8px">
+              <div>
+                <h2>Agent Tự Sửa Lỗi 24/7</h2>
+                <div id="healSub" class="sec-note">Tự canh YouTube, AI · Mở khóa treo &amp; tự chạy tiếp</div>
+              </div>
+              <span id="healBadge" class="pill pill-info">Đang quét</span>
+            </div>
+            <div id="healSummary" class="machine-note" style="margin-bottom:8px">Đang đồng bộ sức khỏe YouTube, AI và 2 máy chủ...</div>
+            <div id="healFacts" class="ep-facts" style="margin-bottom:8px"></div>
+            <div id="healActionsLog" class="sec-note" style="margin-bottom:10px;line-height:1.45"></div>
+            <div class="job-acts">
+              <button id="btnRunHeal" class="btn btn-info btn-sm" type="button">Quét &amp; sửa lỗi ngay</button>
+              <a id="linkHealRuns" class="btn btn-secondary btn-sm" href="https://github.com/baongo25052009-del/tu-lam-video-anime/actions/workflows/self_heal_agent.yml" target="_blank" rel="noopener">Nhật ký Agent ↗</a>
             </div>
           </section>
         </aside>
@@ -1646,6 +1663,7 @@
     const GH_WF2 = "auto_anime.yml";
     const GH_WF_CR = "copyright_check.yml";
     const GH_WF_PUB = "golden_hour_publish.yml";
+    const GH_WF_HEAL = "self_heal_agent.yml";
     const KEY_STORE = "anime_auto_key_v2";
     const SRV_STORE = "anime_auto_pref_srv";
     const CFG_STORE = "anime_auto_cfg_v2";
@@ -2911,8 +2929,88 @@
       }).join("");
     }
 
+    const healState = { lastCheck: 0, data: null, busy: false };
+
+    function renderHealCard(d) {
+      const badge = $("healBadge"), sum = $("healSummary"), facts = $("healFacts"), logEl = $("healActionsLog"), sub = $("healSub");
+      if (!badge || !sum || !facts || !logEl) return;
+      if (!d || typeof d !== "object" || !d.health) {
+        badge.className = "pill pill-info";
+        badge.textContent = "Sẵn sàng 24/7";
+        sum.textContent = "Agent Tự Sửa Lỗi sẽ tự kích hoạt mỗi khi Máy 1 / Máy 2 gặp sự cố hoặc theo lịch 6 giờ/lần.";
+        facts.innerHTML = `<span class="ep-chip">Tự kiểm tra YouTube &amp; AI</span><span class="ep-chip">Tự mở khóa treo</span>`;
+        logEl.textContent = "";
+        return;
+      }
+      const h = String(d.health || "healthy");
+      badge.className = "pill " + (h === "healthy" ? "pill-ok" : (h === "degraded" ? "pill-warn" : "pill-danger"));
+      badge.textContent = h === "healthy" ? "Khỏe mạnh" : (h === "degraded" ? "Đã phân loại lỗi" : "Cần kiểm tra");
+      if (sub && d.checked_at) sub.textContent = `Quét gần nhất: ${d.checked_at}`;
+      sum.textContent = d.headline || "Đã hoàn tất kiểm tra hệ thống.";
+      const chips = [];
+      chips.push(d.youtube_ok
+        ? `<span class="ep-chip" style="color:var(--ok-ink)">YouTube: ${esc(d.youtube_channel || "Kết nối tốt")}</span>`
+        : `<span class="ep-chip" style="color:var(--danger-ink)">YouTube: Lỗi xác thực (tự chuyển preview)</span>`);
+      chips.push(d.llm_ready
+        ? `<span class="ep-chip">AI miễn phí: Sẵn sàng (${(d.llm_providers || []).length || 1} nguồn)</span>`
+        : `<span class="ep-chip" style="color:var(--danger-ink)">AI miễn phí: Chưa có khóa</span>`);
+      facts.innerHTML = chips.join("");
+      const acts = Array.isArray(d.actions_taken) ? d.actions_taken.filter(Boolean).slice(0, 2) : [];
+      logEl.textContent = acts.length ? `Gần nhất: ${acts.join(" · ")}` : "";
+    }
+
+    async function pollHealAgent(force = false) {
+      const now = Date.now();
+      if (!force && (now - healState.lastCheck) < 45000) return;
+      healState.lastCheck = now;
+      try {
+        let data = null;
+        if (force && getKey()) {
+          try {
+            const f = await ghApi(`/contents/heal_status.json?ref=s2-status&t=${now}`);
+            if (f?.content) data = JSON.parse(_decodeGhBase64(f.content));
+          } catch (_) {}
+        }
+        if (!data) {
+          const r = await fetchTimed(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/s2-status/heal_status.json?t=${now}`, {}, 6000);
+          if (r.ok) data = await r.json();
+        }
+        if (data && data.health) healState.data = data;
+      } catch (_) {}
+      renderHealCard(healState.data);
+    }
+
+    if ($("btnRunHeal")) {
+      $("btnRunHeal").onclick = async () => {
+        if (!getKey()) {
+          toast("Cần kết nối mã GitHub trong Cài đặt để chạy Agent Tự Sửa Lỗi.");
+          return connectKey();
+        }
+        if (healState.busy) return;
+        const btn = $("btnRunHeal");
+        healState.busy = true;
+        btn.disabled = true;
+        btn.textContent = "Đang gọi Agent...";
+        try {
+          await ghApi(`/actions/workflows/${GH_WF_HEAL}/dispatches`, "POST", {
+            ref: "main",
+            inputs: { auto_retry: "true" },
+          });
+          toast("Đã kích hoạt Agent Tự Kiểm Tra & Sửa Lỗi 24/7 — kết quả sẽ tự cập nhật sau ~15 giây.");
+          setTimeout(() => pollHealAgent(true), 12000);
+          setTimeout(() => Promise.all([pollServer1(true), pollServer2(true), pollHealAgent(true)]).then(syncAllStatuses), 25000);
+        } catch (err) {
+          toast("Không gọi được Agent Tự Sửa Lỗi: " + (err?.message || "lỗi kết nối"));
+        } finally {
+          healState.busy = false;
+          btn.disabled = false;
+          btn.textContent = "Quét & sửa lỗi ngay";
+        }
+      };
+    }
+
     async function tick() {
-      await Promise.all([pollServer1(), pollServer2(false)]);
+      await Promise.all([pollServer1(), pollServer2(false), pollHealAgent(false)]);
       renderTrackedList();
       renderMergedCompleted();
       renderBlacklistUI();

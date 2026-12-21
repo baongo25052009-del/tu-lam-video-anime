@@ -203,21 +203,48 @@ jobs:
           cache: "pip"
           cache-dependency-path: requirements.txt
 
-      - name: Cài công cụ tải & dựng phim (ffmpeg, aria2)
+      - name: Khám sức khỏe nhanh & chặn vòng lặp lỗi (YouTube · JSON · Cron)
+        id: preflight
         if: steps.gate.outputs.should_run == 'true'
+        env:
+          PYTHONUNBUFFERED: "1"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          REQ_PUB: ${{ steps.gate.outputs.publish_mode }}
+          IN_ANIME: ${{ steps.gate.outputs.anime }}
+          EV_NAME: ${{ github.event_name }}
+        run: |
+          CRON_FLAG=""
+          if [ "${EV_NAME:-}" = "schedule" ]; then
+            CRON_FLAG="--is-cron"
+          fi
+          python3 self_heal.py preflight \
+            --soft \
+            --publish-mode "${REQ_PUB:-golden_hour}" \
+            --anime "$IN_ANIME" \
+            --workdir /tmp/akame_cloud2_work \
+            $CRON_FLAG
+
+      - name: Cài công cụ tải & dựng phim (ffmpeg, aria2)
+        if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true'
         run: |
           sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure* || true
           sudo apt-get update -qq || true
           sudo apt-get install -y -qq ffmpeg aria2 libsndfile1 fonts-dejavu-core
 
       - name: Cài thư viện giọng đọc & AI
-        if: steps.gate.outputs.should_run == 'true'
+        if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true'
         run: |
           python -m pip install --upgrade pip -q
           pip install -q -r requirements.txt
 
       - name: Khôi phục tiến độ tập đã dựng trước (nếu tiếp tục)
-        if: steps.gate.outputs.should_run == 'true' && github.event.inputs.resume == 'true'
+        if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && github.event.inputs.resume == 'true'
         uses: actions/cache/restore@v4
         with:
           path: /tmp/akame_cloud2_work
@@ -226,7 +253,7 @@ jobs:
             ${{ steps.gate.outputs.cache_prefix }}
 
       - name: Tự chạy A -> Z (Tìm phim -> Tải -> Viết -> Đọc Ngọc Huyền -> Dựng 2K -> Test bản quyền -> Hẹn giờ vàng)
-        if: steps.gate.outputs.should_run == 'true'
+        if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true'
         env:
           PYTHONUNBUFFERED: "1"
           HF_HUB_DISABLE_PROGRESS_BARS: "1"
@@ -234,12 +261,15 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
           YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           IN_ANIME: ${{ steps.gate.outputs.anime }}
           IN_EP_START: ${{ steps.gate.outputs.ep_start }}
           IN_EP_END: ${{ steps.gate.outputs.ep_end }}
           IN_URLS: ${{ github.event.inputs.urls }}
           IN_UPLOAD: ${{ steps.gate.outputs.auto_upload }}
-          IN_PUB_MODE: ${{ steps.gate.outputs.publish_mode }}
+          IN_PUB_MODE: ${{ steps.preflight.outputs.effective_publish_mode || steps.gate.outputs.publish_mode }}
           IN_GOLDEN_SLOT: ${{ steps.gate.outputs.golden_slot }}
           IN_TEST_CR: ${{ steps.gate.outputs.test_copyright }}
         run: |
@@ -275,7 +305,7 @@ jobs:
             $UP_FLAG $CR_FLAG
 
       - name: Lưu MP4 xem trước
-        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.publish_mode == 'preview'
+        if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && (steps.preflight.outputs.effective_publish_mode || steps.gate.outputs.publish_mode) == 'preview'
         uses: actions/upload-artifact@v4
         with:
           name: akame-preview-${{ github.run_id }}
@@ -285,10 +315,21 @@ jobs:
           if-no-files-found: error
 
       - name: Lưu gói video 2K chờ tự đăng đúng khung giờ vàng
-        if: steps.gate.outputs.should_run == 'true' && hashFiles('/tmp/akame_pending_publish/publish_meta.json') != ''
+        if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && hashFiles('/tmp/akame_pending_publish/publish_meta.json') != ''
         uses: actions/upload-artifact@v4
         with:
           name: akame-golden-${{ github.run_id }}
+          path: /tmp/akame_pending_publish
+          retention-days: 4
+          compression-level: 0
+          if-no-files-found: ignore
+
+      - name: Lưu gói cứu hộ video 2K nếu lỗi khi đăng YouTube
+        if: failure() && steps.gate.outputs.should_run == 'true' && hashFiles('/tmp/akame_pending_publish/rescue_meta.json') != ''
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: akame-rescue-${{ github.run_id }}
           path: /tmp/akame_pending_publish
           retention-days: 4
           compression-level: 0

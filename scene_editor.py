@@ -344,6 +344,81 @@ def _keys(entry):
     return [f"{n}.{i}" for i in range(1, len(phrases)+1)]
 
 
+def _merge_spans(clips, blackouts=None):
+    """Normalize sorted clips into non-overlapping spans, subtracting any OP/ED blackouts."""
+    bl = sorted((float(a), float(b)) for a, b in (blackouts or []) if float(b) > float(a))
+    raw = []
+    for c in sorted(clips, key=lambda x: float(x["start"])):
+        lo, hi = float(c["start"]), float(c["end"])
+        if hi <= lo:
+            continue
+        if raw and lo <= raw[-1][1] + 0.05:
+            raw[-1] = (raw[-1][0], max(raw[-1][1], hi))
+        else:
+            raw.append((lo, hi))
+    out = []
+    for lo, hi in raw:
+        segs = [(lo, hi)]
+        for ba, bb in bl:
+            nxt = []
+            for s, e in segs:
+                if bb <= s or ba >= e:
+                    nxt.append((s, e))
+                else:
+                    if s < ba:
+                        nxt.append((s, ba))
+                    if bb < e:
+                        nxt.append((bb, e))
+            segs = nxt
+        for s, e in segs:
+            if e - s > 0.25:
+                out.append((round(s, 3), round(e, 3)))
+    return out
+
+
+def _rescue_nearby(sb, entry, timed, min_lo: float = 0.0):
+    """Last-resort recovery for a beat whose own clips are slightly shorter than its TTS voiceover.
+    Expands ONLY into unused non-blackout footage between neighboring beats (never crosses neighbors).
+    """
+    n, beat, phrases, _ = entry
+    rows = [dict(id=k, shots=[], visible="", role="setting") for k in _keys(entry)]
+    blackouts = sb.get("blackouts", []) if sb else []
+    is_fb = bool(beat.get("flashback") or beat.get("is_intro"))
+    floor_lo = 0.0 if is_fb else max(0.0, float(min_lo))
+    # Tier 1: nearby_clips expansion (respects midpoints to prev/next beats and blackouts)
+    if sb is not None and 1 <= n <= len(sb.get("beats") or []):
+        for pad_s in (14, 28):
+            try:
+                expanded = nearby_clips(sb, n - 1, seconds=pad_s)
+                clamped = [
+                    {"start": max(floor_lo, float(c["start"])), "end": float(c["end"])}
+                    for c in expanded if float(c["end"]) > max(floor_lo, float(c["start"])) + 0.25
+                ]
+                spans = _merge_spans(clamped, blackouts)
+                if spans:
+                    b_copy = {**beat, "clips": [{"start": a, "end": b} for a, b in spans]}
+                    return _fit_phrases(b_copy, phrases, rows, spans, timed, context=True)
+            except ValueError:
+                pass
+        # Tier 2: full unused gap between previous beat end and next beat start (still zero-repeat!)
+        beats = sb.get("beats") or []
+        src_dur = float(sb.get("source_duration") or 0.0)
+        lo, hi = floor_lo, max(src_dur - 1.0, 0.0)
+        if not is_fb:
+            prev = next((b for b in reversed(beats[:n - 1]) if not b.get("flashback") and not b.get("is_intro") and b.get("clips")), None)
+            nxt = next((b for b in beats[n:] if not b.get("flashback") and not b.get("is_intro") and b.get("clips")), None)
+            if prev:
+                lo = max(lo, max(float(c["end"]) for c in prev["clips"]) + 0.05)
+            if nxt:
+                hi = min(hi, min(float(c["start"]) for c in nxt["clips"]) - 0.05)
+        if hi - lo > 0.5:
+            spans = _merge_spans([{"start": lo, "end": hi}], blackouts)
+            if spans:
+                b_copy = {**beat, "clips": [{"start": a, "end": b} for a, b in spans]}
+                return _fit_phrases(b_copy, phrases, rows, spans, timed, context=True)
+    raise ValueError(f"Đoạn {n} không đủ hình liền kề ngoài OP/ED để bù thời lượng lời.")
+
+
 def _review_only(entry, timed):
     """Retain the approved beat when cut detection removed too much footage."""
     n, beat, phrases, _ = entry
@@ -378,7 +453,7 @@ def _source_rows(sb, index, cuts, timed):
     return windows
 
 
-def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt):
+def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *, sb=None, min_lo: float = 0.0):
     """Commit good beats once. Ask for missing IDs only, keeping the same row numbers."""
     rows, finished, problems, sheets = {}, {}, {}, {}
     provider = "storyboard"
@@ -421,9 +496,15 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt):
               f" đã khớp {len(finished)}/{len(entries)} đoạn.", flush=True)
         if len(finished) == len(entries):
             break
+    running_lo = float(min_lo)
     for entry in entries:
         n, beat, phrases, windows = entry
+        is_fb = bool(beat.get("flashback") or beat.get("is_intro"))
         if n in finished:
+            if not is_fb:
+                ends = [float(c["end"]) for b in finished[n] for c in b.get("clips") or []]
+                if ends:
+                    running_lo = max(running_lo, max(ends) + 0.05)
             continue
         ordered = [rows.get(k,dict(id=k, shots=[], visible="", role="setting")) for k in _keys(entry)]
         try:
@@ -432,7 +513,18 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt):
             try:
                 finished[n] = _review_only(entry, timed)
             except ValueError as error:
-                raise ValueError(f"Không thể ghép lời với hình nguồn ở đoạn {n}: {error}") from exc
+                if sb is not None:
+                    try:
+                        finished[n] = _rescue_nearby(sb, entry, timed, min_lo=running_lo)
+                        print(f"[SCENE_RESCUE] Đoạn {n}: đã tự mở rộng cảnh liền kề an toàn (không trùng/không OP-ED).", flush=True)
+                    except ValueError:
+                        raise ValueError(f"Không thể ghép lời với hình nguồn ở đoạn {n}: {error}") from exc
+                else:
+                    raise ValueError(f"Không thể ghép lời với hình nguồn ở đoạn {n}: {error}") from exc
+        if not is_fb:
+            ends = [float(c["end"]) for b in finished[n] for c in b.get("clips") or []]
+            if ends:
+                running_lo = max(running_lo, max(ends) + 0.05)
     return [b for n, *_ in entries for b in finished[n]], provider
 
 
@@ -452,6 +544,7 @@ def match_storyboard(router, sb, source, work_dir, subs, timed, progress=None):
         cuts = camera_cuts(source)
         cuts_path.write_text(json.dumps(cuts))
     edited = []
+    committed_end = 0.0
     with ThreadPoolExecutor(max_workers=2) as pool:
         for start in range(0, len(sb["beats"]), 4):
             entries = [(n, beat, narration_phrases(beat["text"]),
@@ -473,11 +566,14 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                 chosen = json.loads(cache.read_text())["chosen"]
                 provider = "cache"
             else:
-                chosen, provider = _choose_batch(router, entries, source, folder, pool, subs, timed, prompt)
+                chosen, provider = _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, sb=sb, min_lo=committed_end)
                 tmp = cache.with_suffix(".tmp")
                 tmp.write_text(json.dumps({"chosen":chosen}, ensure_ascii=False))
                 tmp.replace(cache)
             edited.extend(chosen)
+            non_fb_ends = [float(c["end"]) for b in chosen if not (b.get("flashback") or b.get("is_intro")) for c in b.get("clips") or []]
+            if non_fb_ends:
+                committed_end = max(committed_end, max(non_fb_ends) + 0.05)
             if progress:
                 progress(entries[-1][0], len(sb["beats"]))
             refits = sum(b.get("match_method") == "refit" for b in chosen)

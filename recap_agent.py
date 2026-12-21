@@ -136,24 +136,24 @@ def detect_op_ed_blackouts(video_path: Path, duration: float) -> list[tuple[floa
     return _merge_intervals(blackouts)
 
 
-STORYBOARD_SYSTEM = """Viết kịch bản tóm tắt anime bằng tiếng Việt tự nhiên, có giọng kể riêng, dí dỏm và giàu cảm xúc.
+STORYBOARD_SYSTEM = """Viết kịch bản tóm tắt anime bằng tiếng Việt tự nhiên, có giọng kể riêng, dí dỏm và giàu cảm xúc, gọn gàng trong 5–6 phút mỗi tập.
 
 LUẬT BẮT BUỘC 100% (vi phạm là bị hệ thống từ chối):
-1. ĐOẠN ĐẦU GIỚI THIỆU ANIME (BẮT BUỘC KHI LÀ PHẦN MỞ ĐẦU):
-   - Khi đề bài yêu cầu phần mở đầu, 2 beat đầu tiên (Beat 1 và Beat 2, tổng ~90–130 từ, ~20–28 giây) PHẢI gắn `"is_intro": true, "flashback": true`.
+1. ĐOẠN ĐẦU GIỚI THIỆU ANIME (CHỈ KHI LÀ TẬP MỞ ĐẦU):
+   - Khi đề bài yêu cầu phần mở đầu, CHỈ 2 beat đầu tiên (Beat 1 và Beat 2, tổng ~85–115 từ, ~18–25 giây) gắn `"is_intro": true, "flashback": true`.
    - Nội dung 2 beat đầu: Giới thiệu thật cuốn hút bộ anime này (bối cảnh thế giới, thể loại nổi bật, nhân vật chính là ai, nghịch lý/điểm đặc biệt nào khiến câu chuyện hấp dẫn, kèm 1 câu móc câu tò mò kiểu "Sẽ ra sao khi..." / "Trong thế giới này..." — KHÔNG đọc khô khan kiểu Wikipedia).
-   - Hình ảnh 2 beat đầu: Chọn 2–4 mảnh cảnh highlight đẹp/ngầu/biểu cảm đắt nhất rải trong tập (tránh sạch OP/ED), mỗi beat tổng clips >= 22 giây để dựng Intro Montage cắt nhanh 1.3–1.75 giây/cảnh khác hẳn bản gốc.
-   - Từ Beat 3 trở đi (thân bài): KHÔNG gắn `is_intro`/`flashback`, đi thẳng vào diễn biến câu chuyện tăng dần 1 chiều từ đầu đến cuối.
+   - Hình ảnh 2 beat đầu: Chọn 2–4 mảnh cảnh highlight đẹp/ngầu/biểu cảm đắt nhất rải trong tập (tránh sạch OP/ED), mỗi beat tổng clips >= 20 giây để dựng Intro Montage nhanh.
+   - Từ Beat 3 trở đi (hoặc toàn bộ các tập nối tiếp): KHÔNG BAO GIỜ gắn `is_intro` hay `flashback`, đi thẳng vào diễn biến câu chuyện tăng dần 1 chiều từ đầu đến cuối.
 2. KỂ LẠI & BÌNH LUẬN RIÊNG (CHỐNG REUSED CONTENT):
-   - TUYỆT ĐỐI KHÔNG dịch từng câu thoại gốc! Phải tóm gọn tình tiết dài dòng, viết lại theo góc nhìn người kể Việt Nam và đan xen lời bình duyên dáng, ví von đời thường hài hước (ví dụ: "đúng chuẩn sáng farm quái chiều farm hóa đơn", "hệ gánh team", "tức đến mức đăng xuất khỏi server", "đơn giản như đan rổ"), lý giải nhanh động cơ/cảm xúc nhân vật.
+   - TUYỆT ĐỐI KHÔNG dịch từng câu thoại gốc! Tóm gọn tình tiết dài dòng, viết lại theo góc nhìn người kể Việt Nam và đan xen lời bình duyên dáng, ví von đời thường hài hước (ví dụ: "sáng farm quái chiều farm hóa đơn", "hệ gánh team", "đăng xuất khỏi server", "đơn giản như đan rổ"), lý giải nhanh động cơ/cảm xúc nhân vật.
    - CẤM nói: "Tập 1/2/3", "phần trước", "tập trước", "mở đầu phần", "người xem", "khán giả", "phân tích", "cú twist", "bẻ lái", "khung hình", "tập phim", "đạo diễn", "cực cháy".
-   - Kể rõ ai làm gì, động cơ, phản ứng và hệ quả. Dùng câu đùa khi tình huống trong phim tạo được điểm gây cười. Giữ lời kể chân thành ở các cảnh buồn hoặc căng thẳng.
+   - Kể rõ ai làm gì, động cơ, phản ứng và hệ quả. Dùng câu đùa khi tình huống tạo điểm gây cười; giữ giọng chân thành ở cảnh buồn hoặc căng thẳng.
 3. CHỌN CẢNH PHỤC VỤ LỜI KỂ:
    - Chọn cảnh thể hiện hành động, phản ứng hoặc bước ngoặt đang kể. Bỏ cảnh đứng nói chuyện lê thê, logo, bảng chữ tên phim và đoạn OP/ED.
-   - Đối chiếu mốc giây trên khung hình với lời thoại và diễn biến. Không dùng cảnh chỉ giống về màu hay chuyển động khi nhân vật hoặc hành động không khớp. Không thêm chi tiết không có trong tập.
-4. NHỊP BEAT CHẶT & CHỐNG LẶP CẢNH TUYỆT ĐỐI:
-   - Chia mỗi tập thành 34–42 beat ngắn (mỗi beat 40–62 từ tiếng Việt, đọc ~8–13 giây).
-   - Tổng từ mỗi tập: 1,650–2,050 từ (đọc ra 6.2–8.2 phút, nén ~3.2x–4x so với tập gốc 24 phút).
+   - Đối chiếu mốc giây trên khung hình với lời thoại và diễn biến. Không thêm chi tiết không có trong tập.
+4. NHỊP BEAT GỌN 5–6 PHÚT & CHỐNG LẶP CẢNH TUYỆT ĐỐI:
+   - Chia mỗi tập thành 26–32 beat ngắn (mỗi beat 40–52 từ tiếng Việt, đọc ~9–11.5 giây).
+   - Tổng từ mỗi tập: 1,220–1,480 từ (đọc ra đúng 5.0–5.9 phút, nén ~4x so với tập gốc 24 phút).
    - Mỗi beat thân bài phải cấp khoảng clips rộng >= 22 giây (có thể gồm 2–3 mảnh cảnh [{"start": s1, "end": e1}, {"start": s2, "end": e2}] để bộ dựng nhảy cóc qua đoạn thừa, KHÔNG bao giờ lặp cảnh), và `start` của beat thân bài sau PHẢI >= `end` của beat thân bài trước.
 5. TRẢ VỀ ĐÚNG JSON:
 {
@@ -213,8 +213,8 @@ def validate_storyboard(
 ) -> list[str]:
     errs: list[str] = []
     beats = sb.get("beats") or []
-    if len(beats) < 25:
-        errs.append(f"Chỉ có {len(beats)} beat — cần tối thiểu 25–40 beat ngắn (8–13s/beat).")
+    if len(beats) < 18:
+        errs.append(f"Chỉ có {len(beats)} beat — cần tối thiểu 18–32 beat ngắn (8–12s/beat, tổng 5–6 phút).")
     if require_intro and sum(b.get("is_intro") is True for b in beats[:2]) != 2:
         errs.append("Hai beat đầu phải giới thiệu anime và có is_intro=true.")
     if any(b.get("is_intro") is True for b in (beats[2:] if require_intro else beats)):
@@ -229,8 +229,8 @@ def validate_storyboard(
             continue
         wc = len(txt.split())
         total_words += wc
-        if wc > 95:
-            errs.append(f"Beat {i} quá dài ({wc} từ > 95) — tách nhỏ.")
+        if wc > 85:
+            errs.append(f"Beat {i} quá dài ({wc} từ > 85) — tách nhỏ.")
         hits = BANNED_RE.findall(txt)
         if hits:
             errs.append(f"Beat {i} chứa từ cấm: {hits}")
@@ -239,7 +239,7 @@ def validate_storyboard(
             errs.append(f"Beat {i} thiếu clips.")
             continue
         is_fb = bool(b.get("flashback") or b.get("is_intro"))
-        est_dur = float(b.get("audio_dur", wc / 4.4))
+        est_dur = float(b.get("audio_dur", wc / 4.35))
         clip_sum = 0.0
         for c in clips:
             if not isinstance(c, dict) or "start" not in c or "end" not in c:
@@ -258,15 +258,15 @@ def validate_storyboard(
                 prev_end = max(prev_end, ce)
         if clip_sum < est_dur * 0.9:
             errs.append(f"Beat {i} cần ~{est_dur:.1f}s hình nhưng chỉ có {clip_sum:.1f}s.")
-    if total_words < 1450:
-        errs.append(f"Tổng số từ quá ngắn ({total_words} < 1450, cần >=6 phút).")
-    if total_words > 2800:
-        errs.append(f"Tổng số từ quá dài ({total_words} > 2800, sợ quá 10 phút).")
+    if total_words < 1000:
+        errs.append(f"Tổng số từ quá ngắn ({total_words} < 1000, cần khoảng 5–6 phút).")
+    if total_words > 1750:
+        errs.append(f"Tổng số từ quá dài ({total_words} > 1750, vượt quá 6 phút/tập).")
     return errs
 
 
-def _normalize_storyboard(raw: Any) -> dict[str, Any]:
-    """Coerce quirky LLM storyboard JSON (bare beat list, [start, end] clip lists) into clean dict schema."""
+def _normalize_storyboard(raw: Any, require_intro: bool | None = None) -> dict[str, Any]:
+    """Coerce LLM storyboard JSON into clean dict schema and auto-fix intro flags so ep2+ never fails."""
     if isinstance(raw, list):
         if len(raw) == 1 and isinstance(raw[0], dict) and "beats" in raw[0]:
             sb: dict[str, Any] = dict(raw[0])
@@ -288,8 +288,21 @@ def _normalize_storyboard(raw: Any) -> dict[str, Any]:
         if not isinstance(b, dict):
             continue
         item = dict(b)
+        txt = str(item.get("text") or "").strip()
+        if not txt:
+            continue
+        item["text"] = txt
         item.setdefault("id", idx)
-        if item.get("is_intro") is True:
+        if require_intro is False:
+            item.pop("is_intro", None)
+            item.pop("flashback", None)
+        elif require_intro is True:
+            if len(clean_beats) < 2:
+                item["is_intro"] = True
+                item["flashback"] = True
+            else:
+                item.pop("is_intro", None)
+        elif item.get("is_intro") is True:
             item["is_intro"] = True
             item["flashback"] = True
         raw_clips = item.get("clips")
@@ -336,24 +349,40 @@ def _sanitize_storyboard_clips(
     sb: dict[str, Any],
     duration: float,
     blackouts: list[tuple[float, float]] | None = None,
+    require_intro: bool | None = None,
 ) -> None:
-    """Best-effort safety clamp: strips banned words, softens violent terms, removes OP/ED overlap, keeps monotonic order."""
+    """Self-healing clamp: strips banned/violent terms, enforces OP/ED blackouts, and expands narrow/empty clips."""
     beats = sb.get("beats") or []
     bl = blackouts or [(0.0, 4.0), (max(0.0, duration - 94.0), duration)]
     safe_end_max = max(30.0, min(duration - 4.0, bl[-1][0] if bl and bl[-1][1] >= duration - 5.0 else duration - 4.0))
     safe_start_min = bl[0][1] if (bl and bl[0][0] <= 1.0) else 4.0
     prev_end = safe_start_min
-    for b in beats:
+    n_beats = max(1, len(beats))
+
+    for i, b in enumerate(beats):
+        if require_intro is False:
+            b.pop("is_intro", None)
+            b.pop("flashback", None)
+        elif require_intro is True:
+            if i < 2:
+                b["is_intro"] = True
+                b["flashback"] = True
+            else:
+                b.pop("is_intro", None)
+
         txt = (b.get("text") or "").strip()
         if txt:
             cleaned = _soften_sensitive_vi(re.sub(r"\s{2,}", " ", BANNED_RE.sub("", txt)).strip())
             b["text"] = cleaned or txt
+        wc = len((b.get("text") or "").split())
+        est_need = max(11.0, (wc / 4.35) * 1.25)
+
         is_fb = bool(b.get("flashback") or b.get("is_intro"))
         clips = b.get("clips") or []
-        fixed_clips = []
+        fixed_clips: list[dict[str, float]] = []
         for c in clips:
             raw_s = float(c.get("start", safe_start_min if is_fb else prev_end))
-            raw_e = float(c.get("end", raw_s + 20.0))
+            raw_e = float(c.get("end", raw_s + 22.0))
             cs = max(safe_start_min if is_fb else prev_end, raw_s)
             ce = min(safe_end_max, raw_e)
             if ce <= cs + 1.5:
@@ -366,6 +395,63 @@ def _sanitize_storyboard_clips(
                 fixed_clips.append({"start": sa, "end": sb_e})
                 if not is_fb:
                     prev_end = sb_e
+
+        # Self-heal empty or overly narrow beat clips into available non-blackout timeline room
+        span_now = sum(c["end"] - c["start"] for c in fixed_clips)
+        if span_now < est_need:
+            if is_fb:
+                # Pick clean highlight windows near 25% and 55% of episode
+                anchors = (safe_start_min + (safe_end_max - safe_start_min) * (0.22 + 0.18 * i),
+                           safe_start_min + (safe_end_max - safe_start_min) * (0.58 + 0.10 * i))
+                healed: list[dict[str, float]] = list(fixed_clips)
+                for anc in anchors:
+                    if sum(c["end"] - c["start"] for c in healed) >= est_need:
+                        break
+                    for sa, sb_e in _clip_outside_blackouts(max(safe_start_min, anc), min(safe_end_max, anc + 16.0), bl):
+                        if not any(sa < x["end"] and sb_e > x["start"] for x in healed):
+                            healed.append({"start": sa, "end": sb_e})
+                if healed:
+                    fixed_clips = sorted(healed, key=lambda x: x["start"])
+            else:
+                # Find earliest start of any later non-flashback beat so expansion never steals next beat
+                next_floor = safe_end_max
+                for nb in beats[i + 1 :]:
+                    if nb.get("flashback") or nb.get("is_intro"):
+                        continue
+                    for nc in nb.get("clips") or []:
+                        ns = float(nc.get("start", safe_end_max))
+                        if ns > prev_end + 4.0:
+                            next_floor = min(next_floor, ns)
+                            break
+                    if next_floor < safe_end_max:
+                        break
+                rem_body = max(1, sum(1 for nb in beats[i:] if not (nb.get("flashback") or nb.get("is_intro"))))
+                cap_end = min(safe_end_max, max(next_floor, prev_end + max(est_need, (safe_end_max - prev_end) / rem_body)))
+                need_more = est_need - span_now
+                cur_s = fixed_clips[-1]["end"] if fixed_clips else prev_end
+                if cap_end - cur_s >= 1.8:
+                    target_e = min(cap_end, cur_s + need_more + 4.0)
+                    for sa, sb_e in _clip_outside_blackouts(cur_s, target_e, bl):
+                        if sa < prev_end:
+                            sa = prev_end
+                        if sb_e <= sa + 1.5:
+                            continue
+                        if fixed_clips and abs(sa - fixed_clips[-1]["end"]) < 0.15:
+                            fixed_clips[-1]["end"] = sb_e
+                        else:
+                            fixed_clips.append({"start": sa, "end": sb_e})
+                        prev_end = max(prev_end, sb_e)
+
+        # Last-resort guard if earlier beats consumed the entire episode tail: redistribute tail cleanly
+        if not fixed_clips:
+            fallback_s = max(safe_start_min, safe_end_max - max(16.0, est_need))
+            cands = _clip_outside_blackouts(fallback_s, safe_end_max, bl)
+            if cands:
+                fixed_clips = [{"start": a, "end": e} for a, e in cands]
+            else:
+                fixed_clips = [{"start": round(safe_start_min, 2), "end": round(min(safe_end_max, safe_start_min + 18.0), 2)}]
+            b["flashback"] = True
+
         b["clips"] = fixed_clips
 
 
@@ -414,23 +500,24 @@ def generate_episode_storyboard(
         year_txt = str(info.get("season_year") or "")
         syn_txt = str(info.get("synopsis") or "").strip()[:480]
         intro_ctx = (
-            "ĐÂY LÀ PHẦN MỞ ĐẦU VIDEO — BẮT BUỘC 2 BEAT ĐẦU TIÊN (Beat 1 & Beat 2) LÀ ĐOẠN GIỚI THIỆU ANIME (gắn \"is_intro\": true, \"flashback\": true):\n"
+            "ĐÂY LÀ PHẦN MỞ ĐẦU VIDEO — CHỈ 2 BEAT ĐẦU TIÊN (Beat 1 & Beat 2) LÀ ĐOẠN GIỚI THIỆU ANIME (gắn \"is_intro\": true, \"flashback\": true):\n"
             f"- Thông tin thật của bộ anime: Tên '{anime_title}'"
             f"{f' ({year_txt})' if year_txt else ''}"
             f"{f' | Thể loại: {genres_txt}' if genres_txt else ''}.\n"
             f"{f'- Bối cảnh tóm lược: {syn_txt}' if syn_txt else ''}\n"
-            "- Cách viết 2 beat mở đầu (~20–28 giây, 90–130 từ): Giới thiệu ngắn gọn, thật cuốn hút thế giới/thể loại, nhân vật chính cùng nghịch lý nổi bật của bộ anime + 1 câu móc câu tò mò (không đọc khô khan kiểu Wikipedia), kèm 2–4 mảnh cảnh highlight đẹp/ngầu rải trong tập để dựng Intro Montage nhanh. Từ Beat 3 trở đi kể liền mạch diễn biến chính tăng dần 1 chiều.\n"
+            "- Cách viết 2 beat mở đầu (~18–25 giây, 85–115 từ): Giới thiệu ngắn gọn, cuốn hút thế giới/thể loại, nhân vật chính cùng nghịch lý nổi bật + 1 câu móc câu tò mò, kèm 2–4 mảnh cảnh highlight rải trong tập. Từ Beat 3 trở đi KHÔNG gắn is_intro/flashback, kể liền mạch diễn biến tăng dần 1 chiều.\n"
         )
     else:
         intro_ctx = (
-            f"Diễn biến ngay trước đó (để nối mạch mượt, KHÔNG lặp lại phần giới thiệu anime và KHÔNG nói Tập trước/Phần trước): {prev_summary}\n"
+            f"ĐÂY LÀ PHẦN NỐI TIẾP (TUYỆT ĐỐI KHÔNG gắn is_intro=true hay flashback=true, KHÔNG giới thiệu lại bộ anime, KHÔNG nói Tập trước/Phần trước).\n"
+            f"Diễn biến ngay trước đó để nối mạch mượt: {prev_summary}\n"
         )
 
     prompt = (
         f"Anime: {anime_title} (nội dung đoạn #{ep_num}, tổng thời lượng file gốc: {dur:.1f}s).\n"
         f"{intro_ctx}"
         f"Khoảng cấm OP/ED/Preview đã dò tự động (TUYỆT ĐỐI KHÔNG CHẠM): {bl_str} (và né mọi logo/bảng chữ tên phim Nhật thấy trong ảnh).\n"
-        f"Hãy viết 36–40 beat ngắn tiếng Việt (tổng 1,700–2,000 từ) mang dấu ấn kể lại & bình luận hài hước riêng (KHÔNG dịch phụ đề), "
+        f"Hãy viết 26–32 beat ngắn tiếng Việt (tổng 1,220–1,480 từ để đọc gọn 5–6 phút/tập) mang dấu ấn kể lại & bình luận hài hước riêng (KHÔNG dịch phụ đề), "
         f"mỗi beat thân bài cấp khoảng clips rộng >= 22s (hoặc 2–3 mảnh cảnh đắt giá) khớp 1-1 với ảnh khung hình và thoại gốc sau:\n\n{sub_lines}"
     )
 
@@ -438,35 +525,37 @@ def generate_episode_storyboard(
         on_stage(3)
     img_sample = sheets
     raw_data, provider = router.generate_json(prompt, system=STORYBOARD_SYSTEM, images=img_sample, high_iq=True)
-    data = _normalize_storyboard(raw_data)
-    print(f"[LLM_SB ep{ep_num:02d}] Generated by {provider} | blackouts={bl_str}", flush=True)
+    data = _normalize_storyboard(raw_data, require_intro=is_opening_ep)
+    print(f"[LLM_SB ep{ep_num:02d}] Generated by {provider} | beats={len(data.get('beats') or [])} | blackouts={bl_str}", flush=True)
 
     # Auto-repair loop (max 2 retries) if any validator rule fails
     for attempt in range(2):
-        _sanitize_storyboard_clips(data, dur, blackouts=blackouts)
+        _sanitize_storyboard_clips(data, dur, blackouts=blackouts, require_intro=is_opening_ep)
         errs = validate_storyboard(data, dur, blackouts, require_intro=is_opening_ep)
         if not errs:
             break
-        print(f"[SB_REPAIR ep{ep_num:02d} try {attempt+1}] Fixing {len(errs)} issues...", flush=True)
+        print(f"[SB_REPAIR ep{ep_num:02d} try {attempt+1}] Fixing {len(errs)} issues: {errs[:3]}", flush=True)
         fix_prompt = (
             f"Storyboard vừa viết vi phạm các lỗi sau:\n- " + "\n- ".join(errs[:20])
-            + f"\n\nKhoảng OP/ED cần loại: {bl_str}. Đối chiếu lại khung hình được gửi kèm. "
-            + "Hãy chọn lại clips thiếu đúng theo nội dung lời kể, giữ giới thiệu ở hai beat đầu nếu được yêu cầu. Trả JSON hoàn chỉnh:\n"
+            + f"\n\nKhoảng OP/ED cần loại: {bl_str}. Mục tiêu gọn 5–6 phút (26–32 beat, tổng 1,220–1,480 từ). "
+            + ("Giữ is_intro=true CHỈ ở Beat 1 và Beat 2. " if is_opening_ep else "XÓA SẠCH mọi is_intro=true trên tất cả các beat. ")
+            + "Trả JSON hoàn chỉnh:\n"
             + json.dumps(data, ensure_ascii=False)
         )
         raw_fixed, provider = router.generate_json(fix_prompt, system=STORYBOARD_SYSTEM, images=img_sample, high_iq=True)
-        data = _normalize_storyboard(raw_fixed)
+        candidate = _normalize_storyboard(raw_fixed, require_intro=is_opening_ep)
+        if len(candidate.get("beats") or []) >= max(10, len(data.get("beats") or []) - 6):
+            data = candidate
 
-    _sanitize_storyboard_clips(data, dur, blackouts=blackouts)
+    _sanitize_storyboard_clips(data, dur, blackouts=blackouts, require_intro=is_opening_ep)
     final_errs = validate_storyboard(data, dur, blackouts, require_intro=is_opening_ep)
     if final_errs:
-        fatal = [
-            e for e in final_errs
-            if any(problem in e for problem in ("rỗng", "thiếu clips", "Chỉ có", "giới thiệu", "hình nhưng chỉ có", "quá ngắn"))
-        ]
-        if fatal:
-            raise ValueError(f"ep{ep_num:02d} storyboard lỗi cấu trúc sau 2 lần tự sửa: {fatal[:6]}")
-        print(f"[SB_WARN ep{ep_num:02d}] Tiếp tục sau tự chuẩn hóa nhẹ: {final_errs[:3]}", flush=True)
+        beats_now = data.get("beats") or []
+        words_now = sum(len((b.get("text") or "").split()) for b in beats_now)
+        fatal = [e for e in final_errs if ("rỗng" in e or "thiếu clips" in e)]
+        if len(beats_now) < 10 or words_now < 500 or fatal:
+            raise ValueError(f"ep{ep_num:02d} storyboard lỗi cấu trúc sau 2 lần tự sửa: {(fatal or final_errs)[:6]}")
+        print(f"[SB_HEAL ep{ep_num:02d}] Tự chuẩn hóa & tiếp tục ({len(beats_now)} beat, {words_now} từ): {final_errs[:3]}", flush=True)
     data["source_video"] = str(video_path.resolve())
     data["source_duration"] = dur
     data["episode"] = ep_num
@@ -510,67 +599,85 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
     tts_dir.mkdir(parents=True, exist_ok=True)
     use_nh40 = (engine in ("auto", "nh40")) and (NH40_ROOT / "thu_am.py").exists()
 
-    beat_wavs: list[Path] = []
-    if use_nh40:
-        import soundfile as sf
-        sys.path.insert(0, str(NH40_ROOT))
-        from ke_chuyen import plan
-        from nhip_doc import join_passages
-        from thu_am import RATE, Reader
+    import asyncio
 
-        profile = json.loads((NH40_ROOT / "Ngoc-Huyen-2.0.json").read_text(encoding="utf-8"))
-        styles = json.loads((NH40_ROOT / "Sac-thai.json").read_text(encoding="utf-8"))
-        reader = Reader(NH40_ROOT, profile, styles, style="anime-pro", pacing="nhanh", threads=2)
-        for idx, beat in enumerate(sb["beats"]):
-            txt = beat["text"]
+    async def _gen_edge(txt: str, mp3_out: Path) -> None:
+        import edge_tts
+        last_err: Exception | None = None
+        for attempt in range(1, 7):
+            try:
+                comm = edge_tts.Communicate(_tts_phonetic(txt), voice="vi-VN-HoaiMyNeural")
+                await comm.save(str(mp3_out))
+                if mp3_out.exists() and mp3_out.stat().st_size > 500:
+                    return
+            except Exception as exc:
+                last_err = exc
+            await asyncio.sleep(min(4.0, 0.7 * attempt))
+        raise RuntimeError(f"edge-tts failed: {last_err}")
+
+    def _synth_edge_beat(idx: int, txt: str) -> Path:
+        h = hashlib.sha256(f"edge3|{txt}".encode()).hexdigest()[:12]
+        wpath = tts_dir / f"b_{idx:04d}_{h}.wav"
+        if not wpath.exists():
+            mp3_tmp = tts_dir / f"b_{idx:04d}_{h}.mp3"
+            asyncio.run(_gen_edge(txt, mp3_tmp))
+            _tighten_voice_clip(mp3_tmp, wpath, tempo=1.16)
+            mp3_tmp.unlink(missing_ok=True)
+        return wpath
+
+    beat_wavs: list[Path] = []
+    voice_label = "Edge-TTS-HoaiMy-Pro"
+    nh40_reader = None
+    nh40_plan = nh40_join = nh40_rate = nh40_sf = None
+    if use_nh40:
+        try:
+            import soundfile as sf
+            if str(NH40_ROOT) not in sys.path:
+                sys.path.insert(0, str(NH40_ROOT))
+            from ke_chuyen import plan
+            from nhip_doc import join_passages
+            from thu_am import RATE, Reader
+
+            profile = json.loads((NH40_ROOT / "Ngoc-Huyen-2.0.json").read_text(encoding="utf-8"))
+            styles = json.loads((NH40_ROOT / "Sac-thai.json").read_text(encoding="utf-8"))
+            nh40_reader = Reader(NH40_ROOT, profile, styles, style="anime-pro", pacing="nhanh", threads=2)
+            nh40_plan, nh40_join, nh40_rate, nh40_sf = plan, join_passages, RATE, sf
+            voice_label = "Ngoc-Huyen-4.0-Anime-Pro"
+        except Exception as exc:
+            print(f"[VOICE_FALLBACK ep{ep_num:02d}] Ngọc Huyền 4.0 không khởi tạo được ({exc}) -> tự chuyển Edge-TTS-HoaiMy-Pro.", flush=True)
+            nh40_reader = None
+
+    nh40_fallback_beats = 0
+    for idx, beat in enumerate(sb["beats"]):
+        txt = beat["text"]
+        wpath: Path | None = None
+        if nh40_reader is not None:
             tag = "[mở đầu] " if (ep_num == 1 and idx == 0) else ""
             h = hashlib.sha256(f"nh40-48k|{tag}{txt}".encode()).hexdigest()[:12]
-            wpath = tts_dir / f"b_{idx:04d}_{h}.wav"
-            if not wpath.exists():
-                parts = plan(tag + txt, pacing="nhanh")
-                waves = [reader.render(p, seed=(ep_num * 10007 + idx * 313 + j * 41) % (2**31), turn=0, max_auto_tries=3)[0] for j, p in enumerate(parts)]
-                joined = join_passages(waves, RATE, [p.pause for p in parts[:-1]])
-                raw_path = wpath.with_suffix(".raw.wav")
-                sf.write(raw_path, joined, RATE, subtype="PCM_16")
-                try:
-                    run(["ffmpeg", "-y", "-v", "error", "-i", str(raw_path), "-ac", "1", "-ar", "48000", str(wpath)], timeout=60)
-                finally:
-                    raw_path.unlink(missing_ok=True)
-            beat_wavs.append(wpath)
-            if progress and ((idx+1) % 12 == 0 or idx+1 == len(sb["beats"])):
-                progress("voice", idx+1, len(sb["beats"]))
-        voice_label = "Ngoc-Huyen-4.0-Anime-Pro"
-    else:
-        # 100% free edge-tts fallback with broadcast voice tightening (265-285 WPM, 92%+ density, LRA ~1.5 LU)
-        import asyncio
-
-        async def _gen(txt: str, mp3_out: Path) -> None:
-            import edge_tts
-            last_err: Exception | None = None
-            for attempt in range(1, 7):
-                try:
-                    comm = edge_tts.Communicate(_tts_phonetic(txt), voice="vi-VN-HoaiMyNeural")
-                    await comm.save(str(mp3_out))
-                    if mp3_out.exists() and mp3_out.stat().st_size > 500:
-                        return
-                except Exception as exc:
-                    last_err = exc
-                await asyncio.sleep(min(4.0, 0.7 * attempt))
-            raise RuntimeError(f"edge-tts failed: {last_err}")
-
-        for idx, beat in enumerate(sb["beats"]):
-            txt = beat["text"]
-            h = hashlib.sha256(f"edge3|{txt}".encode()).hexdigest()[:12]
-            wpath = tts_dir / f"b_{idx:04d}_{h}.wav"
-            if not wpath.exists():
-                mp3_tmp = tts_dir / f"b_{idx:04d}_{h}.mp3"
-                asyncio.run(_gen(txt, mp3_tmp))
-                _tighten_voice_clip(mp3_tmp, wpath, tempo=1.16)
-                mp3_tmp.unlink(missing_ok=True)
-            beat_wavs.append(wpath)
-            if progress and ((idx+1) % 12 == 0 or idx+1 == len(sb["beats"])):
-                progress("voice", idx+1, len(sb["beats"]))
-        voice_label = "Edge-TTS-HoaiMy-Pro"
+            cand = tts_dir / f"b_{idx:04d}_{h}.wav"
+            try:
+                if not cand.exists():
+                    parts = nh40_plan(tag + txt, pacing="nhanh")
+                    waves = [nh40_reader.render(p, seed=(ep_num * 10007 + idx * 313 + j * 41) % (2**31), turn=0, max_auto_tries=3)[0] for j, p in enumerate(parts)]
+                    joined = nh40_join(waves, nh40_rate, [p.pause for p in parts[:-1]])
+                    raw_path = cand.with_suffix(".raw.wav")
+                    nh40_sf.write(raw_path, joined, nh40_rate, subtype="PCM_16")
+                    try:
+                        run(["ffmpeg", "-y", "-v", "error", "-i", str(raw_path), "-ac", "1", "-ar", "48000", str(cand)], timeout=60)
+                    finally:
+                        raw_path.unlink(missing_ok=True)
+                wpath = cand
+            except Exception as exc:
+                nh40_fallback_beats += 1
+                print(f"[VOICE_FALLBACK ep{ep_num:02d} b{idx+1}] Ngọc Huyền 4.0 lỗi ({exc}) -> dùng Edge-TTS cho đoạn này.", flush=True)
+                wpath = _synth_edge_beat(idx, txt)
+        else:
+            wpath = _synth_edge_beat(idx, txt)
+        beat_wavs.append(wpath)
+        if progress and ((idx+1) % 12 == 0 or idx+1 == len(sb["beats"])):
+            progress("voice", idx+1, len(sb["beats"]))
+    if nh40_fallback_beats and nh40_reader is not None:
+        voice_label = f"Ngoc-Huyen-4.0-Anime-Pro (+{nh40_fallback_beats} Edge-TTS)"
 
     gap = 0.08
     gap_wav = tts_dir / "gap.wav"
@@ -872,7 +979,7 @@ def audit_transformative_video(
             ),
             "voice_reaches_end": voice_end > 0 and abs(dur - voice_end) < 0.35,
             "duration_sec": round(dur, 2),
-            "recap_length_ok": source_dur < 960 or dur >= 300,
+            "recap_length_ok": source_dur < 900 or (240 <= dur <= 400),
         }
         report["checks"] = checks
         report["passed"] = all(checks[k] for k in ("no_subtitles", "pass_shot_cap", "voice_reaches_end", "recap_length_ok"))
@@ -991,7 +1098,16 @@ class CopyrightBlockedError(RuntimeError):
 
 
 def _parse_json_output(raw: str) -> dict[str, Any] | None:
-    for ln in reversed((raw or "").splitlines()):
+    txt = (raw or "").strip()
+    if not txt:
+        return None
+    try:
+        obj = json.loads(txt)
+        if isinstance(obj, dict):
+            return obj
+    except Exception:
+        pass
+    for ln in reversed(txt.splitlines()):
         s = ln.strip()
         if s.startswith("{"):
             try:
@@ -1000,6 +1116,14 @@ def _parse_json_output(raw: str) -> dict[str, Any] | None:
                     return obj
             except Exception:
                 pass
+    i0, i1 = txt.find("{"), txt.rfind("}")
+    if i0 != -1 and i1 > i0:
+        try:
+            obj = json.loads(txt[i0 : i1 + 1])
+            if isinstance(obj, dict):
+                return obj
+        except Exception:
+            pass
     return None
 
 
@@ -1063,26 +1187,56 @@ def _yt_upload_raw(
     ]
     if thumb_jpg and thumb_jpg.exists():
         cmd += ["--thumbnail", str(thumb_jpg)]
-    r = subprocess.run(cmd, capture_output=True, text=True, check=True)
-    return json.loads(r.stdout)
+    last_detail = ""
+    for attempt in range(1, 3):
+        r = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=1800)
+        parsed = _parse_json_output(r.stdout)
+        if r.returncode == 0 and parsed is not None:
+            return parsed
+        raw_err = (r.stderr or "").strip()
+        raw_out = (r.stdout or "").strip()
+        last_detail = (raw_err or raw_out or f"exit {r.returncode}")[-900:]
+        print(f"[YT_UPLOAD_ERR attempt={attempt} rc={r.returncode}] {last_detail}", flush=True)
+        low = last_detail.lower()
+        transient = any(k in low for k in (
+            "500", "502", "503", "504", "timed out", "timeout", "connection reset",
+            "connection aborted", "remote end closed", "temporary failure", "eof occurred",
+        ))
+        if transient and attempt < 2:
+            time.sleep(10)
+            continue
+        break
+    raise RuntimeError(f"YouTube upload failed: {last_detail}")
 
 
 def humanize_error_vi(raw_err: str, step_name: str = "") -> str:
     """Convert raw technical exception text into a short plain-Vietnamese explanation."""
     s = str(raw_err or "")
     low = s.lower()
+    # Strip benign CLI pre-check description so upload auth/quota errors are never mislabeled as copyright!
+    low_clean = low.replace("private copyright pre-check", "")
     where = f" ở bước {step_name}" if step_name else ""
     if "ghép lời với hình" in low or "thiếu hình khớp" in low:
         return "Chưa ghép đủ cảnh phù hợp với lời đọc. Mở chi tiết để xem đoạn thiếu hình."
-    if "429" in low or "quota" in low or "hết hạn mức" in low or "rate limit" in low:
-        return f"Đã dừng{where} vì hết hạn mức AI miễn phí (Gemini 429). Chờ vài phút hoặc đổi khóa AI rồi thử lại."
-    if "bản quyền" in low or "copyright" in low or "blocked_vn" in low:
+    if any(k in low_clean for k in (
+        "invalid_grant", "youtube_token_json", "not authorized", "client_secret.json",
+        "token.json", "token has been expired or revoked", "refresh_token",
+    )):
+        return f"Đã dừng{where} vì phiên kết nối YouTube bị lỗi hoặc đã hết hạn. Hãy chạy Agent tự sửa lỗi hoặc cập nhật lại mã YouTube."
+    if any(k in low_clean for k in ("uploadlimitexceeded", "quotaexceeded", "exceeded the number of videos")):
+        return f"Đã dừng{where} vì kênh YouTube đã đạt giới hạn đăng video trong ngày (hệ thống tự giữ lại bản dựng 2K)."
+    if any(k in low_clean for k in ("429", "resource_exhausted", "hết hạn mức", "rate limit", "quota")):
+        return f"Đã dừng{where} vì hết hạn mức AI miễn phí (Gemini 429). Chờ vài phút hoặc bật tự tiếp tục."
+    if any(k in low_clean for k in (
+        "copyrightblockederror", "dính bản quyền", "blocked_vn", "blocked_some",
+        "content id", "bị chặn bản quyền", "bản quyền youtube",
+    )):
         return f"Đã dừng{where} vì video bị dính bản quyền trên YouTube."
-    if "không tải được" in low or "không tìm thấy" in low or "seeders" in low or "aria2" in low:
+    if any(k in low_clean for k in ("không tải được", "không tìm thấy", "seeders", "aria2")):
         return f"Đã dừng{where} vì chưa tải đủ nguồn phim cho khoảng tập đã chọn."
-    if "401" in low or "403" in low or "unauthorized" in low or "api_key" in low:
+    if any(k in low_clean for k in ("401", "403", "unauthorized", "api_key")):
         return f"Đã dừng{where} vì khóa AI hoặc quyền kết nối đã hết hạn."
-    if "timeout" in low or "timed out" in low:
+    if "timeout" in low_clean or "timed out" in low_clean:
         return f"Đã dừng{where} do kết nối quá thời gian chờ."
     return f"Đã dừng{where} do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật."
 

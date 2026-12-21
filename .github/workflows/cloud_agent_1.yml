@@ -120,6 +120,25 @@ jobs:
           restore-keys: |
             ${{ steps.prep.outputs.cache_prefix }}
 
+      - name: Khám sức khỏe nhanh trước khi dựng (YouTube · JSON · Ổ đĩa)
+        id: preflight
+        env:
+          PYTHONUNBUFFERED: "1"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          REQ_PUB: ${{ steps.prep.outputs.publish_mode }}
+          IN_ANIME: ${{ steps.prep.outputs.anime }}
+        run: |
+          python3 self_heal.py preflight \
+            --publish-mode "${REQ_PUB:-golden_hour}" \
+            --anime "$IN_ANIME" \
+            --workdir /tmp/akame_cloud1_work
+
       - name: Chạy Agent Đám Mây 1 (ARM64 4 vCPU · 16GB RAM)
         env:
           PYTHONUNBUFFERED: "1"
@@ -128,11 +147,14 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
           YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           IN_ANIME: ${{ steps.prep.outputs.anime }}
           IN_EP_START: ${{ steps.prep.outputs.ep_start }}
           IN_EP_END: ${{ steps.prep.outputs.ep_end }}
           IN_URLS: ${{ github.event.inputs.urls }}
-          IN_PUB_MODE: ${{ steps.prep.outputs.publish_mode }}
+          IN_PUB_MODE: ${{ steps.preflight.outputs.effective_publish_mode || steps.prep.outputs.publish_mode }}
           IN_GOLDEN_SLOT: ${{ steps.prep.outputs.golden_slot }}
           IN_TEST_CR: ${{ steps.prep.outputs.test_copyright }}
         run: |
@@ -164,7 +186,7 @@ jobs:
             $UP_FLAG $CR_FLAG
 
       - name: Lưu MP4 xem trước
-        if: steps.prep.outputs.publish_mode == 'preview'
+        if: (steps.preflight.outputs.effective_publish_mode || steps.prep.outputs.publish_mode) == 'preview'
         uses: actions/upload-artifact@v4
         with:
           name: akame-preview-${{ github.run_id }}
@@ -178,6 +200,17 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: akame-golden-${{ github.run_id }}
+          path: /tmp/akame_pending_publish
+          retention-days: 4
+          compression-level: 0
+          if-no-files-found: ignore
+
+      - name: Lưu gói cứu hộ video 2K nếu lỗi khi đăng YouTube
+        if: failure() && hashFiles('/tmp/akame_pending_publish/rescue_meta.json') != ''
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: akame-rescue-${{ github.run_id }}
           path: /tmp/akame_pending_publish
           retention-days: 4
           compression-level: 0
