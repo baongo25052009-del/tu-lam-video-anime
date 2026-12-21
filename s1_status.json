@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "error",
   "run_id": "50770427438",
   "anime": "Re:ZERO -Starting Life in Another World- Season 4",
   "step": 3,
@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 72,
-  "message": "AI đang xem cảnh & viết lời kể tiếng Việt tập 15/19...",
+  "message": "Đã dừng ở bước Xem cảnh & viết lời kể vì hết hạn mức AI miễn phí (Gemini 429). Chờ vài phút hoặc bật tự tiếp tục.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "21:05 21/12/2026",
+  "updated_at": "21:07 21/12/2026",
   "logs": [
-    "[20:31:28] Đã xuất 41/117 cảnh 2K của tập 13.",
     "[20:32:13] Đã xuất 52/117 cảnh 2K của tập 13.",
     "[20:32:55] Đã xuất 66/117 cảnh 2K của tập 13.",
     "[20:33:37] Đã xuất 75/117 cảnh 2K của tập 13.",
@@ -80,11 +79,12 @@
     "[21:04:03] Đã xuất 146 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[21:04:28] Đang tự kiểm tra lỗi hình & phụ đề tập 14/19...",
     "[21:05:27] Đang đọc lời thoại & chụp khung hình tập 15/19...",
-    "[21:05:51] AI đang xem cảnh & viết lời kể tiếng Việt tập 15/19..."
+    "[21:05:51] AI đang xem cảnh & viết lời kể tiếng Việt tập 15/19...",
+    "[21:07:32] Đã dừng ở bước Xem cảnh & viết lời kể vì hết hạn mức AI miễn phí (Gemini 429). Chờ vài phút hoặc bật tự tiếp tục."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Xem cảnh & viết lời kể vì hết hạn mức AI miễn phí (Gemini 429). Chờ vài phút hoặc bật tự tiếp tục.",
+  "error_summary": "Đã dừng ở bước Xem cảnh & viết lời kể vì hết hạn mức AI miễn phí (Gemini 429). Chờ vài phút hoặc bật tự tiếp tục.",
+  "error_detail": "Tất cả provider miễn phí đều lỗi/hết hạn mức JSON:\ngemini:gemini-3.5-flash-lite#k1: HTTP 429 {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do\ngemini:gemini-3.1-flash-lite#k1: HTTP 503 {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n\ngemini:gemini-3.5-flash#k1: HTTP 429 {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do\ngemini:gemini-3-flash-preview#k1: HTTP 429 {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do\ngemini:gemini-3.6-flash#k1: HTTP 429 {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do\ngemini:gemini-3.7-flash#k1: HTTP 503 {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n\ngemini:gemini-3.8-flash#k1: HTTP 429 {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your curren",
   "youtube_url": "",
   "source_mode": "search"
 }
