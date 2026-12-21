@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 15,
+  "version": 16,
   "next_fencing_token": 7,
-  "updated_at": "22:21:38 21/12/2026",
+  "updated_at": "22:22:17 21/12/2026",
   "leases": [
     {
       "lease_id": "s1:50831696542:5",
@@ -32,36 +32,6 @@
       "heartbeat_at": 1797866215.66,
       "expires_at": 1797868915.66,
       "updated_at": "22:16:55 21/12/2026"
-    },
-    {
-      "lease_id": "s2:50832303508:6",
-      "series_key": "anilist:191656",
-      "anilist_id": 191656,
-      "anime": "Even the Student Council Has Its Holes!",
-      "aliases": [
-        "Even the Student Council Has Its Holes!",
-        "Seitokai ni mo Ana wa Aru!",
-        "生徒会にも穴はある！",
-        "生穴る",
-        "NamaAnaru",
-        "สภานักเรียนฉบับรั่ว!"
-      ],
-      "alias_keys": [
-        "even_the_student_council_has_its_holes::s1p1",
-        "seitokai_ni_mo_ana_wa_aru::s1p1",
-        "untitled::s1p1",
-        "namaanaru::s1p1"
-      ],
-      "ep_start": 1,
-      "ep_end": 11,
-      "owner_run_id": "50832303508",
-      "server_id": "s2",
-      "source_mode": "search",
-      "fencing_token": 6,
-      "acquired_at": 1797866405.911,
-      "heartbeat_at": 1797866498.378,
-      "expires_at": 1797869198.378,
-      "updated_at": "22:21:38 21/12/2026"
     }
   ],
   "alias_registry": {
