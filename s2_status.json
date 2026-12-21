@@ -18,8 +18,8 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 52,
-  "message": "Đã đọc 36/88 cụm lời cho tập 11.",
+  "percent": 53,
+  "message": "Đã đọc 48/88 cụm lời cho tập 11.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "16:35 21/12/2026",
   "logs": [
@@ -31,7 +31,8 @@
     "[16:33:21] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/1...",
     "[16:34:04] Đã đọc 12/88 cụm lời cho tập 11.",
     "[16:34:44] Đã đọc 24/88 cụm lời cho tập 11.",
-    "[16:35:22] Đã đọc 36/88 cụm lời cho tập 11."
+    "[16:35:22] Đã đọc 36/88 cụm lời cho tập 11.",
+    "[16:35:56] Đã đọc 48/88 cụm lời cho tập 11."
   ],
   "error": "",
   "error_summary": "",
