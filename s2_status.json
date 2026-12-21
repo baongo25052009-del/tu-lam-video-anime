@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 60,
-  "message": "Đã đọc 12/70 cụm lời cho tập 7.",
+  "message": "Đã đọc 24/70 cụm lời cho tập 7.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "20:38 21/12/2026",
+  "updated_at": "20:39 21/12/2026",
   "logs": [
-    "[20:11:41] Đã xuất 72/155 cảnh 2K của tập 5.",
     "[20:12:26] Đã xuất 89/155 cảnh 2K của tập 5.",
     "[20:13:08] Đã xuất 106/155 cảnh 2K của tập 5.",
     "[20:13:49] Đã xuất 118/155 cảnh 2K của tập 5.",
@@ -72,7 +71,8 @@
     "[20:36:45] Đang đọc lời thoại & chụp khung hình tập 7/11...",
     "[20:37:19] AI đang xem cảnh & viết lời kể tiếng Việt tập 7/11...",
     "[20:37:52] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 7/11...",
-    "[20:38:35] Đã đọc 12/70 cụm lời cho tập 7."
+    "[20:38:35] Đã đọc 12/70 cụm lời cho tập 7.",
+    "[20:39:14] Đã đọc 24/70 cụm lời cho tập 7."
   ],
   "error": "",
   "error_summary": "",
