@@ -2,8 +2,8 @@
   "status": "running",
   "run_id": "50791408932",
   "anime": "Even the Student Council Has Its Holes!",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 4,
   "completed_eps": 3,
   "total_eps": 11,
@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 42,
-  "message": "Đã đọc 60/60 cụm lời cho tập 4.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 19 đoạn lời.",
   "started_at": "18:34 21/12/2026",
   "updated_at": "19:34 21/12/2026",
   "logs": [
-    "[19:10:20] Đã xuất 76/110 cảnh 2K của tập 2.",
     "[19:11:04] Đã xuất 92/110 cảnh 2K của tập 2.",
     "[19:11:47] Đã xuất 106/110 cảnh 2K của tập 2.",
     "[19:11:55] Đã xuất 110 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
@@ -72,7 +71,8 @@
     "[19:32:30] Đã đọc 24/60 cụm lời cho tập 4.",
     "[19:33:14] Đã đọc 36/60 cụm lời cho tập 4.",
     "[19:33:56] Đã đọc 48/60 cụm lời cho tập 4.",
-    "[19:34:34] Đã đọc 60/60 cụm lời cho tập 4."
+    "[19:34:34] Đã đọc 60/60 cụm lời cho tập 4.",
+    "[19:34:44] Đang dò chuyển cảnh và chia hình cho 19 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
