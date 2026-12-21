@@ -1,0 +1,65 @@
+{
+  "health": "degraded",
+  "headline": "YouTube & AI đang sẵn sàng · Có lượt dựng trước bị lỗi (đã phân loại và sẵn sàng chạy tiếp).",
+  "checked_at": "16:21 21/12/2026",
+  "checked_ts": 1797844887.2,
+  "youtube_ok": true,
+  "youtube_channel": "akame review",
+  "youtube_error": "",
+  "llm_ready": true,
+  "llm_providers": [],
+  "servers": {
+    "s1": {
+      "label": "Máy chủ 1 (ARM64)",
+      "workflow": "cloud_agent_1.yml",
+      "status": "error",
+      "active_runs": 0,
+      "last_conclusion": "failure",
+      "last_run_id": "50092966206",
+      "error_class": "unknown",
+      "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
+      "ghost_unlocked": false,
+      "auto_retried": false,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/50092966206",
+      "anime": "Re:ZERO -Starting Life in Another World- Season 4",
+      "percent": 25,
+      "completed_eps": 1
+    },
+    "s2": {
+      "label": "Máy chủ 2 (x64)",
+      "workflow": "auto_anime.yml",
+      "status": "error",
+      "active_runs": 0,
+      "last_conclusion": "failure",
+      "last_run_id": "50730161431",
+      "error_class": "transient",
+      "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
+      "ghost_unlocked": false,
+      "auto_retried": false,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/50730161431",
+      "anime": "Firefly Wedding",
+      "percent": 96,
+      "completed_eps": 1
+    }
+  },
+  "actions_taken": [
+    "Đã quét toàn bộ YouTube, AI, JSON trạng thái và 2 máy chủ — không phát hiện lỗi treo."
+  ],
+  "failure_events": {
+    "re:zero -starting life in another world- season 4": [
+      1797528042.0
+    ],
+    "firefly wedding": [
+      1797830268.0
+    ]
+  },
+  "failure_counts_24h": {
+    "re:zero -starting life in another world- season 4": 1,
+    "firefly wedding": 1
+  },
+  "retry_ledger": [],
+  "seen_failed_run_ids": [
+    "50092966206",
+    "50730161431"
+  ]
+}
