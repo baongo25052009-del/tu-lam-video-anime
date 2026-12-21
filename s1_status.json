@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 41,
-  "message": "Đã xuất 125/133 cảnh 2K của tập 5.",
+  "message": "Đã xuất 133 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "18:18 21/12/2026",
+  "updated_at": "18:19 21/12/2026",
   "logs": [
-    "[17:55:17] Đã khớp hình với lời 26/26 đoạn của tập 4.",
     "[17:55:18] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 4/19...",
     "[17:55:26] Đã xuất 1/128 cảnh 2K của tập 4.",
     "[17:56:08] Đã xuất 19/128 cảnh 2K của tập 4.",
@@ -80,7 +79,8 @@
     "[18:16:47] Đã xuất 67/133 cảnh 2K của tập 5.",
     "[18:17:30] Đã xuất 83/133 cảnh 2K của tập 5.",
     "[18:18:11] Đã xuất 102/133 cảnh 2K của tập 5.",
-    "[18:18:52] Đã xuất 125/133 cảnh 2K của tập 5."
+    "[18:18:52] Đã xuất 125/133 cảnh 2K của tập 5.",
+    "[18:19:19] Đã xuất 133 cảnh. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
