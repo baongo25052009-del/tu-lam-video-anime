@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "error",
   "run_id": "50791408932",
   "anime": "Even the Student Council Has Its Holes!",
   "step": 5,
@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 62,
-  "message": "Đã khớp hình với lời 16/21 đoạn của tập 7.",
+  "message": "Đã dừng ở bước Cắt ghép dựng video vì hết hạn mức AI miễn phí (Gemini 429). Chờ vài phút hoặc bật tự tiếp tục.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "20:59 21/12/2026",
+  "updated_at": "21:04 21/12/2026",
   "logs": [
-    "[20:18:17] AI đang xem cảnh & viết lời kể tiếng Việt tập 6/11...",
     "[20:18:44] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 6/11...",
     "[20:19:27] Đã đọc 12/69 cụm lời cho tập 6.",
     "[20:20:03] Đã đọc 24/69 cụm lời cho tập 6.",
@@ -72,11 +71,12 @@
     "[20:45:54] Đã khớp hình với lời 4/21 đoạn của tập 7.",
     "[20:51:10] Đã khớp hình với lời 8/21 đoạn của tập 7.",
     "[20:53:05] Đã khớp hình với lời 12/21 đoạn của tập 7.",
-    "[20:59:07] Đã khớp hình với lời 16/21 đoạn của tập 7."
+    "[20:59:07] Đã khớp hình với lời 16/21 đoạn của tập 7.",
+    "[21:04:58] Đã dừng ở bước Cắt ghép dựng video vì hết hạn mức AI miễn phí (Gemini 429). Chờ vài phút hoặc bật tự tiếp tục."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Cắt ghép dựng video vì hết hạn mức AI miễn phí (Gemini 429). Chờ vài phút hoặc bật tự tiếp tục.",
+  "error_summary": "Đã dừng ở bước Cắt ghép dựng video vì hết hạn mức AI miễn phí (Gemini 429). Chờ vài phút hoặc bật tự tiếp tục.",
+  "error_detail": "Tất cả provider miễn phí đều lỗi/hết hạn mức JSON:\ngemini:gemini-3.5-flash-lite#k1: HTTP 429 {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do\ngemini:gemini-3.1-flash-lite#k1: HTTP 503 {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n\ngemini:gemini-3.5-flash#k1: HTTP 429 {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do\ngemini:gemini-3-flash-preview#k1: HTTP 429 {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do\ngemini:gemini-3.6-flash#k1: HTTP 429 {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do\ngemini:gemini-3.7-flash#k1: HTTP 503 {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n\ngemini:gemini-3.8-flash#k1: HTTP 503 {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently ",
   "youtube_url": "",
   "source_mode": "search"
 }
