@@ -28,12 +28,11 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 48,
-  "message": "Đã khớp hình với lời 4/32 đoạn của tập 5.",
+  "percent": 49,
+  "message": "Đã khớp hình với lời 8/32 đoạn của tập 5.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "19:59 21/12/2026",
+  "updated_at": "20:00 21/12/2026",
   "logs": [
-    "[19:28:51] Đã xuất 94 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[19:29:17] Đang tự kiểm tra lỗi hình & phụ đề tập 3/11...",
     "[19:29:57] Đang đọc lời thoại & chụp khung hình tập 4/11...",
     "[19:30:33] AI đang xem cảnh & viết lời kể tiếng Việt tập 4/11...",
@@ -72,7 +71,8 @@
     "[19:56:17] Đã đọc 84/85 cụm lời cho tập 5.",
     "[19:56:22] Đã đọc 85/85 cụm lời cho tập 5.",
     "[19:56:36] Đang dò chuyển cảnh và chia hình cho 32 đoạn lời.",
-    "[19:59:34] Đã khớp hình với lời 4/32 đoạn của tập 5."
+    "[19:59:34] Đã khớp hình với lời 4/32 đoạn của tập 5.",
+    "[20:00:54] Đã khớp hình với lời 8/32 đoạn của tập 5."
   ],
   "error": "",
   "error_summary": "",
