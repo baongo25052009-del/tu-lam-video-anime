@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "error",
   "run_id": "50773384681",
   "anime": "Even the Student Council Has Its Holes!",
   "step": 5,
@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 50,
-  "message": "Đã khớp hình với lời 16/20 đoạn của tập 5.",
+  "message": "Chưa ghép đủ cảnh phù hợp với lời đọc. Mở chi tiết để xem đoạn thiếu hình.",
   "started_at": "16:48 21/12/2026",
-  "updated_at": "18:11 21/12/2026",
+  "updated_at": "18:12 21/12/2026",
   "logs": [
-    "[17:43:16] Đã xuất 103/117 cảnh 2K của tập 3.",
     "[17:43:58] Đã xuất 117 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[17:44:19] Đang tự kiểm tra lỗi hình & phụ đề tập 3/11...",
     "[17:44:52] Đang đọc lời thoại & chụp khung hình tập 4/11...",
@@ -72,11 +71,12 @@
     "[18:07:27] Đã khớp hình với lời 4/20 đoạn của tập 5.",
     "[18:09:03] Đã khớp hình với lời 8/20 đoạn của tập 5.",
     "[18:10:22] Đã khớp hình với lời 12/20 đoạn của tập 5.",
-    "[18:11:53] Đã khớp hình với lời 16/20 đoạn của tập 5."
+    "[18:11:53] Đã khớp hình với lời 16/20 đoạn của tập 5.",
+    "[18:12:47] Chưa ghép đủ cảnh phù hợp với lời đọc. Mở chi tiết để xem đoạn thiếu hình."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Chưa ghép đủ cảnh phù hợp với lời đọc. Mở chi tiết để xem đoạn thiếu hình.",
+  "error_summary": "Chưa ghép đủ cảnh phù hợp với lời đọc. Mở chi tiết để xem đoạn thiếu hình.",
+  "error_detail": "Không thể ghép lời với hình nguồn ở đoạn 20: 20.1: cần thêm góc quay cùng sự kiện cho 4.42s lời.",
   "youtube_url": "",
   "source_mode": "search"
 }
