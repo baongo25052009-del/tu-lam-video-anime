@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 65,
-  "message": "Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 12/19...",
+  "message": "Đã xuất 1/135 cảnh 2K của tập 12.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "20:06 21/12/2026",
+  "updated_at": "20:07 21/12/2026",
   "logs": [
-    "[19:40:56] Đã xuất 137 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
     "[19:41:21] Đang tự kiểm tra lỗi hình & phụ đề tập 10/19...",
     "[19:41:58] Đang đọc lời thoại & chụp khung hình tập 11/19...",
     "[19:42:29] AI đang xem cảnh & viết lời kể tiếng Việt tập 11/19...",
@@ -80,7 +79,8 @@
     "[20:05:51] Đã khớp hình với lời 16/21 đoạn của tập 12.",
     "[20:06:26] Đã khớp hình với lời 20/21 đoạn của tập 12.",
     "[20:06:49] Đã khớp hình với lời 21/21 đoạn của tập 12.",
-    "[20:06:51] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 12/19..."
+    "[20:06:51] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 12/19...",
+    "[20:07:01] Đã xuất 1/135 cảnh 2K của tập 12."
   ],
   "error": "",
   "error_summary": "",
