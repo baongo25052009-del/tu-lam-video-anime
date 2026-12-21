@@ -2531,7 +2531,7 @@
       }
       if (Array.isArray(missingEps) && missingEps.length) {
         parts.push(`<span style="color:var(--warn-ink)">Thiếu nguồn: <strong>Tập ${esc(missingEps.join(", "))}</strong></span>`);
-      } else if (isVerified && wantCnt > 0 && foundCnt > 0 && foundCnt < wantCnt) {
+      } else if (sourceVerified === true && wantCnt > 0 && foundCnt > 0 && foundCnt < wantCnt) {
         parts.push(`<span style="color:var(--warn-ink)">Thiếu nguồn: <strong>${wantCnt - foundCnt} tập (chưa rõ số)</strong></span>`);
       }
       if (currentEp > 0 && foundCnt > 0) {
@@ -2539,8 +2539,9 @@
         const posNum = idxPos >= 0 ? (idxPos + 1) : Math.min(Number(currentEp), foundCnt);
         parts.push(`<span>Đang dựng: <strong>Tập ${Number(currentEp)} (${posNum}/${foundCnt})</strong></span>`);
       }
-      if (typeof completedEps === "number" && foundCnt > 0) {
-        parts.push(`<span>Hoàn tất: <strong>${Math.min(completedEps, foundCnt)}/${foundCnt} tập</strong></span>`);
+      const target = wantCnt || foundCnt;
+      if (typeof completedEps === "number" && target > 0 && (isVerified || completedEps > 0)) {
+        parts.push(`<span>Hoàn tất: <strong>${Math.min(completedEps, target)}/${target} tập</strong></span>`);
       }
       if (seriesTotal > 0) {
         parts.push(`<span>Tổng bộ: <strong>${seriesTotal} tập</strong></span>`);
@@ -2625,6 +2626,14 @@
         const isDone = liveSt.status === "done";
         const isPaused = liveSt.status === "checkpoint_paused";
         const isWaitingLlm = liveSt.status === "waiting_llm";
+        const waitingLabel = ({
+          quota_exhausted: "Chờ hạn mức AI",
+          overloaded: "AI đang quá tải",
+          unconfigured: "Chưa có AI đọc ảnh",
+          configured_unverified: "AI chưa qua kiểm tra",
+          unverified: "Phản hồi AI chưa hợp lệ",
+        })[liveSt.llm_state] || "Tạm chờ AI";
+        const savedLabel = liveSt.checkpoint_verified ? "Đã lưu mốc" : "Chờ xác nhận mốc";
         const isErr = liveSt.status === "error";
         const previousError = isErr && !srv.busy && !srv.issue;
         const rawErr = liveSt.error_detail || liveSt.error || liveSt.message || "";
@@ -2632,7 +2641,7 @@
         const muxError = oldMuxError || /khung hình theo lịch cắt|thời gian hình không khớp|thời lượng tiếng và hình lệch/i.test(rawErr);
         card.className = "job-card" + (isDone ? " is-done" : (previousError || isPaused || isWaitingLlm) ? " is-idle" : isErr ? " is-error" : "");
         $(`p${n}StatePill`).className = "pill " + (isDone ? "pill-ok" : (isPaused || isWaitingLlm) ? "pill-warn" : previousError ? "pill-warn" : isErr ? "pill-danger" : srv.stopping ? "pill-warn" : "pill-info");
-        $(`p${n}StatePill`).textContent = isDone ? "Hoàn thành" : isWaitingLlm ? "Chờ hạn mức AI" : isPaused ? "Đã lưu mốc" : previousError ? "Lượt trước bị lỗi" : isErr ? "Gặp lỗi" : srv.stopping ? "Đang dừng" : (queuedCnt ? `Đang xử lý (+${queuedCnt} chờ)` : "Đang xử lý");
+        $(`p${n}StatePill`).textContent = isDone ? "Hoàn thành" : isWaitingLlm ? waitingLabel : isPaused ? savedLabel : previousError ? "Lượt trước bị lỗi" : isErr ? "Gặp lỗi" : srv.stopping ? "Đang dừng" : (queuedCnt ? `Đang xử lý (+${queuedCnt} chờ)` : "Đang xử lý");
 
         if (polPill) {
           const pmInfo = _describeRecordPubMode(liveSt.publish_mode);
@@ -2651,7 +2660,7 @@
         const selEnd = Number(liveSt.selected_end || parsedRange?.end || 0);
         const trackedHit = [...(s1.data?.tracked || []), ...(s2.tracked || [])].find(x => String(x.anime || "").toLowerCase() === String(liveSt.anime || "").toLowerCase());
         const seriesTotal = Number(liveSt.series_total_eps || trackedHit?.total_episodes || 0);
-        const compEps = isDone ? readyEps : (typeof liveSt.completed_eps === "number" ? liveSt.completed_eps : Math.max(0, Number(liveSt.current_ep || 1) - 1));
+        const compEps = isDone ? readyEps : (typeof liveSt.completed_eps === "number" ? liveSt.completed_eps : (liveSt.done_eps?.length || 0));
         const etaText = _fmtEta(liveSt, focusRun, srv.busy && !isDone && !isErr && !isPaused && !isWaitingLlm);
 
         $(`p${n}Facts`).innerHTML = buildEpisodeFactsHtml({
@@ -2675,16 +2684,16 @@
         $(`p${n}StepNow`).textContent = isDone
           ? "Đã hoàn thành tất cả 7 bước"
           : isWaitingLlm
-            ? (liveSt.retry_at_vn ? `Tạm chờ AI hồi phục · dự kiến thử lại sau ${liveSt.retry_at_vn}` : "Tạm chờ AI hồi phục (đã lưu bản nháp & checkpoint)")
+            ? (liveSt.retry_at_vn ? `Có thể kiểm tra lại sau ${liveSt.retry_at_vn}` : waitingLabel)
             : isPaused
-              ? "Đã lưu checkpoint an toàn trước giới hạn thời gian"
+              ? (liveSt.checkpoint_verified ? "Đã lưu tiến độ trước giới hạn thời gian" : "Chưa xác nhận được bản lưu trên máy chủ")
               : `Bước ${cur}/7 · ${curName}`;
 
         if ((isErr || isPaused || isWaitingLlm) && !srv.busy) {
           $(`p${n}MachineNote`).textContent = srv.issue ? "Đây là lần cập nhật gần nhất."
             : isWaitingLlm
-              ? `Máy ${n} đang rảnh · Tạm dừng do AI (${liveSt.llm_state || "429/503"})${liveSt.retry_at_vn ? ` — có thể thử lại sau ${liveSt.retry_at_vn}` : ""}.`
-              : (liveSt.resumable || isPaused)
+              ? `Máy ${n} đang rảnh · ${liveSt.ai_preflight ? "Đã dừng trước khi tải phim" : waitingLabel}.`
+              : liveSt.resumable
                 ? `Máy ${n} đang rảnh · Có thể tiếp tục ngay từ tập đã lưu checkpoint.`
                 : `Máy ${n} đang rảnh, có thể nhận lệnh mới.`;
           $(`p${n}MachineNote`).classList.remove("hidden");
@@ -2701,10 +2710,10 @@
         $(`errDrawer${n}`).classList.toggle("hidden", !((isErr || isWaitingLlm) && rawErr));
         $(`errDetail${n}`).textContent = rawErr;
 
-        $(`btnRetry${n}`).textContent = cur === 1 ? "Sửa nguồn và thử lại" : "Kiểm tra và chạy lại";
+        $(`btnRetry${n}`).textContent = cur === 1 && !isWaitingLlm ? "Sửa nguồn và thử lại" : "Kiểm tra và chạy lại";
         const canRes = Boolean((isErr || isPaused || isWaitingLlm) && !srv.busy && liveSt.resumable && liveSt.anime);
         $(`btnResume${n}`).classList.toggle("hidden", !canRes);
-        $(`btnRetry${n}`).classList.toggle("hidden", !((isErr || isWaitingLlm) && !srv.busy && !canRes && liveSt.anime));
+        $(`btnRetry${n}`).classList.toggle("hidden", !((isErr || isPaused || isWaitingLlm) && !srv.busy && !canRes && liveSt.anime));
         const watchBtn = $(`btnWatchFromJob${n}`);
         if (watchBtn) {
           const histMatch = isDone && liveSt.publish_mode !== "preview" ? [...(s1.data?.completed || []), ...(s2.history || [])].find(c => c.youtube_url && String(c.anime || "").toLowerCase() === String(liveSt.anime || "").toLowerCase()) : null;
