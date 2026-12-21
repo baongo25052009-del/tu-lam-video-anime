@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 62,
-  "message": "Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 12/19...",
+  "message": "Đã đọc 12/83 cụm lời cho tập 12.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "19:56 21/12/2026",
+  "updated_at": "19:57 21/12/2026",
   "logs": [
-    "[19:32:02] Đã khớp hình với lời 8/20 đoạn của tập 10.",
     "[19:32:49] Đã khớp hình với lời 12/20 đoạn của tập 10.",
     "[19:33:22] Đã khớp hình với lời 16/20 đoạn của tập 10.",
     "[19:34:12] Đã khớp hình với lời 20/20 đoạn của tập 10.",
@@ -80,7 +79,8 @@
     "[19:55:22] Đang tự kiểm tra lỗi hình & phụ đề tập 11/19...",
     "[19:55:46] Đang đọc lời thoại & chụp khung hình tập 12/19...",
     "[19:56:20] AI đang xem cảnh & viết lời kể tiếng Việt tập 12/19...",
-    "[19:56:40] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 12/19..."
+    "[19:56:40] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 12/19...",
+    "[19:57:18] Đã đọc 12/83 cụm lời cho tập 12."
   ],
   "error": "",
   "error_summary": "",
