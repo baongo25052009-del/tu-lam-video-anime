@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 38,
-  "message": "Đã xuất 1/94 cảnh 2K của tập 3.",
+  "message": "Đã xuất 10/94 cảnh 2K của tập 3.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "19:23 21/12/2026",
+  "updated_at": "19:24 21/12/2026",
   "logs": [
-    "[18:57:34] Đã đọc 48/62 cụm lời cho tập 2.",
     "[18:58:10] Đã đọc 60/62 cụm lời cho tập 2.",
     "[18:58:16] Đã đọc 62/62 cụm lời cho tập 2.",
     "[18:58:26] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
@@ -72,7 +71,8 @@
     "[19:23:22] Đã khớp hình với lời 24/26 đoạn của tập 3.",
     "[19:23:48] Đã khớp hình với lời 26/26 đoạn của tập 3.",
     "[19:23:49] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 3/11...",
-    "[19:23:54] Đã xuất 1/94 cảnh 2K của tập 3."
+    "[19:23:54] Đã xuất 1/94 cảnh 2K của tập 3.",
+    "[19:24:36] Đã xuất 10/94 cảnh 2K của tập 3."
   ],
   "error": "",
   "error_summary": "",
