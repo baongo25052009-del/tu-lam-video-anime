@@ -37,7 +37,7 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 26,
-  "message": "Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 1/19...",
+  "message": "Đã xuất 1/106 cảnh 2K của tập 1.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "16:50 21/12/2026",
   "logs": [
@@ -79,7 +79,8 @@
     "[16:48:38] Đã khớp hình với lời 16/21 đoạn của tập 1.",
     "[16:49:49] Đã khớp hình với lời 20/21 đoạn của tập 1.",
     "[16:50:10] Đã khớp hình với lời 21/21 đoạn của tập 1.",
-    "[16:50:11] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 1/19..."
+    "[16:50:11] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 1/19...",
+    "[16:50:19] Đã xuất 1/106 cảnh 2K của tập 1."
   ],
   "error": "",
   "error_summary": "",
