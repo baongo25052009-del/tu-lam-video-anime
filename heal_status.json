@@ -1,8 +1,8 @@
 {
   "health": "degraded",
   "headline": "YouTube & AI đang sẵn sàng · Có lượt dựng trước bị lỗi (đã phân loại và sẵn sàng chạy tiếp).",
-  "checked_at": "18:13 21/12/2026",
-  "checked_ts": 1797851587.0,
+  "checked_at": "18:22 21/12/2026",
+  "checked_ts": 1797852160.8,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -23,7 +23,7 @@
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/50770427438",
       "anime": "Re:ZERO -Starting Life in Another World- Season 4",
       "percent": 40,
-      "completed_eps": 4
+      "completed_eps": 5
     },
     "s2": {
       "label": "Máy chủ 2 (x64)",
