@@ -2,8 +2,8 @@
   "status": "running",
   "run_id": "50770427438",
   "anime": "Re:ZERO -Starting Life in Another World- Season 4",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 8,
   "completed_eps": 7,
   "total_eps": 19,
@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 49,
-  "message": "Đã đọc 65/65 cụm lời cho tập 8.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 25 đoạn lời.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "18:56 21/12/2026",
   "logs": [
-    "[18:31:24] Đã xuất 69/105 cảnh 2K của tập 6.",
     "[18:32:06] Đã xuất 78/105 cảnh 2K của tập 6.",
     "[18:32:51] Đã xuất 94/105 cảnh 2K của tập 6.",
     "[18:33:17] Đã xuất 105 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
@@ -80,7 +79,8 @@
     "[18:54:06] Đã đọc 36/65 cụm lời cho tập 8.",
     "[18:54:54] Đã đọc 48/65 cụm lời cho tập 8.",
     "[18:55:40] Đã đọc 60/65 cụm lời cho tập 8.",
-    "[18:56:08] Đã đọc 65/65 cụm lời cho tập 8."
+    "[18:56:08] Đã đọc 65/65 cụm lời cho tập 8.",
+    "[18:56:18] Đang dò chuyển cảnh và chia hình cho 25 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
