@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 53,
-  "message": "Đã đọc 12/69 cụm lời cho tập 6.",
+  "message": "Đã đọc 24/69 cụm lời cho tập 6.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "20:19 21/12/2026",
+  "updated_at": "20:20 21/12/2026",
   "logs": [
-    "[19:47:38] Đang đọc lời thoại & chụp khung hình tập 5/11...",
     "[19:48:12] AI đang xem cảnh & viết lời kể tiếng Việt tập 5/11...",
     "[19:50:43] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 5/11...",
     "[19:51:28] Đã đọc 12/85 cụm lời cho tập 5.",
@@ -72,7 +71,8 @@
     "[20:17:43] Đang đọc lời thoại & chụp khung hình tập 6/11...",
     "[20:18:17] AI đang xem cảnh & viết lời kể tiếng Việt tập 6/11...",
     "[20:18:44] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 6/11...",
-    "[20:19:27] Đã đọc 12/69 cụm lời cho tập 6."
+    "[20:19:27] Đã đọc 12/69 cụm lời cho tập 6.",
+    "[20:20:03] Đã đọc 24/69 cụm lời cho tập 6."
   ],
   "error": "",
   "error_summary": "",
