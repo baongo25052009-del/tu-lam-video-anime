@@ -1,22 +1,22 @@
 {
   "health": "degraded",
-  "headline": "Dịch vụ AI đang quá tải tạm thời (503) — dự kiến thử lại sau 22:37:01 21/12/2026.",
+  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "22:36 21/12/2026",
-  "checked_ts": 1797867359.8,
+  "checked_at": "00:05 22/12/2026",
+  "checked_ts": 1797872696.1,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
-  "llm_state": "overloaded",
+  "llm_state": "available",
   "llm_configured": true,
-  "llm_ready": false,
+  "llm_ready": true,
   "llm_providers": [
     "gemini",
     "github_models"
   ],
-  "llm_retry_at_ts": 1797867421.3,
-  "llm_retry_at_vn": "22:37:01 21/12/2026",
-  "llm_detail": "Dịch vụ AI đang quá tải (503) (gemini:gemini-3.1-flash-lite#k1: HTTP 503) — có thể thử lại sau 22:37:01 21/12/2026.",
+  "llm_retry_at_ts": 0.0,
+  "llm_retry_at_vn": "",
+  "llm_detail": "Đã xác minh trực tiếp nguồn AI gemini:gemini-3.1-flash-lite#k1 phản hồi bình thường.",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -32,7 +32,7 @@
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": true,
-      "waiting_until_vn": "22:37:01 21/12/2026",
+      "waiting_until_vn": "",
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/50831696542",
       "anime": "Re:ZERO -Starting Life in Another World- Season 4",
       "percent": 21,
@@ -55,7 +55,7 @@
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": true,
-      "waiting_until_vn": "22:37:01 21/12/2026",
+      "waiting_until_vn": "",
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/50834007430",
       "anime": "Even the Student Council Has Its Holes!",
       "percent": 22,
@@ -93,8 +93,7 @@
     }
   },
   "actions_taken": [
-    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Re:ZERO -Starting Life in Another World- Season 4' trên Máy chủ 1 (ARM64) (trạng thái AI: overloaded, thử lại sau 22:37:01 21/12/2026).",
-    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Even the Student Council Has Its Holes!' trên Máy chủ 2 (x64) (trạng thái AI: overloaded, thử lại sau 22:37:01 21/12/2026)."
+    "Đã kiểm tra YouTube, phản hồi AI trực tiếp, hàng đợi chung, cache và 2 máy chủ."
   ],
   "audit_log": [
     {
