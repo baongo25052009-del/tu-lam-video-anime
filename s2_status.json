@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 27,
-  "message": "Đã xuất 124/128 cảnh 2K của tập 1.",
+  "message": "Đã xuất 128 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "18:34 21/12/2026",
-  "updated_at": "18:52 21/12/2026",
+  "updated_at": "18:53 21/12/2026",
   "logs": [
-    "[18:34:13] Đang tải song song 11 tập (1–11)...",
     "[18:34:28] Đã tải xong tập 1 (293 MB) — hoàn thành 1/11 tập.",
     "[18:34:29] Đã tải xong tập 2 (292 MB) — hoàn thành 2/11 tập.",
     "[18:34:30] Đã tải xong tập 3 (295 MB) — hoàn thành 3/11 tập.",
@@ -72,7 +71,8 @@
     "[18:50:36] Đã xuất 79/128 cảnh 2K của tập 1.",
     "[18:51:17] Đã xuất 96/128 cảnh 2K của tập 1.",
     "[18:52:00] Đã xuất 111/128 cảnh 2K của tập 1.",
-    "[18:52:50] Đã xuất 124/128 cảnh 2K của tập 1."
+    "[18:52:50] Đã xuất 124/128 cảnh 2K của tập 1.",
+    "[18:53:06] Đã xuất 128 cảnh. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
