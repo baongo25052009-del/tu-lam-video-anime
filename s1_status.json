@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 30,
-  "message": "Đã xuất 150/155 cảnh 2K của tập 2.",
+  "message": "Đã xuất 155 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "17:19 21/12/2026",
   "logs": [
-    "[16:53:57] Đã xuất 57/106 cảnh 2K của tập 1.",
     "[16:54:39] Đã xuất 70/106 cảnh 2K của tập 1.",
     "[16:55:19] Đã xuất 85/106 cảnh 2K của tập 1.",
     "[16:56:05] Đã xuất 97/106 cảnh 2K của tập 1.",
@@ -80,7 +79,8 @@
     "[17:17:10] Đã xuất 116/155 cảnh 2K của tập 2.",
     "[17:17:51] Đã xuất 128/155 cảnh 2K của tập 2.",
     "[17:18:33] Đã xuất 141/155 cảnh 2K của tập 2.",
-    "[17:19:18] Đã xuất 150/155 cảnh 2K của tập 2."
+    "[17:19:18] Đã xuất 150/155 cảnh 2K của tập 2.",
+    "[17:19:36] Đã xuất 155 cảnh. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
