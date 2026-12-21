@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "version": 7,
-  "updated_at": "22:26:40 21/12/2026",
+  "version": 8,
+  "updated_at": "22:26:50 21/12/2026",
   "providers": {
     "gemini:gemini-3.1-flash-lite#k1": {
       "state": "overloaded",
       "http_code": 503,
-      "cooldown_until": 1797866860.2,
-      "retry_at_vn": "22:27:40 21/12/2026",
-      "updated_at": "22:26:40 21/12/2026"
+      "cooldown_until": 1797866870.2,
+      "retry_at_vn": "22:27:50 21/12/2026",
+      "updated_at": "22:26:50 21/12/2026"
     },
     "gemini:gemini-3-flash-preview#k1": {
       "state": "quota_exhausted",
