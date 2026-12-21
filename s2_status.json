@@ -12,17 +12,18 @@
   "source_verified": false,
   "found_eps": [],
   "missing_eps": [],
-  "downloaded_eps": 0,
+  "downloaded_eps": 1,
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 8,
-  "message": "Đang tải song song 1 tập cần dựng (đã có 0 tập từ mốc lưu)...",
+  "percent": 20,
+  "message": "Đã tải xong tập 11 (839 MB) — hoàn thành 1/1 tập.",
   "started_at": "21:45 21/12/2026",
   "updated_at": "21:45 21/12/2026",
   "logs": [
     "[21:45:09] Đã giữ chỗ Firefly Wedding (tập 11–11) — chế độ chỉ đăng riêng tư.",
-    "[21:45:10] Đang tải song song 1 tập cần dựng (đã có 0 tập từ mốc lưu)..."
+    "[21:45:10] Đang tải song song 1 tập cần dựng (đã có 0 tập từ mốc lưu)...",
+    "[21:45:44] Đã tải xong tập 11 (839 MB) — hoàn thành 1/1 tập."
   ],
   "error": "",
   "error_summary": "",
