@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 27,
-  "message": "Đã đọc 84/100 cụm lời cho tập 2.",
+  "message": "Đã đọc 96/100 cụm lời cho tập 2.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "17:02 21/12/2026",
+  "updated_at": "17:03 21/12/2026",
   "logs": [
-    "[16:36:49] Đã xác minh & tải 19/19 tập.",
     "[16:36:51] Đang đọc lời thoại & chụp khung hình tập 1/19...",
     "[16:37:28] AI đang xem cảnh & viết lời kể tiếng Việt tập 1/19...",
     "[16:37:51] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 1/19...",
@@ -80,7 +79,8 @@
     "[17:01:18] Đã đọc 48/100 cụm lời cho tập 2.",
     "[17:01:48] Đã đọc 60/100 cụm lời cho tập 2.",
     "[17:02:23] Đã đọc 72/100 cụm lời cho tập 2.",
-    "[17:02:59] Đã đọc 84/100 cụm lời cho tập 2."
+    "[17:02:59] Đã đọc 84/100 cụm lời cho tập 2.",
+    "[17:03:35] Đã đọc 96/100 cụm lời cho tập 2."
   ],
   "error": "",
   "error_summary": "",
