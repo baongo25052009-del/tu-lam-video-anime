@@ -2,9 +2,9 @@
   "status": "running",
   "run_id": "50773384681",
   "anime": "Even the Student Council Has Its Holes!",
-  "step": 1,
-  "step_name": "Tìm & tải phim về",
-  "current_ep": 11,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 1,
   "completed_eps": 0,
   "total_eps": 11,
   "selected_start": 1,
@@ -28,8 +28,8 @@
   "series_total_eps": 12,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 20,
-  "message": "Đã xác minh & tải 11/11 tập.",
+  "percent": 21,
+  "message": "Đang đọc lời thoại & chụp khung hình tập 1/11...",
   "started_at": "16:48 21/12/2026",
   "updated_at": "16:50 21/12/2026",
   "logs": [
@@ -45,7 +45,8 @@
     "[16:50:02] Đã tải xong tập 9 (318 MB) — hoàn thành 9/11 tập.",
     "[16:50:05] Đã tải xong tập 10 (622 MB) — hoàn thành 10/11 tập.",
     "[16:50:15] Đã tải xong tập 11 (640 MB) — hoàn thành 11/11 tập.",
-    "[16:50:16] Đã xác minh & tải 11/11 tập."
+    "[16:50:16] Đã xác minh & tải 11/11 tập.",
+    "[16:50:18] Đang đọc lời thoại & chụp khung hình tập 1/11..."
   ],
   "error": "",
   "error_summary": "",
