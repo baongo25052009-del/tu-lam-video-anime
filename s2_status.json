@@ -29,11 +29,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 32,
-  "message": "Đã khớp hình với lời 24/27 đoạn của tập 2.",
+  "message": "Đã khớp hình với lời 27/27 đoạn của tập 2.",
   "started_at": "16:48 21/12/2026",
-  "updated_at": "17:18 21/12/2026",
+  "updated_at": "17:19 21/12/2026",
   "logs": [
-    "[16:53:55] Đã đọc 60/94 cụm lời cho tập 1.",
     "[16:54:30] Đã đọc 72/94 cụm lời cho tập 1.",
     "[16:55:01] Đã đọc 84/94 cụm lời cho tập 1.",
     "[16:55:32] Đã đọc 94/94 cụm lời cho tập 1.",
@@ -72,7 +71,8 @@
     "[17:16:31] Đã khớp hình với lời 12/27 đoạn của tập 2.",
     "[17:17:30] Đã khớp hình với lời 16/27 đoạn của tập 2.",
     "[17:18:08] Đã khớp hình với lời 20/27 đoạn của tập 2.",
-    "[17:18:55] Đã khớp hình với lời 24/27 đoạn của tập 2."
+    "[17:18:55] Đã khớp hình với lời 24/27 đoạn của tập 2.",
+    "[17:19:41] Đã khớp hình với lời 27/27 đoạn của tập 2."
   ],
   "error": "",
   "error_summary": "",
