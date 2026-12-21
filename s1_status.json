@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 51,
-  "message": "Đã đọc 24/65 cụm lời cho tập 9.",
+  "message": "Đã đọc 36/65 cụm lời cho tập 9.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "19:10 21/12/2026",
   "logs": [
-    "[18:47:35] Đã xuất 42/118 cảnh 2K của tập 7.",
     "[18:48:15] Đã xuất 62/118 cảnh 2K của tập 7.",
     "[18:48:58] Đã xuất 81/118 cảnh 2K của tập 7.",
     "[18:49:39] Đã xuất 107/118 cảnh 2K của tập 7.",
@@ -80,7 +79,8 @@
     "[19:08:44] AI đang xem cảnh & viết lời kể tiếng Việt tập 9/19...",
     "[19:08:57] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 9/19...",
     "[19:09:32] Đã đọc 12/65 cụm lời cho tập 9.",
-    "[19:10:15] Đã đọc 24/65 cụm lời cho tập 9."
+    "[19:10:15] Đã đọc 24/65 cụm lời cho tập 9.",
+    "[19:10:57] Đã đọc 36/65 cụm lời cho tập 9."
   ],
   "error": "",
   "error_summary": "",
