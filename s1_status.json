@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 48,
-  "message": "Đã đọc 12/65 cụm lời cho tập 8.",
+  "message": "Đã đọc 24/65 cụm lời cho tập 8.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "18:52 21/12/2026",
+  "updated_at": "18:53 21/12/2026",
   "logs": [
-    "[18:28:28] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 6/19...",
     "[18:28:37] Đã xuất 1/105 cảnh 2K của tập 6.",
     "[18:29:17] Đã xuất 23/105 cảnh 2K của tập 6.",
     "[18:29:58] Đã xuất 42/105 cảnh 2K của tập 6.",
@@ -80,7 +79,8 @@
     "[18:51:10] Đang đọc lời thoại & chụp khung hình tập 8/19...",
     "[18:51:39] AI đang xem cảnh & viết lời kể tiếng Việt tập 8/19...",
     "[18:52:00] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 8/19...",
-    "[18:52:41] Đã đọc 12/65 cụm lời cho tập 8."
+    "[18:52:41] Đã đọc 12/65 cụm lời cho tập 8.",
+    "[18:53:23] Đã đọc 24/65 cụm lời cho tập 8."
   ],
   "error": "",
   "error_summary": "",
