@@ -37,9 +37,9 @@
   "publish_mode": "golden_hour",
   "resumable": false,
   "percent": 25,
-  "message": "Đã khớp hình với lời 12/21 đoạn của tập 1.",
+  "message": "Đã khớp hình với lời 16/21 đoạn của tập 1.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "16:47 21/12/2026",
+  "updated_at": "16:48 21/12/2026",
   "logs": [
     "[16:31:18] Đang tải song song 19 tập (1–19)...",
     "[16:31:54] Đã tải xong tập 2 (1389 MB) — hoàn thành 1/19 tập.",
@@ -75,7 +75,8 @@
     "[16:42:11] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
     "[16:45:15] Đã khớp hình với lời 4/21 đoạn của tập 1.",
     "[16:46:39] Đã khớp hình với lời 8/21 đoạn của tập 1.",
-    "[16:47:39] Đã khớp hình với lời 12/21 đoạn của tập 1."
+    "[16:47:39] Đã khớp hình với lời 12/21 đoạn của tập 1.",
+    "[16:48:38] Đã khớp hình với lời 16/21 đoạn của tập 1."
   ],
   "error": "",
   "error_summary": "",
