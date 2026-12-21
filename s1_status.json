@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 30,
-  "message": "Đã đọc 36/103 cụm lời cho tập 3.",
+  "message": "Đã đọc 48/103 cụm lời cho tập 3.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "17:23 21/12/2026",
+  "updated_at": "17:24 21/12/2026",
   "logs": [
-    "[16:58:36] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 2/19...",
     "[16:59:16] Đã đọc 12/100 cụm lời cho tập 2.",
     "[16:59:54] Đã đọc 24/100 cụm lời cho tập 2.",
     "[17:00:44] Đã đọc 36/100 cụm lời cho tập 2.",
@@ -80,7 +79,8 @@
     "[17:21:43] Đang đọc lồng tiếng giọng Ngọc Huyền cho tập 3/19...",
     "[17:22:32] Đã đọc 12/103 cụm lời cho tập 3.",
     "[17:23:09] Đã đọc 24/103 cụm lời cho tập 3.",
-    "[17:23:46] Đã đọc 36/103 cụm lời cho tập 3."
+    "[17:23:46] Đã đọc 36/103 cụm lời cho tập 3.",
+    "[17:24:45] Đã đọc 48/103 cụm lời cho tập 3."
   ],
   "error": "",
   "error_summary": "",
