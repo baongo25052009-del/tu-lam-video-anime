@@ -37,11 +37,10 @@
   "publish_mode": "golden_hour",
   "resumable": true,
   "percent": 73,
-  "message": "Đã xuất 142/146 cảnh 2K của tập 14.",
+  "message": "Đã xuất 146 cảnh. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "16:31 21/12/2026",
-  "updated_at": "21:03 21/12/2026",
+  "updated_at": "21:04 21/12/2026",
   "logs": [
-    "[20:30:00] Đã khớp hình với lời 28/28 đoạn của tập 13.",
     "[20:30:01] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 13/19...",
     "[20:30:04] Đã xuất 1/117 cảnh 2K của tập 13.",
     "[20:30:45] Đã xuất 19/117 cảnh 2K của tập 13.",
@@ -80,7 +79,8 @@
     "[21:01:43] Đã xuất 90/146 cảnh 2K của tập 14.",
     "[21:02:25] Đã xuất 106/146 cảnh 2K của tập 14.",
     "[21:03:08] Đã xuất 126/146 cảnh 2K của tập 14.",
-    "[21:03:48] Đã xuất 142/146 cảnh 2K của tập 14."
+    "[21:03:48] Đã xuất 142/146 cảnh 2K của tập 14.",
+    "[21:04:03] Đã xuất 146 cảnh. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
