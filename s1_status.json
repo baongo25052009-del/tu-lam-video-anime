@@ -36,12 +36,11 @@
   "series_total_eps": 19,
   "publish_mode": "golden_hour",
   "resumable": true,
-  "percent": 26,
-  "message": "Đã đọc 48/100 cụm lời cho tập 2.",
+  "percent": 27,
+  "message": "Đã đọc 60/100 cụm lời cho tập 2.",
   "started_at": "16:31 21/12/2026",
   "updated_at": "17:01 21/12/2026",
   "logs": [
-    "[16:36:13] Đã tải xong tập 15 (1387 MB) — hoàn thành 17/19 tập.",
     "[16:36:46] Đã tải xong tập 19 (2409 MB) — hoàn thành 18/19 tập.",
     "[16:36:48] Đã tải xong tập 18 (1388 MB) — hoàn thành 19/19 tập.",
     "[16:36:49] Đã xác minh & tải 19/19 tập.",
@@ -80,7 +79,8 @@
     "[16:59:16] Đã đọc 12/100 cụm lời cho tập 2.",
     "[16:59:54] Đã đọc 24/100 cụm lời cho tập 2.",
     "[17:00:44] Đã đọc 36/100 cụm lời cho tập 2.",
-    "[17:01:18] Đã đọc 48/100 cụm lời cho tập 2."
+    "[17:01:18] Đã đọc 48/100 cụm lời cho tập 2.",
+    "[17:01:48] Đã đọc 60/100 cụm lời cho tập 2."
   ],
   "error": "",
   "error_summary": "",
