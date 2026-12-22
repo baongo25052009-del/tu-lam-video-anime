@@ -31,9 +31,9 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 39,
-  "message": "Đang đọc giọng Ngọc Huyền cho tập 4 (4/12)...",
+  "message": "Đã đọc 12/92 cụm lời cho tập 4.",
   "started_at": "13:57 22/12/2026",
-  "updated_at": "14:03 22/12/2026",
+  "updated_at": "14:04 22/12/2026",
   "logs": [
     "[13:57:45] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[13:57:48] Đang tải song song 9 tập cần dựng (đã xác minh 3 tập từ mốc lưu)...",
@@ -50,7 +50,8 @@
     "[14:00:59] Dùng lại tập 1 đã kiểm chứng ffprobe từ mốc lưu trước (1/12)...",
     "[14:01:54] Dùng lại tập 2 đã kiểm chứng ffprobe từ mốc lưu trước (2/12)...",
     "[14:02:31] Dùng lại tập 3 đã kiểm chứng ffprobe từ mốc lưu trước (3/12)...",
-    "[14:03:25] Đang đọc giọng Ngọc Huyền cho tập 4 (4/12)..."
+    "[14:03:25] Đang đọc giọng Ngọc Huyền cho tập 4 (4/12)...",
+    "[14:04:24] Đã đọc 12/92 cụm lời cho tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -66,7 +67,7 @@
     2,
     3
   ],
-  "updated_ts": 1797923005.5,
+  "updated_ts": 1797923064.9,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50995077257:12",
