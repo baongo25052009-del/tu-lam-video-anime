@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 74,
-  "message": "Đang dò chuyển cảnh và chia hình cho 30 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/30 đoạn của tập 10.",
   "started_at": "19:06 22/12/2026",
-  "updated_at": "21:07 22/12/2026",
+  "updated_at": "21:10 22/12/2026",
   "logs": [
-    "[20:39:32] AI đang xem cảnh & viết lời kể 5–6 phút tập 9 (9/12)...",
     "[20:40:09] Đang đọc giọng Ngọc Huyền cho tập 9 (9/12)...",
     "[20:40:50] Đã đọc 12/95 cụm lời cho tập 9.",
     "[20:41:45] Đã đọc 24/95 cụm lời cho tập 9.",
@@ -74,7 +73,8 @@
     "[21:05:16] Đã đọc 36/60 cụm lời cho tập 10.",
     "[21:06:02] Đã đọc 48/60 cụm lời cho tập 10.",
     "[21:06:53] Đã đọc 60/60 cụm lời cho tập 10.",
-    "[21:07:01] Đang dò chuyển cảnh và chia hình cho 30 đoạn lời."
+    "[21:07:01] Đang dò chuyển cảnh và chia hình cho 30 đoạn lời.",
+    "[21:10:17] Đã khớp hình với lời 4/30 đoạn của tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -96,7 +96,7 @@
     8,
     9
   ],
-  "updated_ts": 1797948421.9,
+  "updated_ts": 1797948617.5,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51052963799:13",
