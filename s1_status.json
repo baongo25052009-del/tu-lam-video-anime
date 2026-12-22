@@ -30,12 +30,11 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 68,
-  "message": "Đã đọc 72/95 cụm lời cho tập 9.",
+  "percent": 69,
+  "message": "Đã đọc 84/95 cụm lời cho tập 9.",
   "started_at": "19:06 22/12/2026",
-  "updated_at": "20:44 22/12/2026",
+  "updated_at": "20:45 22/12/2026",
   "logs": [
-    "[20:14:57] Đang đọc giọng Ngọc Huyền cho tập 8 (8/12)...",
     "[20:15:41] Đã đọc 12/94 cụm lời cho tập 8.",
     "[20:16:30] Đã đọc 24/94 cụm lời cho tập 8.",
     "[20:17:13] Đã đọc 36/94 cụm lời cho tập 8.",
@@ -74,7 +73,8 @@
     "[20:42:28] Đã đọc 36/95 cụm lời cho tập 9.",
     "[20:43:17] Đã đọc 48/95 cụm lời cho tập 9.",
     "[20:43:51] Đã đọc 60/95 cụm lời cho tập 9.",
-    "[20:44:32] Đã đọc 72/95 cụm lời cho tập 9."
+    "[20:44:32] Đã đọc 72/95 cụm lời cho tập 9.",
+    "[20:45:07] Đã đọc 84/95 cụm lời cho tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -95,7 +95,7 @@
     7,
     8
   ],
-  "updated_ts": 1797947072.7,
+  "updated_ts": 1797947107.6,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51052963799:13",
