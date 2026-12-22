@@ -28,14 +28,14 @@
     "anime": "Firefly Wedding",
     "search_name": "Firefly Wedding",
     "anilist_id": 205909,
-    "done_up_to": 10,
+    "done_up_to": 11,
     "total_episodes": 12,
     "series_status": "RELEASING",
     "series_full": false,
     "cleaned_full": false,
     "auto_follow": true,
-    "youtube_url": "",
-    "updated_at": "14/12/2026",
+    "youtube_url": "https://youtu.be/U9BgFzw4CoA",
+    "updated_at": "22/12/2026",
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx205909-DM0fAzNQulod.jpg",
     "aired_episodes": 11,
     "done_eps": [
@@ -48,7 +48,8 @@
       7,
       8,
       9,
-      10
+      10,
+      11
     ],
     "missing_eps": []
   },
