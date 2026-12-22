@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 29,
-  "message": "Đang dò chuyển cảnh và chia hình cho 19 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/19 đoạn của tập 2.",
   "started_at": "11:51 22/12/2026",
-  "updated_at": "12:26 22/12/2026",
+  "updated_at": "12:29 22/12/2026",
   "logs": [
-    "[11:57:39] Đang đọc giọng Ngọc Huyền cho tập 1 (1/12)...",
     "[11:58:40] Đã đọc 12/90 cụm lời cho tập 1.",
     "[11:59:23] Đã đọc 24/90 cụm lời cho tập 1.",
     "[12:00:07] Đã đọc 36/90 cụm lời cho tập 1.",
@@ -74,7 +73,8 @@
     "[12:25:04] Đã đọc 36/54 cụm lời cho tập 2.",
     "[12:25:54] Đã đọc 48/54 cụm lời cho tập 2.",
     "[12:26:17] Đã đọc 54/54 cụm lời cho tập 2.",
-    "[12:26:26] Đang dò chuyển cảnh và chia hình cho 19 đoạn lời."
+    "[12:26:26] Đang dò chuyển cảnh và chia hình cho 19 đoạn lời.",
+    "[12:29:10] Đã khớp hình với lời 4/19 đoạn của tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -88,7 +88,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1797917186.1,
+  "updated_ts": 1797917350.8,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50975510344:11",
