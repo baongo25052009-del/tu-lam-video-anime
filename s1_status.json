@@ -6,7 +6,7 @@
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 7,
+  "current_ep": 8,
   "completed_eps": 9,
   "verified_cached_eps": 9,
   "newly_built_eps": 0,
@@ -33,11 +33,11 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 59,
+  "percent": 65,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh mốc lưu tập 7 bằng ffprobe (7/12)...",
+  "message": "Đang xác minh mốc lưu tập 8 bằng ffprobe (8/12)...",
   "started_at": "00:19 23/12/2026",
   "updated_at": "00:26 23/12/2026",
   "logs": [
@@ -54,7 +54,8 @@
     "[00:23:16] Đang xác minh mốc lưu tập 4 bằng ffprobe (4/12)...",
     "[00:24:20] Đang xác minh mốc lưu tập 5 bằng ffprobe (5/12)...",
     "[00:25:00] Đang xác minh mốc lưu tập 6 bằng ffprobe (6/12)...",
-    "[00:26:05] Đang xác minh mốc lưu tập 7 bằng ffprobe (7/12)..."
+    "[00:26:05] Đang xác minh mốc lưu tập 7 bằng ffprobe (7/12)...",
+    "[00:26:50] Đang xác minh mốc lưu tập 8 bằng ffprobe (8/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -74,7 +75,7 @@
     8,
     9
   ],
-  "updated_ts": 1797960365.1,
+  "updated_ts": 1797960410.0,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51121024691:17",
@@ -87,7 +88,7 @@
   "legacy_cache_prefix_all": "akame-c1-054d0590097d-",
   "restored_draft_eps": [],
   "qa_summary": {
-    "checked_eps": 6,
+    "checked_eps": 7,
     "all_passed": true,
     "per_episode": [
       {
@@ -142,6 +143,16 @@
       },
       {
         "ep": 6,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "skipped",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 7,
         "status": "passed_partial",
         "passed": true,
         "audio_state": "passed_no_asr",
