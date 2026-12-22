@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "51121032995",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
@@ -28,11 +28,10 @@
   "avg_ep_sec": 879.3,
   "eta_sec": 9823,
   "render_started_ts": 1797960869.8,
-  "message": "Đã khớp hình với lời 8/22 đoạn của tập 2.",
+  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 2 — đã dựng 1/12 tập. Giờ sớm nhất có thể thử lại: 01:01:59 23/12/2026.",
   "started_at": "00:32 23/12/2026",
-  "updated_at": "01:00 23/12/2026",
+  "updated_at": "01:01 23/12/2026",
   "logs": [
-    "[00:34:25] Đã tải xong tập 1 (1366 MB) — nguồn sẵn sàng 3/12 tập.",
     "[00:34:26] Đã sẵn sàng nguồn 3/12 tập (đã xong 0 tập từ mốc lưu).",
     "[00:34:29] Đang đọc lời thoại & chụp khung hình tập 1 (1/12)...",
     "[00:35:42] AI đang xem cảnh & viết lời kể 5–6 phút tập 1 (1/12)...",
@@ -71,11 +70,12 @@
     "[00:56:35] Đã đọc 105/105 cụm lời cho tập 2.",
     "[00:56:49] Đang dò chuyển cảnh và chia hình cho 22 đoạn lời.",
     "[00:59:18] Đã khớp hình với lời 4/22 đoạn của tập 2.",
-    "[01:00:16] Đã khớp hình với lời 8/22 đoạn của tập 2."
+    "[01:00:16] Đã khớp hình với lời 8/22 đoạn của tập 2.",
+    "[01:01:09] Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 2 — đã dựng 1/12 tập. Giờ sớm nhất có thể thử lại: 01:01:59 23/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (AI chạm hạn mức (429)) · sớm nhất 01:01:59 23/12/2026",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (quota_exhausted, thử lại sau 01:01:59 23/12/2026):\ngemini:gemini-3.5-flash-lite#k1: HTTP 503 (UNAVAILABLE)\ngemini:gemini-3.8-flash#k1: đang tạm nghỉ (quota_rpd_429) đến 10:27:57 23/12/2026\ngemini:gemini-3-flash-preview#k1: đang tạm nghỉ (quota_rpd_429) đến 10:14:35 23/12/2026\ngemini:gemini-3.1-flash-lite#k1: HTTP 503 (UNAVAILABLE)",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -83,7 +83,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1797962416.0,
+  "updated_ts": 1797962469.1,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51121032995:18",
@@ -137,5 +137,31 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "draft_local_ready": true,
+  "pause_reason": "quota_exhausted",
+  "llm_state": "quota_exhausted",
+  "llm_quota_scope": "rpd",
+  "llm_error_breakdown": {
+    "overloaded_503": 2,
+    "quota_rpd_429": 2
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 1797962519.5,
+  "retry_at_vn": "01:01:59 23/12/2026",
+  "earliest_retry_at_vn": "01:01:59 23/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ]
 }
