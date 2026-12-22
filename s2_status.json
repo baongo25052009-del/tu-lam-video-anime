@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "51121032995",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 1,
-  "completed_eps": 0,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 2,
+  "completed_eps": 1,
   "verified_cached_eps": 0,
-  "newly_built_eps": 0,
+  "newly_built_eps": 1,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -24,13 +24,13 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 25,
-  "avg_ep_sec": null,
-  "eta_sec": null,
+  "percent": 27,
+  "avg_ep_sec": 879.3,
+  "eta_sec": 9823,
   "render_started_ts": 1797960869.8,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
+  "message": "Đang đọc lời thoại & chụp khung hình tập 2 (2/12)...",
   "started_at": "00:32 23/12/2026",
-  "updated_at": "00:48 23/12/2026",
+  "updated_at": "00:50 23/12/2026",
   "logs": [
     "[00:32:54] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[00:32:55] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -61,7 +61,8 @@
     "[00:47:05] Đã xuất 57/103 cảnh Full HD 1080p của tập 1.",
     "[00:47:45] Đã xuất 84/103 cảnh Full HD 1080p của tập 1.",
     "[00:48:20] Đã xuất 103 cảnh tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[00:48:51] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1..."
+    "[00:48:51] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
+    "[00:50:00] Đang đọc lời thoại & chụp khung hình tập 2 (2/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -70,8 +71,10 @@
   "source_mode": "search",
   "urls_count": 0,
   "private_only_policy": true,
-  "done_eps": [],
-  "updated_ts": 1797961731.8,
+  "done_eps": [
+    1
+  ],
+  "updated_ts": 1797961800.8,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51121032995:18",
@@ -98,5 +101,32 @@
         "gemini:gemini-3.1-flash-lite#k1": 12
       }
     }
-  ]
+  ],
+  "qa_summary": {
+    "checked_eps": 1,
+    "all_passed": true,
+    "per_episode": [
+      {
+        "ep": 1,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      }
+    ],
+    "audio_state": "passed_no_asr",
+    "visual_state": "passed",
+    "vision_state": "passed",
+    "asr_ran": false,
+    "asr_ran_eps": 0,
+    "asr_status": "not_run",
+    "narration_passed": true,
+    "last_error": ""
+  },
+  "checkpoint_kind": "episodes",
+  "checkpoint_local_ready": true,
+  "checkpoint_verified": false
 }
