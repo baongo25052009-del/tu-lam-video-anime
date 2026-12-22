@@ -3,8 +3,8 @@
   "run_id": "51052963799",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 9,
   "completed_eps": 8,
   "total_eps": 12,
@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 71,
-  "message": "Đã xuất 119 cảnh tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9...",
   "started_at": "19:06 22/12/2026",
-  "updated_at": "20:58 22/12/2026",
+  "updated_at": "20:59 22/12/2026",
   "logs": [
-    "[20:31:15] Đã xuất 57/123 cảnh 2K của tập 8.",
     "[20:32:06] Đã xuất 69/123 cảnh 2K của tập 8.",
     "[20:32:46] Đã xuất 78/123 cảnh 2K của tập 8.",
     "[20:33:29] Đã xuất 92/123 cảnh 2K của tập 8.",
@@ -74,7 +73,8 @@
     "[20:57:03] Đã xuất 90/119 cảnh 2K của tập 9.",
     "[20:57:46] Đã xuất 102/119 cảnh 2K của tập 9.",
     "[20:58:29] Đã xuất 113/119 cảnh 2K của tập 9.",
-    "[20:58:51] Đã xuất 119 cảnh tập 9. Đang ghép tiếng và đối chiếu hình gốc."
+    "[20:58:51] Đã xuất 119 cảnh tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[20:59:36] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9..."
   ],
   "error": "",
   "error_summary": "",
@@ -95,7 +95,7 @@
     7,
     8
   ],
-  "updated_ts": 1797947931.5,
+  "updated_ts": 1797947976.6,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51052963799:13",
@@ -162,6 +162,20 @@
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#k1": 4,
         "gemini:gemini-3.1-flash-lite#k1": 21
+      }
+    },
+    {
+      "ep": 9,
+      "api_calls": 25,
+      "api_successes": 21,
+      "api_failures": 4,
+      "prompt_chars": 149556,
+      "image_count": 87,
+      "image_bytes": 16638989,
+      "response_chars": 73069,
+      "providers_used": {
+        "gemini:gemini-3.1-flash-lite#k1": 20,
+        "gemini:gemini-3.5-flash-lite#k1": 1
       }
     }
   ]
