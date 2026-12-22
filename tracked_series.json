@@ -1,5 +1,34 @@
 [
   {
+    "anime": "Super Psychic Policeman Chojo",
+    "search_name": "Super Psychic Policeman Chojo",
+    "anilist_id": 200294,
+    "done_eps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "done_up_to": 12,
+    "missing_eps": [],
+    "aired_episodes": 12,
+    "total_episodes": 12,
+    "series_status": "FINISHED",
+    "series_full": true,
+    "cleaned_full": true,
+    "auto_follow": false,
+    "youtube_url": "https://youtu.be/eAWk9xn3anY",
+    "updated_at": "23/12/2026"
+  },
+  {
     "anime": "Terror Man",
     "search_name": "Terror Man",
     "anilist_id": 166039,
