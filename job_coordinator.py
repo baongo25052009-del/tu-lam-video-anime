@@ -201,17 +201,25 @@ class LocalFileCASStore:
 class GitHubCASStore:
     """True distributed atomic Compare-And-Swap backed by GitHub Contents API blob SHA on branch `s2-status`."""
 
-    def __init__(self, repo: str, token: str, branch: str = "s2-status", rel_path: str = "active_queue.json") -> None:
+    def __init__(
+        self,
+        repo: str,
+        token: str,
+        branch: str = "s2-status",
+        rel_path: str = "active_queue.json",
+        api_base: str = "",
+    ) -> None:
         self.repo = repo.strip()
         self.token = token.strip()
         self.branch = branch
         self.rel_path = rel_path.strip().lstrip("/")
+        self.api_base = (api_base or os.environ.get("GITHUB_API_URL") or "https://api.github.com").strip().rstrip("/")
         self._branch_ready = False
 
     def _api(self, method: str, path: str, body: dict | None = None, timeout: int = 20) -> Any:
         data = json.dumps(body).encode("utf-8") if body is not None else None
         req = urllib.request.Request(
-            f"https://api.github.com/repos/{self.repo}{path}",
+            f"{self.api_base}/repos/{self.repo}{path}",
             data=data,
             method=method,
             headers={
@@ -241,23 +249,24 @@ class GitHubCASStore:
 
     def read(self) -> tuple[dict[str, Any], str | None]:
         self._ensure_branch()
+        is_queue = self.rel_path == "active_queue.json"
         try:
             obj = self._api("GET", f"/contents/{self.rel_path}?ref={self.branch}")
             sha = str(obj.get("sha") or "")
             raw = base64.b64decode(obj.get("content", "")).decode("utf-8")
             parsed = json.loads(raw)
             if not isinstance(parsed, dict):
-                parsed = _empty_queue()
+                parsed = _empty_queue() if is_queue else {}
             return parsed, sha
         except urllib.error.HTTPError as exc:
             if exc.code == 404:
-                return _empty_queue(), None
+                return (_empty_queue() if is_queue else {}), None
             raise
 
     def cas_write(self, new_state: dict[str, Any], expected_token: str | None, message: str = "") -> str:
         self._ensure_branch()
         body: dict[str, Any] = {
-            "message": message or f"Queue CAS v{new_state.get('version', 0)}",
+            "message": message or f"CAS update {self.rel_path} v{new_state.get('version', 0)}",
             "content": base64.b64encode(json.dumps(new_state, indent=2, ensure_ascii=False).encode("utf-8")).decode("ascii"),
             "branch": self.branch,
         }
@@ -268,7 +277,7 @@ class GitHubCASStore:
             return str((res.get("content") or {}).get("sha") or "")
         except urllib.error.HTTPError as exc:
             if exc.code in (409, 422):
-                raise CASConflictError(f"GitHub CAS conflict (HTTP {exc.code})") from exc
+                raise CASConflictError(f"GitHub CAS conflict on {self.rel_path} (HTTP {exc.code})") from exc
             raise
 
 

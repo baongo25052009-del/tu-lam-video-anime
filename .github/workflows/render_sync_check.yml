@@ -378,3 +378,26 @@ jobs:
         run: |
           CHROMIUM=$(python -c "from playwright.sync_api import sync_playwright; pw=sync_playwright().start(); print(pw.chromium.executable_path); pw.stop()")
           CHROMIUM="$CHROMIUM" python3 test_studio_ui.py
+
+  ai-synthetic-probe:
+    name: Chẩn đoán AI an toàn bằng ảnh mẫu tổng hợp (che bí mật)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Thử ảnh mẫu tổng hợp + JSON tiếng Việt & phân loại lỗi từng khóa/model (0 dữ liệu phim)
+        env:
+          PYTHONUNBUFFERED: "1"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+        run: |
+          python3 llm_router.py diagnose-providers
+

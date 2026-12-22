@@ -663,8 +663,18 @@ def _write_checkpoint_manifest(
     extra: dict | None = None,
 ) -> Path:
     from datetime import datetime, timedelta, timezone
+    from checkpoint_utils import file_sha256
 
-    remaining = [e for e in selected_eps if e not in set(done_eps) and e not in set(missing_eps)]
+    done_sorted = sorted(set(done_eps))
+    remaining = [e for e in selected_eps if e not in set(done_sorted) and e not in set(missing_eps)]
+    ep_hashes: dict[str, str] = {}
+    for ep in done_sorted:
+        mp4 = proj / "out" / f"ep{ep:02d}_final.mp4"
+        if mp4.is_file():
+            try:
+                ep_hashes[str(ep)] = file_sha256(mp4)
+            except Exception:
+                pass
     payload = {
         "anime": anime_name,
         "anilist_id": anilist_id,
@@ -673,7 +683,8 @@ def _write_checkpoint_manifest(
         "urls_sha": urls_sha,
         "edit_version": int(edit_version),
         "selected_eps": list(selected_eps),
-        "done_eps": sorted(set(done_eps)),
+        "done_eps": done_sorted,
+        "episode_hashes": ep_hashes,
         "missing_eps": sorted(set(missing_eps)),
         "remaining_eps": remaining,
         "avg_ep_sec": round(avg_ep_sec, 1),
@@ -690,6 +701,10 @@ def _write_checkpoint_manifest(
 
 def _ai_wait_label(state: str) -> str:
     return {
+        "auth_error": "lỗi xác thực khóa AI (401)",
+        "permission_error": "khóa AI không có quyền truy cập (403)",
+        "model_not_found": "mô hình AI không tồn tại (404)",
+        "format_error": "phản hồi JSON/ảnh từ AI sai định dạng",
         "overloaded": "dịch vụ AI quá tải (503)",
         "quota_exhausted": "AI chạm hạn mức (429)",
         "unconfigured": "chưa có AI xử lý được ảnh",
@@ -927,8 +942,11 @@ def cmd_auto(args: argparse.Namespace) -> None:
             build_cache_keys,
             migrate_legacy_checkpoint,
             restore_ckpt_into_proj,
+            restore_draft_into_proj,
             stable_upload_marker,
+            sync_draft_to_ckpt,
             sync_episode_to_ckpt,
+            verify_draft_dir,
             verify_mp4_integrity,
         )
         from llm_router import LLMUnavailableError
@@ -938,11 +956,13 @@ def cmd_auto(args: argparse.Namespace) -> None:
         slug = _slug(anime_name)
         proj = Path(args.workdir or (Path.home() / f"anime-agent-jobs/{slug}")).resolve()
         ckpt_dir = Path(getattr(args, "ckpt_dir", "") or (proj / "ckpt")).resolve()
+        draft_dir = Path(getattr(args, "draft_dir", "") or (proj / "draft_ckpt")).resolve()
         raw_dir, work_root, out_dir = proj / "raw", proj / "work", proj / "out"
-        for d_p in (raw_dir, work_root, out_dir, ckpt_dir):
+        for d_p in (raw_dir, work_root, out_dir, ckpt_dir, draft_dir):
             d_p.mkdir(parents=True, exist_ok=True)
 
         selected_eps = list(range(ep_start, ep_end + 1)) if ep_end >= ep_start else [ep_start]
+        rep.state["selected_total_eps"] = len(selected_eps)
         srv_slot = 1 if server_id == "s1" else 2
         resolved_keys = build_cache_keys(
             server_slot=srv_slot,
@@ -963,6 +983,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
         )
         rep.state["cache_prefix"] = resolved_keys["cache_prefix"]
         rep.state["cache_key"] = resolved_keys["cache_key"]
+        rep.state["draft_cache_prefix"] = resolved_keys["draft_cache_prefix"]
+        rep.state["draft_cache_key"] = resolved_keys["draft_cache_key"]
         rep.state["legacy_cache_prefix"] = resolved_keys["legacy_cache_prefix"]
         rep.state["legacy_cache_prefix_all"] = resolved_keys["legacy_cache_prefix_all"]
 
@@ -970,6 +992,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
         # 1. Restore unified checkpoint v2 into proj, or safely migrate read-only legacy cache (e.g. #50770427438 / #50791408932)
         (proj / ".checkpoint_paused").unlink(missing_ok=True)
         (ckpt_dir / ".checkpoint_paused").unlink(missing_ok=True)
+        (draft_dir / ".checkpoint_paused").unlink(missing_ok=True)
         # Legacy jobs use the working directory itself. Validate both sources before
         # copying anything, otherwise a 0-episode draft can hide a completed render.
         ckpt_check = _verify_checkpoint_manifest(
@@ -1010,7 +1033,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 )
         valid_cached_eps = set(ckpt_check["done_eps"]) if ckpt_check["valid"] else set()
         if ckpt_check.get("rejected_eps"):
-            print(f"[CKPT_WARN] Bỏ qua tập lỗi toàn vẹn ffprobe trong mốc lưu: {ckpt_check['rejected_eps']}", flush=True)
+            print(f"[CKPT_WARN] Bỏ qua tập lỗi toàn vẹn ffprobe/SHA-256 trong mốc lưu: {ckpt_check['rejected_eps']}", flush=True)
 
         # The legacy workflow restored files directly into work/ and out/. Keep those
         # files separate on fresh CI runners so unverified old scripts are never reused.
@@ -1024,32 +1047,69 @@ def cmd_auto(args: argparse.Namespace) -> None:
         if ckpt_check.get("manifest"):
             restore_ckpt_into_proj(ckpt_dir, proj, verified=valid_cached_eps, selected=set(selected_eps))
 
+        # Also restore verified partial draft/ASR/segment_analysis from isolated draft_dir (never overwrites completed eps)
+        draft_check = verify_draft_dir(
+            draft_dir,
+            series_key=series_key,
+            source_mode=rep.state["source_mode"],
+            edit_version=EDIT_VERSION,
+            urls_sha=urls_sha,
+            selected_eps=selected_eps,
+            anime_name=anime_name,
+        )
+        restored_draft_eps = restore_draft_into_proj(draft_dir, proj, selected=set(selected_eps)) if draft_check.get("valid") else []
+        if restored_draft_eps:
+            print(f"[DRAFT_RESTORE] Khôi phục bản nháp cục bộ (ASR/phân tích/lời kể) cho tập: {restored_draft_eps}", flush=True)
+
         unfinished = [e for e in selected_eps if e not in valid_cached_eps]
         rep.state["done_eps"] = sorted(valid_cached_eps)
         rep.state["completed_eps"] = len(valid_cached_eps)
+        rep.state["restored_draft_eps"] = restored_draft_eps
         # Do not block a render which already has its script or only needs assembly.
         first = work_root / f"ep{unfinished[0]:02d}" if unfinished else None
         if first and not any((first / name).is_file() for name in ("storyboard.json", "storyboard_draft.json")):
             rep.update("Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…", step=1, percent=7)
             health = router.probe_health(live_probe=True, need_vision=True)
             if not health["available"]:
-                retry = str(health.get("retry_at_vn") or "")
-                label = _ai_wait_label(health["state"])
-                if "429" in health.get("detail", "") and "503" in health.get("detail", ""):
+                h_state = str(health.get("state") or "configured_unverified")
+                is_auth_block = h_state in ("auth_error", "permission_error")
+                retry = "" if is_auth_block else str(health.get("retry_at_vn") or "")
+                retry_ts = 0.0 if is_auth_block else float(health.get("retry_at_ts") or 0.0)
+                label = _ai_wait_label(h_state)
+                if not is_auth_block and "429" in health.get("detail", "") and "503" in health.get("detail", ""):
                     label = "AI chạm hạn mức (429) và quá tải (503)"
-                summary = f"Tạm dừng trước khi tải phim vì {label}."
-                if retry:
-                    summary += f" Có thể kiểm tra lại sau {retry}."
+                if is_auth_block:
+                    summary = (
+                        f"Dừng trước khi tải phim vì {label} — không chờ đến chiều; "
+                        "cần kiểm tra hoặc cập nhật lại khóa API trong GitHub Secrets."
+                    )
+                else:
+                    summary = f"Tạm dừng trước khi tải phim vì {label}."
+                    if retry:
+                        summary += f" Giờ sớm nhất có thể thử lại: {retry}."
                 if previous_verified and previous_key:
                     rep.state["cache_key"] = previous_key
                 rep.state.update({
-                    "llm_state": health["state"], "pause_reason": health["state"],
-                    "next_remaining_eps": unfinished, "retry_at_vn": retry,
-                    "retry_at_ts": health.get("retry_at_ts") or 0,
-                    "ai_preflight": True, "checkpoint_verified": previous_verified, "resumable": previous_verified,
+                    "llm_state": h_state,
+                    "llm_quota_scope": str(health.get("quota_scope") or ""),
+                    "llm_error_breakdown": dict(health.get("error_breakdown") or {}),
+                    "llm_key_states": dict(health.get("key_states") or {}),
+                    "llm_key_hygiene": list(health.get("key_hygiene") or []),
+                    "pause_reason": h_state,
+                    "next_remaining_eps": unfinished,
+                    "retry_at_vn": retry,
+                    "earliest_retry_at_vn": retry,
+                    "scheduled_retry_at_vn": "",
+                    "retry_at_ts": retry_ts,
+                    "ai_preflight": True,
+                    "checkpoint_kind": "episodes" if previous_verified else ("draft_only" if restored_draft_eps else "none"),
+                    "checkpoint_verified": previous_verified,
+                    "resumable": previous_verified,
                 })
-                rep.update(summary, step=1, percent=7, status="waiting_llm",
-                           error_summary=summary, error_detail=health.get("detail", ""))
+                rep.update(
+                    summary, step=1, percent=7, status="waiting_llm",
+                    error_summary=summary, error_detail=health.get("detail", ""),
+                )
                 return
 
         raw_by_ep: dict[int, Path] = {}
@@ -1080,6 +1140,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
             rep.update(
                 f"Đang tải song song {len(eps_to_dl)} tập cần dựng (đã xác minh {done_dl} tập từ mốc lưu)...",
                 step=1, percent=8, ep_now=selected_eps[0],
+                total_eps=len(selected_eps),
                 selected_start=ep_start, selected_end=ep_end, series_total_eps=series_total_eps,
             )
 
@@ -1120,13 +1181,14 @@ def cmd_auto(args: argparse.Namespace) -> None:
         done_eps_actual: list[int] = []
         review_eps: list[dict] = []
         qa_reports_all: list[dict] = []
+        ep_metrics_list: list[dict] = []
         prev_summary = ""
         story_excerpt = ""
         ep_durations_wall: list[float] = []
         checkpoint_paused = False
         pause_status_code = "checkpoint_paused"
 
-        def _persist_checkpoint(extra_meta: dict | None = None) -> None:
+        def _persist_checkpoint(extra_meta: dict | None = None, *, write_ckpt_dir: bool = True) -> None:
             # Non-contiguous restores (e.g. a damaged ep 2 between ep 1 and ep 3)
             # must survive a second outage while re-rendering the missing episode.
             saved = sorted(valid_cached_eps.union(done_eps_actual))
@@ -1145,20 +1207,22 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 avg_ep_sec=avg_now,
                 extra=extra_meta,
             )
-            _write_checkpoint_manifest(
-                ckpt_dir,
-                anime_name=anime_name,
-                anilist_id=pre_info.get("anilist_id"),
-                series_key=series_key,
-                source_mode=rep.state["source_mode"],
-                urls_sha=urls_sha,
-                edit_version=EDIT_VERSION,
-                selected_eps=selected_eps,
-                done_eps=saved,
-                missing_eps=missing_eps,
-                avg_ep_sec=avg_now,
-                extra=extra_meta,
-            )
+            # NEVER write a 0-episode checkpoint_manifest.json into ckpt_dir (prevents 0.01 MB cache pollution)!
+            if write_ckpt_dir and len(saved) >= 1:
+                _write_checkpoint_manifest(
+                    ckpt_dir,
+                    anime_name=anime_name,
+                    anilist_id=pre_info.get("anilist_id"),
+                    series_key=series_key,
+                    source_mode=rep.state["source_mode"],
+                    urls_sha=urls_sha,
+                    edit_version=EDIT_VERSION,
+                    selected_eps=selected_eps,
+                    done_eps=saved,
+                    missing_eps=missing_eps,
+                    avg_ep_sec=avg_now,
+                    extra=extra_meta,
+                )
 
         for pos_idx, actual_ep in enumerate(found_eps, 1):
             # Exact monotonic interval [ep_lo, ep_hi] — NEVER drops % when moving from ep 1 -> ep 2!
@@ -1185,9 +1249,10 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     rem_eps = [e for e in found_eps if e not in saved]
                     rep.state["done_eps"] = saved
                     rep.state["completed_eps"] = len(saved)
-                    rep.state["checkpoint_local_ready"] = True
-                    rep.state["checkpoint_verified"] = not is_ci_runner
-                    rep.state["resumable"] = not is_ci_runner  # Workflow confirms cache exists before setting True on CI!
+                    rep.state["checkpoint_kind"] = "episodes" if saved else "none"
+                    rep.state["checkpoint_local_ready"] = bool(saved)
+                    rep.state["checkpoint_verified"] = bool(saved and not is_ci_runner)
+                    rep.state["resumable"] = bool(saved and not is_ci_runner)  # Workflow confirms cache exists before setting True on CI!
                     rep.state["pause_reason"] = "time_budget"
                     rep.state["next_remaining_eps"] = rem_eps
                     rep.update(
@@ -1216,6 +1281,9 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 if sb_cached.get("beats"):
                     prev_summary = " ".join(str(b.get("text") or "") for b in sb_cached["beats"][-3:])[:400]
             else:
+                if hasattr(router, "reset_episode_metrics"):
+                    router.reset_episode_metrics()
+
                 def _on_stage(st_num: int, _ep: int = actual_ep, _lo: float = ep_lo, _sp: float = ep_span, _p: int = pos_idx, _tot: int = total_eps) -> None:
                     if st_num == 2:
                         rep.update(f"Đang đọc lời thoại & chụp khung hình tập {_ep} ({_p}/{_tot})...", step=2, percent=int(round(_lo + _sp * 0.15)), ep_now=_ep, total_eps=_tot)
@@ -1252,42 +1320,97 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
                     render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark, progress=shot_progress)
                 except LLMUnavailableError as llm_exc:
-                    # Save partial Step-2/3 draft + all finished episodes to ckpt_dir and pause cleanly to wait!
-                    sync_episode_to_ckpt(proj, ckpt_dir, actual_ep)
-                    _persist_checkpoint({
-                        "pause_reason": llm_exc.state,
-                        "draft_ep": actual_ep,
-                        "retry_at_ts": round(llm_exc.retry_at_ts, 1),
-                        "retry_at_vn": llm_exc.retry_at_vn,
-                    })
+                    if hasattr(router, "get_episode_metrics"):
+                        try:
+                            (ep_work / "ep_metrics.json").write_text(
+                                json.dumps({"ep": actual_ep, **router.get_episode_metrics()}, indent=2, ensure_ascii=False),
+                                encoding="utf-8",
+                            )
+                        except Exception:
+                            pass
                     saved = sorted(valid_cached_eps.union(done_eps_actual))
+                    # Always persist lightweight partial draft into isolated draft_dir!
+                    draft_synced = sync_draft_to_ckpt(
+                        proj, draft_dir, actual_ep,
+                        anime_name=anime_name, anilist_id=pre_info.get("anilist_id"),
+                        series_key=series_key, source_mode=rep.state["source_mode"],
+                        urls_sha=urls_sha, edit_version=EDIT_VERSION,
+                    )
+                    is_auth_block = llm_exc.state in ("auth_error", "permission_error")
+                    eff_retry_vn = "" if is_auth_block else str(llm_exc.retry_at_vn or "")
+                    eff_retry_ts = 0.0 if is_auth_block else round(float(llm_exc.retry_at_ts or 0.0), 1)
+                    # Only mirror into completed-episode ckpt_dir when >=1 episode is actually finished!
+                    if len(saved) >= 1:
+                        sync_episode_to_ckpt(proj, ckpt_dir, actual_ep)
+                        _persist_checkpoint({
+                            "pause_reason": llm_exc.state,
+                            "draft_ep": actual_ep,
+                            "retry_at_ts": eff_retry_ts,
+                            "retry_at_vn": eff_retry_vn,
+                        }, write_ckpt_dir=True)
+                    else:
+                        _persist_checkpoint({
+                            "pause_reason": llm_exc.state,
+                            "draft_ep": actual_ep,
+                            "retry_at_ts": eff_retry_ts,
+                            "retry_at_vn": eff_retry_vn,
+                        }, write_ckpt_dir=False)
                     rem_eps = [e for e in found_eps if e not in saved]
                     rep.state["done_eps"] = saved
                     rep.state["completed_eps"] = len(saved)
-                    rep.state["checkpoint_local_ready"] = True
-                    rep.state["checkpoint_verified"] = not is_ci_runner
-                    rep.state["resumable"] = not is_ci_runner
+                    rep.state["checkpoint_kind"] = "episodes" if saved else ("draft_only" if draft_synced else "none")
+                    rep.state["checkpoint_local_ready"] = bool(saved)
+                    rep.state["draft_local_ready"] = bool(draft_synced)
+                    rep.state["checkpoint_verified"] = bool(saved and not is_ci_runner)
+                    rep.state["resumable"] = bool(saved and not is_ci_runner)
                     rep.state["pause_reason"] = llm_exc.state
                     rep.state["llm_state"] = llm_exc.state
-                    rep.state["retry_at_ts"] = round(llm_exc.retry_at_ts, 1)
-                    rep.state["retry_at_vn"] = llm_exc.retry_at_vn
+                    rep.state["llm_quota_scope"] = str(getattr(llm_exc, "quota_scope", "") or "")
+                    rep.state["llm_error_breakdown"] = dict(getattr(llm_exc, "error_breakdown", {}) or {})
+                    rep.state["llm_key_states"] = dict(getattr(llm_exc, "key_states", {}) or {})
+                    rep.state["retry_at_ts"] = eff_retry_ts
+                    rep.state["retry_at_vn"] = eff_retry_vn
+                    rep.state["earliest_retry_at_vn"] = eff_retry_vn
+                    rep.state["scheduled_retry_at_vn"] = ""
                     rep.state["next_remaining_eps"] = rem_eps
                     wait_label = _ai_wait_label(llm_exc.state)
-                    if {"quota_exhausted", "overloaded"} <= {v.get("state") for v in llm_exc.provider_states.values()}:
+                    if not is_auth_block and {"quota_exhausted", "overloaded"} <= {v.get("state") for v in llm_exc.provider_states.values() if isinstance(v, dict)}:
                         wait_label = "AI chạm hạn mức (429) và quá tải (503)"
+                    if is_auth_block:
+                        msg_wait = (
+                            f"Dừng tại tập {actual_ep} vì {wait_label} — đã dựng {len(saved)}/{total_eps} tập. "
+                            "Cần kiểm tra/cập nhật khóa AI trong GitHub Secrets."
+                        )
+                        err_sum = f"Dừng do {wait_label} (cần kiểm tra khóa API)"
+                    else:
+                        msg_wait = (
+                            f"Tạm dừng chờ AI ({wait_label}) tại tập {actual_ep} — đã dựng {len(saved)}/{total_eps} tập."
+                            + (f" Giờ sớm nhất có thể thử lại: {eff_retry_vn}." if eff_retry_vn else "")
+                        )
+                        err_sum = f"Tạm chờ AI ({wait_label})" + (f" · sớm nhất {eff_retry_vn}" if eff_retry_vn else "")
                     rep.update(
-                        f"Tạm dừng chờ AI ({wait_label}) tại tập {actual_ep} — đã dựng {len(saved)}/{total_eps} tập. "
-                        f"Có thể thử lại sau {llm_exc.retry_at_vn}.",
+                        msg_wait,
                         step=int(rep.state.get("step") or 3),
                         percent=int(round(ep_lo + ep_span * 0.35)),
                         ep_now=actual_ep,
                         status="waiting_llm",
-                        error_summary=f"Tạm chờ AI ({wait_label}) đến {llm_exc.retry_at_vn}",
+                        error_summary=err_sum,
                         error_detail=_redact_public(str(llm_exc)[:1400]),
                     )
                     checkpoint_paused = True
                     pause_status_code = "waiting_llm"
                     break
+
+                if hasattr(router, "get_episode_metrics"):
+                    ep_m = {"ep": actual_ep, **router.get_episode_metrics()}
+                    ep_metrics_list.append(ep_m)
+                    rep.state["episode_metrics"] = ep_metrics_list[-24:]
+                    try:
+                        (ep_work / "ep_metrics.json").write_text(
+                            json.dumps(ep_m, indent=2, ensure_ascii=False), encoding="utf-8",
+                        )
+                    except Exception:
+                        pass
 
                 rep.update(f"Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập {actual_ep}...", step=6, percent=int(round(ep_lo + ep_span * 0.95)), ep_now=actual_ep)
                 try:
@@ -1407,6 +1530,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
             # Sync verified episode + manifest into unified ckpt_dir after EVERY completed episode!
             sync_episode_to_ckpt(proj, ckpt_dir, actual_ep)
             _persist_checkpoint()
+            rep.state["checkpoint_kind"] = "episodes"
             rep.state["checkpoint_local_ready"] = True
             rep.state["checkpoint_verified"] = not is_ci_runner
             rep.state["resumable"] = not is_ci_runner
@@ -1420,7 +1544,15 @@ def cmd_auto(args: argparse.Namespace) -> None:
         if checkpoint_paused:
             (proj / ".checkpoint_paused").write_text(f"{pause_status_code}\n", encoding="utf-8")
             (ckpt_dir / ".checkpoint_paused").write_text(f"{pause_status_code}\n", encoding="utf-8")
-            print(json.dumps({"status": pause_status_code, "anime": anime_name, "done_eps": rep.state["done_eps"], "retry_at_vn": rep.state.get("retry_at_vn", "")}, ensure_ascii=False))
+            (draft_dir / ".checkpoint_paused").write_text(f"{pause_status_code}\n", encoding="utf-8")
+            print(json.dumps({
+                "status": pause_status_code,
+                "anime": anime_name,
+                "done_eps": rep.state["done_eps"],
+                "checkpoint_kind": rep.state.get("checkpoint_kind", "none"),
+                "llm_state": rep.state.get("llm_state", ""),
+                "retry_at_vn": rep.state.get("retry_at_vn", ""),
+            }, ensure_ascii=False))
             return
 
         rep.update("Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...", step=7, percent=91, ep_now=done_eps_actual[-1])
@@ -1755,8 +1887,10 @@ def cmd_confirm_artifacts(args: argparse.Namespace) -> None:
     preview_ok = _as_bool(args.preview_uploaded)
     rescue_ok = _as_bool(args.rescue_uploaded)
     cache_ok = _as_bool(args.cache_saved)
+    draft_ok = _as_bool(getattr(args, "draft_cache_saved", "false"))
     run_id = str(args.run_id or os.environ.get("GITHUB_RUN_ID", "")).strip()
     cache_key = str(args.cache_key or "").strip()
+    draft_key = str(getattr(args, "draft_cache_key", "") or "").strip()
     stage_dir = Path(args.stage_dir).resolve() if args.stage_dir else None
     pending_file = Path(args.pending).resolve() if args.pending else None
     status_file = str(args.status_file or "s2_status.json").strip()
@@ -1832,6 +1966,7 @@ def cmd_confirm_artifacts(args: argparse.Namespace) -> None:
     repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     confirmed_cache = False
+    confirmed_draft = False
     updated_status = False
     if repo and token:
         if status_file not in ("s1_status.json", "s2_status.json") or not run_id:
@@ -1844,6 +1979,7 @@ def cmd_confirm_artifacts(args: argparse.Namespace) -> None:
                 print("[CONFIRM] Bỏ qua vì không còn đúng lượt chạy.", flush=True)
                 break
             verified = False
+            draft_verified = False
             cur["preview_artifact_verified"] = bool(preview_ok)
             if preview_ok:
                 cur["preview_artifact_name"] = str(args.preview_artifact or f"akame-preview-{run_id}")
@@ -1856,11 +1992,17 @@ def cmd_confirm_artifacts(args: argparse.Namespace) -> None:
                 cur["rescue_artifact_name"] = str(args.rescue_artifact or f"akame-rescue-{run_id}")
                 cur["rescue_expires_at"] = expires_vn
             if str(cur.get("status") or "") in ("error", "checkpoint_paused", "waiting_llm"):
-                if cur.get("checkpoint_local_ready") or cache_ok:
-                    verified = bool(cache_ok and cache_key and cache_key == cur.get("cache_key"))
+                if cur.get("checkpoint_local_ready") or cache_ok or cur.get("draft_local_ready") or draft_ok:
+                    done_n = int(cur.get("completed_eps") or len(cur.get("done_eps") or []) or 0)
+                    verified = bool(done_n > 0 and cache_ok and cache_key and cache_key == cur.get("cache_key"))
+                    draft_verified = bool(draft_ok and draft_key and draft_key == cur.get("draft_cache_key"))
                     cur["checkpoint_verified"] = cur["resumable"] = verified
+                    cur["draft_cache_saved"] = draft_verified
+                    cur["checkpoint_kind"] = "episodes" if verified else ("draft_only" if draft_verified else "none")
                     if verified:
-                        label = "Đã xác nhận bản lưu trên máy chủ."
+                        label = f"Đã xác nhận lưu {done_n} tập hoàn chỉnh trên máy chủ."
+                    elif draft_verified:
+                        label = "Chỉ lưu bản nháp (0 tập hoàn chỉnh) trên máy chủ."
                     else:
                         label = "Chưa xác nhận được bản lưu trên máy chủ."
                     cur["message"] = str(cur.get("message") or "").split(" • Mốc lưu")[0] + " • Mốc lưu — " + label
@@ -1869,6 +2011,7 @@ def cmd_confirm_artifacts(args: argparse.Namespace) -> None:
             try:
                 store.cas_write(cur, sha, message=f"confirm-artifacts {status_file} run {run_id}")
                 confirmed_cache = verified
+                confirmed_draft = draft_verified
                 updated_status = True
                 break
             except CASConflictError:
@@ -1879,8 +2022,10 @@ def cmd_confirm_artifacts(args: argparse.Namespace) -> None:
         "preview_artifact_verified": preview_ok,
         "rescue_artifact_verified": rescue_ok,
         "checkpoint_cache_saved": confirmed_cache,
+        "draft_cache_saved": confirmed_draft,
         "status_updated": updated_status,
         "cache_key": cache_key,
+        "draft_cache_key": draft_key,
     }, ensure_ascii=False), flush=True)
 
 
@@ -1947,6 +2092,8 @@ def main() -> None:
     p_ca.add_argument("--rescue-artifact", default="")
     p_ca.add_argument("--cache-saved", default="false")
     p_ca.add_argument("--cache-key", default="")
+    p_ca.add_argument("--draft-cache-saved", default="false")
+    p_ca.add_argument("--draft-cache-key", default="")
     p_ca.set_defaults(func=cmd_confirm_artifacts)
 
     p_auto = sub.add_parser("auto")
@@ -1957,7 +2104,8 @@ def main() -> None:
     p_auto.add_argument("--voice", choices=["auto", "nh40", "edge"], default="auto")
     p_auto.add_argument("--watermark", default="akame review")
     p_auto.add_argument("--workdir", default=None)
-    p_auto.add_argument("--ckpt-dir", default="", help="Thư mục checkpoint thống nhất (dùng chung cho actions/cache restore & save)")
+    p_auto.add_argument("--ckpt-dir", default="", help="Thư mục checkpoint tập hoàn chỉnh (dùng chung cho actions/cache restore & save)")
+    p_auto.add_argument("--draft-dir", default="", help="Thư mục bản nháp cục bộ tách biệt (0 tập không làm bẩn cache tập hoàn chỉnh)")
     p_auto.add_argument("--status-file", default="s2_status.json", help="Tên tệp trạng thái trên nhánh s2-status")
     p_auto.add_argument("--history", default=str(Path(__file__).resolve().parent / "done_history.json"))
     p_auto.add_argument("--tracked", default=str(Path(__file__).resolve().parent / "tracked_series.json"))

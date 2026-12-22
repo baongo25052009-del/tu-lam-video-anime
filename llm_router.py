@@ -1,25 +1,30 @@
 #!/usr/bin/env python3
 """
-Multi-provider 100% FREE LLM Router with Vision + Vietnamese Capability Filtering,
-Retry-After / Bounded Backoff, Shared Cross-Machine Quota State, and Truthful Health Probing.
-
-Priority order (0 VND forever — skips any provider without key/server or on shared cooldown):
-  1. Google Gemini Free Tier (Vision + strong Vietnamese, multi-key rotation)
-  2. Groq Free Tier (Llama 4 Scout Vision <=4 imgs / Llama 3.3 70B text)
-  3. OpenRouter :free Vision/Text models
-  4. Cerebras Free Tier (text-only — NEVER used when images are required)
-  5. Local Ollama (offline)
+Multi-provider 100% FREE LLM Router with:
+  - Stable key ordering (`GEMINI_API_KEY` stays #k1 when backup keys are added via `GEMINI_API_KEYS`),
+    sanitization (whitespace/quotes/Bearer), deduplication, and redacted key-hygiene checks
+  - Per-key one-way fingerprint (`key_fp`) isolation in cross-machine `llm_quota_state.json` so
+    backup keys NEVER inherit #k1's cooldown and replacing a key IMMEDIATELY invalidates stale cooldowns
+  - Exact per-key & per-model error classification:
+      auth_401 | permission_403 | model_404 | quota_rpm_429 | quota_rpd_429 | overloaded_503 | format_error
+    Live 401/403 auth errors are NEVER masked behind stale 429 cooldowns until afternoon!
+  - Stock-Python synthetic two-colour PNG + Vietnamese JSON preflight (`_probe_response`)
+    (NEVER treats text-only 'OK' ping as proof of vision capability!)
+  - Per-episode API call & payload byte telemetry (`reset_episode_metrics` / `get_episode_metrics`)
+  - Zero GitHub Models (`models.github.ai` retired July 30, 2026) and zero deprecated Gemini 2.5 404s
 """
 from __future__ import annotations
 
+import argparse
 import base64
 import email.utils
+import hashlib
 import json
 import os
 import random
 import re
-import time
 import tempfile
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -29,7 +34,43 @@ from typing import Any
 TZ_VN = timezone(timedelta(hours=7))
 MAX_INLINE_WAIT_SEC = 45.0
 DEFAULT_429_COOLDOWN_SEC = 180.0
+DEFAULT_429_RPD_COOLDOWN_SEC = 3600.0
 DEFAULT_503_COOLDOWN_SEC = 60.0
+DEFAULT_404_COOLDOWN_SEC = 24 * 3600.0
+
+_NO_TEMP_PREFIXES: tuple[str, ...] = (
+    "gemini-3.5",
+    "gemini-3.6",
+    "gemini-3.7",
+    "gemini-3.8",
+    "gemini-4",
+    "gemini-helium",
+)
+
+_SAFE_STATUS_TOKENS = frozenset({
+    "UNAUTHENTICATED",
+    "PERMISSION_DENIED",
+    "RESOURCE_EXHAUSTED",
+    "NOT_FOUND",
+    "UNAVAILABLE",
+    "INVALID_ARGUMENT",
+    "FAILED_PRECONDITION",
+    "INTERNAL",
+    "DEADLINE_EXCEEDED",
+})
+_SAFE_REASON_TOKENS = frozenset({
+    "API_KEY_INVALID",
+    "API_KEY_EXPIRED",
+    "API_KEY_SERVICE_BLOCKED",
+    "API_KEY_HTTP_REFERRER_BLOCKED",
+    "API_KEY_IP_ADDRESS_BLOCKED",
+    "CONSUMER_SUSPENDED",
+    "SERVICE_DISABLED",
+    "RATE_LIMIT_EXCEEDED",
+    "QUOTA_EXCEEDED",
+    "MODEL_NOT_FOUND",
+    "BILLING_DISABLED",
+})
 
 
 def _vn_str(ts: float | None = None) -> str:
@@ -37,8 +78,86 @@ def _vn_str(ts: float | None = None) -> str:
     return dt.strftime("%H:%M:%S %d/%m/%Y")
 
 
+def key_fingerprint(key: str) -> str:
+    """Short irreversible salted fingerprint for cross-machine state isolation (zero secret leakage)."""
+    clean = str(key or "").strip()
+    if not clean:
+        return ""
+    return hashlib.sha256(f"akame-kfp-v1:{clean}".encode("utf-8")).hexdigest()[:8]
+
+
+def _clean_single_key(raw: str) -> tuple[str, dict[str, bool]]:
+    """Strip accidental whitespace/newlines/quotes/Bearer prefix and report non-secret hygiene flags."""
+    orig = str(raw or "")
+    s = orig.strip()
+    had_ws = (s != orig) or any(ch in orig for ch in ("\r", "\n", "\t"))
+    s = s.replace("\r", "").replace("\n", "").strip()
+    had_quotes = len(s) >= 2 and ((s[0] == s[-1] == '"') or (s[0] == s[-1] == "'"))
+    if had_quotes:
+        s = s[1:-1].strip()
+    had_bearer = bool(re.match(r"(?i)^bearer\s+", s))
+    if had_bearer:
+        s = re.sub(r"(?i)^bearer\s+", "", s).strip()
+    had_inner_ws = any(ch.isspace() for ch in s)
+    if had_inner_ws:
+        s = "".join(s.split())
+    return s, {
+        "had_whitespace": had_ws or had_inner_ws,
+        "had_quotes": had_quotes,
+        "had_bearer_prefix": had_bearer,
+    }
+
+
+def _split_keys_with_hygiene(provider: str, *env_names: str) -> tuple[list[str], list[dict[str, Any]]]:
+    """Read keys in stable priority order, sanitize, deduplicate, and return non-secret hygiene metadata."""
+    keys: list[str] = []
+    hygiene: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    dup_count = 0
+    for env_name in env_names:
+        raw_env = os.environ.get(env_name, "")
+        if not raw_env or not raw_env.strip():
+            continue
+        # Support comma, semicolon, or newline separated keys in backup env vars
+        parts = re.split(r"[,;\n]+", raw_env)
+        for part in parts:
+            cleaned, flags = _clean_single_key(part)
+            if not cleaned:
+                continue
+            if cleaned in seen:
+                dup_count += 1
+                continue
+            seen.add(cleaned)
+            keys.append(cleaned)
+            idx = len(keys)
+            fmt_ok = True
+            if provider == "gemini":
+                fmt_ok = cleaned.startswith("AIza") and len(cleaned) >= 30
+            elif provider == "groq":
+                fmt_ok = cleaned.startswith("gsk_") and len(cleaned) >= 20
+            elif provider == "openrouter":
+                fmt_ok = cleaned.startswith("sk-or-") and len(cleaned) >= 20
+            hygiene.append({
+                "slot": f"{provider}#k{idx}",
+                "source_env": env_name,
+                "key_fp": key_fingerprint(cleaned),
+                "format_ok": fmt_ok,
+                "had_whitespace": flags["had_whitespace"],
+                "had_quotes": flags["had_quotes"],
+                "had_bearer_prefix": flags["had_bearer_prefix"],
+            })
+    if dup_count and hygiene:
+        hygiene[0]["duplicates_dropped"] = dup_count
+    return keys, hygiene
+
+
+def _split_keys(*env_names: str) -> list[str]:
+    keys, _ = _split_keys_with_hygiene("generic", *env_names)
+    return keys
+
+
 class LLMUnavailableError(RuntimeError):
-    """Structured LLM outage / quota error so callers can checkpoint and wait cleanly."""
+    """Structured LLM outage / auth / quota / format error so callers can checkpoint or alert cleanly."""
 
     def __init__(
         self,
@@ -49,15 +168,26 @@ class LLMUnavailableError(RuntimeError):
         retry_at_ts: float | None = None,
         provider_states: dict[str, Any] | None = None,
         errors: list[str] | None = None,
+        error_breakdown: dict[str, int] | None = None,
+        key_states: dict[str, Any] | None = None,
+        quota_scope: str = "",
     ) -> None:
         super().__init__(message)
         now = time.time()
-        self.state = state  # quota_exhausted | overloaded | unconfigured | unverified
+        self.state = state  # auth_error | permission_error | model_404 | quota_exhausted | overloaded | format_error | unconfigured | unverified
         self.retry_after_sec = max(0.0, float(retry_after_sec))
-        self.retry_at_ts = float(retry_at_ts) if retry_at_ts else (now + self.retry_after_sec)
-        self.retry_at_vn = _vn_str(self.retry_at_ts)
+        if retry_at_ts is not None:
+            self.retry_at_ts = float(retry_at_ts)
+        elif state in ("auth_error", "permission_error", "model_404", "unconfigured"):
+            self.retry_at_ts = 0.0
+        else:
+            self.retry_at_ts = now + self.retry_after_sec
+        self.retry_at_vn = _vn_str(self.retry_at_ts) if self.retry_at_ts > 0 else ""
         self.provider_states = dict(provider_states or {})
         self.errors = list(errors or [])
+        self.error_breakdown = dict(error_breakdown or {})
+        self.key_states = dict(key_states or {})
+        self.quota_scope = quota_scope
 
 
 def _load_dotenv() -> None:
@@ -72,18 +202,6 @@ def _load_dotenv() -> None:
             k, v = k.strip(), v.strip().strip('"').strip("'")
             if k and v:
                 os.environ[k] = v
-
-
-def _split_keys(*env_names: str) -> list[str]:
-    keys: list[str] = []
-    for name in env_names:
-        raw = os.environ.get(name, "").strip()
-        if raw:
-            for k in raw.split(","):
-                k = k.strip()
-                if k and k not in keys:
-                    keys.append(k)
-    return keys
 
 
 def _b64_image(path: str | Path) -> tuple[str, str]:
@@ -132,6 +250,110 @@ def parse_retry_after(headers: Any = None, body_text: str = "", default_sec: flo
     return float(default_sec)
 
 
+def _parse_safe_api_error(http_code: int, raw_body: str = "") -> dict[str, str]:
+    """Extract ONLY whitelisted structured API error identifiers (NEVER echo arbitrary response payloads)."""
+    status_tok = ""
+    reason_tok = ""
+    quota_scope = ""
+    if raw_body:
+        try:
+            parsed = json.loads(raw_body)
+            err = parsed.get("error") if isinstance(parsed, dict) else None
+            if isinstance(err, dict):
+                st = str(err.get("status") or "").strip().upper()
+                if st in _SAFE_STATUS_TOKENS:
+                    status_tok = st
+                for det in (err.get("details") or []):
+                    if not isinstance(det, dict):
+                        continue
+                    r = str(det.get("reason") or "").strip().upper()
+                    if r in _SAFE_REASON_TOKENS and not reason_tok:
+                        reason_tok = r
+                    for v in (det.get("violations") or []):
+                        if isinstance(v, dict):
+                            qid = str(v.get("quotaId") or v.get("quotaMetric") or "").lower()
+                            if "perday" in qid or "daily" in qid:
+                                quota_scope = "rpd"
+                            elif "perminute" in qid and not quota_scope:
+                                quota_scope = "rpm"
+                msg_low = str(err.get("message") or "").lower()
+                if not reason_tok:
+                    if "api key not valid" in msg_low or "invalid api key" in msg_low:
+                        reason_tok = "API_KEY_INVALID"
+                    elif "api key expired" in msg_low:
+                        reason_tok = "API_KEY_EXPIRED"
+                    elif "permission" in msg_low or "forbidden" in msg_low:
+                        reason_tok = "API_KEY_SERVICE_BLOCKED"
+                if not quota_scope and http_code == 429:
+                    if any(k in msg_low for k in ("per day", "perday", "daily", "requestsperday", "rpd")):
+                        quota_scope = "rpd"
+                    elif any(k in msg_low for k in ("per minute", "perminute", "requestsperminute", "rpm")):
+                        quota_scope = "rpm"
+        except Exception:
+            pass
+    return {"status": status_tok, "reason": reason_tok, "quota_scope": quota_scope}
+
+
+def classify_http_error(http_code: int, headers: Any = None, raw_body: str = "") -> dict[str, Any]:
+    """Classify HTTP errors strictly into auth_401 | permission_403 | model_404 | quota_rpm_429 | quota_rpd_429 | overloaded_503."""
+    safe = _parse_safe_api_error(http_code, raw_body)
+    reason = safe["reason"]
+    status_tok = safe["status"]
+
+    if http_code == 401 or status_tok == "UNAUTHENTICATED" or reason in ("API_KEY_INVALID", "API_KEY_EXPIRED"):
+        return {
+            "error_code": "auth_401",
+            "state": "auth_error",
+            "cooldown_sec": 0.0,
+            "quota_scope": "",
+            "reason_code": reason or status_tok or "HTTP_401",
+        }
+    if http_code == 403 or status_tok == "PERMISSION_DENIED":
+        return {
+            "error_code": "permission_403",
+            "state": "permission_error",
+            "cooldown_sec": 0.0,
+            "quota_scope": "",
+            "reason_code": reason or status_tok or "HTTP_403",
+        }
+    if http_code == 404 or status_tok == "NOT_FOUND":
+        return {
+            "error_code": "model_404",
+            "state": "model_404",
+            "cooldown_sec": DEFAULT_404_COOLDOWN_SEC,
+            "quota_scope": "",
+            "reason_code": reason or status_tok or "HTTP_404",
+        }
+    if http_code == 429 or status_tok == "RESOURCE_EXHAUSTED":
+        ra = parse_retry_after(headers, raw_body, default_sec=DEFAULT_429_COOLDOWN_SEC)
+        scope = safe["quota_scope"] or ("rpd" if ra > 1800.0 else "rpm")
+        err_code = "quota_rpd_429" if scope == "rpd" else "quota_rpm_429"
+        cd = min(14 * 3600.0, max(ra, DEFAULT_429_RPD_COOLDOWN_SEC if scope == "rpd" else DEFAULT_429_COOLDOWN_SEC))
+        return {
+            "error_code": err_code,
+            "state": "quota_exhausted",
+            "cooldown_sec": cd,
+            "quota_scope": scope,
+            "reason_code": reason or status_tok or ("RPD_429" if scope == "rpd" else "RPM_429"),
+        }
+    if http_code in (500, 502, 503, 504) or status_tok == "UNAVAILABLE":
+        ra = parse_retry_after(headers, raw_body, default_sec=DEFAULT_503_COOLDOWN_SEC)
+        return {
+            "error_code": "overloaded_503",
+            "state": "overloaded",
+            "cooldown_sec": min(1800.0, max(ra, DEFAULT_503_COOLDOWN_SEC)),
+            "quota_scope": "",
+            "reason_code": reason or status_tok or f"HTTP_{http_code}",
+        }
+    return {
+        "error_code": f"http_{http_code}",
+        "state": "error",
+        "cooldown_sec": 0.0,
+        "quota_scope": "",
+        "reason_code": reason or status_tok or f"HTTP_{http_code}",
+    }
+
+
 def _http_json(url: str, payload: dict, headers: dict[str, str], timeout: int = 120) -> dict:
     req = urllib.request.Request(
         url,
@@ -152,8 +374,15 @@ def _http_json(url: str, payload: dict, headers: dict[str, str], timeout: int = 
         return result
 
 
+def _strip_thought_blocks(text: str) -> str:
+    s = str(text or "")
+    s = re.sub(r"<thought>[\s\S]*?</thought>", "", s, flags=re.I)
+    s = re.sub(r"<think>[\s\S]*?</think>", "", s, flags=re.I)
+    return s.strip()
+
+
 def _extract_json(text: str) -> Any:
-    s = text.strip().lstrip("\ufeff")
+    s = _strip_thought_blocks(text).lstrip("\ufeff")
     if s.startswith('"'):
         try:
             nested = json.loads(s)
@@ -191,7 +420,7 @@ def _probe_response(entry: dict[str, Any], vision: bool) -> bool:
         out = entry["fn"]("", 'Trả về đúng JSON {"ok":true}', [], True, 12)
         return _extract_json(out) == {"ok": True}
 
-    # Self-Heal runs on a stock Python install. Generate a 128px two-colour PNG.
+    # Self-Heal runs on a stock Python install (no Pillow required). Generate a 128px two-colour PNG.
     def chunk(kind: bytes, data: bytes) -> bytes:
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
 
@@ -218,13 +447,20 @@ def _probe_response(entry: dict[str, Any], vision: bool) -> bool:
     return colour("trai") == left and colour("phai") == right
 
 
+def _key_slot_of(provider_name: str) -> str:
+    """Map 'gemini:gemini-3.5-flash-lite#k1' -> 'gemini#k1'."""
+    fam = provider_name.split(":", 1)[0]
+    slot = provider_name.split("#", 1)[1] if "#" in provider_name else "k1"
+    return f"{fam}#{slot}"
+
+
 class SharedQuotaCoordinator:
-    """Cross-machine shared LLM rate-limit/cooldown state (GitHub s2-status or local file)."""
+    """Cross-machine shared LLM rate-limit/auth/model state with per-key fingerprint isolation."""
 
     def __init__(self, store: Any | None = None, clock=time.time) -> None:
         self._clock = clock
         self.store = store
-        self._cache: dict[str, Any] = {"providers": {}, "updated_at": ""}
+        self._cache: dict[str, Any] = {"providers": {}, "slot_fingerprints": {}, "updated_at": ""}
         self._last_sync: float = 0.0
 
     @classmethod
@@ -250,71 +486,134 @@ class SharedQuotaCoordinator:
         try:
             data, _ = self.store.read()
             if isinstance(data, dict):
-                self._cache = {"providers": dict(data.get("providers") or {}), "updated_at": data.get("updated_at") or ""}
+                self._cache = {
+                    "providers": dict(data.get("providers") or {}),
+                    "slot_fingerprints": dict(data.get("slot_fingerprints") or {}),
+                    "updated_at": data.get("updated_at") or "",
+                }
                 self._last_sync = now
         except Exception:
             pass
         return self._cache
 
-    def is_cooled_down(self, provider_name: str) -> tuple[bool, float, str]:
+    def is_cooled_down(self, provider_name: str, *, key_fp: str = "") -> tuple[bool, float, str]:
         st = self.read_state()
         entry = (st.get("providers") or {}).get(provider_name)
         if not isinstance(entry, dict):
             return False, 0.0, ""
+        # Key replacement protection: if key_fp changed since this cooldown was recorded, ignore stale cooldown immediately!
+        if key_fp:
+            stored_fp = str(entry.get("key_fp") or "").strip()
+            slot_key = _key_slot_of(provider_name)
+            slot_fp = str((st.get("slot_fingerprints") or {}).get(slot_key) or "").strip()
+            if (stored_fp and stored_fp != key_fp) or (slot_fp and slot_fp != key_fp):
+                return False, 0.0, ""
         until = float(entry.get("cooldown_until") or 0.0)
         now = float(self._clock())
         if until > now:
-            return True, until, str(entry.get("state") or "quota_exhausted")
+            return True, until, str(entry.get("error_code") or entry.get("state") or "quota_exhausted")
         return False, 0.0, ""
 
-    def record_failure(self, provider_name: str, *, state: str, cooldown_sec: float, http_code: int = 0) -> float:
+    def get_entry(self, provider_name: str, *, key_fp: str = "") -> dict[str, Any] | None:
+        st = self.read_state()
+        entry = (st.get("providers") or {}).get(provider_name)
+        if not isinstance(entry, dict):
+            return None
+        if key_fp:
+            stored_fp = str(entry.get("key_fp") or "").strip()
+            if stored_fp and stored_fp != key_fp:
+                return None
+        return dict(entry)
+
+    def record_failure(
+        self,
+        provider_name: str,
+        *,
+        state: str,
+        cooldown_sec: float,
+        http_code: int = 0,
+        error_code: str = "",
+        reason_code: str = "",
+        key_fp: str = "",
+    ) -> float:
         now = float(self._clock())
-        until = round(now + max(5.0, float(cooldown_sec)), 1)
+        eff_cd = float(cooldown_sec)
+        until = round(now + eff_cd, 1) if eff_cd > 0 else 0.0
         entry = {
             "state": state,
+            "error_code": error_code or state,
             "http_code": int(http_code),
+            "reason_code": reason_code,
+            "key_fp": key_fp,
             "cooldown_until": until,
-            "retry_at_vn": _vn_str(until),
+            "retry_at_vn": _vn_str(until) if until > 0 else "",
             "updated_at": _vn_str(now),
         }
         self._cache.setdefault("providers", {})[provider_name] = entry
-        self._persist_update(provider_name, entry)
+        if key_fp:
+            self._cache.setdefault("slot_fingerprints", {})[_key_slot_of(provider_name)] = key_fp
+        self._persist_update(provider_name, entry, key_fp=key_fp)
         return until
 
-    def record_success(self, provider_name: str) -> None:
+    def record_success(self, provider_name: str, *, key_fp: str = "") -> None:
         now = float(self._clock())
         entry = {
             "state": "available",
+            "error_code": "none",
             "http_code": 200,
+            "reason_code": "",
+            "key_fp": key_fp,
             "cooldown_until": 0.0,
             "retry_at_vn": "",
             "updated_at": _vn_str(now),
         }
         self._cache.setdefault("providers", {})[provider_name] = entry
-        self._persist_update(provider_name, entry)
+        if key_fp:
+            self._cache.setdefault("slot_fingerprints", {})[_key_slot_of(provider_name)] = key_fp
+        self._persist_update(provider_name, entry, key_fp=key_fp)
 
-    def _persist_update(self, provider_name: str, entry: dict[str, Any]) -> None:
+    def _persist_update(self, provider_name: str, entry: dict[str, Any], *, key_fp: str = "") -> None:
         if self.store is None:
             return
         now = float(self._clock())
+        slot_key = _key_slot_of(provider_name)
         for _ in range(3):
             try:
                 cur, tok = self.store.read()
-                provs = dict((cur or {}).get("providers") or {})
-                # Prune expired entries older than 6h
+                cur = cur if isinstance(cur, dict) else {}
+                provs = dict(cur.get("providers") or {})
+                slot_fps = dict(cur.get("slot_fingerprints") or {})
+                if key_fp:
+                    prev_slot_fp = str(slot_fps.get(slot_key) or "").strip()
+                    slot_fps[slot_key] = key_fp
+                    # If the key in this slot was replaced, purge stale cooldowns from the old key in the same slot!
+                    if prev_slot_fp and prev_slot_fp != key_fp:
+                        provs = {
+                            k: v for k, v in provs.items()
+                            if _key_slot_of(k) != slot_key
+                        }
+                # Prune expired entries older than 6h (keep auth/permission/404/available fresh)
                 clean_provs = {
                     k: v for k, v in provs.items()
-                    if isinstance(v, dict) and (float(v.get("cooldown_until") or 0.0) > now - 3600 or v.get("state") == "available")
+                    if isinstance(v, dict) and (
+                        float(v.get("cooldown_until") or 0.0) > now - 3600
+                        or v.get("state") in ("available", "auth_error", "permission_error")
+                    )
                 }
                 clean_provs[provider_name] = entry
                 nxt = {
-                    "schema_version": 1,
-                    "version": int((cur or {}).get("version") or 0) + 1,
+                    "schema_version": 2,
+                    "version": int(cur.get("version") or 0) + 1,
                     "updated_at": _vn_str(now),
+                    "slot_fingerprints": slot_fps,
                     "providers": clean_provs,
                 }
-                self.store.cas_write(nxt, tok, message=f"LLM quota update: {provider_name} -> {entry['state']}")
-                self._cache = {"providers": clean_provs, "updated_at": nxt["updated_at"]}
+                self.store.cas_write(nxt, tok, message=f"LLM quota update: {provider_name} -> {entry['error_code']}")
+                self._cache = {
+                    "providers": clean_provs,
+                    "slot_fingerprints": slot_fps,
+                    "updated_at": nxt["updated_at"],
+                }
                 self._last_sync = now
                 return
             except Exception:
@@ -322,14 +621,16 @@ class SharedQuotaCoordinator:
 
 
 class FreeLLMRouter:
-    """Zero-cost multi-provider router with capability filtering, Retry-After backoff, and shared cooldown."""
+    """Zero-cost multi-provider router with stable key order, fingerprint-isolated state, and exact error diagnostics."""
 
     def __init__(self, quota_store: SharedQuotaCoordinator | None = None, *, sleep_fn=time.sleep, clock=time.time) -> None:
         _load_dotenv()
-        self.gemini_keys = _split_keys("GEMINI_API_KEYS", "GEMINI_API_KEY", "GOOGLE_API_KEY")
-        self.groq_keys = _split_keys("GROQ_API_KEYS", "GROQ_API_KEY")
-        self.cerebras_keys = _split_keys("CEREBRAS_API_KEYS", "CEREBRAS_API_KEY")
-        self.openrouter_keys = _split_keys("OPENROUTER_API_KEYS", "OPENROUTER_API_KEY")
+        # Stable ordering: keep primary GEMINI_API_KEY at #k1 when backup keys are added via GEMINI_API_KEYS!
+        self.gemini_keys, gem_hyg = _split_keys_with_hygiene("gemini", "GEMINI_API_KEY", "GEMINI_API_KEYS", "GOOGLE_API_KEY")
+        self.groq_keys, groq_hyg = _split_keys_with_hygiene("groq", "GROQ_API_KEY", "GROQ_API_KEYS")
+        self.cerebras_keys, cer_hyg = _split_keys_with_hygiene("cerebras", "CEREBRAS_API_KEY", "CEREBRAS_API_KEYS")
+        self.openrouter_keys, or_hyg = _split_keys_with_hygiene("openrouter", "OPENROUTER_API_KEY", "OPENROUTER_API_KEYS")
+        self.key_hygiene: list[dict[str, Any]] = gem_hyg + groq_hyg + or_hyg + cer_hyg
         self.ollama_url = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
         self.ollama_model = os.environ.get("OLLAMA_MODEL", "qwen2.5:14b")
         self.ollama_vision_model = os.environ.get("OLLAMA_VISION_MODEL", "qwen2.5vl:7b")
@@ -338,6 +639,29 @@ class FreeLLMRouter:
         self.quota = quota_store or SharedQuotaCoordinator.default()
         self._sleep = sleep_fn
         self._clock = clock
+        self._metrics: dict[str, Any] = self._empty_metrics()
+
+    @staticmethod
+    def _empty_metrics() -> dict[str, Any]:
+        return {
+            "api_calls": 0,
+            "api_successes": 0,
+            "api_failures": 0,
+            "prompt_chars": 0,
+            "image_count": 0,
+            "image_bytes": 0,
+            "response_chars": 0,
+            "providers_used": {},
+        }
+
+    def reset_episode_metrics(self) -> None:
+        self._metrics = self._empty_metrics()
+
+    def get_episode_metrics(self) -> dict[str, Any]:
+        return {
+            **self._metrics,
+            "providers_used": dict(self._metrics.get("providers_used") or {}),
+        }
 
     def _ollama_alive(self) -> bool:
         try:
@@ -370,13 +694,49 @@ class FreeLLMRouter:
             "openrouter_free_keys": len(self.openrouter_keys),
             "ollama_local_alive": "ollama" in provs,
             "providers": provs,
+            "key_hygiene": list(self.key_hygiene),
             "configured": configured,
             "state": "configured_unverified" if configured else "unconfigured",
             "ready": configured,  # Backward-compat flag; callers should prefer probe_health()!
         }
 
+    def discover_gemini_models(self, key: str) -> dict[str, Any]:
+        """Safe live query of `/v1beta/models` (returns redacted HTTP status + model names, zero secrets)."""
+        if not key:
+            return {"ok": False, "http_status": 0, "models": [], "error_code": "unconfigured"}
+        req = urllib.request.Request(
+            "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",
+            headers={"x-goog-api-key": key},
+            method="GET",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                models = [
+                    str(m.get("name") or "").replace("models/", "")
+                    for m in (data.get("models") or [])
+                    if isinstance(m, dict) and "generateContent" in (m.get("supportedGenerationMethods") or [])
+                ]
+                return {"ok": True, "http_status": int(getattr(resp, "status", 200) or 200), "models": models, "error_code": "none"}
+        except urllib.error.HTTPError as exc:
+            raw = exc.read(16384).decode("utf-8", errors="replace")
+            cls = classify_http_error(exc.code, exc.headers, raw)
+            return {
+                "ok": False,
+                "http_status": exc.code,
+                "models": [],
+                "error_code": cls["error_code"],
+                "reason_code": cls["reason_code"],
+            }
+        except Exception as exc:
+            return {"ok": False, "http_status": 0, "models": [], "error_code": type(exc).__name__}
+
     def probe_health(self, *, live_probe: bool = True, need_vision: bool = True) -> dict[str, Any]:
-        """Distinguish unconfigured / configured_unverified / available / overloaded / quota_exhausted."""
+        """Truthful per-key & per-model health probe using synthetic image + Vietnamese JSON.
+
+        CRITICAL: A live 401/403 authentication/permission failure on a key is NEVER masked
+        behind a stale 429 cooldown from earlier hours!
+        """
         st = self.status()
         now = float(self._clock())
         if not st["configured"]:
@@ -385,6 +745,11 @@ class FreeLLMRouter:
                 "configured": False,
                 "available": False,
                 "providers": [],
+                "key_hygiene": st["key_hygiene"],
+                "key_states": {},
+                "model_states": {},
+                "error_breakdown": {},
+                "quota_scope": "",
                 "retry_at_ts": 0.0,
                 "retry_at_vn": "",
                 "detail": "Chưa cấu hình khóa AI miễn phí (GEMINI_API_KEY / GROQ_API_KEY / OPENROUTER_API_KEY).",
@@ -397,39 +762,67 @@ class FreeLLMRouter:
                 "configured": True,
                 "available": False,
                 "providers": st["providers"],
+                "key_hygiene": st["key_hygiene"],
+                "key_states": {},
+                "model_states": {},
+                "error_breakdown": {},
+                "quota_scope": "",
                 "retry_at_ts": 0.0,
                 "retry_at_vn": "",
                 "detail": "Không có nguồn AI nào hỗ trợ xử lý ảnh + tiếng Việt.",
             }
 
-        # Check shared cooldowns across all eligible providers first
+        # Check shared cooldowns per (provider_name, key_fp) across all eligible entries
         self.quota.read_state(force=True)
         active_chain: list[dict[str, Any]] = []
-        cooldown_reasons: list[tuple[str, float]] = []
+        cooldown_records: list[dict[str, Any]] = []
+        model_states: dict[str, Any] = {}
+        key_states: dict[str, Any] = {}
+        breakdown: dict[str, int] = {}
+
         for entry in chain:
-            cooled, until, reason = self.quota.is_cooled_down(entry["name"])
+            name = entry["name"]
+            kfp = str(entry.get("key_fp") or "")
+            slot = _key_slot_of(name)
+            key_states.setdefault(slot, {"slot": slot, "key_fp": kfp, "state": "untested", "models": {}})
+            cooled, until, reason = self.quota.is_cooled_down(name, key_fp=kfp)
             if cooled:
-                cooldown_reasons.append((reason, until))
+                q_ent = self.quota.get_entry(name, key_fp=kfp) or {}
+                rec = {
+                    "name": name,
+                    "slot": slot,
+                    "key_fp": kfp,
+                    "error_code": reason,
+                    "state": str(q_ent.get("state") or ("overloaded" if "503" in reason or reason == "overloaded" else "quota_exhausted")),
+                    "http_code": int(q_ent.get("http_code") or (503 if "503" in reason else 429)),
+                    "until": until,
+                    "retry_at_vn": _vn_str(until),
+                    "stale_cached": True,
+                }
+                cooldown_records.append(rec)
+                model_states[name] = {
+                    "state": rec["state"],
+                    "error_code": reason,
+                    "http_code": rec["http_code"],
+                    "retry_at_vn": rec["retry_at_vn"],
+                    "source": "shared_cooldown",
+                }
+                key_states[slot]["models"][name] = model_states[name]
+                breakdown[reason] = breakdown.get(reason, 0) + 1
             else:
                 active_chain.append(entry)
 
-        if not active_chain and cooldown_reasons:
-            earliest_ts = min(u for _, u in cooldown_reasons)
-            has_503 = any(r == "overloaded" for r, _ in cooldown_reasons)
-            has_429 = any(r == "quota_exhausted" for r, _ in cooldown_reasons)
-            st_code = "overloaded" if (has_503 and not has_429) else "quota_exhausted"
-            return {
-                "state": st_code,
-                "configured": True,
-                "available": False,
-                "providers": st["providers"],
-                "retry_at_ts": earliest_ts,
-                "retry_at_vn": _vn_str(earliest_ts),
-                "detail": (
-                    f"Các nguồn AI đang tạm chờ hồi phục đến {_vn_str(earliest_ts)} "
-                    f"({'quá tải 503' if st_code == 'overloaded' else 'hết hạn mức 429'})."
-                ),
-            }
+        if not active_chain and cooldown_records:
+            return self._summarize_outage(
+                st=st,
+                now=now,
+                cooldown_records=cooldown_records,
+                live_errors=[],
+                live_records=[],
+                model_states=model_states,
+                key_states=key_states,
+                breakdown=breakdown,
+            )
 
         if not live_probe:
             return {
@@ -437,79 +830,296 @@ class FreeLLMRouter:
                 "configured": True,
                 "available": False,
                 "providers": st["providers"],
+                "key_hygiene": st["key_hygiene"],
+                "key_states": key_states,
+                "model_states": model_states,
+                "error_breakdown": breakdown,
+                "quota_scope": "",
                 "retry_at_ts": 0.0,
                 "retry_at_vn": "",
                 "detail": "Đã cấu hình khóa AI nhưng chưa xác minh trạng thái trực tiếp.",
             }
 
-        # Give distinct providers a chance before trying more models of the same provider.
-        primary, remaining, seen = [], [], set()
+        # Give distinct providers AND distinct key slots first chance before extra models on the same key!
+        primary, secondary, remaining = [], [], []
+        seen_family: set[str] = set()
+        seen_slot: set[str] = set()
         for entry in active_chain:
-            family = entry["name"].split(":")[0]
-            (remaining if family in seen else primary).append(entry)
-            seen.add(family)
-        saw_429 = any(r == "quota_exhausted" for r, _ in cooldown_reasons)
-        saw_503 = any(r == "overloaded" for r, _ in cooldown_reasons)
-        earliest_retry = min((u for _, u in cooldown_reasons), default=0.0)
-        errors = []
-        for entry in primary + remaining[:2]:
+            fam = entry["name"].split(":", 1)[0]
+            slot = _key_slot_of(entry["name"])
+            if fam not in seen_family:
+                primary.append(entry)
+                seen_family.add(fam)
+                seen_slot.add(slot)
+            elif slot not in seen_slot:
+                secondary.append(entry)
+                seen_slot.add(slot)
+            else:
+                remaining.append(entry)
+
+        live_errors: list[str] = []
+        live_records: list[dict[str, Any]] = []
+        for entry in primary + secondary + remaining:
             name = entry["name"]
+            kfp = str(entry.get("key_fp") or "")
+            slot = _key_slot_of(name)
             try:
                 if _probe_response(entry, need_vision):
                     if need_vision:
                         self._verified_vision = name
-                    self.quota.record_success(name)
+                    self.quota.record_success(name, key_fp=kfp)
+                    model_states[name] = {"state": "available", "error_code": "none", "http_code": 200, "source": "live_probe"}
+                    key_states[slot]["models"][name] = model_states[name]
+                    key_states[slot]["state"] = "available"
                     return {
                         "state": "available",
                         "configured": True,
                         "available": True,
                         "providers": st["providers"],
                         "verified_provider": name,
+                        "verified_slot": slot,
+                        "key_hygiene": st["key_hygiene"],
+                        "key_states": key_states,
+                        "model_states": model_states,
+                        "error_breakdown": breakdown,
+                        "quota_scope": "",
                         "retry_at_ts": 0.0,
                         "retry_at_vn": "",
-                        "detail": f"{name} đã đọc đúng ảnh thử và trả JSON tiếng Việt." if need_vision else f"{name} đã trả đúng JSON chữ.",
+                        "detail": (
+                            f"{name} đã đọc đúng ảnh thử và trả JSON tiếng Việt."
+                            if need_vision else f"{name} đã trả đúng JSON chữ."
+                        ),
                     }
-                errors.append(f"{name} trả sai kết quả kiểm tra JSON")
+                live_errors.append(f"{name} trả sai kết quả kiểm tra JSON")
+                breakdown["format_error"] = breakdown.get("format_error", 0) + 1
+                rec = {"name": name, "slot": slot, "key_fp": kfp, "state": "format_error", "error_code": "format_error", "http_code": 200, "reason_code": "WRONG_VISION_JSON", "until": 0.0}
+                live_records.append(rec)
+                model_states[name] = {"state": "format_error", "error_code": "format_error", "http_code": 200, "reason_code": "WRONG_VISION_JSON", "source": "live_probe"}
+                key_states[slot]["models"][name] = model_states[name]
             except urllib.error.HTTPError as exc:
                 raw = exc.read(16384).decode("utf-8", errors="replace")
-                errors.append(f"{name}: HTTP {exc.code}")
-                if exc.code in (401, 403, 404):
+                cls = classify_http_error(exc.code, exc.headers, raw)
+                ec = cls["error_code"]
+                rc = cls["reason_code"]
+                breakdown[ec] = breakdown.get(ec, 0) + 1
+                tag = f"{name}: HTTP {exc.code}" + (f" ({rc})" if rc and rc != f"HTTP_{exc.code}" else "")
+                live_errors.append(tag)
+                until = 0.0
+                if ec in ("auth_401", "permission_403"):
                     self._dead_providers.add(name)
-                elif exc.code == 429:
-                    saw_429 = True
-                    ra = parse_retry_after(exc.headers, raw, default_sec=DEFAULT_429_COOLDOWN_SEC)
-                    u = self.quota.record_failure(name, state="quota_exhausted", cooldown_sec=ra, http_code=429)
-                    earliest_retry = u if earliest_retry == 0.0 else min(earliest_retry, u)
-                elif exc.code in (500, 502, 503, 504):
-                    saw_503 = True
-                    ra = parse_retry_after(exc.headers, raw, default_sec=DEFAULT_503_COOLDOWN_SEC)
-                    u = self.quota.record_failure(name, state="overloaded", cooldown_sec=ra, http_code=exc.code)
-                    earliest_retry = u if earliest_retry == 0.0 else min(earliest_retry, u)
+                    self.quota.record_failure(name, state=cls["state"], error_code=ec, cooldown_sec=0.0, http_code=exc.code, reason_code=rc, key_fp=kfp)
+                elif ec == "model_404":
+                    self._dead_providers.add(name)
+                    until = self.quota.record_failure(name, state="model_404", error_code="model_404", cooldown_sec=cls["cooldown_sec"], http_code=404, reason_code=rc, key_fp=kfp)
+                elif ec in ("quota_rpm_429", "quota_rpd_429"):
+                    until = self.quota.record_failure(name, state="quota_exhausted", error_code=ec, cooldown_sec=cls["cooldown_sec"], http_code=429, reason_code=rc, key_fp=kfp)
+                elif ec == "overloaded_503":
+                    until = self.quota.record_failure(name, state="overloaded", error_code="overloaded_503", cooldown_sec=cls["cooldown_sec"], http_code=exc.code, reason_code=rc, key_fp=kfp)
+                rec = {
+                    "name": name,
+                    "slot": slot,
+                    "key_fp": kfp,
+                    "state": cls["state"],
+                    "error_code": ec,
+                    "http_code": exc.code,
+                    "reason_code": rc,
+                    "quota_scope": cls["quota_scope"],
+                    "until": until,
+                    "retry_at_vn": _vn_str(until) if until > 0 else "",
+                }
+                live_records.append(rec)
+                model_states[name] = {
+                    "state": cls["state"],
+                    "error_code": ec,
+                    "http_code": exc.code,
+                    "reason_code": rc,
+                    "retry_at_vn": rec["retry_at_vn"],
+                    "source": "live_probe",
+                }
+                key_states[slot]["models"][name] = model_states[name]
             except Exception as exc:
-                errors.append(f"{name}: {type(exc).__name__}")
+                err_name = type(exc).__name__
+                ec = "format_error" if isinstance(exc, (ValueError, json.JSONDecodeError)) else "network_error"
+                breakdown[ec] = breakdown.get(ec, 0) + 1
+                live_errors.append(f"{name}: {err_name}")
+                rec = {"name": name, "slot": slot, "key_fp": kfp, "state": ec, "error_code": ec, "http_code": 0, "reason_code": err_name, "until": 0.0}
+                live_records.append(rec)
+                model_states[name] = {"state": ec, "error_code": ec, "http_code": 0, "reason_code": err_name, "source": "live_probe"}
+                key_states[slot]["models"][name] = model_states[name]
 
-        last_err = " · ".join(errors)
-        if saw_429 or saw_503:
+        return self._summarize_outage(
+            st=st,
+            now=now,
+            cooldown_records=cooldown_records,
+            live_errors=live_errors,
+            live_records=live_records,
+            model_states=model_states,
+            key_states=key_states,
+            breakdown=breakdown,
+        )
+
+    def _summarize_outage(
+        self,
+        *,
+        st: dict[str, Any],
+        now: float,
+        cooldown_records: list[dict[str, Any]],
+        live_errors: list[str],
+        live_records: list[dict[str, Any]],
+        model_states: dict[str, Any],
+        key_states: dict[str, Any],
+        breakdown: dict[str, int],
+    ) -> dict[str, Any]:
+        """Compute truthful per-key & overall status — NEVER letting stale 429s mask live 401/403 auth errors!"""
+        # 1. Summarize each key slot independently
+        for slot, ks in key_states.items():
+            mods = list((ks.get("models") or {}).values())
+            live_mods = [m for m in mods if m.get("source") == "live_probe"]
+            if any(m.get("error_code") == "auth_401" for m in live_mods):
+                ks["state"] = "auth_error"
+            elif any(m.get("error_code") == "permission_403" for m in live_mods):
+                ks["state"] = "permission_error"
+            elif any(m.get("state") == "available" for m in mods):
+                ks["state"] = "available"
+            elif any("429" in str(m.get("error_code") or "") or m.get("state") == "quota_exhausted" for m in mods):
+                ks["state"] = "quota_exhausted"
+            elif any("503" in str(m.get("error_code") or "") or m.get("state") == "overloaded" for m in mods):
+                ks["state"] = "overloaded"
+            elif any(m.get("error_code") == "model_404" for m in mods):
+                ks["state"] = "model_404"
+            elif any(m.get("error_code") == "format_error" for m in mods):
+                ks["state"] = "format_error"
+            else:
+                ks["state"] = "configured_unverified"
+
+        live_auth_slots = {r["slot"] for r in live_records if r["error_code"] == "auth_401"}
+        live_perm_slots = {r["slot"] for r in live_records if r["error_code"] == "permission_403"}
+        # Exclude stale cooldowns belonging to a slot whose LIVE probe just returned 401/403!
+        superseded_slots = live_auth_slots | live_perm_slots
+        eff_cooldowns = [c for c in cooldown_records if c["slot"] not in superseded_slots]
+        eff_retry_recs = [
+            r for r in (eff_cooldowns + live_records)
+            if r.get("error_code") in ("quota_rpm_429", "quota_rpd_429", "quota_exhausted", "overloaded_503", "overloaded")
+        ]
+
+        last_err = " · ".join(live_errors)
+        stale_note = ""
+        superseded_cd = [c for c in cooldown_records if c["slot"] in superseded_slots]
+        if superseded_cd:
+            stale_note = f" (đã tách riêng {len(superseded_cd)} trạng thái 429 cũ của cùng khóa để không che lỗi xác thực hiện tại)"
+
+        # Priority 1: Live 401 auth error when no OTHER healthy/retryable key exists -> alert IMMEDIATELY (no waiting until 14:59!)
+        if live_auth_slots and not eff_retry_recs:
+            return {
+                "state": "auth_error",
+                "configured": True,
+                "available": False,
+                "providers": st["providers"],
+                "key_hygiene": st["key_hygiene"],
+                "key_states": key_states,
+                "model_states": model_states,
+                "error_breakdown": breakdown,
+                "quota_scope": "",
+                "retry_at_ts": 0.0,
+                "retry_at_vn": "",
+                "detail": f"Lỗi xác thực khóa AI (HTTP 401) — cần kiểm tra/cập nhật secret ngay, không chờ hẹn mức cũ{stale_note}. {last_err}",
+            }
+        # Priority 2: Live 403 permission error when no other retryable key exists
+        if live_perm_slots and not eff_retry_recs:
+            return {
+                "state": "permission_error",
+                "configured": True,
+                "available": False,
+                "providers": st["providers"],
+                "key_hygiene": st["key_hygiene"],
+                "key_states": key_states,
+                "model_states": model_states,
+                "error_breakdown": breakdown,
+                "quota_scope": "",
+                "retry_at_ts": 0.0,
+                "retry_at_vn": "",
+                "detail": f"Khóa AI bị từ chối quyền hoặc giới hạn truy cập (HTTP 403) — cần kiểm tra quyền/dự án API ngay{stale_note}. {last_err}",
+            }
+
+        # Priority 3: Real active 429 / 503 on non-broken keys (still mention any auth error on another slot!)
+        if eff_retry_recs:
+            saw_429_rpm = any(r.get("error_code") == "quota_rpm_429" for r in eff_retry_recs)
+            saw_429_rpd = any(r.get("error_code") == "quota_rpd_429" for r in eff_retry_recs)
+            saw_429 = saw_429_rpm or saw_429_rpd or any(r.get("state") == "quota_exhausted" or r.get("error_code") == "quota_exhausted" for r in eff_retry_recs)
+            saw_503 = any(r.get("error_code") == "overloaded_503" or r.get("state") == "overloaded" for r in eff_retry_recs)
+            q_scope = "rpd" if (saw_429_rpd and not saw_429_rpm) else ("mixed" if (saw_429_rpd and saw_429_rpm) else ("rpm" if saw_429 else ""))
             st_code = "overloaded" if (saw_503 and not saw_429) else "quota_exhausted"
-            headline = ("AI chạm hạn mức (429) và quá tải (503)" if saw_429 and saw_503
-                        else "Dịch vụ AI đang quá tải (503)" if saw_503 else "AI chạm hạn mức (429)")
-            rt = earliest_retry or (now + (DEFAULT_503_COOLDOWN_SEC if st_code == "overloaded" else DEFAULT_429_COOLDOWN_SEC))
+            rt_candidates = [float(r["until"]) for r in eff_retry_recs if float(r.get("until") or 0.0) > now]
+            rt = min(rt_candidates) if rt_candidates else (now + (DEFAULT_503_COOLDOWN_SEC if st_code == "overloaded" else DEFAULT_429_COOLDOWN_SEC))
+            if saw_429 and saw_503:
+                headline = "AI chạm hạn mức (429) và quá tải (503)"
+            elif saw_503:
+                headline = "Dịch vụ AI đang quá tải (503)"
+            elif q_scope == "rpd":
+                headline = "AI hết hạn mức theo ngày (429 RPD)"
+            elif q_scope == "rpm":
+                headline = "AI chạm hạn mức theo phút (429 RPM)"
+            else:
+                headline = "AI chạm hạn mức (429)"
+            auth_note = f" · Lưu ý: khóa {', '.join(sorted(live_auth_slots | live_perm_slots))} lỗi xác thực/quyền." if superseded_slots else ""
+            detail = f"{headline} — sớm nhất có thể thử lại sau {_vn_str(rt)}.{auth_note}" + (f" {last_err}" if last_err else "")
             return {
                 "state": st_code,
                 "configured": True,
                 "available": False,
                 "providers": st["providers"],
+                "key_hygiene": st["key_hygiene"],
+                "key_states": key_states,
+                "model_states": model_states,
+                "error_breakdown": breakdown,
+                "quota_scope": q_scope,
                 "retry_at_ts": rt,
                 "retry_at_vn": _vn_str(rt),
-                "detail": (
-                    f"{headline} — có thể thử lại sau {_vn_str(rt)}. {last_err}"
-                ),
+                "detail": detail.strip(),
             }
+
+        if breakdown.get("model_404") and not breakdown.get("format_error"):
+            return {
+                "state": "model_404",
+                "configured": True,
+                "available": False,
+                "providers": st["providers"],
+                "key_hygiene": st["key_hygiene"],
+                "key_states": key_states,
+                "model_states": model_states,
+                "error_breakdown": breakdown,
+                "quota_scope": "",
+                "retry_at_ts": 0.0,
+                "retry_at_vn": "",
+                "detail": f"Các model đã thử trả HTTP 404 (đã ngừng hỗ trợ): {last_err}",
+            }
+
+        if breakdown.get("format_error"):
+            return {
+                "state": "format_error",
+                "configured": True,
+                "available": False,
+                "providers": st["providers"],
+                "key_hygiene": st["key_hygiene"],
+                "key_states": key_states,
+                "model_states": model_states,
+                "error_breakdown": breakdown,
+                "quota_scope": "",
+                "retry_at_ts": 0.0,
+                "retry_at_vn": "",
+                "detail": f"Nguồn AI phản hồi sai định dạng JSON/ảnh thử: {last_err}",
+            }
+
         return {
             "state": "configured_unverified",
             "configured": True,
             "available": False,
             "providers": st["providers"],
+            "key_hygiene": st["key_hygiene"],
+            "key_states": key_states,
+            "model_states": model_states,
+            "error_breakdown": breakdown,
+            "quota_scope": "",
             "retry_at_ts": 0.0,
             "retry_at_vn": "",
             "detail": f"Đã cấu hình AI nhưng chưa xác minh được phản hồi trực tiếp ({last_err or 'lỗi mạng tạm'}).",
@@ -518,24 +1128,50 @@ class FreeLLMRouter:
     def _call_gemini(
         self, key: str, model: str, system: str, prompt: str, images: list[Path], want_json: bool, timeout: int = 120
     ) -> str:
-        parts: list[dict[str, Any]] = []
-        for img in images:
-            mime, b64 = _b64_image(img)
-            parts.append({"inlineData": {"mimeType": mime, "data": b64}})
-        parts.append({"text": prompt})
-        body: dict[str, Any] = {
-            "contents": [{"role": "user", "parts": parts}],
-            "generationConfig": {"temperature": 0.65},
-        }
-        if system:
-            body["systemInstruction"] = {"parts": [{"text": system}]}
-        if want_json:
-            body["generationConfig"]["responseMimeType"] = "application/json"
+        low_m = model.lower()
+        is_gemma4 = low_m.startswith("gemma-4")
+        no_temp = any(low_m.startswith(p) for p in _NO_TEMP_PREFIXES)
+
+        def _build(simplified: bool = False) -> dict[str, Any]:
+            parts: list[dict[str, Any]] = []
+            for img in images:
+                mime, b64 = _b64_image(img)
+                parts.append({"inlineData": {"mimeType": mime, "data": b64}})
+            user_txt = f"{system}\n\n{prompt}" if (simplified and system) else prompt
+            parts.append({"text": user_txt})
+            gen_cfg: dict[str, Any] = {}
+            if not no_temp and not simplified:
+                gen_cfg["temperature"] = 0.65
+            if want_json and not simplified:
+                gen_cfg["responseMimeType"] = "application/json"
+            if is_gemma4 and not simplified:
+                gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
+            body: dict[str, Any] = {"contents": [{"role": "user", "parts": parts}]}
+            if gen_cfg:
+                body["generationConfig"] = gen_cfg
+            if system and not simplified:
+                body["systemInstruction"] = {"role": "system", "parts": [{"text": system}]}
+            return body
+
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        res = _http_json(url, body, headers={"x-goog-api-key": key}, timeout=timeout)
-        out_parts = res["candidates"][0]["content"]["parts"]
-        text = "".join(p.get("text", "") for p in out_parts if "text" in p and not p.get("thought"))
-        return text or out_parts[-1].get("text", "")
+        try:
+            res = _http_json(url, _build(simplified=False), headers={"x-goog-api-key": key}, timeout=timeout)
+        except urllib.error.HTTPError as exc:
+            if exc.code == 400 and (is_gemma4 or no_temp):
+                res = _http_json(url, _build(simplified=True), headers={"x-goog-api-key": key}, timeout=timeout)
+            else:
+                raise
+        cands = res.get("candidates") or []
+        if not cands or not isinstance(cands[0], dict):
+            raise ValueError("Gemini không trả candidates hợp lệ")
+        out_parts = (cands[0].get("content") or {}).get("parts") or []
+        text = "".join(str(p.get("text") or "") for p in out_parts if isinstance(p, dict) and "text" in p and not p.get("thought"))
+        if not text and out_parts and isinstance(out_parts[-1], dict):
+            text = str(out_parts[-1].get("text") or "")
+        text = _strip_thought_blocks(text)
+        if not text:
+            raise ValueError("Phản hồi Gemini rỗng")
+        return text
 
     def _call_openai_compat(
         self,
@@ -594,17 +1230,19 @@ class FreeLLMRouter:
         if want_json:
             body["format"] = "json"
         res = _http_json(f"{self.ollama_url}/api/chat", body, headers={}, timeout=timeout)
-        return res["message"]["content"]
+        return str((res.get("message") or {}).get("content") or "")
 
     def _build_chain(self, need_vision: bool, high_iq: bool) -> list[dict[str, Any]]:
-        """Build capability-filtered chain: ONLY vision+Vietnamese providers when need_vision=True."""
+        """Build capability-filtered chain: ONLY current free vision+Vietnamese providers when need_vision=True."""
         chain: list[dict[str, Any]] = []
 
-        # 1. Google Gemini Free Tier (verified stable pools first; avoid wasting calls on known-404/quota-dead pools)
-        # The 2.5 endpoints returned 404 on both production runners.
-        gemini_models = ["gemini-3.5-flash-lite"]
-        gemini_models.extend(["gemini-3-flash-preview", "gemini-3.1-flash-lite"] if high_iq
-                             else ["gemini-3.1-flash-lite", "gemini-3-flash-preview"])
+        # 1. Google Gemini Free Tier (current late-2026 free models; 2.5 endpoints returned 404 on production!)
+        # Keep gemini-3.5-flash-lite first (confirmed available on free tier); add gemini-3.8-flash + 3-flash-preview + 3.1-flash-lite.
+        gemini_models = (
+            ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3-flash-preview", "gemini-3.1-flash-lite"]
+            if high_iq
+            else ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3-flash-preview"]
+        )
         if not need_vision:
             gemini_models.extend(["gemma-4-31b-it", "gemma-4-26b-a4b-it"])
         for m in gemini_models:
@@ -613,6 +1251,7 @@ class FreeLLMRouter:
                 if name not in self._dead_providers:
                     chain.append({
                         "name": name,
+                        "key_fp": key_fingerprint(k),
                         "vision": not m.startswith("gemma-"),
                         "vi": True,
                         "max_images": 8,
@@ -630,6 +1269,7 @@ class FreeLLMRouter:
                 if name not in self._dead_providers:
                     chain.append({
                         "name": name,
+                        "key_fp": key_fingerprint(k),
                         "vision": vis,
                         "vi": True,
                         "max_images": max_i,
@@ -650,6 +1290,7 @@ class FreeLLMRouter:
                 if name not in self._dead_providers:
                     chain.append({
                         "name": name,
+                        "key_fp": key_fingerprint(k),
                         "vision": vis,
                         "vi": True,
                         "max_images": max_i,
@@ -668,6 +1309,7 @@ class FreeLLMRouter:
                     if name not in self._dead_providers:
                         chain.append({
                             "name": name,
+                            "key_fp": key_fingerprint(k),
                             "vision": False,
                             "vi": True,
                             "max_images": 0,
@@ -680,6 +1322,7 @@ class FreeLLMRouter:
         if self._ollama_alive():
             chain.append({
                 "name": f"ollama:{self.ollama_vision_model if need_vision else self.ollama_model}",
+                "key_fp": "ollama_local",
                 "vision": need_vision,
                 "vi": True,
                 "max_images": 4,
@@ -715,12 +1358,16 @@ class FreeLLMRouter:
         self.quota.read_state(force=True)
         errors: list[str] = []
         provider_states: dict[str, Any] = {}
-        saw_429 = False
+        breakdown: dict[str, int] = {}
+        live_auth_slots: set[str] = set()
+        live_perm_slots: set[str] = set()
+        saw_429_rpm = False
+        saw_429_rpd = False
         saw_503 = False
+        saw_format = False
         min_retry_after: float | None = None
         earliest_retry_at: float | None = None
 
-        # Bounded retry: up to 2 short inline rounds honoring Retry-After (<= MAX_INLINE_WAIT_SEC), then fail cleanly so caller checkpoints!
         for attempt in range(3):
             now = float(self._clock())
             tried_any = False
@@ -729,72 +1376,112 @@ class FreeLLMRouter:
 
             for entry in chain:
                 name = entry["name"]
+                kfp = str(entry.get("key_fp") or "")
+                slot = _key_slot_of(name)
                 if name in self._dead_providers:
                     continue
-                cooled, until, reason = self.quota.is_cooled_down(name)
+                cooled, until, reason = self.quota.is_cooled_down(name, key_fp=kfp)
                 if cooled:
+                    if reason == "model_404":
+                        breakdown["model_404"] = breakdown.get("model_404", 0) + 1
+                        provider_states[name] = {"state": "model_404"}
+                        continue
                     rem = max(1.0, until - now)
-                    provider_states[name] = {"state": reason, "retry_at_ts": until}
+                    provider_states[name] = {"state": reason, "retry_at_ts": until, "slot": slot}
+                    breakdown[reason] = breakdown.get(reason, 0) + 1
                     errors.append(f"{name}: đang tạm nghỉ ({reason}) đến {_vn_str(until)}")
                     round_retry_secs.append(rem)
-                    if reason == "overloaded":
+                    if reason in ("overloaded", "overloaded_503"):
                         saw_503 = True
+                    elif reason == "quota_rpd_429":
+                        saw_429_rpd = True
                     else:
-                        saw_429 = True
+                        saw_429_rpm = True
                     earliest_retry_at = until if earliest_retry_at is None else min(earliest_retry_at, until)
                     continue
 
                 tried_any = True
                 sub_imgs = _subsample_images(img_paths, entry["max_images"]) if need_vision else []
+                img_bytes_now = sum(p.stat().st_size for p in sub_imgs if p.is_file())
+                self._metrics["api_calls"] += 1
+                self._metrics["prompt_chars"] += len(system) + len(prompt)
+                self._metrics["image_count"] += len(sub_imgs)
+                self._metrics["image_bytes"] += img_bytes_now
                 try:
                     text = entry["fn"](system, prompt, sub_imgs, want_json)
                     if not text or not text.strip():
+                        self._metrics["api_failures"] += 1
+                        breakdown["format_error"] = breakdown.get("format_error", 0) + 1
+                        saw_format = True
                         errors.append(f"{name}: phản hồi rỗng")
                         continue
                     result: Any = text
                     if want_json:
                         parsed = _extract_json(text)
                         result = _coerce_json_dict(parsed) if expect_dict else parsed
-                    self.quota.record_success(name)
+                    self._metrics["api_successes"] += 1
+                    self._metrics["response_chars"] += len(text)
+                    self._metrics["providers_used"][name] = self._metrics["providers_used"].get(name, 0) + 1
+                    self.quota.record_success(name, key_fp=kfp)
                     return result, name
                 except urllib.error.HTTPError as exc:
+                    self._metrics["api_failures"] += 1
                     raw = exc.read(16384).decode("utf-8", errors="replace")
-                    errors.append(f"{name}: HTTP {exc.code}")
-                    if exc.code in (401, 403, 404):
-                        # Dead/unauthorized model on this key — do not retry this model in this run
+                    cls = classify_http_error(exc.code, exc.headers, raw)
+                    ec = cls["error_code"]
+                    rc = cls["reason_code"]
+                    breakdown[ec] = breakdown.get(ec, 0) + 1
+                    errors.append(f"{name}: HTTP {exc.code}" + (f" ({rc})" if rc and rc != f"HTTP_{exc.code}" else ""))
+                    if ec == "auth_401":
+                        live_auth_slots.add(slot)
                         self._dead_providers.add(name)
-                        provider_states[name] = {"state": f"http_{exc.code}"}
-                    elif exc.code == 429:
-                        saw_429 = True
-                        ra = parse_retry_after(exc.headers, raw, default_sec=DEFAULT_429_COOLDOWN_SEC)
-                        u = self.quota.record_failure(name, state="quota_exhausted", cooldown_sec=ra, http_code=429)
-                        provider_states[name] = {"state": "quota_exhausted", "retry_after_sec": ra, "retry_at_ts": u}
-                        round_retry_secs.append(ra)
+                        self.quota.record_failure(name, state="auth_error", error_code="auth_401", cooldown_sec=0.0, http_code=401, reason_code=rc, key_fp=kfp)
+                        provider_states[name] = {"state": "auth_error", "error_code": "auth_401", "slot": slot}
+                    elif ec == "permission_403":
+                        live_perm_slots.add(slot)
+                        self._dead_providers.add(name)
+                        self.quota.record_failure(name, state="permission_error", error_code="permission_403", cooldown_sec=0.0, http_code=403, reason_code=rc, key_fp=kfp)
+                        provider_states[name] = {"state": "permission_error", "error_code": "permission_403", "slot": slot}
+                    elif ec == "model_404":
+                        self._dead_providers.add(name)
+                        self.quota.record_failure(name, state="model_404", error_code="model_404", cooldown_sec=cls["cooldown_sec"], http_code=404, reason_code=rc, key_fp=kfp)
+                        provider_states[name] = {"state": "model_404", "slot": slot}
+                    elif ec in ("quota_rpm_429", "quota_rpd_429"):
+                        if ec == "quota_rpd_429":
+                            saw_429_rpd = True
+                        else:
+                            saw_429_rpm = True
+                        u = self.quota.record_failure(name, state="quota_exhausted", error_code=ec, cooldown_sec=cls["cooldown_sec"], http_code=429, reason_code=rc, key_fp=kfp)
+                        provider_states[name] = {"state": "quota_exhausted", "error_code": ec, "retry_after_sec": cls["cooldown_sec"], "retry_at_ts": u, "slot": slot}
+                        round_retry_secs.append(cls["cooldown_sec"])
                         earliest_retry_at = u if earliest_retry_at is None else min(earliest_retry_at, u)
-                    elif exc.code in (500, 502, 503, 504):
+                    elif ec == "overloaded_503":
                         saw_503 = True
-                        ra = parse_retry_after(exc.headers, raw, default_sec=DEFAULT_503_COOLDOWN_SEC)
-                        u = self.quota.record_failure(name, state="overloaded", cooldown_sec=ra, http_code=exc.code)
-                        provider_states[name] = {"state": "overloaded", "retry_after_sec": ra, "retry_at_ts": u}
-                        round_retry_secs.append(ra)
+                        u = self.quota.record_failure(name, state="overloaded", error_code="overloaded_503", cooldown_sec=cls["cooldown_sec"], http_code=exc.code, reason_code=rc, key_fp=kfp)
+                        provider_states[name] = {"state": "overloaded", "error_code": "overloaded_503", "retry_after_sec": cls["cooldown_sec"], "retry_at_ts": u, "slot": slot}
+                        round_retry_secs.append(cls["cooldown_sec"])
                         earliest_retry_at = u if earliest_retry_at is None else min(earliest_retry_at, u)
                     else:
-                        provider_states[name] = {"state": f"http_{exc.code}"}
+                        provider_states[name] = {"state": ec, "slot": slot}
                 except Exception as exc:
+                    self._metrics["api_failures"] += 1
                     reason = str(exc) if type(exc) is ValueError else type(exc).__name__
+                    ec = "format_error" if isinstance(exc, (ValueError, json.JSONDecodeError)) else "error"
+                    if ec == "format_error":
+                        saw_format = True
+                    breakdown[ec] = breakdown.get(ec, 0) + 1
                     errors.append(f"{name}: {reason[:100]}")
-                    provider_states[name] = {"state": "invalid_response" if isinstance(exc, ValueError) else "error"}
+                    provider_states[name] = {"state": "invalid_response" if isinstance(exc, ValueError) else "error", "slot": slot}
 
             if round_retry_secs:
                 min_retry_after = min(round_retry_secs)
-            # Only perform an inline retry wait if Retry-After is short (<= MAX_INLINE_WAIT_SEC) and attempt < 2!
             if attempt < 2 and round_retry_secs:
                 desired_wait = min(round_retry_secs)
                 if desired_wait <= MAX_INLINE_WAIT_SEC:
                     wait_with_jitter = min(MAX_INLINE_WAIT_SEC, desired_wait + random.uniform(0.5, 2.5))
                     print(
                         f"[LLM] Tạm chờ {wait_with_jitter:.1f}s theo Retry-After/backoff "
-                        f"({'503 quá tải' if saw_503 and not saw_429 else '429/503'}, lần {attempt+1}/2)...",
+                        f"({'503 quá tải' if saw_503 and not (saw_429_rpm or saw_429_rpd) else '429/503'}, lần {attempt+1}/2)...",
                         flush=True,
                     )
                     self._sleep(wait_with_jitter)
@@ -804,44 +1491,63 @@ class FreeLLMRouter:
             break
 
         now_end = float(self._clock())
-        if saw_503 and not saw_429:
+        superseded_slots = live_auth_slots | live_perm_slots
+        other_retryable = any(
+            v.get("slot") not in superseded_slots and ("429" in str(v.get("error_code") or v.get("state") or "") or "503" in str(v.get("error_code") or v.get("state") or "") or v.get("state") in ("quota_exhausted", "overloaded"))
+            for v in provider_states.values()
+        )
+        saw_429 = saw_429_rpm or saw_429_rpd
+        q_scope = "rpd" if (saw_429_rpd and not saw_429_rpm) else ("mixed" if (saw_429_rpd and saw_429_rpm) else ("rpm" if saw_429 else ""))
+        if live_auth_slots and not other_retryable:
+            final_state = "auth_error"
+            rt_ts = 0.0
+        elif live_perm_slots and not other_retryable:
+            final_state = "permission_error"
+            rt_ts = 0.0
+        elif saw_503 and not saw_429:
             final_state = "overloaded"
-            fallback_s = DEFAULT_503_COOLDOWN_SEC
+            rt_ts = earliest_retry_at or (now_end + (min_retry_after or DEFAULT_503_COOLDOWN_SEC))
         elif saw_429:
             final_state = "quota_exhausted"
-            fallback_s = DEFAULT_429_COOLDOWN_SEC
+            rt_ts = earliest_retry_at or (now_end + (min_retry_after or DEFAULT_429_COOLDOWN_SEC))
+        elif saw_format:
+            final_state = "format_error"
+            rt_ts = 0.0
         else:
             final_state = "unverified"
-            fallback_s = 60.0
+            rt_ts = now_end + (min_retry_after or DEFAULT_503_COOLDOWN_SEC)
 
-        retry_at = earliest_retry_at if (earliest_retry_at and earliest_retry_at > now_end) else (now_end + (min_retry_after or fallback_s))
-        retry_sec = max(1.0, retry_at - now_end)
-        kind_lbl = "JSON " if want_json else ""
+        rt_sec = max(0.0, rt_ts - now_end) if rt_ts > 0 else 0.0
+        kind = "JSON" if want_json else "text"
+        wait_part = f", thử lại sau {_vn_str(rt_ts)}" if rt_ts > 0 else ""
         raise LLMUnavailableError(
-            f"Tất cả nguồn AI miễn phí {kind_lbl}hiện không sẵn sàng ({final_state}, thử lại sau {_vn_str(retry_at)}):\n"
-            + "\n".join(errors),
+            f"Tất cả nguồn AI miễn phí {kind} hiện không sẵn sàng ({final_state}{wait_part}):\n" + "\n".join(errors[-8:]),
             state=final_state,
-            retry_after_sec=retry_sec,
-            retry_at_ts=retry_at,
+            retry_after_sec=rt_sec,
+            retry_at_ts=rt_ts,
             provider_states=provider_states,
             errors=errors,
+            error_breakdown=breakdown,
+            quota_scope=q_scope,
         )
 
-    def generate(
+    def generate_text(
         self,
         prompt: str,
+        *,
         system: str = "",
         images: list[str | Path] | None = None,
-        want_json: bool = False,
-        high_iq: bool = True,
+        high_iq: bool = False,
     ) -> tuple[str, str]:
-        return self._run_chain(
-            prompt, system=system, images=images, want_json=want_json, high_iq=high_iq, expect_dict=False
+        res, prov = self._run_chain(
+            prompt, system=system, images=images, want_json=False, high_iq=high_iq, expect_dict=False
         )
+        return str(res), prov
 
     def generate_json(
         self,
         prompt: str,
+        *,
         system: str = "",
         images: list[str | Path] | None = None,
         high_iq: bool = True,
@@ -868,4 +1574,86 @@ def _coerce_json_dict(parsed: Any) -> dict[str, Any]:
             return {"concepts": dicts}
         if dicts:
             return dicts[0]
-    raise ValueError(f"LLM trả JSON không phải object ({type(parsed).__name__})")
+    raise ValueError(f"Expected JSON object, got {type(parsed).__name__}")
+
+
+def _cli_diagnose(args: argparse.Namespace) -> None:
+    """Safe live diagnostic using stock-Python 128px two-colour PNG (0 anime data, 0 secrets printed)."""
+    os.environ["AKAME_OFFLINE_QUOTA"] = "1"
+    from job_coordinator import InMemoryCASStore
+
+    router = FreeLLMRouter(quota_store=SharedQuotaCoordinator(InMemoryCASStore()))
+    report: dict[str, Any] = {
+        "status": router.status(),
+        "discovery": [],
+        "per_model_probe": [],
+        "overall_probe": None,
+    }
+    for idx, k in enumerate(router.gemini_keys, 1):
+        d = router.discover_gemini_models(k)
+        report["discovery"].append({
+            "slot": f"gemini#k{idx}",
+            "key_fp": key_fingerprint(k),
+            "ok": d["ok"],
+            "http_status": d["http_status"],
+            "error_code": d["error_code"],
+            "reason_code": d.get("reason_code", ""),
+            "model_count": len(d.get("models") or []),
+            "sample_models": [m for m in (d.get("models") or []) if any(tok in m for tok in ("gemini-3", "gemini-4", "gemini-helium", "gemma-4"))][:15],
+        })
+
+    # Test each candidate model individually with synthetic PNG + Vietnamese JSON
+    test_candidates = list(router._build_chain(need_vision=True, high_iq=True))
+    # Also probe Gemma 4 31B/26B vision capability explicitly without mutating default chain
+    for idx, k in enumerate(router.gemini_keys, 1):
+        for gm in ("gemma-4-31b-it", "gemma-4-26b-a4b-it"):
+            test_candidates.append({
+                "name": f"gemini:{gm}#k{idx}",
+                "key_fp": key_fingerprint(k),
+                "vision": True,
+                "vi": True,
+                "max_images": 4,
+                "fn": lambda s, p, imgs, j, t=30, k=k, m=gm: router._call_gemini(k, m, s, p, imgs, j, timeout=t),
+            })
+
+    for entry in test_candidates:
+        name = entry["name"]
+        t0 = time.perf_counter()
+        row: dict[str, Any] = {"provider": name, "slot": _key_slot_of(name), "key_fp": entry.get("key_fp", "")}
+        try:
+            ok = _probe_response(entry, True)
+            row.update({"ok": bool(ok), "http_status": 200, "error_code": "none" if ok else "format_error", "latency_sec": round(time.perf_counter() - t0, 2)})
+        except urllib.error.HTTPError as exc:
+            raw = exc.read(16384).decode("utf-8", errors="replace")
+            cls = classify_http_error(exc.code, exc.headers, raw)
+            row.update({
+                "ok": False,
+                "http_status": exc.code,
+                "error_code": cls["error_code"],
+                "reason_code": cls["reason_code"],
+                "quota_scope": cls["quota_scope"],
+                "latency_sec": round(time.perf_counter() - t0, 2),
+            })
+        except Exception as exc:
+            row.update({
+                "ok": False,
+                "http_status": 0,
+                "error_code": type(exc).__name__,
+                "latency_sec": round(time.perf_counter() - t0, 2),
+            })
+        report["per_model_probe"].append(row)
+
+    report["overall_probe"] = router.probe_health(live_probe=True, need_vision=True)
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description="Akame Studio Free LLM Router & Safe Synthetic-Image Diagnostics")
+    sub = ap.add_subparsers(dest="cmd")
+    sub.add_parser("diagnose-providers", help="Run safe synthetic-image + Vietnamese JSON diagnostic across configured providers")
+    ns = ap.parse_args()
+    if ns.cmd == "diagnose-providers":
+        _cli_diagnose(ns)
+    else:
+        r = FreeLLMRouter()
+        print(json.dumps(r.status(), indent=2, ensure_ascii=False))

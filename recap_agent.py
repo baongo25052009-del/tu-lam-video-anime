@@ -622,14 +622,39 @@ def generate_episode_storyboard(
     if on_stage:
         on_stage(2)
     subs = extract_or_transcribe(video_path, work_dir / "subs.json", language=language)
-    sheets = build_accurate_sheet(video_path, work_dir / "sheets", step_sec=16)
+    blackouts = detect_op_ed_blackouts(video_path, dur)
+    bl_str = ", ".join(f"{a:.0f}s..{b:.0f}s" for a, b in blackouts)
+
+    seg_info: dict[str, Any] = {}
+    try:
+        from local_vision import build_compact_sheets
+
+        seg_info = build_compact_sheets(
+            video_path,
+            work_dir,
+            duration=dur,
+            ep_num=ep_num,
+            edit_version=EDIT_VERSION,
+            blackouts=blackouts,
+            subs=subs,
+            step_sec=16,
+            max_kept_frames=72,
+        )
+        sheets = list(seg_info.get("sheet_paths") or [])
+        if seg_info.get("pruned_duplicates") or seg_info.get("cache_hit"):
+            print(
+                f"[LOCAL_VISION ep{ep_num:02d}] frames={seg_info.get('kept_frame_count')}/{seg_info.get('raw_frame_count')} "
+                f"(lọc trùng {seg_info.get('pruned_duplicates', 0)}, cache_hit={seg_info.get('cache_hit')}, "
+                f"sheets={len(sheets)}, bytes={seg_info.get('total_sheet_bytes', 0)})",
+                flush=True,
+            )
+    except Exception:
+        sheets = build_accurate_sheet(video_path, work_dir / "sheets", step_sec=16)
 
     selected_subs = subs
     if len(subs) > 450:
         selected_subs = [subs[round(i * (len(subs) - 1) / 449)] for i in range(450)]
     sub_lines = "\n".join(f"[{int(s['start'])}s] {s['text']}" for s in selected_subs)
-    blackouts = detect_op_ed_blackouts(video_path, dur)
-    bl_str = ", ".join(f"{a:.0f}s..{b:.0f}s" for a, b in blackouts)
 
     try:
         _save_storyboard(ctx_path, {
@@ -640,6 +665,8 @@ def generate_episode_storyboard(
             "is_opening_ep": is_opening_ep,
             "sheet_count": len(sheets),
             "sub_count": len(subs),
+            "pruned_duplicates": int(seg_info.get("pruned_duplicates") or 0),
+            "total_sheet_bytes": int(seg_info.get("total_sheet_bytes") or 0),
         })
     except Exception:
         pass
@@ -909,28 +936,41 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
     eff_router = router or FreeLLMRouter()
     any_resynthed = False
 
-    def _tighten_text_for_footage(n_beat: int, beat: dict[str, Any], avail_spans: list[tuple[float, float]], target_sec: float, max_words: int, sub_rows: list[dict]) -> str:
+    def _tighten_text_for_footage(
+        n_beat: int,
+        beat: dict[str, Any],
+        avail_spans: list[tuple[float, float]],
+        target_sec: float,
+        max_words: int,
+        sub_rows: list[dict],
+        evidence_img: Path | None = None,
+    ) -> str:
         orig_text = str(beat.get("text") or "").strip()
         dlg = [
             str(s.get("text") or "")
             for s in (sub_rows or [])
             if any(float(s.get("start", 0)) < hi and float(s.get("end", float(s.get("start", 0)) + 1)) > lo for lo, hi in avail_spans)
         ]
-        # Try LLM evidence-grounded condensation first when router is ready
+        # Try LLM evidence-grounded condensation using the actual evidence sheet image + dialogue
         try:
             if eff_router.status().get("ready"):
                 prompt = (
                     f"Rút gọn duy nhất đoạn lời kể sau xuống TỐI ĐA {max_words} từ tiếng Việt "
                     f"(đọc gọn trong ~{target_sec:.1f} giây) để khớp sát lượng cảnh thật còn lại ({sum(b-a for a,b in avail_spans):.1f}s), "
-                    "giữ đúng nhân vật, hành động, hệ quả và kết câu trọn ý (KHÔNG ngắt lửng, KHÔNG bịa tình tiết, KHÔNG dùng từ cấm).\n"
+                    "giữ đúng nhân vật, hành động, đồ vật, hệ quả thấy trong ảnh bằng chứng và kết câu trọn ý "
+                    "(KHÔNG ngắt lửng, KHÔNG bịa tình tiết, KHÔNG chen câu nói với khán giả hay đùa gượng lúc cao trào).\n"
                     f"Lời gốc: {orig_text}\n"
                     f"Thoại gốc tại cảnh: {' '.join(dlg)[:500]}\n"
                     'Trả về ĐÚNG JSON: {"text": "..."}'
                 )
-                res_j, _ = eff_router.generate_json(prompt, high_iq=False)
+                imgs = [evidence_img] if (evidence_img is not None and Path(evidence_img).is_file()) else None
+                res_j, _ = eff_router.generate_json(prompt, images=imgs, high_iq=False)
                 cand_txt = _soften_sensitive_vi(re.sub(r"\s{2,}", " ", BANNED_RE.sub("", str(res_j.get("text") or ""))).strip())
                 if cand_txt and 4 <= len(cand_txt.split()) <= max_words + 2:
-                    return cand_txt
+                    if not (_CLIMAX_CUE_RE.search(cand_txt) and _INAPPROPRIATE_JOKE_RE.search(cand_txt)):
+                        if cand_txt[-1] not in ".!?…\"'”)":
+                            cand_txt += "."
+                        return cand_txt
         except Exception:
             pass
         # Deterministic sentence-preserving fallback (never cuts mid-word or leaves dangling clause)
@@ -945,18 +985,30 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
             wc += sw
         if picked and wc <= max_words:
             return " ".join(picked)
-        words = orig_text.split()[:max(6, max_words)]
+        words = orig_text.split()[:max(5, max_words)]
         joined = " ".join(words).rstrip(",;:-—")
         if joined and joined[-1] not in ".!?…":
             joined += "."
         return joined
 
-    def _resynth_beat_cb(n_beat: int, beat: dict[str, Any], avail_spans: list[tuple[float, float]], target_sec: float, max_words: int, sub_rows: list[dict]):
+    def _resynth_beat_cb(
+        n_beat: int,
+        beat: dict[str, Any],
+        avail_spans: list[tuple[float, float]],
+        target_sec: float,
+        max_words: int,
+        sub_rows: list[dict],
+        evidence_img: Path | None = None,
+    ):
         nonlocal any_resynthed
-        budget_words = max(6, int(max_words))
-        for shrink_round in range(3):
-            new_txt = _tighten_text_for_footage(n_beat, beat, avail_spans, target_sec, budget_words, sub_rows)
-            phrases_new = narration_phrases(new_txt) or [new_txt]
+        avail_total = sum(b - a for a, b in avail_spans)
+        budget_words = max(5, int(max_words))
+        best_candidate = None
+        for shrink_round in range(4):
+            new_txt = _tighten_text_for_footage(
+                n_beat, beat, avail_spans, target_sec, budget_words, sub_rows, evidence_img=evidence_img
+            )
+            phrases_new = [new_txt] if shrink_round >= 2 else (narration_phrases(new_txt) or [new_txt])
             rows_new = []
             tot_dur = 0.0
             for j, phr in enumerate(phrases_new, 1):
@@ -971,11 +1023,15 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
                     "audio_file": str(wp),
                     "audio_dur": round(d_sec, 3),
                 })
-            avail_total = sum(b - a for a, b in avail_spans)
-            if tot_dur * 0.75 <= avail_total or shrink_round == 2:
+            best_candidate = (phrases_new, rows_new, tot_dur)
+            # Strictly verify total duration satisfies _fit_phrases 0.74 floor with safety margin
+            if tot_dur * 0.74 <= avail_total - 0.04:
                 any_resynthed = True
                 return phrases_new, rows_new
-            budget_words = max(5, int(budget_words * 0.72))
+            budget_words = max(4, int(budget_words * 0.68))
+        if best_candidate and best_candidate[2] * 0.74 <= avail_total:
+            any_resynthed = True
+            return best_candidate[0], best_candidate[1]
         return None
 
     matched = match_storyboard(
@@ -1659,7 +1715,7 @@ def _yt_upload_raw(
 
 
 def humanize_error_vi(raw_err: str, step_name: str = "") -> str:
-    """Convert raw technical exception text into a short plain-Vietnamese explanation."""
+    """Convert raw technical exception text into a precise plain-Vietnamese explanation (separating 401/403/404/429/503/JSON)."""
     s = str(raw_err or "")
     low = s.lower()
     low_clean = low.replace("private copyright pre-check", "")
@@ -1675,18 +1731,33 @@ def humanize_error_vi(raw_err: str, step_name: str = "") -> str:
         return f"Đã dừng{where} vì phiên kết nối YouTube bị lỗi hoặc đã hết hạn. Hãy chạy Agent tự sửa lỗi hoặc cập nhật lại mã YouTube."
     if any(k in low_clean for k in ("uploadlimitexceeded", "quotaexceeded", "exceeded the number of videos")):
         return f"Đã dừng{where} vì kênh YouTube đã đạt giới hạn đăng video trong ngày (hệ thống tự giữ lại bản dựng 2K)."
-    if any(k in low_clean for k in ("503", "high demand", "overloaded", "unavailable")):
-        return f"Đã dừng{where} vì dịch vụ AI miễn phí đang quá tải (503). Đã lưu tiến độ để chờ thử lại."
-    if any(k in low_clean for k in ("429", "resource_exhausted", "hết hạn mức", "rate limit", "quota")):
-        return f"Đã dừng{where} vì hết hạn mức AI miễn phí (429). Đã lưu tiến độ để chờ hạn mức hồi phục."
+
+    # Separate 401 auth & 403 permission FIRST — NEVER mask auth errors behind 429!
+    if any(k in low_clean for k in ("auth_401", "auth_error", "http 401", "unauthenticated", "api_key_invalid", "api_key_expired")):
+        return f"Đã dừng{where} vì lỗi xác thực khóa AI (HTTP 401) — cần kiểm tra/cập nhật secret ngay, không chờ hẹn mức."
+    if any(k in low_clean for k in ("permission_403", "permission_error", "http 403", "permission_denied", "api_key_service_blocked")):
+        return f"Đã dừng{where} vì khóa AI bị từ chối quyền truy cập (HTTP 403) — cần kiểm tra quyền API trên dự án."
+
+    ai_causes: list[str] = []
+    if any(k in low_clean for k in ("model_404", "http 404", "not_found", "is no longer available")):
+        ai_causes.append("model AI ngừng hỗ trợ (404)")
+    if any(k in low_clean for k in ("quota_rpd_429", "rpd_429", "requestsperday", "perday", "hạn mức theo ngày")):
+        ai_causes.append("hết hạn mức ngày (429 RPD)")
+    elif any(k in low_clean for k in ("quota_rpm_429", "rpm_429", "429", "resource_exhausted", "hết hạn mức", "rate limit")):
+        ai_causes.append("chạm hạn mức phút (429 RPM)")
+    if any(k in low_clean for k in ("overloaded_503", "http 503", "503", "high demand", "overloaded", "service unavailable")):
+        ai_causes.append("quá tải tạm thời (503)")
+    if any(k in low_clean for k in ("format_error", "expecting value", "jsondecodeerror", "phản hồi rỗng", "không phải json", "thiếu đối tượng json")):
+        ai_causes.append("phản hồi AI rỗng hoặc sai JSON")
+    if ai_causes:
+        return f"Đã dừng{where} do nguồn AI: {', '.join(ai_causes)}. Đã giữ tiến độ hợp lệ để nối tiếp."
+
     if any(k in low_clean for k in ("copyrightblockederror", "blocked_vn", "blocked_some", "region_blocked", "bản quyền", "content id")):
         return f"YouTube báo giới hạn lãnh thổ hoặc cảnh báo bản quyền{where} — mở mục Kiểm tra trong YouTube Studio để xem chi tiết."
     if any(k in low_clean for k in ("lease", "giữ chỗ", "đang được máy")):
         return f"Đã dừng{where} vì bộ phim này đang có máy khác giữ chỗ xử lý (chống trùng lặp)."
     if any(k in low_clean for k in ("không tải được", "không tìm thấy", "seeders", "aria2")):
         return f"Đã dừng{where} vì chưa tải đủ nguồn phim cho khoảng tập đã chọn."
-    if any(k in low_clean for k in ("401", "403", "unauthorized", "api_key")):
-        return f"Đã dừng{where} vì khóa AI hoặc quyền kết nối đã hết hạn."
     if "timeout" in low_clean or "timed out" in low_clean:
         return f"Đã dừng{where} do kết nối quá thời gian chờ."
     return f"Đã dừng{where} do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật."

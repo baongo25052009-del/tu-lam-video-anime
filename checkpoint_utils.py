@@ -69,6 +69,17 @@ def stable_checkpoint_id(
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
 
 
+def file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with Path(path).open("rb") as fh:
+        while True:
+            chunk = fh.read(1024 * 1024)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def build_cache_keys(
     *,
     server_slot: int,
@@ -82,7 +93,7 @@ def build_cache_keys(
     series_key: str = "",
     run_id: str = "0",
 ) -> dict[str, str]:
-    """Return both v2 unified cache keys (range + series prefix) and legacy read-only fallback prefixes."""
+    """Return separated v2 completed-episode keys, v2 draft-only keys, and legacy read-only fallback prefixes."""
     ep_s = str(int(ep_start or 1))
     ep_e = str(int(ep_end or 0))
     sid = stable_checkpoint_id(
@@ -93,6 +104,9 @@ def build_cache_keys(
     prefix = f"akame-ckpt-v2-c{server_slot}-{sid}-" if sid else ""
     range_prefix = f"{prefix}e{ep_s}-{ep_e}-" if prefix else ""
     full_key = f"{range_prefix}{run_id}" if range_prefix else ""
+    draft_prefix = f"akame-ckpt-v2-draft-c{server_slot}-{sid}-" if sid else ""
+    draft_range_prefix = f"{draft_prefix}e{ep_s}-{ep_e}-" if draft_prefix else ""
+    draft_full_key = f"{draft_range_prefix}{run_id}" if draft_range_prefix else ""
     an_low = (anime or "").strip().lower()
     legacy_slug = hashlib.md5(f"{an_low}|{ep_s}|{ep_e}".encode("utf-8")).hexdigest()[:12]
     legacy_slug_all = hashlib.md5(f"{an_low}|{ep_s}|0".encode("utf-8")).hexdigest()[:12]
@@ -103,6 +117,9 @@ def build_cache_keys(
         "cache_prefix": prefix,
         "cache_range_prefix": range_prefix,
         "cache_key": full_key,
+        "draft_cache_prefix": draft_prefix,
+        "draft_cache_range_prefix": draft_range_prefix,
+        "draft_cache_key": draft_full_key,
         "legacy_cache_prefix": legacy_prefix,
         "legacy_cache_prefix_all": legacy_prefix_all,
     }
@@ -201,26 +218,177 @@ def _copy_if_newer(src: Path, dst: Path) -> None:
     tmp.replace(dst)
 
 
+_WORK_SYNC_FILES = (
+    "storyboard.json",
+    "storyboard_timed.json",
+    "storyboard_draft.json",
+    "storyboard_context.json",
+    "subs.json",
+    "segment_analysis.json",
+    "ep_metrics.json",
+    "audio_audit.json",
+    "frame_alignment.json",
+    "qa_report.json",
+)
+
+_DRAFT_SYNC_FILES = (
+    "storyboard.json",
+    "storyboard_timed.json",
+    "storyboard_draft.json",
+    "storyboard_context.json",
+    "subs.json",
+    "segment_analysis.json",
+    "ep_metrics.json",
+)
+
+
 def sync_episode_to_ckpt(proj: Path, ckpt_dir: Path, ep_num: int) -> None:
-    """Mirror verified episode MP4 + storyboard/subs artifacts into the unified checkpoint directory."""
+    """Mirror verified episode MP4 + storyboard/subs/analysis artifacts into the unified checkpoint directory."""
     src_mp4 = proj / "out" / f"ep{ep_num:02d}_final.mp4"
     if src_mp4.is_file():
         _copy_if_newer(src_mp4, ckpt_dir / "out" / src_mp4.name)
     ep_work = proj / "work" / f"ep{ep_num:02d}"
     if ep_work.is_dir():
-        for fname in (
-            "storyboard.json",
-            "storyboard_timed.json",
-            "storyboard_draft.json",
-            "storyboard_context.json",
-            "subs.json",
-            "audio_audit.json",
-            "frame_alignment.json",
-            "qa_report.json",
-        ):
+        for fname in _WORK_SYNC_FILES:
             fp = ep_work / fname
             if fp.is_file():
                 _copy_if_newer(fp, ckpt_dir / "work" / f"ep{ep_num:02d}" / fname)
+
+
+def sync_draft_to_ckpt(
+    proj: Path,
+    draft_dir: Path,
+    ep_num: int,
+    *,
+    anime_name: str = "",
+    anilist_id: int | None = None,
+    series_key: str = "",
+    source_mode: str = "search",
+    urls_sha: str = "",
+    edit_version: int = EDIT_VERSION,
+) -> bool:
+    """Mirror ONLY lightweight draft/ASR/segment_analysis files into isolated draft_dir (never touches completed-ep ckpt)."""
+    ep_work = Path(proj) / "work" / f"ep{ep_num:02d}"
+    draft_dir = Path(draft_dir)
+    copied = False
+    if ep_work.is_dir():
+        for fname in _DRAFT_SYNC_FILES:
+            fp = ep_work / fname
+            if fp.is_file():
+                _copy_if_newer(fp, draft_dir / "work" / f"ep{ep_num:02d}" / fname)
+                copied = True
+    if not copied:
+        return False
+
+    draft_eps: set[int] = {int(ep_num)}
+    mf = draft_dir / "draft_manifest.json"
+    if mf.is_file():
+        try:
+            old = json.loads(mf.read_text(encoding="utf-8"))
+            if isinstance(old, dict) and str(old.get("series_key") or "") == str(series_key):
+                for e in (old.get("draft_eps") or []):
+                    if re.fullmatch(r"[1-9][0-9]{0,5}", str(e)):
+                        draft_eps.add(int(e))
+        except Exception:
+            pass
+    payload = {
+        "kind": "draft_only",
+        "anime": anime_name,
+        "anilist_id": anilist_id,
+        "series_key": series_key,
+        "source_mode": source_mode,
+        "urls_sha": urls_sha,
+        "edit_version": int(edit_version),
+        "draft_eps": sorted(draft_eps),
+        "saved_at": _vn_now_str(),
+    }
+    draft_dir.mkdir(parents=True, exist_ok=True)
+    tmp = draft_dir / "draft_manifest.json.tmp"
+    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp.replace(mf)
+    return True
+
+
+def verify_draft_dir(
+    draft_dir: Path,
+    *,
+    series_key: str,
+    source_mode: str,
+    edit_version: int,
+    urls_sha: str = "",
+    selected_eps: list[int] | None = None,
+    anime_name: str = "",
+) -> dict[str, Any]:
+    """Verify isolated draft_dir provenance before reusing partial ASR/segment/storyboard drafts."""
+    draft_dir = Path(draft_dir)
+    mf = draft_dir / "draft_manifest.json"
+    if not mf.is_file():
+        return {"valid": False, "draft_eps": [], "reason": "Chưa có draft_manifest.json"}
+    try:
+        data = json.loads(mf.read_text(encoding="utf-8"))
+    except Exception:
+        return {"valid": False, "draft_eps": [], "reason": "draft_manifest.json bị hỏng"}
+    if not isinstance(data, dict):
+        return {"valid": False, "draft_eps": [], "reason": "draft_manifest.json sai định dạng"}
+
+    mf_skey = str(data.get("series_key") or "")
+    skey_match = (mf_skey == str(series_key))
+    if not skey_match:
+        both_anilist = mf_skey.startswith("anilist:") and str(series_key).startswith("anilist:")
+        if not both_anilist and anime_name and data.get("anime"):
+            skey_match = canonical_series_key(str(data.get("anime") or "")) == canonical_series_key(anime_name)
+    if not skey_match:
+        return {"valid": False, "draft_eps": [], "reason": "Bản nháp thuộc bộ phim/mùa khác"}
+    if str(data.get("source_mode") or "") != str(source_mode):
+        return {"valid": False, "draft_eps": [], "reason": "Bản nháp khác chế độ nguồn"}
+    if source_mode == "links" and urls_sha and str(data.get("urls_sha") or "") != urls_sha:
+        return {"valid": False, "draft_eps": [], "reason": "Bản nháp khác danh sách link tay"}
+    if str(data.get("edit_version") or 0) != str(edit_version):
+        return {"valid": False, "draft_eps": [], "reason": "Bản nháp khác phiên bản dựng cảnh"}
+
+    allowed = set(selected_eps) if selected_eps else None
+    found_eps: list[int] = []
+    work_root = draft_dir / "work"
+    if work_root.is_dir():
+        for ep_d in sorted(work_root.glob("ep*")):
+            if not ep_d.is_dir() or not re.fullmatch(r"ep[0-9]+", ep_d.name):
+                continue
+            ep = int(ep_d.name[2:])
+            if allowed is not None and ep not in allowed:
+                continue
+            if any((ep_d / fn).is_file() for fn in _DRAFT_SYNC_FILES):
+                found_eps.append(ep)
+    return {
+        "valid": len(found_eps) > 0,
+        "draft_eps": sorted(found_eps),
+        "manifest": data,
+        "reason": "" if found_eps else "Không có tệp bản nháp hợp lệ",
+    }
+
+
+def restore_draft_into_proj(draft_dir: Path, proj: Path, *, selected: set[int] | None = None) -> list[int]:
+    """Copy verified partial draft files from draft_dir into working proj without touching completed MP4s."""
+    restored: list[int] = []
+    work_src = Path(draft_dir) / "work"
+    if not work_src.is_dir():
+        return restored
+    for ep_d in sorted(work_src.glob("ep*")):
+        if not ep_d.is_dir() or not re.fullmatch(r"ep[0-9]+", ep_d.name):
+            continue
+        ep = int(ep_d.name[2:])
+        if selected is not None and ep not in selected:
+            continue
+        any_copied = False
+        for fname in _DRAFT_SYNC_FILES:
+            fp = ep_d / fname
+            if fp.is_file():
+                dst = Path(proj) / "work" / ep_d.name / fname
+                if not dst.exists():
+                    _copy_if_newer(fp, dst)
+                    any_copied = True
+        if any_copied:
+            restored.append(ep)
+    return sorted(restored)
 
 
 def restore_ckpt_into_proj(ckpt_dir: Path, proj: Path, *, verified: set[int] | None = None,
@@ -261,18 +429,30 @@ def verify_checkpoint_dir(
     min_duration_sec: float = 5.0,
     anime_name: str = "",
 ) -> dict[str, Any]:
-    """Strictly verify checkpoint_manifest.json + ffprobe integrity of every claimed epNN_final.mp4."""
+    """Strictly verify checkpoint_manifest.json + SHA-256 + ffprobe integrity of every claimed epNN_final.mp4."""
     ckpt_dir = Path(ckpt_dir)
     mf = ckpt_dir / "checkpoint_manifest.json"
     if not mf.is_file():
-        return {"valid": False, "done_eps": [], "rejected_eps": {}, "reason": "Chưa có checkpoint_manifest.json"}
+        return {
+            "valid": False, "has_drafts": False, "checkpoint_kind": "none",
+            "done_eps": [], "draft_eps": [], "rejected_eps": {},
+            "reason": "Chưa có checkpoint_manifest.json",
+        }
     try:
         data = json.loads(mf.read_text(encoding="utf-8"))
     except Exception:
-        return {"valid": False, "done_eps": [], "rejected_eps": {}, "reason": "checkpoint_manifest.json bị hỏng"}
+        return {
+            "valid": False, "has_drafts": False, "checkpoint_kind": "none",
+            "done_eps": [], "draft_eps": [], "rejected_eps": {},
+            "reason": "checkpoint_manifest.json bị hỏng",
+        }
 
     if not isinstance(data, dict) or not isinstance(data.get("done_eps", []), list):
-        return {"valid": False, "done_eps": [], "rejected_eps": {}, "reason": "Mốc lưu sai định dạng"}
+        return {
+            "valid": False, "has_drafts": False, "checkpoint_kind": "none",
+            "done_eps": [], "draft_eps": [], "rejected_eps": {},
+            "reason": "Mốc lưu sai định dạng",
+        }
     mf_skey = str(data.get("series_key") or "")
     skey_match = (mf_skey == str(series_key))
     if not skey_match:
@@ -281,15 +461,32 @@ def verify_checkpoint_dir(
         if not both_anilist and anime_name and data.get("anime"):
             skey_match = canonical_series_key(str(data.get("anime") or "")) == canonical_series_key(anime_name)
     if not skey_match:
-        return {"valid": False, "done_eps": [], "rejected_eps": {}, "reason": "Checkpoint thuộc bộ phim/mùa khác"}
+        return {
+            "valid": False, "has_drafts": False, "checkpoint_kind": "none",
+            "done_eps": [], "draft_eps": [], "rejected_eps": {},
+            "reason": "Checkpoint thuộc bộ phim/mùa khác",
+        }
     if str(data.get("source_mode") or "") != str(source_mode):
-        return {"valid": False, "done_eps": [], "rejected_eps": {}, "reason": "Checkpoint khác chế độ nguồn (link tay vs tìm tên)"}
+        return {
+            "valid": False, "has_drafts": False, "checkpoint_kind": "none",
+            "done_eps": [], "draft_eps": [], "rejected_eps": {},
+            "reason": "Checkpoint khác chế độ nguồn (link tay vs tìm tên)",
+        }
     if source_mode == "links" and urls_sha and str(data.get("urls_sha") or "") != urls_sha:
-        return {"valid": False, "done_eps": [], "rejected_eps": {}, "reason": "Danh sách link tay khác với checkpoint"}
+        return {
+            "valid": False, "has_drafts": False, "checkpoint_kind": "none",
+            "done_eps": [], "draft_eps": [], "rejected_eps": {},
+            "reason": "Danh sách link tay khác với checkpoint",
+        }
     if str(data.get("edit_version") or 0) != str(edit_version):
-        return {"valid": False, "done_eps": [], "rejected_eps": {}, "reason": "Phiên bản dựng cảnh đã thay đổi"}
+        return {
+            "valid": False, "has_drafts": False, "checkpoint_kind": "none",
+            "done_eps": [], "draft_eps": [], "rejected_eps": {},
+            "reason": "Phiên bản dựng cảnh đã thay đổi",
+        }
 
     allowed_eps = set(selected_eps) if selected_eps else None
+    ep_hashes = data.get("episode_hashes") if isinstance(data.get("episode_hashes"), dict) else {}
     verified_eps: list[int] = []
     rejected_eps: dict[int, str] = {}
     out_dir = ckpt_dir / "out"
@@ -298,20 +495,44 @@ def verify_checkpoint_dir(
             continue
         mp4 = out_dir / f"ep{ep:02d}_final.mp4"
         chk = verify_mp4_integrity(mp4, min_duration_sec=min_duration_sec)
-        if chk["ok"]:
-            verified_eps.append(ep)
-        else:
+        if not chk["ok"]:
             rejected_eps[ep] = str(chk.get("reason") or "MP4 không hợp lệ")
+            continue
+        expected_sha = str(ep_hashes.get(str(ep)) or ep_hashes.get(ep) or "").strip().lower()
+        if expected_sha:
+            try:
+                actual_sha = file_sha256(mp4).lower()
+            except Exception as exc:
+                rejected_eps[ep] = f"Không tính được SHA-256 MP4: {str(exc)[:80]}"
+                continue
+            if actual_sha != expected_sha:
+                rejected_eps[ep] = "SHA-256 MP4 không khớp mốc lưu (nghi hỏng/bị sửa)"
+                continue
+        verified_eps.append(ep)
 
-    has_drafts = any((ckpt_dir / "work").glob("ep*/storyboard*.json")) if (ckpt_dir / "work").is_dir() else False
+    draft_eps: list[int] = []
+    work_root = ckpt_dir / "work"
+    if work_root.is_dir():
+        for ep_d in sorted(work_root.glob("ep*")):
+            if not ep_d.is_dir() or not re.fullmatch(r"ep[0-9]+", ep_d.name):
+                continue
+            ep_n = int(ep_d.name[2:])
+            if allowed_eps is not None and ep_n not in allowed_eps:
+                continue
+            if any((ep_d / fn).is_file() for fn in _DRAFT_SYNC_FILES):
+                draft_eps.append(ep_n)
+    has_drafts = len(draft_eps) > 0
+    ckpt_kind = "episodes" if verified_eps else ("draft_only" if has_drafts else "none")
     return {
         "valid": len(verified_eps) > 0,
         "has_drafts": has_drafts,
+        "checkpoint_kind": ckpt_kind,
         "done_eps": verified_eps,
+        "draft_eps": sorted(draft_eps),
         "rejected_eps": rejected_eps,
         "manifest": data,
         "reason": "" if verified_eps else (
-            f"Các tập trong mốc lưu không vượt qua kiểm tra ffprobe: {rejected_eps}" if rejected_eps else "Chưa có tập hoàn tất hợp lệ"
+            f"Các tập trong mốc lưu không vượt qua kiểm tra toàn vẹn: {rejected_eps}" if rejected_eps else "Chưa có tập hoàn tất hợp lệ"
         ),
     }
 
@@ -396,7 +617,7 @@ def migrate_legacy_checkpoint(
         _copy_if_newer(mp4, ckpt_dir / "out" / mp4.name)
         ep_w = legacy_work / f"ep{ep:02d}"
         if ep_w.is_dir():
-            for fn in ("storyboard.json", "storyboard_timed.json", "subs.json", "audio_audit.json", "frame_alignment.json"):
+            for fn in _WORK_SYNC_FILES:
                 fp = ep_w / fn
                 if fp.is_file():
                     _copy_if_newer(fp, ckpt_dir / "work" / f"ep{ep:02d}" / fn)
@@ -405,7 +626,15 @@ def migrate_legacy_checkpoint(
     if not valid_eps:
         return {"migrated": False, "done_eps": [], "skipped": skipped, "reason": "Không có tập nào từ cache cũ đạt đủ điều kiện xác minh."}
 
-    combined = existing.union(valid_eps)
+    combined = sorted(existing.union(valid_eps))
+    ep_hashes: dict[str, str] = {}
+    for ep in combined:
+        cand_mp4 = ckpt_dir / "out" / f"ep{ep:02d}_final.mp4"
+        if cand_mp4.is_file():
+            try:
+                ep_hashes[str(ep)] = file_sha256(cand_mp4)
+            except Exception:
+                pass
     manifest = {
         "anime": anime_name,
         "anilist_id": anilist_id,
@@ -414,9 +643,10 @@ def migrate_legacy_checkpoint(
         "urls_sha": urls_sha,
         "edit_version": int(edit_version),
         "selected_eps": list(selected_eps),
-        "done_eps": sorted(combined),
+        "done_eps": combined,
+        "episode_hashes": ep_hashes,
         "missing_eps": [],
-        "remaining_eps": [e for e in selected_eps if e not in combined],
+        "remaining_eps": [e for e in selected_eps if e not in set(combined)],
         "migrated_from_legacy": True,
         "saved_at": _vn_now_str(),
     }
@@ -433,28 +663,73 @@ def inspect_run_outputs(
     stage_dir: Path,
     *,
     default_cache_key: str = "",
+    draft_dir: Path | None = None,
+    default_draft_cache_key: str = "",
     min_duration_sec: float = 2.0,
 ) -> dict[str, Any]:
-    """Shell-safe inspection of paused state, checkpoint files, preview MP4, and rescue MP4.
+    """Shell-safe inspection of paused state, completed-ep checkpoint, isolated draft cache, preview MP4, and rescue MP4.
 
-    Replaces broken `hashFiles('/tmp/...')` expressions in GitHub Actions!
+    CRITICAL: `has_checkpoint` (`has_ep_checkpoint`) is True ONLY when >=1 real ffprobe-verified episode MP4
+    exists in ckpt_dir/out/ so a 0-episode failure can NEVER pollute the completed-episode cache namespace!
     """
     work_dir, ckpt_dir, stage_dir = Path(work_dir), Path(ckpt_dir), Path(stage_dir)
-    has_paused = (work_dir / ".checkpoint_paused").is_file() or (ckpt_dir / ".checkpoint_paused").is_file()
+    draft_path = Path(draft_dir) if draft_dir else None
+    has_paused = (
+        (work_dir / ".checkpoint_paused").is_file()
+        or (ckpt_dir / ".checkpoint_paused").is_file()
+        or bool(draft_path and (draft_path / ".checkpoint_paused").is_file())
+    )
 
-    # Check resolved cache key (important for auto_pick where anime was empty at workflow prep!)
+    # Check resolved cache keys (important for auto_pick where anime was empty at workflow prep!)
     resolved_cache_key = default_cache_key
+    resolved_draft_cache_key = default_draft_cache_key
     resolved_file = work_dir / ".resolved_ckpt.json"
     if resolved_file.is_file():
         try:
             rd = json.loads(resolved_file.read_text(encoding="utf-8"))
             if rd.get("cache_key"):
                 resolved_cache_key = str(rd["cache_key"])
+            if rd.get("draft_cache_key"):
+                resolved_draft_cache_key = str(rd["draft_cache_key"])
         except Exception:
             pass
 
-    has_ckpt_manifest = (ckpt_dir / "checkpoint_manifest.json").is_file()
-    has_ckpt_files = has_ckpt_manifest or any((ckpt_dir / "work").glob("ep*/storyboard*.json")) if (ckpt_dir / "work").is_dir() else has_ckpt_manifest
+    # Strictly count verified completed episode MP4s inside ckpt_dir!
+    verified_done_eps: list[int] = []
+    mf_path = ckpt_dir / "checkpoint_manifest.json"
+    if mf_path.is_file():
+        try:
+            mf_data = json.loads(mf_path.read_text(encoding="utf-8"))
+            ep_hashes = mf_data.get("episode_hashes") if isinstance(mf_data.get("episode_hashes"), dict) else {}
+            claimed = sorted({int(e) for e in (mf_data.get("done_eps") or []) if re.fullmatch(r"[1-9][0-9]{0,5}", str(e))})
+            for ep in claimed:
+                mp4 = ckpt_dir / "out" / f"ep{ep:02d}_final.mp4"
+                if not mp4.is_file():
+                    continue
+                chk = verify_mp4_integrity(mp4, min_duration_sec=min_duration_sec)
+                if not chk["ok"]:
+                    continue
+                exp_sha = str(ep_hashes.get(str(ep)) or "").strip().lower()
+                if exp_sha and file_sha256(mp4).lower() != exp_sha:
+                    continue
+                verified_done_eps.append(ep)
+        except Exception:
+            verified_done_eps = []
+
+    has_ep_checkpoint = bool(len(verified_done_eps) >= 1 and resolved_cache_key)
+
+    # Check isolated draft cache directory (0-episode partial scripts / ASR / segment analysis)
+    has_draft_files = False
+    if draft_path is not None and draft_path.is_dir():
+        if (draft_path / "draft_manifest.json").is_file():
+            w_sub = draft_path / "work"
+            has_draft_files = w_sub.is_dir() and any(
+                (ep_d / fn).is_file()
+                for ep_d in w_sub.glob("ep*") if ep_d.is_dir()
+                for fn in _DRAFT_SYNC_FILES
+            )
+    has_draft_checkpoint = bool(has_draft_files and resolved_draft_cache_key)
+    ckpt_kind = "episodes" if has_ep_checkpoint else ("draft_only" if has_draft_checkpoint else "none")
 
     # Preview verification: read real video filename from preview_result.json (NOT hardcoded video.mp4!)
     has_preview = False
@@ -497,7 +772,12 @@ def inspect_run_outputs(
 
     return {
         "has_paused": has_paused,
-        "has_checkpoint": bool(has_ckpt_files and resolved_cache_key),
+        "has_checkpoint": has_ep_checkpoint,
+        "has_ep_checkpoint": has_ep_checkpoint,
+        "done_eps_count": len(verified_done_eps),
+        "has_draft_checkpoint": has_draft_checkpoint,
+        "draft_cache_key": resolved_draft_cache_key,
+        "checkpoint_kind": ckpt_kind,
         "has_preview": has_preview,
         "preview_video": preview_video,
         "has_rescue": has_rescue,
@@ -513,8 +793,10 @@ def main() -> None:
     p_ins = sub.add_parser("inspect-artifacts")
     p_ins.add_argument("--workdir", required=True)
     p_ins.add_argument("--ckpt-dir", required=True)
+    p_ins.add_argument("--draft-dir", default="")
     p_ins.add_argument("--stage-dir", required=True)
     p_ins.add_argument("--default-cache-key", default="")
+    p_ins.add_argument("--default-draft-cache-key", default="")
     p_ins.add_argument("--min-duration", type=float, default=2.0)
     p_ins.add_argument("--github-output", default="")
 
@@ -525,8 +807,13 @@ def main() -> None:
     args = ap.parse_args()
     if args.cmd == "inspect-artifacts":
         res = inspect_run_outputs(
-            Path(args.workdir), Path(args.ckpt_dir), Path(args.stage_dir),
-            default_cache_key=args.default_cache_key, min_duration_sec=args.min_duration,
+            Path(args.workdir),
+            Path(args.ckpt_dir),
+            Path(args.stage_dir),
+            default_cache_key=args.default_cache_key,
+            draft_dir=Path(args.draft_dir) if args.draft_dir else None,
+            default_draft_cache_key=args.default_draft_cache_key,
+            min_duration_sec=args.min_duration,
         )
         print("[ARTIFACTS_CHECK]", json.dumps(res, ensure_ascii=False), flush=True)
         gh_out = args.github_output or os.environ.get("GITHUB_OUTPUT", "")
@@ -534,6 +821,11 @@ def main() -> None:
             with open(gh_out, "a", encoding="utf-8") as fh:
                 fh.write(f"has_paused={'true' if res['has_paused'] else 'false'}\n")
                 fh.write(f"has_checkpoint={'true' if res['has_checkpoint'] else 'false'}\n")
+                fh.write(f"has_ep_checkpoint={'true' if res['has_ep_checkpoint'] else 'false'}\n")
+                fh.write(f"done_eps_count={res['done_eps_count']}\n")
+                fh.write(f"has_draft_checkpoint={'true' if res['has_draft_checkpoint'] else 'false'}\n")
+                fh.write(f"draft_cache_key={res['draft_cache_key']}\n")
+                fh.write(f"checkpoint_kind={res['checkpoint_kind']}\n")
                 fh.write(f"has_preview={'true' if res['has_preview'] else 'false'}\n")
                 fh.write(f"preview_video={res['preview_video']}\n")
                 fh.write(f"has_rescue={'true' if res['has_rescue'] else 'false'}\n")
@@ -547,3 +839,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

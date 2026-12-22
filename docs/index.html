@@ -2102,8 +2102,24 @@
       const s = String(rawErr || "");
       const low = s.toLowerCase();
       const where = stepName ? ` ở bước ${stepName}` : "";
+      if (low.includes("auth_401") || low.includes("auth_error") || low.includes("http 401") || low.includes("401 unauthorized") || low.includes("api_key_invalid") || low.includes("unauthenticated") || low.includes("xác thực khóa ai")) {
+        return `Lỗi xác thực khóa AI (HTTP 401)${where} — không chờ đến chiều; cần kiểm tra hoặc thay GEMINI_API_KEY trong GitHub Secrets.`;
+      }
+      if (low.includes("permission_403") || low.includes("permission_error") || low.includes("http 403") || low.includes("403 forbidden") || low.includes("permission_denied") || low.includes("không có quyền truy cập")) {
+        return `Khóa AI không có quyền truy cập (HTTP 403)${where} — kiểm tra quyền API hoặc dự án Google AI Studio.`;
+      }
+      if (low.includes("model_404") || low.includes("model_not_found") || low.includes("http 404") || low.includes("404 not found")) {
+        return `Mô hình AI không tồn tại (HTTP 404)${where} — đã tự bỏ qua model lỗi.`;
+      }
+      if (low.includes("format_error") || low.includes("jsondecodeerror") || low.includes("expecting value") || low.includes("sai định dạng json")) {
+        return `Phản hồi AI sai định dạng JSON/ảnh${where} — mở Chi tiết lỗi để xem nguồn trả lỗi.`;
+      }
       if (low.includes("429") || low.includes("quota") || low.includes("hết hạn mức") || low.includes("rate limit")) {
-        return `Đã dừng${where} vì hết hạn mức AI miễn phí (Gemini 429). Chờ vài phút hoặc bật tiếp tục.`;
+        const isRpd = low.includes("quota_rpd_429") || low.includes("theo ngày") || low.includes("rpd") || low.includes("daily");
+        return `Đã dừng${where} vì hết hạn mức AI miễn phí ${isRpd ? "theo ngày (429 RPD)" : "tạm thời (429)"} trên máy dựng (riêng với hạn mức Antigravity).`;
+      }
+      if (low.includes("503") || low.includes("overloaded") || low.includes("quá tải") || low.includes("service unavailable")) {
+        return `Đã dừng${where} vì dịch vụ AI đang quá tải tạm thời (503).`;
       }
       if (low.includes("bản quyền") || low.includes("copyright") || low.includes("blocked_vn") || low.includes("region_blocked")) {
         return `YouTube báo giới hạn lãnh thổ hoặc cảnh báo${where} — mở mục Kiểm tra trong YouTube Studio để xem chi tiết.`;
@@ -2512,11 +2528,13 @@
     }
 
     function buildEpisodeFactsHtml({
-      currentEp, completedEps, readyEps, selStart, selEnd, seriesTotal,
+      currentEp, completedEps, readyEps, selStart, selEnd, selectedTotalEps, seriesTotal,
       sourceVerified, foundEps, missingEps, publishMode, updatedAt, etaText,
+      checkpointKind, checkpointVerified, draftSaved, showSavedState,
+      earliestRetryVn, scheduledRetryVn, retriesUsed, retriesMax, retriesExhausted,
     }) {
       const parts = [];
-      const wantCnt = (selStart && selEnd && selEnd >= selStart) ? (selEnd - selStart + 1) : 0;
+      const wantCnt = (selStart && selEnd && selEnd >= selStart) ? (selEnd - selStart + 1) : Number(selectedTotalEps || 0);
       if (selStart && selEnd) {
         parts.push(`<span>Khoảng chọn: <strong>${selStart === selEnd ? `Tập ${selStart}` : `Tập ${selStart}–${selEnd}`}</strong></span>`);
       } else if (selStart) {
@@ -2543,6 +2561,24 @@
       if (typeof completedEps === "number" && target > 0 && (isVerified || completedEps > 0)) {
         parts.push(`<span>Hoàn tất: <strong>${Math.min(completedEps, target)}/${target} tập</strong></span>`);
       }
+      if (showSavedState) {
+        if (checkpointVerified && completedEps > 0) {
+          parts.push(`<span style="color:var(--ok-ink)">Đã lưu mốc: <strong>${completedEps} tập hoàn chỉnh</strong></span>`);
+        } else if (draftSaved || checkpointKind === "draft_only") {
+          parts.push(`<span style="color:var(--warn-ink)">Đã lưu: <strong>Chỉ bản nháp (0 tập hoàn chỉnh)</strong></span>`);
+        } else {
+          parts.push(`<span>Đã lưu mốc: <strong>Chưa xác nhận</strong></span>`);
+        }
+      }
+      if (earliestRetryVn) {
+        parts.push(`<span>Sớm nhất thử lại: <strong>${esc(earliestRetryVn)}</strong></span>`);
+        parts.push(`<span>Lịch tự chạy: <strong>${esc(scheduledRetryVn || "Chưa đặt lịch")}</strong></span>`);
+      } else if (scheduledRetryVn) {
+        parts.push(`<span>Lịch tự chạy: <strong>${esc(scheduledRetryVn)}</strong></span>`);
+      }
+      if (Number(retriesMax || 0) > 0 && Number(retriesUsed || 0) > 0) {
+        parts.push(`<span style="${retriesExhausted ? "color:var(--danger-ink)" : ""}">Tự thử: <strong>${Number(retriesUsed)}/${Number(retriesMax)}${retriesExhausted ? " (đã hết lượt tự thử)" : ""}</strong></span>`);
+      }
       if (seriesTotal > 0) {
         parts.push(`<span>Tổng bộ: <strong>${seriesTotal} tập</strong></span>`);
       }
@@ -2557,6 +2593,20 @@
         parts.push(`<span>Cập nhật: <strong>${esc(updatedAt)}</strong></span>`);
       }
       return parts.join("");
+    }
+
+    function _getPersistedResume(slot, runId) {
+      if (!runId) return null;
+      try {
+        const raw = prefs.getItem(`akame_resumed_run_s${slot}`);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || String(parsed.run_id || "") !== String(runId)) return null;
+        if ((Date.now() - Number(parsed.ts || 0)) > 10 * 60 * 1000) return null;
+        return parsed;
+      } catch (_) {
+        return null;
+      }
     }
 
     function _fmtAgo(iso) {
@@ -2626,21 +2676,31 @@
         const isDone = liveSt.status === "done";
         const isPaused = liveSt.status === "checkpoint_paused";
         const isWaitingLlm = liveSt.status === "waiting_llm";
+        const llmStCode = String(liveSt.llm_state || "");
+        const isAuthBlock = isWaitingLlm && (llmStCode === "auth_error" || llmStCode === "permission_error");
         const waitingLabel = ({
-          quota_exhausted: "Chờ hạn mức AI",
-          overloaded: "AI đang quá tải",
+          auth_error: "Lỗi xác thực AI (401)",
+          permission_error: "Thiếu quyền AI (403)",
+          model_not_found: "Model AI 404",
+          format_error: "AI sai định dạng JSON",
+          quota_exhausted: liveSt.llm_quota_scope === "day" ? "Chờ hạn mức AI ngày (429)" : "Chờ hạn mức AI (429)",
+          overloaded: "AI đang quá tải (503)",
           unconfigured: "Chưa có AI đọc ảnh",
           configured_unverified: "AI chưa qua kiểm tra",
           unverified: "Phản hồi AI chưa hợp lệ",
-        })[liveSt.llm_state] || "Tạm chờ AI";
-        const savedLabel = liveSt.checkpoint_verified ? "Đã lưu mốc" : "Chờ xác nhận mốc";
+        })[llmStCode] || "Tạm chờ AI";
+        const savedLabel = liveSt.checkpoint_verified
+          ? "Đã lưu mốc tập hoàn chỉnh"
+          : (liveSt.draft_cache_saved || liveSt.checkpoint_kind === "draft_only")
+            ? "Chỉ lưu bản nháp (0 tập)"
+            : "Chờ xác nhận mốc";
         const isErr = liveSt.status === "error";
         const previousError = isErr && !srv.busy && !srv.issue;
         const rawErr = liveSt.error_detail || liveSt.error || liveSt.message || "";
         const oldMuxError = /số khung hình khi xuất khác lịch cắt theo lời/i.test(rawErr);
         const muxError = oldMuxError || /khung hình theo lịch cắt|thời gian hình không khớp|thời lượng tiếng và hình lệch/i.test(rawErr);
-        card.className = "job-card" + (isDone ? " is-done" : (previousError || isPaused || isWaitingLlm) ? " is-idle" : isErr ? " is-error" : "");
-        $(`p${n}StatePill`).className = "pill " + (isDone ? "pill-ok" : (isPaused || isWaitingLlm) ? "pill-warn" : previousError ? "pill-warn" : isErr ? "pill-danger" : srv.stopping ? "pill-warn" : "pill-info");
+        card.className = "job-card" + (isDone ? " is-done" : isAuthBlock ? " is-error" : (previousError || isPaused || isWaitingLlm) ? " is-idle" : isErr ? " is-error" : "");
+        $(`p${n}StatePill`).className = "pill " + (isDone ? "pill-ok" : isAuthBlock ? "pill-danger" : (isPaused || isWaitingLlm) ? "pill-warn" : previousError ? "pill-warn" : isErr ? "pill-danger" : srv.stopping ? "pill-warn" : "pill-info");
         $(`p${n}StatePill`).textContent = isDone ? "Hoàn thành" : isWaitingLlm ? waitingLabel : isPaused ? savedLabel : previousError ? "Lượt trước bị lỗi" : isErr ? "Gặp lỗi" : srv.stopping ? "Đang dừng" : (queuedCnt ? `Đang xử lý (+${queuedCnt} chờ)` : "Đang xử lý");
 
         if (polPill) {
@@ -2653,7 +2713,7 @@
         const pct = isDone ? 100 : (liveSt.percent || 5);
         $(`p${n}Pct`).textContent = `${pct}%`;
         $(`bar${n}`).style.width = `${pct}%`;
-        $(`bar${n}`).className = "bar-fill" + (isDone ? " done" : isErr ? " error" : "");
+        $(`bar${n}`).className = "bar-fill" + (isDone ? " done" : (isErr || isAuthBlock) ? " error" : "");
 
         const readyEps = Number(liveSt.downloaded_eps ?? liveSt.found_eps?.length ?? (liveSt.source_verified || isDone ? liveSt.total_eps : 0));
         const selStart = Number(liveSt.selected_start || parsedRange?.start || 0);
@@ -2662,6 +2722,10 @@
         const seriesTotal = Number(liveSt.series_total_eps || trackedHit?.total_episodes || 0);
         const compEps = isDone ? readyEps : (typeof liveSt.completed_eps === "number" ? liveSt.completed_eps : (liveSt.done_eps?.length || 0));
         const etaText = _fmtEta(liveSt, focusRun, srv.busy && !isDone && !isErr && !isPaused && !isWaitingLlm);
+        const healSrv = healState.data?.servers?.[n === 1 ? "s1" : "s2"] || null;
+        const sameHealAnime = healSrv && (!healSrv.anime || String(healSrv.anime).toLowerCase() === String(liveSt.anime || "").toLowerCase());
+        const earliestVn = isAuthBlock ? "" : (liveSt.earliest_retry_at_vn || liveSt.retry_at_vn || (sameHealAnime ? healSrv?.earliest_retry_at_vn : "") || "");
+        const schedVn = liveSt.scheduled_retry_at_vn || (sameHealAnime ? healSrv?.scheduled_retry_at_vn : "") || "";
 
         $(`p${n}Facts`).innerHTML = buildEpisodeFactsHtml({
           currentEp: isDone || isErr || isPaused || isWaitingLlm || !liveSt.source_verified ? 0 : liveSt.current_ep,
@@ -2669,6 +2733,7 @@
           readyEps,
           selStart,
           selEnd,
+          selectedTotalEps: Number(liveSt.selected_total_eps || 0),
           seriesTotal,
           sourceVerified: liveSt.source_verified,
           foundEps: liveSt.found_eps,
@@ -2676,6 +2741,15 @@
           publishMode: liveSt.publish_mode,
           updatedAt: liveSt.updated_at,
           etaText,
+          checkpointKind: liveSt.checkpoint_kind || "",
+          checkpointVerified: Boolean(liveSt.checkpoint_verified),
+          draftSaved: Boolean(liveSt.draft_cache_saved),
+          showSavedState: Boolean(isPaused || isWaitingLlm || isErr),
+          earliestRetryVn: isWaitingLlm ? earliestVn : "",
+          scheduledRetryVn: isWaitingLlm ? schedVn : "",
+          retriesUsed: sameHealAnime ? Number(healSrv?.retries_used || 0) : 0,
+          retriesMax: sameHealAnime ? Number(healSrv?.retries_max || 0) : 0,
+          retriesExhausted: Boolean(sameHealAnime && healSrv?.retries_exhausted),
         });
 
         const cur = Number(liveSt.step || 1);
@@ -2683,18 +2757,25 @@
           ? "Chọn cảnh theo lời" : cur === 7 && liveSt.publish_mode === "preview" ? "Đóng gói MP4 xem trước" : SEVEN_STEPS[Math.min(Math.max(cur - 1, 0), SEVEN_STEPS.length - 1)];
         $(`p${n}StepNow`).textContent = isDone
           ? "Đã hoàn thành tất cả 7 bước"
+          : isAuthBlock
+            ? "Cần kiểm tra/thay khóa AI trong GitHub Secrets (không chờ đến chiều)"
           : isWaitingLlm
-            ? (liveSt.retry_at_vn ? `Có thể kiểm tra lại sau ${liveSt.retry_at_vn}` : waitingLabel)
+            ? (earliestVn ? `Sớm nhất thử lại: ${earliestVn} · ${schedVn || "Chưa đặt lịch"}` : waitingLabel)
             : isPaused
-              ? (liveSt.checkpoint_verified ? "Đã lưu tiến độ trước giới hạn thời gian" : "Chưa xác nhận được bản lưu trên máy chủ")
+              ? (liveSt.checkpoint_verified ? `Đã lưu ${compEps} tập hoàn chỉnh trước giới hạn thời gian` : "Chưa xác nhận được bản lưu trên máy chủ")
               : `Bước ${cur}/7 · ${curName}`;
 
+        const persistedRes = _getPersistedResume(n, liveSt.run_id);
         if ((isErr || isPaused || isWaitingLlm) && !srv.busy) {
           $(`p${n}MachineNote`).textContent = srv.issue ? "Đây là lần cập nhật gần nhất."
+            : persistedRes
+              ? `Đã gửi lệnh tiếp tục cho lượt #${liveSt.run_id} — chờ máy chủ nhận lượt, không bấm lặp.`
+            : isAuthBlock
+              ? `Máy ${n} đang rảnh · ${waitingLabel} — cập nhật khóa API trong Secrets trước khi chạy tiếp.`
             : isWaitingLlm
               ? `Máy ${n} đang rảnh · ${liveSt.ai_preflight ? "Đã dừng trước khi tải phim" : waitingLabel}.`
               : liveSt.resumable
-                ? `Máy ${n} đang rảnh · Có thể tiếp tục ngay từ tập đã lưu checkpoint.`
+                ? `Máy ${n} đang rảnh · Có thể tiếp tục ngay từ ${compEps} tập đã lưu checkpoint.`
                 : `Máy ${n} đang rảnh, có thể nhận lệnh mới.`;
           $(`p${n}MachineNote`).classList.remove("hidden");
         } else {
@@ -2706,14 +2787,14 @@
           : isErr && muxError ? rawErr
           : isErr && /ghép lời với hình|thiếu hình khớp/i.test(rawErr)
           ? "Thiếu cảnh khớp với lời đọc. Kiểm tra nguồn rồi chạy lại để máy chọn lại cảnh."
-          : isErr ? (liveSt.error_summary || humanizeErrorVi(rawErr, curName)) : (liveSt.message || "");
+          : (isErr || isAuthBlock) ? (liveSt.error_summary || humanizeErrorVi(rawErr, curName)) : (liveSt.message || "");
         $(`errDrawer${n}`).classList.toggle("hidden", !((isErr || isWaitingLlm) && rawErr));
         $(`errDetail${n}`).textContent = rawErr;
 
         $(`btnRetry${n}`).textContent = cur === 1 && !isWaitingLlm ? "Sửa nguồn và thử lại" : "Kiểm tra và chạy lại";
-        const canRes = Boolean((isErr || isPaused || isWaitingLlm) && !srv.busy && liveSt.resumable && liveSt.anime);
+        const canRes = Boolean((isErr || isPaused || isWaitingLlm) && !srv.busy && !isAuthBlock && !persistedRes && liveSt.resumable && liveSt.anime);
         $(`btnResume${n}`).classList.toggle("hidden", !canRes);
-        $(`btnRetry${n}`).classList.toggle("hidden", !((isErr || isPaused || isWaitingLlm) && !srv.busy && !canRes && liveSt.anime));
+        $(`btnRetry${n}`).classList.toggle("hidden", !((isErr || isPaused || isWaitingLlm) && !srv.busy && !canRes && !persistedRes && liveSt.anime));
         const watchBtn = $(`btnWatchFromJob${n}`);
         if (watchBtn) {
           const histMatch = isDone && liveSt.publish_mode !== "preview" ? [...(s1.data?.completed || []), ...(s2.history || [])].find(c => c.youtube_url && String(c.anime || "").toLowerCase() === String(liveSt.anime || "").toLowerCase()) : null;
@@ -3343,17 +3424,64 @@
       const provList = Array.isArray(d.llm_providers) ? d.llm_providers : [];
       const provTxt = provList.length ? ` (${provList.join(", ")})` : "";
       const llmSt = String(d.llm_state || (d.llm_ready ? "configured_unverified" : "unconfigured"));
-      const llmRetry = d.llm_retry_at_vn ? ` · thử lại sau ${esc(d.llm_retry_at_vn)}` : "";
+      const isAuthState = llmSt === "auth_error" || llmSt === "permission_error";
+      const earliestVn = isAuthState ? "" : String(d.earliest_retry_at_vn || d.llm_retry_at_vn || "");
+      const schedVn = String(d.scheduled_retry_at_vn || "");
+      const scopeTag = d.llm_quota_scope === "day" ? " · theo ngày" : (d.llm_quota_scope === "minute" ? " · theo phút" : "");
+      const llmRetry = earliestVn ? ` · sớm nhất ${esc(earliestVn)} (${esc(schedVn || "chưa đặt lịch")})` : "";
       if (llmSt === "available") {
         chips.push(`<span style="color:var(--ok-ink)">Dịch vụ AI: <strong>Đã xác minh phản hồi${esc(provTxt)}</strong></span>`);
+      } else if (llmSt === "auth_error") {
+        chips.push(`<span style="color:var(--danger-ink)">Dịch vụ AI: <strong>Lỗi xác thực khóa (HTTP 401) — cần thay khóa ngay, không chờ đến chiều</strong></span>`);
+      } else if (llmSt === "permission_error") {
+        chips.push(`<span style="color:var(--danger-ink)">Dịch vụ AI: <strong>Thiếu quyền API (HTTP 403) — kiểm tra dự án/khóa</strong></span>`);
+      } else if (llmSt === "model_not_found") {
+        chips.push(`<span style="color:var(--danger-ink)">Dịch vụ AI: <strong>Mô hình không tồn tại (HTTP 404)</strong></span>`);
+      } else if (llmSt === "format_error") {
+        chips.push(`<span style="color:var(--warn-ink)">Dịch vụ AI: <strong>Sai định dạng JSON/ảnh</strong></span>`);
       } else if (llmSt === "quota_exhausted") {
-        chips.push(`<span style="color:var(--warn-ink)">Dịch vụ AI: <strong>Hết hạn mức (429)${llmRetry}</strong></span>`);
+        chips.push(`<span style="color:var(--warn-ink)">Dịch vụ AI: <strong>Hết hạn mức (429)${esc(scopeTag)}${llmRetry}</strong></span>`);
       } else if (llmSt === "overloaded") {
         chips.push(`<span style="color:var(--warn-ink)">Dịch vụ AI: <strong>Đang quá tải (503)${llmRetry}</strong></span>`);
       } else if (llmSt === "configured_unverified") {
         chips.push(`<span style="color:var(--warn-ink)">Dịch vụ AI: <strong>Đã cấu hình${esc(provTxt)} · Chưa xác minh</strong></span>`);
       } else {
         chips.push(`<span style="color:var(--danger-ink)">Dịch vụ AI: <strong>Chưa có khóa hợp lệ</strong></span>`);
+      }
+      // Compact redacted per-key status chips (never exposes secrets!)
+      const kStates = d.llm_key_states && typeof d.llm_key_states === "object" ? Object.entries(d.llm_key_states) : [];
+      if (kStates.length) {
+        const ksSummary = kStates.slice(0, 4).map(([slot, info]) => {
+          const st = String(info?.state || "unknown");
+          const lbl = ({
+            available: "OK", auth_error: "401 sai khóa", permission_error: "403 thiếu quyền",
+            quota_exhausted: "429 hết hạn mức", overloaded: "503 quá tải",
+            model_not_found: "404 model", format_error: "JSON lỗi",
+          })[st] || st;
+          return `${slot}: ${lbl}`;
+        }).join(" · ");
+        chips.push(`<span>Khóa AI: <strong>${esc(ksSummary)}</strong></span>`);
+      }
+      // Redacted key-hygiene warnings (whitespace/quotes/Bearer/format — zero secret chars)
+      const badHyg = Array.isArray(d.llm_key_hygiene)
+        ? d.llm_key_hygiene.filter(k => k && (
+            k.had_whitespace || k.has_whitespace ||
+            k.had_quotes || k.has_quotes ||
+            k.had_bearer_prefix || k.has_bearer_prefix ||
+            k.format_ok === false || k.aiza_format === false
+          ))
+        : [];
+      if (badHyg.length) {
+        chips.push(`<span style="color:var(--danger-ink)">Định dạng khóa: <strong>Phát hiện ${badHyg.length} khóa sai định dạng/dư khoảng trắng trong Secrets</strong></span>`);
+      }
+      // Per-server retry exhaustion badge
+      if (d.servers && typeof d.servers === "object") {
+        for (const sid of ["s1", "s2"]) {
+          const sv = d.servers[sid];
+          if (sv && sv.retries_exhausted) {
+            chips.push(`<span style="color:var(--danger-ink)">${sid === "s1" ? "Máy 1" : "Máy 2"}: <strong>Đã hết lượt tự thử (${Number(sv.retries_used || 0)}/${Number(sv.retries_max || 2)})</strong></span>`);
+          }
+        }
       }
       facts.innerHTML = chips.join("");
 
@@ -4671,11 +4799,17 @@
 
     async function handleResumeCloud(srv) {
       if (isResuming) return;
-      isResuming = true;
       const n = srv.slot;
       const btn = $(`btnResume${n}`);
+      const st = srv.live;
+      const curRunId = String(st?.run_id || "");
+      if (!IS_DEMO && curRunId && _getPersistedResume(n, curRunId)) {
+        btn.classList.add("hidden");
+        return toast(`Đã gửi lệnh tiếp tục cho lượt #${curRunId} — đang chờ máy chủ xử lý, không gửi trùng.`);
+      }
+      isResuming = true;
       btn.disabled = true;
-      btn.textContent = "Đang tiếp tục...";
+      btn.textContent = "Đang kiểm tra & tiếp tục...";
       try {
         if (IS_DEMO) {
           demoResumeCount += 1;
@@ -4692,15 +4826,55 @@
           toast(`Đã gửi đúng ${demoResumeCount} lượt tiếp tục ✓`);
           return;
         }
-        const st = srv.live;
         if (!st || !st.anime) {
           toast("Không tìm thấy thông tin tác vụ cần tiếp tục.");
           return;
         }
         const links = priorSource(srv);
         if (st.source_mode==="links" && !links) return editRetry(srv);
+        // Live anti-duplicate pre-check against GitHub Actions runs + shared active_queue before dispatching!
+        if (getKey()) {
+          try {
+            const [runsFresh] = await Promise.all([
+              ghApi(`/actions/workflows/${srv.wf}/runs?per_page=5`),
+              pollActiveQueue(true),
+            ]);
+            const ACTIVE_SET = new Set(["in_progress", "queued", "waiting", "pending", "requested"]);
+            const activeFresh = (runsFresh?.workflow_runs || []).filter(r => ACTIVE_SET.has(String(r.status || "").toLowerCase()));
+            if (activeFresh.length > 0) {
+              srv.busy = true;
+              btn.classList.add("hidden");
+              toast(`${srv.name} đã có lượt đang chạy hoặc chờ lượt (có thể do tự nối tiếp) — không gửi trùng.`);
+              pollCloudServer(srv, true).then(syncAllStatuses);
+              return;
+            }
+            const normTarget = String(st.anime || "").trim().toLowerCase();
+            const otherLease = (activeQueue.leases || []).find(le => {
+              const ownerSrv = String(le.server_id || le.server || "").toLowerCase();
+              if (!ownerSrv || ownerSrv === `s${n}`) return false;
+              const leNames = [le.anime, ...(le.aliases || [])].map(x => String(x || "").trim().toLowerCase());
+              return leNames.includes(normTarget) || (st.anilist_id && Number(le.anilist_id || 0) === Number(st.anilist_id));
+            });
+            if (otherLease) {
+              const otherNum = String(otherLease.server_id || otherLease.server || "").replace(/\D/g, "") || "khác";
+              toast(`Phim "${st.anime}" đang được Máy ${otherNum} giữ chỗ — không gửi trùng.`);
+              return;
+            }
+          } catch (_) {
+            // Fall through to startJob which still validates token & busy state
+          }
+        }
         const safePub = normalizePrivatePubMode(st.publish_mode || "private");
+        const prevUntil = srv.submittedUntil || 0;
         await startJob(st.anime, st.selected_start || 1, st.selected_end || 0, links, srv.key, "manual", safePub, true);
+        if ((srv.submittedUntil || 0) > prevUntil) {
+          if (curRunId) {
+            try {
+              prefs.setItem(`akame_resumed_run_s${n}`, JSON.stringify({ run_id: curRunId, anime: st.anime, ts: Date.now() }));
+            } catch (_) {}
+          }
+          btn.classList.add("hidden");
+        }
       } catch (e) {
         toast(`Không thể tiếp tục: ${e.message}`);
       } finally {

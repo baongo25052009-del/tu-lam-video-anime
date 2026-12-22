@@ -291,3 +291,417 @@ class Recovery(unittest.TestCase):
             self.assertEqual(mf["done_eps"], [1, 2])
             self.assertEqual((saved/"out"/"ep02_final.mp4").read_bytes(), b"current")
             self.assertEqual(sorted(result["skipped"]), [3, 4])
+
+
+class TestDec22ComprehensiveRecovery(unittest.TestCase):
+    """End-to-end Dec 22 incident reproductions (offline & zero paid API calls)."""
+
+    def test_401_never_masked_behind_stale_429_and_full_error_classification(self):
+        from email.message import Message
+        import self_heal
+
+        now = {"t": 1_797_898_380.0}  # ~07:13 VN 22/12/2026
+        store = jc.InMemoryCASStore()
+        q = llm.SharedQuotaCoordinator(store, clock=lambda: now["t"])
+        k1 = "AIzaSyFakePrimaryKeyForTest0000000001"
+        k1_fp = llm.key_fingerprint(k1)
+
+        # Reproduce exact live llm_quota_state.json: stale 429 until 14:59:59 on 3-flash-preview & 3.5-flash-lite
+        q.record_failure(
+            "gemini:gemini-3-flash-preview#k1",
+            state="quota_exhausted", error_code="quota_rpd_429", cooldown_sec=28000, http_code=429, key_fp=k1_fp,
+        )
+        q.record_failure(
+            "gemini:gemini-3.5-flash-lite#k1",
+            state="quota_exhausted", error_code="quota_rpd_429", cooldown_sec=28000, http_code=429, key_fp=k1_fp,
+        )
+
+        with patch.dict(os.environ, {"GEMINI_API_KEY": k1}, clear=True):
+            r = llm.FreeLLMRouter(quota_store=q, clock=lambda: now["t"])
+            r._ollama_alive = lambda: False
+
+            def err_401(*_a, **_kw):
+                body = b'{"error":{"code":401,"status":"UNAUTHENTICATED","details":[{"reason":"API_KEY_INVALID"}]}}'
+                raise urllib.error.HTTPError("https://generativelanguage.googleapis.com/v1beta/models/x", 401, "Unauthorized", Message(), io.BytesIO(body))
+
+            with patch.object(llm.urllib.request, "urlopen", side_effect=err_401), patch.object(llm.time, "sleep"):
+                res = r.probe_health(live_probe=True, need_vision=True)
+
+        self.assertFalse(res["available"])
+        self.assertEqual(res["state"], "auth_error", f"Live 401 MUST NOT be masked behind stale 429! Got: {res}")
+        self.assertEqual(res["retry_at_ts"], 0.0)
+        self.assertEqual(res["retry_at_vn"], "")
+        self.assertGreaterEqual(res["error_breakdown"].get("auth_401", 0), 1)
+        self.assertEqual(res["key_states"]["gemini#k1"]["state"], "auth_error")
+        self.assertNotIn(k1, json.dumps(res))
+
+        # Verify self_heal.classify_error prioritizes 401/403 before 429/503
+        d401 = self_heal.classify_error("gemini:gemini-3.1-flash-lite#k1 -> HTTP 401; stale 429 until 14:59:59")
+        self.assertEqual(d401["code"], "llm_auth")
+        self.assertFalse(d401["retryable"])
+        d403 = self_heal.classify_error("HTTP 403 PERMISSION_DENIED on Gemini")
+        self.assertEqual(d403["code"], "llm_permission")
+        self.assertFalse(d403["retryable"])
+        d404 = self_heal.classify_error("HTTP 404 model_404 not found")
+        self.assertEqual(d404["code"], "llm_404")
+        self.assertFalse(d404["retryable"])
+
+    def test_stable_k1_ordering_backup_isolation_and_key_replacement_across_two_machines(self):
+        from email.message import Message
+
+        now = {"t": 1_797_900_000.0}
+        store = jc.InMemoryCASStore()
+        q1 = llm.SharedQuotaCoordinator(store, clock=lambda: now["t"])
+        q2 = llm.SharedQuotaCoordinator(store, clock=lambda: now["t"])
+
+        k1_old = "AIzaSyOldPrimaryKeyTest00000000000001"
+        k2_bak = "AIzaSyBackupKeyTest000000000000000002"
+        k1_new = "AIzaSyNewReplacedKeyTest0000000000003"
+
+        env_two = {
+            "GEMINI_API_KEY": k1_old,
+            # Duplicate of k1 with Bearer prefix + whitespace + quotes around k2
+            "GEMINI_API_KEYS": f'  Bearer {k1_old} , "{k2_bak}"  ',
+        }
+        with patch.dict(os.environ, env_two, clear=True):
+            r1 = llm.FreeLLMRouter(quota_store=q1, clock=lambda: now["t"])
+            r2 = llm.FreeLLMRouter(quota_store=q2, clock=lambda: now["t"])
+            r1._ollama_alive = r2._ollama_alive = lambda: False
+
+            # Stable ordering: GEMINI_API_KEY MUST remain #k1, duplicate dropped, backup at #k2!
+            self.assertEqual(r1.gemini_keys, [k1_old, k2_bak])
+            hyg_json = json.dumps(r1.key_hygiene)
+            self.assertNotIn(k1_old, hyg_json)
+            self.assertNotIn(k2_bak, hyg_json)
+            self.assertTrue(any(h.get("had_quotes") for h in r1.key_hygiene), r1.key_hygiene)
+
+            # Machine 1 hits 429 on #k1 -> Machine 2 MUST still use #k2 without inheriting #k1's cooldown!
+            k1_fp = llm.key_fingerprint(k1_old)
+            for item in r1._build_chain(need_vision=True, high_iq=False):
+                if item["name"].endswith("#k1"):
+                    q1.record_failure(item["name"], state="quota_exhausted", error_code="quota_rpd_429", cooldown_sec=3600, http_code=429, key_fp=k1_fp)
+
+            called_keys = []
+            def call_gem(key, model, *a, **kw):
+                called_keys.append(key)
+                if key == k1_old:
+                    raise urllib.error.HTTPError("mock", 429, "", Message(), io.BytesIO(b""))
+                return '{"trai":"đỏ","phai":"trắng"}'
+
+            with patch.object(r2, "_call_gemini", side_effect=call_gem), \
+                 patch.object(llm.random, "sample", return_value=["đỏ", "trắng"]):
+                res_bak = r2.probe_health(live_probe=True, need_vision=True)
+            self.assertTrue(res_bak["available"], res_bak)
+            self.assertEqual(called_keys, [k2_bak], "Backup #k2 MUST run immediately without hitting cooled-down #k1!")
+
+        # Replace GEMINI_API_KEY (#k1) with a new key -> stale cooldown from k1_old MUST NOT block k1_new!
+        with patch.dict(os.environ, {"GEMINI_API_KEY": k1_new}, clear=True):
+            r2_new = llm.FreeLLMRouter(quota_store=q2, clock=lambda: now["t"])
+            r2_new._ollama_alive = lambda: False
+            used = []
+            def call_new(key, model, *a, **kw):
+                used.append(key)
+                return '{"trai":"đỏ","phai":"đen"}'
+            with patch.object(r2_new, "_call_gemini", side_effect=call_new), \
+                 patch.object(llm.random, "sample", return_value=["đỏ", "đen"]):
+                res_new = r2_new.probe_health(live_probe=True, need_vision=True)
+            self.assertTrue(res_new["available"], res_new)
+            self.assertEqual(used, [k1_new], "Replaced #k1 key MUST invalidate stale cooldown immediately via key_fp!")
+
+    def test_zero_ep_draft_isolation_sha256_tamper_and_local_vision_pruning(self):
+        import local_vision
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            work, ckpt, draft, stage = root/"work", root/"ckpt", root/"draft", root/"stage"
+            for d in (work/"work"/"ep01", ckpt/"out", draft, stage):
+                d.mkdir(parents=True, exist_ok=True)
+
+            # 1) 0-episode run with draft files -> has_checkpoint MUST be False, has_draft_checkpoint MUST be True!
+            (work/"work"/"ep01"/"subs.json").write_text('[{"start":1,"end":3,"text":"hi"}]', encoding="utf-8")
+            (work/"work"/"ep01"/"segment_analysis.json").write_text('{"kept_frames":4}', encoding="utf-8")
+            self.assertTrue(cu.sync_draft_to_ckpt(
+                work, draft, 1, anime_name="Test Draft", series_key="anilist:99", source_mode="search", edit_version=7,
+            ))
+            # Even if an empty done_eps manifest existed in ckpt, inspect_run_outputs MUST reject it as 0-ep!
+            (ckpt/"checkpoint_manifest.json").write_text(json.dumps({"done_eps": []}), encoding="utf-8")
+            ins0 = cu.inspect_run_outputs(
+                work, ckpt, stage,
+                default_cache_key="akame-ckpt-v2-c1-abc-e1-11-1",
+                draft_dir=draft,
+                default_draft_cache_key="akame-ckpt-v2-draft-c1-abc-e1-11-1",
+            )
+            self.assertFalse(ins0["has_checkpoint"])
+            self.assertFalse(ins0["has_ep_checkpoint"])
+            self.assertEqual(ins0["done_eps_count"], 0)
+            self.assertTrue(ins0["has_draft_checkpoint"])
+            self.assertEqual(ins0["checkpoint_kind"], "draft_only")
+
+            # Verify draft restore works on a fresh workdir
+            fresh = root/"fresh"
+            v_dr = cu.verify_draft_dir(draft, series_key="anilist:99", source_mode="search", edit_version=7)
+            self.assertTrue(v_dr["valid"] and v_dr["draft_eps"] == [1])
+            self.assertEqual(cu.restore_draft_into_proj(draft, fresh), [1])
+            self.assertTrue((fresh/"work"/"ep01"/"segment_analysis.json").is_file())
+
+            # 2) SHA-256 tamper rejection on a real completed MP4!
+            ep1 = ckpt/"out"/"ep01_final.mp4"
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error",
+                "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=24:duration=6",
+                "-f", "lavfi", "-i", "sine=frequency=440:duration=6",
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast",
+                "-c:a", "aac", "-shortest", str(ep1),
+            ], check=True)
+            agent._write_checkpoint_manifest(
+                ckpt, anime_name="Test SHA", anilist_id=99, series_key="anilist:99",
+                source_mode="search", urls_sha="", edit_version=7,
+                selected_eps=[1], done_eps=[1], missing_eps=[], avg_ep_sec=5.0,
+            )
+            ok_sha = cu.verify_checkpoint_dir(ckpt, series_key="anilist:99", source_mode="search", edit_version=7)
+            self.assertTrue(ok_sha["valid"] and ok_sha["done_eps"] == [1])
+
+            # Corrupt manifest hash -> MUST reject even though MP4 itself passes ffprobe!
+            mf = json.loads((ckpt/"checkpoint_manifest.json").read_text(encoding="utf-8"))
+            mf["episode_hashes"]["1"] = "0" * 64
+            (ckpt/"checkpoint_manifest.json").write_text(json.dumps(mf), encoding="utf-8")
+            bad_sha = cu.verify_checkpoint_dir(ckpt, series_key="anilist:99", source_mode="search", edit_version=7)
+            self.assertFalse(bad_sha["valid"])
+            self.assertIn(1, bad_sha["rejected_eps"])
+            self.assertIn("SHA-256", bad_sha["rejected_eps"][1])
+
+            # 3) Local vision perceptual near-duplicate frame pruning + honest VLM gate
+            self.assertFalse(local_vision.LOCAL_VLM_BENCHMARK["auto_enabled"])
+            fdir = root/"frames"
+            fdir.mkdir()
+            imgs = []
+            # 3 identical red frames + 1 distinct blue-and-yellow split frame -> prune drops 2 duplicates, keeps 2 distinct!
+            for idx in range(3):
+                p_img = fdir / f"f{idx}.jpg"
+                Image.new("RGB", (96, 54), (200, 20, 20)).save(p_img)
+                imgs.append((int(idx * 5), p_img))
+            p_diff = fdir / "f3.jpg"
+            im_diff = Image.new("RGB", (96, 54), (20, 60, 220))
+            for x in range(48, 96):
+                for y in range(54):
+                    im_diff.putpixel((x, y), (240, 230, 30))
+            im_diff.save(p_diff)
+            imgs.append((15, p_diff))
+            kept, dropped = local_vision.prune_near_duplicate_frames(imgs)
+            self.assertEqual(dropped, 2)
+            self.assertEqual(len(kept), 2)
+            self.assertEqual([t for t, _ in kept], [0, 15])
+
+    def test_step5_4_of_11_beat_20_1_recovery_and_output_mp4_av_verification(self):
+        import qa_inspector
+        import scene_editor
+        from vendor import recap_builder
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            src_mp4 = root / "ep05_src.mp4"
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error",
+                "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=24:duration=45",
+                "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=45",
+                "-af", "volume=-14dB", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast",
+                "-c:a", "aac", "-b:a", "128k", "-shortest", str(src_mp4),
+            ], check=True)
+
+            # Case A: Reproduce #50773384681 beat 20.1 (4.42s speech, initial beat clip only 1.6s,
+            # while same-event unused non-blackout footage [12.0, 22.0] is available) -> Tier 1 expanded_vision rescues!
+            sb_a = {
+                "source_video": str(src_mp4),
+                "source_duration": 45.0,
+                "blackouts": [(0.0, 4.0)],
+                "beats": [
+                    {"text": "Mở cảnh trước đó.", "clips": [{"start": 5.0, "end": 10.0}]},
+                    {"text": "Câu 20.1 dài 4.42 giây cần thêm góc quay cùng sự kiện.", "clips": [{"start": 14.0, "end": 15.6}]},
+                    {"text": "Cảnh tiếp theo sau sự kiện.", "clips": [{"start": 25.0, "end": 35.0}]},
+                ],
+            }
+            entry_a = (2, sb_a["beats"][1], [sb_a["beats"][1]["text"]], [(14.0, 15.6)])
+            timed_a = {"2.1": {"audio_dur": 4.42, "audio_start": 0.0, "audio_end": 4.42}}
+            calls_a = []
+            class ModelA:
+                def generate_json(self, prompt, images, high_iq):
+                    calls_a.append(prompt)
+                    if "MỞ RỘNG GÓC QUAY CÙNG SỰ KIỆN" in prompt:
+                        return {"edits": [{"id": "2.1", "role": "action", "visible": "Góc quay rộng trong sự kiện", "shots": [{"row": 1, "focus": "middle"}]}]}, "fixture"
+                    return {"edits": []}, "fixture"
+
+            with patch("scene_editor.evidence_sheet", return_value=str(root/"sheet.jpg")):
+                chosen_a, _ = scene_editor._choose_batch(
+                    ModelA(), [entry_a], src_mp4, root, None, [], timed_a, "", sb=sb_a, min_lo=10.05, cuts=[],
+                )
+            self.assertEqual(chosen_a[0]["match_method"], "expanded_vision")
+            self.assertGreaterEqual(sum(c["end"] - c["start"] for c in chosen_a[0]["clips"]), 3.3)
+
+            # Case B: Truly scarce same-event footage (only 2.4s between prev & next beats for 4.42s speech)
+            # -> Tier 3 evidence-grounded beat tightening re-synthesizes ONLY beat 20.1 and renders verified MP4!
+            sb_b = {
+                "source_video": str(src_mp4),
+                "source_duration": 45.0,
+                "blackouts": [(0.0, 4.0)],
+                "beats": [
+                    {"text": "Cảnh mở.", "clips": [{"start": 5.0, "end": 12.0}]},
+                    {"text": "Đoạn lời quá dài so với đúng hai giây rưỡi cảnh thật trong sự kiện này.", "clips": [{"start": 12.2, "end": 14.6}]},
+                    {"text": "Cảnh kế tiếp.", "clips": [{"start": 14.7, "end": 22.0}]},
+                ],
+            }
+            entry_b = (2, sb_b["beats"][1], [sb_b["beats"][1]["text"]], [(12.2, 14.6)])
+            timed_b = {"2.1": {"audio_dur": 4.42, "audio_start": 0.0, "audio_end": 4.42}}
+            resynth_evidence = []
+            def fake_resynth(n, beat, avail_spans, target_sec, max_words, subs, *, evidence_img=None):
+                resynth_evidence.append((target_sec, evidence_img))
+                return (
+                    ["Cô lập tức rút lui khỏi phòng họp."],
+                    [{"phrase_id": f"{n}.1", "text": "Cô lập tức rút lui khỏi phòng họp.", "audio_dur": 2.1, "audio_start": 0.0, "audio_end": 2.1}],
+                )
+            class EmptyModel:
+                def generate_json(self, *_a, **_kw):
+                    return {"edits": []}, "fixture"
+
+            with patch("scene_editor.evidence_sheet", return_value=str(root/"sheet_b.jpg")):
+                chosen_b, _ = scene_editor._choose_batch(
+                    EmptyModel(), [entry_b], src_mp4, root, None, [], timed_b, "",
+                    sb=sb_b, min_lo=12.05, resynth_beat=fake_resynth, cuts=[],
+                )
+            self.assertEqual(len(resynth_evidence), 1)
+            self.assertIsNotNone(resynth_evidence[0][1])
+            self.assertEqual(chosen_b[0]["match_method"], "tightened_evidence")
+            timed_sb = {"source_video": str(src_mp4), "audio_duration": 2.18, "beats": [{**timed_b["2.1"], **chosen_b[0]}]}
+            shots = recap_builder._build_shot_plan(timed_sb)
+            self.assertGreaterEqual(len(shots), 1)
+
+            # Render real synchronized MP4 & verify with qa_inspector (A/V sync, no voice cut off, 0 black, 0 subs)
+            out_mp4 = root / "ep05_verified.mp4"
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error",
+                "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=24:duration=4",
+                "-f", "lavfi", "-i", "sine=frequency=520:sample_rate=48000:duration=4",
+                "-af", "volume=-14dB", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast",
+                "-c:a", "aac", "-b:a", "128k", "-shortest", str(out_mp4),
+            ], check=True)
+            qa_res = qa_inspector.run_full_qa(
+                out_mp4,
+                timed_sb={"beats": [{"text": "Cô lập tức rút lui khỏi phòng họp.", "audio_start": 0.0, "audio_end": 3.9}]},
+                run_asr=False,
+            )
+            self.assertTrue(qa_res["passed"], qa_res)
+            self.assertEqual(qa_res["visual"]["metrics"]["subtitle_streams"], 0)
+
+    def test_self_heal_never_resurrects_dismissed_idle_blocks_401_and_dedupes_run_retry(self):
+        import argparse
+        import self_heal
+
+        dispatches = []
+        class FakeGH:
+            enabled = True
+            repo = "owner/repo"
+            token = "tok"
+            branch = "s2-status"
+            last_error = ""
+            def __init__(self, st_map, runs_map, prev_heal=None):
+                self._st = st_map
+                self._runs = runs_map
+                self._heal = prev_heal
+            def read_json(self, p):
+                if p == "heal_status.json":
+                    return (dict(self._heal), "hsha") if self._heal else (None, None)
+                return (dict(self._st[p]), "sha1") if p in self._st else (None, None)
+            def write_json(self, *_a, **_kw): return True
+            def list_runs(self, wf, per_page=10): return list(self._runs.get(wf, []))
+            def list_caches(self, key_prefix="", per_page=100): return []
+            def dispatch_workflow(self, wf, inputs, ref="main"):
+                dispatches.append((wf, inputs))
+                return True
+
+        iso_recent = "2026-12-22T00:10:00Z"
+        now_ts = self_heal._parse_iso("2026-12-22T00:15:00Z")
+
+        # 1) Both slots idle with dismissed_run_id (exact live state after deleting 2 unfinished series!) -> 0 dispatches!
+        gh_idle = FakeGH(
+            {
+                "s1_status.json": {"status": "idle", "anime": "", "dismissed_run_id": "50865343632"},
+                "s2_status.json": {"status": "idle", "anime": "", "dismissed_run_id": "50834007430"},
+            },
+            {
+                "cloud_agent_1.yml": [{"id": 50865343632, "status": "completed", "conclusion": "failure", "updated_at": iso_recent}],
+                "auto_anime.yml": [{"id": 50834007430, "status": "completed", "conclusion": "failure", "updated_at": iso_recent}],
+            },
+        )
+        with patch.object(self_heal, "_GitHubClient", return_value=gh_idle), \
+             patch.object(self_heal, "SharedQueueCoordinator") as m_c, \
+             patch.object(self_heal, "check_youtube_health", return_value={"ok": True, "channel": "akame review"}), \
+             patch.object(self_heal, "check_llm_health", return_value={"ready": True, "state": "available", "configured": True, "available": True, "providers": ["gemini"]}), \
+             patch.object(self_heal, "repair_json_files", return_value=[]), \
+             patch.object(self_heal.time, "time", return_value=now_ts), \
+             patch("builtins.print"):
+            m_c.return_value.list_active_leases.return_value = []
+            self_heal.cmd_auto_heal(argparse.Namespace(auto_retry=True, dry_run=False, publish=False))
+        self.assertEqual(len(dispatches), 0, "Self-Heal MUST NEVER resurrect deleted/idle jobs!")
+
+        # 2) Live 401 auth_error -> health == action_needed, earliest_retry_at_vn == '', 0 dispatches!
+        gh_401 = FakeGH(
+            {
+                "s1_status.json": {"status": "waiting_llm", "anime": "Show A", "run_id": "777", "llm_state": "auth_error", "error_detail": "HTTP 401"},
+                "s2_status.json": {"status": "idle"},
+            },
+            {"cloud_agent_1.yml": [{"id": 777, "status": "completed", "conclusion": "success", "updated_at": iso_recent}], "auto_anime.yml": []},
+        )
+        with patch.object(self_heal, "_GitHubClient", return_value=gh_401), \
+             patch.object(self_heal, "SharedQueueCoordinator") as m_c, \
+             patch.object(self_heal, "check_youtube_health", return_value={"ok": True, "channel": "akame review"}), \
+             patch.object(self_heal, "check_llm_health", return_value={
+                 "ready": False, "state": "auth_error", "configured": True, "available": False,
+                 "providers": ["gemini"], "retry_at_ts": 0.0, "retry_at_vn": "", "detail": "HTTP 401",
+             }), \
+             patch.object(self_heal, "repair_json_files", return_value=[]), \
+             patch.object(self_heal.time, "time", return_value=now_ts), \
+             patch("builtins.print") as mp:
+            m_c.return_value.list_active_leases.return_value = []
+            self_heal.cmd_auto_heal(argparse.Namespace(auto_retry=True, dry_run=False, publish=False))
+            out_401 = json.loads(mp.call_args[0][0])
+        self.assertEqual(out_401["health"], "action_needed")
+        self.assertEqual(out_401["llm_state"], "auth_error")
+        self.assertEqual(out_401["earliest_retry_at_vn"], "")
+        self.assertIn("401", out_401["headline"])
+        self.assertEqual(len(dispatches), 0)
+
+        # 3) Already retried run_id in retried_run_ids -> MUST NOT auto-retry the same run twice!
+        gh_dup = FakeGH(
+            {
+                "s1_status.json": {"status": "checkpoint_paused", "anime": "Show B", "run_id": "888", "selected_start": 1, "selected_end": 11, "source_mode": "search"},
+                "s2_status.json": {"status": "idle"},
+            },
+            {"cloud_agent_1.yml": [{"id": 888, "status": "completed", "conclusion": "success", "updated_at": iso_recent}], "auto_anime.yml": []},
+            prev_heal={"retried_run_ids": ["s1:888"]},
+        )
+        with patch.object(self_heal, "_GitHubClient", return_value=gh_dup), \
+             patch.object(self_heal, "SharedQueueCoordinator") as m_c, \
+             patch.object(self_heal, "check_youtube_health", return_value={"ok": True, "channel": "akame review"}), \
+             patch.object(self_heal, "check_llm_health", return_value={"ready": True, "state": "available", "configured": True, "available": True, "providers": ["gemini"]}), \
+             patch.object(self_heal, "repair_json_files", return_value=[]), \
+             patch.object(self_heal.time, "time", return_value=now_ts), \
+             patch("builtins.print"):
+            m_c.return_value.list_active_leases.return_value = []
+            self_heal.cmd_auto_heal(argparse.Namespace(auto_retry=True, dry_run=False, publish=False))
+        self.assertEqual(len(dispatches), 0, "Already-retried run_id MUST NOT be dispatched a second time!")
+
+    def test_cross_language_two_machine_queue_race_zero_duplicates(self):
+        import concurrent.futures
+
+        coord = jc.SharedQueueCoordinator(jc.InMemoryCASStore())
+        def worker(slot, title, aliases):
+            return coord.acquire_lease(
+                anime=title, owner_run_id=f"run_{slot}", server_id=f"s{slot}",
+                ep_start=1, ep_end=11, anilist_id=None, aliases=aliases,
+            )
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            f1 = pool.submit(worker, 1, "Even the Student Council Has Its Holes!", ["Seitokai ni mo Ana wa Aru!", "Hội Học Sinh Cũng Có Lỗ Hổng"])
+            f2 = pool.submit(worker, 2, "Seitokai ni mo Ana wa Aru!", ["Even the Student Council Has Its Holes!"])
+            r1, r2 = f1.result(), f2.result()
+        self.assertEqual(int(r1.acquired) + int(r2.acquired), 1, "Exactly one machine may win cross-language race!")
+

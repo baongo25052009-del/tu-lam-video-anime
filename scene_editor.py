@@ -479,7 +479,17 @@ def _source_rows(sb, index, cuts, timed):
     return windows
 
 
-def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *, sb=None, min_lo: float = 0.0, resynth_beat=None):
+def _expanded_event_windows(sb, n: int, beat: dict, cuts: list[float], min_lo: float = 0.0) -> list[tuple[float, float]]:
+    """Build clean camera-cut windows across unused non-blackout footage in beat n's same-event boundary."""
+    spans = _available_event_spans(sb, n, beat, min_lo=min_lo)
+    if not spans:
+        return []
+    clips = [{"start": a, "end": b} for a, b in spans]
+    wins = candidate_windows(clips, cuts or [], max_rows=14)
+    return wins or [(round(a, 3), round(b, 3)) for a, b in spans if b - a >= 0.65]
+
+
+def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *, sb=None, min_lo: float = 0.0, resynth_beat=None, cuts=None):
     """Commit good beats once. Ask for missing IDs only, keeping the same row numbers."""
     rows, finished, problems, sheets = {}, {}, {}, {}
     provider = "storyboard"
@@ -536,57 +546,103 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
         try:
             finished[n] = _fit_phrases(beat, phrases, ordered, windows, timed, context=True)
         except ValueError as exc:
-            try:
-                finished[n] = _review_only(entry, timed)
-            except ValueError as error:
-                rescued = False
-                if sb is not None:
+            rescued = False
+            # Tier 1: Search expanded same-event angles (unused non-blackout footage inside beat n's event)
+            # and re-verify visually with the model for character, action, object & result BEFORE any fallback!
+            exp_sheet_path = sheets.get(n)
+            if sb is not None and source is not None and Path(source).is_file():
+                exp_wins = _expanded_event_windows(sb, n, beat, cuts or [], min_lo=running_lo)
+                if exp_wins and sum(b - a for a, b in exp_wins) > sum(b - a for a, b in windows) + 0.5:
                     try:
-                        finished[n] = _rescue_nearby(sb, entry, timed, min_lo=running_lo)
-                        print(f"[SCENE_RESCUE] Đoạn {n}: đã tự mở rộng cảnh liền kề an toàn (không trùng/không OP-ED).", flush=True)
-                        rescued = True
-                    except ValueError:
+                        exp_sheet_path = evidence_sheet(source, exp_wins, f"{n}_exp", folder, pool)
+                        exp_entry = (n, {**beat, "clips": [{"start": a, "end": b} for a, b in exp_wins]}, phrases, exp_wins)
+                        keys = _keys(exp_entry)
+                        lines = [f"{k} ({timed[k]['audio_dur']:.2f}s): {p}" for k, p in zip(keys, phrases)]
+                        dialogue = [str(s["text"]) for s in subs
+                                    if any(s["start"] < b and s.get("end", s["start"] + 1) > a for a, b in exp_wins)]
+                        durations = ", ".join(f"{i}={b-a:.2f}s" for i, (a, b) in enumerate(exp_wins, 1))
+                        exp_note = (
+                            f"B{n} (MỞ RỘNG GÓC QUAY CÙNG SỰ KIỆN) — thời lượng từng hàng: {durations}\n"
+                            + "\n".join(lines)
+                            + "\nThoại tham khảo: " + " ".join(dialogue)[:1100]
+                            + f"\nLỗi trước đó: {problems.get(n) or exc}\n"
+                            + "Hãy chọn đủ góc quay cùng sự kiện (đúng nhân vật, hành động, đồ vật, địa điểm, thứ tự thời gian) "
+                            + "và ghi đủ support cho các mã: " + ", ".join(keys)
+                        )
+                        raw_exp, provider = router.generate_json(prompt + exp_note, images=[exp_sheet_path], high_iq=True)
+                        inc_exp = _index_rows(raw_exp, [exp_entry])
+                        if all(k in inc_exp for k in keys):
+                            fitted_exp = decode_edit({"edits": [inc_exp[k] for k in keys]}, [exp_entry], timed)
+                            for f_row in fitted_exp:
+                                f_row["match_method"] = "expanded_vision"
+                            finished[n] = fitted_exp
+                            print(
+                                f"[SCENE_EXPAND] Đoạn {n}: đã tìm thêm góc quay cùng sự kiện và xác minh hình khớp 100% ({len(exp_wins)} hàng).",
+                                flush=True,
+                            )
+                            rescued = True
+                    except Exception:
                         pass
-                # Firefly 26.4 regression recovery: when real non-blackout footage in this event is
-                # physically shorter than spoken audio, tighten/rewrite ONLY this beat grounded in visual
-                # evidence + dialogue, re-synthesize ONLY this beat's voice, and re-fit cleanly!
-                if not rescued and resynth_beat is not None:
-                    avail_spans = _available_event_spans(sb, n, beat, min_lo=running_lo)
-                    avail_sec = sum(b - a for a, b in avail_spans)
-                    if avail_spans and avail_sec >= 1.8:
-                        target_speech_sec = max(1.8, avail_sec / 0.82 - 0.12)
-                        max_words = max(8, int(target_speech_sec * 3.7))
+
+            # Tier 2: Strict validated storyboard / unused same-event gap (never crosses neighbors or OP/ED)
+            error = exc
+            if not rescued:
+                try:
+                    finished[n] = _review_only(entry, timed)
+                    rescued = True
+                except ValueError as err_rev:
+                    error = err_rev
+                    if sb is not None:
+                        try:
+                            finished[n] = _rescue_nearby(sb, entry, timed, min_lo=running_lo)
+                            print(f"[SCENE_RESCUE] Đoạn {n}: đã tự mở rộng cảnh liền kề an toàn (không trùng/không OP-ED).", flush=True)
+                            rescued = True
+                        except ValueError:
+                            pass
+
+            # Tier 3 (4/11 beat 20.1 & Firefly 26.4 regression recovery): when real non-blackout footage
+            # in this event is physically shorter than spoken audio, tighten/rewrite ONLY this beat grounded
+            # in visual evidence + dialogue, re-synthesize ONLY this beat's voice, and re-fit strictly!
+            if not rescued and resynth_beat is not None:
+                avail_spans = _available_event_spans(sb, n, beat, min_lo=running_lo)
+                avail_sec = sum(b - a for a, b in avail_spans)
+                if avail_spans and avail_sec >= 1.5:
+                    target_speech_sec = max(1.4, avail_sec / 0.86 - 0.12)
+                    max_words = max(6, int(target_speech_sec * 3.5))
+                    try:
+                        res = resynth_beat(n, beat, avail_spans, target_speech_sec, max_words, subs, evidence_img=exp_sheet_path)
+                    except TypeError:
                         res = resynth_beat(n, beat, avail_spans, target_speech_sec, max_words, subs)
-                        if res:
-                            new_phrases, new_timed_rows = res
-                            if new_phrases and new_timed_rows:
-                                # Update timed dict for beat n with exact re-measured durations
-                                for k in [k for k in list(timed.keys()) if k.startswith(f"{n}.")]:
-                                    del timed[k]
-                                for row_t in new_timed_rows:
-                                    timed[row_t["phrase_id"]] = row_t
-                                new_rows = [
-                                    dict(id=row_t["phrase_id"], shots=[], visible="Cảnh đã rút gọn lời khớp đúng hình nguồn.", role="action")
-                                    for row_t in new_timed_rows
-                                ]
-                                b_tight = {
-                                    **beat,
-                                    "text": " ".join(new_phrases),
-                                    "clips": [{"start": a, "end": b} for a, b in avail_spans],
-                                    "beat_rewritten_for_footage": True,
-                                }
-                                fitted = _fit_phrases(b_tight, new_phrases, new_rows, avail_spans, timed, context=True)
-                                for f_row in fitted:
-                                    f_row["beat_rewritten_for_footage"] = True
-                                finished[n] = fitted
-                                print(
-                                    f"[SCENE_TIGHTEN] Đoạn {n}: nguồn sạch chỉ có {avail_sec:.2f}s -> "
-                                    f"đã rút gọn & đọc lại riêng đoạn {n} ({len(new_phrases)} cụm, khớp 100% không lặp hình).",
-                                    flush=True,
-                                )
-                                rescued = True
-                if not rescued:
-                    raise ValueError(f"Không thể ghép lời với hình nguồn ở đoạn {n}: {error}") from exc
+                    if res:
+                        new_phrases, new_timed_rows = res
+                        if new_phrases and new_timed_rows:
+                            for k in [k for k in list(timed.keys()) if k.startswith(f"{n}.")]:
+                                del timed[k]
+                            for row_t in new_timed_rows:
+                                timed[row_t["phrase_id"]] = row_t
+                            new_rows = [
+                                dict(id=row_t["phrase_id"], shots=[], visible="Cảnh đã rút gọn lời khớp đúng bằng chứng hình nguồn.", role="action")
+                                for row_t in new_timed_rows
+                            ]
+                            b_tight = {
+                                **beat,
+                                "text": " ".join(new_phrases),
+                                "clips": [{"start": a, "end": b} for a, b in avail_spans],
+                                "beat_rewritten_for_footage": True,
+                            }
+                            fitted = _fit_phrases(b_tight, new_phrases, new_rows, avail_spans, timed, context=True)
+                            for f_row in fitted:
+                                f_row["beat_rewritten_for_footage"] = True
+                                f_row["match_method"] = "tightened_evidence"
+                            finished[n] = fitted
+                            print(
+                                f"[SCENE_TIGHTEN] Đoạn {n}: nguồn sạch chỉ có {avail_sec:.2f}s -> "
+                                f"đã rút gọn & đọc lại riêng đoạn {n} ({len(new_phrases)} cụm, khớp 100% không lặp hình).",
+                                flush=True,
+                            )
+                            rescued = True
+            if not rescued:
+                raise ValueError(f"Không thể ghép lời với hình nguồn ở đoạn {n}: {error}") from exc
         if not is_fb:
             ends = [float(c["end"]) for b in finished[n] for c in b.get("clips") or []]
             if ends:
@@ -634,7 +690,7 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
             else:
                 chosen, provider = _choose_batch(
                     router, entries, source, folder, pool, subs, timed, prompt,
-                    sb=sb, min_lo=committed_end, resynth_beat=resynth_beat,
+                    sb=sb, min_lo=committed_end, resynth_beat=resynth_beat, cuts=cuts,
                 )
                 tmp = cache.with_suffix(".tmp")
                 tmp.write_text(json.dumps({"chosen":chosen}, ensure_ascii=False))

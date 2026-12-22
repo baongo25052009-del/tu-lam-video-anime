@@ -544,6 +544,150 @@ def exercise_truthfulness_dec21(browser, width=390):
     ctx.close()
 
 
+def exercise_dec22_auth_draft_and_spaced_resume(browser, width=390):
+    """Verify Dec 22 fixes: 401 never masked behind 429, draft vs episodes, earliest vs scheduled retry, retry cap, spaced Resume dedupe."""
+    ctx = browser.new_context(viewport={"width": width, "height": 844}, has_touch=True, is_mobile=True)
+    p = ctx.new_page()
+    p.set_default_timeout(4500)
+    errors, sends = [], []
+    p.on("pageerror", lambda err: errors.append(str(err)))
+    base_responder = _make_responder(sends)
+
+    # Phase 1: 401 auth_error on Máy 1 + 429 draft-only with 2/2 exhausted retries on Máy 2
+    def auth_draft_responder(route):
+        req = route.request
+        path = urlsplit(req.url).path
+        headers = {
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS",
+            "Access-Control-Allow-Headers": "*,Authorization,Content-Type,Cache-Control,Pragma",
+        }
+        if req.method == "OPTIONS":
+            return route.fulfill(status=200, headers=headers, json={})
+        def _wrap(obj):
+            if "/contents/" in path:
+                return route.fulfill(status=200, headers=headers, json={"content": base64.b64encode(json.dumps(obj).encode()).decode()})
+            return route.fulfill(status=200, headers=headers, json=obj)
+        if path.endswith("s1_status.json"):
+            return _wrap({
+                "run_id": "42", "status": "waiting_llm", "anime": "Re:ZERO Season 4",
+                "step": 1, "percent": 7, "current_ep": 0, "completed_eps": 0, "total_eps": 19,
+                "selected_start": 1, "selected_end": 19, "source_verified": False,
+                "publish_mode": "private", "source_mode": "search",
+                "llm_state": "auth_error", "retry_at_vn": "", "earliest_retry_at_vn": "", "scheduled_retry_at_vn": "",
+                "checkpoint_verified": False, "draft_cache_saved": False, "resumable": False,
+                "updated_at": "07:13 22/12/2026", "error_detail": "gemini:gemini-3.1-flash-lite#k1 -> HTTP 401 API_KEY_INVALID",
+            })
+        if path.endswith("s2_status.json"):
+            return _wrap({
+                "run_id": "42", "status": "waiting_llm", "anime": "Even the Student Council Has Its Holes!",
+                "step": 3, "percent": 22, "current_ep": 1, "completed_eps": 0, "total_eps": 11,
+                "selected_start": 1, "selected_end": 11, "source_verified": True, "downloaded_eps": 11,
+                "found_eps": list(range(1, 12)), "publish_mode": "private", "source_mode": "search",
+                "llm_state": "quota_exhausted", "llm_quota_scope": "day",
+                "retry_at_vn": "14:59 22/12/2026", "earliest_retry_at_vn": "14:59 22/12/2026", "scheduled_retry_at_vn": "",
+                "checkpoint_kind": "draft_only", "checkpoint_verified": False, "draft_cache_saved": True, "resumable": False,
+                "updated_at": "07:15 22/12/2026", "error_detail": "HTTP 429 quota_rpd_429",
+            })
+        if path.endswith("heal_status.json"):
+            return _wrap({
+                "health": "action_needed",
+                "headline": "Lỗi xác thực khóa AI (HTTP 401) — không chờ đến chiều; cần kiểm tra hoặc thay GEMINI_API_KEY trong GitHub Secrets.",
+                "checked_at": "07:16 22/12/2026", "youtube_ok": True, "youtube_channel": "akame review",
+                "llm_state": "auth_error", "llm_ready": False, "llm_configured": True, "llm_providers": ["gemini"],
+                "llm_key_states": {"gemini#k1": {"state": "auth_error"}},
+                "llm_key_hygiene": [{"slot": "gemini#k1", "has_whitespace": True, "aiza_format": False}],
+                "earliest_retry_at_vn": "", "scheduled_retry_at_vn": "",
+                "servers": {
+                    "s2": {
+                        "anime": "Even the Student Council Has Its Holes!",
+                        "retries_used": 2, "retries_max": 2, "retries_exhausted": True,
+                        "earliest_retry_at_vn": "14:59 22/12/2026", "scheduled_retry_at_vn": "",
+                    }
+                },
+                "roles": {"coordinator": {"status": "ok", "active_leases": 0}},
+                "actions_taken": ["Phát hiện lỗi xác thực khóa AI HTTP 401."],
+            })
+        return base_responder(route)
+
+    p.route("**/*", auth_draft_responder)
+    p.goto(APP, wait_until="domcontentloaded")
+    p.wait_for_function("document.querySelector('#p1StatePill')?.textContent.includes('401')")
+    p.wait_for_function("document.querySelector('#healFacts')?.textContent.includes('401')")
+    assert "Lỗi xác thực AI (401)" in p.inner_text("#p1StatePill")
+    assert "14:59" not in p.inner_text("#p1StepNow"), "401 MUST NOT display stale 14:59 wait time!"
+    assert "GitHub Secrets" in p.inner_text("#p1StepNow")
+    assert not p.locator("#btnResume1").is_visible()
+    p2_facts = p.inner_text("#p2Facts")
+    assert "Chỉ bản nháp (0 tập hoàn chỉnh)" in p2_facts, p2_facts
+    assert "Sớm nhất thử lại" in p2_facts and "Chưa đặt lịch" in p2_facts, p2_facts
+    assert "2/2 (đã hết lượt tự thử)" in p2_facts, p2_facts
+    heal_txt = p.inner_text("#healFacts")
+    assert "HTTP 401" in heal_txt and "gemini#k1: 401 sai khóa" in heal_txt and "Định dạng khóa" in heal_txt, heal_txt
+    assert "Đã hết lượt tự thử (2/2)" in heal_txt, heal_txt
+    assert p.evaluate("document.body.scrollWidth<=innerWidth+1")
+
+    # Phase 2: Spaced Resume click dedupe across page reload
+    p.unroute("**/*")
+    sends.clear()
+    def resume_responder(route):
+        req = route.request
+        path = urlsplit(req.url).path
+        headers = {
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS",
+            "Access-Control-Allow-Headers": "*,Authorization,Content-Type,Cache-Control,Pragma",
+        }
+        if req.method == "OPTIONS":
+            return route.fulfill(status=200, headers=headers, json={})
+        def _wrap(obj):
+            if "/contents/" in path:
+                return route.fulfill(status=200, headers=headers, json={"content": base64.b64encode(json.dumps(obj).encode()).decode()})
+            return route.fulfill(status=200, headers=headers, json=obj)
+        if path.endswith("/runs"):
+            return route.fulfill(status=200, headers=headers, json={
+                "workflow_runs": [{
+                    "id": 55001, "status": "completed", "conclusion": "success",
+                    "display_title": "Máy 1 · Bài thử 11 tập (Tập 1-11)", "html_url": "https://github.com/",
+                }]
+            })
+        if path.endswith("s1_status.json"):
+            return _wrap({
+                "run_id": "55001", "status": "checkpoint_paused", "anime": "Bài thử 11 tập",
+                "step": 5, "percent": 58, "current_ep": 7, "completed_eps": 6, "total_eps": 11,
+                "selected_start": 1, "selected_end": 11, "source_verified": True, "downloaded_eps": 11,
+                "found_eps": list(range(1, 12)), "done_eps": [1, 2, 3, 4, 5, 6],
+                "publish_mode": "private", "source_mode": "search",
+                "checkpoint_kind": "episodes", "checkpoint_verified": True, "resumable": True,
+                "updated_at": "08:00 22/12/2026",
+            })
+        if path.endswith("active_queue.json"):
+            return _wrap({"version": 1, "leases": []})
+        return base_responder(route)
+
+    p.route("**/*", resume_responder)
+    p.goto(APP, wait_until="domcontentloaded")
+    p.locator('[data-view="settings"]:visible').first.click()
+    p.locator("#inKey").fill("fixture")
+    p.locator("#btnSaveKey").click()
+    p.wait_for_selector("#btnClearKey:visible")
+    p.locator('[data-view="home"]:visible').first.click()
+    p.wait_for_selector("#btnResume1:visible")
+    assert "6 tập hoàn chỉnh" in p.inner_text("#p1Facts")
+    p.locator("#btnResume1").click()
+    p.wait_for_function("document.querySelector('#btnResume1').classList.contains('hidden')")
+    assert len(sends) == 1 and sends[0][1]["resume"] == "true", sends
+    # Simulate a spaced click after full page reload while GitHub still hasn't updated s1_status.json!
+    p.reload(wait_until="domcontentloaded")
+    p.wait_for_selector("#p1MachineNote")
+    assert not p.locator("#btnResume1").is_visible(), "Spaced Resume after reload MUST remain hidden for already-resumed run_id!"
+    assert "Đã gửi lệnh tiếp tục" in p.inner_text("#p1MachineNote")
+    assert len(sends) == 1, f"Must have strictly 1 dispatch, got {sends}"
+    assert not errors, errors
+    print(f"{width} PASS Dec22 suite (401 vs 429, draft vs episodes, earliest vs scheduled, 2/2 cap, spaced Resume dedupe)")
+    ctx.close()
+
+
 if __name__ == "__main__":
     shots_dir = Path(os.environ["AKAME_UI_SHOTS_DIR"]) if os.environ.get("AKAME_UI_SHOTS_DIR") else None
     with sync_playwright() as pw:
@@ -553,8 +697,9 @@ if __name__ == "__main__":
         exercise_failure_modes(browser, 412, "429")
         exercise_failure_modes(browser, 390, "offline")
         exercise_failure_modes(browser, 390, "stale")
-        # Dec 21 truthfulness checks (historical golden_hour, 429/503 AI, QA not_run, 0 private ytimg 404)
+        # Dec 21 & Dec 22 truthfulness + anti-duplicate Resume checks
         exercise_truthfulness_dec21(browser, 390)
+        exercise_dec22_auth_draft_and_spaced_resume(browser, 390)
         # Responsive full suites across ALL 5 required viewports: 360, 390, 412, 768, 1366
         for w in (360, 390, 412, 768, 1366):
             shot = None
@@ -566,3 +711,4 @@ if __name__ == "__main__":
                     shot = shots_dir / "after_desktop_1366.png"
             exercise_full(browser, w, shot_path=shot)
         browser.close()
+

@@ -102,6 +102,9 @@ jobs:
               fh.write(f"cache_prefix={keys['cache_prefix']}\n")
               fh.write(f"cache_range_prefix={keys['cache_range_prefix']}\n")
               fh.write(f"cache_key={keys['cache_key']}\n")
+              fh.write(f"draft_cache_prefix={keys['draft_cache_prefix']}\n")
+              fh.write(f"draft_cache_range_prefix={keys['draft_cache_range_prefix']}\n")
+              fh.write(f"draft_cache_key={keys['draft_cache_key']}\n")
               fh.write(f"legacy_cache_prefix={keys['legacy_cache_prefix']}\n")
               fh.write(f"legacy_cache_prefix_all={keys['legacy_cache_prefix_all']}\n")
           PY
@@ -124,7 +127,7 @@ jobs:
           python -m pip install --upgrade pip -q
           pip install -q -r requirements.txt
 
-      - name: Khôi phục điểm dừng v2 thống nhất (cùng path save/restore)
+      - name: Khôi phục điểm dừng v2 thống nhất (tập hoàn chỉnh, cùng path save/restore)
         id: restore_v2
         if: github.event.inputs.resume == 'true' && steps.prep.outputs.cache_prefix != ''
         uses: actions/cache/restore@v4
@@ -134,6 +137,17 @@ jobs:
           restore-keys: |
             ${{ steps.prep.outputs.cache_range_prefix }}
             ${{ steps.prep.outputs.cache_prefix }}
+
+      - name: Khôi phục bản nháp cục bộ tách biệt (ASR/phân tích/lời kể, không ghi đè tập hoàn chỉnh)
+        id: restore_draft
+        if: github.event.inputs.resume == 'true' && steps.prep.outputs.draft_cache_prefix != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/akame_cloud1_draft
+          key: ${{ steps.prep.outputs.draft_cache_range_prefix }}
+          restore-keys: |
+            ${{ steps.prep.outputs.draft_cache_range_prefix }}
+            ${{ steps.prep.outputs.draft_cache_prefix }}
 
       - name: Khôi phục chỉ đọc cache cũ để chuyển đổi an toàn (nếu chưa có v2)
         id: restore_legacy
@@ -188,7 +202,7 @@ jobs:
           IN_URLS: ${{ github.event.inputs.urls }}
           IN_PUB_MODE: ${{ steps.preflight.outputs.effective_publish_mode || steps.prep.outputs.publish_mode }}
         run: |
-          mkdir -p /tmp/akame_cloud1_work /tmp/akame_cloud1_ckpt /tmp/akame_pending_publish
+          mkdir -p /tmp/akame_cloud1_work /tmp/akame_cloud1_ckpt /tmp/akame_cloud1_draft /tmp/akame_pending_publish
           UP_FLAG="--upload"
           PUB_M="${IN_PUB_MODE:-private}"
           if [ "$PUB_M" = "preview" ]; then
@@ -207,6 +221,7 @@ jobs:
             --urls "$IN_URLS" \
             --workdir /tmp/akame_cloud1_work \
             --ckpt-dir /tmp/akame_cloud1_ckpt \
+            --draft-dir /tmp/akame_cloud1_draft \
             --status-file s1_status.json \
             --publish-mode "$PUB_M" \
             --stage-dir /tmp/akame_pending_publish \
@@ -219,15 +234,17 @@ jobs:
             --cleanup-raw \
             $UP_FLAG $MODE_FLAG
 
-      - name: Kiểm tra tệp thực tế (preview · rescue · checkpoint · paused)
+      - name: Kiểm tra tệp thực tế (preview · rescue · checkpoint tập hoàn chỉnh · bản nháp · paused)
         id: artifacts_check
         if: always()
         run: |
           python3 checkpoint_utils.py inspect-artifacts \
             --workdir /tmp/akame_cloud1_work \
             --ckpt-dir /tmp/akame_cloud1_ckpt \
+            --draft-dir /tmp/akame_cloud1_draft \
             --stage-dir /tmp/akame_pending_publish \
             --default-cache-key "${{ steps.prep.outputs.cache_key }}" \
+            --default-draft-cache-key "${{ steps.prep.outputs.draft_cache_key }}" \
             --min-duration 2.0
 
       - name: Lưu MP4 xem trước (không đăng YouTube)
@@ -253,16 +270,16 @@ jobs:
           compression-level: 0
           if-no-files-found: error
 
-      - name: Lưu điểm dừng thống nhất v2 (cùng path với bước restore)
+      - name: Lưu điểm dừng tập hoàn chỉnh v2 (chỉ lưu khi >=1 tập MP4 đã kiểm chứng)
         id: save_ckpt
-        if: (failure() || steps.artifacts_check.outputs.has_paused == 'true') && steps.artifacts_check.outputs.has_checkpoint == 'true' && steps.artifacts_check.outputs.cache_key != ''
+        if: (failure() || steps.artifacts_check.outputs.has_paused == 'true') && steps.artifacts_check.outputs.has_ep_checkpoint == 'true' && steps.artifacts_check.outputs.cache_key != ''
         uses: actions/cache/save@v4
         continue-on-error: true
         with:
           path: /tmp/akame_cloud1_ckpt
           key: ${{ steps.artifacts_check.outputs.cache_key }}
 
-      - name: Kiểm tra đúng khóa vừa lưu (không tải lại video)
+      - name: Kiểm tra đúng khóa tập hoàn chỉnh vừa lưu (không tải lại video)
         id: verify_saved
         if: always() && steps.save_ckpt.outcome == 'success' && steps.artifacts_check.outputs.cache_key != ''
         uses: actions/cache/restore@v4
@@ -270,6 +287,25 @@ jobs:
         with:
           path: /tmp/akame_cloud1_ckpt
           key: ${{ steps.artifacts_check.outputs.cache_key }}
+          lookup-only: true
+
+      - name: Lưu bản nháp cục bộ tách biệt (0 tập không làm bẩn cache tập hoàn chỉnh)
+        id: save_draft
+        if: (failure() || steps.artifacts_check.outputs.has_paused == 'true') && steps.artifacts_check.outputs.has_draft_checkpoint == 'true' && steps.artifacts_check.outputs.draft_cache_key != ''
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: /tmp/akame_cloud1_draft
+          key: ${{ steps.artifacts_check.outputs.draft_cache_key }}
+
+      - name: Kiểm tra khóa bản nháp vừa lưu
+        id: verify_draft_saved
+        if: always() && steps.save_draft.outcome == 'success' && steps.artifacts_check.outputs.draft_cache_key != ''
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: /tmp/akame_cloud1_draft
+          key: ${{ steps.artifacts_check.outputs.draft_cache_key }}
           lookup-only: true
 
       - name: Xác nhận artifact & checkpoint thực trước khi báo có thể tải/tiếp tục
@@ -288,7 +324,9 @@ jobs:
             --rescue-uploaded "${{ steps.upload_rescue.outcome == 'success' }}" \
             --rescue-artifact "akame-rescue-${{ github.run_id }}" \
             --cache-saved "${{ steps.save_ckpt.outcome == 'success' && steps.verify_saved.outputs.cache-hit == 'true' }}" \
-            --cache-key "${{ steps.artifacts_check.outputs.cache_key }}"
+            --cache-key "${{ steps.artifacts_check.outputs.cache_key }}" \
+            --draft-cache-saved "${{ steps.save_draft.outcome == 'success' && steps.verify_draft_saved.outputs.cache-hit == 'true' }}" \
+            --draft-cache-key "${{ steps.artifacts_check.outputs.draft_cache_key }}"
 
       - name: Đồng bộ lịch sử, danh sách theo dõi & lịch sử cảnh báo an toàn (ID-merge)
         if: always()
