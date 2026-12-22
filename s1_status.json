@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 48,
-  "message": "Đã xuất 91/106 cảnh 2K của tập 5.",
+  "message": "Đã xuất 106 cảnh tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "13:57 22/12/2026",
-  "updated_at": "14:53 22/12/2026",
+  "updated_at": "14:54 22/12/2026",
   "logs": [
-    "[14:21:46] Đã khớp hình với lời 16/30 đoạn của tập 4.",
     "[14:23:23] Đã khớp hình với lời 20/30 đoạn của tập 4.",
     "[14:23:50] Đã khớp hình với lời 24/30 đoạn của tập 4.",
     "[14:24:48] Đã khớp hình với lời 28/30 đoạn của tập 4.",
@@ -74,7 +73,8 @@
     "[14:51:31] Đã xuất 27/106 cảnh 2K của tập 5.",
     "[14:52:13] Đã xuất 47/106 cảnh 2K của tập 5.",
     "[14:52:56] Đã xuất 67/106 cảnh 2K của tập 5.",
-    "[14:53:41] Đã xuất 91/106 cảnh 2K của tập 5."
+    "[14:53:41] Đã xuất 91/106 cảnh 2K của tập 5.",
+    "[14:54:12] Đã xuất 106 cảnh tập 5. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -91,7 +91,7 @@
     3,
     4
   ],
-  "updated_ts": 1797926021.9,
+  "updated_ts": 1797926052.7,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50995077257:12",
