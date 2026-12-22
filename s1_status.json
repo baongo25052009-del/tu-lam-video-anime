@@ -4,8 +4,8 @@
   "run_id": "51121024691",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 10,
   "completed_eps": 9,
   "verified_cached_eps": 9,
@@ -37,9 +37,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1797960535.7,
-  "message": "Đã đọc 60/60 cụm lời cho tập 10.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 30 đoạn lời.",
   "started_at": "00:19 23/12/2026",
-  "updated_at": "00:32 23/12/2026",
+  "updated_at": "00:33 23/12/2026",
   "logs": [
     "[00:19:42] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ xem trước MP4 (không upload).",
     "[00:19:46] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -62,7 +62,8 @@
     "[00:30:35] Đã đọc 24/60 cụm lời cho tập 10.",
     "[00:31:17] Đã đọc 36/60 cụm lời cho tập 10.",
     "[00:32:03] Đã đọc 48/60 cụm lời cho tập 10.",
-    "[00:32:56] Đã đọc 60/60 cụm lời cho tập 10."
+    "[00:32:56] Đã đọc 60/60 cụm lời cho tập 10.",
+    "[00:33:05] Đang dò chuyển cảnh và chia hình cho 30 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
@@ -82,7 +83,7 @@
     8,
     9
   ],
-  "updated_ts": 1797960776.9,
+  "updated_ts": 1797960785.9,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51121024691:17",
