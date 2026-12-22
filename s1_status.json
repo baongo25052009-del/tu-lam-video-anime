@@ -30,12 +30,11 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 29,
-  "message": "Đã khớp hình với lời 8/19 đoạn của tập 2.",
+  "percent": 30,
+  "message": "Đã khớp hình với lời 12/19 đoạn của tập 2.",
   "started_at": "11:51 22/12/2026",
-  "updated_at": "12:30 22/12/2026",
+  "updated_at": "12:31 22/12/2026",
   "logs": [
-    "[11:59:23] Đã đọc 24/90 cụm lời cho tập 1.",
     "[12:00:07] Đã đọc 36/90 cụm lời cho tập 1.",
     "[12:00:50] Đã đọc 48/90 cụm lời cho tập 1.",
     "[12:01:44] Đã đọc 60/90 cụm lời cho tập 1.",
@@ -74,7 +73,8 @@
     "[12:26:17] Đã đọc 54/54 cụm lời cho tập 2.",
     "[12:26:26] Đang dò chuyển cảnh và chia hình cho 19 đoạn lời.",
     "[12:29:10] Đã khớp hình với lời 4/19 đoạn của tập 2.",
-    "[12:30:58] Đã khớp hình với lời 8/19 đoạn của tập 2."
+    "[12:30:58] Đã khớp hình với lời 8/19 đoạn của tập 2.",
+    "[12:31:51] Đã khớp hình với lời 12/19 đoạn của tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -88,7 +88,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1797917458.6,
+  "updated_ts": 1797917511.8,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50975510344:11",
