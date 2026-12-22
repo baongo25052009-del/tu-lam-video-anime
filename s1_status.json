@@ -32,14 +32,14 @@
   "downloaded_eps": 12,
   "series_total_eps": 12,
   "publish_mode": "preview",
-  "resumable": false,
+  "resumable": true,
   "percent": 75,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1797959238.3,
-  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 10 — đã dựng 9/12 tập. Giờ sớm nhất có thể thử lại: 00:16:54 23/12/2026.",
+  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 10 — đã dựng 9/12 tập. Giờ sớm nhất có thể thử lại: 00:16:54 23/12/2026. • Mốc lưu — Đã xác nhận lưu 9 tập hoàn chỉnh trên máy chủ.",
   "started_at": "23:26 22/12/2026",
-  "updated_at": "00:17 23/12/2026",
+  "updated_at": "00:18 23/12/2026",
   "logs": [
     "[23:26:26] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ xem trước MP4 (không upload).",
     "[23:26:32] Đang chuẩn hóa 1 lần 9 tập cũ từ 2K sang Full HD 1080p (giữ nguyên bản nháp/lời kể)...",
@@ -97,7 +97,7 @@
     8,
     9
   ],
-  "updated_ts": 1797959869.5,
+  "updated_ts": 1797959882.3,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51108911706:15",
@@ -215,7 +215,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "draft_local_ready": true,
   "pause_reason": "quota_exhausted",
   "llm_state": "quota_exhausted",
@@ -233,5 +233,8 @@
     10,
     11,
     12
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
