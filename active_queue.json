@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 57,
-  "next_fencing_token": 16,
-  "updated_at": "23:26:25 22/12/2026",
+  "version": 58,
+  "next_fencing_token": 17,
+  "updated_at": "23:28:20 22/12/2026",
   "leases": [
     {
       "lease_id": "s1:51108911706:15",
@@ -35,6 +35,34 @@
       "heartbeat_at": 1797956785.572,
       "expires_at": 1797959485.572,
       "updated_at": "23:26:25 22/12/2026"
+    },
+    {
+      "lease_id": "s2:51109464039:16",
+      "series_key": "anilist:200294",
+      "anilist_id": 200294,
+      "anime": "Super Psychic Policeman Chojo",
+      "aliases": [
+        "Super Psychic Policeman Chojo",
+        "Choujun! Choujou Senpai",
+        "超巡！超条先輩",
+        "ตำรวจคู่หูพลังจิต",
+        "Патрульный-экстрасенс Тёдзё"
+      ],
+      "alias_keys": [
+        "super_psychic_policeman_chojo::s1p1",
+        "choujun_choujou_senpai::s1p1",
+        "untitled::s1p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 12,
+      "owner_run_id": "51109464039",
+      "server_id": "s2",
+      "source_mode": "search",
+      "fencing_token": 16,
+      "acquired_at": 1797956900.871,
+      "heartbeat_at": 1797956900.871,
+      "expires_at": 1797959600.871,
+      "updated_at": "23:28:20 22/12/2026"
     }
   ],
   "alias_registry": {
@@ -44,7 +72,7 @@
     "re_zero_4::s1p1": "anilist:189046",
     "firefly_wedding::s1p1": "anilist:205909",
     "hotaru_no_yomeiri::s1p1": "anilist:205909",
-    "untitled::s1p1": "anilist:169580",
+    "untitled::s1p1": "anilist:200294",
     "les_noces_des_lucioles::s1p1": "anilist:205909",
     "even_the_student_council_has_its_holes::s1p1": "anilist:191656",
     "seitokai_ni_mo_ana_wa_aru::s1p1": "anilist:191656",
@@ -57,6 +85,8 @@
     "i_made_friends_with_the_second_prettiest_girl_in_my_class::s1p1": "anilist:169580",
     "class_de_2_banme_ni_kawaii_onnanoko_to_tomodachi_ni_natta::s1p1": "anilist:169580",
     "i_became_friends_with_the_second_cutest_girl_in_my_class::s1p1": "anilist:169580",
-    "kuranika::s1p1": "anilist:169580"
+    "kuranika::s1p1": "anilist:169580",
+    "super_psychic_policeman_chojo::s1p1": "anilist:200294",
+    "choujun_choujou_senpai::s1p1": "anilist:200294"
   }
 }
