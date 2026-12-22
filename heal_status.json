@@ -1,40 +1,89 @@
 {
   "health": "degraded",
-  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
+  "headline": "Dịch vụ AI đang quá tải tạm thời (503) — giờ sớm nhất có thể thử lại: 13:19:32 22/12/2026.",
   "policy": "private_only_test",
-  "checked_at": "11:44 22/12/2026",
-  "checked_ts": 1797914659.9,
+  "checked_at": "13:19 22/12/2026",
+  "checked_ts": 1797920368.6,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
-  "llm_state": "available",
+  "llm_state": "overloaded",
   "llm_configured": true,
-  "llm_ready": true,
+  "llm_ready": false,
   "llm_providers": [
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {},
+  "llm_error_breakdown": {
+    "overloaded_503": 3,
+    "format_error": 1
+  },
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "available",
+      "state": "overloaded",
       "models": {
+        "gemini:gemini-3.1-flash-lite#k1": {
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "retry_at_vn": "13:20:04 22/12/2026",
+          "source": "shared_cooldown"
+        },
+        "gemini:gemini-3-flash-preview#k1": {
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "retry_at_vn": "13:19:32 22/12/2026",
+          "source": "shared_cooldown"
+        },
         "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "available",
-          "error_code": "none",
+          "state": "format_error",
+          "error_code": "format_error",
           "http_code": 200,
+          "reason_code": "WRONG_VISION_JSON",
+          "source": "live_probe"
+        },
+        "gemini:gemini-3.8-flash#k1": {
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "reason_code": "UNAVAILABLE",
+          "retry_at_vn": "13:20:37 22/12/2026",
           "source": "live_probe"
         }
       }
     }
   },
   "llm_model_states": {
+    "gemini:gemini-3.1-flash-lite#k1": {
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "retry_at_vn": "13:20:04 22/12/2026",
+      "source": "shared_cooldown"
+    },
+    "gemini:gemini-3-flash-preview#k1": {
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "retry_at_vn": "13:19:32 22/12/2026",
+      "source": "shared_cooldown"
+    },
     "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "available",
-      "error_code": "none",
+      "state": "format_error",
+      "error_code": "format_error",
       "http_code": 200,
+      "reason_code": "WRONG_VISION_JSON",
+      "source": "live_probe"
+    },
+    "gemini:gemini-3.8-flash#k1": {
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "reason_code": "UNAVAILABLE",
+      "retry_at_vn": "13:20:37 22/12/2026",
       "source": "live_probe"
     }
   },
@@ -50,11 +99,11 @@
       "had_bearer_prefix": false
     }
   ],
-  "llm_retry_at_ts": 0.0,
-  "llm_retry_at_vn": "",
-  "earliest_retry_at_vn": "",
+  "llm_retry_at_ts": 1797920372.7,
+  "llm_retry_at_vn": "13:19:32 22/12/2026",
+  "earliest_retry_at_vn": "13:19:32 22/12/2026",
   "scheduled_retry_at_vn": "",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt.",
+  "llm_detail": "Dịch vụ AI đang quá tải (503) — sớm nhất có thể thử lại sau 13:19:32 22/12/2026. gemini:gemini-3.5-flash-lite#k1 trả sai kết quả kiểm tra JSON · gemini:gemini-3.8-flash#k1: HTTP 503 (UNAVAILABLE)",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -64,27 +113,37 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "50944391791",
-      "error_class": "llm_auth",
-      "error_summary": "Lỗi xác thực khóa AI (HTTP 401) — cần kiểm tra/cập nhật khóa API, không chờ đến chiều",
+      "last_run_id": "50975510344",
+      "error_class": "llm_503",
+      "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
       "ghost_unlocked": false,
       "auto_retried": false,
-      "cache_verified": false,
-      "waiting_until_vn": "",
-      "earliest_retry_at_vn": "",
+      "cache_verified": true,
+      "waiting_until_vn": "13:19:32 22/12/2026",
+      "earliest_retry_at_vn": "13:19:32 22/12/2026",
       "scheduled_retry_at_vn": "",
       "retries_used": 0,
       "retries_max": 2,
       "retries_exhausted": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/50944391791",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/50975510344",
       "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-      "percent": 7,
-      "completed_eps": 0,
-      "checkpoint_kind": "none",
-      "run_id": "50944391791",
+      "percent": 40,
+      "completed_eps": 3,
+      "checkpoint_kind": "episodes",
+      "run_id": "50975510344",
       "dismissed_run_id": "",
       "source_mode": "search",
-      "publish_mode": "private"
+      "publish_mode": "preview",
+      "qa_summary": {
+        "checked_eps": 3,
+        "all_passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "asr_ran": false,
+        "asr_status": "not_run",
+        "narration_passed": true,
+        "last_error": ""
+      }
     },
     "s2": {
       "label": "Máy chủ 2 (x64)",
@@ -127,15 +186,15 @@
     },
     "editorial_visual_qa": {
       "name": "Biên tập & QA khớp hình",
-      "status": "not_run",
-      "summary": "Chưa chạy QA hình ở lượt gần nhất",
+      "status": "passed",
+      "summary": "Đã kiểm tra khớp hình đạt",
       "rule": "Khớp từng câu với hình thực · Không lặp hình/OP-ED"
     },
     "audio_asr_qa": {
       "name": "QA giọng đọc & âm thanh độc lập",
-      "status": "not_run",
+      "status": "passed_no_asr",
       "asr_ran": false,
-      "summary": "Chưa chạy QA âm thanh / ASR ở lượt gần nhất",
+      "summary": "Đã kiểm âm thanh · Chưa chạy ASR",
       "rule": "Kiểm tra im lặng, méo tiếng, mất câu cuối & so ASR thực"
     },
     "growth_analyst": {
@@ -145,6 +204,7 @@
     }
   },
   "actions_taken": [
+    "Tạm chờ AI hồi phục trước khi chạy tiếp 'I Made Friends with the Second Prettiest Girl in My Class' trên Máy chủ 1 (ARM64) (trạng thái AI: overloaded, sớm nhất 13:19:32 22/12/2026, chưa đặt lịch chạy).",
     "Giữ nguyên trạng thái rảnh trên Máy chủ 2 (x64) (bộ dở cũ #50834007430 đã được chủ kênh xóa — không tự hồi sinh)."
   ],
   "audit_log": [
@@ -211,7 +271,6 @@
   ],
   "failure_events": {
     "firefly wedding": [
-      1797830268.0,
       1797846191.0,
       1797864213.0,
       1797864692.0
@@ -230,7 +289,7 @@
     ]
   },
   "failure_counts_24h": {
-    "firefly wedding": 4,
+    "firefly wedding": 3,
     "even the student council has its holes!": 4,
     "re:zero -starting life in another world- season 4": 4
   },
