@@ -37,11 +37,10 @@
   "avg_ep_sec": 879.4,
   "eta_sec": 1029,
   "render_started_ts": 1797968610.5,
-  "message": "Đã đọc 48/101 cụm lời cho tập 12.",
+  "message": "Đã đọc 60/101 cụm lời cho tập 12.",
   "started_at": "02:34 23/12/2026",
-  "updated_at": "03:02 23/12/2026",
+  "updated_at": "03:03 23/12/2026",
   "logs": [
-    "[02:37:33] Đang xác minh mốc lưu tập 3 bằng ffprobe (3/12)...",
     "[02:38:23] Đang xác minh mốc lưu tập 4 bằng ffprobe (4/12)...",
     "[02:39:15] Đang xác minh mốc lưu tập 5 bằng ffprobe (5/12)...",
     "[02:39:48] Đang xác minh mốc lưu tập 6 bằng ffprobe (6/12)...",
@@ -80,7 +79,8 @@
     "[03:00:59] Đã đọc 12/101 cụm lời cho tập 12.",
     "[03:01:31] Đã đọc 24/101 cụm lời cho tập 12.",
     "[03:02:06] Đã đọc 36/101 cụm lời cho tập 12.",
-    "[03:02:42] Đã đọc 48/101 cụm lời cho tập 12."
+    "[03:02:42] Đã đọc 48/101 cụm lời cho tập 12.",
+    "[03:03:22] Đã đọc 60/101 cụm lời cho tập 12."
   ],
   "error": "",
   "error_summary": "",
@@ -102,7 +102,7 @@
     10,
     11
   ],
-  "updated_ts": 1797969762.3,
+  "updated_ts": 1797969802.4,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51150319989:20",
