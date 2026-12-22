@@ -31,15 +31,14 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 69,
+  "percent": 70,
   "avg_ep_sec": 1004.8,
   "eta_sec": 4169,
   "render_started_ts": 1797968274.5,
-  "message": "Đã khớp hình với lời 16/26 đoạn của tập 9.",
+  "message": "Đã khớp hình với lời 20/26 đoạn của tập 9.",
   "started_at": "02:34 23/12/2026",
-  "updated_at": "04:47 23/12/2026",
+  "updated_at": "04:48 23/12/2026",
   "logs": [
-    "[04:22:14] Đã đọc 48/110 cụm lời cho tập 8.",
     "[04:22:57] Đã đọc 60/110 cụm lời cho tập 8.",
     "[04:23:33] Đã đọc 72/110 cụm lời cho tập 8.",
     "[04:23:59] Đã đọc 84/110 cụm lời cho tập 8.",
@@ -78,7 +77,8 @@
     "[04:45:26] Đã khớp hình với lời 4/26 đoạn của tập 9.",
     "[04:46:01] Đã khớp hình với lời 8/26 đoạn của tập 9.",
     "[04:46:40] Đã khớp hình với lời 12/26 đoạn của tập 9.",
-    "[04:47:45] Đã khớp hình với lời 16/26 đoạn của tập 9."
+    "[04:47:45] Đã khớp hình với lời 16/26 đoạn của tập 9.",
+    "[04:48:32] Đã khớp hình với lời 20/26 đoạn của tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -97,7 +97,7 @@
     7,
     8
   ],
-  "updated_ts": 1797976065.6,
+  "updated_ts": 1797976113.0,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
