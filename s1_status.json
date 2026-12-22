@@ -6,7 +6,7 @@
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 0,
+  "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
   "newly_built_eps": 0,
@@ -24,12 +24,13 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang chuẩn hóa 1 lần 9 tập cũ từ 2K sang Full HD 1080p (giữ nguyên bản nháp/lời kể)...",
+  "message": "Đang chuyển mốc tập 1 từ 2K sang Full HD 1080p (1/9)...",
   "started_at": "23:26 22/12/2026",
   "updated_at": "23:26 22/12/2026",
   "logs": [
     "[23:26:26] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ xem trước MP4 (không upload).",
-    "[23:26:32] Đang chuẩn hóa 1 lần 9 tập cũ từ 2K sang Full HD 1080p (giữ nguyên bản nháp/lời kể)..."
+    "[23:26:32] Đang chuẩn hóa 1 lần 9 tập cũ từ 2K sang Full HD 1080p (giữ nguyên bản nháp/lời kể)...",
+    "[23:26:33] Đang chuyển mốc tập 1 từ 2K sang Full HD 1080p (1/9)..."
   ],
   "error": "",
   "error_summary": "",
@@ -39,7 +40,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1797956792.0,
+  "updated_ts": 1797956793.2,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51108911706:15",
