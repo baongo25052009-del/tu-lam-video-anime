@@ -1,1 +1,168 @@
-[]
+[
+  {
+    "id": "preview_51150319989",
+    "kind": "preview",
+    "anime": "I Made Friends with the Second Prettiest Girl in My Class",
+    "title": "Nam sinh khép kín và hotgirl thứ 2 lớp học: Trái dấu hút nhau thế nào? [Trọn Bộ]",
+    "episodes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "ep_range": "Tập 1–12",
+    "missing_eps": [],
+    "duration_sec": 3884.04,
+    "video": "i_made_friends_with_the_second_prettiest_girl_in_my_class_all_in_one.mp4",
+    "artifact_name": "akame-preview-51150319989",
+    "artifact_verified": true,
+    "run_id": "51150319989",
+    "publish_mode": "preview",
+    "status": "preview_ready",
+    "created_at": "03:18 23/12/2026",
+    "expires_at": "03:18 27/12/2026",
+    "retention_days": 4,
+    "qa_summary": {
+      "checked_eps": 12,
+      "all_passed": false,
+      "per_episode": [
+        {
+          "ep": 1,
+          "status": "passed_partial",
+          "passed": true,
+          "audio_state": "passed_no_asr",
+          "visual_state": "passed",
+          "vision_state": "skipped",
+          "asr_status": "not_run",
+          "narration_passed": true
+        },
+        {
+          "ep": 2,
+          "status": "passed_partial",
+          "passed": true,
+          "audio_state": "passed_no_asr",
+          "visual_state": "passed",
+          "vision_state": "skipped",
+          "asr_status": "not_run",
+          "narration_passed": true
+        },
+        {
+          "ep": 3,
+          "status": "passed_partial",
+          "passed": true,
+          "audio_state": "passed_no_asr",
+          "visual_state": "passed",
+          "vision_state": "skipped",
+          "asr_status": "not_run",
+          "narration_passed": true
+        },
+        {
+          "ep": 4,
+          "status": "passed_partial",
+          "passed": true,
+          "audio_state": "passed_no_asr",
+          "visual_state": "passed",
+          "vision_state": "skipped",
+          "asr_status": "not_run",
+          "narration_passed": true
+        },
+        {
+          "ep": 5,
+          "status": "passed_partial",
+          "passed": true,
+          "audio_state": "passed_no_asr",
+          "visual_state": "passed",
+          "vision_state": "skipped",
+          "asr_status": "not_run",
+          "narration_passed": true
+        },
+        {
+          "ep": 6,
+          "status": "passed_partial",
+          "passed": true,
+          "audio_state": "passed_no_asr",
+          "visual_state": "passed",
+          "vision_state": "skipped",
+          "asr_status": "not_run",
+          "narration_passed": true
+        },
+        {
+          "ep": 7,
+          "status": "passed_partial",
+          "passed": true,
+          "audio_state": "passed_no_asr",
+          "visual_state": "passed",
+          "vision_state": "skipped",
+          "asr_status": "not_run",
+          "narration_passed": true
+        },
+        {
+          "ep": 8,
+          "status": "passed_partial",
+          "passed": true,
+          "audio_state": "passed_no_asr",
+          "visual_state": "passed",
+          "vision_state": "skipped",
+          "asr_status": "not_run",
+          "narration_passed": true
+        },
+        {
+          "ep": 9,
+          "status": "passed_partial",
+          "passed": true,
+          "audio_state": "passed_no_asr",
+          "visual_state": "passed",
+          "vision_state": "skipped",
+          "asr_status": "not_run",
+          "narration_passed": true
+        },
+        {
+          "ep": 10,
+          "status": "passed_partial",
+          "passed": true,
+          "audio_state": "passed_no_asr",
+          "visual_state": "passed",
+          "vision_state": "skipped",
+          "asr_status": "not_run",
+          "narration_passed": true
+        },
+        {
+          "ep": 11,
+          "status": "failed",
+          "passed": false,
+          "audio_state": "passed_no_asr",
+          "visual_state": "passed",
+          "vision_state": "failed",
+          "asr_status": "not_run",
+          "narration_passed": true
+        },
+        {
+          "ep": 12,
+          "status": "failed",
+          "passed": false,
+          "audio_state": "passed_no_asr",
+          "visual_state": "passed",
+          "vision_state": "failed",
+          "asr_status": "not_run",
+          "narration_passed": true
+        }
+      ],
+      "audio_state": "passed_no_asr",
+      "visual_state": "passed",
+      "vision_state": "failed",
+      "asr_ran": false,
+      "asr_ran_eps": 0,
+      "asr_status": "not_run",
+      "narration_passed": true,
+      "last_error": ""
+    }
+  }
+]
