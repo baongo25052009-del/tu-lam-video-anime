@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 40,
-  "message": "Đã đọc 48/92 cụm lời cho tập 4.",
+  "message": "Đã đọc 60/92 cụm lời cho tập 4.",
   "started_at": "11:51 22/12/2026",
-  "updated_at": "13:13 22/12/2026",
+  "updated_at": "13:14 22/12/2026",
   "logs": [
-    "[12:38:58] Đã xuất 91 cảnh tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
     "[12:39:34] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
     "[12:40:32] Đang đọc lời thoại & chụp khung hình tập 3 (3/12)...",
     "[12:41:41] AI đang xem cảnh & viết lời kể 5–6 phút tập 3 (3/12)...",
@@ -74,7 +73,8 @@
     "[13:10:28] Đã đọc 12/92 cụm lời cho tập 4.",
     "[13:11:36] Đã đọc 24/92 cụm lời cho tập 4.",
     "[13:12:15] Đã đọc 36/92 cụm lời cho tập 4.",
-    "[13:13:05] Đã đọc 48/92 cụm lời cho tập 4."
+    "[13:13:05] Đã đọc 48/92 cụm lời cho tập 4.",
+    "[13:14:01] Đã đọc 60/92 cụm lời cho tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -90,7 +90,7 @@
     2,
     3
   ],
-  "updated_ts": 1797919985.3,
+  "updated_ts": 1797920041.5,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50975510344:11",
