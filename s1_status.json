@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 71,
-  "message": "Đã xuất 113/119 cảnh 2K của tập 9.",
+  "message": "Đã xuất 119 cảnh tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "19:06 22/12/2026",
   "updated_at": "20:58 22/12/2026",
   "logs": [
-    "[20:30:33] Đã xuất 44/123 cảnh 2K của tập 8.",
     "[20:31:15] Đã xuất 57/123 cảnh 2K của tập 8.",
     "[20:32:06] Đã xuất 69/123 cảnh 2K của tập 8.",
     "[20:32:46] Đã xuất 78/123 cảnh 2K của tập 8.",
@@ -74,7 +73,8 @@
     "[20:56:18] Đã xuất 80/119 cảnh 2K của tập 9.",
     "[20:57:03] Đã xuất 90/119 cảnh 2K của tập 9.",
     "[20:57:46] Đã xuất 102/119 cảnh 2K của tập 9.",
-    "[20:58:29] Đã xuất 113/119 cảnh 2K của tập 9."
+    "[20:58:29] Đã xuất 113/119 cảnh 2K của tập 9.",
+    "[20:58:51] Đã xuất 119 cảnh tập 9. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -95,7 +95,7 @@
     7,
     8
   ],
-  "updated_ts": 1797947909.7,
+  "updated_ts": 1797947931.5,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51052963799:13",
