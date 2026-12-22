@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 58,
-  "message": "Đã khớp hình với lời 16/22 đoạn của tập 7.",
+  "message": "Đã khớp hình với lời 20/22 đoạn của tập 7.",
   "started_at": "19:06 22/12/2026",
-  "updated_at": "20:02 22/12/2026",
+  "updated_at": "20:03 22/12/2026",
   "logs": [
-    "[19:21:19] Đã đọc 72/88 cụm lời cho tập 6.",
     "[19:21:59] Đã đọc 84/88 cụm lời cho tập 6.",
     "[19:22:15] Đã đọc 88/88 cụm lời cho tập 6.",
     "[19:22:28] Đang dò chuyển cảnh và chia hình cho 28 đoạn lời.",
@@ -74,7 +73,8 @@
     "[19:59:34] Đã khớp hình với lời 4/22 đoạn của tập 7.",
     "[20:00:08] Đã khớp hình với lời 8/22 đoạn của tập 7.",
     "[20:00:45] Đã khớp hình với lời 12/22 đoạn của tập 7.",
-    "[20:02:33] Đã khớp hình với lời 16/22 đoạn của tập 7."
+    "[20:02:33] Đã khớp hình với lời 16/22 đoạn của tập 7.",
+    "[20:03:47] Đã khớp hình với lời 20/22 đoạn của tập 7."
   ],
   "error": "",
   "error_summary": "",
@@ -93,7 +93,7 @@
     5,
     6
   ],
-  "updated_ts": 1797944553.2,
+  "updated_ts": 1797944627.1,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51052963799:13",
