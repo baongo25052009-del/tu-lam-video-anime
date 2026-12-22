@@ -1,41 +1,34 @@
 {
-  "health": "degraded",
-  "headline": "Dịch vụ AI đang hết hạn mức tạm thời (429) — giờ sớm nhất có thể thử lại: 00:16:54 23/12/2026 (chưa đặt lịch chạy).",
+  "health": "healthy",
+  "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "00:16 23/12/2026",
-  "checked_ts": 1797959811.2,
+  "checked_at": "00:18 23/12/2026",
+  "checked_ts": 1797959901.8,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
-  "llm_state": "quota_exhausted",
+  "llm_state": "available",
   "llm_configured": true,
-  "llm_ready": false,
+  "llm_ready": true,
   "llm_providers": [
     "gemini"
   ],
-  "llm_quota_scope": "rpd",
+  "llm_quota_scope": "",
   "llm_error_breakdown": {
-    "overloaded_503": 2,
+    "overloaded_503": 1,
     "quota_rpd_429": 2
   },
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "quota_exhausted",
+      "state": "available",
       "models": {
         "gemini:gemini-3.5-flash-lite#k1": {
           "state": "overloaded",
           "error_code": "overloaded_503",
           "http_code": 503,
-          "retry_at_vn": "00:17:37 23/12/2026",
-          "source": "shared_cooldown"
-        },
-        "gemini:gemini-3.1-flash-lite#k1": {
-          "state": "overloaded",
-          "error_code": "overloaded_503",
-          "http_code": 503,
-          "retry_at_vn": "00:16:54 23/12/2026",
+          "retry_at_vn": "00:18:46 23/12/2026",
           "source": "shared_cooldown"
         },
         "gemini:gemini-3.8-flash#k1": {
@@ -51,6 +44,12 @@
           "http_code": 429,
           "retry_at_vn": "10:14:35 23/12/2026",
           "source": "shared_cooldown"
+        },
+        "gemini:gemini-3.1-flash-lite#k1": {
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
+          "source": "live_probe"
         }
       }
     }
@@ -60,14 +59,7 @@
       "state": "overloaded",
       "error_code": "overloaded_503",
       "http_code": 503,
-      "retry_at_vn": "00:17:37 23/12/2026",
-      "source": "shared_cooldown"
-    },
-    "gemini:gemini-3.1-flash-lite#k1": {
-      "state": "overloaded",
-      "error_code": "overloaded_503",
-      "http_code": 503,
-      "retry_at_vn": "00:16:54 23/12/2026",
+      "retry_at_vn": "00:18:46 23/12/2026",
       "source": "shared_cooldown"
     },
     "gemini:gemini-3.8-flash#k1": {
@@ -83,6 +75,12 @@
       "http_code": 429,
       "retry_at_vn": "10:14:35 23/12/2026",
       "source": "shared_cooldown"
+    },
+    "gemini:gemini-3.1-flash-lite#k1": {
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
+      "source": "live_probe"
     }
   },
   "llm_key_hygiene": [
@@ -98,32 +96,32 @@
       "had_bearer_prefix": false
     }
   ],
-  "llm_retry_at_ts": 1797959814.1,
-  "llm_retry_at_vn": "00:16:54 23/12/2026",
-  "earliest_retry_at_vn": "00:16:54 23/12/2026",
-  "scheduled_retry_at_vn": "",
-  "llm_detail": "AI chạm hạn mức (429) và quá tải (503) — sớm nhất có thể thử lại sau 00:16:54 23/12/2026.",
+  "llm_retry_at_ts": 0.0,
+  "llm_retry_at_vn": "",
+  "earliest_retry_at_vn": "",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 00:18 23/12/2026",
+  "llm_detail": "gemini:gemini-3.1-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt.",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "running",
+      "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
+      "active_runs": 0,
+      "last_conclusion": "success",
       "last_run_id": "51108911706",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
+      "error_class": "llm_429",
+      "error_summary": "Hết hạn mức AI theo ngày (429 RPD)",
       "ghost_unlocked": false,
-      "auto_retried": false,
+      "auto_retried": true,
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 1,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 00:18 23/12/2026",
+      "retries_used": 2,
       "retries_max": 2,
-      "retries_exhausted": false,
+      "retries_exhausted": true,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51108911706",
       "anime": "I Made Friends with the Second Prettiest Girl in My Class",
       "percent": 75,
@@ -250,12 +248,12 @@
       "error_class": "llm_429",
       "error_summary": "Hết hạn mức AI theo ngày (429 RPD)",
       "ghost_unlocked": false,
-      "auto_retried": false,
+      "auto_retried": true,
       "cache_verified": false,
-      "waiting_until_vn": "00:16:54 23/12/2026",
-      "earliest_retry_at_vn": "00:16:54 23/12/2026",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 0,
+      "waiting_until_vn": "",
+      "earliest_retry_at_vn": "",
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 00:18 23/12/2026",
+      "retries_used": 1,
       "retries_max": 2,
       "retries_exhausted": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51109464039",
@@ -269,25 +267,12 @@
       "publish_mode": "private"
     }
   },
-  "active_leases": [
-    {
-      "lease_id": "s1:51108911706:15",
-      "series_key": "anilist:169580",
-      "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-      "server_id": "s1",
-      "server": "s1",
-      "owner_run_id": "51108911706",
-      "run_id": "51108911706",
-      "ep_start": 1,
-      "ep_end": 12,
-      "expires_at": 1797961936.926
-    }
-  ],
+  "active_leases": [],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 1,
+      "active_leases": 0,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
@@ -310,7 +295,8 @@
     }
   },
   "actions_taken": [
-    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Super Psychic Policeman Chojo' trên Máy chủ 2 (x64) (trạng thái AI: quota_exhausted, sớm nhất 00:16:54 23/12/2026, chưa đặt lịch chạy)."
+    "Đã tự kích hoạt chạy tiếp 'I Made Friends with the Second Prettiest Girl in My Class' (tập 1–12, chế độ preview, resume=true) trên Máy chủ 1 (ARM64) (lần 2/2).",
+    "Đã tự kích hoạt chạy tiếp 'Super Psychic Policeman Chojo' (tập 1–12, chế độ private, resume=false) trên Máy chủ 2 (x64) (lần 1/2)."
   ],
   "audit_log": [
     {
@@ -387,6 +373,36 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1797959901.8,
+      "at": "00:18 23/12/2026",
+      "role": "coordinator",
+      "server": "s1",
+      "anime": "I Made Friends with the Second Prettiest Girl in My Class",
+      "run_id": "51108911706",
+      "error_class": "waiting_llm",
+      "root_cause": "Hết hạn mức AI theo ngày (429 RPD)",
+      "action": "auto_retry_resume (preview, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
+    },
+    {
+      "ts": 1797959901.8,
+      "at": "00:18 23/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "Super Psychic Policeman Chojo",
+      "run_id": "51109464039",
+      "error_class": "waiting_llm",
+      "root_cause": "Hết hạn mức AI theo ngày (429 RPD)",
+      "action": "auto_retry_resume (private, resume=false)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {},
@@ -441,10 +457,32 @@
       "publish_mode": "preview",
       "resume": true,
       "at": "13:56 22/12/2026"
+    },
+    {
+      "server": "s1",
+      "anime": "I Made Friends with the Second Prettiest Girl in My Class",
+      "run_id": "51108911706",
+      "ts": 1797959901.8,
+      "reason": "waiting_llm",
+      "publish_mode": "preview",
+      "resume": true,
+      "at": "00:18 23/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "Super Psychic Policeman Chojo",
+      "run_id": "51109464039",
+      "ts": 1797959901.8,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": false,
+      "at": "00:18 23/12/2026"
     }
   ],
   "retried_run_ids": [
-    "s1:50975510344"
+    "s1:50975510344",
+    "s1:51108911706",
+    "s2:51109464039"
   ],
   "seen_failed_run_ids": [
     "50092966206",
