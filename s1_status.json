@@ -30,12 +30,11 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 28,
-  "message": "Đã đọc 24/54 cụm lời cho tập 2.",
+  "percent": 29,
+  "message": "Đã đọc 36/54 cụm lời cho tập 2.",
   "started_at": "11:51 22/12/2026",
-  "updated_at": "12:24 22/12/2026",
+  "updated_at": "12:25 22/12/2026",
   "logs": [
-    "[11:54:35] Đã tải xong tập 11 (1384 MB) — hoàn thành 12/12 tập.",
     "[11:54:36] Đã xác minh & sẵn sàng 12/12 tập.",
     "[11:54:40] Đang đọc lời thoại & chụp khung hình tập 1 (1/12)...",
     "[11:55:49] AI đang xem cảnh & viết lời kể 5–6 phút tập 1 (1/12)...",
@@ -74,7 +73,8 @@
     "[12:22:13] AI đang xem cảnh & viết lời kể 5–6 phút tập 2 (2/12)...",
     "[12:22:47] Đang đọc giọng Ngọc Huyền cho tập 2 (2/12)...",
     "[12:23:32] Đã đọc 12/54 cụm lời cho tập 2.",
-    "[12:24:16] Đã đọc 24/54 cụm lời cho tập 2."
+    "[12:24:16] Đã đọc 24/54 cụm lời cho tập 2.",
+    "[12:25:04] Đã đọc 36/54 cụm lời cho tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -88,7 +88,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1797917056.7,
+  "updated_ts": 1797917104.6,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50975510344:11",
