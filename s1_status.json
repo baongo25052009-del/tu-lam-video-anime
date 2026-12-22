@@ -3,8 +3,8 @@
   "run_id": "50975510344",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 2,
   "completed_eps": 1,
   "total_eps": 12,
@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 31,
-  "message": "Đã xuất 91 cảnh tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
   "started_at": "11:51 22/12/2026",
-  "updated_at": "12:38 22/12/2026",
+  "updated_at": "12:39 22/12/2026",
   "logs": [
-    "[12:10:33] Đã khớp hình với lời 20/28 đoạn của tập 1.",
     "[12:11:06] Đã khớp hình với lời 24/28 đoạn của tập 1.",
     "[12:11:42] Đã khớp hình với lời 28/28 đoạn của tập 1.",
     "[12:11:43] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 1 (1/12)...",
@@ -74,7 +73,8 @@
     "[12:37:16] Đã xuất 63/91 cảnh 2K của tập 2.",
     "[12:38:01] Đã xuất 74/91 cảnh 2K của tập 2.",
     "[12:38:41] Đã xuất 88/91 cảnh 2K của tập 2.",
-    "[12:38:58] Đã xuất 91 cảnh tập 2. Đang ghép tiếng và đối chiếu hình gốc."
+    "[12:38:58] Đã xuất 91 cảnh tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[12:39:34] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2..."
   ],
   "error": "",
   "error_summary": "",
@@ -88,7 +88,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1797917938.2,
+  "updated_ts": 1797917974.1,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50975510344:11",
@@ -114,6 +114,20 @@
         "gemini:gemini-3.8-flash#k1": 1,
         "gemini:gemini-3.5-flash-lite#k1": 17,
         "gemini:gemini-3-flash-preview#k1": 2
+      }
+    },
+    {
+      "ep": 2,
+      "api_calls": 22,
+      "api_successes": 16,
+      "api_failures": 6,
+      "prompt_chars": 131128,
+      "image_count": 64,
+      "image_bytes": 23216158,
+      "response_chars": 53803,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 12,
+        "gemini:gemini-3-flash-preview#k1": 4
       }
     }
   ],
