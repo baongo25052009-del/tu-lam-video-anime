@@ -33,15 +33,14 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 86,
+  "percent": 87,
   "avg_ep_sec": 879.4,
   "eta_sec": 1029,
   "render_started_ts": 1797968610.5,
-  "message": "Đã khớp hình với lời 12/21 đoạn của tập 12.",
+  "message": "Đã khớp hình với lời 16/21 đoạn của tập 12.",
   "started_at": "02:34 23/12/2026",
-  "updated_at": "03:09 23/12/2026",
+  "updated_at": "03:10 23/12/2026",
   "logs": [
-    "[02:44:27] Đã đọc 12/112 cụm lời cho tập 11.",
     "[02:45:00] Đã đọc 24/112 cụm lời cho tập 11.",
     "[02:45:36] Đã đọc 36/112 cụm lời cho tập 11.",
     "[02:46:12] Đã đọc 48/112 cụm lời cho tập 11.",
@@ -80,7 +79,8 @@
     "[03:05:56] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
     "[03:08:00] Đã khớp hình với lời 4/21 đoạn của tập 12.",
     "[03:09:31] Đã khớp hình với lời 8/21 đoạn của tập 12.",
-    "[03:09:58] Đã khớp hình với lời 12/21 đoạn của tập 12."
+    "[03:09:58] Đã khớp hình với lời 12/21 đoạn của tập 12.",
+    "[03:10:27] Đã khớp hình với lời 16/21 đoạn của tập 12."
   ],
   "error": "",
   "error_summary": "",
@@ -102,7 +102,7 @@
     10,
     11
   ],
-  "updated_ts": 1797970198.6,
+  "updated_ts": 1797970227.1,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51150319989:20",
