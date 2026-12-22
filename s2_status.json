@@ -24,11 +24,11 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 24,
+  "percent": 25,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1797960869.8,
-  "message": "Đã khớp hình với lời 26/26 đoạn của tập 1.",
+  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 1 (1/12)...",
   "started_at": "00:32 23/12/2026",
   "updated_at": "00:45 23/12/2026",
   "logs": [
@@ -54,7 +54,8 @@
     "[00:43:39] Đã khớp hình với lời 16/26 đoạn của tập 1.",
     "[00:44:33] Đã khớp hình với lời 20/26 đoạn của tập 1.",
     "[00:45:15] Đã khớp hình với lời 24/26 đoạn của tập 1.",
-    "[00:45:39] Đã khớp hình với lời 26/26 đoạn của tập 1."
+    "[00:45:39] Đã khớp hình với lời 26/26 đoạn của tập 1.",
+    "[00:45:40] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 1 (1/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -64,7 +65,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1797961539.3,
+  "updated_ts": 1797961540.5,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51121032995:18",
