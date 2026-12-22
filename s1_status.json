@@ -31,7 +31,7 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 42,
-  "message": "Đã xuất 1/165 cảnh 2K của tập 4.",
+  "message": "Đã xuất 16/165 cảnh 2K của tập 4.",
   "started_at": "13:57 22/12/2026",
   "updated_at": "14:26 22/12/2026",
   "logs": [
@@ -69,7 +69,8 @@
     "[14:24:48] Đã khớp hình với lời 28/30 đoạn của tập 4.",
     "[14:25:59] Đã khớp hình với lời 30/30 đoạn của tập 4.",
     "[14:26:00] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 4 (4/12)...",
-    "[14:26:08] Đã xuất 1/165 cảnh 2K của tập 4."
+    "[14:26:08] Đã xuất 1/165 cảnh 2K của tập 4.",
+    "[14:26:51] Đã xuất 16/165 cảnh 2K của tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -85,7 +86,7 @@
     2,
     3
   ],
-  "updated_ts": 1797924368.2,
+  "updated_ts": 1797924411.2,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50995077257:12",
