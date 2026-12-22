@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "05:55 23/12/2026",
+  "updated_at": "05:57 23/12/2026",
   "runs": {
     "50975510344:1": {
       "run_id": "50975510344",
@@ -199,6 +199,20 @@
       "updated_ts": 1797980139.9,
       "checkpoint_verified": false,
       "artifact_verified": false
+    },
+    "51191850056:1": {
+      "run_id": "51191850056",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Chitose Is in the Ramune Bottle",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm dừng trước khi tải phim vì phản hồi JSON/ảnh từ AI sai định dạng.",
+      "done_eps": [],
+      "total_eps": 1,
+      "updated_at_vn": "05:57 23/12/2026",
+      "updated_ts": 1797980258.7,
+      "checkpoint_verified": false
     }
   }
 }
