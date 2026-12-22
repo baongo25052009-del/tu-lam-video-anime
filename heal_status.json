@@ -1,57 +1,30 @@
 {
-  "health": "action_needed",
-  "headline": "Lỗi xác thực khóa AI (HTTP 401) — không chờ đến chiều; cần kiểm tra hoặc thay GEMINI_API_KEY trong GitHub Secrets.",
+  "health": "degraded",
+  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "08:46 22/12/2026",
-  "checked_ts": 1797903954.6,
+  "checked_at": "11:44 22/12/2026",
+  "checked_ts": 1797914659.9,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
-  "llm_state": "auth_error",
+  "llm_state": "available",
   "llm_configured": true,
-  "llm_ready": false,
+  "llm_ready": true,
   "llm_providers": [
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {
-    "quota_exhausted": 2,
-    "auth_401": 2
-  },
+  "llm_error_breakdown": {},
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
-      "key_fp": "5eaa0966",
-      "state": "auth_error",
+      "key_fp": "525634a0",
+      "state": "available",
       "models": {
         "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "quota_exhausted",
-          "error_code": "quota_exhausted",
-          "http_code": 429,
-          "retry_at_vn": "14:59:59 22/12/2026",
-          "source": "shared_cooldown"
-        },
-        "gemini:gemini-3-flash-preview#k1": {
-          "state": "quota_exhausted",
-          "error_code": "quota_exhausted",
-          "http_code": 429,
-          "retry_at_vn": "14:59:59 22/12/2026",
-          "source": "shared_cooldown"
-        },
-        "gemini:gemini-3.1-flash-lite#k1": {
-          "state": "auth_error",
-          "error_code": "auth_401",
-          "http_code": 401,
-          "reason_code": "ACCESS_TOKEN_TYPE_UNSUPPORTED",
-          "retry_at_vn": "",
-          "source": "live_probe"
-        },
-        "gemini:gemini-3.8-flash#k1": {
-          "state": "auth_error",
-          "error_code": "auth_401",
-          "http_code": 401,
-          "reason_code": "ACCESS_TOKEN_TYPE_UNSUPPORTED",
-          "retry_at_vn": "",
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
           "source": "live_probe"
         }
       }
@@ -59,33 +32,9 @@
   },
   "llm_model_states": {
     "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "quota_exhausted",
-      "error_code": "quota_exhausted",
-      "http_code": 429,
-      "retry_at_vn": "14:59:59 22/12/2026",
-      "source": "shared_cooldown"
-    },
-    "gemini:gemini-3-flash-preview#k1": {
-      "state": "quota_exhausted",
-      "error_code": "quota_exhausted",
-      "http_code": 429,
-      "retry_at_vn": "14:59:59 22/12/2026",
-      "source": "shared_cooldown"
-    },
-    "gemini:gemini-3.1-flash-lite#k1": {
-      "state": "auth_error",
-      "error_code": "auth_401",
-      "http_code": 401,
-      "reason_code": "ACCESS_TOKEN_TYPE_UNSUPPORTED",
-      "retry_at_vn": "",
-      "source": "live_probe"
-    },
-    "gemini:gemini-3.8-flash#k1": {
-      "state": "auth_error",
-      "error_code": "auth_401",
-      "http_code": 401,
-      "reason_code": "ACCESS_TOKEN_TYPE_UNSUPPORTED",
-      "retry_at_vn": "",
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
       "source": "live_probe"
     }
   },
@@ -93,7 +42,7 @@
     {
       "slot": "gemini#k1",
       "source_env": "GEMINI_API_KEY",
-      "key_fp": "5eaa0966",
+      "key_fp": "525634a0",
       "key_kind": "aq_auth",
       "format_ok": true,
       "had_whitespace": false,
@@ -105,7 +54,7 @@
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
   "scheduled_retry_at_vn": "",
-  "llm_detail": "Lỗi xác thực khóa AI (HTTP 401) — cần kiểm tra/cập nhật secret ngay, không chờ hẹn mức cũ (đã tách riêng 2 trạng thái 429 cũ của cùng khóa để không che lỗi xác thực hiện tại). gemini:gemini-3.1-flash-lite#k1: HTTP 401 (ACCESS_TOKEN_TYPE_UNSUPPORTED) · gemini:gemini-3.8-flash#k1: HTTP 401 (ACCESS_TOKEN_TYPE_UNSUPPORTED)",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt.",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
