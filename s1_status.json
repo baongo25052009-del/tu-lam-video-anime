@@ -30,8 +30,8 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 51,
-  "message": "Đã đọc 72/88 cụm lời cho tập 6.",
+  "percent": 52,
+  "message": "Đã đọc 84/88 cụm lời cho tập 6.",
   "started_at": "19:06 22/12/2026",
   "updated_at": "19:21 22/12/2026",
   "logs": [
@@ -58,7 +58,8 @@
     "[19:19:08] Đã đọc 36/88 cụm lời cho tập 6.",
     "[19:19:54] Đã đọc 48/88 cụm lời cho tập 6.",
     "[19:20:35] Đã đọc 60/88 cụm lời cho tập 6.",
-    "[19:21:19] Đã đọc 72/88 cụm lời cho tập 6."
+    "[19:21:19] Đã đọc 72/88 cụm lời cho tập 6.",
+    "[19:21:59] Đã đọc 84/88 cụm lời cho tập 6."
   ],
   "error": "",
   "error_summary": "",
@@ -76,7 +77,7 @@
     4,
     5
   ],
-  "updated_ts": 1797942079.8,
+  "updated_ts": 1797942120.0,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51052963799:13",
