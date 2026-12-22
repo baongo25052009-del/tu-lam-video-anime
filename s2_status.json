@@ -28,15 +28,14 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 47,
+  "percent": 48,
   "avg_ep_sec": 843.0,
   "eta_sec": 6894,
   "render_started_ts": 1797968274.5,
-  "message": "Đã xuất 24/87 cảnh Full HD 1080p của tập 5.",
+  "message": "Đã xuất 45/87 cảnh Full HD 1080p của tập 5.",
   "started_at": "02:34 23/12/2026",
-  "updated_at": "03:34 23/12/2026",
+  "updated_at": "03:35 23/12/2026",
   "logs": [
-    "[03:12:50] Đã đọc 72/74 cụm lời cho tập 4.",
     "[03:12:54] Đã đọc 74/74 cụm lời cho tập 4.",
     "[03:13:04] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
     "[03:15:28] Đã khớp hình với lời 4/18 đoạn của tập 4.",
@@ -75,7 +74,8 @@
     "[03:34:01] Đã khớp hình với lời 28/28 đoạn của tập 5.",
     "[03:34:02] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 5 (5/12)...",
     "[03:34:05] Đã xuất 1/87 cảnh Full HD 1080p của tập 5.",
-    "[03:34:45] Đã xuất 24/87 cảnh Full HD 1080p của tập 5."
+    "[03:34:45] Đã xuất 24/87 cảnh Full HD 1080p của tập 5.",
+    "[03:35:26] Đã xuất 45/87 cảnh Full HD 1080p của tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -90,7 +90,7 @@
     3,
     4
   ],
-  "updated_ts": 1797971685.8,
+  "updated_ts": 1797971726.7,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
