@@ -31,7 +31,7 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 40,
-  "message": "Đã đọc 84/92 cụm lời cho tập 4.",
+  "message": "Đã đọc 92/92 cụm lời cho tập 4.",
   "started_at": "13:57 22/12/2026",
   "updated_at": "14:08 22/12/2026",
   "logs": [
@@ -57,7 +57,8 @@
     "[14:06:31] Đã đọc 48/92 cụm lời cho tập 4.",
     "[14:07:16] Đã đọc 60/92 cụm lời cho tập 4.",
     "[14:07:47] Đã đọc 72/92 cụm lời cho tập 4.",
-    "[14:08:22] Đã đọc 84/92 cụm lời cho tập 4."
+    "[14:08:22] Đã đọc 84/92 cụm lời cho tập 4.",
+    "[14:08:55] Đã đọc 92/92 cụm lời cho tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -73,7 +74,7 @@
     2,
     3
   ],
-  "updated_ts": 1797923302.2,
+  "updated_ts": 1797923335.8,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50995077257:12",
