@@ -37,11 +37,10 @@
   "avg_ep_sec": 879.4,
   "eta_sec": 1029,
   "render_started_ts": 1797968610.5,
-  "message": "Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/21 đoạn của tập 12.",
   "started_at": "02:34 23/12/2026",
-  "updated_at": "03:05 23/12/2026",
+  "updated_at": "03:08 23/12/2026",
   "logs": [
-    "[02:42:06] Đang xác minh mốc lưu tập 9 bằng ffprobe (9/12)...",
     "[02:42:56] Đang xác minh mốc lưu tập 10 bằng ffprobe (10/12)...",
     "[02:43:30] Đang đọc giọng Ngọc Huyền cho tập 11 (11/12)...",
     "[02:44:27] Đã đọc 12/112 cụm lời cho tập 11.",
@@ -80,7 +79,8 @@
     "[03:04:44] Đã đọc 84/101 cụm lời cho tập 12.",
     "[03:05:21] Đã đọc 96/101 cụm lời cho tập 12.",
     "[03:05:44] Đã đọc 101/101 cụm lời cho tập 12.",
-    "[03:05:56] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời."
+    "[03:05:56] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
+    "[03:08:00] Đã khớp hình với lời 4/21 đoạn của tập 12."
   ],
   "error": "",
   "error_summary": "",
@@ -102,7 +102,7 @@
     10,
     11
   ],
-  "updated_ts": 1797969956.6,
+  "updated_ts": 1797970080.9,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51150319989:20",
