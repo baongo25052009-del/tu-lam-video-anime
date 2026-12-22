@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1797956992.8,
-  "message": "Đã đọc 60/64 cụm lời cho tập 1.",
+  "message": "Đã đọc 64/64 cụm lời cho tập 1.",
   "started_at": "23:28 22/12/2026",
   "updated_at": "23:36 22/12/2026",
   "logs": [
@@ -46,7 +46,8 @@
     "[23:33:36] Đã đọc 24/64 cụm lời cho tập 1.",
     "[23:34:33] Đã đọc 36/64 cụm lời cho tập 1.",
     "[23:35:21] Đã đọc 48/64 cụm lời cho tập 1.",
-    "[23:36:03] Đã đọc 60/64 cụm lời cho tập 1."
+    "[23:36:03] Đã đọc 60/64 cụm lời cho tập 1.",
+    "[23:36:26] Đã đọc 64/64 cụm lời cho tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -56,7 +57,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1797957363.6,
+  "updated_ts": 1797957386.6,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51109464039:16",
