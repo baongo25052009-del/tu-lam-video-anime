@@ -5,7 +5,7 @@
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 9,
+  "current_ep": 8,
   "completed_eps": 3,
   "total_eps": 12,
   "selected_start": 1,
@@ -13,12 +13,12 @@
   "source_verified": false,
   "found_eps": [],
   "missing_eps": [],
-  "downloaded_eps": 8,
+  "downloaded_eps": 9,
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 16,
-  "message": "Đã tải xong tập 9 (1382 MB) — hoàn thành 8/12 tập.",
+  "percent": 17,
+  "message": "Đã tải xong tập 8 (1382 MB) — hoàn thành 9/12 tập.",
   "started_at": "13:57 22/12/2026",
   "updated_at": "13:59 22/12/2026",
   "logs": [
@@ -28,7 +28,8 @@
     "[13:58:42] Đã tải xong tập 5 (1379 MB) — hoàn thành 5/12 tập.",
     "[13:58:43] Đã tải xong tập 6 (1380 MB) — hoàn thành 6/12 tập.",
     "[13:59:28] Đã tải xong tập 7 (1384 MB) — hoàn thành 7/12 tập.",
-    "[13:59:38] Đã tải xong tập 9 (1382 MB) — hoàn thành 8/12 tập."
+    "[13:59:38] Đã tải xong tập 9 (1382 MB) — hoàn thành 8/12 tập.",
+    "[13:59:59] Đã tải xong tập 8 (1382 MB) — hoàn thành 9/12 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -44,7 +45,7 @@
     2,
     3
   ],
-  "updated_ts": 1797922778.9,
+  "updated_ts": 1797922799.6,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50995077257:12",
