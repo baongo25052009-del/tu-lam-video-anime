@@ -5,7 +5,7 @@
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 1,
+  "current_ep": 2,
   "completed_eps": 3,
   "total_eps": 12,
   "selected_start": 1,
@@ -30,10 +30,10 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 25,
-  "message": "Dùng lại tập 1 đã kiểm chứng ffprobe từ mốc lưu trước (1/12)...",
+  "percent": 31,
+  "message": "Dùng lại tập 2 đã kiểm chứng ffprobe từ mốc lưu trước (2/12)...",
   "started_at": "13:57 22/12/2026",
-  "updated_at": "14:00 22/12/2026",
+  "updated_at": "14:01 22/12/2026",
   "logs": [
     "[13:57:45] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[13:57:48] Đang tải song song 9 tập cần dựng (đã xác minh 3 tập từ mốc lưu)...",
@@ -47,7 +47,8 @@
     "[14:00:42] Đã tải xong tập 11 (1384 MB) — hoàn thành 11/12 tập.",
     "[14:00:55] Đã tải xong tập 12 (1384 MB) — hoàn thành 12/12 tập.",
     "[14:00:56] Đã xác minh & sẵn sàng 12/12 tập.",
-    "[14:00:59] Dùng lại tập 1 đã kiểm chứng ffprobe từ mốc lưu trước (1/12)..."
+    "[14:00:59] Dùng lại tập 1 đã kiểm chứng ffprobe từ mốc lưu trước (1/12)...",
+    "[14:01:54] Dùng lại tập 2 đã kiểm chứng ffprobe từ mốc lưu trước (2/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -56,14 +57,14 @@
   "source_mode": "search",
   "urls_count": 0,
   "private_only_policy": true,
-  "eta_sec": null,
-  "avg_ep_sec": null,
+  "eta_sec": 12060,
+  "avg_ep_sec": 1080.0,
   "done_eps": [
     1,
     2,
     3
   ],
-  "updated_ts": 1797922859.5,
+  "updated_ts": 1797922914.6,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50995077257:12",
@@ -74,5 +75,18 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c1-beb8b902c42ccb81-e1-12-50995077257",
   "legacy_cache_prefix": "akame-c1-baa5bf548b67-",
   "legacy_cache_prefix_all": "akame-c1-054d0590097d-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "qa_summary": {
+    "checked_eps": 1,
+    "all_passed": true,
+    "audio_state": "passed_no_asr",
+    "visual_state": "passed",
+    "asr_ran": false,
+    "asr_status": "not_run",
+    "narration_passed": true,
+    "last_error": ""
+  },
+  "checkpoint_kind": "episodes",
+  "checkpoint_local_ready": true,
+  "checkpoint_verified": false
 }
