@@ -33,13 +33,13 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 74,
+  "percent": 75,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1797959238.3,
-  "message": "Đã khớp hình với lời 4/30 đoạn của tập 10.",
+  "message": "Đã khớp hình với lời 8/30 đoạn của tập 10.",
   "started_at": "23:26 22/12/2026",
-  "updated_at": "00:13 23/12/2026",
+  "updated_at": "00:15 23/12/2026",
   "logs": [
     "[23:26:26] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ xem trước MP4 (không upload).",
     "[23:26:32] Đang chuẩn hóa 1 lần 9 tập cũ từ 2K sang Full HD 1080p (giữ nguyên bản nháp/lời kể)...",
@@ -74,7 +74,8 @@
     "[00:10:34] Đã đọc 48/60 cụm lời cho tập 10.",
     "[00:11:28] Đã đọc 60/60 cụm lời cho tập 10.",
     "[00:11:37] Đang dò chuyển cảnh và chia hình cho 30 đoạn lời.",
-    "[00:13:59] Đã khớp hình với lời 4/30 đoạn của tập 10."
+    "[00:13:59] Đã khớp hình với lời 4/30 đoạn của tập 10.",
+    "[00:15:01] Đã khớp hình với lời 8/30 đoạn của tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -94,7 +95,7 @@
     8,
     9
   ],
-  "updated_ts": 1797959639.8,
+  "updated_ts": 1797959701.3,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51108911706:15",
