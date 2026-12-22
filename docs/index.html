@@ -909,12 +909,38 @@
     .health-strip.warn { background:var(--warn-soft); border-color:var(--warn); }
     .health-strip.warn > span { color:var(--warn-ink); }
     .health-strip .btn { min-height:38px; }
-    #keyPanel { scroll-margin-top:80px; }
-    #keyNote, #sourceNote { line-height:1.6; overflow-wrap:anywhere; }
+    #keyPanel, #geminiKeyPanel { scroll-margin-top:80px; }
+    #keyNote, #sourceNote, #gemKeyMsg { line-height:1.6; overflow-wrap:anywhere; }
     #pendingDetails { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; color:var(--ink-2); }
     .offline-action { display:flex; gap:8px; flex-flow:row wrap; }
     .job-card .bar-fill { max-width:100%; }
     @media(max-width:480px) { .health-strip { gap:8px; } .health-strip > span { flex-basis:100%; } }
+    .gem-slot-list { display:flex; flex-direction:column; gap:10px; margin-top:10px; }
+    .gem-slot {
+      border:1px solid var(--line); border-radius:var(--rsm); background:var(--surface);
+      padding:11px 12px; display:flex; flex-direction:column; gap:8px;
+    }
+    .gem-slot-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .gem-slot-title { display:flex; flex-direction:column; gap:2px; min-width:0; }
+    .gem-slot-title strong { font-size:13.5px; color:var(--ink); }
+    .gem-slot-title small { font-size:11.5px; color:var(--ink-3); }
+    .gem-slot-meta { display:flex; flex-wrap:wrap; gap:6px 10px; font-size:12px; color:var(--ink-2); }
+    .gem-slot-acts { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .gem-edit-box {
+      border-top:1px solid var(--line); padding-top:9px; display:flex; flex-direction:column; gap:8px;
+    }
+    .gem-edit-row { display:flex; gap:8px; flex-wrap:wrap; }
+    .gem-edit-row input { flex:1 1 180px; min-width:0; }
+    .gem-sec-note {
+      border:1px solid var(--info-line); background:var(--info-soft); border-radius:var(--rsm);
+      padding:9px 11px; font-size:12px; color:var(--ink-2); line-height:1.55;
+    }
+    .gem-sec-note.warn { border-color:var(--warn-line); background:var(--warn-soft); color:var(--warn-ink); }
+    .gem-ram-box {
+      margin-top:8px; border:1px dashed var(--line-strong); border-radius:var(--rsm);
+      padding:9px 11px; background:rgba(255,255,255,0.02); display:flex; flex-direction:column; gap:7px;
+    }
+    .gem-ram-box summary { cursor:pointer; font-size:12.5px; font-weight:600; color:var(--ink-2); }
 
     /* ==================== P0/P1/P2 MOBILE-FIRST REFINEMENTS ==================== */
     .mnav-btn.active::before { background: var(--primary); }
@@ -1067,7 +1093,7 @@
           <img class="top-cta-avatar" src="./akame_avatar.jpg" alt="Akame Review" />
           <div class="top-cta-text">
             <strong>Akame Review Studio <span class="pill pill-policy" style="vertical-align:middle;margin-left:4px">Chỉ riêng tư</span></strong>
-            <span>5–6 phút/tập · 2K 1440p không phụ đề · Chủ kênh tự duyệt trước khi công khai</span>
+            <span>5–6 phút/tập · Full HD 1080p không phụ đề · Chủ kênh tự duyệt trước khi công khai</span>
           </div>
         </div>
         <div class="top-cta-btns">
@@ -1082,14 +1108,14 @@
         <div class="banner-scrim" aria-hidden="true"></div>
         <div class="banner-content">
           <h1>Akame Studio</h1>
-          <p class="banner-sub">Tóm tắt 5–6 phút/tập · Giọng Ngọc Huyền · 2K không phụ đề · Chỉ đăng bản test Riêng tư.</p>
+          <p class="banner-sub">Tóm tắt 5–6 phút/tập · Giọng Ngọc Huyền · Full HD 1080p không phụ đề · Chỉ đăng bản test Riêng tư.</p>
           <div class="banner-acts">
             <button id="btnRunNow" class="btn btn-primary" type="button">Tạo video</button>
             <button id="btnHeroSec" class="btn btn-secondary" type="button">Nhập tên / dán link</button>
           </div>
           <details class="more-info">
             <summary>Xem quy trình &amp; chính sách riêng tư</summary>
-            <p>Hai máy Cloud giữ chỗ nguyên tử chống trùng phim, dựng 2K 1440p hoàn toàn không phụ đề, tự kiểm tra khớp hình từng câu &amp; chất lượng giọng đọc, rồi chỉ đăng 1 bản Riêng tư lên kênh akame review (hoặc lưu MP4 xem trước). Hệ thống không bao giờ tự xóa bản thử, tự đổi phim hay tự công khai.</p>
+            <p>Hai máy Cloud giữ chỗ nguyên tử chống trùng phim, dựng Full HD 1080p (1920×1080) nét đẹp hoàn toàn không phụ đề, tự kiểm tra khớp hình từng câu &amp; chất lượng giọng đọc, rồi chỉ đăng 1 bản Riêng tư lên kênh akame review (hoặc lưu MP4 xem trước). Hệ thống không bao giờ tự xóa bản thử, tự đổi phim hay tự công khai.</p>
           </details>
         </div>
       </section>
@@ -1400,7 +1426,7 @@
         <div class="sec-head">
           <div>
             <h2>Nguồn tải &amp; Nhập phim thủ công</h2>
-            <div class="sec-note">Xuất 2K 1440p hoàn toàn không phụ đề · Chỉ đăng bản test Riêng tư hoặc dựng MP4 xem trước</div>
+            <div class="sec-note">Xuất Full HD 1080p hoàn toàn không phụ đề · Chỉ đăng bản test Riêng tư hoặc dựng MP4 xem trước</div>
           </div>
         </div>
 
@@ -1409,6 +1435,11 @@
             <label for="mName">Tên bộ anime</label>
             <input id="mName" type="text" placeholder="Ví dụ: Solo Leveling hoặc Firefly Wedding" />
             <small>Chỉ cần nhập tên là máy tự tìm và tải đúng khoảng tập bên dưới.</small>
+          </div>
+
+          <div id="manActiveWarn" class="pick-active-warn hidden" role="status">
+            <span id="manActiveText"></span>
+            <div><button id="btnOpenManActiveProg" class="btn btn-secondary btn-sm" type="button">Mở tiến độ đang chạy</button></div>
           </div>
 
           <div class="quick-chips" id="manChips">
@@ -1449,11 +1480,11 @@
             <div id="manPubGroup" class="pub-opts" role="radiogroup">
               <label class="pub-opt" data-pub="private">
                 <input type="radio" name="manPub" value="private" />
-                <span><strong>Đăng riêng tư để test (Mặc định kênh akame review)</strong><small>Đăng 1 bản Riêng tư duy nhất lên kênh akame review, không tự xóa, không tự công khai. Chủ kênh tự kiểm tra trong YouTube Studio trước khi quyết định phát hành.</small></span>
+                <span><strong>Đăng riêng tư để test (kênh akame review)</strong><small>Đăng 1 bản Riêng tư duy nhất lên kênh akame review, không tự xóa, không tự công khai. Chủ kênh tự kiểm tra trong YouTube Studio trước khi quyết định phát hành.</small></span>
               </label>
               <label class="pub-opt selected" data-pub="preview">
                 <input type="radio" name="manPub" value="preview" checked />
-                <span><strong>Chỉ dựng MP4 để xem trước (không đăng YouTube)</strong><small>Đóng gói MP4 2K để tải về duyệt cảnh &amp; giọng đọc trên máy, không tải lên YouTube.</small></span>
+                <span><strong>Chỉ dựng MP4 để xem trước (Mặc định thủ công · không đăng YouTube)</strong><small>Đóng gói MP4 Full HD 1080p để tải về duyệt cảnh &amp; giọng đọc trên máy, không tải lên YouTube.</small></span>
               </label>
             </div>
             <small id="manPubNote"></small>
@@ -1607,15 +1638,55 @@
           <div class="select-row">
             <div class="switch-text">
               <strong>Chuẩn dựng &amp; QA mặc định</strong>
-              <small>5–6 phút/tập · Giọng Ngọc Huyền · 2K 1440p hoàn toàn không phụ đề · Kiểm tra khớp hình từng câu &amp; QA âm thanh độc lập.</small>
+              <small>5–6 phút/tập · Giọng Ngọc Huyền · Full HD 1080p (1920×1080) hoàn toàn không phụ đề · Kiểm tra khớp hình từng câu &amp; QA âm thanh độc lập.</small>
             </div>
-            <span class="pill pill-ok">2K 1440p · Không phụ đề</span>
+            <span class="pill pill-ok">Full HD 1080p · Không phụ đề</span>
           </div>
         </div>
 
         <div class="key-box">
           <div><strong>Lịch sử cảnh báo YouTube (chỉ để tham khảo — không chặn chọn hay dựng thử riêng tư):</strong></div>
           <div id="blacklistBox" class="track-facts"><span class="sec-note">Đang tải...</span></div>
+        </div>
+
+        <!-- QUẢN LÝ KHÓA GEMINI (SealedBox RAM-only -> GitHub Actions Secrets) -->
+        <div class="key-box" id="geminiKeyPanel">
+          <div class="sec-head" style="margin-bottom:6px">
+            <div>
+              <h3 style="margin:0;font-size:15px;color:var(--ink)">Khóa Gemini AI (Chính &amp; Dự phòng)</h3>
+              <div class="sec-note">Mã hóa trong RAM bằng chuẩn NaCl SealedBox với khóa công khai repo rồi gửi thẳng vào GitHub Actions Secrets cho cả 2 máy. Không lưu khóa thô vào trình duyệt, log hay trạng thái.</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button id="btnRefreshGemSecrets" class="btn btn-secondary btn-sm" type="button">Làm mới trạng thái</button>
+              <button id="btnProbeGemKeys" class="btn btn-info btn-sm" type="button" data-needs-key="1">Kiểm tra thật (Probe AI)</button>
+            </div>
+          </div>
+
+          <div id="gemKeyMsg" class="gem-sec-note" role="status">Đang đọc trạng thái khóa từ Self-Heal &amp; GitHub Secrets...</div>
+
+          <div id="gemSlotList" class="gem-slot-list"></div>
+
+          <div class="gem-sec-note" style="margin-top:10px">
+            <strong>Lưu ý quan trọng:</strong>
+            (1) <em>Lưu vào Secrets thành công</em> chỉ xác nhận đã ghi mã hóa lên GitHub, <strong>chưa xác minh</strong> khóa hoạt động — hãy bấm <strong>Kiểm tra thật (Probe AI)</strong> để đo ảnh mẫu + JSON tiếng Việt trên runner.
+            (2) Nhiều khóa tạo trong <strong>cùng 1 Google Cloud project</strong> sẽ dùng chung hạn mức; muốn tăng quota thực cần khóa thuộc project hợp lệ riêng biệt.
+            (3) GitHub Secrets không bao giờ đọc lại giá trị cũ, nên mỗi khóa dự phòng nằm ở slot độc lập (<code>GEMINI_BACKUP_KEY_1..3</code>), vẫn tương thích ngược với <code>GEMINI_API_KEY</code> và <code>GEMINI_API_KEYS</code>.
+          </div>
+
+          <details id="gemRamTokenBox" class="gem-ram-box">
+            <summary>Quyền ghi Secrets (tùy chọn token phiên chỉ trong RAM · không lưu trình duyệt)</summary>
+            <small style="color:var(--ink-3)">Nếu mã GitHub ở mục dưới chỉ có quyền Actions/Contents (báo HTTP 403 khi ghi Secrets), có thể dán tạm token có quyền <code>Secrets: Read and write</code> vào đây. Token này chỉ giữ trong RAM của thẻ hiện tại và tự mất khi tải lại trang, hoặc mở thẳng trang Secrets dự phòng trên GitHub.</small>
+            <div class="key-row">
+              <input id="inGemAdminTok" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Token ghi Secrets tạm trong RAM (không lưu ổ đĩa)..." />
+              <button id="btnUseGemAdminTok" class="btn btn-secondary btn-sm" type="button">Dùng cho phiên này</button>
+              <button id="btnClearGemAdminTok" class="btn btn-secondary btn-sm hidden" type="button">Xóa token phiên</button>
+            </div>
+            <div id="gemAdminTokNote" class="sec-note"></div>
+          </details>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+            <a id="linkGhSecretsFallback" class="btn btn-secondary btn-sm" href="https://github.com/baongo25052009-del/tu-lam-video-anime/settings/secrets/actions" target="_blank" rel="noopener noreferrer">Mở GitHub Actions Secrets dự phòng ↗</a>
+          </div>
         </div>
 
         <div class="key-box" id="keyPanel">
@@ -1830,6 +1901,7 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
+  <script src="./nacl_sealedbox.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const GH_OWNER = "baongo25052009-del";
@@ -1847,7 +1919,7 @@
       "Đọc lời thoại gốc",
       "Xem cảnh & viết lời kể",
       "Đọc giọng Ngọc Huyền",
-      "Khớp cảnh với lời và dựng video 2K",
+      "Khớp cảnh với lời và dựng video Full HD 1080p",
       "QA hình, âm thanh & tự kiểm tra",
       "Đăng bản test Riêng tư & đọc trạng thái YouTube"
     ];
@@ -1897,8 +1969,10 @@
       history: [], tracked: [],
     };
     let activeQueue = { leases: [], lastCheck: 0 };
+    let runOutcomes = { map: {}, lastCheck: 0 };
     let pickTarget = null;
     let pickActiveSlot = 0;
+    let manActiveSlot = 0;
     let isSavingCfg = false;
     let isSubmittingJob = false;
     let libFilter = "all";
@@ -1998,6 +2072,28 @@
       } catch (_) {}
     }
 
+    async function pollRunOutcomes(force = false) {
+      const now = Date.now();
+      if (!force && (now - runOutcomes.lastCheck) < 25000) return;
+      runOutcomes.lastCheck = now;
+      try {
+        let data = null;
+        if (force && getKey()) {
+          try {
+            const f = await ghApi(`/contents/run_outcomes.json?ref=s2-status&t=${now}`);
+            if (f?.content) data = JSON.parse(_decodeGhBase64(f.content));
+          } catch (_) {}
+        }
+        if (!data) {
+          const r = await fetchTimed(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/s2-status/run_outcomes.json?t=${now}`, {}, 6000);
+          if (r.ok) data = await r.json();
+        }
+        if (data && typeof data === "object" && data.runs && typeof data.runs === "object") {
+          runOutcomes.map = data.runs;
+        }
+      } catch (_) {}
+    }
+
     function syncReadOnlyHints() {
       const ro = !IS_DEMO && !getKey();
       document.querySelectorAll('[data-needs-key="1"]').forEach(el => {
@@ -2093,6 +2189,7 @@
       }
       showHealth();
       if (target === "videos" && !IS_DEMO && Date.now() - previews.refreshed > 60000) loadPreviews();
+      if (target === "settings" && typeof pollGeminiSecrets === "function") pollGeminiSecrets(false);
     };
     document.querySelectorAll("[data-view]").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
     window.addEventListener("popstate", () => switchView(getHashView(), { push: false, restoreScroll: true }));
@@ -2146,7 +2243,7 @@
       return "Đăng riêng tư để test (kênh akame review)";
     }
 
-    function validateEpRange(sRaw, eRaw, skipEnd = false) {
+    function validateEpRange(sRaw, eRaw, skipEnd = false, maxEp = 0) {
       const sStr = String(sRaw ?? "").trim();
       const eStr = String(eRaw ?? "").trim();
       if (!sStr || (!skipEnd && !eStr)) {
@@ -2160,8 +2257,16 @@
       if (s < 1) return { ok: false, error: "Tập bắt đầu phải lớn hơn hoặc bằng 1." };
       if (!skipEnd && e < 1) return { ok: false, error: "Tập kết thúc phải lớn hơn hoặc bằng 1." };
       if (!skipEnd && e < s) return { ok: false, error: `Tập kết thúc (${e}) không được nhỏ hơn tập bắt đầu (${s}).` };
+      if (maxEp > 0 && s > maxEp) return { ok: false, error: `Bộ phim này mới có ${maxEp} tập, không thể chọn từ tập ${s}.` };
+      if (maxEp > 0 && !skipEnd && e > maxEp) return { ok: false, error: `Bộ phim này mới ra đến tập ${maxEp}, không thể nhập tập ${e}.` };
       if (s > 500 || (!skipEnd && e > 500)) return { ok: false, error: "Số tập vượt giới hạn (tối đa 500)." };
       return { ok: true, s, e, error: "" };
+    }
+
+    function _rangesOverlap(s1a, e1a, s2a, e2a) {
+      const a1 = Number(s1a || 1), b1 = Number(e1a || 0) || 9999;
+      const a2 = Number(s2a || 1), b2 = Number(e2a || 0) || 9999;
+      return a1 <= b2 && a2 <= b1;
     }
 
     function syncQuickChips(containerSel, s, e, valid) {
@@ -2193,14 +2298,15 @@
       });
       if (note) {
         note.textContent = chosen === "preview"
-          ? "Sau khi chạy xong, tải gói MP4 trong mục Thư viện (Gói tải MP4), không tải lên YouTube."
-          : "Đăng đúng 1 bản Riêng tư lên kênh akame review. Không tự xóa, không tự công khai — chủ kênh xem mục Kiểm tra trong Studio.";
+          ? "Sau khi chạy xong, tải gói MP4 Full HD 1080p trong mục Thư viện (Gói tải MP4), không tải lên YouTube."
+          : "Đăng đúng 1 bản Riêng tư Full HD 1080p lên kênh akame review. Không tự xóa, không tự công khai — chủ kênh xem mục Kiểm tra trong Studio.";
       }
       return chosen;
     }
 
     function syncPickForm() {
-      const v = validateEpRange($("pickStart").value, $("pickEnd").value, false);
+      const maxAired = pickTarget ? (Number(pickTarget.aired || 0) || Number(pickTarget.tot || 0)) : 0;
+      const v = validateEpRange($("pickStart").value, $("pickEnd").value, false, maxAired);
       $("pickStart").classList.toggle("input-invalid", !v.ok);
       $("pickEnd").classList.toggle("input-invalid", !v.ok);
       $("pickRangeErr").textContent = v.error;
@@ -2250,10 +2356,11 @@
       $("mEnd").disabled = hasLinks || $("mAllAired").checked;
       const noSource = requireLinks && !hasLinks;
       $("autoSource").classList.toggle("hidden", !noSource);
+      const manName = $("mName").value.trim();
       const problem = noSource ? "Link của lượt này không còn trong thẻ. Dán nguồn để chạy lại hoặc đổi sang tìm theo tên."
         : badLine >= 0 ? `Kiểm tra link thứ ${badLine+1}. Mỗi dòng cần một đường dẫn hợp lệ.`
         : new Set(links).size !== links.length ? "Có link trùng nhau. Hãy kiểm tra từng tập."
-        : !hasLinks && !$("mName").value.trim() ? "Nhập tên phim hoặc dán link để bắt đầu." : "";
+        : !hasLinks && !manName ? "Nhập tên phim hoặc dán link để bắt đầu." : "";
       note.textContent = problem || (hasLinks ? `${links.length} link · tính từ tập ${$("mStart").value}. Link chỉ lưu trong thẻ này khi gửi lệnh.` : "Để trống nếu muốn máy tự tìm theo tên phim.");
       note.style.color = problem && hasLinks ? "var(--danger-ink)" : "";
       $("mUrls").classList.toggle("input-invalid", !!problem && hasLinks);
@@ -2264,6 +2371,24 @@
       $("manRangeErr").classList.toggle("hidden", v.ok);
       syncQuickChips("#manChips", v.s, v.e, v.ok && !allAired);
 
+      // Check active lease / running server for the typed anime so we NEVER suggest the other machine for a duplicate!
+      const activeLease = manName ? findActiveLeaseForAnime(manName) : null;
+      let overlapConflict = false;
+      let busySlot = 0;
+      if (activeLease && $("manActiveWarn")) {
+        busySlot = String(activeLease.server_id || activeLease.server || "").toLowerCase() === "s2" ? 2 : 1;
+        manActiveSlot = busySlot;
+        const rng = activeLease.ep_end ? `Tập ${activeLease.ep_start || 1}–${activeLease.ep_end}` : `Từ tập ${activeLease.ep_start || 1}`;
+        overlapConflict = Boolean(v.ok && _rangesOverlap(v.s, allAired ? 0 : v.e, activeLease.ep_start || 1, activeLease.ep_end || 0));
+        $("manActiveText").textContent = overlapConflict
+          ? `Trùng phim đang chạy: Máy ${busySlot} đang xử lý "${activeLease.anime || manName}" (${rng}). Không chạy song song khoảng tập trùng trên máy còn lại.`
+          : `Máy ${busySlot} đang xử lý "${activeLease.anime || manName}" (${rng}). Khoảng tập bạn nhập không trùng, vẫn có thể theo dõi tiến độ trước khi gửi.`;
+        $("manActiveWarn").classList.remove("hidden");
+      } else if ($("manActiveWarn")) {
+        manActiveSlot = 0;
+        $("manActiveWarn").classList.add("hidden");
+      }
+
       const srvChoice = $("mSrv").value || "auto";
       const effSrv = resolveEffectiveServer(srvChoice);
       const pub = syncPublishGroup("manPubGroup", "manPubNote", "manPub");
@@ -2271,11 +2396,15 @@
       const epTxt = !v.ok
         ? "Khoảng tập chưa hợp lệ"
         : (allAired ? `Từ tập ${v.s} đến hết tập đã ra` : (v.s === v.e ? `Tập ${v.s}` : `Tập ${v.s}–${v.e}`));
-      $("manSummary").textContent = `${epTxt} · ${srvLabel} · ${pubModeLabel(pub)}`;
+      $("manSummary").textContent = overlapConflict
+        ? `${epTxt} · Trùng phim đang chạy trên Máy ${busySlot} (không chạy máy còn lại)`
+        : `${epTxt} · ${srvLabel} · ${pubModeLabel(pub)}`;
       const targetBusy = (effSrv === "live" && s1.busy) || (effSrv === "cloud" && s2.busy);
-      $("btnRunMan").disabled = !v.ok || !!problem || targetBusy || isSubmittingJob;
-      $("btnRunMan").textContent = targetBusy ? "Máy đã chọn đang bận" : isSubmittingJob ? "Đang gửi…" : "Bắt đầu làm phim";
-      return !problem && v.ok && !targetBusy && !isSubmittingJob;
+      $("btnRunMan").disabled = !v.ok || !!problem || targetBusy || overlapConflict || isSubmittingJob;
+      $("btnRunMan").textContent = overlapConflict
+        ? `Đang chạy trên Máy ${busySlot} (chống trùng)`
+        : targetBusy ? "Máy đã chọn đang bận" : isSubmittingJob ? "Đang gửi…" : "Bắt đầu làm phim";
+      return !problem && v.ok && !targetBusy && !overlapConflict && !isSubmittingJob;
     }
 
     async function fetchTimed(url, init={}, ms=15000) {
@@ -2429,6 +2558,7 @@
         : "Đang tắt — chỉ làm đúng phim được chọn & tự canh tập mới.";
       if (document.activeElement !== $("selCadence")) $("selCadence").value = String(cad);
       if (document.activeElement !== $("selEps")) $("selEps").value = String(epsVal);
+      if (typeof renderGeminiKeyPanel === "function") renderGeminiKeyPanel();
       syncAllStatuses();
     }
 
@@ -2532,6 +2662,7 @@
       sourceVerified, foundEps, missingEps, publishMode, updatedAt, etaText,
       checkpointKind, checkpointVerified, draftSaved, showSavedState,
       earliestRetryVn, scheduledRetryVn, retriesUsed, retriesMax, retriesExhausted,
+      phase, verifiedCachedEps,
     }) {
       const parts = [];
       const wantCnt = (selStart && selEnd && selEnd >= selStart) ? (selEnd - selStart + 1) : Number(selectedTotalEps || 0);
@@ -2543,23 +2674,35 @@
       const foundCnt = Array.isArray(foundEps) && foundEps.length ? foundEps.length : Number(readyEps || 0);
       const isVerified = sourceVerified === true || foundCnt > 0;
       if (isVerified) {
-        parts.push(`<span>Nguồn tải: <strong>${foundCnt}${wantCnt ? `/${wantCnt}` : ""} tập</strong></span>`);
+        parts.push(`<span>Nguồn sẵn sàng: <strong>${foundCnt}${wantCnt ? `/${wantCnt}` : ""} tập</strong></span>`);
       } else {
-        parts.push(`<span>Nguồn tải: <strong>Chưa xác minh</strong></span>`);
+        parts.push(`<span>Nguồn sẵn sàng: <strong>Chưa xác minh</strong></span>`);
       }
       if (Array.isArray(missingEps) && missingEps.length) {
         parts.push(`<span style="color:var(--warn-ink)">Thiếu nguồn: <strong>Tập ${esc(missingEps.join(", "))}</strong></span>`);
       } else if (sourceVerified === true && wantCnt > 0 && foundCnt > 0 && foundCnt < wantCnt) {
         parts.push(`<span style="color:var(--warn-ink)">Thiếu nguồn: <strong>${wantCnt - foundCnt} tập (chưa rõ số)</strong></span>`);
       }
-      if (currentEp > 0 && foundCnt > 0) {
+      const ph = String(phase || "").toLowerCase();
+      if (currentEp > 0 && (foundCnt > 0 || ph === "verifying_cache" || ph === "migrating_1080p")) {
+        const denom = wantCnt || foundCnt || 0;
         const idxPos = Array.isArray(foundEps) && foundEps.length ? foundEps.indexOf(Number(currentEp)) : -1;
-        const posNum = idxPos >= 0 ? (idxPos + 1) : Math.min(Number(currentEp), foundCnt);
-        parts.push(`<span>Đang dựng: <strong>Tập ${Number(currentEp)} (${posNum}/${foundCnt})</strong></span>`);
+        const posNum = idxPos >= 0 ? (idxPos + 1) : (denom ? Math.min(Number(currentEp), denom) : Number(currentEp));
+        const phaseLbl = ({
+          verifying_cache: "Đang xác minh mốc",
+          migrating_1080p: "Đang chuyển 1080p",
+          downloading: "Đang tải nguồn",
+          qa: "Đang chạy QA",
+          assembling: "Đang ghép video",
+        })[ph] || "Đang dựng";
+        const denomTxt = denom > 0 ? ` (${posNum}/${denom})` : "";
+        parts.push(`<span>${phaseLbl}: <strong>Tập ${Number(currentEp)}${denomTxt}</strong></span>`);
       }
       const target = wantCnt || foundCnt;
       if (typeof completedEps === "number" && target > 0 && (isVerified || completedEps > 0)) {
-        parts.push(`<span>Hoàn tất: <strong>${Math.min(completedEps, target)}/${target} tập</strong></span>`);
+        const cacheTag = Number(verifiedCachedEps || 0) > 0 && completedEps >= Number(verifiedCachedEps)
+          ? ` (gồm ${Number(verifiedCachedEps)} tập mốc)` : "";
+        parts.push(`<span>Hoàn tất: <strong>${Math.min(completedEps, target)}/${target} tập${cacheTag}</strong></span>`);
       }
       if (showSavedState) {
         if (checkpointVerified && completedEps > 0) {
@@ -2620,6 +2763,19 @@
       return `${h} giờ ${m} phút`;
     }
 
+    function _fmtVnTime(iso) {
+      if (!iso) return "--:--";
+      try {
+        return new Date(iso).toLocaleTimeString("vi-VN", {
+          timeZone: "Asia/Ho_Chi_Minh",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      } catch (_) {
+        return "--:--";
+      }
+    }
+
     function _fmtEta(liveSt, focusRun, srvBusy) {
       if (!srvBusy || !liveSt) return "";
       const etaSec = Number(liveSt.eta_sec || 0);
@@ -2627,23 +2783,57 @@
         const mins = Math.max(1, Math.round(etaSec / 60));
         return mins >= 60 ? `~${Math.floor(mins / 60)}g ${mins % 60}p` : `~${mins} phút`;
       }
+      // NEVER divide elapsed run time by cached completed_eps (causes 6m -> 3h jumps!).
+      // Only fallback-estimate from episodes actually rendered in THIS run after render_started_ts.
+      const newlyBuilt = Number(liveSt.newly_built_eps || 0);
       const comp = Number(liveSt.completed_eps || 0);
-      const tot = Number(liveSt.found_eps?.length || liveSt.total_eps || 0);
-      const started = focusRun?.run_started_at || focusRun?.created_at;
-      if (comp > 0 && tot > comp && started) {
-        const elapsedMin = Math.max(1, (Date.now() - new Date(started).getTime()) / 60000);
-        if (Number.isFinite(elapsedMin)) {
-          const remMin = Math.max(2, Math.round((elapsedMin / comp) * (tot - comp)));
+      const tot = Number(liveSt.selected_total_eps || liveSt.found_eps?.length || liveSt.total_eps || 0);
+      const renderStartTs = Number(liveSt.render_started_ts || 0);
+      if (newlyBuilt > 0 && tot > comp && renderStartTs > 0) {
+        const elapsedMin = Math.max(1, ((Date.now() / 1000) - renderStartTs) / 60);
+        if (Number.isFinite(elapsedMin) && elapsedMin < 600) {
+          const remMin = Math.max(2, Math.round((elapsedMin / newlyBuilt) * (tot - comp)));
           return remMin >= 60 ? `~${Math.floor(remMin / 60)}g ${remMin % 60}p` : `~${remMin} phút`;
         }
       }
       return "";
     }
 
-    function _runBadgeVi(r) {
+    function _lookupRunOutcome(r, srvLive = null) {
+      if (!r || !r.id) return null;
+      const att = Number(r.run_attempt || 1);
+      const keyAtt = `${r.id}:${att}`;
+      const hit = runOutcomes.map?.[keyAtt] || runOutcomes.map?.[String(r.id)] || null;
+      if (hit) return hit;
+      if (srvLive && String(srvLive.run_id || "") === String(r.id)) {
+        const st = String(srvLive.status || "");
+        if (st === "waiting_llm") return { outcome: "waiting_llm", label: "Tạm chờ AI", detail: srvLive.llm_state || "" };
+        if (st === "checkpoint_paused") return { outcome: "checkpoint_paused", label: "Đã lưu mốc (tạm dừng)" };
+        if (st === "done") return { outcome: srvLive.publish_mode === "preview" ? "done_preview" : "done_private", preview_artifact_verified: srvLive.preview_artifact_verified };
+        if (st === "error") return { outcome: "error" };
+      }
+      return null;
+    }
+
+    function _runBadgeVi(r, srvLive = null) {
       if (r.status === "in_progress") return `<span class="pill pill-info">Đang chạy · ${_fmtAgo(r.run_started_at || r.created_at)}</span>`;
       if (["queued", "pending", "waiting", "requested"].includes(r.status)) return `<span class="pill pill-warn">Đang chờ lượt</span>`;
-      if (r.conclusion === "success") return `<span class="pill pill-ok">Hoàn thành</span>`;
+      const rec = _lookupRunOutcome(r, srvLive);
+      if (rec && rec.outcome) {
+        const o = String(rec.outcome);
+        if (o === "done_private") return `<span class="pill pill-ok">Đã đăng Riêng tư</span>`;
+        if (o === "done_preview") {
+          return rec.preview_artifact_verified === false
+            ? `<span class="pill pill-warn">Xem trước · Chưa xác minh gói</span>`
+            : `<span class="pill pill-ok">Xem trước · Đã đóng gói MP4</span>`;
+        }
+        if (o === "waiting_llm") return `<span class="pill pill-warn">Tạm chờ AI</span>`;
+        if (o === "checkpoint_paused") return `<span class="pill pill-warn">Đã lưu mốc (tạm dừng)</span>`;
+        if (o === "skipped_cron") return `<span class="pill pill-neutral">Bỏ qua (chống lặp / lịch)</span>`;
+        if (o === "youtube_rejected") return `<span class="pill pill-danger">YouTube từ chối</span>`;
+        if (o === "error") return `<span class="pill pill-danger">Thất bại</span>`;
+      }
+      if (r.conclusion === "success") return `<span class="pill pill-neutral">Đã kết thúc (xem chi tiết)</span>`;
       if (r.conclusion === "cancelled") return `<span class="pill pill-neutral">Đã hủy</span>`;
       return `<span class="pill pill-danger">Thất bại</span>`;
     }
@@ -2757,6 +2947,8 @@
           retriesUsed: sameHealAnime ? Number(healSrv?.retries_used || 0) : 0,
           retriesMax: sameHealAnime ? Number(healSrv?.retries_max || 0) : 0,
           retriesExhausted: Boolean(sameHealAnime && healSrv?.retries_exhausted),
+          phase: liveSt.phase || "",
+          verifiedCachedEps: Number(liveSt.verified_cached_eps || 0),
         });
 
         const cur = Number(liveSt.step || 1);
@@ -2870,14 +3062,22 @@
           $(`p${n}Sub`).textContent = srv.stopping ? "Nếu quá 10 giây chưa ngắt, bấm Ép dừng ngay." : "Tiến độ chi tiết từng tập sẽ hiện ngay khi máy bắt đầu tải phim.";
           $(`p${n}StepsDrawer`).classList.add("hidden");
         } else if (focusRun.conclusion === "success") {
-          card.className = "job-card is-done";
-          $(`p${n}StatePill`).className = "pill pill-ok";
-          $(`p${n}StatePill`).textContent = "Hoàn thành";
-          $(`p${n}Pct`).textContent = "100%";
-          $(`bar${n}`).style.width = "100%";
-          $(`bar${n}`).className = "bar-fill done";
-          $(`p${n}Facts`).innerHTML = `<span>Hoàn tất cách đây: <strong>${_fmtAgo(focusRun.updated_at)}</strong></span>`;
-          $(`p${n}StepNow`).textContent = "Lượt gần nhất đã xong";
+          const rec = _lookupRunOutcome(focusRun, liveSt);
+          const isRealDone = rec && (rec.outcome === "done_private" || rec.outcome === "done_preview");
+          const isSkip = rec && rec.outcome === "skipped_cron";
+          const isWait = rec && (rec.outcome === "waiting_llm" || rec.outcome === "checkpoint_paused");
+          card.className = "job-card " + (isRealDone ? "is-done" : "is-idle");
+          $(`p${n}StatePill`).className = "pill " + (isRealDone ? "pill-ok" : isWait ? "pill-warn" : "pill-neutral");
+          $(`p${n}StatePill`).textContent = isRealDone
+            ? (rec.outcome === "done_preview" ? "Xem trước xong" : "Đã đăng Riêng tư")
+            : isSkip ? "Bỏ qua (lịch)"
+            : isWait ? (rec.outcome === "waiting_llm" ? "Tạm chờ AI" : "Đã lưu mốc")
+            : "Đã kết thúc";
+          $(`p${n}Pct`).textContent = isRealDone ? "100%" : "—";
+          $(`bar${n}`).style.width = isRealDone ? "100%" : "0%";
+          $(`bar${n}`).className = "bar-fill" + (isRealDone ? " done" : "");
+          $(`p${n}Facts`).innerHTML = `<span>Kết thúc cách đây: <strong>${_fmtAgo(focusRun.updated_at)}</strong></span>${rec?.detail ? `<span>Lý do: <strong>${esc(rec.detail)}</strong></span>` : ""}`;
+          $(`p${n}StepNow`).textContent = isRealDone ? "Lượt gần nhất đã hoàn thành" : (isSkip ? "Bỏ qua theo lịch / chống lặp" : isWait ? "Lượt trước đã tạm dừng an toàn" : "Lượt gần nhất đã kết thúc");
           $(`p${n}Sub`).textContent = `${srv.name} (${srv.arch}) đang rảnh, sẵn sàng nhận phim mới.`;
           $(`p${n}StepsDrawer`).classList.add("hidden");
         } else if (focusRun.conclusion === "cancelled") {
@@ -2914,13 +3114,13 @@
 
       const recent3 = (allRuns || []).slice(0, 3);
       $(`s${n}RunsWrap`).classList.toggle("hidden", !recent3.length);
-      $(`s${n}RunsSum`).textContent = `Lịch sử chạy gần nhất (${recent3.length} lượt)`;
+      $(`s${n}RunsSum`).textContent = `Lịch sử chạy gần nhất (${recent3.length} lượt · giờ VN)`;
       $(`s${n}RunsList`).innerHTML = recent3.map((r) => {
-        const dt = r.created_at ? new Date(r.created_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "--:--";
+        const dt = _fmtVnTime(r.created_at);
         const t = esc(r.display_title || "Lượt tự động");
         return `<div class="run-row">
           <span style="color:var(--ink);min-width:0"><strong>${dt}</strong> · ${t}</span>
-          <span style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0">${_runBadgeVi(r)} <a href="${escA(r.html_url)}" target="_blank" rel="noopener">Chi tiết ↗</a></span>
+          <span style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0">${_runBadgeVi(r, liveSt)} <a href="${escA(r.html_url)}" target="_blank" rel="noopener">Chi tiết ↗</a></span>
         </div>`;
       }).join("");
     }
@@ -3066,7 +3266,7 @@
       btn.textContent="Đang kiểm tra…";
       try {
         if (srv.polling) await srv.polling;
-        await Promise.all([pollCloudServer(srv,true), pollActiveQueue(true)]);
+        await Promise.all([pollRunOutcomes(true), pollCloudServer(srv,true), pollActiveQueue(true)]);
         syncAllStatuses();
         toast(srv.issue || (srv.live?.updated_at
           ? `${srv.name} · Cập nhật lúc ${srv.live.updated_at}`
@@ -3152,6 +3352,8 @@
           : (target === "live" ? "Tự chọn phim (Máy 1 · Riêng tư)" : "Tự chọn phim (Máy 2 · Riêng tư)");
         $("btnHeroSec").textContent = "Chọn trong kho";
       }
+      if (healState.data) renderHealCard(healState.data);
+      else if (typeof renderGeminiKeyPanel === "function") renderGeminiKeyPanel();
       showHealth();
     }
 
@@ -3234,6 +3436,21 @@
       return "preview_rescue";
     }
 
+    function _parseVnCheckedTs(cr) {
+      if (!cr || typeof cr !== "object") return 0;
+      if (Number(cr.checked_ts || 0) > 0) return Number(cr.checked_ts) * 1000;
+      const raw = String(cr.checked_text || cr.checked_at_vn || cr.checked_at || "").trim();
+      const m = raw.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (m) {
+        const [, hh, mm, ss = "00", dd, mo, yyyy] = m;
+        const iso = `${yyyy}-${mo.padStart(2, "0")}-${dd.padStart(2, "0")}T${hh.padStart(2, "0")}:${mm.padStart(2, "0")}:${ss.padStart(2, "0")}+07:00`;
+        const ts = Date.parse(iso);
+        if (Number.isFinite(ts)) return ts;
+      }
+      const isoTs = Date.parse(raw);
+      return Number.isFinite(isoTs) ? isoTs : 0;
+    }
+
     function _truthfulYtBadge(cr, ytUrl) {
       if (!ytUrl && !cr) return "";
       let cls = "pill-neutral", txt = "Chưa kiểm tra";
@@ -3242,7 +3459,10 @@
       } else {
         const v = String(cr.verdict || "").toLowerCase();
         if (v === "processing") {
-          cls = "pill-warn"; txt = "Đang xử lý trên YouTube";
+          const chkMs = _parseVnCheckedTs(cr);
+          const isStaleProc = chkMs > 0 && (Date.now() - chkMs) > 6 * 3600 * 1000;
+          cls = "pill-warn";
+          txt = isStaleProc ? "Đang xử lý (dữ liệu cũ · cần kiểm tra lại)" : "Đang xử lý trên YouTube";
         } else if (v === "needs_studio_check" || v === "processed" || v === "clean") {
           cls = "pill-info"; txt = "Đã xử lý · Cần xem mục Kiểm tra trong Studio";
         } else if (v === "region_blocked_all") {
@@ -3348,7 +3568,7 @@
 
         const cr = item.copyright || null;
         const crHtml = _truthfulYtBadge(cr, ytUrl);
-        const checkedNote = cr && cr.checked_text ? `<span>Kiểm tra gần nhất: <strong>${esc(cr.checked_text)}</strong></span>` : "";
+        const checkedNote = cr && (cr.checked_text || cr.checked_at_vn) ? `<span>Kiểm tra gần nhất: <strong>${esc(cr.checked_text || cr.checked_at_vn)}</strong></span>` : "";
         const idNote = ytId ? `<span>ID: <code>${esc(ytId)}</code></span>` : "";
 
         const segs = Array.isArray(cr?.affected_ranges || cr?.claim_segments) ? (cr.affected_ranges || cr.claim_segments) : [];
@@ -3356,7 +3576,13 @@
           ? `<div class="claim-box"><strong>Đoạn YouTube ghi nhận:</strong> ${segs.map(g => esc(typeof g === "string" ? g : `${g.start}–${g.end}${g.note ? ` (${g.note})` : ""}`)).join(" · ")}</div>`
           : "";
 
-        const airedHint = Math.max(Number(item.done_up_to || 0), Number(item.total_episodes || 0));
+        // Match against tracked_series so an airing series (e.g. Firefly Wedding tracked 1-10) does NOT falsely suggest planned total 12!
+        const trackedMatch = [...(s1.data?.tracked || []), ...(s2.tracked || [])].find(x => _normTitle(x.anime) === _normTitle(item.anime));
+        const trackedAired = trackedMatch ? Math.max(Number(trackedMatch.aired_episodes || 0), Number(trackedMatch.done_up_to || 0)) : 0;
+        const airedHint = trackedAired > 0
+          ? trackedAired
+          : (Number(item.aired_episodes || 0) || Number(item.done_up_to || 0) || (String(item.series_status || "").toUpperCase() === "FINISHED" ? Number(item.total_episodes || 0) : 0));
+        const rebuildEnd = airedHint > 0 ? airedHint : 0;
         const rebuildLabel = airedHint > Number(item.episodes || 1)
           ? `Dựng lại (${airedHint} tập · Riêng tư)`
           : "Dựng lại bản test Riêng tư";
@@ -3372,7 +3598,7 @@
           ? `<button class="btn btn-primary btn-sm" type="button" onclick="window.openPreview('${escA(ytId)}','${escA(item.anime || item.title)}','${escA(ytUrl)}','${escA(priv)}')">▶ Xem video</button>`
           : "";
         const rebuildBtn = (!ytUrl && !item._demo_review && item.anime)
-          ? `<button class="btn btn-secondary btn-sm" type="button" onclick="window.continueSeries('${escA(item.anime)}',1,0)">${esc(rebuildLabel)}</button>`
+          ? `<button class="btn btn-secondary btn-sm" type="button" onclick="window.continueSeries('${escA(item.anime)}',1,${rebuildEnd})">${esc(rebuildLabel)}</button>`
           : "";
         const reviewBtn = hasReview
           ? `<button class="btn ${!ytUrl ? "btn-primary" : "btn-secondary"} btn-sm" type="button" onclick="window.openReviewModal('${escA(revKey)}','${escA(item.anime)}')">Duyệt bản dựng</button>`
@@ -3415,16 +3641,30 @@
         facts.innerHTML = `<span class="sec-note">4 vai trò: Điều phối · QA hình · QA giọng · Tăng trưởng</span>`;
         if (rolesEl) rolesEl.innerHTML = "";
         logEl.textContent = "";
+        if (typeof renderGeminiKeyPanel === "function") renderGeminiKeyPanel();
         return;
       }
       if (Array.isArray(d.active_leases) && !activeQueue.leases.length) {
         activeQueue.leases = d.active_leases;
       }
+      // Never paint stale green Self-Heal over a newer live error/waiting_llm on Máy 1 or Máy 2!
+      const healTs = Number(d.checked_ts || 0);
+      const liveAlerts = [s1, s2].filter(sv => {
+        const st = sv.live;
+        if (!st || !["error", "waiting_llm"].includes(String(st.status || ""))) return false;
+        const stTs = Number(st.updated_ts || 0);
+        return !healTs || !stTs || stTs > healTs;
+      });
       const h = String(d.health || "healthy");
-      badge.className = "pill " + (h === "healthy" ? "pill-ok" : (h === "degraded" ? "pill-warn" : h === "unknown" ? "pill-neutral" : "pill-danger"));
-      badge.textContent = h === "healthy" ? "Ổn định" : (h === "degraded" ? "Có cảnh báo / Chờ hồi phục" : h === "unknown" ? "Chưa rõ (API lỗi)" : "Cần kiểm tra");
+      const staleOverLiveErr = h === "healthy" && liveAlerts.length > 0;
+      badge.className = "pill " + (staleOverLiveErr ? "pill-warn" : h === "healthy" ? "pill-ok" : (h === "degraded" ? "pill-warn" : h === "unknown" ? "pill-neutral" : "pill-danger"));
+      badge.textContent = staleOverLiveErr
+        ? "Lần quét cũ · Máy có lỗi mới"
+        : h === "healthy" ? "Ổn định" : (h === "degraded" ? "Có cảnh báo / Chờ hồi phục" : h === "unknown" ? "Chưa rõ (API lỗi)" : "Cần kiểm tra");
       if (sub && d.checked_at) sub.textContent = `Lần quét gần nhất: ${d.checked_at} (riêng với trạng thái máy hiện tại)`;
-      sum.textContent = d.headline || "Đã hoàn tất kiểm tra hệ thống.";
+      sum.textContent = staleOverLiveErr
+        ? `Ảnh chụp Self-Heal lúc ${d.checked_at || "trước đó"} báo ổn định, nhưng ${liveAlerts.map(sv => `Máy ${sv.slot} (${sv.live.status === "waiting_llm" ? "đang chờ AI" : "bị lỗi"})`).join(" & ")} có lỗi mới hơn — xem thẻ máy phía trên.`
+        : (d.headline || "Đã hoàn tất kiểm tra hệ thống.");
       const chips = [];
       chips.push(d.youtube_ok
         ? `<span style="color:var(--ok-ink)">YouTube: <strong>${esc(d.youtube_channel || "Kết nối tốt")}</strong></span>`
@@ -3484,6 +3724,12 @@
         const hasAq = hygList.some(k => k && k.key_kind === "aq_auth");
         chips.push(`<span style="color:var(--warn-ink)">Chẩn đoán 401: <strong>${hasAq ? "Khóa AQ. đúng định dạng & header x-goog-api-key" : "Header x-goog-api-key đúng"} · Google báo ACCESS_TOKEN_TYPE_UNSUPPORTED — hãy tạo khóa mới trên dự án mới ở AI Studio (không đổi tên khóa) rồi cập nhật GEMINI_API_KEY</strong></span>`);
       }
+      // Cron cooldown / skip details with exact reopen_at_vn
+      const skipList = Array.isArray(d.cron_skip_details) ? d.cron_skip_details : [];
+      if (skipList.length) {
+        const skipTxt = skipList.slice(0, 2).map(sk => `${sk.anime || "Phim"} (${sk.failures_24h || 0} lỗi/24h · mở lại ${sk.reopen_at_vn || "sau 24h"})`).join(" · ");
+        chips.push(`<span style="color:var(--warn-ink)">Tạm giãn chống lặp: <strong>${esc(skipTxt)}</strong></span>`);
+      }
       // Per-server retry exhaustion badge
       if (d.servers && typeof d.servers === "object") {
         for (const sid of ["s1", "s2"]) {
@@ -3529,6 +3775,7 @@
           auditEl.textContent = al.map(a => `[${a.at || ""}] (${a.role || "agent"} · ${a.server || ""}) ${a.anime || ""}: ${a.action || ""} — ${a.root_cause || ""}`).join("\n");
         }
       }
+      if (typeof renderGeminiKeyPanel === "function") renderGeminiKeyPanel();
     }
 
     async function pollHealAgent(force = false) {
@@ -3570,7 +3817,7 @@
           });
           toast("Đã kích hoạt Agent Tự Sửa Lỗi 24/7 — kết quả sẽ tự cập nhật sau ~15 giây.");
           setTimeout(() => pollHealAgent(true), 12000);
-          setTimeout(() => Promise.all([pollServer1(true), pollServer2(true), pollHealAgent(true), pollActiveQueue(true)]).then(syncAllStatuses), 25000);
+          setTimeout(() => Promise.all([pollRunOutcomes(true), pollServer1(true), pollServer2(true), pollHealAgent(true), pollActiveQueue(true)]).then(syncAllStatuses), 25000);
         } catch (err) {
           toast("Không gọi được Agent Tự Sửa Lỗi: " + (err?.message || "lỗi kết nối"));
         } finally {
@@ -3582,12 +3829,13 @@
     }
 
     async function tick() {
-      await Promise.all([pollServer1(), pollServer2(false), pollHealAgent(false), pollActiveQueue(false)]);
+      await Promise.all([pollRunOutcomes(false), pollServer1(), pollServer2(false), pollHealAgent(false), pollActiveQueue(false)]);
       renderTrackedList();
       renderMergedCompleted();
       renderBlacklistUI();
       if (catState.items.length || catState.schedItems.length) rerenderCatalogView();
       syncAllStatuses();
+      if (currentView === "settings" && typeof pollGeminiSecrets === "function") pollGeminiSecrets(false);
     }
 
     function hasWarningHistory(m) {
@@ -3850,6 +4098,10 @@
       const defPub = studioCfg.auto_upload === false ? "preview" : "private";
       const rPub = $("pickPubGroup").querySelector(`input[name="pickPub"][value="${defPub}"]`) || $("pickPubGroup").querySelector(`input[name="pickPub"][value="private"]`);
       if (rPub) rPub.checked = true;
+      const privTitle = $("pickPubGroup").querySelector('[data-pub="private"] strong');
+      const prevTitle = $("pickPubGroup").querySelector('[data-pub="preview"] strong');
+      if (privTitle) privTitle.textContent = defPub === "private" ? "Đăng riêng tư để test (Mặc định theo cài đặt)" : "Đăng riêng tư để test (kênh akame review)";
+      if (prevTitle) prevTitle.textContent = defPub === "preview" ? "Chỉ dựng MP4 để xem trước (Mặc định theo cài đặt)" : "Chỉ dựng MP4 để xem trước";
 
       const chips = [];
       const addChip = (label, s, e) => { if (e >= s && !chips.some(c => c.s === s && c.e === e)) chips.push({ label, s, e }); };
@@ -4317,7 +4569,7 @@
           percent: 0,
           resumable: false,
           message: `Đã xóa bộ làm dở "${curAnime}" — máy sẵn sàng nhận phim mới.`,
-          updated_at: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+          updated_at: _fmtVnTime(new Date().toISOString()),
         };
         await _writeRepoJson(srv.statusFile, "s2-status", idlePayload, `Xóa bộ đang làm dở trên ${srv.name}`);
         if (latestId) prefs.setItem(`akame_dismiss_s${n}`, String(latestId));
@@ -4982,6 +5234,13 @@
         requestAnimationFrame(() => $(`progCard${slot}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
       };
     }
+    if ($("btnOpenManActiveProg")) {
+      $("btnOpenManActiveProg").onclick = () => {
+        const slot = manActiveSlot || 1;
+        switchView("home", { scroll: false });
+        requestAnimationFrame(() => $(`progCard${slot}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+      };
+    }
 
     $("btnRunNow").onclick = () => {
       if (!studioCfg.auto_pick_mode) return switchView("catalog");
@@ -5054,7 +5313,8 @@
 
     $("btnConfirmPick").onclick = () => {
       if (!pickTarget) return;
-      const v = validateEpRange($("pickStart").value, $("pickEnd").value, false);
+      const maxAired = Number(pickTarget.aired || 0) || Number(pickTarget.tot || 0);
+      const v = validateEpRange($("pickStart").value, $("pickEnd").value, false, maxAired);
       if (!v.ok) { syncPickForm(); return toast(v.error); }
       const srv = $("pickSrv").value || "auto";
       const pub = syncPublishGroup("pickPubGroup", "pickPubNote", "pickPub");
@@ -5095,7 +5355,7 @@
         $("btnSaveKey").disabled=false;
         syncAllStatuses();
         toast(temporaryKey ? "Trình duyệt chặn lưu. Mã chỉ dùng trong thẻ này." : "Đã kết nối GitHub thành công.");
-        Promise.all([pollServer1(true),pollServer2(true),pollActiveQueue(true)]).then(syncAllStatuses);
+        Promise.all([pollRunOutcomes(true), pollServer1(true), pollServer2(true), pollActiveQueue(true), pollGeminiSecrets(true)]).then(syncAllStatuses);
       } catch(err) {
         $("keyNote").textContent = "Chưa lưu mã. "+err.message;
         toast($("keyNote").textContent);
@@ -5103,8 +5363,406 @@
     };
     $("btnClearKey").onclick = () => {
       prefs.removeItem(KEY_STORE); keyIssue = ""; temporaryKey=false; $("inKey").value="";
+      gemSecretsState.meta = {}; gemSecretsState.permIssue = "";
       toast("Đã xóa mã điều khiển GitHub."); syncAllStatuses();
+      if (typeof renderGeminiKeyPanel === "function") renderGeminiKeyPanel();
     };
+
+    // ==================== GEMINI KEY MANAGER (RAM-ONLY SEALED BOX -> GITHUB ACTIONS SECRETS) ====================
+    const GEMINI_SLOTS = [
+      { secret: "GEMINI_API_KEY", alias: "Khóa chính (#k1)", role: "primary", healKeys: ["gemini#k1", "GEMINI_API_KEY"] },
+      { secret: "GEMINI_BACKUP_KEY_1", alias: "Dự phòng 1 (#b1)", role: "backup", healKeys: ["gemini#b1", "gemini#k2", "GEMINI_BACKUP_KEY_1"] },
+      { secret: "GEMINI_BACKUP_KEY_2", alias: "Dự phòng 2 (#b2)", role: "backup", healKeys: ["gemini#b2", "gemini#k3", "GEMINI_BACKUP_KEY_2"] },
+      { secret: "GEMINI_BACKUP_KEY_3", alias: "Dự phòng 3 (#b3)", role: "backup", healKeys: ["gemini#b3", "gemini#k4", "GEMINI_BACKUP_KEY_3"] },
+    ];
+    // Optional session-only admin token held STRICTLY in JS RAM (never persisted to storage/DOM/URL/logs)
+    let _ramSecretsToken = "";
+    const gemSecretsState = {
+      lastCheck: 0,
+      meta: {},           // { SECRET_NAME: { updated_at } } — metadata ONLY, zero secret values!
+      legacyListExists: false,
+      permIssue: "",      // e.g. 403/missing Secrets scope
+      readOnly: true,
+      savedUnverified: {},// { SECRET_NAME: "HH:MM" } — explicitly distinguishes saved vs live-probed
+      openSlot: "",       // currently expanded slot editor
+      busy: false,
+    };
+
+    function _getSecretsToken() {
+      return (_ramSecretsToken || getKey() || "").trim();
+    }
+
+    function _formatIsoVn(iso) {
+      if (!iso) return "";
+      try {
+        return new Date(iso).toLocaleString("vi-VN", {
+          timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit",
+          day: "2-digit", month: "2-digit", year: "numeric",
+        });
+      } catch (_) { return ""; }
+    }
+
+    function _validateGeminiKeyInput(raw) {
+      const s = String(raw || "");
+      const trimmed = s.trim();
+      if (!trimmed) return { ok: false, error: "Chưa nhập khóa Gemini." };
+      if (/^bearer\s+/i.test(trimmed)) return { ok: false, error: "Không dán tiền tố 'Bearer ' — chỉ dán đúng chuỗi khóa." };
+      if (/^["']|["']$/.test(trimmed)) return { ok: false, error: "Khóa đang bị bọc dấu ngoặc kép/đơn — hãy bỏ ngoặc rồi dán lại." };
+      if (/\s/.test(trimmed)) return { ok: false, error: "Khóa có khoảng trắng hoặc xuống dòng ở giữa — kiểm tra lại chuỗi sao chép." };
+      if (trimmed.length < 24) return { ok: false, error: "Chuỗi quá ngắn — kiểm tra lại khóa Google AI Studio." };
+      const looksKnown = trimmed.startsWith("AQ.") || trimmed.startsWith("AIza");
+      return {
+        ok: true,
+        value: trimmed,
+        warn: looksKnown ? "" : "Lưu ý: khóa không bắt đầu bằng 'AQ.' hoặc 'AIza' — hãy chắc chắn đây là khóa hợp lệ từ Google AI Studio.",
+      };
+    }
+
+    function _probeStateForSlot(slotObj) {
+      const d = healState.data;
+      if (!d || typeof d !== "object") return null;
+      const ks = d.llm_key_states && typeof d.llm_key_states === "object" ? d.llm_key_states : {};
+      for (const hk of slotObj.healKeys) {
+        if (ks[hk]) return { ...ks[hk], checked_at: d.checked_at || "", earliest_retry_at_vn: d.earliest_retry_at_vn || "", scheduled_retry_at_vn: d.scheduled_retry_at_vn || "" };
+      }
+      // Fallback: match by slot label inside llm_key_hygiene
+      const hyg = Array.isArray(d.llm_key_hygiene) ? d.llm_key_hygiene : [];
+      const hHit = hyg.find(x => x && (x.source_env === slotObj.secret || slotObj.healKeys.includes(x.slot)));
+      if (hHit && ks[hHit.slot]) {
+        return { ...ks[hHit.slot], key_fp: hHit.key_fp || "", checked_at: d.checked_at || "", earliest_retry_at_vn: d.earliest_retry_at_vn || "", scheduled_retry_at_vn: d.scheduled_retry_at_vn || "" };
+      }
+      return null;
+    }
+
+    function _statePillHtml(stObj, isSavedUnverified, isDisabled, isConfigured) {
+      if (isDisabled) return `<span class="pill pill-neutral">Đang tắt</span>`;
+      if (isSavedUnverified) return `<span class="pill pill-warn">Đã lưu · Chưa kiểm tra thật</span>`;
+      if (!isConfigured && !stObj) return `<span class="pill pill-neutral">Chưa cấu hình</span>`;
+      if (!stObj) return `<span class="pill pill-info">Đã cấu hình · Chưa qua Probe</span>`;
+      const st = String(stObj.state || "");
+      if (st === "available") return `<span class="pill pill-ok">Đã xác minh OK</span>`;
+      if (st === "auth_error") return `<span class="pill pill-danger">Lỗi xác thực 401</span>`;
+      if (st === "permission_error") return `<span class="pill pill-danger">Thiếu quyền 403</span>`;
+      if (st === "model_not_found") return `<span class="pill pill-danger">Model 404</span>`;
+      if (st === "format_error") return `<span class="pill pill-warn">JSON / ảnh lỗi</span>`;
+      if (st === "overloaded") return `<span class="pill pill-warn">Quá tải 503</span>`;
+      if (st === "quota_exhausted") {
+        const sc = stObj.quota_scope === "day" ? " ngày" : (stObj.quota_scope === "minute" ? " phút" : "");
+        return `<span class="pill pill-warn">Hết hạn mức 429${sc}</span>`;
+      }
+      return `<span class="pill pill-info">Đã cấu hình</span>`;
+    }
+
+    async function pollGeminiSecrets(force = false) {
+      const now = Date.now();
+      if (!force && (now - gemSecretsState.lastCheck) < 45000) {
+        renderGeminiKeyPanel();
+        return;
+      }
+      gemSecretsState.lastCheck = now;
+      const tok = _getSecretsToken();
+      gemSecretsState.readOnly = !IS_DEMO && !tok;
+      gemSecretsState.permIssue = "";
+      if (IS_DEMO) {
+        gemSecretsState.meta = { GEMINI_API_KEY: { updated_at: "2026-12-22T09:00:00Z" } };
+        renderGeminiKeyPanel();
+        return;
+      }
+      if (!tok) {
+        gemSecretsState.meta = {};
+        renderGeminiKeyPanel();
+        return;
+      }
+      try {
+        const data = await ghApi("/actions/secrets?per_page=100", "GET", null, tok);
+        const list = Array.isArray(data?.secrets) ? data.secrets : [];
+        const map = {};
+        list.forEach(s => { if (s && s.name) map[s.name] = { updated_at: s.updated_at || s.created_at || "" }; });
+        gemSecretsState.meta = map;
+        gemSecretsState.legacyListExists = Boolean(map.GEMINI_API_KEYS);
+        gemSecretsState.permIssue = "";
+      } catch (err) {
+        if (err?.status === 403 || err?.status === 401) {
+          gemSecretsState.permIssue = err.status === 401
+            ? "Token không hợp lệ hoặc đã hết hạn (HTTP 401)."
+            : "Mã GitHub hiện tại chưa có quyền Secrets: Read and write (HTTP 403). Hãy dán token có quyền ghi Secrets vào mục RAM phía dưới hoặc dùng link GitHub Secrets dự phòng.";
+        } else {
+          gemSecretsState.permIssue = `Chưa đọc được danh sách Secrets (${err?.message || "lỗi mạng"}).`;
+        }
+      }
+      renderGeminiKeyPanel();
+    }
+
+    function renderGeminiKeyPanel() {
+      const box = $("gemSlotList"), msg = $("gemKeyMsg");
+      if (!box || !msg) return;
+      const tok = _getSecretsToken();
+      const canWrite = Boolean(IS_DEMO || (tok && !gemSecretsState.permIssue));
+      const disabledSet = new Set(Array.isArray(studioCfg.disabled_gemini_slots) ? studioCfg.disabled_gemini_slots : []);
+
+      if (gemSecretsState.permIssue) {
+        msg.className = "gem-sec-note warn";
+        msg.textContent = gemSecretsState.permIssue;
+      } else if (!tok && !IS_DEMO) {
+        msg.className = "gem-sec-note";
+        msg.textContent = "Chế độ chỉ xem: hiển thị trạng thái lần kiểm tra gần nhất từ Self-Heal. Kết nối mã GitHub có quyền Actions Secrets (hoặc mở trang Secrets dự phòng) để thêm, thay hoặc gỡ khóa.";
+      } else {
+        const cfgCnt = GEMINI_SLOTS.filter(s => Boolean(gemSecretsState.meta[s.secret])).length;
+        msg.className = "gem-sec-note";
+        msg.textContent = `Đã kết nối quyền đọc/ghi GitHub Actions Secrets · Đã cấu hình ${cfgCnt}/${GEMINI_SLOTS.length} khe khóa${gemSecretsState.legacyListExists ? " (+ danh sách cũ GEMINI_API_KEYS)" : ""}.${_ramSecretsToken ? " (Đang dùng token phiên RAM)" : ""}`;
+      }
+
+      if ($("gemAdminTokNote")) {
+        $("gemAdminTokNote").textContent = _ramSecretsToken
+          ? "Đang giữ token ghi Secrets trong RAM của thẻ này (sẽ tự xóa khi tải lại trang)."
+          : "Đang dùng mã GitHub chung (nếu có). Chưa có token ghi Secrets riêng trong RAM.";
+      }
+      if ($("btnClearGemAdminTok")) $("btnClearGemAdminTok").classList.toggle("hidden", !_ramSecretsToken);
+
+      box.innerHTML = GEMINI_SLOTS.map(slot => {
+        const meta = gemSecretsState.meta[slot.secret] || null;
+        const probe = _probeStateForSlot(slot);
+        const isConfigured = Boolean(meta || probe);
+        const isDisabled = slot.role === "backup" && disabledSet.has(slot.secret);
+        const savedAt = gemSecretsState.savedUnverified[slot.secret] || "";
+        const pill = _statePillHtml(probe, Boolean(savedAt), isDisabled, isConfigured);
+
+        const metaBits = [];
+        if (meta?.updated_at) metaBits.push(`Cập nhật Secret: <strong>${esc(_formatIsoVn(meta.updated_at))}</strong>`);
+        else if (isConfigured) metaBits.push(`Trạng thái: <strong>Đang có trong Secrets</strong>`);
+        else metaBits.push(`Trạng thái: <strong>Trống</strong>`);
+        if (savedAt) metaBits.push(`<span style="color:var(--warn-ink)">Đã lưu lúc <strong>${esc(savedAt)}</strong> · Chưa xác minh probe thật</span>`);
+        if (probe?.checked_at) metaBits.push(`Lần thử gần nhất: <strong>${esc(probe.checked_at)}</strong>`);
+        if (probe?.key_fp) metaBits.push(`Bí danh mã: <code>#${esc(probe.key_fp)}</code>`);
+        if (probe?.state && probe.state !== "available") {
+          const retryPart = (probe.state === "quota_exhausted" || probe.state === "overloaded") && probe.earliest_retry_at_vn
+            ? ` · Sớm nhất thử lại: ${probe.earliest_retry_at_vn} (${probe.scheduled_retry_at_vn || "chưa đặt lịch"})`
+            : "";
+          metaBits.push(`<span style="color:var(--danger-ink)">Lỗi: <strong>${esc(probe.error_class || probe.state)}${esc(retryPart)}</strong></span>`);
+        }
+
+        const isOpen = gemSecretsState.openSlot === slot.secret;
+        const editBtnLbl = isConfigured ? (slot.role === "primary" ? "Thay khóa chính" : "Thay khóa") : "Thêm khóa";
+        const toggleBtn = slot.role === "backup" && isConfigured
+          ? `<button type="button" class="btn btn-secondary btn-sm" data-gem-toggle="${slot.secret}" ${!getKey() && !IS_DEMO ? "disabled" : ""}>${isDisabled ? "Bật lại" : "Tạm tắt"}</button>`
+          : "";
+        const delBtn = slot.role === "backup" && isConfigured
+          ? `<button type="button" class="btn btn-danger btn-sm" data-gem-del="${slot.secret}" ${!canWrite || gemSecretsState.busy ? "disabled" : ""}>Gỡ khóa</button>`
+          : "";
+
+        const editorHtml = isOpen ? `
+          <div class="gem-edit-box" data-gem-editor="${slot.secret}">
+            <div class="gem-edit-row">
+              <input id="inGemVal_${slot.secret}" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Dán khóa Gemini (AQ. hoặc AIza...) — chỉ mã hóa trong RAM" />
+              <button type="button" class="btn btn-primary btn-sm" data-gem-save="${slot.secret}" ${gemSecretsState.busy ? "disabled" : ""}>Mã hóa &amp; Lưu Secret</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-gem-cancel="${slot.secret}">Hủy</button>
+            </div>
+            <small id="gemEditErr_${slot.secret}" style="color:var(--ink-3)">Giá trị sẽ được mã hóa bằng NaCl SealedBox ngay trong RAM rồi xóa sạch khỏi ô nhập.</small>
+          </div>` : "";
+
+        return `<div class="gem-slot" data-gem-slot="${slot.secret}">
+          <div class="gem-slot-head">
+            <div class="gem-slot-title">
+              <strong>${esc(slot.alias)} <code>${esc(slot.secret)}</code></strong>
+              <small>${slot.role === "primary" ? "Khóa ưu tiên #1 dùng chung cho Máy 1 (ARM64) và Máy 2 (x64)" : "Khóa dự phòng độc lập — không đè lên khóa chính"}</small>
+            </div>
+            ${pill}
+          </div>
+          <div class="gem-slot-meta">${metaBits.map(b => `<span>${b}</span>`).join("")}</div>
+          <div class="gem-slot-acts">
+            <button type="button" class="btn ${isConfigured ? "btn-secondary" : "btn-primary"} btn-sm" data-gem-open="${slot.secret}" ${!canWrite || gemSecretsState.busy ? "disabled" : ""}>${esc(editBtnLbl)}</button>
+            ${toggleBtn}${delBtn}
+          </div>
+          ${editorHtml}
+        </div>`;
+      }).join("");
+
+      box.querySelectorAll("[data-gem-open]").forEach(btn => {
+        btn.onclick = () => {
+          const s = btn.dataset.gemOpen;
+          gemSecretsState.openSlot = gemSecretsState.openSlot === s ? "" : s;
+          renderGeminiKeyPanel();
+          if (gemSecretsState.openSlot) $(`inGemVal_${s}`)?.focus();
+        };
+      });
+      box.querySelectorAll("[data-gem-cancel]").forEach(btn => {
+        btn.onclick = () => {
+          const inp = $(`inGemVal_${btn.dataset.gemCancel}`);
+          if (inp) inp.value = "";
+          gemSecretsState.openSlot = "";
+          renderGeminiKeyPanel();
+        };
+      });
+      box.querySelectorAll("[data-gem-save]").forEach(btn => {
+        btn.onclick = () => saveGeminiSecretSlot(btn.dataset.gemSave);
+      });
+      box.querySelectorAll("[data-gem-del]").forEach(btn => {
+        btn.onclick = () => deleteGeminiSecretSlot(btn.dataset.gemDel);
+      });
+      box.querySelectorAll("[data-gem-toggle]").forEach(btn => {
+        btn.onclick = () => toggleGeminiSlotEnabled(btn.dataset.gemToggle);
+      });
+    }
+
+    async function saveGeminiSecretSlot(secretName) {
+      const inp = $(`inGemVal_${secretName}`);
+      const errEl = $(`gemEditErr_${secretName}`);
+      if (!inp) return;
+      const check = _validateGeminiKeyInput(inp.value);
+      if (!check.ok) {
+        if (errEl) { errEl.textContent = check.error; errEl.style.color = "var(--danger-ink)"; }
+        return toast(check.error);
+      }
+      const alreadyExists = Boolean(gemSecretsState.meta[secretName]);
+      if (alreadyExists) {
+        const ok = await openConfirmModal({
+          title: secretName === "GEMINI_API_KEY" ? "Xác nhận thay khóa chính" : `Xác nhận thay ${secretName}`,
+          body: `Khe ${secretName} hiện đã có khóa trên GitHub Secrets. Thay khóa mới sẽ ghi đè bản cũ (không thể khôi phục giá trị cũ). Khóa chỉ được mã hóa trong RAM bằng SealedBox.`,
+          okLabel: "Xác nhận ghi Secret",
+          danger: true,
+        });
+        if (!ok) return;
+      }
+      const tok = _getSecretsToken();
+      if (!IS_DEMO && !tok) return toast("Cần mã GitHub có quyền Actions Secrets.");
+      if (!window.AkameSealedBox || typeof window.AkameSealedBox.sealBase64 !== "function") {
+        return toast("Thiếu thư viện mã hóa SealedBox (nacl_sealedbox.js) — hãy tải lại trang.");
+      }
+
+      gemSecretsState.busy = true;
+      renderGeminiKeyPanel();
+      try {
+        if (!IS_DEMO) {
+          const pk = await ghApi("/actions/secrets/public-key", "GET", null, tok);
+          if (!pk || !pk.key || !pk.key_id) throw new Error("Không đọc được khóa công khai của kho GitHub.");
+          const encrypted_value = window.AkameSealedBox.sealBase64(check.value, pk.key);
+          await ghApi(`/actions/secrets/${encodeURIComponent(secretName)}`, "PUT", {
+            encrypted_value,
+            key_id: String(pk.key_id),
+          }, tok);
+        }
+        const nowIso = new Date().toISOString();
+        gemSecretsState.meta[secretName] = { updated_at: nowIso };
+        gemSecretsState.savedUnverified[secretName] = _fmtVnTime(nowIso);
+        gemSecretsState.openSlot = "";
+        gemSecretsState.permIssue = "";
+        toast(`Đã mã hóa & lưu ${secretName} vào GitHub Secrets. Bấm "Kiểm tra thật (Probe AI)" để xác minh hoạt động.`);
+      } catch (err) {
+        if (err?.status === 403 || err?.status === 401) {
+          gemSecretsState.permIssue = err.status === 401
+            ? "Token không hợp lệ hoặc hết hạn (HTTP 401) — chưa lưu được Secret."
+            : "Thiếu quyền ghi Actions Secrets (HTTP 403). Dùng token RAM có quyền Secrets: Read and write hoặc mở link GitHub Secrets dự phòng.";
+        }
+        toast(`Chưa lưu được ${secretName}: ${err?.message || "lỗi kết nối"}`);
+      } finally {
+        // ALWAYS scrub raw key from input element immediately!
+        const liveInp = $(`inGemVal_${secretName}`);
+        if (liveInp) liveInp.value = "";
+        gemSecretsState.busy = false;
+        renderGeminiKeyPanel();
+      }
+    }
+
+    async function deleteGeminiSecretSlot(secretName) {
+      if (secretName === "GEMINI_API_KEY") {
+        return toast("Không gỡ trực tiếp khóa chính — hãy dùng 'Thay khóa chính' để tránh làm gián đoạn 2 máy.");
+      }
+      const ok = await openConfirmModal({
+        title: `Gỡ khóa dự phòng ${secretName}?`,
+        body: `Khóa dự phòng ${secretName} sẽ bị xóa khỏi GitHub Actions Secrets. Khóa chính GEMINI_API_KEY vẫn giữ nguyên.`,
+        okLabel: "Xóa khóa dự phòng",
+        danger: true,
+      });
+      if (!ok) return;
+      const tok = _getSecretsToken();
+      if (!IS_DEMO && !tok) return toast("Cần mã GitHub có quyền Actions Secrets.");
+      gemSecretsState.busy = true;
+      renderGeminiKeyPanel();
+      try {
+        if (!IS_DEMO) {
+          await ghApi(`/actions/secrets/${encodeURIComponent(secretName)}`, "DELETE", null, tok);
+        }
+        delete gemSecretsState.meta[secretName];
+        delete gemSecretsState.savedUnverified[secretName];
+        // Also clean alias from disabled_gemini_slots if present
+        const curDis = Array.isArray(studioCfg.disabled_gemini_slots) ? studioCfg.disabled_gemini_slots : [];
+        if (curDis.includes(secretName)) {
+          await saveSharedConfig({ disabled_gemini_slots: curDis.filter(x => x !== secretName) });
+        }
+        toast(`Đã gỡ khóa dự phòng ${secretName} khỏi GitHub Secrets.`);
+      } catch (err) {
+        if (err?.status === 403) {
+          gemSecretsState.permIssue = "Thiếu quyền xóa Actions Secrets (HTTP 403).";
+        }
+        toast(`Không gỡ được ${secretName}: ${err?.message || "lỗi kết nối"}`);
+      } finally {
+        gemSecretsState.busy = false;
+        renderGeminiKeyPanel();
+      }
+    }
+
+    async function toggleGeminiSlotEnabled(secretName) {
+      if (secretName === "GEMINI_API_KEY") return;
+      const cur = new Set(Array.isArray(studioCfg.disabled_gemini_slots) ? studioCfg.disabled_gemini_slots : []);
+      const willDisable = !cur.has(secretName);
+      if (willDisable) cur.add(secretName);
+      else cur.delete(secretName);
+      await saveSharedConfig(
+        { disabled_gemini_slots: Array.from(cur) },
+        willDisable ? `Đã tạm tắt khe dự phòng ${secretName} (chỉ lưu bí danh).` : `Đã bật lại khe dự phòng ${secretName}.`
+      );
+      renderGeminiKeyPanel();
+    }
+
+    async function probeGeminiKeys() {
+      if (!IS_DEMO && !getKey()) {
+        toast("Cần kết nối mã GitHub có quyền Actions để chạy kiểm tra thật (Probe AI).");
+        return connectKey();
+      }
+      const btn = $("btnProbeGemKeys");
+      if (!btn || btn.disabled) return;
+      btn.disabled = true;
+      btn.textContent = "Đang gửi Probe AI...";
+      try {
+        if (!IS_DEMO) {
+          await ghApi(`/actions/workflows/${GH_WF_HEAL}/dispatches`, "POST", {
+            ref: "main",
+            inputs: { auto_retry: "false" },
+          });
+        }
+        gemSecretsState.savedUnverified = {};
+        toast("Đã gửi lệnh kiểm tra thật (ảnh mẫu + JSON tiếng Việt, không tự chạy lại job). Kết quả cập nhật sau ~20 giây.");
+        setTimeout(() => pollHealAgent(true), 15000);
+        setTimeout(() => pollHealAgent(true), 30000);
+      } catch (err) {
+        toast("Không gửi được Probe AI: " + (err?.message || "lỗi kết nối"));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Kiểm tra thật (Probe AI)";
+        renderGeminiKeyPanel();
+      }
+    }
+
+    if ($("btnRefreshGemSecrets")) $("btnRefreshGemSecrets").onclick = () => Promise.all([pollGeminiSecrets(true), pollHealAgent(true)]);
+    if ($("btnProbeGemKeys")) $("btnProbeGemKeys").onclick = probeGeminiKeys;
+    if ($("btnUseGemAdminTok")) {
+      $("btnUseGemAdminTok").onclick = async () => {
+        const val = ($("inGemAdminTok")?.value || "").trim();
+        if (!val) return toast("Hãy dán token ghi Secrets vào ô trước.");
+        _ramSecretsToken = val;
+        if ($("inGemAdminTok")) $("inGemAdminTok").value = "";
+        await pollGeminiSecrets(true);
+        toast(gemSecretsState.permIssue ? "Token phiên RAM chưa đọc được Secrets — kiểm tra lại quyền." : "Đã kích hoạt token ghi Secrets trong RAM (không lưu vào trình duyệt).");
+      };
+    }
+    if ($("btnClearGemAdminTok")) {
+      $("btnClearGemAdminTok").onclick = () => {
+        _ramSecretsToken = "";
+        if ($("inGemAdminTok")) $("inGemAdminTok").value = "";
+        pollGeminiSecrets(true);
+        toast("Đã xóa token phiên khỏi RAM.");
+      };
+    }
 
     $("fSearch").onsubmit = (e) => {
       e.preventDefault();
@@ -5147,13 +5805,13 @@
       };
       s2.live = {
         run_id: "demo_run_2", anime: "Re:ZERO -Starting Life in Another World- Season 4",
-        status: "running", step: 5, step_name: "Khớp cảnh với lời và dựng video 2K", percent: 44,
+        status: "running", step: 5, step_name: "Khớp cảnh với lời và dựng video Full HD 1080p", percent: 44,
         current_ep: 4, completed_eps: 3, total_eps: 19, eta_sec: 4800,
         selected_start: 1, selected_end: 19, source_verified: true,
         found_eps: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19], missing_eps: [],
         downloaded_eps: 19, series_total_eps: 19, publish_mode: "private",
         resumable: true, updated_at: "18:10 21/12/2026",
-        message: "Đang dựng Tập 4/19 (2K 1440p không phụ đề · Chỉ đăng riêng tư)",
+        message: "Đang dựng Tập 4/19 (Full HD 1080p không phụ đề · Chỉ đăng riêng tư)",
         logs: ["[17:40] Dựng xong Tập 3/19", "[18:10] QA khớp hình & giọng Tập 4/19"],
       };
       activeQueue.leases = [

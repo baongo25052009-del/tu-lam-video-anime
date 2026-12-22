@@ -693,6 +693,287 @@ def exercise_dec22_auth_draft_and_spaced_resume(browser, width=390):
     ctx.close()
 
 
+def exercise_dec22_fhd_gemini_keys_and_truthful_ui(browser, width=390):
+    """Verify Dec 22 Wave 3: Full HD 1080p labels, RAM-only SealedBox Gemini Key Manager (decrypted in PyNaCl),
+    run_outcomes.json badges, Asia/Ho_Chi_Minh times, verifying_cache phase, ETA fix, Black Clover S2 max cap,
+    manual form active-lease conflict, Firefly tracked aired cap, stale YT processing, and stale Self-Heal drift."""
+    from nacl.public import PrivateKey, SealedBox
+
+    sk = PrivateKey.generate()
+    pk_b64 = base64.b64encode(bytes(sk.public_key)).decode("ascii")
+    TEST_GEMINI_KEY = "AQ.MockBackupKeyForSealedBoxTest_9876543210abcdef"
+    RAM_ADMIN_TOK = "ghp_ram_only_secrets_token_never_persisted_999"
+
+    ctx = browser.new_context(viewport={"width": width, "height": 844}, has_touch=True, is_mobile=True)
+    p = ctx.new_page()
+    p.set_default_timeout(5000)
+    errors, sends = [], []
+    secret_puts = []
+    secret_dels = []
+    cfg_puts = []
+    p.on("pageerror", lambda err: errors.append(str(err)))
+    base_responder = _make_responder(sends)
+
+    stored_secrets = {
+        "GEMINI_API_KEY": {"name": "GEMINI_API_KEY", "updated_at": "2026-12-22T09:00:00Z"},
+    }
+    studio_cfg_state = {"auto_upload": True, "auto_pick_mode": False, "ep_count": 8, "disabled_gemini_slots": []}
+
+    def wave3_responder(route):
+        req = route.request
+        path = urlsplit(req.url).path
+        auth = req.headers.get("authorization", "")
+        headers = {
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+            "Access-Control-Allow-Headers": "*,Authorization,Content-Type,Cache-Control,Pragma",
+        }
+        if req.method == "OPTIONS":
+            return route.fulfill(status=200, headers=headers, json={})
+
+        def _reply(obj, status=200):
+            return route.fulfill(status=status, headers=headers, json=obj)
+
+        def _wrap(obj):
+            if "/contents/" in path:
+                return _reply({"sha": "cfgsha1", "content": base64.b64encode(json.dumps(obj).encode()).decode()})
+            return _reply(obj)
+
+        # Actions Secrets endpoints (403 for normal token, 200/201/204 for RAM admin token)
+        if "/actions/secrets" in path:
+            if auth != f"Bearer {RAM_ADMIN_TOK}":
+                return _reply({"message": "Resource not accessible by personal access token"}, 403)
+            if path.endswith("/actions/secrets/public-key"):
+                return _reply({"key_id": "key_test_2026", "key": pk_b64})
+            if path.endswith("/actions/secrets"):
+                return _reply({"total_count": len(stored_secrets), "secrets": list(stored_secrets.values())})
+            sec_name = path.rsplit("/", 1)[-1]
+            if req.method == "PUT":
+                body = req.post_data_json or {}
+                secret_puts.append((sec_name, body))
+                stored_secrets[sec_name] = {"name": sec_name, "updated_at": "2026-12-22T12:15:00Z"}
+                return route.fulfill(status=201, headers=headers)
+            if req.method == "DELETE":
+                secret_dels.append(sec_name)
+                stored_secrets.pop(sec_name, None)
+                return route.fulfill(status=204, headers=headers)
+
+        if path.endswith("studio_config.json"):
+            if req.method == "PUT":
+                body = req.post_data_json or {}
+                decoded = json.loads(base64.b64decode(body["content"]).decode("utf-8"))
+                cfg_puts.append(decoded)
+                studio_cfg_state.update(decoded)
+                return _reply({"content": {"sha": "cfgsha2"}})
+            return _wrap(studio_cfg_state)
+
+        if path.endswith("run_outcomes.json"):
+            return _wrap({
+                "version": 1,
+                "runs": {
+                    "50975510344:1": {"run_id": "50975510344", "attempt": 1, "outcome": "waiting_llm", "detail": "HTTP 503"},
+                    "50932710058:1": {"run_id": "50932710058", "attempt": 1, "outcome": "skipped_cron", "detail": "4 lỗi/24h"},
+                },
+            })
+
+        if path.endswith("/runs"):
+            return _reply({
+                "workflow_runs": [
+                    {
+                        "id": 51052963799, "run_attempt": 1, "status": "in_progress", "conclusion": None,
+                        "created_at": "2026-12-22T12:05:00Z", "run_started_at": "2026-12-22T12:05:00Z",
+                        "display_title": "Máy 1 · Second Prettiest Girl (Tập 1-12)", "html_url": "https://github.com/run/1",
+                    },
+                    {
+                        "id": 50975510344, "run_attempt": 1, "status": "completed", "conclusion": "success",
+                        "created_at": "2026-12-22T12:05:00Z",
+                        "display_title": "Máy 1 · Second Prettiest Girl (Tập 1-12)", "html_url": "https://github.com/run/2",
+                    },
+                    {
+                        "id": 50932710058, "run_attempt": 1, "status": "completed", "conclusion": "success",
+                        "created_at": "2026-12-22T10:30:00Z",
+                        "display_title": "Máy 2 · Firefly Wedding", "html_url": "https://github.com/run/3",
+                    },
+                ]
+            })
+
+        if path.endswith("s1_status.json"):
+            return _wrap({
+                "run_id": "51052963799", "status": "running", "anime": "Second Prettiest Girl",
+                "step": 5, "percent": 48, "phase": "verifying_cache", "current_ep": 1,
+                "completed_eps": 5, "verified_cached_eps": 5, "newly_built_eps": 0, "eta_sec": None,
+                "total_eps": 12, "selected_start": 1, "selected_end": 12, "selected_total_eps": 12,
+                "source_verified": True, "downloaded_eps": 5, "found_eps": [1, 2, 3, 4, 5],
+                "publish_mode": "preview", "source_mode": "search",
+                "updated_ts": int(time.time()), "updated_at": "19:15 22/12/2026",
+            })
+
+        if path.endswith("s2_status.json"):
+            return _wrap({
+                "run_id": "51052963799", "status": "error", "anime": "Firefly Wedding",
+                "step": 3, "percent": 22, "current_ep": 1, "completed_eps": 0, "total_eps": 11,
+                "selected_start": 1, "selected_end": 11, "source_verified": True, "downloaded_eps": 1,
+                "publish_mode": "private", "source_mode": "search",
+                "updated_ts": int(time.time()), "updated_at": "19:20 22/12/2026",
+                "error_detail": "HTTP 503 overloaded",
+            })
+
+        if path.endswith("heal_status.json"):
+            # Older "healthy" snapshot from 10 minutes ago — MUST NOT paint green over newer live s2 error!
+            return _wrap({
+                "health": "healthy", "headline": "Hệ thống ổn định", "checked_at": "19:00 22/12/2026",
+                "checked_ts": int(time.time()) - 600, "youtube_ok": True, "youtube_channel": "akame review",
+                "llm_state": "available", "llm_ready": True, "llm_providers": ["gemini"],
+                "llm_key_states": {"gemini#k1": {"state": "available"}},
+                "llm_key_hygiene": [{"slot": "gemini#k1", "source_env": "GEMINI_API_KEY", "key_fp": "525634a0"}],
+                "cron_skip_details": [{"anime": "Firefly Wedding", "failures_24h": 4, "reopen_at_vn": "18:00 23/12/2026"}],
+                "roles": {"coordinator": {"status": "ok", "active_leases": 1}},
+            })
+
+        if path.endswith("done_history.json"):
+            return _reply([
+                {
+                    "id": "h_ff_ep1", "anime": "Firefly Wedding", "episodes": 1, "ep_range": "Tập 1",
+                    "total_episodes": 12, "privacy": "preview", "created_at": "15/12/2026",
+                },
+                {
+                    "id": "h_stale_yt", "anime": "Old Processing Anime", "episodes": 8, "ep_range": "Tập 1–8",
+                    "privacy": "private", "youtube_id": "YT_STALE_15", "youtube_url": "https://youtu.be/YT_STALE_15",
+                    "created_at": "15/12/2026",
+                    "copyright": {"verdict": "processing", "checked_text": "18:00 15/12/2026"},
+                },
+            ])
+
+        if path.endswith("tracked_series.json"):
+            return _reply([
+                {
+                    "anime": "Firefly Wedding", "done_eps": list(range(1, 11)), "done_up_to": 10,
+                    "aired_episodes": 10, "total_episodes": 12, "series_status": "RELEASING", "auto_follow": True,
+                }
+            ])
+
+        return base_responder(route)
+
+    p.route("**/*", wave3_responder)
+    p.goto(APP, wait_until="domcontentloaded")
+    p.wait_for_function("document.querySelector('#p1Facts')?.textContent.includes('Đang xác minh mốc')")
+
+    # 1. Verify Full HD 1080p branding (NO 2K/1440p text anywhere in UI!)
+    home_txt = p.inner_text("#view-home")
+    assert "Full HD 1080p" in home_txt and "2K" not in home_txt and "1440p" not in home_txt, home_txt[:300]
+
+    # 2. Verify verifying_cache phase (NOT "Đang dựng: Tập 1") + no bogus ETA jump
+    p1_facts = p.inner_text("#p1Facts")
+    assert "Đang xác minh mốc: Tập 1" in p1_facts, p1_facts
+    assert "Đang dựng: Tập 1" not in p1_facts, p1_facts
+    assert "Nguồn sẵn sàng:" in p1_facts and "gồm 5 tập mốc" in p1_facts, p1_facts
+    assert "Ước tính còn" not in p1_facts, f"Should not compute bogus ETA from cached eps: {p1_facts}"
+
+    # 3. Verify run_outcomes.json badges (NO fake "Hoàn thành") + Asia/Ho_Chi_Minh time (19:05, NOT 12:05!)
+    p.locator("#s1RunsWrap summary").click()
+    runs_txt = p.inner_text("#s1RunsList")
+    assert "19:05" in runs_txt and "12:05" not in runs_txt, f"Expected VN time 19:05, got: {runs_txt}"
+    assert "Tạm chờ AI" in runs_txt and "Bỏ qua (chống lặp / lịch)" in runs_txt, runs_txt
+    assert "Hoàn thành" not in runs_txt, f"waiting_llm / skipped_cron MUST NOT show 'Hoàn thành': {runs_txt}"
+
+    # 4. Verify stale green Self-Heal does NOT mask live Máy 2 error + shows cron_skip_details
+    assert "Lần quét cũ" in p.inner_text("#healBadge"), p.inner_text("#healBadge")
+    assert "Tạm giãn chống lặp" in p.inner_text("#healFacts") and "18:00 23/12/2026" in p.inner_text("#healFacts")
+
+    # 5. Catalog: Black Clover S2 (12 aired) MUST reject entering 13!
+    p.locator('[data-view="catalog"]:visible').first.click()
+    p.wait_for_selector('#hotGrid [data-pick-title*="Black Clover"]')
+    p.locator('#hotGrid [data-pick-title*="Black Clover"]').first.click()
+    p.wait_for_selector("#pickModal:not(.hidden)")
+    p.locator("#pickEnd").fill("13")
+    assert p.is_disabled("#btnConfirmPick"), "Black Clover S2 (12 aired) MUST block ep 13!"
+    assert "12" in p.inner_text("#pickRangeErr"), p.inner_text("#pickRangeErr")
+    p.locator("#btnClosePick").click()
+
+    # 6. Manual form: typing active anime (Re:ZERO S4 leased on Máy 2) warns & blocks duplicate instead of suggesting Máy 1!
+    p.locator('[data-view="sources"]:visible').first.click()
+    assert "Mặc định thủ công" in p.inner_text('#manPubGroup [data-pub="preview"]')
+    assert "Mặc định" not in p.inner_text('#manPubGroup [data-pub="private"]')
+    p.locator("#mName").fill("Re:ZERO -Starting Life in Another World- Season 4")
+    assert p.locator("#manActiveWarn").is_visible()
+    assert "Máy 2" in p.inner_text("#manActiveText")
+    assert p.is_disabled("#btnRunMan")
+    assert "Trùng phim đang chạy" in p.inner_text("#manSummary")
+
+    # 7. Library: Firefly Wedding ep 1 uses tracked aired 10 (NOT total 12!) + stale YouTube processing flagged
+    p.locator('[data-view="videos"]:visible').first.click()
+    p.wait_for_selector("#doneList .vrow")
+    lib_txt = p.inner_text("#doneList")
+    assert "Dựng lại (10 tập · Riêng tư)" in lib_txt and "12 tập" not in lib_txt, lib_txt
+    assert "dữ liệu cũ · cần kiểm tra lại" in lib_txt, lib_txt
+
+    # 8. Settings -> Gemini Key Manager: Read-only -> 403 -> RAM admin token -> SealedBox Encrypt/Save -> PyNaCl Decrypt -> Toggle -> Probe -> Delete
+    p.locator('[data-view="settings"]:visible').first.click()
+    p.wait_for_selector("#geminiKeyPanel")
+    assert "Chế độ chỉ xem" in p.inner_text("#gemKeyMsg")
+    assert p.is_disabled('[data-gem-open="GEMINI_BACKUP_KEY_1"]')
+    assert p.locator("#linkGhSecretsFallback").is_visible()
+
+    # Connect regular token (lacks Secrets scope -> HTTP 403 guidance shown)
+    p.locator("#inKey").fill("fixture")
+    p.locator("#btnSaveKey").click()
+    p.wait_for_function("document.querySelector('#gemKeyMsg').textContent.includes('HTTP 403')")
+
+    # Enter RAM-only Secrets admin token (NEVER saved to browser storage!)
+    p.locator("#gemRamTokenBox summary").click()
+    p.locator("#inGemAdminTok").fill(RAM_ADMIN_TOK)
+    p.locator("#btnUseGemAdminTok").click()
+    p.wait_for_function("document.querySelector('#gemKeyMsg').textContent.includes('Đã kết nối quyền đọc/ghi')")
+    assert p.input_value("#inGemAdminTok") == ""
+
+    # Open GEMINI_BACKUP_KEY_1 editor, save encrypted key via NaCl SealedBox!
+    p.locator('[data-gem-open="GEMINI_BACKUP_KEY_1"]').click()
+    p.locator("#inGemVal_GEMINI_BACKUP_KEY_1").fill(TEST_GEMINI_KEY)
+    p.locator('[data-gem-save="GEMINI_BACKUP_KEY_1"]').click()
+    p.wait_for_function("document.querySelector('[data-gem-slot=\"GEMINI_BACKUP_KEY_1\"]').textContent.includes('Đã lưu · Chưa kiểm tra thật')")
+
+    # Cryptographic verification: decrypt the browser's PUT payload in Python with PyNaCl!
+    assert len(secret_puts) == 1 and secret_puts[0][0] == "GEMINI_BACKUP_KEY_1", secret_puts
+    put_body = secret_puts[0][1]
+    assert put_body["key_id"] == "key_test_2026"
+    decrypted = SealedBox(sk).decrypt(base64.b64decode(put_body["encrypted_value"])).decode("utf-8")
+    assert decrypted == TEST_GEMINI_KEY, f"SealedBox mismatch: {decrypted!r}"
+
+    # Zero-leak verification: neither raw Gemini key nor RAM admin token may appear in storage or DOM!
+    ls_dump = p.evaluate("JSON.stringify(localStorage)")
+    ss_dump = p.evaluate("JSON.stringify(sessionStorage)")
+    dom_dump = p.inner_text("body")
+    for leaked in (TEST_GEMINI_KEY, RAM_ADMIN_TOK):
+        assert leaked not in ls_dump, "SECRET LEAKED TO localStorage!"
+        assert leaked not in ss_dump, "SECRET LEAKED TO sessionStorage!"
+        assert leaked not in dom_dump, "SECRET LEAKED TO DOM!"
+
+    # Toggle backup slot disabled -> studio_config.json stores alias ONLY!
+    p.locator('[data-gem-toggle="GEMINI_BACKUP_KEY_1"]').click()
+    p.wait_for_function("document.querySelector('[data-gem-slot=\"GEMINI_BACKUP_KEY_1\"]').textContent.includes('Đang tắt')")
+    assert cfg_puts and cfg_puts[-1]["disabled_gemini_slots"] == ["GEMINI_BACKUP_KEY_1"], cfg_puts
+    assert TEST_GEMINI_KEY not in json.dumps(cfg_puts)
+
+    # Probe AI button -> dispatches read-only self_heal_agent.yml with auto_retry="false"
+    sends.clear()
+    p.locator("#btnProbeGemKeys").click()
+    p.wait_for_function("true")
+    time.sleep(0.2)
+    assert any("self_heal_agent" in path and inp.get("auto_retry") == "false" for path, inp in sends), sends
+
+    # Delete backup slot with confirmation modal
+    p.locator('[data-gem-del="GEMINI_BACKUP_KEY_1"]').click()
+    p.wait_for_selector("#confirmModal:not(.hidden)")
+    p.locator("#confirmOk").click()
+    p.wait_for_function("document.querySelector('[data-gem-slot=\"GEMINI_BACKUP_KEY_1\"]').textContent.includes('Chưa cấu hình')")
+    assert secret_dels == ["GEMINI_BACKUP_KEY_1"], secret_dels
+
+    assert p.evaluate("document.body.scrollWidth<=innerWidth+1"), f"Overflow on settings at {width}px"
+    assert not errors, errors
+    print(f"{width} PASS Dec22 Wave3 suite (1080p, SealedBox PyNaCl decrypt, zero-leak, run_outcomes, VN time, Black Clover cap, manual conflict, Firefly 10ep, stale YT & Heal drift)")
+    ctx.close()
+
+
 if __name__ == "__main__":
     shots_dir = Path(os.environ["AKAME_UI_SHOTS_DIR"]) if os.environ.get("AKAME_UI_SHOTS_DIR") else None
     with sync_playwright() as pw:
@@ -702,9 +983,11 @@ if __name__ == "__main__":
         exercise_failure_modes(browser, 412, "429")
         exercise_failure_modes(browser, 390, "offline")
         exercise_failure_modes(browser, 390, "stale")
-        # Dec 21 & Dec 22 truthfulness + anti-duplicate Resume checks
+        # Dec 21 & Dec 22 truthfulness + anti-duplicate Resume + Wave 3 SealedBox/1080p checks
         exercise_truthfulness_dec21(browser, 390)
         exercise_dec22_auth_draft_and_spaced_resume(browser, 390)
+        exercise_dec22_fhd_gemini_keys_and_truthful_ui(browser, 360)
+        exercise_dec22_fhd_gemini_keys_and_truthful_ui(browser, 390)
         # Responsive full suites across ALL 5 required viewports: 360, 390, 412, 768, 1366
         for w in (360, 390, 412, 768, 1366):
             shot = None
