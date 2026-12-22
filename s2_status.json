@@ -33,15 +33,14 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 85,
+  "percent": 86,
   "avg_ep_sec": 1004.8,
   "eta_sec": 1155,
   "render_started_ts": 1797968274.5,
-  "message": "Đã đọc 72/84 cụm lời cho tập 12.",
+  "message": "Đã đọc 84/84 cụm lời cho tập 12.",
   "started_at": "02:34 23/12/2026",
   "updated_at": "05:33 23/12/2026",
   "logs": [
-    "[05:09:25] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
     "[05:10:28] Đang tải cuốn chiếu 2 tập (Tập 11–12) — đã có 1 tập từ mốc lưu...",
     "[05:11:11] Đã tải xong tập 11 (900 MB) — nguồn sẵn sàng 11/12 tập.",
     "[05:11:29] Đã tải xong tập 12 (872 MB) — nguồn sẵn sàng 12/12 tập.",
@@ -80,7 +79,8 @@
     "[05:31:29] Đã đọc 36/84 cụm lời cho tập 12.",
     "[05:32:01] Đã đọc 48/84 cụm lời cho tập 12.",
     "[05:32:34] Đã đọc 60/84 cụm lời cho tập 12.",
-    "[05:33:01] Đã đọc 72/84 cụm lời cho tập 12."
+    "[05:33:01] Đã đọc 72/84 cụm lời cho tập 12.",
+    "[05:33:26] Đã đọc 84/84 cụm lời cho tập 12."
   ],
   "error": "",
   "error_summary": "",
@@ -102,7 +102,7 @@
     10,
     11
   ],
-  "updated_ts": 1797978781.7,
+  "updated_ts": 1797978806.2,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
