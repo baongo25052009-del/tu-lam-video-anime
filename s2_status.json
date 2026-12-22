@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51121032995",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1797960869.8,
-  "message": "Đã xuất 103 cảnh tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
   "started_at": "00:32 23/12/2026",
   "updated_at": "00:48 23/12/2026",
   "logs": [
@@ -60,7 +60,8 @@
     "[00:46:25] Đã xuất 25/103 cảnh Full HD 1080p của tập 1.",
     "[00:47:05] Đã xuất 57/103 cảnh Full HD 1080p của tập 1.",
     "[00:47:45] Đã xuất 84/103 cảnh Full HD 1080p của tập 1.",
-    "[00:48:20] Đã xuất 103 cảnh tập 1. Đang ghép tiếng và đối chiếu hình gốc."
+    "[00:48:20] Đã xuất 103 cảnh tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[00:48:51] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1..."
   ],
   "error": "",
   "error_summary": "",
@@ -70,7 +71,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1797961700.1,
+  "updated_ts": 1797961731.8,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51121032995:18",
@@ -81,5 +82,21 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c2-d16793a460b45d75-e1-12-51121032995",
   "legacy_cache_prefix": "akame-c2-8e5b793d511c-",
   "legacy_cache_prefix_all": "akame-c2-a4dafdb7035c-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "episode_metrics": [
+    {
+      "ep": 1,
+      "api_calls": 20,
+      "api_successes": 17,
+      "api_failures": 3,
+      "prompt_chars": 122913,
+      "image_count": 71,
+      "image_bytes": 23817754,
+      "response_chars": 46365,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 5,
+        "gemini:gemini-3.1-flash-lite#k1": 12
+      }
+    }
+  ]
 }
