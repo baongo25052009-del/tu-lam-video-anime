@@ -4,12 +4,12 @@
   "run_id": "51150319989",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
+  "step": 7,
+  "step_name": "Ghép đầy đủ & đăng YouTube",
   "current_ep": 12,
-  "completed_eps": 11,
+  "completed_eps": 12,
   "verified_cached_eps": 10,
-  "newly_built_eps": 1,
+  "newly_built_eps": 2,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -33,15 +33,14 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 88,
-  "avg_ep_sec": 879.4,
-  "eta_sec": 1029,
+  "percent": 91,
+  "avg_ep_sec": 923.9,
+  "eta_sec": 120,
   "render_started_ts": 1797968610.5,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
+  "message": "Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
   "started_at": "02:34 23/12/2026",
-  "updated_at": "03:14 23/12/2026",
+  "updated_at": "03:15 23/12/2026",
   "logs": [
-    "[02:49:34] Đang dò chuyển cảnh và chia hình cho 23 đoạn lời.",
     "[02:51:40] Đã khớp hình với lời 4/23 đoạn của tập 11.",
     "[02:52:14] Đã khớp hình với lời 8/23 đoạn của tập 11.",
     "[02:52:51] Đã khớp hình với lời 12/23 đoạn của tập 11.",
@@ -80,7 +79,8 @@
     "[03:12:47] Đã xuất 93/151 cảnh Full HD 1080p của tập 12.",
     "[03:13:27] Đã xuất 131/151 cảnh Full HD 1080p của tập 12.",
     "[03:13:46] Đã xuất 151 cảnh tập 12. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[03:14:18] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12..."
+    "[03:14:18] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
+    "[03:15:19] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)..."
   ],
   "error": "",
   "error_summary": "",
@@ -100,9 +100,10 @@
     8,
     9,
     10,
-    11
+    11,
+    12
   ],
-  "updated_ts": 1797970458.5,
+  "updated_ts": 1797970519.0,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51150319989:20",
@@ -115,7 +116,7 @@
   "legacy_cache_prefix_all": "akame-c1-054d0590097d-",
   "restored_draft_eps": [],
   "qa_summary": {
-    "checked_eps": 11,
+    "checked_eps": 12,
     "all_passed": false,
     "per_episode": [
       {
@@ -220,6 +221,16 @@
       },
       {
         "ep": 11,
+        "status": "failed",
+        "passed": false,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "failed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 12,
         "status": "failed",
         "passed": false,
         "audio_state": "passed_no_asr",
