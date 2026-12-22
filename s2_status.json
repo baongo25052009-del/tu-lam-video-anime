@@ -35,11 +35,10 @@
   "avg_ep_sec": 1043.6,
   "eta_sec": 3281,
   "render_started_ts": 1797968274.5,
-  "message": "Đã đọc 60/70 cụm lời cho tập 10.",
+  "message": "Đã đọc 70/70 cụm lời cho tập 10.",
   "started_at": "02:34 23/12/2026",
-  "updated_at": "04:59 23/12/2026",
+  "updated_at": "05:00 23/12/2026",
   "logs": [
-    "[04:33:46] Đã xuất 87/130 cảnh Full HD 1080p của tập 8.",
     "[04:34:30] Đã xuất 110/130 cảnh Full HD 1080p của tập 8.",
     "[04:35:02] Đã xuất 130 cảnh tập 8. Đang ghép tiếng và đối chiếu hình gốc.",
     "[04:35:41] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
@@ -78,7 +77,8 @@
     "[04:58:28] Đã đọc 24/70 cụm lời cho tập 10.",
     "[04:58:53] Đã đọc 36/70 cụm lời cho tập 10.",
     "[04:59:20] Đã đọc 48/70 cụm lời cho tập 10.",
-    "[04:59:51] Đã đọc 60/70 cụm lời cho tập 10."
+    "[04:59:51] Đã đọc 60/70 cụm lời cho tập 10.",
+    "[05:00:23] Đã đọc 70/70 cụm lời cho tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -98,7 +98,7 @@
     8,
     9
   ],
-  "updated_ts": 1797976791.0,
+  "updated_ts": 1797976823.6,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
