@@ -31,15 +31,14 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 68,
+  "percent": 69,
   "avg_ep_sec": 1004.8,
   "eta_sec": 4169,
   "render_started_ts": 1797968274.5,
-  "message": "Đã đọc 72/95 cụm lời cho tập 9.",
+  "message": "Đã đọc 84/95 cụm lời cho tập 9.",
   "started_at": "02:34 23/12/2026",
   "updated_at": "04:42 23/12/2026",
   "logs": [
-    "[04:18:29] Đã tải xong tập 8 (1369 MB) — nguồn sẵn sàng 10/12 tập.",
     "[04:18:30] Đang đọc lời thoại & chụp khung hình tập 8 (8/12)...",
     "[04:19:45] AI đang xem cảnh & viết lời kể 5–6 phút tập 8 (8/12)...",
     "[04:20:14] Đang đọc giọng Ngọc Huyền cho tập 8 (8/12)...",
@@ -78,7 +77,8 @@
     "[04:40:28] Đã đọc 36/95 cụm lời cho tập 9.",
     "[04:40:56] Đã đọc 48/95 cụm lời cho tập 9.",
     "[04:41:36] Đã đọc 60/95 cụm lời cho tập 9.",
-    "[04:42:06] Đã đọc 72/95 cụm lời cho tập 9."
+    "[04:42:06] Đã đọc 72/95 cụm lời cho tập 9.",
+    "[04:42:43] Đã đọc 84/95 cụm lời cho tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -97,7 +97,7 @@
     7,
     8
   ],
-  "updated_ts": 1797975726.2,
+  "updated_ts": 1797975763.1,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
