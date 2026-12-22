@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51072451186",
   "run_attempt": "1",
   "anime": "Firefly Wedding",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 11,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -22,11 +22,11 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 84,
+  "percent": 85,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1797947123.8,
-  "message": "Đã xuất 98 cảnh tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11...",
   "started_at": "20:44 22/12/2026",
   "updated_at": "21:01 22/12/2026",
   "logs": [
@@ -58,7 +58,8 @@
     "[20:59:26] Đã xuất 44/98 cảnh Full HD 1080p của tập 11.",
     "[21:00:09] Đã xuất 65/98 cảnh Full HD 1080p của tập 11.",
     "[21:00:51] Đã xuất 92/98 cảnh Full HD 1080p của tập 11.",
-    "[21:01:09] Đã xuất 98 cảnh tập 11. Đang ghép tiếng và đối chiếu hình gốc."
+    "[21:01:09] Đã xuất 98 cảnh tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[21:01:37] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11..."
   ],
   "error": "",
   "error_summary": "",
@@ -68,7 +69,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1797948069.3,
+  "updated_ts": 1797948097.8,
   "series_key": "anilist:205909",
   "anilist_id": 205909,
   "lease_id": "s2:51072451186:14",
@@ -79,5 +80,21 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c2-9648937ec01f1ebd-e11-11-51072451186",
   "legacy_cache_prefix": "akame-c2-1e6e699da9da-",
   "legacy_cache_prefix_all": "akame-c2-bfe68ca73105-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "episode_metrics": [
+    {
+      "ep": 11,
+      "api_calls": 20,
+      "api_successes": 19,
+      "api_failures": 1,
+      "prompt_chars": 111475,
+      "image_count": 74,
+      "image_bytes": 16183040,
+      "response_chars": 63258,
+      "providers_used": {
+        "gemini:gemini-3.1-flash-lite#k1": 17,
+        "gemini:gemini-3.5-flash-lite#k1": 2
+      }
+    }
+  ]
 }
