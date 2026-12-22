@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 30,
-  "message": "Đã xuất 1/91 cảnh 2K của tập 2.",
+  "message": "Đã xuất 14/91 cảnh 2K của tập 2.",
   "started_at": "11:51 22/12/2026",
-  "updated_at": "12:34 22/12/2026",
+  "updated_at": "12:35 22/12/2026",
   "logs": [
-    "[12:03:08] Đã đọc 84/90 cụm lời cho tập 1.",
     "[12:03:32] Đã đọc 90/90 cụm lời cho tập 1.",
     "[12:03:46] Đang dò chuyển cảnh và chia hình cho 28 đoạn lời.",
     "[12:06:40] Đã khớp hình với lời 4/28 đoạn của tập 1.",
@@ -74,7 +73,8 @@
     "[12:33:33] Đã khớp hình với lời 16/19 đoạn của tập 2.",
     "[12:34:12] Đã khớp hình với lời 19/19 đoạn của tập 2.",
     "[12:34:14] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 2 (2/12)...",
-    "[12:34:25] Đã xuất 1/91 cảnh 2K của tập 2."
+    "[12:34:25] Đã xuất 1/91 cảnh 2K của tập 2.",
+    "[12:35:11] Đã xuất 14/91 cảnh 2K của tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -88,7 +88,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1797917665.8,
+  "updated_ts": 1797917711.2,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50975510344:11",
