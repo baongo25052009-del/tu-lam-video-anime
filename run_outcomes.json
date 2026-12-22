@@ -136,7 +136,7 @@
       "anime": "I Made Friends with the Second Prettiest Girl in My Class",
       "publish_mode": "preview",
       "outcome": "completed_preview",
-      "summary": "Đã dựng xong bản xem trước MP4 Full HD 1080p (không upload). Đang xác nhận đóng gói tệp tải về...",
+      "summary": "Đã dựng xong và đóng gói bản xem trước MP4 (không upload). Mở Thư viện để tải MP4.",
       "done_eps": [
         1,
         2,
@@ -153,8 +153,8 @@
       ],
       "total_eps": 12,
       "updated_at_vn": "03:18 23/12/2026",
-      "updated_ts": 1797970690.1,
-      "artifact_verified": false,
+      "updated_ts": 1797970707.5,
+      "artifact_verified": true,
       "checkpoint_verified": false
     }
   }
