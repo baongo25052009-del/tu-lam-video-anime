@@ -33,11 +33,11 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 98,
+  "percent": 100,
   "avg_ep_sec": 923.9,
   "eta_sec": 120,
   "render_started_ts": 1797968610.5,
-  "message": "Đã dựng xong bản xem trước MP4 Full HD 1080p (không upload). Đang xác nhận đóng gói tệp tải về...",
+  "message": "Đã dựng xong và đóng gói bản xem trước MP4 (không upload). Mở Thư viện để tải MP4.",
   "started_at": "02:34 23/12/2026",
   "updated_at": "03:18 23/12/2026",
   "logs": [
@@ -103,7 +103,7 @@
     11,
     12
   ],
-  "updated_ts": 1797970688.9,
+  "updated_ts": 1797970705.7,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51150319989:20",
@@ -280,5 +280,8 @@
       }
     }
   ],
-  "preview_artifact_verified": false
+  "preview_artifact_verified": true,
+  "preview_artifact_name": "akame-preview-51150319989",
+  "preview_expires_at": "03:18 27/12/2026",
+  "rescue_artifact_verified": false
 }
