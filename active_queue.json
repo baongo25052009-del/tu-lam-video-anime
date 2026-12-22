@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 59,
+  "version": 60,
   "next_fencing_token": 17,
-  "updated_at": "23:29:51 22/12/2026",
+  "updated_at": "23:43:06 22/12/2026",
   "leases": [
     {
       "lease_id": "s1:51108911706:15",
@@ -35,34 +35,6 @@
       "heartbeat_at": 1797956785.572,
       "expires_at": 1797959485.572,
       "updated_at": "23:26:25 22/12/2026"
-    },
-    {
-      "lease_id": "s2:51109464039:16",
-      "series_key": "anilist:200294",
-      "anilist_id": 200294,
-      "anime": "Super Psychic Policeman Chojo",
-      "aliases": [
-        "Super Psychic Policeman Chojo",
-        "Choujun! Choujou Senpai",
-        "超巡！超条先輩",
-        "ตำรวจคู่หูพลังจิต",
-        "Патрульный-экстрасенс Тёдзё"
-      ],
-      "alias_keys": [
-        "super_psychic_policeman_chojo::s1p1",
-        "choujun_choujou_senpai::s1p1",
-        "untitled::s1p1"
-      ],
-      "ep_start": 1,
-      "ep_end": 12,
-      "owner_run_id": "51109464039",
-      "server_id": "s2",
-      "source_mode": "search",
-      "fencing_token": 16,
-      "acquired_at": 1797956900.871,
-      "heartbeat_at": 1797956991.658,
-      "expires_at": 1797959691.658,
-      "updated_at": "23:29:51 22/12/2026"
     }
   ],
   "alias_registry": {
