@@ -37,7 +37,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1797960535.7,
-  "message": "Đã khớp hình với lời 24/30 đoạn của tập 10.",
+  "message": "Đã khớp hình với lời 28/30 đoạn của tập 10.",
   "started_at": "00:19 23/12/2026",
   "updated_at": "00:37 23/12/2026",
   "logs": [
@@ -69,7 +69,8 @@
     "[00:35:57] Đã khớp hình với lời 12/30 đoạn của tập 10.",
     "[00:36:25] Đã khớp hình với lời 16/30 đoạn của tập 10.",
     "[00:36:47] Đã khớp hình với lời 20/30 đoạn của tập 10.",
-    "[00:37:17] Đã khớp hình với lời 24/30 đoạn của tập 10."
+    "[00:37:17] Đã khớp hình với lời 24/30 đoạn của tập 10.",
+    "[00:37:40] Đã khớp hình với lời 28/30 đoạn của tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -89,7 +90,7 @@
     8,
     9
   ],
-  "updated_ts": 1797961037.2,
+  "updated_ts": 1797961060.0,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51121024691:17",
