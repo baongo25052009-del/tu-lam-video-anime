@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "version": 433,
-  "updated_at": "00:55:16 23/12/2026",
+  "version": 434,
+  "updated_at": "00:59:02 23/12/2026",
   "slot_fingerprints": {
     "gemini#k1": "525634a0"
   },
@@ -42,9 +42,9 @@
       "http_code": 503,
       "reason_code": "UNAVAILABLE",
       "key_fp": "525634a0",
-      "cooldown_until": 1797962176.9,
-      "retry_at_vn": "00:56:16 23/12/2026",
-      "updated_at": "00:55:16 23/12/2026"
+      "cooldown_until": 1797962402.7,
+      "retry_at_vn": "01:00:02 23/12/2026",
+      "updated_at": "00:59:02 23/12/2026"
     }
   }
 }
