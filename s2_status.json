@@ -27,7 +27,7 @@
     10
   ],
   "missing_eps": [],
-  "downloaded_eps": 10,
+  "downloaded_eps": 11,
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
@@ -35,11 +35,10 @@
   "avg_ep_sec": 1004.8,
   "eta_sec": 2160,
   "render_started_ts": 1797968274.5,
-  "message": "Đang tải cuốn chiếu 2 tập (Tập 11–12) — đã có 1 tập từ mốc lưu...",
+  "message": "Đã tải xong tập 11 (900 MB) — nguồn sẵn sàng 11/12 tập.",
   "started_at": "02:34 23/12/2026",
-  "updated_at": "05:10 23/12/2026",
+  "updated_at": "05:11 23/12/2026",
   "logs": [
-    "[04:46:01] Đã khớp hình với lời 8/26 đoạn của tập 9.",
     "[04:46:40] Đã khớp hình với lời 12/26 đoạn của tập 9.",
     "[04:47:45] Đã khớp hình với lời 16/26 đoạn của tập 9.",
     "[04:48:32] Đã khớp hình với lời 20/26 đoạn của tập 9.",
@@ -78,7 +77,8 @@
     "[05:08:23] Đã xuất 76/90 cảnh Full HD 1080p của tập 10.",
     "[05:08:54] Đã xuất 90 cảnh tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
     "[05:09:25] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
-    "[05:10:28] Đang tải cuốn chiếu 2 tập (Tập 11–12) — đã có 1 tập từ mốc lưu..."
+    "[05:10:28] Đang tải cuốn chiếu 2 tập (Tập 11–12) — đã có 1 tập từ mốc lưu...",
+    "[05:11:11] Đã tải xong tập 11 (900 MB) — nguồn sẵn sàng 11/12 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -99,7 +99,7 @@
     9,
     10
   ],
-  "updated_ts": 1797977428.1,
+  "updated_ts": 1797977471.5,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
