@@ -3,10 +3,10 @@
   "run_id": "50975510344",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 1,
-  "completed_eps": 0,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 2,
+  "completed_eps": 1,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -30,12 +30,11 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 25,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
+  "percent": 27,
+  "message": "Đang đọc lời thoại & chụp khung hình tập 2 (2/12)...",
   "started_at": "11:51 22/12/2026",
-  "updated_at": "12:19 22/12/2026",
+  "updated_at": "12:21 22/12/2026",
   "logs": [
-    "[11:53:28] Đã tải xong tập 7 (1384 MB) — hoàn thành 7/12 tập.",
     "[11:53:32] Đã tải xong tập 9 (1382 MB) — hoàn thành 8/12 tập.",
     "[11:53:53] Đã tải xong tập 8 (1382 MB) — hoàn thành 9/12 tập.",
     "[11:54:21] Đã tải xong tập 10 (1395 MB) — hoàn thành 10/12 tập.",
@@ -74,7 +73,8 @@
     "[12:18:08] Đã xuất 145/167 cảnh 2K của tập 1.",
     "[12:18:49] Đã xuất 163/167 cảnh 2K của tập 1.",
     "[12:18:52] Đã xuất 167 cảnh tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[12:19:39] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1..."
+    "[12:19:39] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
+    "[12:21:04] Đang đọc lời thoại & chụp khung hình tập 2 (2/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -83,10 +83,12 @@
   "source_mode": "search",
   "urls_count": 0,
   "private_only_policy": true,
-  "eta_sec": null,
-  "avg_ep_sec": null,
-  "done_eps": [],
-  "updated_ts": 1797916779.6,
+  "eta_sec": 16864,
+  "avg_ep_sec": 1516.8,
+  "done_eps": [
+    1
+  ],
+  "updated_ts": 1797916864.3,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50975510344:11",
@@ -114,5 +116,18 @@
         "gemini:gemini-3-flash-preview#k1": 2
       }
     }
-  ]
+  ],
+  "qa_summary": {
+    "checked_eps": 1,
+    "all_passed": true,
+    "audio_state": "passed_no_asr",
+    "visual_state": "passed",
+    "asr_ran": false,
+    "asr_status": "not_run",
+    "narration_passed": true,
+    "last_error": ""
+  },
+  "checkpoint_kind": "episodes",
+  "checkpoint_local_ready": true,
+  "checkpoint_verified": false
 }
