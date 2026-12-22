@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51150328622",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 9,
   "completed_eps": 8,
   "verified_cached_eps": 1,
@@ -35,11 +35,10 @@
   "avg_ep_sec": 1004.8,
   "eta_sec": 4169,
   "render_started_ts": 1797968274.5,
-  "message": "Đã xuất 120 cảnh tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9...",
   "started_at": "02:34 23/12/2026",
-  "updated_at": "04:53 23/12/2026",
+  "updated_at": "04:54 23/12/2026",
   "logs": [
-    "[04:29:30] Đã khớp hình với lời 16/27 đoạn của tập 8.",
     "[04:30:02] Đã khớp hình với lời 20/27 đoạn của tập 8.",
     "[04:30:33] Đã khớp hình với lời 24/27 đoạn của tập 8.",
     "[04:31:01] Đã khớp hình với lời 27/27 đoạn của tập 8.",
@@ -78,7 +77,8 @@
     "[04:52:17] Đã xuất 69/120 cảnh Full HD 1080p của tập 9.",
     "[04:52:57] Đã xuất 89/120 cảnh Full HD 1080p của tập 9.",
     "[04:53:38] Đã xuất 113/120 cảnh Full HD 1080p của tập 9.",
-    "[04:53:54] Đã xuất 120 cảnh tập 9. Đang ghép tiếng và đối chiếu hình gốc."
+    "[04:53:54] Đã xuất 120 cảnh tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[04:54:30] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9..."
   ],
   "error": "",
   "error_summary": "",
@@ -97,7 +97,7 @@
     7,
     8
   ],
-  "updated_ts": 1797976434.4,
+  "updated_ts": 1797976470.8,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
@@ -296,6 +296,19 @@
       "response_chars": 99128,
       "providers_used": {
         "gemini:gemini-3.1-flash-lite#k1": 25
+      }
+    },
+    {
+      "ep": 9,
+      "api_calls": 23,
+      "api_successes": 23,
+      "api_failures": 0,
+      "prompt_chars": 143348,
+      "image_count": 78,
+      "image_bytes": 23753937,
+      "response_chars": 86090,
+      "providers_used": {
+        "gemini:gemini-3.1-flash-lite#k1": 23
       }
     }
   ]
