@@ -3,8 +3,8 @@
   "run_id": "51052963799",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 8,
   "completed_eps": 7,
   "total_eps": 12,
@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 65,
-  "message": "Đã xuất 123 cảnh tập 8. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
   "started_at": "19:06 22/12/2026",
-  "updated_at": "20:36 22/12/2026",
+  "updated_at": "20:37 22/12/2026",
   "logs": [
-    "[20:07:29] Đã xuất 33/120 cảnh 2K của tập 7.",
     "[20:08:12] Đã xuất 52/120 cảnh 2K của tập 7.",
     "[20:08:52] Đã xuất 66/120 cảnh 2K của tập 7.",
     "[20:09:35] Đã xuất 78/120 cảnh 2K của tập 7.",
@@ -74,7 +73,8 @@
     "[20:34:12] Đã xuất 99/123 cảnh 2K của tập 8.",
     "[20:34:54] Đã xuất 106/123 cảnh 2K của tập 8.",
     "[20:35:38] Đã xuất 114/123 cảnh 2K của tập 8.",
-    "[20:36:17] Đã xuất 123 cảnh tập 8. Đang ghép tiếng và đối chiếu hình gốc."
+    "[20:36:17] Đã xuất 123 cảnh tập 8. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[20:37:01] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8..."
   ],
   "error": "",
   "error_summary": "",
@@ -94,7 +94,7 @@
     6,
     7
   ],
-  "updated_ts": 1797946577.1,
+  "updated_ts": 1797946621.1,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51052963799:13",
@@ -147,6 +147,20 @@
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#k1": 10,
         "gemini:gemini-3-flash-preview#k1": 5
+      }
+    },
+    {
+      "ep": 8,
+      "api_calls": 36,
+      "api_successes": 25,
+      "api_failures": 11,
+      "prompt_chars": 198618,
+      "image_count": 121,
+      "image_bytes": 22613411,
+      "response_chars": 90170,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 4,
+        "gemini:gemini-3.1-flash-lite#k1": 21
       }
     }
   ]
