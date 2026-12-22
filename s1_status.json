@@ -18,11 +18,12 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 7,
-  "message": "Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ chỉ đăng riêng tư.",
+  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
   "started_at": "11:51 22/12/2026",
   "updated_at": "11:51 22/12/2026",
   "logs": [
-    "[11:51:30] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ chỉ đăng riêng tư."
+    "[11:51:30] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ chỉ đăng riêng tư.",
+    "[11:51:31] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
   ],
   "error": "",
   "error_summary": "",
@@ -34,5 +35,16 @@
   "eta_sec": null,
   "avg_ep_sec": null,
   "done_eps": [],
-  "updated_ts": 1797915090.2
+  "updated_ts": 1797915091.2,
+  "series_key": "anilist:169580",
+  "anilist_id": 169580,
+  "lease_id": "s1:50975510344:11",
+  "selected_total_eps": 12,
+  "cache_prefix": "akame-ckpt-v2-c1-beb8b902c42ccb81-",
+  "cache_key": "akame-ckpt-v2-c1-beb8b902c42ccb81-e1-12-50975510344",
+  "draft_cache_prefix": "akame-ckpt-v2-draft-c1-beb8b902c42ccb81-",
+  "draft_cache_key": "akame-ckpt-v2-draft-c1-beb8b902c42ccb81-e1-12-50975510344",
+  "legacy_cache_prefix": "akame-c1-baa5bf548b67-",
+  "legacy_cache_prefix_all": "akame-c1-054d0590097d-",
+  "restored_draft_eps": []
 }
