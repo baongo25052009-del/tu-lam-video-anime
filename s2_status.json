@@ -31,15 +31,14 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 74,
+  "percent": 75,
   "avg_ep_sec": 1043.6,
   "eta_sec": 3281,
   "render_started_ts": 1797968274.5,
-  "message": "Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/26 đoạn của tập 10.",
   "started_at": "02:34 23/12/2026",
-  "updated_at": "05:00 23/12/2026",
+  "updated_at": "05:02 23/12/2026",
   "logs": [
-    "[04:35:02] Đã xuất 130 cảnh tập 8. Đang ghép tiếng và đối chiếu hình gốc.",
     "[04:35:41] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
     "[04:37:11] Đang đọc lời thoại & chụp khung hình tập 9 (9/12)...",
     "[04:38:27] AI đang xem cảnh & viết lời kể 5–6 phút tập 9 (9/12)...",
@@ -78,7 +77,8 @@
     "[04:59:20] Đã đọc 48/70 cụm lời cho tập 10.",
     "[04:59:51] Đã đọc 60/70 cụm lời cho tập 10.",
     "[05:00:23] Đã đọc 70/70 cụm lời cho tập 10.",
-    "[05:00:33] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời."
+    "[05:00:33] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
+    "[05:02:41] Đã khớp hình với lời 4/26 đoạn của tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -98,7 +98,7 @@
     8,
     9
   ],
-  "updated_ts": 1797976833.2,
+  "updated_ts": 1797976962.0,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
