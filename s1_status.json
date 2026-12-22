@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 34,
-  "message": "Đã đọc 36/82 cụm lời cho tập 3.",
+  "message": "Đã đọc 48/82 cụm lời cho tập 3.",
   "started_at": "11:51 22/12/2026",
-  "updated_at": "12:44 22/12/2026",
+  "updated_at": "12:45 22/12/2026",
   "logs": [
-    "[12:13:53] Đã xuất 42/167 cảnh 2K của tập 1.",
     "[12:14:33] Đã xuất 62/167 cảnh 2K của tập 1.",
     "[12:15:14] Đã xuất 78/167 cảnh 2K của tập 1.",
     "[12:15:56] Đã xuất 95/167 cảnh 2K của tập 1.",
@@ -74,7 +73,8 @@
     "[12:41:58] Đang đọc giọng Ngọc Huyền cho tập 3 (3/12)...",
     "[12:43:03] Đã đọc 12/82 cụm lời cho tập 3.",
     "[12:43:48] Đã đọc 24/82 cụm lời cho tập 3.",
-    "[12:44:39] Đã đọc 36/82 cụm lời cho tập 3."
+    "[12:44:39] Đã đọc 36/82 cụm lời cho tập 3.",
+    "[12:45:19] Đã đọc 48/82 cụm lời cho tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -89,7 +89,7 @@
     1,
     2
   ],
-  "updated_ts": 1797918279.9,
+  "updated_ts": 1797918319.4,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50975510344:11",
