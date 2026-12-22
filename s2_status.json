@@ -76,7 +76,7 @@
   "done_eps": [
     11
   ],
-  "updated_ts": 1797948316.5,
+  "updated_ts": 1797948323.3,
   "series_key": "anilist:205909",
   "anilist_id": 205909,
   "lease_id": "s2:51072451186:14",
@@ -130,5 +130,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false
 }
