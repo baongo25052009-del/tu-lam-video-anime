@@ -4,12 +4,12 @@
   "run_id": "51150328622",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
+  "step": 7,
+  "step_name": "Ghép đầy đủ & đăng YouTube",
   "current_ep": 12,
-  "completed_eps": 11,
+  "completed_eps": 12,
   "verified_cached_eps": 1,
-  "newly_built_eps": 10,
+  "newly_built_eps": 11,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -33,15 +33,14 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 88,
-  "avg_ep_sec": 1004.8,
-  "eta_sec": 1155,
+  "percent": 91,
+  "avg_ep_sec": 926.9,
+  "eta_sec": 120,
   "render_started_ts": 1797968274.5,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
+  "message": "Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
   "started_at": "02:34 23/12/2026",
-  "updated_at": "05:42 23/12/2026",
+  "updated_at": "05:43 23/12/2026",
   "logs": [
-    "[05:16:56] Đang dò chuyển cảnh và chia hình cho 28 đoạn lời.",
     "[05:19:06] Đã khớp hình với lời 4/28 đoạn của tập 11.",
     "[05:19:51] Đã khớp hình với lời 8/28 đoạn của tập 11.",
     "[05:20:24] Đã khớp hình với lời 12/28 đoạn của tập 11.",
@@ -80,7 +79,8 @@
     "[05:40:54] Đã xuất 99/138 cảnh Full HD 1080p của tập 12.",
     "[05:41:36] Đã xuất 132/138 cảnh Full HD 1080p của tập 12.",
     "[05:41:48] Đã xuất 138 cảnh tập 12. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[05:42:23] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12..."
+    "[05:42:23] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
+    "[05:43:31] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)..."
   ],
   "error": "",
   "error_summary": "",
@@ -100,9 +100,10 @@
     8,
     9,
     10,
-    11
+    11,
+    12
   ],
-  "updated_ts": 1797979343.2,
+  "updated_ts": 1797979411.5,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
@@ -115,7 +116,7 @@
   "legacy_cache_prefix_all": "akame-c2-a4dafdb7035c-",
   "restored_draft_eps": [],
   "qa_summary": {
-    "checked_eps": 11,
+    "checked_eps": 12,
     "all_passed": false,
     "per_episode": [
       {
@@ -220,6 +221,16 @@
       },
       {
         "ep": 11,
+        "status": "failed",
+        "passed": false,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "failed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 12,
         "status": "failed",
         "passed": false,
         "audio_state": "passed_no_asr",
