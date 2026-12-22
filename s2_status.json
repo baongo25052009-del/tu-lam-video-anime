@@ -35,11 +35,10 @@
   "avg_ep_sec": 1004.8,
   "eta_sec": 4169,
   "render_started_ts": 1797968274.5,
-  "message": "Đã xuất 1/120 cảnh Full HD 1080p của tập 9.",
+  "message": "Đã xuất 19/120 cảnh Full HD 1080p của tập 9.",
   "started_at": "02:34 23/12/2026",
   "updated_at": "04:50 23/12/2026",
   "logs": [
-    "[04:25:05] Đã đọc 108/110 cụm lời cho tập 8.",
     "[04:25:10] Đã đọc 110/110 cụm lời cho tập 8.",
     "[04:25:24] Đang dò chuyển cảnh và chia hình cho 27 đoạn lời.",
     "[04:27:34] Đã khớp hình với lời 4/27 đoạn của tập 8.",
@@ -78,7 +77,8 @@
     "[04:49:24] Đã khớp hình với lời 24/26 đoạn của tập 9.",
     "[04:50:00] Đã khớp hình với lời 26/26 đoạn của tập 9.",
     "[04:50:01] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 9 (9/12)...",
-    "[04:50:06] Đã xuất 1/120 cảnh Full HD 1080p của tập 9."
+    "[04:50:06] Đã xuất 1/120 cảnh Full HD 1080p của tập 9.",
+    "[04:50:54] Đã xuất 19/120 cảnh Full HD 1080p của tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -97,7 +97,7 @@
     7,
     8
   ],
-  "updated_ts": 1797976206.8,
+  "updated_ts": 1797976254.4,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
