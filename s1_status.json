@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 31,
-  "message": "Đã xuất 74/91 cảnh 2K của tập 2.",
+  "message": "Đã xuất 88/91 cảnh 2K của tập 2.",
   "started_at": "11:51 22/12/2026",
   "updated_at": "12:38 22/12/2026",
   "logs": [
-    "[12:08:09] Đã khớp hình với lời 12/28 đoạn của tập 1.",
     "[12:08:49] Đã khớp hình với lời 16/28 đoạn của tập 1.",
     "[12:10:33] Đã khớp hình với lời 20/28 đoạn của tập 1.",
     "[12:11:06] Đã khớp hình với lời 24/28 đoạn của tập 1.",
@@ -74,7 +73,8 @@
     "[12:35:51] Đã xuất 30/91 cảnh 2K của tập 2.",
     "[12:36:32] Đã xuất 48/91 cảnh 2K của tập 2.",
     "[12:37:16] Đã xuất 63/91 cảnh 2K của tập 2.",
-    "[12:38:01] Đã xuất 74/91 cảnh 2K của tập 2."
+    "[12:38:01] Đã xuất 74/91 cảnh 2K của tập 2.",
+    "[12:38:41] Đã xuất 88/91 cảnh 2K của tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -88,7 +88,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1797917881.4,
+  "updated_ts": 1797917921.4,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50975510344:11",
