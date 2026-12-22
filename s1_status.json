@@ -30,12 +30,11 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 34,
-  "message": "Đã đọc 72/82 cụm lời cho tập 3.",
+  "percent": 35,
+  "message": "Đã đọc 82/82 cụm lời cho tập 3.",
   "started_at": "11:51 22/12/2026",
-  "updated_at": "12:46 22/12/2026",
+  "updated_at": "12:47 22/12/2026",
   "logs": [
-    "[12:15:56] Đã xuất 95/167 cảnh 2K của tập 1.",
     "[12:16:42] Đã xuất 115/167 cảnh 2K của tập 1.",
     "[12:17:28] Đã xuất 131/167 cảnh 2K của tập 1.",
     "[12:18:08] Đã xuất 145/167 cảnh 2K của tập 1.",
@@ -74,7 +73,8 @@
     "[12:44:39] Đã đọc 36/82 cụm lời cho tập 3.",
     "[12:45:19] Đã đọc 48/82 cụm lời cho tập 3.",
     "[12:46:14] Đã đọc 60/82 cụm lời cho tập 3.",
-    "[12:46:55] Đã đọc 72/82 cụm lời cho tập 3."
+    "[12:46:55] Đã đọc 72/82 cụm lời cho tập 3.",
+    "[12:47:36] Đã đọc 82/82 cụm lời cho tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -89,7 +89,7 @@
     1,
     2
   ],
-  "updated_ts": 1797918415.4,
+  "updated_ts": 1797918457.0,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50975510344:11",
