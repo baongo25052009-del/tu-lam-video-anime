@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 36,
-  "message": "Đã xuất 71/159 cảnh 2K của tập 3.",
+  "message": "Đã xuất 85/159 cảnh 2K của tập 3.",
   "started_at": "11:51 22/12/2026",
-  "updated_at": "13:00 22/12/2026",
+  "updated_at": "13:01 22/12/2026",
   "logs": [
-    "[12:26:26] Đang dò chuyển cảnh và chia hình cho 19 đoạn lời.",
     "[12:29:10] Đã khớp hình với lời 4/19 đoạn của tập 2.",
     "[12:30:58] Đã khớp hình với lời 8/19 đoạn của tập 2.",
     "[12:31:51] Đã khớp hình với lời 12/19 đoạn của tập 2.",
@@ -74,7 +73,8 @@
     "[12:58:15] Đã xuất 28/159 cảnh 2K của tập 3.",
     "[12:58:59] Đã xuất 44/159 cảnh 2K của tập 3.",
     "[12:59:42] Đã xuất 57/159 cảnh 2K của tập 3.",
-    "[13:00:23] Đã xuất 71/159 cảnh 2K của tập 3."
+    "[13:00:23] Đã xuất 71/159 cảnh 2K của tập 3.",
+    "[13:01:05] Đã xuất 85/159 cảnh 2K của tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -89,7 +89,7 @@
     1,
     2
   ],
-  "updated_ts": 1797919223.7,
+  "updated_ts": 1797919265.6,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50975510344:11",
