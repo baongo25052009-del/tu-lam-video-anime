@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51150319989",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 11,
   "completed_eps": 10,
   "verified_cached_eps": 10,
@@ -37,11 +37,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1797968610.5,
-  "message": "Đã xuất 154 cảnh tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11...",
   "started_at": "02:34 23/12/2026",
   "updated_at": "02:57 23/12/2026",
   "logs": [
-    "[02:35:01] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ xem trước MP4 (không upload).",
     "[02:35:04] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
     "[02:35:12] Đang tải cuốn chiếu 2 tập (Tập 11–12) — đã có 10 tập từ mốc lưu...",
     "[02:36:00] Đã tải xong tập 11 (1384 MB) — nguồn sẵn sàng 11/12 tập.",
@@ -80,7 +79,8 @@
     "[02:55:26] Đã xuất 49/154 cảnh Full HD 1080p của tập 11.",
     "[02:56:07] Đã xuất 92/154 cảnh Full HD 1080p của tập 11.",
     "[02:56:47] Đã xuất 125/154 cảnh Full HD 1080p của tập 11.",
-    "[02:57:26] Đã xuất 154 cảnh tập 11. Đang ghép tiếng và đối chiếu hình gốc."
+    "[02:57:26] Đã xuất 154 cảnh tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[02:57:58] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11..."
   ],
   "error": "",
   "error_summary": "",
@@ -101,7 +101,7 @@
     9,
     10
   ],
-  "updated_ts": 1797969446.7,
+  "updated_ts": 1797969478.9,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51150319989:20",
@@ -229,5 +229,20 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "episode_metrics": [
+    {
+      "ep": 11,
+      "api_calls": 18,
+      "api_successes": 18,
+      "api_failures": 0,
+      "prompt_chars": 95869,
+      "image_count": 69,
+      "image_bytes": 18208656,
+      "response_chars": 69011,
+      "providers_used": {
+        "gemini:gemini-3.1-flash-lite#k1": 18
+      }
+    }
+  ]
 }
