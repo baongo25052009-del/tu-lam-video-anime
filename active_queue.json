@@ -1,9 +1,43 @@
 {
   "schema_version": 2,
-  "version": 116,
-  "next_fencing_token": 21,
-  "updated_at": "05:51:31 23/12/2026",
-  "leases": [],
+  "version": 117,
+  "next_fencing_token": 22,
+  "updated_at": "05:53:27 23/12/2026",
+  "leases": [
+    {
+      "lease_id": "s2:51190812755:21",
+      "series_key": "anilist:180082",
+      "anilist_id": 180082,
+      "anime": "Chitose Is in the Ramune Bottle",
+      "aliases": [
+        "Chitose Is in the Ramune Bottle",
+        "Chitose-kun wa Ramune Bin no Naka",
+        "千歳くんはラムネ瓶のなか",
+        "Ramune no Bin ni Shizunda Biidama no Tsuki",
+        "ラムネの瓶に沈んだビー玉の月",
+        "Chiramune",
+        "チラムネ",
+        "ชีวิตรสโซดาของจิโตะเสะคุง"
+      ],
+      "alias_keys": [
+        "chitose_is_in_the_ramune_bottle::s1p1",
+        "chitose_kun_wa_ramune_bin_no_naka::s1p1",
+        "untitled::s1p1",
+        "ramune_no_bin_ni_shizunda_biidama_no_tsuki::s1p1",
+        "chiramune::s1p1"
+      ],
+      "ep_start": 9,
+      "ep_end": 9,
+      "owner_run_id": "51190812755",
+      "server_id": "s2",
+      "source_mode": "search",
+      "fencing_token": 21,
+      "acquired_at": 1797980007.285,
+      "heartbeat_at": 1797980007.285,
+      "expires_at": 1797982707.285,
+      "updated_at": "05:53:27 23/12/2026"
+    }
+  ],
   "alias_registry": {
     "re_zero_starting_life_in_another_world::s4p1": "anilist:189046",
     "re_zero_kara_hajimeru_isekai_seikatsu::s4p1": "anilist:189046",
@@ -11,7 +45,7 @@
     "re_zero_4::s1p1": "anilist:189046",
     "firefly_wedding::s1p1": "anilist:205909",
     "hotaru_no_yomeiri::s1p1": "anilist:205909",
-    "untitled::s1p1": "anilist:169580",
+    "untitled::s1p1": "anilist:180082",
     "les_noces_des_lucioles::s1p1": "anilist:205909",
     "even_the_student_council_has_its_holes::s1p1": "anilist:191656",
     "seitokai_ni_mo_ana_wa_aru::s1p1": "anilist:191656",
@@ -26,6 +60,10 @@
     "i_became_friends_with_the_second_cutest_girl_in_my_class::s1p1": "anilist:169580",
     "kuranika::s1p1": "anilist:169580",
     "super_psychic_policeman_chojo::s1p1": "anilist:200294",
-    "choujun_choujou_senpai::s1p1": "anilist:200294"
+    "choujun_choujou_senpai::s1p1": "anilist:200294",
+    "chitose_is_in_the_ramune_bottle::s1p1": "anilist:180082",
+    "chitose_kun_wa_ramune_bin_no_naka::s1p1": "anilist:180082",
+    "ramune_no_bin_ni_shizunda_biidama_no_tsuki::s1p1": "anilist:180082",
+    "chiramune::s1p1": "anilist:180082"
   }
 }
