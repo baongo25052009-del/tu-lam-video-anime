@@ -268,14 +268,6 @@ def _b64_image(path: str | Path) -> tuple[str, str]:
     return mime, base64.b64encode(p.read_bytes()).decode("ascii")
 
 
-def _subsample_images(images: list[Path], max_images: int) -> list[Path]:
-    if not images or max_images <= 0 or len(images) <= max_images:
-        return list(images)
-    if max_images == 1:
-        return [images[0]]
-    return [images[round(i * (len(images) - 1) / (max_images - 1))] for i in range(max_images)]
-
-
 def parse_retry_after(headers: Any = None, body_text: str = "", default_sec: float = 30.0) -> float:
     """Parse HTTP Retry-After (seconds or HTTP-date) or Gemini JSON retryDelay."""
     if headers:
@@ -677,6 +669,10 @@ class SharedQuotaCoordinator:
                 continue
 
 
+# Never substitute a different model for production, even on retries or QA.
+PRODUCTION_MODEL = "gemini-3.5-flash-lite"
+
+
 class FreeLLMRouter:
     """Zero-cost multi-provider router with stable key order, fingerprint-isolated state, and exact error diagnostics."""
 
@@ -753,14 +749,16 @@ class FreeLLMRouter:
 
     def status(self) -> dict[str, Any]:
         provs = self.configured_provider_names()
-        configured = bool(provs)
+        configured = bool(self.gemini_keys)
         return {
             "gemini_free_keys": len(self.gemini_keys),
             "groq_free_keys": len(self.groq_keys),
             "cerebras_free_keys": len(self.cerebras_keys),
             "openrouter_free_keys": len(self.openrouter_keys),
             "ollama_local_alive": "ollama" in provs,
-            "providers": provs,
+            "providers": ["gemini"] if configured else [],
+            "production_model": PRODUCTION_MODEL,
+            "diagnostic_providers": provs,
             "key_hygiene": list(self.key_hygiene),
             "configured": configured,
             "state": "configured_unverified" if configured else "unconfigured",
@@ -798,7 +796,7 @@ class FreeLLMRouter:
         except Exception as exc:
             return {"ok": False, "http_status": 0, "models": [], "error_code": type(exc).__name__}
 
-    def probe_health(self, *, live_probe: bool = True, need_vision: bool = True) -> dict[str, Any]:
+    def probe_health(self, *, live_probe: bool = True, need_vision: bool = True, diagnostics: bool = False) -> dict[str, Any]:
         """Truthful per-key & per-model health probe using synthetic image + Vietnamese JSON.
 
         CRITICAL: A live 401/403 authentication/permission failure on a key is NEVER masked
@@ -819,10 +817,11 @@ class FreeLLMRouter:
                 "quota_scope": "",
                 "retry_at_ts": 0.0,
                 "retry_at_vn": "",
-                "detail": "Chưa cấu hình khóa AI miễn phí (GEMINI_API_KEY / GROQ_API_KEY / OPENROUTER_API_KEY).",
+                "detail": "Chưa cấu hình khóa Gemini cho sản xuất.",
             }
 
-        chain = self._build_chain(need_vision=need_vision, high_iq=False)
+        chain = (self._build_chain(need_vision=need_vision, high_iq=False) if diagnostics
+                 else self._production_chain(need_vision))
         if not chain:
             return {
                 "state": "unconfigured",
@@ -836,7 +835,7 @@ class FreeLLMRouter:
                 "quota_scope": "",
                 "retry_at_ts": 0.0,
                 "retry_at_vn": "",
-                "detail": "Không có nguồn AI nào hỗ trợ xử lý ảnh + tiếng Việt.",
+                "detail": "Cần khóa Gemini cho model sản xuất. Máy sẽ không chuyển sang model khác.",
             }
 
         # Check shared cooldowns per (provider_name, key_fp) across all eligible entries
@@ -1325,10 +1324,11 @@ class FreeLLMRouter:
                         "fn": lambda s, p, imgs, j, t=120, k=k, m=m: self._call_gemini(k, m, s, p, imgs, j, timeout=t),
                     })
 
-        # 2. Groq Free Tier (Llama 4 Scout supports vision + Vietnamese; Llama 3.3 70B text-only)
-        groq_models = [("meta-llama/llama-4-scout-17b-16e-instruct", True, 4)] if need_vision else [
-            ("llama-3.3-70b-versatile", False, 0),
-            ("meta-llama/llama-4-scout-17b-16e-instruct", True, 4),
+        # Qwen accepts up to three images. Reserve room for the Vietnamese
+        # prompt by combining a four-beat request into two boards (2048 tokens each).
+        groq_models = [("qwen/qwen3.8-27b", True, 2)] if need_vision else [
+            ("openai/gpt-oss-120b", False, 0),
+            ("qwen/qwen3.8-27b", True, 2),
         ]
         for m, vis, max_i in groq_models:
             for idx, k in enumerate(self.groq_keys):
@@ -1345,12 +1345,8 @@ class FreeLLMRouter:
                         ),
                     })
 
-        # 3. OpenRouter :free models (vision-capable only when need_vision=True)
-        or_models = (
-            [("google/gemini-2.0-flash-exp:free", True, 4), ("meta-llama/llama-4-maverick:free", True, 4)]
-            if need_vision
-            else [("qwen/qwen3-235b-a22b:free", False, 0), ("deepseek/deepseek-r1:free", False, 0)]
-        )
+        # Free-only router selects live models supporting images/JSON as requested.
+        or_models = [("openrouter/free", need_vision, 4 if need_vision else 0)]
         for m, vis, max_i in or_models:
             for idx, k in enumerate(self.openrouter_keys):
                 name = f"openrouter:{m}#k{idx+1}"
@@ -1400,6 +1396,12 @@ class FreeLLMRouter:
             chain.sort(key=lambda c: c["name"] != self._verified_vision)
         return [c for c in chain if (not need_vision or c["vision"]) and c["vi"]]
 
+    def _production_chain(self, need_vision: bool) -> list[dict[str, Any]]:
+        # Diagnostics can still probe other providers with synthetic inputs.
+        # Keep all evidence images intact on the production path.
+        return [item for item in self._build_chain(need_vision=need_vision, high_iq=True)
+                if item["name"].startswith(f"gemini:{PRODUCTION_MODEL}#")]
+
     def _run_chain(
         self,
         prompt: str,
@@ -1414,10 +1416,10 @@ class FreeLLMRouter:
         if images and len(img_paths) != len(images):
             raise ValueError("Thiếu tệp ảnh đầu vào, không thể xác minh cảnh.")
         need_vision = bool(img_paths)
-        chain = self._build_chain(need_vision=need_vision, high_iq=high_iq)
+        chain = self._production_chain(need_vision)
         if not chain:
             raise LLMUnavailableError(
-                "Chưa có nguồn AI miễn phí hợp lệ (đúng năng lực xử lý ảnh & tiếng Việt).",
+                f"Chưa có khóa Gemini khả dụng cho {PRODUCTION_MODEL}. Không chuyển model.",
                 state="unconfigured",
                 retry_after_sec=0.0,
             )
@@ -1468,14 +1470,12 @@ class FreeLLMRouter:
                     continue
 
                 tried_any = True
-                sub_imgs = _subsample_images(img_paths, entry["max_images"]) if need_vision else []
-                img_bytes_now = sum(p.stat().st_size for p in sub_imgs if p.is_file())
-                self._metrics["api_calls"] += 1
-                self._metrics["prompt_chars"] += len(system) + len(prompt)
-                self._metrics["image_count"] += len(sub_imgs)
-                self._metrics["image_bytes"] += img_bytes_now
                 try:
-                    text = entry["fn"](system, prompt, sub_imgs, want_json)
+                    self._metrics["api_calls"] += 1
+                    self._metrics["prompt_chars"] += len(system) + len(prompt)
+                    self._metrics["image_count"] += len(img_paths)
+                    self._metrics["image_bytes"] += sum(p.stat().st_size for p in img_paths)
+                    text = entry["fn"](system, prompt, img_paths, want_json)
                     if not text or not text.strip():
                         self._metrics["api_failures"] += 1
                         breakdown["format_error"] = breakdown.get("format_error", 0) + 1

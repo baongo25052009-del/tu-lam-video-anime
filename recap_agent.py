@@ -24,7 +24,7 @@ from typing import Any
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
 
 from anime_finder import extract_or_transcribe
-from llm_router import FreeLLMRouter
+from llm_router import FreeLLMRouter, LLMUnavailableError
 from scene_editor import EDIT_VERSION, match_storyboard, narration_phrases
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -973,25 +973,13 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
                         if cand_txt[-1] not in ".!?…\"'”)":
                             cand_txt += "."
                         return cand_txt
-        except Exception:
-            pass
-        # Deterministic sentence-preserving fallback (never cuts mid-word or leaves dangling clause)
-        sents = [s.strip() for s in re.split(r"(?<=[.!?…])\s+", orig_text) if s.strip()]
-        picked = []
-        wc = 0
-        for s in sents:
-            sw = len(s.split())
-            if picked and wc + sw > max_words:
-                break
-            picked.append(s)
-            wc += sw
-        if picked and wc <= max_words:
-            return " ".join(picked)
-        words = orig_text.split()[:max(5, max_words)]
-        joined = " ".join(words).rstrip(",;:-—")
-        if joined and joined[-1] not in ".!?…":
-            joined += "."
-        return joined
+        except LLMUnavailableError:
+            raise
+        except Exception as exc:
+            raise LLMUnavailableError("Không thể kiểm tra lời rút gọn với cảnh nguồn.",
+                                      state="format_error", retry_after_sec=180) from exc
+        raise LLMUnavailableError("Lời rút gọn chưa đạt. Giữ nguyên bản gốc và chờ thử lại.",
+                                  state="unverified", retry_after_sec=180)
 
     def _resynth_beat_cb(
         n_beat: int,
@@ -1125,12 +1113,16 @@ def ai_vision_qa(router: FreeLLMRouter, grids: list[Path], ep_num: int) -> dict[
         res, prov = router.generate_json(prompt, images=grids, high_iq=False)
         if not isinstance(res, dict):
             return {"passed": False, "status": "error", "error": "Vision QA trả định dạng không hợp lệ", "issues": []}
-        passed_flag = bool(res.get("passed")) and not bool(res.get("issues"))
+        if type(res.get("passed")) is not bool or not isinstance(res.get("issues"), list):
+            return {"passed": False, "status": "error", "error": "Thiếu kết quả kiểm tra hình", "issues": []}
+        passed_flag = res["passed"] and not res["issues"]
         res["passed"] = passed_flag
         res["status"] = "passed" if passed_flag else "failed"
         res["provider"] = prov
         print(f"[VISION_QA ep{ep_num:02d}] via {prov}: status={res['status']} issues={len(res.get('issues') or [])}", flush=True)
         return res
+    except LLMUnavailableError:
+        raise
     except Exception as exc:
         return {"passed": False, "status": "error", "error": f"Vision QA lỗi: {str(exc)[:180]}", "issues": []}
 

@@ -224,14 +224,17 @@ def verify_mp4_integrity(
 
 def _copy_if_newer(src: Path, dst: Path) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
-    if dst.exists() and dst.stat().st_size == src.stat().st_size and int(dst.stat().st_mtime) == int(src.stat().st_mtime):
+    if dst.exists() and dst.stat().st_size == src.stat().st_size and dst.stat().st_mtime_ns == src.stat().st_mtime_ns:
         return
     tmp = dst.with_suffix(dst.suffix + ".tmp")
     shutil.copy2(src, tmp)
     tmp.replace(dst)
 
 
+_SCENE_PROGRESS = "scene_progress.json"
+
 _WORK_SYNC_FILES = (
+    _SCENE_PROGRESS,
     "storyboard.json",
     "storyboard_timed.json",
     "storyboard_draft.json",
@@ -255,10 +258,10 @@ _DRAFT_SYNC_FILES = (
 )
 
 
-def sync_episode_to_ckpt(proj: Path, ckpt_dir: Path, ep_num: int) -> None:
+def sync_episode_to_ckpt(proj: Path, ckpt_dir: Path, ep_num: int, *, include_media: bool = True) -> None:
     """Mirror verified episode MP4 + storyboard/subs/analysis artifacts into the unified checkpoint directory."""
     src_mp4 = proj / "out" / f"ep{ep_num:02d}_final.mp4"
-    if src_mp4.is_file():
+    if include_media and src_mp4.is_file():
         _copy_if_newer(src_mp4, ckpt_dir / "out" / src_mp4.name)
     ep_work = proj / "work" / f"ep{ep_num:02d}"
     if ep_work.is_dir():
@@ -285,11 +288,11 @@ def sync_draft_to_ckpt(
     draft_dir = Path(draft_dir)
     copied = False
     if ep_work.is_dir():
-        for fname in _DRAFT_SYNC_FILES:
+        for fname in (*_DRAFT_SYNC_FILES, _SCENE_PROGRESS):
             fp = ep_work / fname
             if fp.is_file():
                 _copy_if_newer(fp, draft_dir / "work" / f"ep{ep_num:02d}" / fname)
-                copied = True
+                copied |= fname != _SCENE_PROGRESS
     if not copied:
         return False
 
@@ -392,13 +395,13 @@ def restore_draft_into_proj(draft_dir: Path, proj: Path, *, selected: set[int] |
         if selected is not None and ep not in selected:
             continue
         any_copied = False
-        for fname in _DRAFT_SYNC_FILES:
+        for fname in (*_DRAFT_SYNC_FILES, _SCENE_PROGRESS):
             fp = ep_d / fname
             if fp.is_file():
                 dst = Path(proj) / "work" / ep_d.name / fname
                 if not dst.exists():
                     _copy_if_newer(fp, dst)
-                    any_copied = True
+                    any_copied |= fname != _SCENE_PROGRESS
         if any_copied:
             restored.append(ep)
     return sorted(restored)
