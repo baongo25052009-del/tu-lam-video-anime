@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "version": 21,
-  "updated_at": "08:45:55 22/12/2026",
+  "version": 22,
+  "updated_at": "08:45:56 22/12/2026",
   "slot_fingerprints": {
     "gemini#k1": "5eaa0966"
   },
@@ -29,6 +29,16 @@
       "cooldown_until": 0.0,
       "retry_at_vn": "",
       "updated_at": "08:45:55 22/12/2026"
+    },
+    "gemini:gemini-3.8-flash#k1": {
+      "state": "auth_error",
+      "error_code": "auth_401",
+      "http_code": 401,
+      "reason_code": "ACCESS_TOKEN_TYPE_UNSUPPORTED",
+      "key_fp": "5eaa0966",
+      "cooldown_until": 0.0,
+      "retry_at_vn": "",
+      "updated_at": "08:45:56 22/12/2026"
     }
   }
 }
