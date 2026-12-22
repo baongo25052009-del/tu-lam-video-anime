@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "waiting_llm",
   "run_id": "50944391791",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
@@ -18,16 +18,17 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 7,
-  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
+  "message": "Tạm dừng trước khi tải phim vì AI chạm hạn mức (429). Có thể kiểm tra lại sau 14:59:59 22/12/2026.",
   "started_at": "08:26 22/12/2026",
   "updated_at": "08:26 22/12/2026",
   "logs": [
     "[08:26:17] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ chỉ đăng riêng tư.",
-    "[08:26:18] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
+    "[08:26:18] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
+    "[08:26:20] Tạm dừng trước khi tải phim vì AI chạm hạn mức (429). Có thể kiểm tra lại sau 14:59:59 22/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm dừng trước khi tải phim vì AI chạm hạn mức (429). Có thể kiểm tra lại sau 14:59:59 22/12/2026.",
+  "error_detail": "AI chạm hạn mức (429) — có thể thử lại sau 14:59:59 22/12/2026. gemini:gemini-3.1-flash-lite#k1: HTTP 401",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -35,12 +36,32 @@
   "eta_sec": null,
   "avg_ep_sec": null,
   "done_eps": [],
-  "updated_ts": 1797902778.8,
+  "updated_ts": 1797902780.5,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50944391791:10",
   "cache_prefix": "akame-ckpt-v2-c1-beb8b902c42ccb81-",
   "cache_key": "akame-ckpt-v2-c1-beb8b902c42ccb81-e1-12-50944391791",
   "legacy_cache_prefix": "akame-c1-baa5bf548b67-",
-  "legacy_cache_prefix_all": "akame-c1-054d0590097d-"
+  "legacy_cache_prefix_all": "akame-c1-054d0590097d-",
+  "llm_state": "quota_exhausted",
+  "pause_reason": "quota_exhausted",
+  "next_remaining_eps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "retry_at_vn": "14:59:59 22/12/2026",
+  "retry_at_ts": 1797926399.4,
+  "ai_preflight": true,
+  "checkpoint_verified": false
 }
