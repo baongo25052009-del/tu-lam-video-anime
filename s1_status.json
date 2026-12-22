@@ -30,12 +30,11 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 45,
-  "message": "Đã đọc 24/59 cụm lời cho tập 5.",
+  "percent": 46,
+  "message": "Đã đọc 36/59 cụm lời cho tập 5.",
   "started_at": "13:57 22/12/2026",
-  "updated_at": "14:36 22/12/2026",
+  "updated_at": "14:37 22/12/2026",
   "logs": [
-    "[14:00:55] Đã tải xong tập 12 (1384 MB) — hoàn thành 12/12 tập.",
     "[14:00:56] Đã xác minh & sẵn sàng 12/12 tập.",
     "[14:00:59] Dùng lại tập 1 đã kiểm chứng ffprobe từ mốc lưu trước (1/12)...",
     "[14:01:54] Dùng lại tập 2 đã kiểm chứng ffprobe từ mốc lưu trước (2/12)...",
@@ -74,7 +73,8 @@
     "[14:34:48] AI đang xem cảnh & viết lời kể 5–6 phút tập 5 (5/12)...",
     "[14:35:06] Đang đọc giọng Ngọc Huyền cho tập 5 (5/12)...",
     "[14:35:45] Đã đọc 12/59 cụm lời cho tập 5.",
-    "[14:36:18] Đã đọc 24/59 cụm lời cho tập 5."
+    "[14:36:18] Đã đọc 24/59 cụm lời cho tập 5.",
+    "[14:37:04] Đã đọc 36/59 cụm lời cho tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -91,7 +91,7 @@
     3,
     4
   ],
-  "updated_ts": 1797924978.7,
+  "updated_ts": 1797925024.9,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50995077257:12",
