@@ -574,9 +574,11 @@ def exercise_dec22_auth_draft_and_spaced_resume(browser, width=390):
                 "step": 1, "percent": 7, "current_ep": 0, "completed_eps": 0, "total_eps": 19,
                 "selected_start": 1, "selected_end": 19, "source_verified": False,
                 "publish_mode": "private", "source_mode": "search",
-                "llm_state": "auth_error", "retry_at_vn": "", "earliest_retry_at_vn": "", "scheduled_retry_at_vn": "",
+                # Simulate legacy b41e944 record where stale quota_exhausted + 14:59:59 masked live HTTP 401!
+                "llm_state": "quota_exhausted", "retry_at_vn": "14:59:59 22/12/2026",
+                "error_summary": "Hết hạn mức AI — thử lại lúc 14:59:59",
                 "checkpoint_verified": False, "draft_cache_saved": False, "resumable": False,
-                "updated_at": "07:13 22/12/2026", "error_detail": "gemini:gemini-3.1-flash-lite#k1 -> HTTP 401 API_KEY_INVALID",
+                "updated_at": "08:24 22/12/2026", "error_detail": "gemini:gemini-3.1-flash-lite#k1: HTTP 401 (ACCESS_TOKEN_TYPE_UNSUPPORTED)",
             })
         if path.endswith("s2_status.json"):
             return _wrap({
@@ -593,10 +595,11 @@ def exercise_dec22_auth_draft_and_spaced_resume(browser, width=390):
             return _wrap({
                 "health": "action_needed",
                 "headline": "Lỗi xác thực khóa AI (HTTP 401) — không chờ đến chiều; cần kiểm tra hoặc thay GEMINI_API_KEY trong GitHub Secrets.",
-                "checked_at": "07:16 22/12/2026", "youtube_ok": True, "youtube_channel": "akame review",
+                "checked_at": "08:46 22/12/2026", "youtube_ok": True, "youtube_channel": "akame review",
                 "llm_state": "auth_error", "llm_ready": False, "llm_configured": True, "llm_providers": ["gemini"],
                 "llm_key_states": {"gemini#k1": {"state": "auth_error"}},
-                "llm_key_hygiene": [{"slot": "gemini#k1", "has_whitespace": True, "aiza_format": False}],
+                "llm_key_hygiene": [{"slot": "gemini#k1", "key_kind": "aq_auth", "format_ok": True, "had_whitespace": False}],
+                "llm_detail": "gemini:gemini-3.1-flash-lite#k1: HTTP 401 (ACCESS_TOKEN_TYPE_UNSUPPORTED)",
                 "earliest_retry_at_vn": "", "scheduled_retry_at_vn": "",
                 "servers": {
                     "s2": {
@@ -616,14 +619,16 @@ def exercise_dec22_auth_draft_and_spaced_resume(browser, width=390):
     p.wait_for_function("document.querySelector('#healFacts')?.textContent.includes('401')")
     assert "Lỗi xác thực AI (401)" in p.inner_text("#p1StatePill")
     assert "14:59" not in p.inner_text("#p1StepNow"), "401 MUST NOT display stale 14:59 wait time!"
+    assert "14:59" not in p.inner_text("#p1Facts"), "401 MUST NOT display stale 14:59 in facts!"
     assert "GitHub Secrets" in p.inner_text("#p1StepNow")
+    assert "401" in p.inner_text("#p1Sub"), f"Expected 401 humanized sub, got {p.inner_text('#p1Sub')!r}"
     assert not p.locator("#btnResume1").is_visible()
     p2_facts = p.inner_text("#p2Facts")
     assert "Chỉ bản nháp (0 tập hoàn chỉnh)" in p2_facts, p2_facts
     assert "Sớm nhất thử lại" in p2_facts and "Chưa đặt lịch" in p2_facts, p2_facts
     assert "2/2 (đã hết lượt tự thử)" in p2_facts, p2_facts
     heal_txt = p.inner_text("#healFacts")
-    assert "HTTP 401" in heal_txt and "gemini#k1: 401 sai khóa" in heal_txt and "Định dạng khóa" in heal_txt, heal_txt
+    assert "HTTP 401" in heal_txt and "gemini#k1: 401 sai khóa" in heal_txt and "ACCESS_TOKEN_TYPE_UNSUPPORTED" in heal_txt, heal_txt
     assert "Đã hết lượt tự thử (2/2)" in heal_txt, heal_txt
     assert p.evaluate("document.body.scrollWidth<=innerWidth+1")
 

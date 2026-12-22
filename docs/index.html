@@ -2676,8 +2676,16 @@
         const isDone = liveSt.status === "done";
         const isPaused = liveSt.status === "checkpoint_paused";
         const isWaitingLlm = liveSt.status === "waiting_llm";
+        const rawErr = liveSt.error_detail || liveSt.error || liveSt.message || "";
         const llmStCode = String(liveSt.llm_state || "");
-        const isAuthBlock = isWaitingLlm && (llmStCode === "auth_error" || llmStCode === "permission_error");
+        const errHas401 = /auth_401|http\s*401|api_key_invalid|access_token_type_unsupported|unauthenticated/i.test(rawErr);
+        const errHas403 = /permission_403|http\s*403|permission_denied/i.test(rawErr);
+        const effLlmSt = (isWaitingLlm && errHas401)
+          ? "auth_error"
+          : (isWaitingLlm && errHas403)
+            ? "permission_error"
+            : llmStCode;
+        const isAuthBlock = isWaitingLlm && (effLlmSt === "auth_error" || effLlmSt === "permission_error");
         const waitingLabel = ({
           auth_error: "Lỗi xác thực AI (401)",
           permission_error: "Thiếu quyền AI (403)",
@@ -2688,7 +2696,7 @@
           unconfigured: "Chưa có AI đọc ảnh",
           configured_unverified: "AI chưa qua kiểm tra",
           unverified: "Phản hồi AI chưa hợp lệ",
-        })[llmStCode] || "Tạm chờ AI";
+        })[effLlmSt] || "Tạm chờ AI";
         const savedLabel = liveSt.checkpoint_verified
           ? "Đã lưu mốc tập hoàn chỉnh"
           : (liveSt.draft_cache_saved || liveSt.checkpoint_kind === "draft_only")
@@ -2696,7 +2704,6 @@
             : "Chờ xác nhận mốc";
         const isErr = liveSt.status === "error";
         const previousError = isErr && !srv.busy && !srv.issue;
-        const rawErr = liveSt.error_detail || liveSt.error || liveSt.message || "";
         const oldMuxError = /số khung hình khi xuất khác lịch cắt theo lời/i.test(rawErr);
         const muxError = oldMuxError || /khung hình theo lịch cắt|thời gian hình không khớp|thời lượng tiếng và hình lệch/i.test(rawErr);
         card.className = "job-card" + (isDone ? " is-done" : isAuthBlock ? " is-error" : (previousError || isPaused || isWaitingLlm) ? " is-idle" : isErr ? " is-error" : "");
@@ -2787,6 +2794,7 @@
           : isErr && muxError ? rawErr
           : isErr && /ghép lời với hình|thiếu hình khớp/i.test(rawErr)
           ? "Thiếu cảnh khớp với lời đọc. Kiểm tra nguồn rồi chạy lại để máy chọn lại cảnh."
+          : (isAuthBlock && effLlmSt !== llmStCode) ? humanizeErrorVi(rawErr, curName)
           : (isErr || isAuthBlock) ? (liveSt.error_summary || humanizeErrorVi(rawErr, curName)) : (liveSt.message || "");
         $(`errDrawer${n}`).classList.toggle("hidden", !((isErr || isWaitingLlm) && rawErr));
         $(`errDetail${n}`).textContent = rawErr;
@@ -3463,16 +3471,18 @@
         chips.push(`<span>Khóa AI: <strong>${esc(ksSummary)}</strong></span>`);
       }
       // Redacted key-hygiene warnings (whitespace/quotes/Bearer/format — zero secret chars)
-      const badHyg = Array.isArray(d.llm_key_hygiene)
-        ? d.llm_key_hygiene.filter(k => k && (
-            k.had_whitespace || k.has_whitespace ||
-            k.had_quotes || k.has_quotes ||
-            k.had_bearer_prefix || k.has_bearer_prefix ||
-            k.format_ok === false || k.aiza_format === false
-          ))
-        : [];
+      const hygList = Array.isArray(d.llm_key_hygiene) ? d.llm_key_hygiene : [];
+      const badHyg = hygList.filter(k => k && (
+        k.had_whitespace || k.has_whitespace ||
+        k.had_quotes || k.has_quotes ||
+        k.had_bearer_prefix || k.has_bearer_prefix ||
+        k.format_ok === false || k.aiza_format === false
+      ));
       if (badHyg.length) {
         chips.push(`<span style="color:var(--danger-ink)">Định dạng khóa: <strong>Phát hiện ${badHyg.length} khóa sai định dạng/dư khoảng trắng trong Secrets</strong></span>`);
+      } else if (llmSt === "auth_error" && /ACCESS_TOKEN_TYPE_UNSUPPORTED/i.test(String(d.llm_detail || ""))) {
+        const hasAq = hygList.some(k => k && k.key_kind === "aq_auth");
+        chips.push(`<span style="color:var(--warn-ink)">Chẩn đoán 401: <strong>${hasAq ? "Khóa AQ. đúng định dạng & header x-goog-api-key" : "Header x-goog-api-key đúng"} · Google báo ACCESS_TOKEN_TYPE_UNSUPPORTED — hãy tạo khóa mới trên dự án mới ở AI Studio (không đổi tên khóa) rồi cập nhật GEMINI_API_KEY</strong></span>`);
       }
       // Per-server retry exhaustion badge
       if (d.servers && typeof d.servers === "object") {
