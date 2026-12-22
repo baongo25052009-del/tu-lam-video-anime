@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 53,
-  "message": "Đã xuất 80/145 cảnh 2K của tập 6.",
+  "message": "Đã xuất 96/145 cảnh 2K của tập 6.",
   "started_at": "19:06 22/12/2026",
-  "updated_at": "19:43 22/12/2026",
+  "updated_at": "19:44 22/12/2026",
   "logs": [
-    "[19:07:44] Đã tải xong tập 6 (1380 MB) — hoàn thành 6/12 tập.",
     "[19:07:53] Đã tải xong tập 7 (1384 MB) — hoàn thành 7/12 tập.",
     "[19:08:03] Đã tải xong tập 8 (1382 MB) — hoàn thành 8/12 tập.",
     "[19:08:29] Đã tải xong tập 9 (1382 MB) — hoàn thành 9/12 tập.",
@@ -74,7 +73,8 @@
     "[19:41:15] Đã xuất 36/145 cảnh 2K của tập 6.",
     "[19:42:00] Đã xuất 53/145 cảnh 2K của tập 6.",
     "[19:42:45] Đã xuất 67/145 cảnh 2K của tập 6.",
-    "[19:43:26] Đã xuất 80/145 cảnh 2K của tập 6."
+    "[19:43:26] Đã xuất 80/145 cảnh 2K của tập 6.",
+    "[19:44:08] Đã xuất 96/145 cảnh 2K của tập 6."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +92,7 @@
     4,
     5
   ],
-  "updated_ts": 1797943406.1,
+  "updated_ts": 1797943448.9,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51052963799:13",
