@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 36,
-  "message": "Đã xuất 28/159 cảnh 2K của tập 3.",
+  "message": "Đã xuất 44/159 cảnh 2K của tập 3.",
   "started_at": "11:51 22/12/2026",
   "updated_at": "12:58 22/12/2026",
   "logs": [
-    "[12:25:04] Đã đọc 36/54 cụm lời cho tập 2.",
     "[12:25:54] Đã đọc 48/54 cụm lời cho tập 2.",
     "[12:26:17] Đã đọc 54/54 cụm lời cho tập 2.",
     "[12:26:26] Đang dò chuyển cảnh và chia hình cho 19 đoạn lời.",
@@ -74,7 +73,8 @@
     "[12:56:42] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 3 (3/12)...",
     "[12:56:45] Đã xuất 1/159 cảnh 2K của tập 3.",
     "[12:57:32] Đã xuất 12/159 cảnh 2K của tập 3.",
-    "[12:58:15] Đã xuất 28/159 cảnh 2K của tập 3."
+    "[12:58:15] Đã xuất 28/159 cảnh 2K của tập 3.",
+    "[12:58:59] Đã xuất 44/159 cảnh 2K của tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -89,7 +89,7 @@
     1,
     2
   ],
-  "updated_ts": 1797919095.8,
+  "updated_ts": 1797919139.3,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50975510344:11",
