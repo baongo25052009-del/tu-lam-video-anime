@@ -3,8 +3,8 @@
   "run_id": "50975510344",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 1,
   "completed_eps": 0,
   "total_eps": 12,
@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 25,
-  "message": "Đã xuất 167 cảnh tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
   "started_at": "11:51 22/12/2026",
-  "updated_at": "12:18 22/12/2026",
+  "updated_at": "12:19 22/12/2026",
   "logs": [
-    "[11:53:02] Đã tải xong tập 6 (1380 MB) — hoàn thành 6/12 tập.",
     "[11:53:28] Đã tải xong tập 7 (1384 MB) — hoàn thành 7/12 tập.",
     "[11:53:32] Đã tải xong tập 9 (1382 MB) — hoàn thành 8/12 tập.",
     "[11:53:53] Đã tải xong tập 8 (1382 MB) — hoàn thành 9/12 tập.",
@@ -74,7 +73,8 @@
     "[12:17:28] Đã xuất 131/167 cảnh 2K của tập 1.",
     "[12:18:08] Đã xuất 145/167 cảnh 2K của tập 1.",
     "[12:18:49] Đã xuất 163/167 cảnh 2K của tập 1.",
-    "[12:18:52] Đã xuất 167 cảnh tập 1. Đang ghép tiếng và đối chiếu hình gốc."
+    "[12:18:52] Đã xuất 167 cảnh tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[12:19:39] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1..."
   ],
   "error": "",
   "error_summary": "",
@@ -86,7 +86,7 @@
   "eta_sec": null,
   "avg_ep_sec": null,
   "done_eps": [],
-  "updated_ts": 1797916732.9,
+  "updated_ts": 1797916779.6,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50975510344:11",
@@ -97,5 +97,22 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c1-beb8b902c42ccb81-e1-12-50975510344",
   "legacy_cache_prefix": "akame-c1-baa5bf548b67-",
   "legacy_cache_prefix_all": "akame-c1-054d0590097d-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "episode_metrics": [
+    {
+      "ep": 1,
+      "api_calls": 25,
+      "api_successes": 20,
+      "api_failures": 5,
+      "prompt_chars": 133319,
+      "image_count": 67,
+      "image_bytes": 17787272,
+      "response_chars": 58743,
+      "providers_used": {
+        "gemini:gemini-3.8-flash#k1": 1,
+        "gemini:gemini-3.5-flash-lite#k1": 17,
+        "gemini:gemini-3-flash-preview#k1": 2
+      }
+    }
+  ]
 }
