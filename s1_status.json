@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "waiting_llm",
   "run_id": "50975510344",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 40,
-  "message": "Đang dò chuyển cảnh và chia hình cho 30 đoạn lời.",
+  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 4 — đã dựng 3/12 tập. Giờ sớm nhất có thể thử lại: 13:19:23 22/12/2026.",
   "started_at": "11:51 22/12/2026",
-  "updated_at": "13:16 22/12/2026",
+  "updated_at": "13:19 22/12/2026",
   "logs": [
-    "[12:43:03] Đã đọc 12/82 cụm lời cho tập 3.",
     "[12:43:48] Đã đọc 24/82 cụm lời cho tập 3.",
     "[12:44:39] Đã đọc 36/82 cụm lời cho tập 3.",
     "[12:45:19] Đã đọc 48/82 cụm lời cho tập 3.",
@@ -74,11 +73,12 @@
     "[13:14:41] Đã đọc 72/92 cụm lời cho tập 4.",
     "[13:15:24] Đã đọc 84/92 cụm lời cho tập 4.",
     "[13:16:07] Đã đọc 92/92 cụm lời cho tập 4.",
-    "[13:16:22] Đang dò chuyển cảnh và chia hình cho 30 đoạn lời."
+    "[13:16:22] Đang dò chuyển cảnh và chia hình cho 30 đoạn lời.",
+    "[13:19:05] Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 4 — đã dựng 3/12 tập. Giờ sớm nhất có thể thử lại: 13:19:23 22/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 13:19:23 22/12/2026",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (overloaded, thử lại sau 13:19:23 22/12/2026):\ngemini:gemini-3.5-flash-lite#k1: đang tạm nghỉ (overloaded_503) đến 13:19:23 22/12/2026\ngemini:gemini-3.8-flash#k1: đang tạm nghỉ (overloaded_503) đến 13:19:26 22/12/2026\ngemini:gemini-3-flash-preview#k1: đang tạm nghỉ (overloaded_503) đến 13:19:32 22/12/2026\ngemini:gemini-3.1-flash-lite#k1: HTTP 503 (UNAVAILABLE)",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -90,7 +90,7 @@
     2,
     3
   ],
-  "updated_ts": 1797920182.8,
+  "updated_ts": 1797920345.9,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50975510344:11",
@@ -160,5 +160,28 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "draft_local_ready": true,
+  "pause_reason": "overloaded",
+  "llm_state": "overloaded",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {
+    "overloaded_503": 4
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 1797920363.7,
+  "retry_at_vn": "13:19:23 22/12/2026",
+  "earliest_retry_at_vn": "13:19:23 22/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ]
 }
