@@ -3,8 +3,8 @@
   "run_id": "50995077257",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 5,
   "completed_eps": 4,
   "total_eps": 12,
@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 48,
-  "message": "Đã xuất 106 cảnh tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
   "started_at": "13:57 22/12/2026",
   "updated_at": "14:54 22/12/2026",
   "logs": [
-    "[14:23:23] Đã khớp hình với lời 20/30 đoạn của tập 4.",
     "[14:23:50] Đã khớp hình với lời 24/30 đoạn của tập 4.",
     "[14:24:48] Đã khớp hình với lời 28/30 đoạn của tập 4.",
     "[14:25:59] Đã khớp hình với lời 30/30 đoạn của tập 4.",
@@ -74,7 +73,8 @@
     "[14:52:13] Đã xuất 47/106 cảnh 2K của tập 5.",
     "[14:52:56] Đã xuất 67/106 cảnh 2K của tập 5.",
     "[14:53:41] Đã xuất 91/106 cảnh 2K của tập 5.",
-    "[14:54:12] Đã xuất 106 cảnh tập 5. Đang ghép tiếng và đối chiếu hình gốc."
+    "[14:54:12] Đã xuất 106 cảnh tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[14:54:41] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5..."
   ],
   "error": "",
   "error_summary": "",
@@ -91,7 +91,7 @@
     3,
     4
   ],
-  "updated_ts": 1797926052.7,
+  "updated_ts": 1797926081.4,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50995077257:12",
@@ -130,6 +130,20 @@
         "gemini:gemini-3.1-flash-lite#k1": 3,
         "gemini:gemini-3-flash-preview#k1": 6,
         "gemini:gemini-3.5-flash-lite#k1": 6
+      }
+    },
+    {
+      "ep": 5,
+      "api_calls": 31,
+      "api_successes": 22,
+      "api_failures": 9,
+      "prompt_chars": 106994,
+      "image_count": 97,
+      "image_bytes": 10640559,
+      "response_chars": 46391,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 10,
+        "gemini:gemini-3.1-flash-lite#k1": 12
       }
     }
   ]
