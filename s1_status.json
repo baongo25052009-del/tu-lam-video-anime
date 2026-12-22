@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 63,
-  "message": "Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/26 đoạn của tập 8.",
   "started_at": "19:06 22/12/2026",
-  "updated_at": "20:21 22/12/2026",
+  "updated_at": "20:23 22/12/2026",
   "logs": [
-    "[19:47:44] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6...",
     "[19:49:10] Đang đọc lời thoại & chụp khung hình tập 7 (7/12)...",
     "[19:50:17] AI đang xem cảnh & viết lời kể 5–6 phút tập 7 (7/12)...",
     "[19:50:45] Đang đọc giọng Ngọc Huyền cho tập 7 (7/12)...",
@@ -74,7 +73,8 @@
     "[20:19:28] Đã đọc 72/94 cụm lời cho tập 8.",
     "[20:20:19] Đã đọc 84/94 cụm lời cho tập 8.",
     "[20:20:52] Đã đọc 94/94 cụm lời cho tập 8.",
-    "[20:21:06] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời."
+    "[20:21:06] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
+    "[20:23:43] Đã khớp hình với lời 4/26 đoạn của tập 8."
   ],
   "error": "",
   "error_summary": "",
@@ -94,7 +94,7 @@
     6,
     7
   ],
-  "updated_ts": 1797945666.7,
+  "updated_ts": 1797945824.0,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51052963799:13",
