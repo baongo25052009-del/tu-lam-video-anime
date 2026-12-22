@@ -6,7 +6,7 @@
   "anime": "Super Psychic Policeman Chojo",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 8,
+  "current_ep": 9,
   "completed_eps": 7,
   "verified_cached_eps": 1,
   "newly_built_eps": 6,
@@ -24,7 +24,7 @@
     7
   ],
   "missing_eps": [],
-  "downloaded_eps": 7,
+  "downloaded_eps": 8,
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
@@ -32,11 +32,10 @@
   "avg_ep_sec": 1004.8,
   "eta_sec": 5174,
   "render_started_ts": 1797968274.5,
-  "message": "Đang tải cuốn chiếu 3 tập (Tập 8–10) — đã có 1 tập từ mốc lưu...",
+  "message": "Đã tải xong tập 9 (872 MB) — nguồn sẵn sàng 8/12 tập.",
   "started_at": "02:34 23/12/2026",
-  "updated_at": "04:17 23/12/2026",
+  "updated_at": "04:18 23/12/2026",
   "logs": [
-    "[03:52:27] Đã xuất 22/173 cảnh Full HD 1080p của tập 6.",
     "[03:53:07] Đã xuất 51/173 cảnh Full HD 1080p của tập 6.",
     "[03:53:47] Đã xuất 76/173 cảnh Full HD 1080p của tập 6.",
     "[03:54:28] Đã xuất 102/173 cảnh Full HD 1080p của tập 6.",
@@ -75,7 +74,8 @@
     "[04:14:58] Đã xuất 235/239 cảnh Full HD 1080p của tập 7.",
     "[04:15:00] Đã xuất 239 cảnh tập 7. Đang ghép tiếng và đối chiếu hình gốc.",
     "[04:15:41] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7...",
-    "[04:17:16] Đang tải cuốn chiếu 3 tập (Tập 8–10) — đã có 1 tập từ mốc lưu..."
+    "[04:17:16] Đang tải cuốn chiếu 3 tập (Tập 8–10) — đã có 1 tập từ mốc lưu...",
+    "[04:18:06] Đã tải xong tập 9 (872 MB) — nguồn sẵn sàng 8/12 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -93,7 +93,7 @@
     6,
     7
   ],
-  "updated_ts": 1797974236.9,
+  "updated_ts": 1797974286.4,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
