@@ -3,8 +3,8 @@
   "run_id": "50975510344",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 2,
   "completed_eps": 1,
   "total_eps": 12,
@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 28,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút tập 2 (2/12)...",
+  "message": "Đang đọc giọng Ngọc Huyền cho tập 2 (2/12)...",
   "started_at": "11:51 22/12/2026",
   "updated_at": "12:22 22/12/2026",
   "logs": [
-    "[11:53:53] Đã tải xong tập 8 (1382 MB) — hoàn thành 9/12 tập.",
     "[11:54:21] Đã tải xong tập 10 (1395 MB) — hoàn thành 10/12 tập.",
     "[11:54:33] Đã tải xong tập 12 (1384 MB) — hoàn thành 11/12 tập.",
     "[11:54:35] Đã tải xong tập 11 (1384 MB) — hoàn thành 12/12 tập.",
@@ -74,7 +73,8 @@
     "[12:18:52] Đã xuất 167 cảnh tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
     "[12:19:39] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
     "[12:21:04] Đang đọc lời thoại & chụp khung hình tập 2 (2/12)...",
-    "[12:22:13] AI đang xem cảnh & viết lời kể 5–6 phút tập 2 (2/12)..."
+    "[12:22:13] AI đang xem cảnh & viết lời kể 5–6 phút tập 2 (2/12)...",
+    "[12:22:47] Đang đọc giọng Ngọc Huyền cho tập 2 (2/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -88,7 +88,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1797916933.9,
+  "updated_ts": 1797916967.8,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50975510344:11",
