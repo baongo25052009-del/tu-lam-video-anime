@@ -37,9 +37,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1797960535.7,
-  "message": "Đã đọc 24/60 cụm lời cho tập 10.",
+  "message": "Đã đọc 36/60 cụm lời cho tập 10.",
   "started_at": "00:19 23/12/2026",
-  "updated_at": "00:30 23/12/2026",
+  "updated_at": "00:31 23/12/2026",
   "logs": [
     "[00:19:42] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ xem trước MP4 (không upload).",
     "[00:19:46] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -59,7 +59,8 @@
     "[00:27:54] Đang xác minh mốc lưu tập 9 bằng ffprobe (9/12)...",
     "[00:28:55] Đang đọc giọng Ngọc Huyền cho tập 10 (10/12)...",
     "[00:29:47] Đã đọc 12/60 cụm lời cho tập 10.",
-    "[00:30:35] Đã đọc 24/60 cụm lời cho tập 10."
+    "[00:30:35] Đã đọc 24/60 cụm lời cho tập 10.",
+    "[00:31:17] Đã đọc 36/60 cụm lời cho tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -79,7 +80,7 @@
     8,
     9
   ],
-  "updated_ts": 1797960635.0,
+  "updated_ts": 1797960677.9,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51121024691:17",
