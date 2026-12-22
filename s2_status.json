@@ -32,11 +32,10 @@
   "avg_ep_sec": 843.0,
   "eta_sec": 6051,
   "render_started_ts": 1797968274.5,
-  "message": "Đã khớp hình với lời 21/21 đoạn của tập 6.",
+  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 6 (6/12)...",
   "started_at": "02:34 23/12/2026",
   "updated_at": "03:51 23/12/2026",
   "logs": [
-    "[03:27:03] Đã đọc 24/68 cụm lời cho tập 5.",
     "[03:27:30] Đã đọc 36/68 cụm lời cho tập 5.",
     "[03:27:55] Đã đọc 48/68 cụm lời cho tập 5.",
     "[03:28:31] Đã đọc 60/68 cụm lời cho tập 5.",
@@ -75,7 +74,8 @@
     "[03:49:34] Đã khớp hình với lời 12/21 đoạn của tập 6.",
     "[03:50:21] Đã khớp hình với lời 16/21 đoạn của tập 6.",
     "[03:51:17] Đã khớp hình với lời 20/21 đoạn của tập 6.",
-    "[03:51:38] Đã khớp hình với lời 21/21 đoạn của tập 6."
+    "[03:51:38] Đã khớp hình với lời 21/21 đoạn của tập 6.",
+    "[03:51:39] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 6 (6/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -91,7 +91,7 @@
     4,
     5
   ],
-  "updated_ts": 1797972698.5,
+  "updated_ts": 1797972699.5,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
