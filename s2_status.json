@@ -29,7 +29,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1797968274.5,
-  "message": "Đã xuất 162/173 cảnh Full HD 1080p của tập 2.",
+  "message": "Đã xuất 173 cảnh tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "02:34 23/12/2026",
   "updated_at": "02:53 23/12/2026",
   "logs": [
@@ -65,7 +65,8 @@
     "[02:51:35] Đã xuất 88/173 cảnh Full HD 1080p của tập 2.",
     "[02:52:15] Đã xuất 114/173 cảnh Full HD 1080p của tập 2.",
     "[02:52:56] Đã xuất 142/173 cảnh Full HD 1080p của tập 2.",
-    "[02:53:38] Đã xuất 162/173 cảnh Full HD 1080p của tập 2."
+    "[02:53:38] Đã xuất 162/173 cảnh Full HD 1080p của tập 2.",
+    "[02:53:47] Đã xuất 173 cảnh tập 2. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -77,7 +78,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1797969218.1,
+  "updated_ts": 1797969227.8,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
