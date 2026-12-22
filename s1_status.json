@@ -3,8 +3,8 @@
   "run_id": "50975510344",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 3,
   "completed_eps": 2,
   "total_eps": 12,
@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 35,
-  "message": "Đã đọc 82/82 cụm lời cho tập 3.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 24 đoạn lời.",
   "started_at": "11:51 22/12/2026",
   "updated_at": "12:47 22/12/2026",
   "logs": [
-    "[12:16:42] Đã xuất 115/167 cảnh 2K của tập 1.",
     "[12:17:28] Đã xuất 131/167 cảnh 2K của tập 1.",
     "[12:18:08] Đã xuất 145/167 cảnh 2K của tập 1.",
     "[12:18:49] Đã xuất 163/167 cảnh 2K của tập 1.",
@@ -74,7 +73,8 @@
     "[12:45:19] Đã đọc 48/82 cụm lời cho tập 3.",
     "[12:46:14] Đã đọc 60/82 cụm lời cho tập 3.",
     "[12:46:55] Đã đọc 72/82 cụm lời cho tập 3.",
-    "[12:47:36] Đã đọc 82/82 cụm lời cho tập 3."
+    "[12:47:36] Đã đọc 82/82 cụm lời cho tập 3.",
+    "[12:47:50] Đang dò chuyển cảnh và chia hình cho 24 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
@@ -89,7 +89,7 @@
     1,
     2
   ],
-  "updated_ts": 1797918457.0,
+  "updated_ts": 1797918470.3,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50975510344:11",
