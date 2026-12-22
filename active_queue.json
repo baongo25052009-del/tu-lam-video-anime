@@ -1,9 +1,42 @@
 {
   "schema_version": 2,
-  "version": 27,
-  "next_fencing_token": 11,
-  "updated_at": "08:26:21 22/12/2026",
-  "leases": [],
+  "version": 28,
+  "next_fencing_token": 12,
+  "updated_at": "11:51:29 22/12/2026",
+  "leases": [
+    {
+      "lease_id": "s1:50975510344:11",
+      "series_key": "anilist:169580",
+      "anilist_id": 169580,
+      "anime": "I Made Friends with the Second Prettiest Girl in My Class",
+      "aliases": [
+        "I Made Friends with the Second Prettiest Girl in My Class",
+        "Class de 2-banme ni Kawaii Onnanoko to Tomodachi ni Natta",
+        "クラスで２番目に可愛い女の子と友だちになった",
+        "I Became Friends with the Second Cutest Girl in My Class",
+        "Kuranika",
+        "クラにか",
+        "Я подружился со второй красоткой класса"
+      ],
+      "alias_keys": [
+        "i_made_friends_with_the_second_prettiest_girl_in_my_class::s1p1",
+        "class_de_2_banme_ni_kawaii_onnanoko_to_tomodachi_ni_natta::s1p1",
+        "untitled::s1p1",
+        "i_became_friends_with_the_second_cutest_girl_in_my_class::s1p1",
+        "kuranika::s1p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 12,
+      "owner_run_id": "50975510344",
+      "server_id": "s1",
+      "source_mode": "search",
+      "fencing_token": 11,
+      "acquired_at": 1797915089.196,
+      "heartbeat_at": 1797915089.196,
+      "expires_at": 1797917789.196,
+      "updated_at": "11:51:29 22/12/2026"
+    }
+  ],
   "alias_registry": {
     "re_zero_starting_life_in_another_world::s4p1": "anilist:189046",
     "re_zero_kara_hajimeru_isekai_seikatsu::s4p1": "anilist:189046",
