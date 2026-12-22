@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "51108911706",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
@@ -37,9 +37,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1797959238.3,
-  "message": "Đã khớp hình với lời 12/30 đoạn của tập 10.",
+  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 10 — đã dựng 9/12 tập. Giờ sớm nhất có thể thử lại: 00:16:54 23/12/2026.",
   "started_at": "23:26 22/12/2026",
-  "updated_at": "00:15 23/12/2026",
+  "updated_at": "00:17 23/12/2026",
   "logs": [
     "[23:26:26] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ xem trước MP4 (không upload).",
     "[23:26:32] Đang chuẩn hóa 1 lần 9 tập cũ từ 2K sang Full HD 1080p (giữ nguyên bản nháp/lời kể)...",
@@ -76,11 +76,12 @@
     "[00:11:37] Đang dò chuyển cảnh và chia hình cho 30 đoạn lời.",
     "[00:13:59] Đã khớp hình với lời 4/30 đoạn của tập 10.",
     "[00:15:01] Đã khớp hình với lời 8/30 đoạn của tập 10.",
-    "[00:15:39] Đã khớp hình với lời 12/30 đoạn của tập 10."
+    "[00:15:39] Đã khớp hình với lời 12/30 đoạn của tập 10.",
+    "[00:17:49] Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 10 — đã dựng 9/12 tập. Giờ sớm nhất có thể thử lại: 00:16:54 23/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (AI chạm hạn mức (429)) · sớm nhất 00:16:54 23/12/2026",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (quota_exhausted, thử lại sau 00:16:54 23/12/2026):\ngemini:gemini-3.5-flash-lite#k1: HTTP 503 (UNAVAILABLE)\ngemini:gemini-3.8-flash#k1: đang tạm nghỉ (quota_rpd_429) đến 10:27:57 23/12/2026\ngemini:gemini-3-flash-preview#k1: đang tạm nghỉ (quota_rpd_429) đến 10:14:35 23/12/2026\ngemini:gemini-3.1-flash-lite#k1: đang tạm nghỉ (overloaded_503) đến 00:18:03 23/12/2026",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -96,7 +97,7 @@
     8,
     9
   ],
-  "updated_ts": 1797959739.5,
+  "updated_ts": 1797959869.5,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51108911706:15",
@@ -214,5 +215,23 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "draft_local_ready": true,
+  "pause_reason": "quota_exhausted",
+  "llm_state": "quota_exhausted",
+  "llm_quota_scope": "rpd",
+  "llm_error_breakdown": {
+    "overloaded_503": 6,
+    "quota_rpd_429": 6
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 1797959814.1,
+  "retry_at_vn": "00:16:54 23/12/2026",
+  "earliest_retry_at_vn": "00:16:54 23/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    10,
+    11,
+    12
+  ]
 }
