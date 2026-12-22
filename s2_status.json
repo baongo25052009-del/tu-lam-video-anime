@@ -32,11 +32,10 @@
   "avg_ep_sec": 843.0,
   "eta_sec": 6051,
   "render_started_ts": 1797968274.5,
-  "message": "Đã đọc 108/119 cụm lời cho tập 6.",
+  "message": "Đã đọc 119/119 cụm lời cho tập 6.",
   "started_at": "02:34 23/12/2026",
   "updated_at": "03:45 23/12/2026",
   "logs": [
-    "[03:22:52] Đang tải cuốn chiếu 3 tập (Tập 5–7) — đã có 1 tập từ mốc lưu...",
     "[03:23:45] Đã tải xong tập 6 (1369 MB) — nguồn sẵn sàng 5/12 tập.",
     "[03:24:15] Đã tải xong tập 7 (1369 MB) — nguồn sẵn sàng 6/12 tập.",
     "[03:24:19] Đã tải xong tập 5 (1370 MB) — nguồn sẵn sàng 7/12 tập.",
@@ -75,7 +74,8 @@
     "[03:43:17] Đã đọc 72/119 cụm lời cho tập 6.",
     "[03:43:52] Đã đọc 84/119 cụm lời cho tập 6.",
     "[03:44:25] Đã đọc 96/119 cụm lời cho tập 6.",
-    "[03:45:00] Đã đọc 108/119 cụm lời cho tập 6."
+    "[03:45:00] Đã đọc 108/119 cụm lời cho tập 6.",
+    "[03:45:27] Đã đọc 119/119 cụm lời cho tập 6."
   ],
   "error": "",
   "error_summary": "",
@@ -91,7 +91,7 @@
     4,
     5
   ],
-  "updated_ts": 1797972300.3,
+  "updated_ts": 1797972327.6,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
