@@ -6,7 +6,7 @@
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 5,
+  "current_ep": 6,
   "completed_eps": 9,
   "verified_cached_eps": 9,
   "newly_built_eps": 0,
@@ -33,13 +33,13 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 48,
+  "percent": 54,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh mốc lưu tập 5 bằng ffprobe (5/12)...",
+  "message": "Đang xác minh mốc lưu tập 6 bằng ffprobe (6/12)...",
   "started_at": "00:19 23/12/2026",
-  "updated_at": "00:24 23/12/2026",
+  "updated_at": "00:25 23/12/2026",
   "logs": [
     "[00:19:42] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ xem trước MP4 (không upload).",
     "[00:19:46] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -52,7 +52,8 @@
     "[00:21:34] Đang xác minh mốc lưu tập 2 bằng ffprobe (2/12)...",
     "[00:22:15] Đang xác minh mốc lưu tập 3 bằng ffprobe (3/12)...",
     "[00:23:16] Đang xác minh mốc lưu tập 4 bằng ffprobe (4/12)...",
-    "[00:24:20] Đang xác minh mốc lưu tập 5 bằng ffprobe (5/12)..."
+    "[00:24:20] Đang xác minh mốc lưu tập 5 bằng ffprobe (5/12)...",
+    "[00:25:00] Đang xác minh mốc lưu tập 6 bằng ffprobe (6/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -72,7 +73,7 @@
     8,
     9
   ],
-  "updated_ts": 1797960260.7,
+  "updated_ts": 1797960300.4,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51121024691:17",
@@ -85,7 +86,7 @@
   "legacy_cache_prefix_all": "akame-c1-054d0590097d-",
   "restored_draft_eps": [],
   "qa_summary": {
-    "checked_eps": 4,
+    "checked_eps": 5,
     "all_passed": true,
     "per_episode": [
       {
@@ -120,6 +121,16 @@
       },
       {
         "ep": 4,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "skipped",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 5,
         "status": "passed_partial",
         "passed": true,
         "audio_state": "passed_no_asr",
