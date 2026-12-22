@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 42,
-  "message": "Đã xuất 137/165 cảnh 2K của tập 4.",
+  "message": "Đã xuất 159/165 cảnh 2K của tập 4.",
   "started_at": "13:57 22/12/2026",
-  "updated_at": "14:30 22/12/2026",
+  "updated_at": "14:31 22/12/2026",
   "logs": [
-    "[13:58:37] Đã tải xong tập 4 (1384 MB) — hoàn thành 4/12 tập.",
     "[13:58:42] Đã tải xong tập 5 (1379 MB) — hoàn thành 5/12 tập.",
     "[13:58:43] Đã tải xong tập 6 (1380 MB) — hoàn thành 6/12 tập.",
     "[13:59:28] Đã tải xong tập 7 (1384 MB) — hoàn thành 7/12 tập.",
@@ -74,7 +73,8 @@
     "[14:28:54] Đã xuất 85/165 cảnh 2K của tập 4.",
     "[14:29:35] Đã xuất 101/165 cảnh 2K của tập 4.",
     "[14:30:15] Đã xuất 117/165 cảnh 2K của tập 4.",
-    "[14:30:56] Đã xuất 137/165 cảnh 2K của tập 4."
+    "[14:30:56] Đã xuất 137/165 cảnh 2K của tập 4.",
+    "[14:31:36] Đã xuất 159/165 cảnh 2K của tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -90,7 +90,7 @@
     2,
     3
   ],
-  "updated_ts": 1797924656.4,
+  "updated_ts": 1797924696.5,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50995077257:12",
