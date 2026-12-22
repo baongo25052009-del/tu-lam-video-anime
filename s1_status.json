@@ -30,12 +30,11 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 69,
-  "message": "Đã khớp hình với lời 12/21 đoạn của tập 9.",
+  "percent": 70,
+  "message": "Đã khớp hình với lời 16/21 đoạn của tập 9.",
   "started_at": "19:06 22/12/2026",
-  "updated_at": "20:49 22/12/2026",
+  "updated_at": "20:50 22/12/2026",
   "logs": [
-    "[20:19:28] Đã đọc 72/94 cụm lời cho tập 8.",
     "[20:20:19] Đã đọc 84/94 cụm lời cho tập 8.",
     "[20:20:52] Đã đọc 94/94 cụm lời cho tập 8.",
     "[20:21:06] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
@@ -74,7 +73,8 @@
     "[20:46:11] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
     "[20:48:33] Đã khớp hình với lời 4/21 đoạn của tập 9.",
     "[20:49:01] Đã khớp hình với lời 8/21 đoạn của tập 9.",
-    "[20:49:42] Đã khớp hình với lời 12/21 đoạn của tập 9."
+    "[20:49:42] Đã khớp hình với lời 12/21 đoạn của tập 9.",
+    "[20:50:15] Đã khớp hình với lời 16/21 đoạn của tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -95,7 +95,7 @@
     7,
     8
   ],
-  "updated_ts": 1797947382.4,
+  "updated_ts": 1797947415.1,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51052963799:13",
