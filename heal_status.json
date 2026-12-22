@@ -2,8 +2,8 @@
   "health": "degraded",
   "headline": "Dịch vụ AI đang hết hạn mức (429) — dự kiến thử lại sau 14:59:59 22/12/2026.",
   "policy": "private_only_test",
-  "checked_at": "08:24 22/12/2026",
-  "checked_ts": 1797902679.2,
+  "checked_at": "08:26 22/12/2026",
+  "checked_ts": 1797902797.3,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -25,18 +25,18 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "50944100346",
+      "last_run_id": "50944391791",
       "error_class": "llm_429",
       "error_summary": "Hết hạn mức AI miễn phí tạm thời (429)",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": false,
       "waiting_until_vn": "14:59:59 22/12/2026",
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/50944100346",
-      "anime": "Even the Student Council Has Its Holes!",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/50944391791",
+      "anime": "I Made Friends with the Second Prettiest Girl in My Class",
       "percent": 7,
       "completed_eps": 0,
-      "run_id": "50944100346",
+      "run_id": "50944391791",
       "source_mode": "search",
       "publish_mode": "private"
     },
@@ -92,7 +92,7 @@
     }
   },
   "actions_taken": [
-    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Even the Student Council Has Its Holes!' trên Máy chủ 1 (ARM64) (trạng thái AI: quota_exhausted, thử lại sau 14:59:59 22/12/2026)."
+    "Tạm chờ AI hồi phục trước khi chạy tiếp 'I Made Friends with the Second Prettiest Girl in My Class' trên Máy chủ 1 (ARM64) (trạng thái AI: quota_exhausted, thử lại sau 14:59:59 22/12/2026)."
   ],
   "audit_log": [
     {
