@@ -2,8 +2,8 @@
   "health": "healthy",
   "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "02:33 23/12/2026",
-  "checked_ts": 1797968005.1,
+  "checked_at": "05:56 23/12/2026",
+  "checked_ts": 1797980167.2,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -14,29 +14,13 @@
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {
-    "quota_rpd_429": 2
-  },
+  "llm_error_breakdown": {},
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
       "state": "available",
       "models": {
-        "gemini:gemini-3.8-flash#k1": {
-          "state": "quota_exhausted",
-          "error_code": "quota_rpd_429",
-          "http_code": 429,
-          "retry_at_vn": "10:27:57 23/12/2026",
-          "source": "shared_cooldown"
-        },
-        "gemini:gemini-3-flash-preview#k1": {
-          "state": "quota_exhausted",
-          "error_code": "quota_rpd_429",
-          "http_code": 429,
-          "retry_at_vn": "10:14:35 23/12/2026",
-          "source": "shared_cooldown"
-        },
         "gemini:gemini-3.5-flash-lite#k1": {
           "state": "available",
           "error_code": "none",
@@ -47,20 +31,6 @@
     }
   },
   "llm_model_states": {
-    "gemini:gemini-3.8-flash#k1": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "retry_at_vn": "10:27:57 23/12/2026",
-      "source": "shared_cooldown"
-    },
-    "gemini:gemini-3-flash-preview#k1": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "retry_at_vn": "10:14:35 23/12/2026",
-      "source": "shared_cooldown"
-    },
     "gemini:gemini-3.5-flash-lite#k1": {
       "state": "available",
       "error_code": "none",
@@ -84,40 +54,40 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 02:33 23/12/2026",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 05:56 23/12/2026",
   "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt.",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "waiting_llm",
+      "status": "done",
       "api_ok": true,
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "51121024691",
-      "error_class": "llm_429",
-      "error_summary": "Hết hạn mức AI theo ngày (429 RPD)",
+      "last_run_id": "51150319989",
+      "error_class": "none",
+      "error_summary": "Không có lỗi",
       "ghost_unlocked": false,
-      "auto_retried": true,
+      "auto_retried": false,
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 02:33 23/12/2026",
+      "scheduled_retry_at_vn": "",
       "retries_used": 2,
       "retries_max": 2,
       "retries_exhausted": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51121024691",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51150319989",
       "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-      "percent": 81,
-      "completed_eps": 10,
+      "percent": 100,
+      "completed_eps": 12,
       "checkpoint_kind": "episodes",
-      "run_id": "51121024691",
+      "run_id": "51150319989",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "preview",
       "qa_summary": {
-        "checked_eps": 10,
+        "checked_eps": 12,
         "all_passed": false,
         "per_episode": [
           {
@@ -212,6 +182,26 @@
           },
           {
             "ep": 10,
+            "status": "passed_partial",
+            "passed": true,
+            "audio_state": "passed_no_asr",
+            "visual_state": "passed",
+            "vision_state": "skipped",
+            "asr_status": "not_run",
+            "narration_passed": true
+          },
+          {
+            "ep": 11,
+            "status": "failed",
+            "passed": false,
+            "audio_state": "passed_no_asr",
+            "visual_state": "passed",
+            "vision_state": "failed",
+            "asr_status": "not_run",
+            "narration_passed": true
+          },
+          {
+            "ep": 12,
             "status": "failed",
             "passed": false,
             "audio_state": "passed_no_asr",
@@ -239,51 +229,27 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "51121032995",
-      "error_class": "llm_429",
-      "error_summary": "Hết hạn mức AI theo ngày (429 RPD)",
+      "last_run_id": "51190812755",
+      "error_class": "llm_format",
+      "error_summary": "Phản hồi JSON/ảnh từ AI sai định dạng",
       "ghost_unlocked": false,
       "auto_retried": true,
-      "cache_verified": true,
+      "cache_verified": false,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 02:33 23/12/2026",
-      "retries_used": 2,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 05:56 23/12/2026",
+      "retries_used": 1,
       "retries_max": 2,
-      "retries_exhausted": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51121032995",
-      "anime": "Super Psychic Policeman Chojo",
-      "percent": 29,
-      "completed_eps": 1,
-      "checkpoint_kind": "episodes",
-      "run_id": "51121032995",
+      "retries_exhausted": false,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51190812755",
+      "anime": "Chitose Is in the Ramune Bottle",
+      "percent": 44,
+      "completed_eps": 0,
+      "checkpoint_kind": "draft_only",
+      "run_id": "51190812755",
       "dismissed_run_id": "",
       "source_mode": "search",
-      "publish_mode": "private",
-      "qa_summary": {
-        "checked_eps": 1,
-        "all_passed": true,
-        "per_episode": [
-          {
-            "ep": 1,
-            "status": "passed_partial",
-            "passed": true,
-            "audio_state": "passed_no_asr",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "not_run",
-            "narration_passed": true
-          }
-        ],
-        "audio_state": "passed_no_asr",
-        "visual_state": "passed",
-        "vision_state": "passed",
-        "asr_ran": false,
-        "asr_ran_eps": 0,
-        "asr_status": "not_run",
-        "narration_passed": true,
-        "last_error": ""
-      }
+      "publish_mode": "private"
     }
   },
   "active_leases": [],
@@ -314,8 +280,7 @@
     }
   },
   "actions_taken": [
-    "Đã tự kích hoạt chạy tiếp 'I Made Friends with the Second Prettiest Girl in My Class' (tập 1–12, chế độ preview, resume=true) trên Máy chủ 1 (ARM64) (lần 2/2).",
-    "Đã tự kích hoạt chạy tiếp 'Super Psychic Policeman Chojo' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 2/2)."
+    "Đã tự kích hoạt chạy tiếp 'Chitose Is in the Ramune Bottle' (tập 9–9, chế độ private, resume=false) trên Máy chủ 2 (x64) (lần 1/2)."
   ],
   "audit_log": [
     {
@@ -452,6 +417,21 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1797980167.2,
+      "at": "05:56 23/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "Chitose Is in the Ramune Bottle",
+      "run_id": "51190812755",
+      "error_class": "waiting_llm",
+      "root_cause": "Phản hồi JSON/ảnh từ AI sai định dạng",
+      "action": "auto_retry_resume (private, resume=false)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {},
@@ -546,6 +526,16 @@
       "publish_mode": "private",
       "resume": true,
       "at": "02:33 23/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "Chitose Is in the Ramune Bottle",
+      "run_id": "51190812755",
+      "ts": 1797980167.2,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": false,
+      "at": "05:56 23/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -553,7 +543,8 @@
     "s1:51108911706",
     "s1:51121024691",
     "s2:51109464039",
-    "s2:51121032995"
+    "s2:51121032995",
+    "s2:51190812755"
   ],
   "seen_failed_run_ids": [
     "50092966206",
