@@ -2,8 +2,8 @@
   "health": "healthy",
   "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "13:56 22/12/2026",
-  "checked_ts": 1797922567.1,
+  "checked_at": "21:06 22/12/2026",
+  "checked_ts": 1797948342.7,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -15,7 +15,8 @@
   ],
   "llm_quota_scope": "",
   "llm_error_breakdown": {
-    "format_error": 1
+    "quota_rpd_429": 2,
+    "overloaded_503": 1
   },
   "llm_key_states": {
     "gemini#k1": {
@@ -23,11 +24,26 @@
       "key_fp": "525634a0",
       "state": "available",
       "models": {
+        "gemini:gemini-3.8-flash#k1": {
+          "state": "quota_exhausted",
+          "error_code": "quota_rpd_429",
+          "http_code": 429,
+          "retry_at_vn": "10:27:57 23/12/2026",
+          "source": "shared_cooldown"
+        },
+        "gemini:gemini-3-flash-preview#k1": {
+          "state": "quota_exhausted",
+          "error_code": "quota_rpd_429",
+          "http_code": 429,
+          "retry_at_vn": "10:14:35 23/12/2026",
+          "source": "shared_cooldown"
+        },
         "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "format_error",
-          "error_code": "format_error",
-          "http_code": 200,
-          "reason_code": "WRONG_VISION_JSON",
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "reason_code": "UNAVAILABLE",
+          "retry_at_vn": "21:06:55 22/12/2026",
           "source": "live_probe"
         },
         "gemini:gemini-3.1-flash-lite#k1": {
@@ -40,11 +56,26 @@
     }
   },
   "llm_model_states": {
+    "gemini:gemini-3.8-flash#k1": {
+      "state": "quota_exhausted",
+      "error_code": "quota_rpd_429",
+      "http_code": 429,
+      "retry_at_vn": "10:27:57 23/12/2026",
+      "source": "shared_cooldown"
+    },
+    "gemini:gemini-3-flash-preview#k1": {
+      "state": "quota_exhausted",
+      "error_code": "quota_rpd_429",
+      "http_code": 429,
+      "retry_at_vn": "10:14:35 23/12/2026",
+      "source": "shared_cooldown"
+    },
     "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "format_error",
-      "error_code": "format_error",
-      "http_code": 200,
-      "reason_code": "WRONG_VISION_JSON",
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "reason_code": "UNAVAILABLE",
+      "retry_at_vn": "21:06:55 22/12/2026",
       "source": "live_probe"
     },
     "gemini:gemini-3.1-flash-lite#k1": {
@@ -61,6 +92,7 @@
       "key_fp": "525634a0",
       "key_kind": "aq_auth",
       "format_ok": true,
+      "enabled": true,
       "had_whitespace": false,
       "had_quotes": false,
       "had_bearer_prefix": false
@@ -69,40 +101,40 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 13:56 22/12/2026",
+  "scheduled_retry_at_vn": "",
   "llm_detail": "gemini:gemini-3.1-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt.",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "waiting_llm",
+      "status": "running",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 0,
-      "last_conclusion": "success",
-      "last_run_id": "50975510344",
-      "error_class": "llm_503",
-      "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
+      "active_runs": 1,
+      "last_conclusion": "in_progress",
+      "last_run_id": "51052963799",
+      "error_class": "none",
+      "error_summary": "Không có lỗi",
       "ghost_unlocked": false,
-      "auto_retried": true,
+      "auto_retried": false,
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 13:56 22/12/2026",
+      "scheduled_retry_at_vn": "",
       "retries_used": 1,
       "retries_max": 2,
       "retries_exhausted": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/50975510344",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51052963799",
       "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-      "percent": 40,
-      "completed_eps": 3,
+      "percent": 74,
+      "completed_eps": 9,
       "checkpoint_kind": "episodes",
-      "run_id": "50975510344",
+      "run_id": "51052963799",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "preview",
       "qa_summary": {
-        "checked_eps": 3,
+        "checked_eps": 9,
         "all_passed": true,
         "audio_state": "passed_no_asr",
         "visual_state": "passed",
@@ -115,12 +147,12 @@
     "s2": {
       "label": "Máy chủ 2 (x64)",
       "workflow": "auto_anime.yml",
-      "status": "idle",
+      "status": "done",
       "api_ok": true,
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "50932710058",
+      "last_run_id": "51072451186",
       "error_class": "none",
       "error_summary": "Không có lỗi",
       "ghost_unlocked": false,
@@ -132,23 +164,60 @@
       "retries_used": 0,
       "retries_max": 2,
       "retries_exhausted": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/50932710058",
-      "anime": "",
-      "percent": 0,
-      "completed_eps": 0,
-      "checkpoint_kind": "none",
-      "run_id": "",
-      "dismissed_run_id": "50834007430",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51072451186",
+      "anime": "Firefly Wedding",
+      "percent": 100,
+      "completed_eps": 1,
+      "checkpoint_kind": "episodes",
+      "run_id": "51072451186",
+      "dismissed_run_id": "",
       "source_mode": "search",
-      "publish_mode": ""
+      "publish_mode": "private",
+      "qa_summary": {
+        "checked_eps": 1,
+        "all_passed": false,
+        "per_episode": [
+          {
+            "ep": 11,
+            "status": "failed",
+            "passed": false,
+            "audio_state": "passed_no_asr",
+            "visual_state": "passed",
+            "vision_state": "failed",
+            "asr_status": "not_run",
+            "narration_passed": true
+          }
+        ],
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "failed",
+        "asr_ran": false,
+        "asr_ran_eps": 0,
+        "asr_status": "not_run",
+        "narration_passed": true,
+        "last_error": ""
+      }
     }
   },
-  "active_leases": [],
+  "active_leases": [
+    {
+      "lease_id": "s1:51052963799:13",
+      "series_key": "anilist:169580",
+      "anime": "I Made Friends with the Second Prettiest Girl in My Class",
+      "server_id": "s1",
+      "server": "s1",
+      "owner_run_id": "51052963799",
+      "run_id": "51052963799",
+      "ep_start": 1,
+      "ep_end": 12,
+      "expires_at": 1797950757.949
+    }
+  ],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 0,
+      "active_leases": 1,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
@@ -171,8 +240,7 @@
     }
   },
   "actions_taken": [
-    "Đã tự kích hoạt chạy tiếp 'I Made Friends with the Second Prettiest Girl in My Class' (tập 1–12, chế độ preview, resume=true) trên Máy chủ 1 (ARM64) (lần 1/2).",
-    "Giữ nguyên trạng thái rảnh trên Máy chủ 2 (x64) (bộ dở cũ #50834007430 đã được chủ kênh xóa — không tự hồi sinh)."
+    "Đã kiểm tra YouTube, phản hồi AI trực tiếp, hàng đợi chung, cache và 2 máy chủ."
   ],
   "audit_log": [
     {
@@ -253,13 +321,10 @@
   ],
   "failure_events": {
     "firefly wedding": [
-      1797846191.0,
       1797864213.0,
       1797864692.0
     ],
     "even the student council has its holes!": [
-      1797851577.0,
-      1797861905.0,
       1797866542.0,
       1797867051.0
     ],
@@ -271,8 +336,8 @@
     ]
   },
   "failure_counts_24h": {
-    "firefly wedding": 3,
-    "even the student council has its holes!": 4,
+    "firefly wedding": 2,
+    "even the student council has its holes!": 2,
     "re:zero -starting life in another world- season 4": 4
   },
   "retry_ledger": [
