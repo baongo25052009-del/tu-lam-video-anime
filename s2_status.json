@@ -37,11 +37,10 @@
   "avg_ep_sec": 1004.8,
   "eta_sec": 1155,
   "render_started_ts": 1797968274.5,
-  "message": "Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/18 đoạn của tập 12.",
   "started_at": "02:34 23/12/2026",
-  "updated_at": "05:33 23/12/2026",
+  "updated_at": "05:35 23/12/2026",
   "logs": [
-    "[05:11:11] Đã tải xong tập 11 (900 MB) — nguồn sẵn sàng 11/12 tập.",
     "[05:11:29] Đã tải xong tập 12 (872 MB) — nguồn sẵn sàng 12/12 tập.",
     "[05:11:31] Đang đọc lời thoại & chụp khung hình tập 11 (11/12)...",
     "[05:12:46] AI đang xem cảnh & viết lời kể 5–6 phút tập 11 (11/12)...",
@@ -80,7 +79,8 @@
     "[05:32:34] Đã đọc 60/84 cụm lời cho tập 12.",
     "[05:33:01] Đã đọc 72/84 cụm lời cho tập 12.",
     "[05:33:26] Đã đọc 84/84 cụm lời cho tập 12.",
-    "[05:33:37] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời."
+    "[05:33:37] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
+    "[05:35:46] Đã khớp hình với lời 4/18 đoạn của tập 12."
   ],
   "error": "",
   "error_summary": "",
@@ -102,7 +102,7 @@
     10,
     11
   ],
-  "updated_ts": 1797978817.1,
+  "updated_ts": 1797978946.0,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
