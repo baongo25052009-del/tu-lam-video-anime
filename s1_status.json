@@ -3,10 +3,10 @@
   "run_id": "50975510344",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 3,
-  "completed_eps": 2,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 4,
+  "completed_eps": 3,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -30,12 +30,11 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 37,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
+  "percent": 38,
+  "message": "Đang đọc lời thoại & chụp khung hình tập 4 (4/12)...",
   "started_at": "11:51 22/12/2026",
-  "updated_at": "13:05 22/12/2026",
+  "updated_at": "13:06 22/12/2026",
   "logs": [
-    "[12:34:25] Đã xuất 1/91 cảnh 2K của tập 2.",
     "[12:35:11] Đã xuất 14/91 cảnh 2K của tập 2.",
     "[12:35:51] Đã xuất 30/91 cảnh 2K của tập 2.",
     "[12:36:32] Đã xuất 48/91 cảnh 2K của tập 2.",
@@ -74,7 +73,8 @@
     "[13:03:18] Đã xuất 143/159 cảnh 2K của tập 3.",
     "[13:04:04] Đã xuất 156/159 cảnh 2K của tập 3.",
     "[13:04:20] Đã xuất 159 cảnh tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[13:05:05] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3..."
+    "[13:05:05] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
+    "[13:06:27] Đang đọc lời thoại & chụp khung hình tập 4 (4/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -83,13 +83,14 @@
   "source_mode": "search",
   "urls_count": 0,
   "private_only_policy": true,
-  "eta_sec": 13379,
-  "avg_ep_sec": 1319.9,
+  "eta_sec": 12564,
+  "avg_ep_sec": 1376.0,
   "done_eps": [
     1,
-    2
+    2,
+    3
   ],
-  "updated_ts": 1797919505.2,
+  "updated_ts": 1797919587.3,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50975510344:11",
@@ -148,7 +149,7 @@
     }
   ],
   "qa_summary": {
-    "checked_eps": 2,
+    "checked_eps": 3,
     "all_passed": true,
     "audio_state": "passed_no_asr",
     "visual_state": "passed",
