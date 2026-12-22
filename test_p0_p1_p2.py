@@ -616,19 +616,19 @@ class TestP2QAInspectorGrowthAndWorkflows(unittest.TestCase):
             tdp = Path(td)
             clean_mp4 = tdp / "clean.mp4"
             bad_mp4 = tdp / "bad_black.mp4"
-            # Generate 4s clean 2K 1440p video with continuous 440Hz tone at -14dB (0 black frames, 0 silences, 0 subs)
+            # Generate 4s clean Full HD 1080p video with continuous 440Hz tone at -14dB (0 black frames, 0 silences, 0 subs)
             subprocess.run([
                 "ffmpeg", "-y", "-v", "error",
-                "-f", "lavfi", "-i", "testsrc2=size=2560x1440:rate=24:duration=4",
+                "-f", "lavfi", "-i", "testsrc2=size=1920x1080:rate=30:duration=4",
                 "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=4",
                 "-af", "volume=-14dB", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "128k", str(clean_mp4),
+                "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(clean_mp4),
             ], check=True)
             res_clean = qa_inspector.run_full_qa(clean_mp4, timed_sb={"beats": [{"text": "Xin chào.", "audio_end": 3.9}]}, run_asr=False)
             self.assertTrue(res_clean["passed"], res_clean)
             self.assertEqual(res_clean["visual"]["metrics"]["subtitle_streams"], 0)
-            self.assertEqual(res_clean["visual"]["metrics"]["width"], 2560)
-            self.assertEqual(res_clean["visual"]["metrics"]["height"], 1440)
+            self.assertEqual(res_clean["visual"]["metrics"]["width"], 1920)
+            self.assertEqual(res_clean["visual"]["metrics"]["height"], 1080)
 
             # Generate video with solid black frame + silence -> MUST catch black_frame!
             subprocess.run([
@@ -1100,7 +1100,7 @@ class TestPostDeployFixesDec21(unittest.TestCase):
 
     def test_item4_qa_truthful_asr_status_and_monotonic_progress_19_eps(self):
         with tempfile.TemporaryDirectory() as td:
-            mp4 = self._make_tiny_mp4(Path(td) / "ep.mp4", duration=4, size="2560x1440")
+            mp4 = self._make_tiny_mp4(Path(td) / "ep.mp4", duration=4, size="1920x1080")
             sb = {
                 "beats": [
                     {"text": "Mở đầu nhân vật chính bước vào khu rừng tối giữa đêm mưa.", "audio_start": 0.0, "audio_end": 2.0},
@@ -1172,7 +1172,7 @@ class TestPostDeployFixesDec21(unittest.TestCase):
         self.assertFalse(r_climax["passed"])
         self.assertTrue(any(i["type"] == "climax_joke_clash" for i in r_climax["issues"]), r_climax)
 
-        # 3) Clean plot-driven 2-beat opening + cause-effect + complete ending + real 2K 0-subtitle MP4 passes!
+        # 3) Clean plot-driven 2-beat opening + cause-effect + complete ending + real Full HD 1080p 0-subtitle MP4 passes!
         good_sb = {
             "beats": [
                 {"text": "Giữa đêm mưa bão ở thành cổ, một cậu thiếu niên bình thường bất ngờ bị kéo vào vòng xoáy sinh tử của gia tộc săn quỷ.", "is_intro": True},
@@ -1182,11 +1182,18 @@ class TestPostDeployFixesDec21(unittest.TestCase):
             ]
         }
         with tempfile.TemporaryDirectory() as td:
-            mp4_2k = self._make_tiny_mp4(Path(td) / "ep01_2k.mp4", duration=4, size="2560x1440")
-            r_good = recap_agent.audit_narration_quality(good_sb, is_opening_ep=True, video_mp4=mp4_2k)
+            mp4_1080 = self._make_tiny_mp4(Path(td) / "ep01_1080p.mp4", duration=4, size="1920x1080")
+            r_good = recap_agent.audit_narration_quality(good_sb, is_opening_ep=True, video_mp4=mp4_1080)
             self.assertTrue(r_good["passed"], r_good)
-            self.assertEqual(r_good["mp4_check"]["height"], 1440)
+            self.assertEqual(r_good["mp4_check"]["width"], 1920)
+            self.assertEqual(r_good["mp4_check"]["height"], 1080)
             self.assertEqual(r_good["mp4_check"]["subtitle_streams"], 0)
+
+            # Legacy 2K 1440p MUST now be flagged as not_1080p!
+            mp4_2k = self._make_tiny_mp4(Path(td) / "ep01_2k.mp4", duration=4, size="2560x1440")
+            r_old = recap_agent.audit_narration_quality(good_sb, is_opening_ep=True, video_mp4=mp4_2k)
+            self.assertFalse(r_old["passed"])
+            self.assertTrue(any(i["type"] == "not_1080p" for i in r_old["issues"]), r_old)
 
 
 if __name__ == "__main__":

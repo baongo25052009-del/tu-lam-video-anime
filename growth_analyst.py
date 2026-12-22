@@ -307,9 +307,9 @@ def build_growth_report(snapshot: dict[str, Any], thumb_board_out: Path | None =
     start_day = datetime.now(TZ_VN).date() + timedelta(days=1)
     plan_14d = [
         {"day": (start_day + timedelta(days=0)).isoformat(), "task": "Duyệt riêng tư các bản test hiện có trong YouTube Studio; chỉ công khai bản sạch kiểm tra & có mở đầu xung đột rõ.", "format": "Kiểm tra & dọn bản test riêng tư"},
-        {"day": (start_day + timedelta(days=1)).isoformat(), "task": "Dựng riêng tư bộ Fantasy/Hành động mới (4–6 tập đầu, 22–32 phút, 5–6 phút/tập), gom playlist theo thể loại.", "format": "Video dài 2K không phụ đề"},
+        {"day": (start_day + timedelta(days=1)).isoformat(), "task": "Dựng riêng tư bộ Fantasy/Hành động mới (4–6 tập đầu, 22–32 phút, 5–6 phút/tập), gom playlist theo thể loại.", "format": "Video dài Full HD 1080p không phụ đề"},
         {"day": (start_day + timedelta(days=3)).isoformat(), "task": "Thêm Mục lục chương (Chapters) theo từng bước ngoặt + Màn hình kết thúc trỏ sang video dài cùng thể loại.", "format": "Tối ưu giữ chân & phiên xem"},
-        {"day": (start_day + timedelta(days=5)).isoformat(), "task": "Dựng riêng tư bộ Tâm lý/Hài tình huống (6–8 tập, 30–45 phút), thử 2 phương án tiêu đề trung thực khác nhau.", "format": "Video dài 2K không phụ đề"},
+        {"day": (start_day + timedelta(days=5)).isoformat(), "task": "Dựng riêng tư bộ Tâm lý/Hài tình huống (6–8 tập, 30–45 phút), thử 2 phương án tiêu đề trung thực khác nhau.", "format": "Video dài Full HD 1080p không phụ đề"},
         {"day": (start_day + timedelta(days=7)).isoformat(), "task": "Đọc báo cáo 7 ngày trong YouTube Studio (CTR, giữ chân 30s, điểm rơi) để tinh chỉnh nhịp 15 giây mở đầu.", "format": "Đánh giá số liệu thật"},
         {"day": (start_day + timedelta(days=9)).isoformat(), "task": "Dựng riêng tư phần nối tiếp cho bộ đang có người xem quay lại cao (cấm lặp mở bài ở tập nối tiếp).", "format": "Nối tập mới giữ khán giả cũ"},
         {"day": (start_day + timedelta(days=12)).isoformat(), "task": "Dựng riêng tư bộ Trọn bộ ngắn (8–12 tập, 45–60 phút) tập trung giá trị bình luận nhân quả nguyên gốc.", "format": "Video dài trụ cột tăng giờ xem"},

@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   render-and-core-check:
-    name: Kiểm tra lõi & dựng 2K (${{ matrix.arch }})
+    name: Kiểm tra lõi & dựng Full HD 1080p (${{ matrix.arch }})
     strategy:
       fail-fast: false
       matrix:
@@ -28,10 +28,10 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Cài FFmpeg và Pillow cho bộ kiểm thử
@@ -57,10 +57,10 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Cài FFmpeg
@@ -120,26 +120,26 @@ jobs:
           print("STAGE_OK:", json.dumps({"preview": out_prev, "rescue": out_resc}, ensure_ascii=False))
           PY
       - name: Upload artifact Preview thật
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ci-preview-${{ matrix.tag }}-${{ github.run_id }}
           path: /tmp/akame_ci_art/preview_stage
           retention-days: 1
           if-no-files-found: error
       - name: Upload artifact Rescue thật
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ci-rescue-${{ matrix.tag }}-${{ github.run_id }}
           path: /tmp/akame_ci_art/rescue_stage
           retention-days: 1
           if-no-files-found: error
       - name: Tải lại artifact Preview & kiểm tra ffprobe
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ci-preview-${{ matrix.tag }}-${{ github.run_id }}
           path: /tmp/akame_ci_dl_preview
       - name: Tải lại artifact Rescue & kiểm tra ffprobe
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ci-rescue-${{ matrix.tag }}-${{ github.run_id }}
           path: /tmp/akame_ci_dl_rescue
@@ -165,10 +165,10 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Cài FFmpeg và Pillow (Runner A)
@@ -241,8 +241,8 @@ jobs:
               fh.write(f"cache_key={ins['cache_key']}\n")
           print("RUNNER_A_SAVED:", ins["cache_key"])
           PY
-      - name: Lưu checkpoint từ Runner A bằng actions/cache/save@v4
-        uses: actions/cache/save@v4
+      - name: Lưu checkpoint từ Runner A bằng actions/cache/save@v6
+        uses: actions/cache/save@v6
         with:
           path: /tmp/akame_ci_ckpt_${{ matrix.tag }}
           key: ${{ steps.run_a.outputs.cache_key }}
@@ -265,10 +265,10 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Cài FFmpeg
@@ -299,9 +299,9 @@ jobs:
               fh.write(f"cache_range_prefix={keys['cache_range_prefix']}\n")
               fh.write(f"cache_prefix={keys['cache_prefix']}\n")
           PY
-      - name: Runner B khôi phục checkpoint bằng actions/cache/restore@v4 (cùng path)
+      - name: Runner B khôi phục checkpoint bằng actions/cache/restore@v6 (cùng path)
         id: restore_b
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: /tmp/akame_ci_ckpt_${{ matrix.tag }}
           key: ${{ steps.prep_b.outputs.cache_range_prefix }}
@@ -364,10 +364,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Cài Playwright & Chromium
@@ -384,16 +384,19 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Thử ảnh mẫu tổng hợp + JSON tiếng Việt & phân loại lỗi từng khóa/model (0 dữ liệu phim)
         env:
           PYTHONUNBUFFERED: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_BACKUP_KEY_1: ${{ secrets.GEMINI_BACKUP_KEY_1 }}
+          GEMINI_BACKUP_KEY_2: ${{ secrets.GEMINI_BACKUP_KEY_2 }}
+          GEMINI_BACKUP_KEY_3: ${{ secrets.GEMINI_BACKUP_KEY_3 }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}

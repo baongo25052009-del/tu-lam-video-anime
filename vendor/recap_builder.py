@@ -27,6 +27,27 @@ import subprocess
 import sys
 from pathlib import Path
 
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+from video_profile import (  # noqa: E402
+    AUDIO_BITRATE,
+    AUDIO_CHANNELS,
+    AUDIO_CODEC,
+    AUDIO_SAMPLE_RATE,
+    VIDEO_CRF,
+    VIDEO_FPS,
+    VIDEO_HEIGHT,
+    VIDEO_LEVEL,
+    VIDEO_PIX_FMT,
+    VIDEO_PRESET,
+    VIDEO_PROFILE,
+    VIDEO_RES_LABEL,
+    VIDEO_TIMESCALE,
+    VIDEO_TUNE,
+    VIDEO_WIDTH,
+)
+
 VOICE_DEFAULT = "vi-VN-HoaiMyNeural"
 RATE_DEFAULT = "+22%"
 MAX_SHOT_SEC = 2.4
@@ -635,7 +656,8 @@ def cmd_render(args: argparse.Namespace) -> None:
         font_bold = "/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF/Roboto-Bold.ttf"
     else:
         font_bold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-    out_w, out_h = (2560, 1440) if getattr(args, "res", "1440p") == "1440p" else (1920, 1080)
+    res_choice = str(getattr(args, "res", VIDEO_RES_LABEL) or VIDEO_RES_LABEL).strip().lower()
+    out_w, out_h = (VIDEO_WIDTH, VIDEO_HEIGHT)
     scale_ratio = out_h / 1080.0
     intro_title = str(getattr(args, "intro_title", "") or "").strip()
     intro_title_file = clips_dir / "intro_title.txt"
@@ -671,16 +693,17 @@ def cmd_render(args: argparse.Namespace) -> None:
             f"setpts=PTS/{speed:.4f}",
             f"scale={sw}:{sh_px}:force_original_aspect_ratio=increase:flags=lanczos+accurate_rnd+full_chroma_int",
             f"crop={out_w}:{out_h}:'{x_expr}':'{y_expr}'",
+            "setsar=1",
             "unsharp=5:5:0.48:5:5:0.0",
             "eq=contrast=1.06:saturation=1.13:gamma=1.01:brightness=0.01",
-            "fps=30",
+            f"fps={VIDEO_FPS}",
         ]
         if sh.get("phrase_id"):
             vf_parts = [
                 f"trim=duration={sh['src_end']-sh['start']:.6f}",
                 f"setpts=(PTS-STARTPTS)/{speed:.8f}",
-                f"scale={out_w}:{out_h}:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos",
-                f"pad={out_w}:{out_h}:(ow-iw)/2:(oh-ih)/2", "setsar=1", "fps=30",
+                f"scale={out_w}:{out_h}:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos+accurate_rnd+full_chroma_int",
+                f"pad={out_w}:{out_h}:(ow-iw)/2:(oh-ih)/2", "setsar=1", f"fps={VIDEO_FPS}",
                 "tpad=stop_mode=clone:stop_duration=0.12",
             ]
         if use_hflip:
@@ -753,7 +776,7 @@ def cmd_render(args: argparse.Namespace) -> None:
                     f"fontcolor=white:shadowcolor=black@0.6:shadowx=2:shadowy=2:enable='{en}'"
                 )
 
-        vf_parts.append("format=yuv420p")
+        vf_parts.append(f"format={VIDEO_PIX_FMT}")
 
         cmd = [
             "ffmpeg", "-y", "-v", "error",
@@ -761,10 +784,11 @@ def cmd_render(args: argparse.Namespace) -> None:
             "-vf", ",".join(vf_parts),
             "-frames:v", str(sh["frames"]),
             "-an", "-sn",
-            "-c:v", "libx264", "-preset", "medium", "-tune", "animation", "-crf", "17",
-            "-profile:v", "high", "-level", "5.1",
+            "-c:v", "libx264", "-preset", VIDEO_PRESET, "-tune", VIDEO_TUNE, "-crf", str(VIDEO_CRF),
+            "-profile:v", VIDEO_PROFILE, "-level", VIDEO_LEVEL,
             "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
-            "-r", "30", "-g", "60", "-bf", "2", "-video_track_timescale", "30000", "-movie_timescale", "30000",
+            "-r", str(VIDEO_FPS), "-g", str(VIDEO_FPS * 2), "-bf", "2",
+            "-video_track_timescale", str(VIDEO_TIMESCALE), "-movie_timescale", str(VIDEO_TIMESCALE),
             "-threads", "1",
             str(clip_out),
         ]
@@ -791,10 +815,10 @@ def cmd_render(args: argparse.Namespace) -> None:
             "-stream_loop", "-1", "-i", str(Path(args.bgm).resolve()),
             "-filter_complex",
             "[1:a]volume=-24dB,highpass=f=60,lowpass=f=12000[bgm];[0:a][bgm]amix=inputs=2:duration=first:dropout_transition=2,loudnorm=I=-14:LRA=2.5:TP=-1.5[aout]",
-            "-map", "[aout]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(audio_final),
+            "-map", "[aout]", "-c:a", AUDIO_CODEC, "-b:a", AUDIO_BITRATE, "-ar", str(AUDIO_SAMPLE_RATE), "-ac", str(AUDIO_CHANNELS), str(audio_final),
         ], timeout=300)
     else:
-        run(["ffmpeg", "-y", "-v", "error", "-i", str(voice_master), "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(audio_final)], timeout=180)
+        run(["ffmpeg", "-y", "-v", "error", "-i", str(voice_master), "-c:a", AUDIO_CODEC, "-b:a", AUDIO_BITRATE, "-ar", str(AUDIO_SAMPLE_RATE), "-ac", str(AUDIO_CHANNELS), str(audio_final)], timeout=180)
 
     _mux_timed_shots(concat_entries, shots, audio_final, out_mp4, vlist)
 
@@ -802,6 +826,7 @@ def cmd_render(args: argparse.Namespace) -> None:
         "status": "rendered",
         "output": str(out_mp4),
         "resolution": f"{out_w}x{out_h}",
+        "res_label": res_choice if res_choice == VIDEO_RES_LABEL else VIDEO_RES_LABEL,
         "subtitles_burned": bool(args.sub_bar),
         "shots": len(shots),
         "duration_sec": round(probe_duration(out_mp4), 2),
@@ -861,11 +886,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_tts.add_argument("--resume", action="store_true", help="Reuse existing synthesized beat wav files if present")
     p_tts.set_defaults(func=cmd_tts)
 
-    p_r = sub.add_parser("render", help="Render ultra-crisp 1440p/1080p 30fps YouTube VP9-ready recap video (no subtitles by default)")
+    p_r = sub.add_parser("render", help="Render crisp Full HD 1080p 30fps H.264 recap video (no subtitles by default)")
     p_r.add_argument("--storyboard", required=True)
     p_r.add_argument("--workdir", required=True)
     p_r.add_argument("--out", required=True)
-    p_r.add_argument("--res", choices=["1440p", "1080p"], default="1440p", help="Output resolution (default 1440p to force YouTube VP9 codec)")
+    p_r.add_argument("--res", choices=["1080p"], default=VIDEO_RES_LABEL, help="Output resolution (canonical Full HD 1920x1080)")
     p_r.add_argument("--hflip", action="store_true", help="Horizontally flip footage (XiaoLin/Ranker/MeoGay style)")
     p_r.add_argument("--sub-bar", action="store_true", help="Optional narrator subtitle bar (disabled by default for clean full-screen anime)")
     p_r.add_argument("--watermark", default="akame review", help="Subtle top-right watermark text (empty to disable)")

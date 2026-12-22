@@ -497,17 +497,31 @@ def _parse_iso(ts: str) -> float:
         return 0.0
 
 
-def should_skip_cron_anime(heal_state: dict[str, Any] | None, anime: str, now_ts: float | None = None) -> tuple[bool, str]:
-    """Circuit-breaker: stop infinite 6h cron loops if the same anime failed >=3 times in 24h."""
+def cron_skip_details(heal_state: dict[str, Any] | None, anime: str, now_ts: float | None = None) -> dict[str, Any]:
+    """Return structured cron anti-loop circuit-breaker decision with exact reopen_at_vn timestamp."""
     key = (anime or "").strip().lower()
     if not key or not isinstance(heal_state, dict):
-        return False, ""
+        return {"skip": False, "count": 0, "reason": "", "reopen_at_vn": "", "reopen_ts": 0.0}
     now = now_ts if now_ts is not None else time.time()
     fail_map = heal_state.get("failure_events") or {}
-    stamps = [float(t) for t in (fail_map.get(key) or []) if now - float(t) <= 86400]
+    stamps = sorted(float(t) for t in (fail_map.get(key) or []) if now - float(t) <= 86400)
     if len(stamps) >= MAX_CRON_FAILS_24H:
-        return True, f"Tạm dừng tự chạy lại '{anime}' vì đã lỗi {len(stamps)} lần trong 24 giờ qua (chống lặp vô hạn)."
-    return False, ""
+        # Circuit breaker reopens when enough old failure stamps age out so count drops below MAX_CRON_FAILS_24H
+        idx_expire = len(stamps) - MAX_CRON_FAILS_24H
+        reopen_ts = stamps[idx_expire] + 86400.0
+        reopen_vn = datetime.fromtimestamp(reopen_ts, TZ_VN).strftime("%H:%M %d/%m/%Y")
+        reason = (
+            f"Tạm dừng tự chạy lại '{anime}' vì đã lỗi {len(stamps)} lần trong 24 giờ qua "
+            f"(chống lặp vô hạn · dự kiến mở lại lúc {reopen_vn})."
+        )
+        return {"skip": True, "count": len(stamps), "reason": reason, "reopen_at_vn": reopen_vn, "reopen_ts": round(reopen_ts, 1)}
+    return {"skip": False, "count": len(stamps), "reason": "", "reopen_at_vn": "", "reopen_ts": 0.0}
+
+
+def should_skip_cron_anime(heal_state: dict[str, Any] | None, anime: str, now_ts: float | None = None) -> tuple[bool, str]:
+    """Circuit-breaker: stop infinite 6h cron loops if the same anime failed >=3 times in 24h."""
+    info = cron_skip_details(heal_state, anime, now_ts=now_ts)
+    return bool(info["skip"]), str(info["reason"])
 
 
 def can_auto_retry(
@@ -623,11 +637,20 @@ def _verify_ghost_unlock(
 
 
 def cmd_preflight(args: argparse.Namespace) -> None:
-    """Fast pre-flight health check & auto-repair before Cloud Server 1 or 2 renders."""
+    """Fast pre-flight health check & auto-repair before Cloud Server 1 or 2 renders.
+
+    Supports `--skip-bins` when invoked before apt-get install (schedule/cron gate check) so
+    missing ffmpeg/ffprobe are NEVER falsely flagged before the install step runs.
+    """
     repaired = repair_json_files(ROOT)
     disk_actions = clean_tmp_disk(keep_workdir=args.workdir or "")
-    bins = {b: bool(shutil.which(b)) for b in ("ffmpeg", "ffprobe", "aria2c")}
-    missing_bins = [k for k, v in bins.items() if not v]
+    skip_bins = bool(getattr(args, "skip_bins", False))
+    if skip_bins:
+        bins = {}
+        missing_bins: list[str] = []
+    else:
+        bins = {b: bool(shutil.which(b)) for b in ("ffmpeg", "ffprobe", "aria2c")}
+        missing_bins = [k for k, v in bins.items() if not v]
 
     req_pub = normalize_private_publish_mode(args.publish_mode)
     eff_pub = req_pub
@@ -647,22 +670,27 @@ def cmd_preflight(args: argparse.Namespace) -> None:
             eff_pub = "preview"
             warnings.append(
                 f"YouTube OAuth đang lỗi ({redact_public(yt_health['error'][:120])}) — tự chuyển sang chế độ xem trước (preview) "
-                "để vẫn giữ video 2K an toàn, không mất công dựng!"
+                "để vẫn giữ video Full HD 1080p an toàn, không mất công dựng!"
             )
 
     skip_cron = False
     skip_reason = ""
+    skip_reopen_vn = ""
     if args.is_cron and args.anime:
         heal_state: dict[str, Any] | None = None
         gh = _GitHubClient(os.environ.get("GITHUB_REPOSITORY", ""), os.environ.get("GITHUB_TOKEN", ""))
         if gh.enabled:
             heal_state, _ = gh.read_json("heal_status.json")
-        skip_cron, skip_reason = should_skip_cron_anime(heal_state, args.anime)
+        cinfo = cron_skip_details(heal_state, args.anime)
+        skip_cron = bool(cinfo["skip"])
+        skip_reason = str(cinfo["reason"])
+        skip_reopen_vn = str(cinfo["reopen_at_vn"])
         if skip_cron:
             warnings.append(skip_reason)
 
     summary = {
         "ok": len(missing_bins) == 0,
+        "bins_checked": not skip_bins,
         "repaired_json": repaired,
         "disk_actions": disk_actions,
         "missing_bins": missing_bins,
@@ -671,6 +699,7 @@ def cmd_preflight(args: argparse.Namespace) -> None:
         "effective_publish_mode": eff_pub,
         "skip_cron": skip_cron,
         "skip_reason": skip_reason,
+        "skip_reopen_at_vn": skip_reopen_vn,
         "warnings": warnings,
     }
     print("[PREFLIGHT]", json.dumps(summary, ensure_ascii=False), flush=True)
@@ -682,6 +711,7 @@ def cmd_preflight(args: argparse.Namespace) -> None:
             fh.write(f"effective_publish_mode={eff_pub}\n")
             fh.write(f"skip_cron={'true' if skip_cron else 'false'}\n")
             fh.write(f"skip_reason={skip_reason.replace(chr(10), ' ')}\n")
+            fh.write(f"skip_reopen_at_vn={skip_reopen_vn}\n")
 
     if missing_bins and not args.soft:
         raise SystemExit(f"Thiếu công cụ bắt buộc: {', '.join(missing_bins)}")
@@ -1248,6 +1278,7 @@ def main() -> None:
     p_pre.add_argument("--anime", default="")
     p_pre.add_argument("--workdir", default="")
     p_pre.add_argument("--is-cron", action="store_true")
+    p_pre.add_argument("--skip-bins", action="store_true", help="Bỏ qua kiểm tra ffmpeg/ffprobe trước bước cài đặt")
     p_pre.add_argument("--soft", action="store_true")
     p_pre.add_argument("--github-output", default="")
     p_pre.set_defaults(func=cmd_preflight)

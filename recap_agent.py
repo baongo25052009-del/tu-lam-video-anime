@@ -372,8 +372,9 @@ def audit_narration_quality(
                 mp4_check["subtitle_streams"] = sub_cnt
                 if sub_cnt > 0:
                     issues.append({"type": "subtitle_present", "detail": f"MP4 chứa {sub_cnt} luồng phụ đề (yêu cầu 0)."})
-                if chk["width"] != 2560 or chk["height"] != 1440:
-                    issues.append({"type": "not_2k_1440p", "detail": f"Độ phân giải {chk['width']}x{chk['height']} khác 2560x1440."})
+                from video_profile import VIDEO_HEIGHT, VIDEO_WIDTH
+                if chk["width"] != VIDEO_WIDTH or chk["height"] != VIDEO_HEIGHT:
+                    issues.append({"type": "not_1080p", "detail": f"Độ phân giải {chk['width']}x{chk['height']} khác {VIDEO_WIDTH}x{VIDEO_HEIGHT}."})
 
     return {
         "passed": len(issues) == 0,
@@ -781,10 +782,11 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
     """0-VND voiceover: uses local Ngọc Huyền 4.0 Anime Pro when installed, else free edge-tts."""
     timed_path = work_dir / "storyboard_timed.json"
     voice_master = work_dir / "voice_master.wav"
+    from local_vision import source_signature
     source = Path(sb["source_video"])
-    stat = source.stat()
+    src_sig = source_signature(source, ep_num, EDIT_VERSION)
     voice_input = hashlib.sha256(json.dumps([
-        EDIT_VERSION, engine, str(source), stat.st_size, stat.st_mtime_ns, [(b.get("text"), b.get("clips"), b.get("is_intro"),
+        EDIT_VERSION, engine, src_sig, [(b.get("text"), b.get("clips"), b.get("is_intro"),
         b.get("flashback")) for b in sb["beats"]]
     ], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     if timed_path.exists() and voice_master.exists() and voice_master.stat().st_size > 1_000_000:
@@ -1109,9 +1111,10 @@ def build_qa_grids(video_mp4: Path, qa_dir: Path, ep_num: int) -> list[Path]:
 
 
 def ai_vision_qa(router: FreeLLMRouter, grids: list[Path], ep_num: int) -> dict[str, Any]:
-    """Ask free Vision LLM (Gemini/Llama4/Ollama-VL) to inspect all 32 rendered frames."""
-    if not router.status()["ready"]:
-        return {"passed": True, "skipped": "no_llm"}
+    """Ask free Vision LLM to inspect rendered frames. NEVER claims passed=True when skipped or errored."""
+    st = router.status()
+    if not st.get("configured"):
+        return {"passed": False, "status": "skipped_no_ai", "skipped": "no_llm", "issues": []}
     prompt = (
         "Hãy soi thật kỹ 2 lưới ảnh (32 khung hình toàn màn hình, không phụ đề) của video tóm tắt anime.\n"
         "Báo lỗi nếu thấy: (1) Logo OP/ED/tên phim chữ Nhật-Hàn giữa màn hình, (2) Cảnh lặp y hệt nhau liên tiếp, "
@@ -1120,11 +1123,16 @@ def ai_vision_qa(router: FreeLLMRouter, grids: list[Path], ep_num: int) -> dict[
     )
     try:
         res, prov = router.generate_json(prompt, images=grids, high_iq=False)
+        if not isinstance(res, dict):
+            return {"passed": False, "status": "error", "error": "Vision QA trả định dạng không hợp lệ", "issues": []}
+        passed_flag = bool(res.get("passed")) and not bool(res.get("issues"))
+        res["passed"] = passed_flag
+        res["status"] = "passed" if passed_flag else "failed"
         res["provider"] = prov
-        print(f"[VISION_QA ep{ep_num:02d}] via {prov}: passed={res.get('passed')} issues={len(res.get('issues') or [])}", flush=True)
+        print(f"[VISION_QA ep{ep_num:02d}] via {prov}: status={res['status']} issues={len(res.get('issues') or [])}", flush=True)
         return res
     except Exception as exc:
-        return {"passed": True, "warning": f"Vision QA skipped: {exc}"}
+        return {"passed": False, "status": "error", "error": f"Vision QA lỗi: {str(exc)[:180]}", "issues": []}
 
 
 def _comparison_frames(path: Path, at: float, count: int, *, until: float | None = None) -> list[Image.Image]:
@@ -1228,12 +1236,13 @@ def render_episode(
     sb = json.loads(timed_sb.read_text(encoding="utf-8"))
     plan = _build_shot_plan(sb)
     eff_intro = intro_title.strip() if intro_title else (str(sb.get("title") or "").strip() if ep_num == 1 else "")
+    from video_profile import VIDEO_RES_LABEL
     cmd = [
         "python3", str(STUDIO_ROOT / "recap_builder.py"), "render",
         "--storyboard", str(timed_sb),
         "--workdir", str(work_dir),
         "--out", str(out_mp4),
-        "--res", "1440p",
+        "--res", VIDEO_RES_LABEL,
         "--watermark", watermark,
         "--workers", "4",
     ]
@@ -1407,16 +1416,66 @@ def assemble_all_in_one(
     ep_start: int = 1,
     ep_end: int | None = None,
 ) -> dict[str, Any]:
+    from video_profile import (
+        RENDER_PROFILE_ID,
+        VIDEO_HEIGHT,
+        VIDEO_TIMESCALE,
+        VIDEO_WIDTH,
+        streams_copy_compatible,
+        transcode_to_canonical_1080p,
+        verify_full_decode,
+    )
+
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    ep_paths = [Path(p).resolve() for p in ep_mp4s]
+    compat = streams_copy_compatible(ep_paths, require_target_1080p=True)
+    normalized_dir: Path | None = None
+    normalized_indices: list[int] = []
+    if not compat["compatible"]:
+        normalized_dir = out_dir / "_concat_norm_1080p"
+        normalized_dir.mkdir(parents=True, exist_ok=True)
+        fixed_paths: list[Path] = []
+        for idx, p in enumerate(ep_paths):
+            if idx in compat["mismatched_indices"]:
+                dst = normalized_dir / f"norm_{idx:03d}_{p.name}"
+                res_tx = transcode_to_canonical_1080p(p, dst)
+                if not res_tx.get("ok"):
+                    raise RuntimeError(f"Không thể chuẩn hóa clip #{idx + 1} ({p.name}) sang 1080p trước khi ghép: {res_tx.get('reason')}")
+                fixed_paths.append(dst.resolve())
+                normalized_indices.append(idx)
+            else:
+                fixed_paths.append(p)
+        ep_paths = fixed_paths
+        compat_after = streams_copy_compatible(ep_paths, require_target_1080p=True)
+        if not compat_after["compatible"]:
+            raise RuntimeError(f"Các tập vẫn không tương thích stream để ghép không mã hóa lại: {compat_after['reason']}")
+
     concat_file = out_dir / "concat.txt"
-    concat_file.write_text("\n".join(f"file '{p.resolve()}'" for p in ep_mp4s), encoding="utf-8")
+    def _esc_concat(p: Path) -> str:
+        return str(p.resolve()).replace("'", "'\\''")
+    concat_file.write_text("\n".join(f"file '{_esc_concat(p)}'" for p in ep_paths) + "\n", encoding="utf-8")
     aio_mp4 = out_dir / f"{slug}_all_in_one.mp4"
-    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(concat_file), "-c", "copy", "-movflags", "+faststart", str(aio_mp4)], timeout=180)
+    run([
+        "ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(concat_file),
+        "-c", "copy", "-sn",
+        "-movie_timescale", str(VIDEO_TIMESCALE), "-video_track_timescale", str(VIDEO_TIMESCALE),
+        "-movflags", "+faststart", str(aio_mp4),
+    ], timeout=300)
+
+    full_chk = verify_full_decode(aio_mp4, expect_1080p=True, min_duration_sec=1.0, timeout=360)
+    if not full_chk.get("ok"):
+        raise RuntimeError(f"Video ghép cuối ({aio_mp4.name}) không đạt kiểm chứng giải mã 1080p: {full_chk.get('reason')}")
+
+    # Clean temporary normalized copies after final MP4 passes full decode
+    if normalized_dir and normalized_dir.exists():
+        shutil.rmtree(normalized_dir, ignore_errors=True)
 
     aio_dur = round(probe_duration(aio_mp4), 2)
     thumb_jpg = out_dir / "thumbnail.jpg"
     thumb_manifest: dict[str, Any] | None = None
 
-    # Pro 3-variant story-driven thumbnail studio (2560x1440 master + 1280x720 YT + 192x108 mobile QA)
+    # Pro 3-variant story-driven thumbnail studio (keep full crisp master + 1280x720 YT + 192x108 mobile QA)
     if router is not None and work_root is not None and work_root.exists():
         try:
             from thumbnail_studio import generate_pro_thumbnails
@@ -1437,10 +1496,11 @@ def assemble_all_in_one(
 
     # Clean fallback if thumbnail_studio couldn't run (full clean 16:9 frame)
     if not thumb_jpg.exists() or thumb_jpg.stat().st_size < 10_000:
-        d1 = probe_duration(ep_mp4s[0])
+        d1 = probe_duration(ep_paths[0] if ep_paths[0].is_file() else aio_mp4)
+        src_for_thumb = ep_paths[0] if ep_paths[0].is_file() else aio_mp4
         run([
             "ffmpeg", "-y", "-v", "error", "-ss", str(round(d1 * 0.45, 1)),
-            "-i", str(ep_mp4s[0]), "-frames:v", "1",
+            "-i", str(src_for_thumb), "-frames:v", "1",
             "-vf", "scale=1280:720:force_original_aspect_ratio=increase:flags=lanczos,crop=1280:720",
             "-q:v", "2", str(thumb_jpg),
         ], timeout=30)
@@ -1451,6 +1511,11 @@ def assemble_all_in_one(
         "thumbnails_manifest": thumb_manifest,
         "duration_sec": aio_dur,
         "episodes": len(ep_mp4s),
+        "resolution": f"{VIDEO_WIDTH}x{VIDEO_HEIGHT}",
+        "render_profile": RENDER_PROFILE_ID,
+        "stream_copy_used": True,
+        "normalized_clip_indices": normalized_indices,
+        "ffprobe": full_chk.get("signature") or {},
     }
 
 
@@ -1730,7 +1795,7 @@ def humanize_error_vi(raw_err: str, step_name: str = "") -> str:
     )):
         return f"Đã dừng{where} vì phiên kết nối YouTube bị lỗi hoặc đã hết hạn. Hãy chạy Agent tự sửa lỗi hoặc cập nhật lại mã YouTube."
     if any(k in low_clean for k in ("uploadlimitexceeded", "quotaexceeded", "exceeded the number of videos")):
-        return f"Đã dừng{where} vì kênh YouTube đã đạt giới hạn đăng video trong ngày (hệ thống tự giữ lại bản dựng 2K)."
+        return f"Đã dừng{where} vì kênh YouTube đã đạt giới hạn đăng video trong ngày (hệ thống tự giữ lại bản dựng Full HD 1080p)."
 
     # Separate 401 auth & 403 permission FIRST — NEVER mask auth errors behind 429!
     if any(k in low_clean for k in ("auth_401", "auth_error", "http 401", "unauthenticated", "api_key_invalid", "api_key_expired")):

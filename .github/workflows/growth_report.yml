@@ -20,10 +20,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Tải mã nguồn
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Cài Python 3.12 (ARM64)
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -49,7 +49,7 @@ jobs:
             --thumb-board /tmp/akame_growth/thumb_192x108_board.jpg
 
       - name: Lưu báo cáo & bảng thumbnail 192x108 (14 ngày)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: akame-growth-report-${{ github.run_id }}
           path: /tmp/akame_growth

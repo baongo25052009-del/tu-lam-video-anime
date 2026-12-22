@@ -28,7 +28,9 @@ class RenderSync(unittest.TestCase):
         streams = probe(target, "-show_streams")["streams"]
         v = next(s for s in streams if s["codec_type"] == "video")
         a = next(s for s in streams if s["codec_type"] == "audio")
-        self.assertEqual((v["width"], v["height"]), (2560, 1440))
+        self.assertEqual((v["width"], v["height"]), (1920, 1080))
+        self.assertEqual(v["pix_fmt"], "yuv420p")
+        self.assertEqual(sum(1 for s in streams if s["codec_type"] == "subtitle"), 0)
         self.assertEqual(int(v["nb_frames"]), total)
         self.assertEqual(v["avg_frame_rate"], "30/1")
         # Check every presentation time, including both sides of each cut.
@@ -38,7 +40,11 @@ class RenderSync(unittest.TestCase):
         self.assertEqual(pts, list(range(0, total*1000, 1000)))
         drift = abs(float(v["duration"])-float(a["duration"]))
         self.assertLessEqual(drift, 1/30)
-        print(f"PASS 2560x1440 @30 | {total}/{total} frames | A/V delta {drift*1000:.2f} ms", flush=True)
+        # Full-file decode verification
+        dec = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(target), "-f", "null", "-"], capture_output=True, text=True, timeout=120)
+        self.assertEqual(dec.returncode, 0, dec.stderr)
+        self.assertEqual((dec.stderr or "").strip(), "")
+        print(f"PASS 1920x1080 @30 | {total}/{total} frames | A/V delta {drift*1000:.2f} ms | full decode OK", flush=True)
 
     def test_long_timeline(self):
         rng = random.Random(11)
@@ -47,8 +53,8 @@ class RenderSync(unittest.TestCase):
             # Deliberately keep millisecond MP4 headers to reproduce accumulated rounding.
             for n in sorted(set(lengths)):
                 path=self.root/f"part {n}.mp4"
-                encode("-f","lavfi","-i",f"smptebars=size=2560x1440:rate=30","-frames:v",n,
-                       "-c:v","libx264","-preset","veryfast","-tune","animation","-threads",2,
+                encode("-f","lavfi","-i",f"smptebars=size=1920x1080:rate=30","-frames:v",n,
+                       "-c:v","libx264","-preset","veryfast","-tune","animation","-pix_fmt","yuv420p","-threads",2,
                        "-bf",2,"-video_track_timescale",30000,"-movie_timescale",1000,path)
             total = sum(lengths)
             audio = self.root/"voice.m4a"

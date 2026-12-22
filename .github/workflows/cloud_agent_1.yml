@@ -51,7 +51,7 @@ jobs:
     timeout-minutes: 330
     steps:
       - name: Tải mã nguồn mới nhất
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Chuẩn bị khóa lưu điểm dừng thống nhất & chế độ riêng tư
         id: prep
@@ -110,17 +110,19 @@ jobs:
           PY
 
       - name: Cài Python 3.12 (ARM64)
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: "pip"
           cache-dependency-path: requirements.txt
 
-      - name: Cài công cụ tải & dựng phim (ffmpeg, aria2)
+      - name: Cài công cụ tải & dựng phim (ffmpeg, aria2) và kiểm tra sau cài đặt
         run: |
           sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure* || true
           sudo apt-get update -qq || true
           sudo apt-get install -y -qq ffmpeg aria2 libsndfile1 fonts-dejavu-core
+          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null && command -v aria2c >/dev/null
+          ffmpeg -version | head -n 1
 
       - name: Cài thư viện giọng đọc Ngọc Huyền & AI
         run: |
@@ -130,7 +132,7 @@ jobs:
       - name: Khôi phục điểm dừng v2 thống nhất (tập hoàn chỉnh, cùng path save/restore)
         id: restore_v2
         if: github.event.inputs.resume == 'true' && steps.prep.outputs.cache_prefix != ''
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: /tmp/akame_cloud1_ckpt
           key: ${{ steps.prep.outputs.cache_range_prefix }}
@@ -141,7 +143,7 @@ jobs:
       - name: Khôi phục bản nháp cục bộ tách biệt (ASR/phân tích/lời kể, không ghi đè tập hoàn chỉnh)
         id: restore_draft
         if: github.event.inputs.resume == 'true' && steps.prep.outputs.draft_cache_prefix != ''
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: /tmp/akame_cloud1_draft
           key: ${{ steps.prep.outputs.draft_cache_range_prefix }}
@@ -152,7 +154,7 @@ jobs:
       - name: Khôi phục chỉ đọc cache cũ để chuyển đổi an toàn (nếu chưa có v2)
         id: restore_legacy
         if: github.event.inputs.resume == 'true' && steps.restore_v2.outputs.cache-hit != 'true' && steps.prep.outputs.legacy_cache_prefix != ''
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: /tmp/akame_cloud1_work
           key: ${{ steps.prep.outputs.legacy_cache_prefix }}
@@ -179,13 +181,16 @@ jobs:
             --anime "$IN_ANIME" \
             --workdir /tmp/akame_cloud1_work
 
-      - name: Chạy Agent Đám Mây 1 (ARM64 4 vCPU · 16GB RAM · Chỉ đăng riêng tư)
+      - name: Chạy Agent Đám Mây 1 (ARM64 4 vCPU · 16GB RAM · Full HD 1080p)
         env:
           PYTHONUNBUFFERED: "1"
           HF_HUB_DISABLE_PROGRESS_BARS: "1"
           AKAME_RESTORED_KEY: ${{ steps.restore_v2.outputs.cache-matched-key }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_BACKUP_KEY_1: ${{ secrets.GEMINI_BACKUP_KEY_1 }}
+          GEMINI_BACKUP_KEY_2: ${{ secrets.GEMINI_BACKUP_KEY_2 }}
+          GEMINI_BACKUP_KEY_3: ${{ secrets.GEMINI_BACKUP_KEY_3 }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -247,10 +252,10 @@ jobs:
             --default-draft-cache-key "${{ steps.prep.outputs.draft_cache_key }}" \
             --min-duration 2.0
 
-      - name: Lưu MP4 xem trước (không đăng YouTube)
+      - name: Lưu MP4 xem trước Full HD 1080p (không đăng YouTube)
         id: upload_preview
         if: always() && (steps.preflight.outputs.effective_publish_mode || steps.prep.outputs.publish_mode) == 'preview' && steps.artifacts_check.outputs.has_paused != 'true' && steps.artifacts_check.outputs.has_preview == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: akame-preview-${{ github.run_id }}
           path: /tmp/akame_pending_publish
@@ -258,10 +263,10 @@ jobs:
           compression-level: 0
           if-no-files-found: error
 
-      - name: Lưu gói cứu hộ video 2K nếu YouTube từ chối hoặc lỗi mạng
+      - name: Lưu gói cứu hộ video Full HD 1080p nếu YouTube từ chối hoặc lỗi mạng
         id: upload_rescue
         if: always() && steps.artifacts_check.outputs.has_rescue == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         continue-on-error: true
         with:
           name: akame-rescue-${{ github.run_id }}
@@ -273,7 +278,7 @@ jobs:
       - name: Lưu điểm dừng tập hoàn chỉnh v2 (chỉ lưu khi >=1 tập MP4 đã kiểm chứng)
         id: save_ckpt
         if: (failure() || steps.artifacts_check.outputs.has_paused == 'true') && steps.artifacts_check.outputs.has_ep_checkpoint == 'true' && steps.artifacts_check.outputs.cache_key != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         continue-on-error: true
         with:
           path: /tmp/akame_cloud1_ckpt
@@ -282,7 +287,7 @@ jobs:
       - name: Kiểm tra đúng khóa tập hoàn chỉnh vừa lưu (không tải lại video)
         id: verify_saved
         if: always() && steps.save_ckpt.outcome == 'success' && steps.artifacts_check.outputs.cache_key != ''
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         continue-on-error: true
         with:
           path: /tmp/akame_cloud1_ckpt
@@ -292,7 +297,7 @@ jobs:
       - name: Lưu bản nháp cục bộ tách biệt (0 tập không làm bẩn cache tập hoàn chỉnh)
         id: save_draft
         if: (failure() || steps.artifacts_check.outputs.has_paused == 'true') && steps.artifacts_check.outputs.has_draft_checkpoint == 'true' && steps.artifacts_check.outputs.draft_cache_key != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         continue-on-error: true
         with:
           path: /tmp/akame_cloud1_draft
@@ -301,7 +306,7 @@ jobs:
       - name: Kiểm tra khóa bản nháp vừa lưu
         id: verify_draft_saved
         if: always() && steps.save_draft.outcome == 'success' && steps.artifacts_check.outputs.draft_cache_key != ''
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         continue-on-error: true
         with:
           path: /tmp/akame_cloud1_draft

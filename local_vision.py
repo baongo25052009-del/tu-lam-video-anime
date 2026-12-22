@@ -55,9 +55,27 @@ def local_cpu_vlm_status() -> dict[str, Any]:
 
 
 def source_signature(video_path: Path, ep_num: int, edit_version: int) -> str:
+    """Content-stable source fingerprint independent of volatile download mtime or runner temp path."""
     p = Path(video_path)
     st = p.stat() if p.is_file() else None
-    raw = f"{p.name}|{st.st_size if st else 0}|{int(st.st_mtime) if st else 0}|ep{int(ep_num)}|v{int(edit_version)}"
+    size = int(st.st_size) if st else 0
+    chunk_digest = "missing"
+    if st and size > 0:
+        h = hashlib.sha256()
+        sample_sz = 65536
+        try:
+            with p.open("rb") as fh:
+                h.update(fh.read(sample_sz))
+                if size > sample_sz * 2:
+                    fh.seek(size // 2)
+                    h.update(fh.read(sample_sz))
+                if size > sample_sz:
+                    fh.seek(max(0, size - sample_sz))
+                    h.update(fh.read(sample_sz))
+            chunk_digest = h.hexdigest()[:16]
+        except Exception:
+            chunk_digest = f"sz{size}"
+    raw = f"{p.name}|{size}|{chunk_digest}|ep{int(ep_num)}|v{int(edit_version)}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
 
 

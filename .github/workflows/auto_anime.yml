@@ -54,12 +54,14 @@ jobs:
     timeout-minutes: 330
     steps:
       - name: Tải mã nguồn mới nhất
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Kiểm tra nhanh chế độ, lịch ngày & khóa điểm dừng thống nhất (5 giây)
         id: gate
         env:
           EV_NAME: ${{ github.event_name }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
           IN_MODE: ${{ github.event.inputs.mode }}
           IN_ANIME: ${{ github.event.inputs.anime }}
           IN_EP_START: ${{ github.event.inputs.ep_start }}
@@ -96,6 +98,7 @@ jobs:
           # P0 Policy: ONLY 'private' (test upload) or 'preview' (MP4 only). Never auto-public/golden_hour.
           default_auto_pub = "private" if auto_upload_cfg else "preview"
           eff_pub = "preview" if (up == "false" or pub_in == "preview") else ("private" if pub_in else default_auto_pub)
+          skipped_notes = []
 
           if ev == "workflow_dispatch" and mode != "check_new_eps":
               out = {
@@ -111,6 +114,16 @@ jobs:
               }
           else:
               from anime_finder import find_new_episode_batch
+              from self_heal import _GitHubClient, cron_skip_details
+
+              heal_state = None
+              if ev == "schedule":
+                  gh = _GitHubClient(os.environ.get("GITHUB_REPOSITORY", ""), os.environ.get("GITHUB_TOKEN", ""))
+                  if gh.enabled:
+                      try:
+                          heal_state, _ = gh.read_json("heal_status.json")
+                      except Exception:
+                          heal_state = None
 
               tr_p = pathlib.Path("tracked_series.json")
               tracked = json.loads(tr_p.read_text(encoding="utf-8")) if tr_p.exists() else []
@@ -132,12 +145,20 @@ jobs:
                   "reason": "Chưa có tập mới và chế độ tự chọn đang chờ.",
               }
 
-              # Never block tracked series solely due to prior warnings (P0 policy)
+              # Never block tracked series solely due to prior warnings (P0 policy).
+              # Keep 24h anti-loop protection PER ANIME on schedule, and advance to next eligible candidate
+              # so a single cooled-down anime (e.g. Firefly Wedding 4 errors/24h) never stalls the whole queue!
               should_check_new = (mode == "check_new_eps") or (auto_upload_cfg and cfg.get("auto_follow_new_eps", True))
               if should_check_new:
                   for entry in tracked:
                       if not entry.get("auto_follow", True) or entry.get("series_full"):
                           continue
+                      if ev == "schedule" and heal_state:
+                          cinfo = cron_skip_details(heal_state, str(entry.get("anime") or ""))
+                          if cinfo["skip"]:
+                              skipped_notes.append(cinfo["reason"])
+                              print(f"[CRON_SKIP_CANDIDATE] {cinfo['reason']} -> chuyển sang ứng viên kế tiếp.", flush=True)
+                              continue
                       try:
                           batch = find_new_episode_batch(entry, max_batch=(ep_cnt if ep_cnt > 0 else 24))
                       except Exception:
@@ -181,6 +202,8 @@ jobs:
                               "auto_upload": True,
                               "reason": f"Tới lịch tự động ({cadence} ngày/lần) — tự chọn phim & đăng test riêng tư.",
                           })
+              if not out["should_run"] and skipped_notes:
+                  out["reason"] = " | ".join(skipped_notes[:2])
 
           source_mode = "links" if out["urls"] else "search"
           u_sha = urls_digest(out["urls"])
@@ -205,6 +228,7 @@ jobs:
               fh.write(f"ep_end={out['ep_end']}\n")
               fh.write(f"auto_upload={'true' if out['auto_upload'] else 'false'}\n")
               fh.write(f"publish_mode={out['publish_mode']}\n")
+              fh.write(f"reason={out['reason'].replace(chr(10), ' ')}\n")
               fh.write(f"cache_prefix={keys['cache_prefix']}\n")
               fh.write(f"cache_range_prefix={keys['cache_range_prefix']}\n")
               fh.write(f"cache_key={keys['cache_key']}\n")
@@ -217,13 +241,13 @@ jobs:
 
       - name: Cài Python 3.12
         if: steps.gate.outputs.should_run == 'true'
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: "pip"
           cache-dependency-path: requirements.txt
 
-      - name: Khám sức khỏe nhanh & chặn vòng lặp lỗi (YouTube · JSON · Cron)
+      - name: Kiểm tra lịch, chống lặp & sức khỏe YouTube (trước khi cài gói)
         id: preflight
         if: steps.gate.outputs.should_run == 'true'
         env:
@@ -245,17 +269,36 @@ jobs:
           fi
           python3 self_heal.py preflight \
             --soft \
+            --skip-bins \
             --publish-mode "${REQ_PUB:-private}" \
             --anime "$IN_ANIME" \
             --workdir /tmp/akame_cloud2_work \
             $CRON_FLAG
 
-      - name: Cài công cụ tải & dựng phim (ffmpeg, aria2)
+      - name: Ghi kết quả bỏ qua lịch vào run_outcomes.json (không gắn nhãn Hoàn thành giả)
+        if: steps.gate.outputs.should_run != 'true' || steps.preflight.outputs.skip_cron == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          SKIP_MSG: ${{ steps.preflight.outputs.skip_reason || steps.gate.outputs.reason }}
+          SKIP_ANIME: ${{ steps.gate.outputs.anime }}
+          SKIP_PUB: ${{ steps.gate.outputs.publish_mode || 'private' }}
+        run: |
+          python3 checkpoint_utils.py record-outcome \
+            --server-id s2 \
+            --anime "$SKIP_ANIME" \
+            --publish-mode "$SKIP_PUB" \
+            --outcome skipped_cron \
+            --summary "$SKIP_MSG"
+
+      - name: Cài công cụ tải & dựng phim (ffmpeg, aria2) và kiểm tra sau cài đặt
         if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true'
         run: |
           sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure* || true
           sudo apt-get update -qq || true
           sudo apt-get install -y -qq ffmpeg aria2 libsndfile1 fonts-dejavu-core
+          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null && command -v aria2c >/dev/null
+          ffmpeg -version | head -n 1
 
       - name: Cài thư viện giọng đọc & AI
         if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true'
@@ -266,7 +309,7 @@ jobs:
       - name: Khôi phục điểm dừng v2 thống nhất (tập hoàn chỉnh, cùng path save/restore)
         id: restore_v2
         if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && github.event.inputs.resume == 'true' && steps.gate.outputs.cache_prefix != ''
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: /tmp/akame_cloud2_ckpt
           key: ${{ steps.gate.outputs.cache_range_prefix }}
@@ -277,7 +320,7 @@ jobs:
       - name: Khôi phục bản nháp cục bộ tách biệt (ASR/phân tích/lời kể, không ghi đè tập hoàn chỉnh)
         id: restore_draft
         if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && github.event.inputs.resume == 'true' && steps.gate.outputs.draft_cache_prefix != ''
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: /tmp/akame_cloud2_draft
           key: ${{ steps.gate.outputs.draft_cache_range_prefix }}
@@ -288,7 +331,7 @@ jobs:
       - name: Khôi phục chỉ đọc cache cũ để chuyển đổi an toàn (nếu chưa có v2)
         id: restore_legacy
         if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && github.event.inputs.resume == 'true' && steps.restore_v2.outputs.cache-hit != 'true' && steps.gate.outputs.legacy_cache_prefix != ''
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: /tmp/akame_cloud2_work
           key: ${{ steps.gate.outputs.legacy_cache_prefix }}
@@ -296,7 +339,7 @@ jobs:
             ${{ steps.gate.outputs.legacy_cache_prefix }}
             ${{ steps.gate.outputs.legacy_cache_prefix_all }}
 
-      - name: Tự chạy A -> Z (Giữ chỗ nguyên tử -> Tải -> Viết -> Đọc Ngọc Huyền -> Dựng 2K -> QA -> Đăng Riêng tư)
+      - name: Tự chạy A -> Z (Giữ chỗ nguyên tử -> Tải -> Viết -> Đọc Ngọc Huyền -> Dựng Full HD 1080p -> QA -> Riêng tư/Xem trước)
         if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true'
         env:
           PYTHONUNBUFFERED: "1"
@@ -304,6 +347,9 @@ jobs:
           AKAME_RESTORED_KEY: ${{ steps.restore_v2.outputs.cache-matched-key }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_BACKUP_KEY_1: ${{ secrets.GEMINI_BACKUP_KEY_1 }}
+          GEMINI_BACKUP_KEY_2: ${{ secrets.GEMINI_BACKUP_KEY_2 }}
+          GEMINI_BACKUP_KEY_3: ${{ secrets.GEMINI_BACKUP_KEY_3 }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -364,10 +410,10 @@ jobs:
             --default-draft-cache-key "${{ steps.gate.outputs.draft_cache_key }}" \
             --min-duration 2.0
 
-      - name: Lưu MP4 xem trước (không đăng YouTube)
+      - name: Lưu MP4 xem trước Full HD 1080p (không đăng YouTube)
         id: upload_preview
         if: always() && steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && (steps.preflight.outputs.effective_publish_mode || steps.gate.outputs.publish_mode) == 'preview' && steps.artifacts_check.outputs.has_paused != 'true' && steps.artifacts_check.outputs.has_preview == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: akame-preview-${{ github.run_id }}
           path: /tmp/akame_pending_publish
@@ -375,10 +421,10 @@ jobs:
           compression-level: 0
           if-no-files-found: error
 
-      - name: Lưu gói cứu hộ video 2K nếu YouTube từ chối hoặc lỗi mạng
+      - name: Lưu gói cứu hộ video Full HD 1080p nếu YouTube từ chối hoặc lỗi mạng
         id: upload_rescue
         if: always() && steps.gate.outputs.should_run == 'true' && steps.artifacts_check.outputs.has_rescue == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         continue-on-error: true
         with:
           name: akame-rescue-${{ github.run_id }}
@@ -390,7 +436,7 @@ jobs:
       - name: Lưu điểm dừng tập hoàn chỉnh v2 (chỉ lưu khi >=1 tập MP4 đã kiểm chứng)
         id: save_ckpt
         if: (failure() || steps.artifacts_check.outputs.has_paused == 'true') && steps.gate.outputs.should_run == 'true' && steps.artifacts_check.outputs.has_ep_checkpoint == 'true' && steps.artifacts_check.outputs.cache_key != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         continue-on-error: true
         with:
           path: /tmp/akame_cloud2_ckpt
@@ -399,7 +445,7 @@ jobs:
       - name: Kiểm tra đúng khóa tập hoàn chỉnh vừa lưu (không tải lại video)
         id: verify_saved
         if: always() && steps.save_ckpt.outcome == 'success' && steps.artifacts_check.outputs.cache_key != ''
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         continue-on-error: true
         with:
           path: /tmp/akame_cloud2_ckpt
@@ -409,7 +455,7 @@ jobs:
       - name: Lưu bản nháp cục bộ tách biệt (0 tập không làm bẩn cache tập hoàn chỉnh)
         id: save_draft
         if: (failure() || steps.artifacts_check.outputs.has_paused == 'true') && steps.gate.outputs.should_run == 'true' && steps.artifacts_check.outputs.has_draft_checkpoint == 'true' && steps.artifacts_check.outputs.draft_cache_key != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         continue-on-error: true
         with:
           path: /tmp/akame_cloud2_draft
@@ -418,7 +464,7 @@ jobs:
       - name: Kiểm tra khóa bản nháp vừa lưu
         id: verify_draft_saved
         if: always() && steps.save_draft.outcome == 'success' && steps.artifacts_check.outputs.draft_cache_key != ''
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         continue-on-error: true
         with:
           path: /tmp/akame_cloud2_draft

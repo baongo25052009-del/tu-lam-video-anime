@@ -880,7 +880,7 @@ class AutoAnimeEngine:
                         start, length, title = {
                             "voice": (.40, .18, "Đọc lời kể"),
                             "scene": (.59, .20, "Khớp hình với lời"),
-                            "render": (.80, .14, "Xuất cảnh 2K"),
+                            "render": (.80, .14, "Xuất cảnh Full HD 1080p"),
                         }[stage]
                         self._log(f"{title} · {done}/{total} · tập {idx}/{total_eps}",
                                   step=4 if stage=="voice" else 5, ep_now=idx,
@@ -888,7 +888,7 @@ class AutoAnimeEngine:
                     synth_voice(idx, sb, ep_work, engine="auto", progress=progress)
 
                     self._check_stop()
-                    self._log(f"Đang cắt ghép dựng hình 2K tập {idx}/{total_eps}...", step=5, percent=base_pct + int(span * 0.80), ep_now=idx)
+                    self._log(f"Đang cắt ghép dựng hình Full HD 1080p tập {idx}/{total_eps}...", step=5, percent=base_pct + int(span * 0.80), ep_now=idx)
                     render_episode(idx, ep_work, ep_mp4, watermark=cfg.get("watermark", "akame review"),
                                    progress=lambda done,total: progress("render", done, total))
 

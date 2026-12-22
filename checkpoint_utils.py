@@ -24,6 +24,13 @@ from pathlib import Path
 from typing import Any
 
 from job_coordinator import canonical_series_key
+from video_profile import (
+    MIGRATABLE_LEGACY_RESOLUTIONS,
+    RENDER_PROFILE_ID,
+    VIDEO_HEIGHT,
+    VIDEO_WIDTH,
+    transcode_to_canonical_1080p,
+)
 
 TZ_VN = timezone(timedelta(hours=7))
 EDIT_VERSION = 7
@@ -50,7 +57,7 @@ def stable_checkpoint_id(
     *,
     source_mode: str = "search",
     urls_sha: str = "",
-    edit_version: int = 7,
+    edit_version: int = EDIT_VERSION,
     anilist_id: int | None = None,
     series_key: str = "",
 ) -> str:
@@ -88,7 +95,7 @@ def build_cache_keys(
     ep_end: int | str,
     source_mode: str = "search",
     urls_sha: str = "",
-    edit_version: int = 7,
+    edit_version: int = EDIT_VERSION,
     anilist_id: int | None = None,
     series_key: str = "",
     run_id: str = "0",
@@ -131,12 +138,18 @@ def stable_upload_marker(
     *,
     source_mode: str = "search",
     urls_sha: str = "",
-    edit_version: int = 7,
+    edit_version: int = EDIT_VERSION,
+    render_profile: str = "",
 ) -> str:
-    """Durable build ID identical across retries and server switches (NEVER includes owner_run_id)."""
+    """Durable anti-duplicate YouTube upload build ID decoupled from render resolution/version & run_id.
+
+    Switching render profile (e.g. 2K 1440p -> Full HD 1080p) or edit_version MUST NOT change
+    the upload marker for the same series + episode range + source, preventing duplicate uploads.
+    """
+    _ = (edit_version, render_profile)
     eps_norm = ",".join(str(int(e)) for e in sorted({int(e) for e in done_eps if int(e) >= 1}))
     sm = (source_mode or "search").strip().lower()
-    raw = f"upv1|{series_key}|{eps_norm}|{sm}|{urls_sha if sm == 'links' else ''}|ev{int(edit_version)}"
+    raw = f"upv2|{series_key}|{eps_norm}|{sm}|{urls_sha if sm == 'links' else ''}"
     return "b" + hashlib.sha256(raw.encode("utf-8")).hexdigest()[:20]
 
 
@@ -488,6 +501,8 @@ def verify_checkpoint_dir(
     allowed_eps = set(selected_eps) if selected_eps else None
     ep_hashes = data.get("episode_hashes") if isinstance(data.get("episode_hashes"), dict) else {}
     verified_eps: list[int] = []
+    legacy_2k_eps: list[int] = []
+    episode_resolutions: dict[int, str] = {}
     rejected_eps: dict[int, str] = {}
     out_dir = ckpt_dir / "out"
     for ep in sorted({int(e) for e in data.get("done_eps", []) if re.fullmatch(r"[1-9][0-9]{0,5}", str(e))}):
@@ -508,6 +523,10 @@ def verify_checkpoint_dir(
             if actual_sha != expected_sha:
                 rejected_eps[ep] = "SHA-256 MP4 không khớp mốc lưu (nghi hỏng/bị sửa)"
                 continue
+        w, h = int(chk.get("width") or 0), int(chk.get("height") or 0)
+        episode_resolutions[ep] = f"{w}x{h}"
+        if (w, h) in MIGRATABLE_LEGACY_RESOLUTIONS:
+            legacy_2k_eps.append(ep)
         verified_eps.append(ep)
 
     draft_eps: list[int] = []
@@ -528,12 +547,84 @@ def verify_checkpoint_dir(
         "has_drafts": has_drafts,
         "checkpoint_kind": ckpt_kind,
         "done_eps": verified_eps,
+        "legacy_2k_eps": sorted(legacy_2k_eps),
+        "needs_1080p_migration": len(legacy_2k_eps) > 0,
+        "episode_resolutions": episode_resolutions,
         "draft_eps": sorted(draft_eps),
         "rejected_eps": rejected_eps,
         "manifest": data,
         "reason": "" if verified_eps else (
             f"Các tập trong mốc lưu không vượt qua kiểm tra toàn vẹn: {rejected_eps}" if rejected_eps else "Chưa có tập hoàn tất hợp lệ"
         ),
+    }
+
+
+def migrate_checkpoint_2k_to_1080p(
+    ckpt_dir: Path,
+    *,
+    episodes: list[int],
+    proj_dir: Path | None = None,
+    progress_cb: Any = None,
+) -> dict[str, Any]:
+    """Safely convert valid legacy 2560x1440 checkpoint MP4s once to canonical 1920x1080.
+
+    Preserves all drafts/scripts/TTS/voice files in work/, updates episode_hashes + render_profile
+    atomically in checkpoint_manifest.json, and mirrors migrated 1080p MP4s into proj_dir if given.
+    """
+    ckpt_dir = Path(ckpt_dir)
+    out_dir = ckpt_dir / "out"
+    mf_path = ckpt_dir / "checkpoint_manifest.json"
+    migrated: list[int] = []
+    failed: dict[int, str] = {}
+    new_hashes: dict[str, str] = {}
+
+    for idx, ep in enumerate(sorted(set(int(e) for e in episodes)), 1):
+        mp4 = out_dir / f"ep{ep:02d}_final.mp4"
+        if not mp4.is_file():
+            failed[ep] = "Không tìm thấy tệp tập cần chuyển 1080p"
+            continue
+        if callable(progress_cb):
+            try:
+                progress_cb(ep, idx, len(episodes))
+            except Exception:
+                pass
+        res = transcode_to_canonical_1080p(mp4, mp4)
+        if not res.get("ok"):
+            failed[ep] = str(res.get("reason") or "Chuyển 1080p thất bại")
+            continue
+        try:
+            new_hashes[str(ep)] = file_sha256(mp4)
+        except Exception as exc:
+            failed[ep] = f"Không tính được SHA-256 sau chuyển đổi: {exc}"
+            continue
+        if proj_dir is not None:
+            _copy_if_newer(mp4, Path(proj_dir) / "out" / mp4.name)
+        migrated.append(ep)
+
+    if migrated and mf_path.is_file():
+        try:
+            mf = json.loads(mf_path.read_text(encoding="utf-8"))
+            if isinstance(mf, dict):
+                hashes = mf.get("episode_hashes") if isinstance(mf.get("episode_hashes"), dict) else {}
+                hashes.update(new_hashes)
+                mf["episode_hashes"] = hashes
+                mf["render_profile"] = RENDER_PROFILE_ID
+                mf["resolution"] = f"{VIDEO_WIDTH}x{VIDEO_HEIGHT}"
+                mf["migrated_2k_to_1080p_eps"] = sorted(set(mf.get("migrated_2k_to_1080p_eps") or []).union(migrated))
+                mf["saved_at"] = _vn_now_str()
+                tmp = mf_path.with_suffix(".json.tmp")
+                tmp.write_text(json.dumps(mf, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                tmp.replace(mf_path)
+                if proj_dir is not None:
+                    _copy_if_newer(mf_path, Path(proj_dir) / "checkpoint_manifest.json")
+        except Exception:
+            pass
+
+    return {
+        "ok": len(failed) == 0,
+        "migrated_eps": sorted(migrated),
+        "failed_eps": failed,
+        "render_profile": RENDER_PROFILE_ID,
     }
 
 
@@ -786,6 +877,101 @@ def inspect_run_outputs(
     }
 
 
+def record_run_outcome(
+    *,
+    run_id: str,
+    run_attempt: str = "1",
+    server_id: str = "s2",
+    anime: str = "",
+    publish_mode: str = "private",
+    outcome: str = "error",
+    summary: str = "",
+    done_eps: list[int] | None = None,
+    total_eps: int = 0,
+    artifact_verified: bool | None = None,
+    checkpoint_verified: bool | None = None,
+    repo: str = "",
+    token: str = "",
+    store: Any = None,
+) -> dict[str, Any]:
+    """Durably persist true business outcome per (run_id, run_attempt) in `run_outcomes.json` on `s2-status`.
+
+    Prevents UI history badges from mislabeling paused (`waiting_llm` / `checkpoint_paused`) or
+    `skipped_cron` GitHub Actions runs as 'Hoàn thành' merely because workflow exit code was 0.
+    """
+    rid = str(run_id or "").strip()
+    if not rid:
+        return {"recorded": False, "reason": "missing_run_id"}
+    att = str(run_attempt or "1").strip() or "1"
+    entry_key = f"{rid}:{att}"
+    now_vn = _vn_now_str()
+    entry: dict[str, Any] = {
+        "run_id": rid,
+        "run_attempt": att,
+        "server_id": str(server_id or "s2"),
+        "anime": str(anime or ""),
+        "publish_mode": str(publish_mode or "private"),
+        "outcome": str(outcome or "error"),
+        "summary": str(summary or "")[:360],
+        "done_eps": sorted({int(e) for e in (done_eps or []) if int(e) >= 1}),
+        "total_eps": int(total_eps or 0),
+        "updated_at_vn": now_vn,
+        "updated_ts": round(datetime.now(TZ_VN).timestamp(), 1),
+    }
+    if artifact_verified is not None:
+        entry["artifact_verified"] = bool(artifact_verified)
+    if checkpoint_verified is not None:
+        entry["checkpoint_verified"] = bool(checkpoint_verified)
+
+    if store is None:
+        eff_repo = str(repo or os.environ.get("GITHUB_REPOSITORY", "")).strip()
+        eff_token = str(token or os.environ.get("GITHUB_TOKEN", "")).strip()
+        if not eff_repo or not eff_token:
+            return {"recorded": False, "reason": "offline_no_token", "entry": entry}
+        from job_coordinator import GitHubCASStore
+        store = GitHubCASStore(eff_repo, eff_token, branch="s2-status", rel_path="run_outcomes.json")
+
+    from job_coordinator import CASConflictError
+    for attempt_i in range(4):
+        try:
+            doc, sha = store.read()
+            if not isinstance(doc, dict):
+                doc = {}
+            if getattr(store, "rel_path", "run_outcomes.json") != "run_outcomes.json" or (
+                "runs" not in doc and ("percent" in doc or "publish_mode" in doc)
+            ):
+                return {"recorded": False, "reason": "non_outcomes_store", "entry": entry}
+            runs_map = doc.get("runs") if isinstance(doc.get("runs"), dict) else {}
+            prev = runs_map.get(entry_key) if isinstance(runs_map.get(entry_key), dict) else {}
+            merged = {**prev, **{k: v for k, v in entry.items() if v != "" or k not in prev}}
+            # Preserve non-empty summary/anime and update explicit flags
+            if entry.get("summary"):
+                merged["summary"] = entry["summary"]
+            if entry.get("anime"):
+                merged["anime"] = entry["anime"]
+            merged["outcome"] = entry["outcome"]
+            merged["updated_at_vn"] = now_vn
+            merged["updated_ts"] = entry["updated_ts"]
+            if artifact_verified is not None:
+                merged["artifact_verified"] = bool(artifact_verified)
+            if checkpoint_verified is not None:
+                merged["checkpoint_verified"] = bool(checkpoint_verified)
+            runs_map[entry_key] = merged
+            # Cap to latest 80 outcomes to keep status branch lean
+            if len(runs_map) > 80:
+                ordered = sorted(runs_map.items(), key=lambda kv: float((kv[1] or {}).get("updated_ts") or 0.0), reverse=True)
+                runs_map = dict(ordered[:80])
+            new_doc = {"version": 1, "updated_at": now_vn, "runs": runs_map}
+            store.cas_write(new_doc, sha, message=f"outcome {entry_key} -> {entry['outcome']}")
+            return {"recorded": True, "key": entry_key, "entry": merged}
+        except CASConflictError:
+            if attempt_i == 3:
+                return {"recorded": False, "reason": "cas_conflict", "entry": entry}
+        except Exception as exc:
+            return {"recorded": False, "reason": str(exc)[:160], "entry": entry}
+    return {"recorded": False, "reason": "unknown", "entry": entry}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Akame Studio Checkpoint & Artifact CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -803,6 +989,16 @@ def main() -> None:
     p_ver = sub.add_parser("verify-mp4")
     p_ver.add_argument("path")
     p_ver.add_argument("--min-duration", type=float, default=2.0)
+
+    p_out = sub.add_parser("record-outcome")
+    p_out.add_argument("--run-id", default=os.environ.get("GITHUB_RUN_ID", ""))
+    p_out.add_argument("--run-attempt", default=os.environ.get("GITHUB_RUN_ATTEMPT", "1"))
+    p_out.add_argument("--server-id", default="s2")
+    p_out.add_argument("--anime", default="")
+    p_out.add_argument("--publish-mode", default="private")
+    p_out.add_argument("--outcome", required=True)
+    p_out.add_argument("--summary", default="")
+    p_out.add_argument("--total-eps", type=int, default=0)
 
     args = ap.parse_args()
     if args.cmd == "inspect-artifacts":
@@ -835,6 +1031,18 @@ def main() -> None:
         res = verify_mp4_integrity(Path(args.path), min_duration_sec=args.min_duration)
         print(json.dumps(res, ensure_ascii=False))
         raise SystemExit(0 if res["ok"] else 1)
+    elif args.cmd == "record-outcome":
+        res = record_run_outcome(
+            run_id=args.run_id,
+            run_attempt=args.run_attempt,
+            server_id=args.server_id,
+            anime=args.anime,
+            publish_mode=args.publish_mode,
+            outcome=args.outcome,
+            summary=args.summary,
+            total_eps=args.total_eps,
+        )
+        print("[RUN_OUTCOME]", json.dumps(res, ensure_ascii=False), flush=True)
 
 
 if __name__ == "__main__":

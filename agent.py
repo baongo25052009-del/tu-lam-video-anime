@@ -198,12 +198,15 @@ class _CloudStatusReporter:
         self.run_id = os.environ.get("GITHUB_RUN_ID", "").strip()
         self.branch = "s2-status"
         self.status_file = status_file.strip().lstrip("/") or "s2_status.json"
+        self.server_id = "s1" if "s1" in self.status_file.lower() else "s2"
+        self.slot_tag = self.server_id.upper()
         self._file_sha: str | None = None
         self._branch_ready = False
         now = datetime.now(self.tz).strftime("%H:%M %d/%m/%Y")
         sel_end = ep_end if ep_end is not None else (ep_start + max(1, total_eps) - 1)
         self.state: dict = {
             "status": "running",
+            "phase": "init",
             "run_id": self.run_id,
             "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", "1"),
             "anime": anime or "Đang tự chọn phim hot nhất...",
@@ -211,6 +214,8 @@ class _CloudStatusReporter:
             "step_name": STEPS_VI[0],
             "current_ep": 0,
             "completed_eps": 0,
+            "verified_cached_eps": 0,
+            "newly_built_eps": 0,
             "total_eps": total_eps,
             "selected_start": ep_start,
             "selected_end": sel_end,
@@ -222,6 +227,9 @@ class _CloudStatusReporter:
             "publish_mode": publish_mode,
             "resumable": False,
             "percent": 2,
+            "avg_ep_sec": None,
+            "eta_sec": None,
+            "render_started_ts": None,
             "message": "Máy chủ đám mây 24/7 đã khởi động xong, bắt đầu xử lý...",
             "started_at": now,
             "updated_at": now,
@@ -341,6 +349,7 @@ class _CloudStatusReporter:
         found_eps: list[int] | None = None,
         missing_eps: list[int] | None = None,
         status: str | None = None,
+        phase: str | None = None,
         error: str | None = None,
         error_summary: str | None = None,
         error_detail: str | None = None,
@@ -382,6 +391,8 @@ class _CloudStatusReporter:
                     self.state["percent"] = max(prev_pct, cand_pct)
             if ep_now is not None:
                 self.state["current_ep"] = ep_now
+            if phase is not None:
+                self.state["phase"] = phase
             if status is not None:
                 self.state["status"] = status
             if error is not None:
@@ -405,8 +416,35 @@ class _CloudStatusReporter:
             self.state["logs"].append(f"[{now.strftime('%H:%M:%S')}] {safe_msg}")
             if len(self.state["logs"]) > 40:
                 del self.state["logs"][:-40]
-            print(f"[S2 {self.state['percent']:3d}%] {safe_msg}", flush=True)
+            print(f"[{self.slot_tag} {self.state['percent']:3d}%] {safe_msg}", flush=True)
             self._push_locked()
+            if status in ("done", "waiting_llm", "checkpoint_paused", "error") and self.run_id and self.token and self.repo:
+                try:
+                    from checkpoint_utils import record_run_outcome
+                    pm = str(self.state.get("publish_mode") or "private")
+                    if status == "done":
+                        oc = "completed_preview" if pm == "preview" else "completed_published"
+                    elif status == "error" and "từ chối" in safe_msg.lower():
+                        oc = "rejected"
+                    else:
+                        oc = status
+                    record_run_outcome(
+                        run_id=self.run_id,
+                        run_attempt=str(self.state.get("run_attempt") or "1"),
+                        server_id=self.server_id,
+                        anime=str(self.state.get("anime") or ""),
+                        publish_mode=pm,
+                        outcome=oc,
+                        summary=str(self.state.get("error_summary") or safe_msg),
+                        done_eps=list(self.state.get("done_eps") or []),
+                        total_eps=int(self.state.get("total_eps") or 0),
+                        artifact_verified=self.state.get("preview_artifact_verified") if pm == "preview" else None,
+                        checkpoint_verified=self.state.get("checkpoint_verified"),
+                        repo=self.repo,
+                        token=self.token,
+                    )
+                except Exception:
+                    pass
 
 
 _SECRET_PATTERNS = (
@@ -917,11 +955,13 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 rep.update(f"Trùng hàng chờ: {acq.reason}", step=1, percent=0, status="error", error=acq.reason, error_summary=acq.reason)
                 raise RuntimeError(acq.reason)
             active_lease = acq.lease
+            mode_note = "chế độ xem trước MP4 (không upload)" if pub_mode == "preview" else "chế độ chỉ đăng riêng tư"
             rep.update(
-                f"Đã giữ chỗ {anime_name} (tập {ep_start}–{ep_end or 'hết'}) — chế độ chỉ đăng riêng tư.",
+                f"Đã giữ chỗ {anime_name} (tập {ep_start}–{ep_end or 'hết'}) — {mode_note}.",
                 step=1, percent=7, anime=anime_name,
                 total_eps=(ep_end - ep_start + 1 if ep_end >= ep_start else 0),
                 selected_start=ep_start, selected_end=ep_end, series_total_eps=series_total_eps,
+                phase="init",
             )
 
         if pre_info.get("alt_search"):
@@ -940,6 +980,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
         from checkpoint_utils import (
             build_cache_keys,
+            migrate_checkpoint_2k_to_1080p,
             migrate_legacy_checkpoint,
             restore_ckpt_into_proj,
             restore_draft_into_proj,
@@ -1047,6 +1088,28 @@ def cmd_auto(args: argparse.Namespace) -> None:
         if ckpt_check.get("manifest"):
             restore_ckpt_into_proj(ckpt_dir, proj, verified=valid_cached_eps, selected=set(selected_eps))
 
+        # One-time verified migration of legacy 2K (2560x1440) checkpoint episodes -> Full HD 1920x1080
+        legacy_2k_eps = list(ckpt_check.get("legacy_2k_eps") or [])
+        if legacy_2k_eps:
+            rep.update(
+                f"Đang chuẩn hóa 1 lần {len(legacy_2k_eps)} tập cũ từ 2K sang Full HD 1080p (giữ nguyên bản nháp/lời kể)...",
+                step=1, percent=7, phase="migrating_1080p",
+            )
+            mig_1080 = migrate_checkpoint_2k_to_1080p(
+                ckpt_dir,
+                episodes=legacy_2k_eps,
+                proj_dir=proj,
+                progress_cb=lambda ep, idx, tot: rep.update(
+                    f"Đang chuyển mốc tập {ep} từ 2K sang Full HD 1080p ({idx}/{tot})...",
+                    step=1, percent=7, ep_now=ep, phase="migrating_1080p",
+                ),
+            )
+            if mig_1080.get("migrated_eps"):
+                print(f"[CKPT_1080P_MIGRATE] Đã chuyển đổi & xác minh 1080p cho các tập: {mig_1080['migrated_eps']}", flush=True)
+            for bad_ep, why in (mig_1080.get("failed_eps") or {}).items():
+                print(f"[CKPT_1080P_WARN] Bỏ tập {bad_ep} khỏi mốc lưu để dựng lại 1080p ({why})", flush=True)
+                valid_cached_eps.discard(int(bad_ep))
+
         # Also restore verified partial draft/ASR/segment_analysis from isolated draft_dir (never overwrites completed eps)
         draft_check = verify_draft_dir(
             draft_dir,
@@ -1064,11 +1127,26 @@ def cmd_auto(args: argparse.Namespace) -> None:
         unfinished = [e for e in selected_eps if e not in valid_cached_eps]
         rep.state["done_eps"] = sorted(valid_cached_eps)
         rep.state["completed_eps"] = len(valid_cached_eps)
+        rep.state["verified_cached_eps"] = len(valid_cached_eps)
         rep.state["restored_draft_eps"] = restored_draft_eps
-        # Do not block a render which already has its script or only needs assembly.
-        first = work_root / f"ep{unfinished[0]:02d}" if unfinished else None
-        if first and not any((first / name).is_file() for name in ("storyboard.json", "storyboard_draft.json")):
-            rep.update("Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…", step=1, percent=7)
+
+        def _ep_needs_ai(ep_num: int) -> bool:
+            """Return True unless a complete scene-matched storyboard_timed.json already exists."""
+            ep_d = work_root / f"ep{ep_num:02d}"
+            timed_f = ep_d / "storyboard_timed.json"
+            if timed_f.is_file():
+                try:
+                    td = json.loads(timed_f.read_text(encoding="utf-8"))
+                    beats = td.get("beats") if isinstance(td, dict) else []
+                    if beats and all(b.get("clips") for b in beats) and (ep_d / "voice_master.wav").is_file():
+                        return False
+                except Exception:
+                    pass
+            # Note: having only storyboard_draft.json or un-matched storyboard.json STILL requires AI!
+            return True
+
+        if unfinished and any(_ep_needs_ai(e) for e in unfinished):
+            rep.update("Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…", step=1, percent=7, phase="preflight")
             health = router.probe_health(live_probe=True, need_vision=True)
             if not health["available"]:
                 h_state = str(health.get("state") or "configured_unverified")
@@ -1107,13 +1185,28 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     "resumable": previous_verified,
                 })
                 rep.update(
-                    summary, step=1, percent=7, status="waiting_llm",
+                    summary, step=1, percent=7, status="waiting_llm", phase="waiting_llm",
                     error_summary=summary, error_detail=health.get("detail", ""),
                 )
                 return
 
         raw_by_ep: dict[int, Path] = {}
         missing_eps: list[int] = []
+        for ep in valid_cached_eps:
+            raw_by_ep[ep] = raw_dir / f"ep{ep:02d}.cached"
+
+        done_dl = len(valid_cached_eps)
+        dl_batch_size = max(1, min(6, int(os.environ.get("AKAME_DL_BATCH_SIZE", "3") or "3")))
+
+        def _on_ep(ep_num: int, p: Path, _n_eps: int = max(1, len(selected_eps))) -> None:
+            nonlocal done_dl
+            done_dl += 1
+            mb = p.stat().st_size / (1024 * 1024)
+            rep.update(
+                f"Đã tải xong tập {ep_num} ({mb:.0f} MB) — nguồn sẵn sàng {done_dl}/{_n_eps} tập.",
+                step=1, percent=max(int(rep.state.get("percent") or 8), 8 + int(12 * done_dl / _n_eps)),
+                ep_now=ep_num, downloaded_eps=done_dl, phase="downloading",
+            )
 
         if raw_urls:
             for idx, u in enumerate(raw_urls, 1):
@@ -1123,7 +1216,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     continue
                 rep.update(
                     f"Đang tải tập {actual_ep} từ link tay ({idx}/{len(raw_urls)})...",
-                    step=1, percent=7 + int(13 * (idx - 1) / len(raw_urls)), ep_now=actual_ep,
+                    step=1, percent=7 + int(13 * (idx - 1) / len(raw_urls)), ep_now=actual_ep, phase="downloading",
                 )
                 dl = download_web_url(u, raw_dir / f"_u{actual_ep:02d}")
                 if not dl:
@@ -1132,50 +1225,79 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 dst = raw_dir / f"ep{actual_ep:02d}{src.suffix.lower()}"
                 src.replace(dst)
                 raw_by_ep[actual_ep] = dst
-                rep.state["downloaded_eps"] = len(raw_by_ep)
-            found_eps = sorted(raw_by_ep.keys())
+                done_dl = len(raw_by_ep)
+                rep.state["downloaded_eps"] = done_dl
+            planned_eps = sorted(raw_by_ep.keys())
         else:
-            eps_to_dl = [e for e in selected_eps if e not in valid_cached_eps]
-            done_dl = len(valid_cached_eps)
+            planned_eps = list(selected_eps)
+
+        def _ensure_ep_downloaded(target_ep: int) -> Path | None:
+            """Rolling on-demand download: fetches partial-draft ep first (batch=1) and subsequent eps in bounded batches."""
+            if target_ep in raw_by_ep:
+                return raw_by_ep[target_ep]
+            if target_ep in missing_eps:
+                return None
+            remaining_unfetched = [
+                e for e in planned_eps
+                if e >= target_ep and e not in raw_by_ep and e not in missing_eps
+            ]
+            if not remaining_unfetched:
+                return None
+            # If resuming an episode with a restored draft (e.g. ep06), download ONLY that 1 episode first
+            # so we finish/verify the draft before spending bandwidth on 6+ later episodes!
+            win_sz = 1 if target_ep in restored_draft_eps else dl_batch_size
+            batch = remaining_unfetched[:win_sz]
             rep.update(
-                f"Đang tải song song {len(eps_to_dl)} tập cần dựng (đã xác minh {done_dl} tập từ mốc lưu)...",
-                step=1, percent=8, ep_now=selected_eps[0],
-                total_eps=len(selected_eps),
+                f"Đang tải cuốn chiếu {len(batch)} tập ({_format_ep_ranges(batch)}) — đã có {len(valid_cached_eps)} tập từ mốc lưu...",
+                step=1, percent=max(int(rep.state.get("percent") or 8), 10),
+                ep_now=batch[0], total_eps=len(planned_eps),
                 selected_start=ep_start, selected_end=ep_end, series_total_eps=series_total_eps,
+                phase="downloading",
             )
+            batch_missing: list[int] = []
+            dl_paths = auto_download_episodes(
+                search_name, batch, raw_dir, max_workers=min(3, len(batch)),
+                on_ep_done=_on_ep, missing_out=batch_missing, alt_names=alt_names,
+            )
+            for p in dl_paths:
+                m_ep = re.search(r"ep(\d+)", p.stem, re.I)
+                if m_ep:
+                    raw_by_ep[int(m_ep.group(1))] = p
+            for bm in batch_missing:
+                if bm not in missing_eps:
+                    missing_eps.append(bm)
+            for b_ep in batch:
+                if b_ep not in raw_by_ep and b_ep not in missing_eps:
+                    missing_eps.append(b_ep)
+            missing_eps.sort()
+            found_now = sorted(raw_by_ep.keys())
+            rep.state["found_eps"] = found_now
+            rep.state["missing_eps"] = list(missing_eps)
+            rep.state["downloaded_eps"] = len(found_now)
+            rep.state["source_verified"] = True
+            return raw_by_ep.get(target_ep)
 
-            def _on_ep(ep_num: int, p: Path, _n_eps: int = max(1, len(selected_eps))) -> None:
-                nonlocal done_dl
-                done_dl += 1
-                mb = p.stat().st_size / (1024 * 1024)
-                rep.update(
-                    f"Đã tải xong tập {ep_num} ({mb:.0f} MB) — hoàn thành {done_dl}/{_n_eps} tập.",
-                    step=1, percent=8 + int(12 * done_dl / _n_eps), ep_now=ep_num, downloaded_eps=done_dl,
-                )
+        # Prime the very first unfinished episode so source_verified is true before entering the loop
+        if unfinished and not raw_urls:
+            _ensure_ep_downloaded(unfinished[0])
+        elif not unfinished:
+            rep.state["found_eps"] = sorted(raw_by_ep.keys())
+            rep.state["downloaded_eps"] = len(raw_by_ep)
+            rep.state["source_verified"] = True
 
-            if eps_to_dl:
-                dl_paths = auto_download_episodes(
-                    search_name, eps_to_dl, raw_dir, max_workers=3,
-                    on_ep_done=_on_ep, missing_out=missing_eps, alt_names=alt_names,
-                )
-                for p in dl_paths:
-                    m_ep = re.search(r"ep(\d+)", p.stem, re.I)
-                    if m_ep:
-                        raw_by_ep[int(m_ep.group(1))] = p
-            for ep in valid_cached_eps:
-                raw_by_ep.setdefault(ep, raw_dir / f"ep{ep:02d}.cached")
-            found_eps = sorted(e for e in selected_eps if e in raw_by_ep)
-
-        if not found_eps:
+        if not raw_by_ep:
             raise RuntimeError(f"Không tải được tập nào cho {anime_name}.")
 
-        total_eps = len(found_eps)
+        total_eps = len(planned_eps)
         miss_note = f" (thiếu nguồn: tập {', '.join(map(str, missing_eps))})" if missing_eps else ""
+        first_active_ep = unfinished[0] if unfinished else planned_eps[-1]
         rep.update(
-            f"Đã xác minh & sẵn sàng {total_eps}/{len(selected_eps)} tập{miss_note}.",
-            step=1, percent=20, total_eps=total_eps, downloaded_eps=total_eps,
-            source_verified=True, found_eps=found_eps, missing_eps=missing_eps, completed_eps=len(valid_cached_eps),
+            f"Đã sẵn sàng nguồn {len(raw_by_ep)}/{total_eps} tập (đã xong {len(valid_cached_eps)} tập từ mốc lưu){miss_note}.",
+            step=1, percent=20, ep_now=first_active_ep, total_eps=total_eps, downloaded_eps=len(raw_by_ep),
+            source_verified=True, found_eps=sorted(raw_by_ep.keys()), missing_eps=missing_eps,
+            completed_eps=len(valid_cached_eps), phase="verifying_cache" if valid_cached_eps else "rendering",
         )
+        found_eps = list(planned_eps)
 
         ep_mp4s: list[Path] = []
         done_eps_actual: list[int] = []
@@ -1231,7 +1353,6 @@ def cmd_auto(args: argparse.Namespace) -> None:
             ep_work = work_root / f"ep{actual_ep:02d}"
             ep_work.mkdir(parents=True, exist_ok=True)
             ep_mp4 = out_dir / f"ep{actual_ep:02d}_final.mp4"
-            vpath = raw_by_ep[actual_ep]
 
             if active_lease is not None:
                 active_lease = coord.renew_lease(
@@ -1239,6 +1360,19 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 )
 
             already_built = (actual_ep in valid_cached_eps) and verify_mp4_integrity(ep_mp4, min_duration_sec=5.0)["ok"]
+            if not already_built:
+                vpath_cand = raw_by_ep.get(actual_ep) if raw_urls else _ensure_ep_downloaded(actual_ep)
+                if vpath_cand is None or not Path(vpath_cand).is_file():
+                    if actual_ep not in missing_eps:
+                        missing_eps.append(actual_ep)
+                        missing_eps.sort()
+                        rep.state["missing_eps"] = list(missing_eps)
+                    print(f"[MISSING_EP] Bỏ qua tập {actual_ep} vì không tải được nguồn.", flush=True)
+                    continue
+                vpath = Path(vpath_cand)
+            else:
+                vpath = raw_by_ep.get(actual_ep, raw_dir / f"ep{actual_ep:02d}.cached")
+
             if not already_built and done_eps_actual:
                 elapsed = time.monotonic() - run_start_mono
                 avg_s = (sum(ep_durations_wall) / len(ep_durations_wall)) if ep_durations_wall else 1100.0
@@ -1246,7 +1380,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 if rem_budget < max(1200.0, avg_s * 1.35):
                     _persist_checkpoint({"pause_reason": "time_budget"})
                     saved = sorted(valid_cached_eps.union(done_eps_actual))
-                    rem_eps = [e for e in found_eps if e not in saved]
+                    rem_eps = [e for e in found_eps if e not in saved and e not in missing_eps]
                     rep.state["done_eps"] = saved
                     rep.state["completed_eps"] = len(saved)
                     rep.state["checkpoint_kind"] = "episodes" if saved else "none"
@@ -1258,17 +1392,18 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     rep.update(
                         f"Đã tạo mốc cục bộ sau {len(saved)}/{total_eps} tập (còn tập {', '.join(map(str, rem_eps))}) "
                         "trước giới hạn 330 phút — chờ lưu cache để tự nối tiếp.",
-                        step=5, percent=int(round(ep_lo)), ep_now=actual_ep, status="checkpoint_paused",
+                        step=5, percent=int(round(ep_lo)), ep_now=actual_ep, status="checkpoint_paused", phase="checkpoint_paused",
                     )
                     checkpoint_paused = True
                     pause_status_code = "checkpoint_paused"
                     break
 
             ep_t0 = time.monotonic()
+            vision_qa_res: dict = {"passed": False, "status": "not_run", "issues": []}
             if already_built:
                 rep.update(
-                    f"Dùng lại tập {actual_ep} đã kiểm chứng ffprobe từ mốc lưu trước ({pos_idx}/{total_eps})...",
-                    step=5, percent=int(round(ep_lo + ep_span * 0.92)), ep_now=actual_ep,
+                    f"Đang xác minh mốc lưu tập {actual_ep} bằng ffprobe ({pos_idx}/{total_eps})...",
+                    step=5, percent=int(round(ep_lo + ep_span * 0.92)), ep_now=actual_ep, phase="verifying_cache",
                 )
                 sb_cached: dict = {}
                 for cand_sb in (ep_work / "storyboard_timed.json", ep_work / "storyboard.json"):
@@ -1280,15 +1415,18 @@ def cmd_auto(args: argparse.Namespace) -> None:
                             pass
                 if sb_cached.get("beats"):
                     prev_summary = " ".join(str(b.get("text") or "") for b in sb_cached["beats"][-3:])[:400]
+                vision_qa_res = {"passed": False, "status": "skipped", "skipped": "cached_episode", "issues": []}
             else:
+                if rep.state.get("render_started_ts") is None:
+                    rep.state["render_started_ts"] = round(time.time(), 1)
                 if hasattr(router, "reset_episode_metrics"):
                     router.reset_episode_metrics()
 
                 def _on_stage(st_num: int, _ep: int = actual_ep, _lo: float = ep_lo, _sp: float = ep_span, _p: int = pos_idx, _tot: int = total_eps) -> None:
                     if st_num == 2:
-                        rep.update(f"Đang đọc lời thoại & chụp khung hình tập {_ep} ({_p}/{_tot})...", step=2, percent=int(round(_lo + _sp * 0.15)), ep_now=_ep, total_eps=_tot)
+                        rep.update(f"Đang đọc lời thoại & chụp khung hình tập {_ep} ({_p}/{_tot})...", step=2, percent=int(round(_lo + _sp * 0.15)), ep_now=_ep, total_eps=_tot, phase="rendering")
                     elif st_num == 3:
-                        rep.update(f"AI đang xem cảnh & viết lời kể 5–6 phút tập {_ep} ({_p}/{_tot})...", step=3, percent=int(round(_lo + _sp * 0.35)), ep_now=_ep)
+                        rep.update(f"AI đang xem cảnh & viết lời kể 5–6 phút tập {_ep} ({_p}/{_tot})...", step=3, percent=int(round(_lo + _sp * 0.35)), ep_now=_ep, phase="rendering")
 
                 try:
                     sb_cached = generate_episode_storyboard(
@@ -1297,7 +1435,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     )
                     prev_summary = " ".join(b["text"] for b in sb_cached["beats"][-3:])[:400]
 
-                    rep.update(f"Đang đọc giọng Ngọc Huyền cho tập {actual_ep} ({pos_idx}/{total_eps})...", step=4, percent=int(round(ep_lo + ep_span * 0.40)), ep_now=actual_ep)
+                    rep.update(f"Đang đọc giọng Ngọc Huyền cho tập {actual_ep} ({pos_idx}/{total_eps})...", step=4, percent=int(round(ep_lo + ep_span * 0.40)), ep_now=actual_ep, phase="rendering")
 
                     def report_edit(stage, done, total, _ep=actual_ep, _lo=ep_lo, _sp=ep_span):
                         if stage == "voice":
@@ -1307,16 +1445,16 @@ def cmd_auto(args: argparse.Namespace) -> None:
                             msg = (f"Đã khớp hình với lời {done}/{total} đoạn của tập {_ep}."
                                    if done else f"Đang dò chuyển cảnh và chia hình cho {total} đoạn lời.")
                             fraction = 0.59 + 0.20 * done / max(1, total)
-                        rep.update(msg, step=4 if stage == "voice" else 5, percent=int(round(_lo + _sp * fraction)), ep_now=_ep)
+                        rep.update(msg, step=4 if stage == "voice" else 5, percent=int(round(_lo + _sp * fraction)), ep_now=_ep, phase="rendering")
 
                     synth_voice(actual_ep, sb_cached, ep_work, engine=args.voice, router=router, progress=report_edit)
 
-                    rep.update(f"Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập {actual_ep} ({pos_idx}/{total_eps})...", step=5, percent=int(round(ep_lo + ep_span * 0.80)), ep_now=actual_ep)
+                    rep.update(f"Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập {actual_ep} ({pos_idx}/{total_eps})...", step=5, percent=int(round(ep_lo + ep_span * 0.80)), ep_now=actual_ep, phase="rendering")
 
                     def shot_progress(done, total, _ep=actual_ep, _lo=ep_lo, _sp=ep_span):
-                        message = (f"Đã xuất {done}/{total} cảnh 2K của tập {_ep}."
+                        message = (f"Đã xuất {done}/{total} cảnh Full HD 1080p của tập {_ep}."
                                    if done < total else f"Đã xuất {total} cảnh tập {_ep}. Đang ghép tiếng và đối chiếu hình gốc.")
-                        rep.update(message, step=5, percent=int(round(_lo + _sp * (0.80 + 0.14 * done / max(1, total)))), ep_now=_ep)
+                        rep.update(message, step=5, percent=int(round(_lo + _sp * (0.80 + 0.14 * done / max(1, total)))), ep_now=_ep, phase="rendering")
 
                     render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark, progress=shot_progress)
                 except LLMUnavailableError as llm_exc:
@@ -1355,7 +1493,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                             "retry_at_ts": eff_retry_ts,
                             "retry_at_vn": eff_retry_vn,
                         }, write_ckpt_dir=False)
-                    rem_eps = [e for e in found_eps if e not in saved]
+                    rem_eps = [e for e in found_eps if e not in saved and e not in missing_eps]
                     rep.state["done_eps"] = saved
                     rep.state["completed_eps"] = len(saved)
                     rep.state["checkpoint_kind"] = "episodes" if saved else ("draft_only" if draft_synced else "none")
@@ -1394,6 +1532,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         percent=int(round(ep_lo + ep_span * 0.35)),
                         ep_now=actual_ep,
                         status="waiting_llm",
+                        phase="waiting_llm",
                         error_summary=err_sum,
                         error_detail=_redact_public(str(llm_exc)[:1400]),
                     )
@@ -1412,12 +1551,16 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     except Exception:
                         pass
 
-                rep.update(f"Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập {actual_ep}...", step=6, percent=int(round(ep_lo + ep_span * 0.95)), ep_now=actual_ep)
+                rep.update(f"Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập {actual_ep}...", step=6, percent=int(round(ep_lo + ep_span * 0.95)), ep_now=actual_ep, phase="qa")
                 try:
                     grids = build_qa_grids(ep_mp4, out_dir / "qa_grids", actual_ep)
-                    ai_vision_qa(router, grids, actual_ep)
+                    v_res = ai_vision_qa(router, grids, actual_ep)
+                    vision_qa_res = v_res if isinstance(v_res, dict) and v_res else {"passed": False, "status": "not_run", "issues": []}
                 except LLMUnavailableError as qa_llm_exc:
+                    vision_qa_res = {"passed": False, "status": "skipped_no_ai", "skipped": qa_llm_exc.state, "issues": []}
                     print(f"[VISION_QA_SKIP ep{actual_ep:02d}] Bỏ qua chấm AI Vision do {qa_llm_exc.state} (vẫn chạy QA code + ASR cục bộ).", flush=True)
+                except Exception as qa_v_exc:
+                    vision_qa_res = {"passed": False, "status": "error", "error": _redact_public(str(qa_v_exc)[:160]), "issues": []}
                 try:
                     from thumbnail_studio import harvest_clean_candidates
                     harvest_clean_candidates(actual_ep, vpath, sb_cached, out_dir / "thumb_candidates")
@@ -1425,28 +1568,24 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     pass
                 ep_durations_wall.append(time.monotonic() - ep_t0)
 
-            if pos_idx == 1:
-                story_excerpt = " ".join(str(b.get("text") or "") for b in (sb_cached.get("beats") or [])[:2])
-            ep_mp4s.append(ep_mp4)
-            done_eps_actual.append(actual_ep)
-            rep.state["done_eps"] = sorted(valid_cached_eps.union(done_eps_actual))
-            rep.state["completed_eps"] = len(rep.state["done_eps"])
-
-            avg_s_now = (sum(ep_durations_wall) / len(ep_durations_wall)) if ep_durations_wall else 1080.0
-            rem_count = max(0, total_eps - len(done_eps_actual))
-            rep.state["avg_ep_sec"] = round(avg_s_now, 1)
-            rep.state["eta_sec"] = int(round(rem_count * avg_s_now + 180)) if rem_count > 0 else 180
-
-            # Real independent Audio/ASR + Visual + Narration QA (NO silent `except Exception: pass`!)
+            # Real independent Audio/ASR + Visual + Narration + Vision QA BEFORE appending to done_eps!
             t_sb_p = ep_work / "storyboard_timed.json"
             t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else (sb_cached or {})
             qa_err_str = ""
-            qa_full: dict = {"passed": False, "audio_state": "error", "visual_state": "error", "asr_ran": False, "asr_status": "not_run", "audio": {}, "visual": {}}
+            qa_full: dict = {"passed": False, "overall_status": "failed", "audio_state": "error", "visual_state": "error", "narration_state": "not_run", "vision_state": "not_run", "asr_ran": False, "asr_status": "not_run", "audio": {}, "visual": {}}
             nar_audit: dict = {"passed": True, "issues": []}
             audit: dict = {"audio_analyzed": False, "note": "Chưa phân tích", "warnings": []}
             try:
                 audit = analyze_episode_audio(ep_mp4, t_sb, ep_work / "audio_audit.json")
-                qa_full = run_full_qa(ep_mp4, t_sb, ep_work / "frame_alignment.json", run_asr="auto")
+                nar_audit = audit_narration_quality(t_sb, is_opening_ep=(actual_ep == 1 and pos_idx == 1), video_mp4=ep_mp4)
+                if not isinstance(nar_audit, dict) or not nar_audit:
+                    nar_audit = {"passed": True, "issues": []}
+                qa_full = run_full_qa(
+                    ep_mp4, t_sb, ep_work / "frame_alignment.json",
+                    run_asr="auto", narration_qa=nar_audit, vision_qa=vision_qa_res,
+                )
+                if not isinstance(qa_full, dict) or not qa_full:
+                    qa_full = {"passed": True, "overall_status": "passed_partial", "audio_state": "passed_no_asr", "visual_state": "passed", "narration_state": "passed" if nar_audit.get("passed", True) else "failed", "vision_state": str(vision_qa_res.get("status") or "not_run"), "asr_ran": False, "asr_status": "not_run", "audio": {}, "visual": {}}
                 # Targeted single-beat voice repair if ASR pinpointed <= 4 defective sentences and not already built from cache
                 defective = qa_full.get("defective_beats") or []
                 if not already_built and defective and len(defective) <= 4 and vpath.is_file():
@@ -1454,46 +1593,93 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     for db in defective:
                         bi = int(db.get("beat_index", -1))
                         if 0 <= bi < len(sb_cached.get("beats") or []):
-                            # Clear cached TTS clip for only the defective beat if present
                             for c_wav in (ep_work / "tts").glob(f"*{bi+1:02d}*"):
                                 c_wav.unlink(missing_ok=True)
                     try:
                         synth_voice(actual_ep, sb_cached, ep_work, engine=args.voice, router=router)
                         render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark)
                         t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else t_sb
-                        qa_full = run_full_qa(ep_mp4, t_sb, ep_work / "frame_alignment.json", run_asr="auto")
+                        nar_audit = audit_narration_quality(t_sb, is_opening_ep=(actual_ep == 1 and pos_idx == 1), video_mp4=ep_mp4)
+                        if not isinstance(nar_audit, dict) or not nar_audit:
+                            nar_audit = {"passed": True, "issues": []}
+                        qa_full = run_full_qa(
+                            ep_mp4, t_sb, ep_work / "frame_alignment.json",
+                            run_asr="auto", narration_qa=nar_audit, vision_qa=vision_qa_res,
+                        )
                     except Exception as rep_exc:
                         print(f"[QA_REPAIR_WARN ep{actual_ep:02d}] Không sửa được câu lệch ASR: {rep_exc}", flush=True)
 
-                nar_audit = audit_narration_quality(t_sb, is_opening_ep=(actual_ep == 1 and pos_idx == 1), video_mp4=ep_mp4)
                 qa_full["narration"] = nar_audit
+                qa_full["vision"] = vision_qa_res
                 (ep_work / "qa_report.json").write_text(json.dumps(qa_full, indent=2, ensure_ascii=False), encoding="utf-8")
             except Exception as qa_exc:
                 qa_err_str = _redact_public(str(qa_exc)[:240])
                 print(f"[QA_ERROR ep{actual_ep:02d}] Lỗi chạy QA: {qa_err_str}", flush=True)
                 qa_full["error"] = qa_err_str
 
+            nar_ok = bool(nar_audit.get("passed", True))
+            vis_st = str(qa_full.get("vision_state") or vision_qa_res.get("status") or "not_run")
+            vis_failed = vis_st == "failed"
+            ep_qa_passed = bool(qa_full.get("passed")) and nar_ok and not vis_failed and not qa_err_str
+            ep_qa_status = "failed" if not ep_qa_passed else (
+                "passed" if (qa_full.get("asr_ran") and vis_st == "passed") else "passed_partial"
+            )
             qa_reports_all.append({
                 "ep": actual_ep,
-                "passed": bool(qa_full.get("passed")) and not qa_err_str,
+                "status": ep_qa_status,
+                "passed": ep_qa_passed,
                 "audio_state": qa_full.get("audio_state", "error"),
                 "visual_state": qa_full.get("visual_state", "error"),
+                "vision_state": vis_st,
                 "asr_ran": bool(qa_full.get("asr_ran")),
                 "asr_status": qa_full.get("asr_status", "not_run"),
-                "narration_passed": bool(nar_audit.get("passed", True)),
+                "narration_passed": nar_ok,
                 "narration_issues": len(nar_audit.get("issues") or []),
                 "error": qa_err_str,
             })
+            asr_ran_cnt = sum(1 for q in qa_reports_all if q["asr_ran"])
             rep.state["qa_summary"] = {
                 "checked_eps": len(qa_reports_all),
                 "all_passed": all(q["passed"] for q in qa_reports_all),
-                "audio_state": "failed" if any(q["audio_state"] in ("failed", "error") for q in qa_reports_all) else ("issues" if any(q["audio_state"] == "issues" for q in qa_reports_all) else ("passed" if any(q["asr_ran"] for q in qa_reports_all) else "passed_no_asr")),
+                "per_episode": [
+                    {
+                        "ep": q["ep"], "status": q["status"], "passed": q["passed"],
+                        "audio_state": q["audio_state"], "visual_state": q["visual_state"],
+                        "vision_state": q["vision_state"], "asr_status": q["asr_status"],
+                        "narration_passed": q["narration_passed"],
+                    }
+                    for q in qa_reports_all
+                ],
+                "audio_state": "failed" if any(q["audio_state"] in ("failed", "error") for q in qa_reports_all) else ("issues" if any(q["audio_state"] == "issues" for q in qa_reports_all) else ("passed" if asr_ran_cnt == len(qa_reports_all) and asr_ran_cnt > 0 else ("passed_partial_asr" if asr_ran_cnt > 0 else "passed_no_asr"))),
                 "visual_state": "failed" if any(q["visual_state"] in ("failed", "error") for q in qa_reports_all) else "passed",
-                "asr_ran": any(q["asr_ran"] for q in qa_reports_all),
-                "asr_status": "issues" if any(q["asr_status"] == "issues" for q in qa_reports_all) else ("passed" if any(q["asr_ran"] for q in qa_reports_all) else "not_run"),
+                "vision_state": "failed" if any(q["vision_state"] == "failed" for q in qa_reports_all) else ("passed" if all(q["vision_state"] == "passed" for q in qa_reports_all) else ("error" if any(q["vision_state"] == "error" for q in qa_reports_all) else "skipped")),
+                "asr_ran": asr_ran_cnt > 0,
+                "asr_ran_eps": asr_ran_cnt,
+                "asr_status": "issues" if any(q["asr_status"] == "issues" for q in qa_reports_all) else ("passed" if asr_ran_cnt == len(qa_reports_all) and asr_ran_cnt > 0 else ("partial" if asr_ran_cnt > 0 else "not_run")),
                 "narration_passed": all(q["narration_passed"] for q in qa_reports_all),
                 "last_error": qa_err_str,
             }
+
+            if pos_idx == 1:
+                story_excerpt = " ".join(str(b.get("text") or "") for b in (sb_cached.get("beats") or [])[:2])
+
+            # Only append to done_eps_actual AFTER QA has finished running & recording its verdict!
+            ep_mp4s.append(ep_mp4)
+            done_eps_actual.append(actual_ep)
+            rep.state["done_eps"] = sorted(valid_cached_eps.union(done_eps_actual))
+            rep.state["completed_eps"] = len(rep.state["done_eps"])
+            rep.state["newly_built_eps"] = len(ep_durations_wall)
+
+            # Compute ETA strictly from newly rendered episodes (NEVER skew with 0s cached episodes!)
+            rem_unbuilt = [e for e in found_eps if e not in rep.state["done_eps"] and e not in missing_eps]
+            if ep_durations_wall:
+                ordered_d = sorted(ep_durations_wall)
+                med_s = ordered_d[len(ordered_d) // 2]
+                rep.state["avg_ep_sec"] = round(med_s, 1)
+                rep.state["eta_sec"] = int(round(len(rem_unbuilt) * med_s + 150)) if rem_unbuilt else 120
+            else:
+                rep.state["avg_ep_sec"] = None
+                rep.state["eta_sec"] = None
 
             try:
                 edit_report_path = ep_work / "edit_audit.json"
@@ -1505,7 +1691,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         edit_report_path.write_text(json.dumps(edit_report, ensure_ascii=False), encoding="utf-8")
                 beats_out = review_narration(t_sb)
                 frame_check = ep_work / "frame_alignment.json"
-                qa_warns = [i.get("detail") for i in (qa_full.get("audio", {}).get("issues") or []) + (qa_full.get("visual", {}).get("issues") or []) + (nar_audit.get("issues") or []) if i.get("detail")]
+                qa_warns = [i.get("detail") for i in (qa_full.get("audio", {}).get("issues") or []) + (qa_full.get("visual", {}).get("issues") or []) + (nar_audit.get("issues") or []) + (vision_qa_res.get("issues") or []) if isinstance(i, dict) and (i.get("detail") or i.get("reason"))]
                 review_eps.append({
                     **({"frame_alignment": json.loads(frame_check.read_text(encoding="utf-8"))} if frame_check.is_file() else {}),
                     "ep": actual_ep,
@@ -1516,7 +1702,9 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     "audio_note": audit.get("note") or "Chưa phân tích",
                     "asr_ran": bool(qa_full.get("asr_ran")),
                     "asr_status": qa_full.get("asr_status", "not_run"),
-                    "qa_passed": bool(qa_full.get("passed")) and not qa_err_str,
+                    "vision_state": vis_st,
+                    "qa_status": ep_qa_status,
+                    "qa_passed": ep_qa_passed,
                     "warnings": (audit.get("warnings") or []) + qa_warns + (
                         [] if edit_report.get("passed") else [
                             edit_report.get("warning") or "Cần xem lại thời lượng, nhịp dựng và phần cuối lời kể."
@@ -1587,17 +1775,15 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 shutil.copy2(video_path, staged_video)
                 if thumb_path.is_file():
                     shutil.copy2(thumb_path, preview_dir / thumb_path.name)
-            # Also expose standard `video.mp4` link (zero extra disk space) so both name-based and video.mp4 tools work!
-            std_video = preview_dir / "video.mp4"
-            if staged_video.is_file() and staged_video.resolve() != std_video.resolve():
-                std_video.unlink(missing_ok=True)
-                try:
-                    os.link(staged_video, std_video)
-                except OSError:
-                    shutil.copy2(staged_video, std_video)
+            # Remove any stale duplicate video.mp4 so artifact ZIP contains STRICTLY ONE MP4 copy!
+            stale_dup = preview_dir / "video.mp4"
+            if stale_dup.is_file() and stale_dup.resolve() != staged_video.resolve():
+                stale_dup.unlink(missing_ok=True)
             preview = {
                 "anime": anime_name, "episodes": done_eps_actual, "missing_eps": missing_eps,
-                "video": staged_video.name, "standard_video": "video.mp4", "thumbnail": thumb_path.name,
+                "video": staged_video.name, "thumbnail": thumb_path.name,
+                "resolution": aio.get("resolution", "1920x1080"),
+                "render_profile": aio.get("render_profile", "fhd1080p_crf18_v1"),
                 "duration_sec": aio["duration_sec"], "metadata": yt_meta, "review": review_eps,
                 "qa_summary": rep.state.get("qa_summary"),
             }
@@ -1606,9 +1792,9 @@ def cmd_auto(args: argparse.Namespace) -> None:
             )
             rep.state["preview_artifact_verified"] = not is_ci_runner
             rep.update(
-                "Đã dựng xong bản xem trước MP4 (không upload). Đang xác nhận đóng gói tệp tải về..."
-                if is_ci_runner else "Đã dựng xong bản xem trước MP4 (không upload). Mở Thư viện để tải MP4.",
-                step=7, percent=98 if is_ci_runner else 100, status="done",
+                "Đã dựng xong bản xem trước MP4 Full HD 1080p (không upload). Đang xác nhận đóng gói tệp tải về..."
+                if is_ci_runner else "Đã dựng xong bản xem trước MP4 Full HD 1080p (không upload). Mở Thư viện để tải MP4.",
+                step=7, percent=98 if is_ci_runner else 100, status="done", phase="done",
             )
             return
 
@@ -1830,8 +2016,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
         step_nm = rep.state.get("step_name") or ""
         friendly = humanize_error_vi(raw_err, step_nm)
         if rep.state.get("rescue_staged_local"):
-            friendly += " (Video 2K đã được giữ lại cục bộ để đóng gói cứu hộ.)"
-        rep.update(friendly, status="error", error=friendly, error_summary=friendly, error_detail=raw_err)
+            friendly += " (Video Full HD 1080p đã được giữ lại cục bộ để đóng gói cứu hộ.)"
+        rep.update(friendly, status="error", phase="error", error=friendly, error_summary=friendly, error_detail=raw_err)
         raise
     finally:
         if active_lease is not None:
@@ -2013,6 +2199,31 @@ def cmd_confirm_artifacts(args: argparse.Namespace) -> None:
                 confirmed_cache = verified
                 confirmed_draft = draft_verified
                 updated_status = True
+                try:
+                    from checkpoint_utils import record_run_outcome
+                    st_code = str(cur.get("status") or "error")
+                    pm_code = str(cur.get("publish_mode") or "private")
+                    if st_code == "done":
+                        oc_code = "completed_preview" if pm_code == "preview" else "completed_published"
+                    else:
+                        oc_code = st_code
+                    record_run_outcome(
+                        run_id=run_id,
+                        run_attempt=str(cur.get("run_attempt") or os.environ.get("GITHUB_RUN_ATTEMPT", "1")),
+                        server_id="s1" if "s1" in status_file else "s2",
+                        anime=str(cur.get("anime") or ""),
+                        publish_mode=pm_code,
+                        outcome=oc_code,
+                        summary=str(cur.get("error_summary") or cur.get("message") or ""),
+                        done_eps=list(cur.get("done_eps") or []),
+                        total_eps=int(cur.get("total_eps") or 0),
+                        artifact_verified=bool(preview_ok or rescue_ok),
+                        checkpoint_verified=bool(verified),
+                        repo=repo,
+                        token=token,
+                    )
+                except Exception:
+                    pass
                 break
             except CASConflictError:
                 if attempt == 2:

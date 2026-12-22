@@ -163,18 +163,21 @@ class Recovery(unittest.TestCase):
             root = Path(td)
             seed = root / "seed.mp4"
             subprocess.run([
-                "ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=12",
+                "ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1920x1080:r=30",
                 "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000", "-t", "6",
-                "-c:v", "libx264", "-threads", "2", "-preset", "ultrafast", "-c:a", "aac", str(seed)
-            ], check=True, timeout=30)
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-threads", "2", "-preset", "ultrafast",
+                "-video_track_timescale", "30000", "-movie_timescale", "30000",
+                "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(seed)
+            ], check=True, timeout=60)
             downloads, rendered, snapshots = [], [], []
             coord = jc.SharedQueueCoordinator(jc.InMemoryCASStore())
             router = self.router()
             happy = {"available": True, "state": "available"}
             blocked = {"available": False, "state": "quota_exhausted", "retry_at_ts": 0}
             router.probe_health = unittest.mock.Mock(side_effect=[blocked, happy, blocked, happy])
+            ep7_failed_once = {"done": False}
             def source(title, episodes, raw, **kwargs):
-                downloads.append(episodes)
+                downloads.append(list(episodes))
                 paths = []
                 for ep in episodes:
                     dest = raw / f"ep{ep:02d}.mp4"
@@ -183,7 +186,8 @@ class Recovery(unittest.TestCase):
                 return paths
 
             def storyboard(model, title, ep, source, work, **kw):
-                if ep == 7 and len(downloads) == 1:
+                if ep == 7 and not ep7_failed_once["done"]:
+                    ep7_failed_once["done"] = True
                     (work / "subs.json").write_text("[]")
                     raise llm.LLMUnavailableError("429", state="quota_exhausted", retry_after_sec=90)
                 story = {"title": title, "episode": ep, "beats": [{"text": f"Đoạn {ep}"}]}
@@ -226,6 +230,9 @@ class Recovery(unittest.TestCase):
             self.assertEqual(paused["status"], "waiting_llm")
             self.assertFalse(paused["checkpoint_verified"])
             self.assertEqual(paused["done_eps"], list(range(1, 7)))
+            # Rolling download MUST NOT have pre-downloaded ep 10-11 before ep 7 failed!
+            flat_dl_before_resume = [e for batch in downloads for e in batch]
+            self.assertNotIn(11, flat_dl_before_resume, f"Rolling download should not pull ep11 before ep7 finished: {downloads}")
             # Carry only files a cache save can transfer. The second machine gets a fresh workdir.
             new_cache = root/"transferred"
             shutil.copytree(saved, new_cache)
@@ -239,18 +246,25 @@ class Recovery(unittest.TestCase):
             del os.environ["AKAME_RESTORED_KEY"]
             self.assertEqual(retry["completed_eps"], 6)
             self.assertEqual(before, (new_cache/"checkpoint_manifest.json").read_bytes())
-            self.assertEqual(len(downloads), 1)
+            dl_batches_before_final = len(downloads)
             final = launch(1, 4, new_cache)
             self.assertEqual(final["status"], "done")
-            self.assertEqual(downloads, [list(range(1,12)), list(range(7,12))])
+            # Resume downloads ONLY remaining eps 7..11 (zero re-download of cached 1..6!)
+            resumed_eps = [e for batch in downloads[dl_batches_before_final:] for e in batch]
+            self.assertEqual(resumed_eps, list(range(7, 12)))
             self.assertEqual(rendered, list(range(1,12)))
             self.assertEqual(final["completed_eps"], 11)
             preview = json.loads((root/"preview"/"preview_result.json").read_text())
             self.assertEqual(preview["episodes"], list(range(1,12)))
+            self.assertEqual(preview["resolution"], "1920x1080")
             self.assertAlmostEqual(preview["duration_sec"], 66, delta=0.4)
-            self.assertTrue(cu.verify_mp4_integrity(root/"preview"/"video.mp4")["ok"])
+            # Strictly ONE MP4 in preview dir (zero duplicate video.mp4 packaging!)
+            staged_mp4s = list((root/"preview").glob("*.mp4"))
+            self.assertEqual(len(staged_mp4s), 1, f"Must stage strictly ONE MP4, found {staged_mp4s}")
+            self.assertEqual(staged_mp4s[0].name, preview["video"])
+            self.assertTrue(cu.verify_mp4_integrity(staged_mp4s[0])["ok"])
             upload.assert_not_called()
-            print(f"Resume: 6 + 5, {preview['duration_sec']}s, 11 files, verified audio/video preview.")
+            print(f"Resume: 6 + 5, {preview['duration_sec']}s, 11 files, verified 1080p single-MP4 preview.")
 
     def test_mixed_outage_reports_all_sources_without_returning_provider_body(self):
         router = self.router()
@@ -582,10 +596,10 @@ class TestDec22ComprehensiveRecovery(unittest.TestCase):
             out_mp4 = root / "ep05_verified.mp4"
             subprocess.run([
                 "ffmpeg", "-y", "-v", "error",
-                "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=24:duration=4",
+                "-f", "lavfi", "-i", "testsrc2=size=1920x1080:rate=30:duration=4",
                 "-f", "lavfi", "-i", "sine=frequency=520:sample_rate=48000:duration=4",
                 "-af", "volume=-14dB", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast",
-                "-c:a", "aac", "-b:a", "128k", "-shortest", str(out_mp4),
+                "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-shortest", str(out_mp4),
             ], check=True)
             qa_res = qa_inspector.run_full_qa(
                 out_mp4,
@@ -707,4 +721,183 @@ class TestDec22ComprehensiveRecovery(unittest.TestCase):
             f2 = pool.submit(worker, 2, "Seitokai ni mo Ana wa Aru!", ["Even the Student Council Has Its Holes!"])
             r1, r2 = f1.result(), f2.result()
         self.assertEqual(int(r1.acquired) + int(r2.acquired), 1, "Exactly one machine may win cross-language race!")
+
+    def test_1080p_migration_stream_checked_concat_and_upload_marker_decoupling(self):
+        import recap_agent
+        import video_profile as vp
+
+        # 1) Upload dedup marker MUST stay identical across edit_version / render_profile upgrades!
+        m_2k = cu.stable_upload_marker("anilist:169580", [1, 2, 3], source_mode="search", edit_version=7, render_profile="2k_1440p")
+        m_fhd = cu.stable_upload_marker("anilist:169580", [3, 1, 2], source_mode="search", edit_version=8, render_profile=vp.RENDER_PROFILE_ID)
+        self.assertEqual(m_2k, m_fhd)
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            ckpt = root / "ckpt"
+            proj = root / "proj"
+            (ckpt / "out").mkdir(parents=True)
+            (ckpt / "work" / "ep01").mkdir(parents=True)
+            (ckpt / "work" / "ep02").mkdir(parents=True)
+            (proj / "out").mkdir(parents=True)
+
+            # Create REAL legacy 2560x1440 episode 1 + REAL canonical 1920x1080 episode 2 + preserved draft
+            ep1 = ckpt / "out" / "ep01_final.mp4"
+            ep2 = ckpt / "out" / "ep02_final.mp4"
+            (ckpt / "work" / "ep01" / "storyboard_draft.json").write_text('{"beats":[{"text":"Giữ nguyên nháp"}]}', encoding="utf-8")
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=2560x1440:r=30:d=3",
+                "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:d=3",
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast",
+                "-video_track_timescale", "30000", "-movie_timescale", "30000",
+                "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(ep1),
+            ], check=True, timeout=60)
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1920x1080:r=30:d=3",
+                "-f", "lavfi", "-i", "sine=frequency=520:sample_rate=48000:d=3",
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast",
+                "-video_track_timescale", "30000", "-movie_timescale", "30000",
+                "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(ep2),
+            ], check=True, timeout=60)
+            (ckpt / "checkpoint_manifest.json").write_text(json.dumps({
+                "anime": "Test 1080p",
+                "series_key": "anilist:999999",
+                "source_mode": "search",
+                "urls_sha": "",
+                "edit_version": cu.EDIT_VERSION,
+                "done_eps": [1, 2],
+                "episode_hashes": {"1": cu.file_sha256(ep1), "2": cu.file_sha256(ep2)},
+            }), encoding="utf-8")
+
+            # Mixed 1440p + 1080p MUST NOT be considered copy-compatible!
+            compat_before = vp.streams_copy_compatible([ep1, ep2], require_target_1080p=True)
+            self.assertFalse(compat_before["compatible"])
+            self.assertEqual(compat_before["mismatched_indices"], [0])
+
+            # verify_checkpoint_dir detects legacy_2k_eps=[1]
+            vc = cu.verify_checkpoint_dir(
+                ckpt, series_key="anilist:999999", source_mode="search",
+                edit_version=cu.EDIT_VERSION, selected_eps=[1, 2], min_duration_sec=2.0,
+            )
+            self.assertTrue(vc["valid"])
+            self.assertEqual(vc["legacy_2k_eps"], [1])
+            self.assertTrue(vc["needs_1080p_migration"])
+
+            # Migrate once to 1080p -> ep1 becomes 1920x1080, draft untouched, SHA-256 updated!
+            mig = cu.migrate_checkpoint_2k_to_1080p(ckpt, episodes=[1], proj_dir=proj)
+            self.assertTrue(mig["ok"], mig)
+            self.assertEqual(mig["migrated_eps"], [1])
+            self.assertTrue((ckpt / "work" / "ep01" / "storyboard_draft.json").is_file())
+            vc2 = cu.verify_checkpoint_dir(
+                ckpt, series_key="anilist:999999", source_mode="search",
+                edit_version=cu.EDIT_VERSION, selected_eps=[1, 2], min_duration_sec=2.0,
+            )
+            self.assertTrue(vc2["valid"])
+            self.assertEqual(vc2["legacy_2k_eps"], [])
+            self.assertEqual(vc2["episode_resolutions"], {1: "1920x1080", 2: "1920x1080"})
+
+            # assemble_all_in_one now runs fast lossless concat -c copy + full decode OK!
+            out_dir = root / "assembled"
+            aio = recap_agent.assemble_all_in_one([ep1, ep2], out_dir, "test_1080p")
+            self.assertEqual(aio["resolution"], "1920x1080")
+            self.assertEqual(aio["normalized_clip_indices"], [])
+            self.assertAlmostEqual(aio["duration_sec"], 6.0, delta=0.25)
+            self.assertEqual(aio["ffprobe"]["width"], 1920)
+            self.assertEqual(aio["ffprobe"]["height"], 1080)
+            self.assertEqual(aio["ffprobe"]["pix_fmt"], "yuv420p")
+            self.assertEqual(aio["ffprobe"]["subtitle_streams"], 0)
+            self.assertTrue(vp.verify_full_decode(Path(aio["video"]), expect_1080p=True)["ok"])
+
+    def test_ai_vision_qa_truthful_and_run_full_qa_includes_narration_and_vision(self):
+        import qa_inspector
+        import recap_agent
+
+        # 1) Unconfigured router MUST return passed=False, status='skipped_no_ai' (NEVER passed=True!)
+        with patch.dict(os.environ, {}, clear=True):
+            r_empty = llm.FreeLLMRouter(quota_store=llm.SharedQuotaCoordinator(Path(tempfile.gettempdir()) / "ak_empty_q.json"))
+            r_empty._ollama_alive = lambda: False
+            res_skip = recap_agent.ai_vision_qa(r_empty, [], 1)
+            self.assertFalse(res_skip["passed"])
+            self.assertEqual(res_skip["status"], "skipped_no_ai")
+
+        # 2) Exception during vision QA MUST return passed=False, status='error' (NEVER passed=True!)
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "AQ.FakeKeyValid12345678901234567890"}, clear=True):
+            r_err = llm.FreeLLMRouter(quota_store=llm.SharedQuotaCoordinator(jc.InMemoryCASStore()))
+            r_err._ollama_alive = lambda: False
+        r_err.generate_json = unittest.mock.Mock(side_effect=RuntimeError("503 overloaded"))
+        res_err = recap_agent.ai_vision_qa(r_err, [], 2)
+        self.assertFalse(res_err["passed"])
+        self.assertEqual(res_err["status"], "error")
+
+        # 3) run_full_qa MUST fail if narration fails OR vision fails!
+        with tempfile.TemporaryDirectory() as td:
+            mp4 = Path(td) / "ok1080.mp4"
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1920x1080:r=30:d=3",
+                "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:d=3",
+                "-af", "volume=-14dB", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast",
+                "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(mp4),
+            ], check=True, timeout=60)
+            q_bad_nar = qa_inspector.run_full_qa(mp4, run_asr=False, narration_qa={"passed": False, "issues": [{"type": "audience_banter"}]})
+            self.assertFalse(q_bad_nar["passed"])
+            self.assertEqual(q_bad_nar["narration_state"], "failed")
+            q_bad_vis = qa_inspector.run_full_qa(mp4, run_asr=False, narration_qa={"passed": True}, vision_qa={"passed": False, "status": "failed", "issues": [{"ts": "00:01", "reason": "OP logo"}]})
+            self.assertFalse(q_bad_vis["passed"])
+            self.assertEqual(q_bad_vis["vision_state"], "failed")
+
+    def test_local_vision_content_stable_signature_across_mtime_and_paths(self):
+        import local_vision
+
+        with tempfile.TemporaryDirectory() as td:
+            p1 = Path(td) / "runner_a" / "ep06.mp4"
+            p2 = Path(td) / "runner_b" / "ep06.mp4"
+            p1.parent.mkdir()
+            p2.parent.mkdir()
+            payload = b"AKAME_EP06_CONTENT_" * 10000
+            p1.write_bytes(payload)
+            p2.write_bytes(payload)
+            os.utime(p1, (1700000000, 1700000000))
+            os.utime(p2, (1799999999, 1799999999))
+            self.assertEqual(
+                local_vision.source_signature(p1, 6, 7),
+                local_vision.source_signature(p2, 6, 7),
+                "Same episode content with different runner path/mtime MUST hit cache!",
+            )
+
+    def test_run_outcomes_ledger_and_cron_reopen_at_vn(self):
+        import self_heal
+
+        store = jc.InMemoryCASStore()
+        r1 = cu.record_run_outcome(run_id="50975510344", run_attempt="1", server_id="s1", anime="Kuranika", publish_mode="preview", outcome="waiting_llm", summary="503 ep 4", done_eps=[1, 2, 3], total_eps=12, store=store)
+        r2 = cu.record_run_outcome(run_id="50932710058", run_attempt="1", server_id="s2", anime="Firefly Wedding", publish_mode="private", outcome="skipped_cron", summary="4 lỗi/24h", store=store)
+        self.assertTrue(r1["recorded"] and r2["recorded"])
+        doc, _ = store.read()
+        self.assertEqual(doc["runs"]["50975510344:1"]["outcome"], "waiting_llm")
+        self.assertEqual(doc["runs"]["50932710058:1"]["outcome"], "skipped_cron")
+
+        now = 1797940000.0
+        hs = {"failure_events": {"firefly wedding": [now - 72000, now - 50000, now - 10000, now - 1000]}}
+        cinfo = self_heal.cron_skip_details(hs, "Firefly Wedding", now_ts=now)
+        self.assertTrue(cinfo["skip"])
+        self.assertEqual(cinfo["count"], 4)
+        self.assertTrue(cinfo["reopen_at_vn"])
+        self.assertIn("mở lại lúc", cinfo["reason"])
+
+    def test_backup_gemini_slots_and_disabled_toggle(self):
+        env = {
+            "GEMINI_API_KEY": "AQ.PrimaryKeyValid12345678901234567890",
+            "GEMINI_BACKUP_KEY_1": "AQ.BackupSlotOneValid1234567890123456",
+            "GEMINI_BACKUP_KEY_2": "AQ.BackupSlotTwoValid1234567890123456",
+            "GEMINI_API_KEYS": "AQ.LegacyBackupValid12345678901234567",
+            "AKAME_DISABLED_GEMINI_SLOTS": "GEMINI_BACKUP_KEY_2,GEMINI_API_KEY",
+        }
+        with patch.dict(os.environ, env, clear=True):
+            r = llm.FreeLLMRouter(quota_store=llm.SharedQuotaCoordinator(Path(tempfile.gettempdir()) / "ak_bk_q.json"))
+            # Primary GEMINI_API_KEY MUST stay #k1 even if accidentally listed in disabled slots; Backup 2 MUST be disabled!
+            self.assertEqual(r.gemini_keys[0], env["GEMINI_API_KEY"])
+            self.assertEqual(r.gemini_keys[1], env["GEMINI_BACKUP_KEY_1"])
+            self.assertEqual(r.gemini_keys[2], env["GEMINI_API_KEYS"])
+            self.assertNotIn(env["GEMINI_BACKUP_KEY_2"], r.gemini_keys)
+            dis_entry = [h for h in r.key_hygiene if h.get("source_env") == "GEMINI_BACKUP_KEY_2"]
+            self.assertEqual(len(dis_entry), 1)
+            self.assertFalse(dis_entry[0]["enabled"])
 

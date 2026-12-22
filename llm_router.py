@@ -110,16 +110,50 @@ def _clean_single_key(raw: str) -> tuple[str, dict[str, bool]]:
     }
 
 
-def _split_keys_with_hygiene(provider: str, *env_names: str) -> tuple[list[str], list[dict[str, Any]]]:
-    """Read keys in stable priority order, sanitize, deduplicate, and return non-secret hygiene metadata."""
+def _load_disabled_gemini_slots() -> set[str]:
+    """Read alias-only disabled backup secret slot names from env or studio_config.json (never stores raw keys).
+
+    Primary GEMINI_API_KEY can NEVER be disabled via this toggle.
+    """
+    disabled: set[str] = set()
+    raw_env = os.environ.get("AKAME_DISABLED_GEMINI_SLOTS", "").strip()
+    if raw_env:
+        for tok in re.split(r"[,;\s]+", raw_env):
+            t = tok.strip().upper()
+            if t and t != "GEMINI_API_KEY":
+                disabled.add(t)
+    for cfg_p in (Path(__file__).resolve().parent / "studio_config.json", Path.cwd() / "studio_config.json"):
+        if cfg_p.is_file():
+            try:
+                cfg = json.loads(cfg_p.read_text(encoding="utf-8"))
+                slots = cfg.get("disabled_gemini_slots") if isinstance(cfg, dict) else []
+                if isinstance(slots, list):
+                    for tok in slots:
+                        t = str(tok or "").strip().upper()
+                        if t and t != "GEMINI_API_KEY":
+                            disabled.add(t)
+            except Exception:
+                pass
+            break
+    return disabled
+
+
+def _split_keys_with_hygiene(
+    provider: str,
+    *env_names: str,
+    disabled_envs: set[str] | None = None,
+) -> tuple[list[str], list[dict[str, Any]]]:
+    """Read keys in stable priority order, sanitize, deduplicate, respect alias-only disabled backup slots, and return non-secret hygiene metadata."""
     keys: list[str] = []
     hygiene: list[dict[str, Any]] = []
     seen: set[str] = set()
     dup_count = 0
+    off_set = {str(x).strip().upper() for x in (disabled_envs or set()) if str(x).strip()}
     for env_name in env_names:
         raw_env = os.environ.get(env_name, "")
         if not raw_env or not raw_env.strip():
             continue
+        is_disabled = (env_name.upper() in off_set) and (env_name.upper() != "GEMINI_API_KEY")
         # Support comma, semicolon, or newline separated keys in backup env vars
         parts = re.split(r"[,;\n]+", raw_env)
         for part in parts:
@@ -130,8 +164,6 @@ def _split_keys_with_hygiene(provider: str, *env_names: str) -> tuple[list[str],
                 dup_count += 1
                 continue
             seen.add(cleaned)
-            keys.append(cleaned)
-            idx = len(keys)
             fmt_ok = True
             key_kind = "standard"
             if provider == "gemini":
@@ -145,12 +177,28 @@ def _split_keys_with_hygiene(provider: str, *env_names: str) -> tuple[list[str],
                 fmt_ok = cleaned.startswith("gsk_") and len(cleaned) >= 20
             elif provider == "openrouter":
                 fmt_ok = cleaned.startswith("sk-or-") and len(cleaned) >= 20
+            if is_disabled:
+                hygiene.append({
+                    "slot": f"{provider}#{env_name.lower()}",
+                    "source_env": env_name,
+                    "key_fp": key_fingerprint(cleaned),
+                    "key_kind": key_kind,
+                    "format_ok": fmt_ok,
+                    "enabled": False,
+                    "had_whitespace": flags["had_whitespace"],
+                    "had_quotes": flags["had_quotes"],
+                    "had_bearer_prefix": flags["had_bearer_prefix"],
+                })
+                continue
+            keys.append(cleaned)
+            idx = len(keys)
             hygiene.append({
                 "slot": f"{provider}#k{idx}",
                 "source_env": env_name,
                 "key_fp": key_fingerprint(cleaned),
                 "key_kind": key_kind,
                 "format_ok": fmt_ok,
+                "enabled": True,
                 "had_whitespace": flags["had_whitespace"],
                 "had_quotes": flags["had_quotes"],
                 "had_bearer_prefix": flags["had_bearer_prefix"],
@@ -634,8 +682,18 @@ class FreeLLMRouter:
 
     def __init__(self, quota_store: SharedQuotaCoordinator | None = None, *, sleep_fn=time.sleep, clock=time.time) -> None:
         _load_dotenv()
-        # Stable ordering: keep primary GEMINI_API_KEY at #k1 when backup keys are added via GEMINI_API_KEYS!
-        self.gemini_keys, gem_hyg = _split_keys_with_hygiene("gemini", "GEMINI_API_KEY", "GEMINI_API_KEYS", "GOOGLE_API_KEY")
+        # Stable ordering: primary GEMINI_API_KEY stays #k1; independent backup slots 1..3 + legacy GEMINI_API_KEYS follow!
+        self.disabled_gemini_slots = _load_disabled_gemini_slots()
+        self.gemini_keys, gem_hyg = _split_keys_with_hygiene(
+            "gemini",
+            "GEMINI_API_KEY",
+            "GEMINI_BACKUP_KEY_1",
+            "GEMINI_BACKUP_KEY_2",
+            "GEMINI_BACKUP_KEY_3",
+            "GEMINI_API_KEYS",
+            "GOOGLE_API_KEY",
+            disabled_envs=self.disabled_gemini_slots,
+        )
         self.groq_keys, groq_hyg = _split_keys_with_hygiene("groq", "GROQ_API_KEY", "GROQ_API_KEYS")
         self.cerebras_keys, cer_hyg = _split_keys_with_hygiene("cerebras", "CEREBRAS_API_KEY", "CEREBRAS_API_KEYS")
         self.openrouter_keys, or_hyg = _split_keys_with_hygiene("openrouter", "OPENROUTER_API_KEY", "OPENROUTER_API_KEYS")

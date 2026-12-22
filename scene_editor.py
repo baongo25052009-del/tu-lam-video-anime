@@ -651,8 +651,10 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
 
 
 def match_storyboard(router, sb, source, work_dir, subs, timed, progress=None, *, resynth_beat=None):
-    stat = source.stat()
-    signature = hashlib.sha256(json.dumps([EDIT_VERSION, str(source.resolve()), stat.st_size, stat.st_mtime_ns,
+    from local_vision import source_signature
+    ep_num = int(sb.get("episode") or 0)
+    src_sig = source_signature(source, ep_num, EDIT_VERSION)
+    signature = hashlib.sha256(json.dumps([EDIT_VERSION, src_sig,
                                           sb["beats"], [b["audio_dur"] for b in timed.values()]],
                                          sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:20]
     folder = work_dir / "scene_evidence" / signature

@@ -5,7 +5,7 @@ Akame Studio — Independent Voice/Audio ASR & Visual QA Inspector (P2).
 Code-first, 0-VND verification gate covering:
   1. Audio & ASR QA: silence gaps, clipping/distortion, loudness/LRA, tail-sentence cutoff,
      and optional local faster-whisper transcript vs intended script (proper nouns & recall).
-  2. Visual QA: 2K 1440p check, zero subtitle streams, black-frame detection (`blackdetect`),
+  2. Visual QA: Full HD 1080p (1920x1080) + full-file decode check, zero subtitle streams, black-frame detection (`blackdetect`),
      bottom-strip hardsub detection heuristic, and per-phrase frame alignment report verification.
 """
 from __future__ import annotations
@@ -223,10 +223,17 @@ def audit_visual_frames(
     video_mp4: Path,
     frame_alignment_json: Path | None = None,
     *,
-    expect_width: int = 2560,
-    expect_height: int = 1440,
+    expect_width: int = 1920,
+    expect_height: int = 1080,
 ) -> dict[str, Any]:
-    """Independent visual QA: resolution, 0 subtitle streams, black frames, hardsub zone, frame alignment."""
+    """Independent visual QA: Full HD 1080p resolution, 0 subtitle streams, full decode, black frames, hardsub zone, frame alignment."""
+    from video_profile import VIDEO_HEIGHT, VIDEO_WIDTH, verify_full_decode
+
+    if expect_width is None:
+        expect_width = VIDEO_WIDTH
+    if expect_height is None:
+        expect_height = VIDEO_HEIGHT
+
     video_mp4 = Path(video_mp4)
     if not video_mp4.is_file():
         return {"passed": False, "error": f"Không tìm thấy tệp video: {video_mp4}"}
@@ -249,7 +256,12 @@ def audit_visual_frames(
     if subs_cnt > 0:
         issues.append({"type": "subtitle_stream_present", "severity": "error", "detail": f"Phát hiện {subs_cnt} luồng phụ đề (yêu cầu 0)."})
     if expect_width and expect_height and (w != expect_width or h != expect_height):
-        issues.append({"type": "resolution_mismatch", "severity": "warning", "detail": f"Độ phân giải {w}x{h} khác mục tiêu {expect_width}x{expect_height}."})
+        issues.append({"type": "resolution_mismatch", "severity": "error", "detail": f"Độ phân giải {w}x{h} khác mục tiêu {expect_width}x{expect_height}."})
+
+    dec_chk = verify_full_decode(video_mp4, expect_1080p=False, min_duration_sec=0.5, timeout=180)
+    metrics["full_decode_ok"] = bool(dec_chk.get("ok"))
+    if not dec_chk.get("ok"):
+        issues.append({"type": "decode_error", "severity": "error", "detail": str(dec_chk.get("reason") or "Lỗi giải mã toàn tệp MP4.")})
 
     # 1. Black frame detection (ignore tiny <0.45s fade or very start/end 0.3s)
     r_blk = _run_cmd([
@@ -340,23 +352,72 @@ def run_full_qa(
     frame_alignment_json: Path | None = None,
     *,
     run_asr: bool | str = "auto",
+    narration_qa: dict[str, Any] | None = None,
+    vision_qa: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Run independent audio + visual QA and return truthful structured states (never pretends ASR ran)."""
+    """Run independent audio + visual QA and combine truthfully with narration & vision QA.
+
+    Never claims passed=True when any checked stage failed or narration failed; distinguishes
+    `passed`, `failed`, `skipped`, and `not_run` per dimension.
+    """
     eff_asr = is_asr_available() if run_asr == "auto" else bool(run_asr)
     audio_qa = audit_audio_and_asr(video_mp4, timed_sb, run_asr=eff_asr)
     visual_qa = audit_visual_frames(video_mp4, frame_alignment_json)
     asr_st = str(audio_qa.get("asr_status") or "not_run")
     audio_state = "failed" if not audio_qa.get("passed") else ("issues" if asr_st == "issues" else ("passed" if audio_qa.get("asr_ran") else "passed_no_asr"))
     visual_state = "passed" if visual_qa.get("passed") else "failed"
+
+    if narration_qa is None:
+        narration_state = "not_run"
+        narration_ok = True
+    else:
+        narration_ok = bool(narration_qa.get("passed"))
+        narration_state = "passed" if narration_ok else "failed"
+
+    if vision_qa is None:
+        vision_state = "not_run"
+        vision_failed = False
+    else:
+        v_raw_status = str(vision_qa.get("status") or "").strip().lower()
+        if v_raw_status in ("skipped_no_ai", "skipped", "not_run"):
+            vision_state = "skipped"
+            vision_failed = False
+        elif v_raw_status == "error":
+            vision_state = "error"
+            vision_failed = False  # AI outage/error is reported honestly as error/unverified, not fake pass
+        elif vision_qa.get("passed") is True:
+            vision_state = "passed"
+            vision_failed = False
+        else:
+            vision_state = "failed"
+            vision_failed = True
+
+    core_passed = bool(audio_qa.get("passed") and visual_qa.get("passed") and narration_ok and not vision_failed)
+    all_verified = bool(
+        core_passed
+        and audio_qa.get("asr_ran")
+        and narration_state == "passed"
+        and vision_state == "passed"
+    )
+    overall_status = (
+        "failed" if not core_passed
+        else ("passed" if all_verified else "passed_partial")
+    )
     return {
-        "passed": bool(audio_qa.get("passed") and visual_qa.get("passed")),
+        "passed": core_passed,
+        "all_verified": all_verified,
+        "overall_status": overall_status,
         "audio_state": audio_state,
         "visual_state": visual_state,
+        "narration_state": narration_state,
+        "vision_state": vision_state,
         "asr_ran": bool(audio_qa.get("asr_ran")),
         "asr_status": asr_st,
         "defective_beats": audio_qa.get("defective_beats") or [],
         "audio": audio_qa,
         "visual": visual_qa,
+        "narration": narration_qa,
+        "vision": vision_qa,
     }
 
 
