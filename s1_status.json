@@ -3,8 +3,8 @@
   "run_id": "51052963799",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-  "step": 2,
-  "step_name": "Đọc lời thoại gốc",
+  "step": 3,
+  "step_name": "Xem cảnh & viết lời kể",
   "current_ep": 6,
   "completed_eps": 5,
   "total_eps": 12,
@@ -30,10 +30,10 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 49,
-  "message": "Đang đọc lời thoại & chụp khung hình tập 6 (6/12)...",
+  "percent": 50,
+  "message": "AI đang xem cảnh & viết lời kể 5–6 phút tập 6 (6/12)...",
   "started_at": "19:06 22/12/2026",
-  "updated_at": "19:14 22/12/2026",
+  "updated_at": "19:15 22/12/2026",
   "logs": [
     "[19:06:57] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[19:07:01] Đang tải song song 7 tập cần dựng (đã xác minh 5 tập từ mốc lưu)...",
@@ -50,7 +50,8 @@
     "[19:11:20] Dùng lại tập 3 đã kiểm chứng ffprobe từ mốc lưu trước (3/12)...",
     "[19:12:27] Dùng lại tập 4 đã kiểm chứng ffprobe từ mốc lưu trước (4/12)...",
     "[19:13:40] Dùng lại tập 5 đã kiểm chứng ffprobe từ mốc lưu trước (5/12)...",
-    "[19:14:24] Đang đọc lời thoại & chụp khung hình tập 6 (6/12)..."
+    "[19:14:24] Đang đọc lời thoại & chụp khung hình tập 6 (6/12)...",
+    "[19:15:29] AI đang xem cảnh & viết lời kể 5–6 phút tập 6 (6/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -68,7 +69,7 @@
     4,
     5
   ],
-  "updated_ts": 1797941664.5,
+  "updated_ts": 1797941729.1,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51052963799:13",
