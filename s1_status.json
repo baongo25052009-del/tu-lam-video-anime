@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 57,
-  "message": "Đã đọc 60/68 cụm lời cho tập 7.",
+  "message": "Đã đọc 68/68 cụm lời cho tập 7.",
   "started_at": "19:06 22/12/2026",
   "updated_at": "19:54 22/12/2026",
   "logs": [
-    "[19:16:22] Đang đọc giọng Ngọc Huyền cho tập 6 (6/12)...",
     "[19:17:37] Đã đọc 12/88 cụm lời cho tập 6.",
     "[19:18:25] Đã đọc 24/88 cụm lời cho tập 6.",
     "[19:19:08] Đã đọc 36/88 cụm lời cho tập 6.",
@@ -74,7 +73,8 @@
     "[19:52:23] Đã đọc 24/68 cụm lời cho tập 7.",
     "[19:53:00] Đã đọc 36/68 cụm lời cho tập 7.",
     "[19:53:41] Đã đọc 48/68 cụm lời cho tập 7.",
-    "[19:54:23] Đã đọc 60/68 cụm lời cho tập 7."
+    "[19:54:23] Đã đọc 60/68 cụm lời cho tập 7.",
+    "[19:54:49] Đã đọc 68/68 cụm lời cho tập 7."
   ],
   "error": "",
   "error_summary": "",
@@ -93,7 +93,7 @@
     5,
     6
   ],
-  "updated_ts": 1797944063.8,
+  "updated_ts": 1797944089.4,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51052963799:13",
