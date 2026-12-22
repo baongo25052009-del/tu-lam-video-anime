@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 47,
-  "message": "Đã khớp hình với lời 20/30 đoạn của tập 5.",
+  "message": "Đã khớp hình với lời 24/30 đoạn của tập 5.",
   "started_at": "13:57 22/12/2026",
   "updated_at": "14:46 22/12/2026",
   "logs": [
-    "[14:06:31] Đã đọc 48/92 cụm lời cho tập 4.",
     "[14:07:16] Đã đọc 60/92 cụm lời cho tập 4.",
     "[14:07:47] Đã đọc 72/92 cụm lời cho tập 4.",
     "[14:08:22] Đã đọc 84/92 cụm lời cho tập 4.",
@@ -74,7 +73,8 @@
     "[14:42:31] Đã khớp hình với lời 8/30 đoạn của tập 5.",
     "[14:42:57] Đã khớp hình với lời 12/30 đoạn của tập 5.",
     "[14:45:57] Đã khớp hình với lời 16/30 đoạn của tập 5.",
-    "[14:46:19] Đã khớp hình với lời 20/30 đoạn của tập 5."
+    "[14:46:19] Đã khớp hình với lời 20/30 đoạn của tập 5.",
+    "[14:46:46] Đã khớp hình với lời 24/30 đoạn của tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -91,7 +91,7 @@
     3,
     4
   ],
-  "updated_ts": 1797925579.4,
+  "updated_ts": 1797925606.0,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50995077257:12",
