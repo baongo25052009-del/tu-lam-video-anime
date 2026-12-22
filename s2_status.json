@@ -29,11 +29,10 @@
   "avg_ep_sec": 1004.8,
   "eta_sec": 9193,
   "render_started_ts": 1797968274.5,
-  "message": "Đã xuất 75/133 cảnh Full HD 1080p của tập 4.",
+  "message": "Đã xuất 92/133 cảnh Full HD 1080p của tập 4.",
   "started_at": "02:34 23/12/2026",
   "updated_at": "03:19 23/12/2026",
   "logs": [
-    "[02:53:47] Đã xuất 173 cảnh tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
     "[02:54:25] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
     "[02:55:56] Đang đọc lời thoại & chụp khung hình tập 3 (3/12)...",
     "[02:57:05] AI đang xem cảnh & viết lời kể 5–6 phút tập 3 (3/12)...",
@@ -72,7 +71,8 @@
     "[03:17:51] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 4 (4/12)...",
     "[03:17:54] Đã xuất 1/133 cảnh Full HD 1080p của tập 4.",
     "[03:18:34] Đã xuất 41/133 cảnh Full HD 1080p của tập 4.",
-    "[03:19:15] Đã xuất 75/133 cảnh Full HD 1080p của tập 4."
+    "[03:19:15] Đã xuất 75/133 cảnh Full HD 1080p của tập 4.",
+    "[03:19:56] Đã xuất 92/133 cảnh Full HD 1080p của tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -86,7 +86,7 @@
     2,
     3
   ],
-  "updated_ts": 1797970755.4,
+  "updated_ts": 1797970796.5,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
