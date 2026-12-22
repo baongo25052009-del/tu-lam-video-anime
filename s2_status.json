@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "51150328622",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 5,
-  "completed_eps": 4,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 6,
+  "completed_eps": 5,
   "verified_cached_eps": 1,
-  "newly_built_eps": 3,
+  "newly_built_eps": 4,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -28,15 +28,14 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 48,
+  "percent": 49,
   "avg_ep_sec": 843.0,
-  "eta_sec": 6894,
+  "eta_sec": 6051,
   "render_started_ts": 1797968274.5,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
+  "message": "Đang đọc lời thoại & chụp khung hình tập 6 (6/12)...",
   "started_at": "02:34 23/12/2026",
-  "updated_at": "03:37 23/12/2026",
+  "updated_at": "03:38 23/12/2026",
   "logs": [
-    "[03:16:09] Đã khớp hình với lời 8/18 đoạn của tập 4.",
     "[03:16:51] Đã khớp hình với lời 12/18 đoạn của tập 4.",
     "[03:17:27] Đã khớp hình với lời 16/18 đoạn của tập 4.",
     "[03:17:49] Đã khớp hình với lời 18/18 đoạn của tập 4.",
@@ -75,7 +74,8 @@
     "[03:35:26] Đã xuất 45/87 cảnh Full HD 1080p của tập 5.",
     "[03:36:10] Đã xuất 65/87 cảnh Full HD 1080p của tập 5.",
     "[03:36:44] Đã xuất 87 cảnh tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[03:37:16] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5..."
+    "[03:37:16] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
+    "[03:38:19] Đang đọc lời thoại & chụp khung hình tập 6 (6/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -88,9 +88,10 @@
     1,
     2,
     3,
-    4
+    4,
+    5
   ],
-  "updated_ts": 1797971836.7,
+  "updated_ts": 1797971900.0,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
@@ -103,7 +104,7 @@
   "legacy_cache_prefix_all": "akame-c2-a4dafdb7035c-",
   "restored_draft_eps": [],
   "qa_summary": {
-    "checked_eps": 4,
+    "checked_eps": 5,
     "all_passed": false,
     "per_episode": [
       {
@@ -138,6 +139,16 @@
       },
       {
         "ep": 4,
+        "status": "failed",
+        "passed": false,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "failed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 5,
         "status": "failed",
         "passed": false,
         "audio_state": "passed_no_asr",
