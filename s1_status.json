@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 59,
-  "message": "Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 7 (7/12)...",
+  "message": "Đã xuất 1/120 cảnh 2K của tập 7.",
   "started_at": "19:06 22/12/2026",
   "updated_at": "20:06 22/12/2026",
   "logs": [
-    "[19:22:28] Đang dò chuyển cảnh và chia hình cho 28 đoạn lời.",
     "[19:26:47] Đã khớp hình với lời 4/28 đoạn của tập 6.",
     "[19:29:06] Đã khớp hình với lời 8/28 đoạn của tập 6.",
     "[19:31:45] Đã khớp hình với lời 12/28 đoạn của tập 6.",
@@ -74,7 +73,8 @@
     "[20:02:33] Đã khớp hình với lời 16/22 đoạn của tập 7.",
     "[20:03:47] Đã khớp hình với lời 20/22 đoạn của tập 7.",
     "[20:05:58] Đã khớp hình với lời 22/22 đoạn của tập 7.",
-    "[20:06:00] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 7 (7/12)..."
+    "[20:06:00] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 7 (7/12)...",
+    "[20:06:05] Đã xuất 1/120 cảnh 2K của tập 7."
   ],
   "error": "",
   "error_summary": "",
@@ -93,7 +93,7 @@
     5,
     6
   ],
-  "updated_ts": 1797944760.1,
+  "updated_ts": 1797944765.5,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51052963799:13",
