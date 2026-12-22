@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "51190812755",
   "run_attempt": "1",
   "anime": "Chitose Is in the Ramune Bottle",
@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1797980050.7,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút tập 9 (1/1)...",
+  "message": "Tạm dừng chờ AI (phản hồi JSON/ảnh từ AI sai định dạng) tại tập 9 — đã dựng 0/1 tập.",
   "started_at": "05:53 23/12/2026",
   "updated_at": "05:55 23/12/2026",
   "logs": [
@@ -36,17 +36,18 @@
     "[05:54:07] Đã tải xong tập 9 (1382 MB) — nguồn sẵn sàng 1/1 tập.",
     "[05:54:08] Đã sẵn sàng nguồn 1/1 tập (đã xong 0 tập từ mốc lưu).",
     "[05:54:10] Đang đọc lời thoại & chụp khung hình tập 9 (1/1)...",
-    "[05:55:19] AI đang xem cảnh & viết lời kể 5–6 phút tập 9 (1/1)..."
+    "[05:55:19] AI đang xem cảnh & viết lời kể 5–6 phút tập 9 (1/1)...",
+    "[05:55:33] Tạm dừng chờ AI (phản hồi JSON/ảnh từ AI sai định dạng) tại tập 9 — đã dựng 0/1 tập."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (phản hồi JSON/ảnh từ AI sai định dạng)",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (format_error):\ngemini:gemini-3.5-flash-lite#k1: JSONDecodeError",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1797980119.0,
+  "updated_ts": 1797980133.0,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:51190812755:21",
@@ -57,5 +58,23 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c2-0b22b7cc3d0b01da-e9-9-51190812755",
   "legacy_cache_prefix": "akame-c2-47966ec455e0-",
   "legacy_cache_prefix_all": "akame-c2-82f4a7196ac5-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "checkpoint_kind": "draft_only",
+  "checkpoint_local_ready": false,
+  "draft_local_ready": true,
+  "checkpoint_verified": false,
+  "pause_reason": "format_error",
+  "llm_state": "format_error",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {
+    "format_error": 1
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 0.0,
+  "retry_at_vn": "",
+  "earliest_retry_at_vn": "",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    9
+  ]
 }
