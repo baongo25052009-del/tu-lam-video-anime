@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "updated_at": "21:05 22/12/2026",
   "runs": {
     "50975510344:1": {
       "run_id": "50975510344",
@@ -27,6 +28,22 @@
       "outcome": "skipped_cron",
       "detail": "Bỏ qua cron chống lặp (4 lỗi/24h)",
       "updated_at_vn": "06:00 22/12/2026"
+    },
+    "51072451186:1": {
+      "run_id": "51072451186",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Firefly Wedding",
+      "publish_mode": "private",
+      "outcome": "completed_published",
+      "summary": "Hoàn thành Firefly Wedding (Tập 11) — đã đăng Riêng tư (ID: U9BgFzw4CoA). Chủ kênh mở YouTube Studio kiểm tra trước khi tự quyết định phát hành.",
+      "done_eps": [
+        11
+      ],
+      "total_eps": 1,
+      "updated_at_vn": "21:05 22/12/2026",
+      "updated_ts": 1797948317.7,
+      "checkpoint_verified": false
     }
   }
 }
