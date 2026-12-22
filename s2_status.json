@@ -37,11 +37,10 @@
   "avg_ep_sec": 1004.8,
   "eta_sec": 2160,
   "render_started_ts": 1797968274.5,
-  "message": "Đã đọc 48/85 cụm lời cho tập 11.",
+  "message": "Đã đọc 60/85 cụm lời cho tập 11.",
   "started_at": "02:34 23/12/2026",
   "updated_at": "05:15 23/12/2026",
   "logs": [
-    "[04:51:35] Đã xuất 46/120 cảnh Full HD 1080p của tập 9.",
     "[04:52:17] Đã xuất 69/120 cảnh Full HD 1080p của tập 9.",
     "[04:52:57] Đã xuất 89/120 cảnh Full HD 1080p của tập 9.",
     "[04:53:38] Đã xuất 113/120 cảnh Full HD 1080p của tập 9.",
@@ -80,7 +79,8 @@
     "[05:13:42] Đã đọc 12/85 cụm lời cho tập 11.",
     "[05:14:15] Đã đọc 24/85 cụm lời cho tập 11.",
     "[05:14:39] Đã đọc 36/85 cụm lời cho tập 11.",
-    "[05:15:09] Đã đọc 48/85 cụm lời cho tập 11."
+    "[05:15:09] Đã đọc 48/85 cụm lời cho tập 11.",
+    "[05:15:38] Đã đọc 60/85 cụm lời cho tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -101,7 +101,7 @@
     9,
     10
   ],
-  "updated_ts": 1797977709.8,
+  "updated_ts": 1797977738.5,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
