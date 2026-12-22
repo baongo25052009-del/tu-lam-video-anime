@@ -35,11 +35,10 @@
   "avg_ep_sec": 1004.8,
   "eta_sec": 5174,
   "render_started_ts": 1797968274.5,
-  "message": "Đã đọc 84/110 cụm lời cho tập 8.",
+  "message": "Đã đọc 96/110 cụm lời cho tập 8.",
   "started_at": "02:34 23/12/2026",
-  "updated_at": "04:23 23/12/2026",
+  "updated_at": "04:24 23/12/2026",
   "logs": [
-    "[04:01:38] Đã đọc 36/103 cụm lời cho tập 7.",
     "[04:02:06] Đã đọc 48/103 cụm lời cho tập 7.",
     "[04:02:39] Đã đọc 60/103 cụm lời cho tập 7.",
     "[04:03:24] Đã đọc 72/103 cụm lời cho tập 7.",
@@ -78,7 +77,8 @@
     "[04:22:14] Đã đọc 48/110 cụm lời cho tập 8.",
     "[04:22:57] Đã đọc 60/110 cụm lời cho tập 8.",
     "[04:23:33] Đã đọc 72/110 cụm lời cho tập 8.",
-    "[04:23:59] Đã đọc 84/110 cụm lời cho tập 8."
+    "[04:23:59] Đã đọc 84/110 cụm lời cho tập 8.",
+    "[04:24:25] Đã đọc 96/110 cụm lời cho tập 8."
   ],
   "error": "",
   "error_summary": "",
@@ -96,7 +96,7 @@
     6,
     7
   ],
-  "updated_ts": 1797974639.7,
+  "updated_ts": 1797974665.9,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
