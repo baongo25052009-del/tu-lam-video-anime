@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 70,
-  "message": "Đã xuất 27/119 cảnh 2K của tập 9.",
+  "message": "Đã xuất 43/119 cảnh 2K của tập 9.",
   "started_at": "19:06 22/12/2026",
-  "updated_at": "20:52 22/12/2026",
+  "updated_at": "20:53 22/12/2026",
   "logs": [
-    "[20:26:20] Đã khớp hình với lời 16/26 đoạn của tập 8.",
     "[20:27:07] Đã khớp hình với lời 20/26 đoạn của tập 8.",
     "[20:27:48] Đã khớp hình với lời 24/26 đoạn của tập 8.",
     "[20:28:12] Đã khớp hình với lời 26/26 đoạn của tập 8.",
@@ -74,7 +73,8 @@
     "[20:51:11] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 9 (9/12)...",
     "[20:51:26] Đã xuất 1/119 cảnh 2K của tập 9.",
     "[20:52:07] Đã xuất 14/119 cảnh 2K của tập 9.",
-    "[20:52:48] Đã xuất 27/119 cảnh 2K của tập 9."
+    "[20:52:48] Đã xuất 27/119 cảnh 2K của tập 9.",
+    "[20:53:28] Đã xuất 43/119 cảnh 2K của tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -95,7 +95,7 @@
     7,
     8
   ],
-  "updated_ts": 1797947568.2,
+  "updated_ts": 1797947608.6,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51052963799:13",
