@@ -64,6 +64,8 @@ _SAFE_REASON_TOKENS = frozenset({
     "API_KEY_SERVICE_BLOCKED",
     "API_KEY_HTTP_REFERRER_BLOCKED",
     "API_KEY_IP_ADDRESS_BLOCKED",
+    "ACCESS_TOKEN_TYPE_UNSUPPORTED",
+    "CREDENTIALS_MISSING",
     "CONSUMER_SUSPENDED",
     "SERVICE_DISABLED",
     "RATE_LIMIT_EXCEEDED",
@@ -131,8 +133,14 @@ def _split_keys_with_hygiene(provider: str, *env_names: str) -> tuple[list[str],
             keys.append(cleaned)
             idx = len(keys)
             fmt_ok = True
+            key_kind = "standard"
             if provider == "gemini":
-                fmt_ok = cleaned.startswith("AIza") and len(cleaned) >= 30
+                if cleaned.startswith("AQ.") and len(cleaned) >= 25:
+                    fmt_ok, key_kind = True, "aq_auth"
+                elif cleaned.startswith("AIza") and len(cleaned) >= 30:
+                    fmt_ok, key_kind = True, "aiza_standard"
+                else:
+                    fmt_ok, key_kind = False, "unknown"
             elif provider == "groq":
                 fmt_ok = cleaned.startswith("gsk_") and len(cleaned) >= 20
             elif provider == "openrouter":
@@ -141,6 +149,7 @@ def _split_keys_with_hygiene(provider: str, *env_names: str) -> tuple[list[str],
                 "slot": f"{provider}#k{idx}",
                 "source_env": env_name,
                 "key_fp": key_fingerprint(cleaned),
+                "key_kind": key_kind,
                 "format_ok": fmt_ok,
                 "had_whitespace": flags["had_whitespace"],
                 "had_quotes": flags["had_quotes"],

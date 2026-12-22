@@ -394,10 +394,13 @@ class TestDec22ComprehensiveRecovery(unittest.TestCase):
             self.assertTrue(res_bak["available"], res_bak)
             self.assertEqual(called_keys, [k2_bak], "Backup #k2 MUST run immediately without hitting cooled-down #k1!")
 
-        # Replace GEMINI_API_KEY (#k1) with a new key -> stale cooldown from k1_old MUST NOT block k1_new!
-        with patch.dict(os.environ, {"GEMINI_API_KEY": k1_new}, clear=True):
+        # Replace GEMINI_API_KEY (#k1) with a new Google AI Studio AQ. Auth Key -> stale cooldown from k1_old MUST NOT block k1_new!
+        k1_aq = "AQ.Ab8RN6FakeAuthKeyForTesting00000000003"
+        with patch.dict(os.environ, {"GEMINI_API_KEY": k1_aq}, clear=True):
             r2_new = llm.FreeLLMRouter(quota_store=q2, clock=lambda: now["t"])
             r2_new._ollama_alive = lambda: False
+            self.assertEqual(r2_new.key_hygiene[0]["key_kind"], "aq_auth")
+            self.assertTrue(r2_new.key_hygiene[0]["format_ok"])
             used = []
             def call_new(key, model, *a, **kw):
                 used.append(key)
@@ -406,7 +409,7 @@ class TestDec22ComprehensiveRecovery(unittest.TestCase):
                  patch.object(llm.random, "sample", return_value=["đỏ", "đen"]):
                 res_new = r2_new.probe_health(live_probe=True, need_vision=True)
             self.assertTrue(res_new["available"], res_new)
-            self.assertEqual(used, [k1_new], "Replaced #k1 key MUST invalidate stale cooldown immediately via key_fp!")
+            self.assertEqual(used, [k1_aq], "Replaced #k1 key MUST invalidate stale cooldown immediately via key_fp!")
 
     def test_zero_ep_draft_isolation_sha256_tamper_and_local_vision_pruning(self):
         import local_vision
