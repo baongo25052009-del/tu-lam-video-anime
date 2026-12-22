@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "waiting_llm",
   "run_id": "50995077257",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 50,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút tập 6 (6/12)...",
+  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 6 — đã dựng 5/12 tập. Giờ sớm nhất có thể thử lại: 14:57:35 22/12/2026.",
   "started_at": "13:57 22/12/2026",
   "updated_at": "14:56 22/12/2026",
   "logs": [
-    "[14:25:59] Đã khớp hình với lời 30/30 đoạn của tập 4.",
     "[14:26:00] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 4 (4/12)...",
     "[14:26:08] Đã xuất 1/165 cảnh 2K của tập 4.",
     "[14:26:51] Đã xuất 16/165 cảnh 2K của tập 4.",
@@ -74,11 +73,12 @@
     "[14:54:12] Đã xuất 106 cảnh tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
     "[14:54:41] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
     "[14:55:27] Đang đọc lời thoại & chụp khung hình tập 6 (6/12)...",
-    "[14:56:32] AI đang xem cảnh & viết lời kể 5–6 phút tập 6 (6/12)..."
+    "[14:56:32] AI đang xem cảnh & viết lời kể 5–6 phút tập 6 (6/12)...",
+    "[14:56:49] Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 6 — đã dựng 5/12 tập. Giờ sớm nhất có thể thử lại: 14:57:35 22/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (AI chạm hạn mức (429)) · sớm nhất 14:57:35 22/12/2026",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (quota_exhausted, thử lại sau 14:57:35 22/12/2026):\ngemini:gemini-3.5-flash-lite#k1: đang tạm nghỉ (overloaded_503) đến 14:57:35 22/12/2026\ngemini:gemini-3.8-flash#k1: đang tạm nghỉ (quota_rpd_429) đến 15:19:40 22/12/2026\ngemini:gemini-3-flash-preview#k1: đang tạm nghỉ (quota_rpd_429) đến 15:42:48 22/12/2026\ngemini:gemini-3.1-flash-lite#k1: HTTP 503 (UNAVAILABLE)",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -92,7 +92,7 @@
     4,
     5
   ],
-  "updated_ts": 1797926192.7,
+  "updated_ts": 1797926209.0,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50995077257:12",
@@ -147,5 +147,27 @@
         "gemini:gemini-3.1-flash-lite#k1": 12
       }
     }
+  ],
+  "draft_local_ready": true,
+  "pause_reason": "quota_exhausted",
+  "llm_state": "quota_exhausted",
+  "llm_quota_scope": "rpd",
+  "llm_error_breakdown": {
+    "overloaded_503": 2,
+    "quota_rpd_429": 2
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 1797926255.7,
+  "retry_at_vn": "14:57:35 22/12/2026",
+  "earliest_retry_at_vn": "14:57:35 22/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
   ]
 }
