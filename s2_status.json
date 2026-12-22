@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51150328622",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 11,
   "completed_eps": 10,
   "verified_cached_eps": 1,
@@ -37,11 +37,10 @@
   "avg_ep_sec": 1004.8,
   "eta_sec": 2160,
   "render_started_ts": 1797968274.5,
-  "message": "Đã xuất 92 cảnh tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11...",
   "started_at": "02:34 23/12/2026",
   "updated_at": "05:26 23/12/2026",
   "logs": [
-    "[05:04:42] Đã khớp hình với lời 16/26 đoạn của tập 10.",
     "[05:05:18] Đã khớp hình với lời 20/26 đoạn của tập 10.",
     "[05:05:53] Đã khớp hình với lời 24/26 đoạn của tập 10.",
     "[05:06:16] Đã khớp hình với lời 26/26 đoạn của tập 10.",
@@ -80,7 +79,8 @@
     "[05:24:07] Đã xuất 31/92 cảnh Full HD 1080p của tập 11.",
     "[05:24:53] Đã xuất 50/92 cảnh Full HD 1080p của tập 11.",
     "[05:25:33] Đã xuất 69/92 cảnh Full HD 1080p của tập 11.",
-    "[05:26:12] Đã xuất 92 cảnh tập 11. Đang ghép tiếng và đối chiếu hình gốc."
+    "[05:26:12] Đã xuất 92 cảnh tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[05:26:47] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11..."
   ],
   "error": "",
   "error_summary": "",
@@ -101,7 +101,7 @@
     9,
     10
   ],
-  "updated_ts": 1797978372.0,
+  "updated_ts": 1797978407.1,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
@@ -344,6 +344,19 @@
       "image_count": 82,
       "image_bytes": 18544562,
       "response_chars": 63970,
+      "providers_used": {
+        "gemini:gemini-3.1-flash-lite#k1": 23
+      }
+    },
+    {
+      "ep": 11,
+      "api_calls": 23,
+      "api_successes": 23,
+      "api_failures": 0,
+      "prompt_chars": 132091,
+      "image_count": 90,
+      "image_bytes": 17463803,
+      "response_chars": 82113,
       "providers_used": {
         "gemini:gemini-3.1-flash-lite#k1": 23
       }
