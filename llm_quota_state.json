@@ -1,44 +1,20 @@
 {
   "schema_version": 2,
-  "version": 22,
-  "updated_at": "08:45:56 22/12/2026",
+  "version": 23,
+  "updated_at": "11:44:23 22/12/2026",
   "slot_fingerprints": {
-    "gemini#k1": "5eaa0966"
+    "gemini#k1": "525634a0"
   },
   "providers": {
-    "gemini:gemini-3-flash-preview#k1": {
-      "state": "quota_exhausted",
-      "http_code": 429,
-      "cooldown_until": 1797926399.9,
-      "retry_at_vn": "14:59:59 22/12/2026",
-      "updated_at": "01:07:39 22/12/2026"
-    },
     "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "quota_exhausted",
-      "http_code": 429,
-      "cooldown_until": 1797926399.4,
-      "retry_at_vn": "14:59:59 22/12/2026",
-      "updated_at": "01:14:49 22/12/2026"
-    },
-    "gemini:gemini-3.1-flash-lite#k1": {
-      "state": "auth_error",
-      "error_code": "auth_401",
-      "http_code": 401,
-      "reason_code": "ACCESS_TOKEN_TYPE_UNSUPPORTED",
-      "key_fp": "5eaa0966",
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
+      "reason_code": "",
+      "key_fp": "525634a0",
       "cooldown_until": 0.0,
       "retry_at_vn": "",
-      "updated_at": "08:45:55 22/12/2026"
-    },
-    "gemini:gemini-3.8-flash#k1": {
-      "state": "auth_error",
-      "error_code": "auth_401",
-      "http_code": 401,
-      "reason_code": "ACCESS_TOKEN_TYPE_UNSUPPORTED",
-      "key_fp": "5eaa0966",
-      "cooldown_until": 0.0,
-      "retry_at_vn": "",
-      "updated_at": "08:45:56 22/12/2026"
+      "updated_at": "11:44:23 22/12/2026"
     }
   }
 }
