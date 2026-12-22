@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 25,
-  "message": "Đã xuất 115/167 cảnh 2K của tập 1.",
+  "message": "Đã xuất 131/167 cảnh 2K của tập 1.",
   "started_at": "11:51 22/12/2026",
-  "updated_at": "12:16 22/12/2026",
+  "updated_at": "12:17 22/12/2026",
   "logs": [
-    "[11:52:21] Đã tải xong tập 2 (1383 MB) — hoàn thành 2/12 tập.",
     "[11:52:34] Đã tải xong tập 1 (1382 MB) — hoàn thành 3/12 tập.",
     "[11:52:57] Đã tải xong tập 4 (1384 MB) — hoàn thành 4/12 tập.",
     "[11:52:58] Đã tải xong tập 5 (1379 MB) — hoàn thành 5/12 tập.",
@@ -74,7 +73,8 @@
     "[12:14:33] Đã xuất 62/167 cảnh 2K của tập 1.",
     "[12:15:14] Đã xuất 78/167 cảnh 2K của tập 1.",
     "[12:15:56] Đã xuất 95/167 cảnh 2K của tập 1.",
-    "[12:16:42] Đã xuất 115/167 cảnh 2K của tập 1."
+    "[12:16:42] Đã xuất 115/167 cảnh 2K của tập 1.",
+    "[12:17:28] Đã xuất 131/167 cảnh 2K của tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -86,7 +86,7 @@
   "eta_sec": null,
   "avg_ep_sec": null,
   "done_eps": [],
-  "updated_ts": 1797916602.5,
+  "updated_ts": 1797916648.5,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50975510344:11",
