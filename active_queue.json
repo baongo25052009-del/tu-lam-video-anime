@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 106,
+  "version": 107,
   "next_fencing_token": 21,
-  "updated_at": "03:07:48 23/12/2026",
+  "updated_at": "03:18:11 23/12/2026",
   "leases": [
     {
       "lease_id": "s2:51150328622:19",
@@ -31,38 +31,6 @@
       "heartbeat_at": 1797970068.534,
       "expires_at": 1797972768.534,
       "updated_at": "03:07:48 23/12/2026"
-    },
-    {
-      "lease_id": "s1:51150319989:20",
-      "series_key": "anilist:169580",
-      "anilist_id": 169580,
-      "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-      "aliases": [
-        "I Made Friends with the Second Prettiest Girl in My Class",
-        "Class de 2-banme ni Kawaii Onnanoko to Tomodachi ni Natta",
-        "クラスで２番目に可愛い女の子と友だちになった",
-        "I Became Friends with the Second Cutest Girl in My Class",
-        "Kuranika",
-        "クラにか",
-        "Я подружился со второй красоткой класса"
-      ],
-      "alias_keys": [
-        "i_made_friends_with_the_second_prettiest_girl_in_my_class::s1p1",
-        "class_de_2_banme_ni_kawaii_onnanoko_to_tomodachi_ni_natta::s1p1",
-        "untitled::s1p1",
-        "i_became_friends_with_the_second_cutest_girl_in_my_class::s1p1",
-        "kuranika::s1p1"
-      ],
-      "ep_start": 1,
-      "ep_end": 12,
-      "owner_run_id": "51150319989",
-      "server_id": "s1",
-      "source_mode": "search",
-      "fencing_token": 20,
-      "acquired_at": 1797968100.069,
-      "heartbeat_at": 1797969544.269,
-      "expires_at": 1797972244.269,
-      "updated_at": "02:59:04 23/12/2026"
     }
   ],
   "alias_registry": {
