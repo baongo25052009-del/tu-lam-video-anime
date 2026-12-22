@@ -29,9 +29,9 @@
   "downloaded_eps": 12,
   "series_total_eps": 12,
   "publish_mode": "preview",
-  "resumable": false,
+  "resumable": true,
   "percent": 50,
-  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 6 — đã dựng 5/12 tập. Giờ sớm nhất có thể thử lại: 14:57:35 22/12/2026.",
+  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 6 — đã dựng 5/12 tập. Giờ sớm nhất có thể thử lại: 14:57:35 22/12/2026. • Mốc lưu — Đã xác nhận lưu 5 tập hoàn chỉnh trên máy chủ.",
   "started_at": "13:57 22/12/2026",
   "updated_at": "14:56 22/12/2026",
   "logs": [
@@ -92,7 +92,7 @@
     4,
     5
   ],
-  "updated_ts": 1797926209.0,
+  "updated_ts": 1797926219.2,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50995077257:12",
@@ -116,7 +116,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "episode_metrics": [
     {
       "ep": 4,
@@ -169,5 +169,8 @@
     10,
     11,
     12
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
