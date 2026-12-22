@@ -950,6 +950,7 @@ def exercise_dec22_fhd_gemini_keys_and_truthful_ui(browser, width=390):
 
     # Toggle backup slot disabled -> studio_config.json stores alias ONLY!
     p.locator('[data-gem-toggle="GEMINI_BACKUP_KEY_1"]').click()
+    p.wait_for_function("document.querySelector('#saveStateSet')?.textContent.includes('Đã lưu')")
     p.wait_for_function("document.querySelector('[data-gem-slot=\"GEMINI_BACKUP_KEY_1\"]').textContent.includes('Đang tắt')")
     assert cfg_puts and cfg_puts[-1]["disabled_gemini_slots"] == ["GEMINI_BACKUP_KEY_1"], cfg_puts
     assert TEST_GEMINI_KEY not in json.dumps(cfg_puts)
