@@ -32,11 +32,10 @@
   "avg_ep_sec": 843.0,
   "eta_sec": 5208,
   "render_started_ts": 1797968274.5,
-  "message": "Đã đọc 36/103 cụm lời cho tập 7.",
+  "message": "Đã đọc 48/103 cụm lời cho tập 7.",
   "started_at": "02:34 23/12/2026",
-  "updated_at": "04:01 23/12/2026",
+  "updated_at": "04:02 23/12/2026",
   "logs": [
-    "[03:35:26] Đã xuất 45/87 cảnh Full HD 1080p của tập 5.",
     "[03:36:10] Đã xuất 65/87 cảnh Full HD 1080p của tập 5.",
     "[03:36:44] Đã xuất 87 cảnh tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
     "[03:37:16] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
@@ -75,7 +74,8 @@
     "[03:59:55] Đang đọc giọng Ngọc Huyền cho tập 7 (7/12)...",
     "[04:00:29] Đã đọc 12/103 cụm lời cho tập 7.",
     "[04:01:02] Đã đọc 24/103 cụm lời cho tập 7.",
-    "[04:01:38] Đã đọc 36/103 cụm lời cho tập 7."
+    "[04:01:38] Đã đọc 36/103 cụm lời cho tập 7.",
+    "[04:02:06] Đã đọc 48/103 cụm lời cho tập 7."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +92,7 @@
     5,
     6
   ],
-  "updated_ts": 1797973298.6,
+  "updated_ts": 1797973326.8,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
