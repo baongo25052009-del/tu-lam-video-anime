@@ -3,9 +3,9 @@
   "run_id": "51052963799",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-  "step": 1,
-  "step_name": "Tìm & tải phim về",
-  "current_ep": 12,
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
+  "current_ep": 1,
   "completed_eps": 5,
   "total_eps": 12,
   "selected_start": 1,
@@ -30,8 +30,8 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 20,
-  "message": "Đã xác minh & sẵn sàng 12/12 tập.",
+  "percent": 25,
+  "message": "Dùng lại tập 1 đã kiểm chứng ffprobe từ mốc lưu trước (1/12)...",
   "started_at": "19:06 22/12/2026",
   "updated_at": "19:09 22/12/2026",
   "logs": [
@@ -44,7 +44,8 @@
     "[19:08:43] Đã tải xong tập 10 (1384 MB) — hoàn thành 10/12 tập.",
     "[19:09:00] Đã tải xong tập 11 (1384 MB) — hoàn thành 11/12 tập.",
     "[19:09:21] Đã tải xong tập 12 (1384 MB) — hoàn thành 12/12 tập.",
-    "[19:09:22] Đã xác minh & sẵn sàng 12/12 tập."
+    "[19:09:22] Đã xác minh & sẵn sàng 12/12 tập.",
+    "[19:09:26] Dùng lại tập 1 đã kiểm chứng ffprobe từ mốc lưu trước (1/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -62,7 +63,7 @@
     4,
     5
   ],
-  "updated_ts": 1797941362.9,
+  "updated_ts": 1797941366.4,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51052963799:13",
