@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "done",
   "phase": "qa",
   "run_id": "51072451186",
   "run_attempt": "1",
@@ -22,13 +22,13 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 96,
+  "percent": 100,
   "avg_ep_sec": 1000.9,
   "eta_sec": 120,
   "render_started_ts": 1797947123.8,
-  "message": "Đang đọc lại đúng kênh, chế độ riêng tư & giới hạn lãnh thổ từ YouTube...",
+  "message": "Hoàn thành Firefly Wedding (Tập 11) — đã đăng Riêng tư (ID: U9BgFzw4CoA). Chủ kênh mở YouTube Studio kiểm tra trước khi tự quyết định phát hành.",
   "started_at": "20:44 22/12/2026",
-  "updated_at": "21:04 22/12/2026",
+  "updated_at": "21:05 22/12/2026",
   "logs": [
     "[20:44:36] Đã giữ chỗ Firefly Wedding (tập 11–11) — chế độ chỉ đăng riêng tư.",
     "[20:44:37] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -63,19 +63,20 @@
     "[21:03:02] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
     "[21:03:44] Đang viết tiêu đề & mô tả YouTube trung thực, cuốn hút...",
     "[21:04:02] Đang đối soát & đăng 1 bản Riêng tư duy nhất lên YouTube để test (tắt thông báo, không tự công khai)...",
-    "[21:04:13] Đang đọc lại đúng kênh, chế độ riêng tư & giới hạn lãnh thổ từ YouTube..."
+    "[21:04:13] Đang đọc lại đúng kênh, chế độ riêng tư & giới hạn lãnh thổ từ YouTube...",
+    "[21:05:16] Hoàn thành Firefly Wedding (Tập 11) — đã đăng Riêng tư (ID: U9BgFzw4CoA). Chủ kênh mở YouTube Studio kiểm tra trước khi tự quyết định phát hành."
   ],
   "error": "",
   "error_summary": "",
   "error_detail": "",
-  "youtube_url": "",
+  "youtube_url": "https://youtu.be/U9BgFzw4CoA",
   "source_mode": "search",
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [
     11
   ],
-  "updated_ts": 1797948253.0,
+  "updated_ts": 1797948316.5,
   "series_key": "anilist:205909",
   "anilist_id": 205909,
   "lease_id": "s2:51072451186:14",
