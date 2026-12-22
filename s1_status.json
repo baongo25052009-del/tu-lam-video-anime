@@ -30,12 +30,11 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 62,
-  "message": "Đã đọc 48/94 cụm lời cho tập 8.",
+  "percent": 63,
+  "message": "Đã đọc 60/94 cụm lời cho tập 8.",
   "started_at": "19:06 22/12/2026",
-  "updated_at": "20:17 22/12/2026",
+  "updated_at": "20:18 22/12/2026",
   "logs": [
-    "[19:44:51] Đã xuất 106/145 cảnh 2K của tập 6.",
     "[19:45:31] Đã xuất 118/145 cảnh 2K của tập 6.",
     "[19:46:12] Đã xuất 133/145 cảnh 2K của tập 6.",
     "[19:46:56] Đã xuất 144/145 cảnh 2K của tập 6.",
@@ -74,7 +73,8 @@
     "[20:15:41] Đã đọc 12/94 cụm lời cho tập 8.",
     "[20:16:30] Đã đọc 24/94 cụm lời cho tập 8.",
     "[20:17:13] Đã đọc 36/94 cụm lời cho tập 8.",
-    "[20:17:59] Đã đọc 48/94 cụm lời cho tập 8."
+    "[20:17:59] Đã đọc 48/94 cụm lời cho tập 8.",
+    "[20:18:43] Đã đọc 60/94 cụm lời cho tập 8."
   ],
   "error": "",
   "error_summary": "",
@@ -94,7 +94,7 @@
     6,
     7
   ],
-  "updated_ts": 1797945479.2,
+  "updated_ts": 1797945523.3,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51052963799:13",
