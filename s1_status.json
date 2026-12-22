@@ -1,12 +1,12 @@
 {
   "status": "running",
-  "phase": "verifying_cache",
+  "phase": "rendering",
   "run_id": "51108911706",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
-  "current_ep": 9,
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
+  "current_ep": 10,
   "completed_eps": 9,
   "verified_cached_eps": 9,
   "newly_built_eps": 0,
@@ -33,13 +33,13 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 71,
+  "percent": 73,
   "avg_ep_sec": null,
   "eta_sec": null,
-  "render_started_ts": null,
-  "message": "Đang xác minh mốc lưu tập 9 bằng ffprobe (9/12)...",
+  "render_started_ts": 1797959238.3,
+  "message": "Đang đọc giọng Ngọc Huyền cho tập 10 (10/12)...",
   "started_at": "23:26 22/12/2026",
-  "updated_at": "00:06 23/12/2026",
+  "updated_at": "00:07 23/12/2026",
   "logs": [
     "[23:26:26] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ xem trước MP4 (không upload).",
     "[23:26:32] Đang chuẩn hóa 1 lần 9 tập cũ từ 2K sang Full HD 1080p (giữ nguyên bản nháp/lời kể)...",
@@ -66,7 +66,8 @@
     "[00:03:15] Đang xác minh mốc lưu tập 6 bằng ffprobe (6/12)...",
     "[00:04:22] Đang xác minh mốc lưu tập 7 bằng ffprobe (7/12)...",
     "[00:05:08] Đang xác minh mốc lưu tập 8 bằng ffprobe (8/12)...",
-    "[00:06:14] Đang xác minh mốc lưu tập 9 bằng ffprobe (9/12)..."
+    "[00:06:14] Đang xác minh mốc lưu tập 9 bằng ffprobe (9/12)...",
+    "[00:07:18] Đang đọc giọng Ngọc Huyền cho tập 10 (10/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -86,7 +87,7 @@
     8,
     9
   ],
-  "updated_ts": 1797959174.7,
+  "updated_ts": 1797959238.3,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51108911706:15",
@@ -99,7 +100,7 @@
   "legacy_cache_prefix_all": "akame-c1-054d0590097d-",
   "restored_draft_eps": [],
   "qa_summary": {
-    "checked_eps": 8,
+    "checked_eps": 9,
     "all_passed": true,
     "per_episode": [
       {
@@ -174,6 +175,16 @@
       },
       {
         "ep": 8,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "skipped",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 9,
         "status": "passed_partial",
         "passed": true,
         "audio_state": "passed_no_asr",
