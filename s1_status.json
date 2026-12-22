@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 64,
-  "message": "Đã xuất 25/123 cảnh 2K của tập 8.",
+  "message": "Đã xuất 44/123 cảnh 2K của tập 8.",
   "started_at": "19:06 22/12/2026",
-  "updated_at": "20:29 22/12/2026",
+  "updated_at": "20:30 22/12/2026",
   "logs": [
-    "[19:59:34] Đã khớp hình với lời 4/22 đoạn của tập 7.",
     "[20:00:08] Đã khớp hình với lời 8/22 đoạn của tập 7.",
     "[20:00:45] Đã khớp hình với lời 12/22 đoạn của tập 7.",
     "[20:02:33] Đã khớp hình với lời 16/22 đoạn của tập 7.",
@@ -74,7 +73,8 @@
     "[20:28:25] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 8 (8/12)...",
     "[20:28:31] Đã xuất 1/123 cảnh 2K của tập 8.",
     "[20:29:12] Đã xuất 14/123 cảnh 2K của tập 8.",
-    "[20:29:52] Đã xuất 25/123 cảnh 2K của tập 8."
+    "[20:29:52] Đã xuất 25/123 cảnh 2K của tập 8.",
+    "[20:30:33] Đã xuất 44/123 cảnh 2K của tập 8."
   ],
   "error": "",
   "error_summary": "",
@@ -94,7 +94,7 @@
     6,
     7
   ],
-  "updated_ts": 1797946192.6,
+  "updated_ts": 1797946233.6,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51052963799:13",
