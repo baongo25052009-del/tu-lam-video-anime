@@ -32,11 +32,10 @@
   "avg_ep_sec": 843.0,
   "eta_sec": 6051,
   "render_started_ts": 1797968274.5,
-  "message": "Đã đọc 60/119 cụm lời cho tập 6.",
+  "message": "Đã đọc 72/119 cụm lời cho tập 6.",
   "started_at": "02:34 23/12/2026",
-  "updated_at": "03:42 23/12/2026",
+  "updated_at": "03:43 23/12/2026",
   "logs": [
-    "[03:19:56] Đã xuất 92/133 cảnh Full HD 1080p của tập 4.",
     "[03:20:36] Đã xuất 106/133 cảnh Full HD 1080p của tập 4.",
     "[03:21:06] Đã xuất 133 cảnh tập 4. Đang ghép tiếng và đối chiếu hình gốc.",
     "[03:21:40] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4...",
@@ -75,7 +74,8 @@
     "[03:41:06] Đã đọc 24/119 cụm lời cho tập 6.",
     "[03:41:39] Đã đọc 36/119 cụm lời cho tập 6.",
     "[03:42:10] Đã đọc 48/119 cụm lời cho tập 6.",
-    "[03:42:41] Đã đọc 60/119 cụm lời cho tập 6."
+    "[03:42:41] Đã đọc 60/119 cụm lời cho tập 6.",
+    "[03:43:17] Đã đọc 72/119 cụm lời cho tập 6."
   ],
   "error": "",
   "error_summary": "",
@@ -91,7 +91,7 @@
     4,
     5
   ],
-  "updated_ts": 1797972161.4,
+  "updated_ts": 1797972197.8,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
