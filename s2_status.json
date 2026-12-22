@@ -4,12 +4,12 @@
   "run_id": "51072451186",
   "run_attempt": "1",
   "anime": "Firefly Wedding",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
+  "step": 7,
+  "step_name": "Ghép đầy đủ & đăng YouTube",
   "current_ep": 11,
-  "completed_eps": 0,
+  "completed_eps": 1,
   "verified_cached_eps": 0,
-  "newly_built_eps": 0,
+  "newly_built_eps": 1,
   "total_eps": 1,
   "selected_start": 11,
   "selected_end": 11,
@@ -22,13 +22,13 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 85,
-  "avg_ep_sec": null,
-  "eta_sec": null,
+  "percent": 91,
+  "avg_ep_sec": 1000.9,
+  "eta_sec": 120,
   "render_started_ts": 1797947123.8,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11...",
+  "message": "Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
   "started_at": "20:44 22/12/2026",
-  "updated_at": "21:01 22/12/2026",
+  "updated_at": "21:03 22/12/2026",
   "logs": [
     "[20:44:36] Đã giữ chỗ Firefly Wedding (tập 11–11) — chế độ chỉ đăng riêng tư.",
     "[20:44:37] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -59,7 +59,8 @@
     "[21:00:09] Đã xuất 65/98 cảnh Full HD 1080p của tập 11.",
     "[21:00:51] Đã xuất 92/98 cảnh Full HD 1080p của tập 11.",
     "[21:01:09] Đã xuất 98 cảnh tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[21:01:37] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11..."
+    "[21:01:37] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11...",
+    "[21:03:02] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)..."
   ],
   "error": "",
   "error_summary": "",
@@ -68,8 +69,10 @@
   "source_mode": "search",
   "urls_count": 0,
   "private_only_policy": true,
-  "done_eps": [],
-  "updated_ts": 1797948097.8,
+  "done_eps": [
+    11
+  ],
+  "updated_ts": 1797948182.2,
   "series_key": "anilist:205909",
   "anilist_id": 205909,
   "lease_id": "s2:51072451186:14",
@@ -96,5 +99,32 @@
         "gemini:gemini-3.5-flash-lite#k1": 2
       }
     }
-  ]
+  ],
+  "qa_summary": {
+    "checked_eps": 1,
+    "all_passed": false,
+    "per_episode": [
+      {
+        "ep": 11,
+        "status": "failed",
+        "passed": false,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "failed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      }
+    ],
+    "audio_state": "passed_no_asr",
+    "visual_state": "passed",
+    "vision_state": "failed",
+    "asr_ran": false,
+    "asr_ran_eps": 0,
+    "asr_status": "not_run",
+    "narration_passed": true,
+    "last_error": ""
+  },
+  "checkpoint_kind": "episodes",
+  "checkpoint_local_ready": true,
+  "checkpoint_verified": false
 }
