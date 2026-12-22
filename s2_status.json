@@ -4,8 +4,8 @@
   "run_id": "51150328622",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 12,
   "completed_eps": 11,
   "verified_cached_eps": 1,
@@ -37,11 +37,10 @@
   "avg_ep_sec": 1004.8,
   "eta_sec": 1155,
   "render_started_ts": 1797968274.5,
-  "message": "Đã đọc 84/84 cụm lời cho tập 12.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
   "started_at": "02:34 23/12/2026",
   "updated_at": "05:33 23/12/2026",
   "logs": [
-    "[05:10:28] Đang tải cuốn chiếu 2 tập (Tập 11–12) — đã có 1 tập từ mốc lưu...",
     "[05:11:11] Đã tải xong tập 11 (900 MB) — nguồn sẵn sàng 11/12 tập.",
     "[05:11:29] Đã tải xong tập 12 (872 MB) — nguồn sẵn sàng 12/12 tập.",
     "[05:11:31] Đang đọc lời thoại & chụp khung hình tập 11 (11/12)...",
@@ -80,7 +79,8 @@
     "[05:32:01] Đã đọc 48/84 cụm lời cho tập 12.",
     "[05:32:34] Đã đọc 60/84 cụm lời cho tập 12.",
     "[05:33:01] Đã đọc 72/84 cụm lời cho tập 12.",
-    "[05:33:26] Đã đọc 84/84 cụm lời cho tập 12."
+    "[05:33:26] Đã đọc 84/84 cụm lời cho tập 12.",
+    "[05:33:37] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
@@ -102,7 +102,7 @@
     10,
     11
   ],
-  "updated_ts": 1797978806.2,
+  "updated_ts": 1797978817.1,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
