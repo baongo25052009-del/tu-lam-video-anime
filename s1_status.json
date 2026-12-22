@@ -5,8 +5,8 @@
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 0,
-  "completed_eps": 0,
+  "current_ep": 1,
+  "completed_eps": 5,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -17,12 +17,13 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 7,
-  "message": "Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ chỉ đăng riêng tư.",
+  "percent": 8,
+  "message": "Đang tải song song 7 tập cần dựng (đã xác minh 5 tập từ mốc lưu)...",
   "started_at": "19:06 22/12/2026",
-  "updated_at": "19:06 22/12/2026",
+  "updated_at": "19:07 22/12/2026",
   "logs": [
-    "[19:06:57] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ chỉ đăng riêng tư."
+    "[19:06:57] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ chỉ đăng riêng tư.",
+    "[19:07:01] Đang tải song song 7 tập cần dựng (đã xác minh 5 tập từ mốc lưu)..."
   ],
   "error": "",
   "error_summary": "",
@@ -33,6 +34,23 @@
   "private_only_policy": true,
   "eta_sec": null,
   "avg_ep_sec": null,
-  "done_eps": [],
-  "updated_ts": 1797941217.5
+  "done_eps": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "updated_ts": 1797941221.1,
+  "series_key": "anilist:169580",
+  "anilist_id": 169580,
+  "lease_id": "s1:51052963799:13",
+  "selected_total_eps": 12,
+  "cache_prefix": "akame-ckpt-v2-c1-beb8b902c42ccb81-",
+  "cache_key": "akame-ckpt-v2-c1-beb8b902c42ccb81-e1-12-51052963799",
+  "draft_cache_prefix": "akame-ckpt-v2-draft-c1-beb8b902c42ccb81-",
+  "draft_cache_key": "akame-ckpt-v2-draft-c1-beb8b902c42ccb81-e1-12-51052963799",
+  "legacy_cache_prefix": "akame-c1-baa5bf548b67-",
+  "legacy_cache_prefix_all": "akame-c1-054d0590097d-",
+  "restored_draft_eps": []
 }
