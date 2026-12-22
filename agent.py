@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 from anime_finder import auto_download_episodes, download_web_url, find_nyaa, search_anime, trending_anime
-from llm_router import FreeLLMRouter
+from llm_router import FreeLLMRouter, LLMUnavailableError, PRODUCTION_MODEL
 from recap_agent import (
     NH40_ROOT,
     STUDIO_ROOT,
@@ -37,6 +37,33 @@ from recap_agent import (
     upload_youtube_clean,
     check_copyright_youtube,
 )
+
+
+def _checked_vision(router, video, work, grids_dir, episode, *, cached=False):
+    """A skipped check never authorizes a completed episode. Bind results to the actual file."""
+    import hashlib
+    with video.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    if cached:
+        try:
+            prior = json.loads((work / "qa_report.json").read_text(encoding="utf-8"))["vision"]
+            if (prior.get("video_sha256") == digest and prior.get("model") == PRODUCTION_MODEL
+                    and prior.get("status") == "passed" and prior.get("passed") is True
+                    and prior.get("issues") == []):
+                return prior
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            pass
+    grids = build_qa_grids(video, grids_dir, episode)
+    if not grids or not all(Path(path).is_file() for path in grids):
+        raise ValueError("Không có ảnh kiểm tra video sau khi dựng.")
+    verdict = ai_vision_qa(router, grids, episode)
+    if (not isinstance(verdict, dict) or verdict.get("status") not in ("passed", "failed")
+            or type(verdict.get("passed")) is not bool or not isinstance(verdict.get("issues"), list)):
+        raise LLMUnavailableError("Chưa xác minh được hình ảnh. Chờ Gemini kiểm tra lại.",
+                                  state="unverified", retry_after_sec=180)
+    if verdict["status"] != "passed" or not verdict["passed"] or verdict["issues"]:
+        raise ValueError(f"Tập {episode} không đạt kiểm tra hình ảnh. Chưa ghép hoặc đăng video.")
+    return {**verdict, "video_sha256": digest, "model": PRODUCTION_MODEL}
 
 
 def _parse_eps(spec: str) -> list[int]:
@@ -1398,6 +1425,89 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     pause_status_code = "checkpoint_paused"
                     break
 
+            def pause_for_ai(llm_exc):
+                nonlocal checkpoint_paused, pause_status_code
+                if hasattr(router, "get_episode_metrics"):
+                    try:
+                        (ep_work / "ep_metrics.json").write_text(
+                            json.dumps({"ep": actual_ep, **router.get_episode_metrics()}, indent=2, ensure_ascii=False),
+                            encoding="utf-8",
+                        )
+                    except Exception:
+                        pass
+                saved = sorted(valid_cached_eps.union(done_eps_actual))
+                # Always persist lightweight partial draft into isolated draft_dir!
+                draft_synced = sync_draft_to_ckpt(
+                    proj, draft_dir, actual_ep,
+                    anime_name=anime_name, anilist_id=pre_info.get("anilist_id"),
+                    series_key=series_key, source_mode=rep.state["source_mode"],
+                    urls_sha=urls_sha, edit_version=EDIT_VERSION,
+                )
+                is_auth_block = llm_exc.state in ("auth_error", "permission_error")
+                eff_retry_vn = "" if is_auth_block else str(llm_exc.retry_at_vn or "")
+                eff_retry_ts = 0.0 if is_auth_block else round(float(llm_exc.retry_at_ts or 0.0), 1)
+                # Only mirror into completed-episode ckpt_dir when >=1 episode is actually finished!
+                if len(saved) >= 1:
+                    sync_episode_to_ckpt(proj, ckpt_dir, actual_ep, include_media=False)
+                    _persist_checkpoint({
+                        "pause_reason": llm_exc.state,
+                        "draft_ep": actual_ep,
+                        "retry_at_ts": eff_retry_ts,
+                        "retry_at_vn": eff_retry_vn,
+                    }, write_ckpt_dir=True)
+                else:
+                    _persist_checkpoint({
+                        "pause_reason": llm_exc.state,
+                        "draft_ep": actual_ep,
+                        "retry_at_ts": eff_retry_ts,
+                        "retry_at_vn": eff_retry_vn,
+                    }, write_ckpt_dir=False)
+                rem_eps = [e for e in found_eps if e not in saved and e not in missing_eps]
+                rep.state["done_eps"] = saved
+                rep.state["completed_eps"] = len(saved)
+                rep.state["checkpoint_kind"] = "episodes" if saved else ("draft_only" if draft_synced else "none")
+                rep.state["checkpoint_local_ready"] = bool(saved)
+                rep.state["draft_local_ready"] = bool(draft_synced)
+                rep.state["checkpoint_verified"] = bool(saved and not is_ci_runner)
+                rep.state["resumable"] = bool(saved and not is_ci_runner)
+                rep.state["pause_reason"] = llm_exc.state
+                rep.state["llm_state"] = llm_exc.state
+                rep.state["llm_quota_scope"] = str(getattr(llm_exc, "quota_scope", "") or "")
+                rep.state["llm_error_breakdown"] = dict(getattr(llm_exc, "error_breakdown", {}) or {})
+                rep.state["llm_key_states"] = dict(getattr(llm_exc, "key_states", {}) or {})
+                rep.state["retry_at_ts"] = eff_retry_ts
+                rep.state["retry_at_vn"] = eff_retry_vn
+                rep.state["earliest_retry_at_vn"] = eff_retry_vn
+                rep.state["scheduled_retry_at_vn"] = ""
+                rep.state["next_remaining_eps"] = rem_eps
+                wait_label = _ai_wait_label(llm_exc.state)
+                if not is_auth_block and {"quota_exhausted", "overloaded"} <= {v.get("state") for v in llm_exc.provider_states.values() if isinstance(v, dict)}:
+                    wait_label = "AI chạm hạn mức (429) và quá tải (503)"
+                if is_auth_block:
+                    msg_wait = (
+                        f"Dừng tại tập {actual_ep} vì {wait_label} — đã dựng {len(saved)}/{total_eps} tập. "
+                        "Cần kiểm tra/cập nhật khóa AI trong GitHub Secrets."
+                    )
+                    err_sum = f"Dừng do {wait_label} (cần kiểm tra khóa API)"
+                else:
+                    msg_wait = (
+                        f"Tạm dừng chờ AI ({wait_label}) tại tập {actual_ep} — đã dựng {len(saved)}/{total_eps} tập."
+                        + (f" Giờ sớm nhất có thể thử lại: {eff_retry_vn}." if eff_retry_vn else "")
+                    )
+                    err_sum = f"Tạm chờ AI ({wait_label})" + (f" · sớm nhất {eff_retry_vn}" if eff_retry_vn else "")
+                rep.update(
+                    msg_wait,
+                    step=int(rep.state.get("step") or 3),
+                    percent=int(rep.state.get("percent") or round(ep_lo + ep_span * 0.35)),
+                    ep_now=actual_ep,
+                    status="waiting_llm",
+                    phase="waiting_llm",
+                    error_summary=err_sum,
+                    error_detail=_redact_public(str(llm_exc)[:1400]),
+                )
+                checkpoint_paused = True
+                pause_status_code = "waiting_llm"
+
             ep_t0 = time.monotonic()
             vision_qa_res: dict = {"passed": False, "status": "not_run", "issues": []}
             if already_built:
@@ -1415,7 +1525,12 @@ def cmd_auto(args: argparse.Namespace) -> None:
                             pass
                 if sb_cached.get("beats"):
                     prev_summary = " ".join(str(b.get("text") or "") for b in sb_cached["beats"][-3:])[:400]
-                vision_qa_res = {"passed": False, "status": "skipped", "skipped": "cached_episode", "issues": []}
+                try:
+                    vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids",
+                                                    actual_ep, cached=True)
+                except LLMUnavailableError as exc:
+                    pause_for_ai(exc)
+                    break
             else:
                 if rep.state.get("render_started_ts") is None:
                     rep.state["render_started_ts"] = round(time.time(), 1)
@@ -1458,86 +1573,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
                     render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark, progress=shot_progress)
                 except LLMUnavailableError as llm_exc:
-                    if hasattr(router, "get_episode_metrics"):
-                        try:
-                            (ep_work / "ep_metrics.json").write_text(
-                                json.dumps({"ep": actual_ep, **router.get_episode_metrics()}, indent=2, ensure_ascii=False),
-                                encoding="utf-8",
-                            )
-                        except Exception:
-                            pass
-                    saved = sorted(valid_cached_eps.union(done_eps_actual))
-                    # Always persist lightweight partial draft into isolated draft_dir!
-                    draft_synced = sync_draft_to_ckpt(
-                        proj, draft_dir, actual_ep,
-                        anime_name=anime_name, anilist_id=pre_info.get("anilist_id"),
-                        series_key=series_key, source_mode=rep.state["source_mode"],
-                        urls_sha=urls_sha, edit_version=EDIT_VERSION,
-                    )
-                    is_auth_block = llm_exc.state in ("auth_error", "permission_error")
-                    eff_retry_vn = "" if is_auth_block else str(llm_exc.retry_at_vn or "")
-                    eff_retry_ts = 0.0 if is_auth_block else round(float(llm_exc.retry_at_ts or 0.0), 1)
-                    # Only mirror into completed-episode ckpt_dir when >=1 episode is actually finished!
-                    if len(saved) >= 1:
-                        sync_episode_to_ckpt(proj, ckpt_dir, actual_ep)
-                        _persist_checkpoint({
-                            "pause_reason": llm_exc.state,
-                            "draft_ep": actual_ep,
-                            "retry_at_ts": eff_retry_ts,
-                            "retry_at_vn": eff_retry_vn,
-                        }, write_ckpt_dir=True)
-                    else:
-                        _persist_checkpoint({
-                            "pause_reason": llm_exc.state,
-                            "draft_ep": actual_ep,
-                            "retry_at_ts": eff_retry_ts,
-                            "retry_at_vn": eff_retry_vn,
-                        }, write_ckpt_dir=False)
-                    rem_eps = [e for e in found_eps if e not in saved and e not in missing_eps]
-                    rep.state["done_eps"] = saved
-                    rep.state["completed_eps"] = len(saved)
-                    rep.state["checkpoint_kind"] = "episodes" if saved else ("draft_only" if draft_synced else "none")
-                    rep.state["checkpoint_local_ready"] = bool(saved)
-                    rep.state["draft_local_ready"] = bool(draft_synced)
-                    rep.state["checkpoint_verified"] = bool(saved and not is_ci_runner)
-                    rep.state["resumable"] = bool(saved and not is_ci_runner)
-                    rep.state["pause_reason"] = llm_exc.state
-                    rep.state["llm_state"] = llm_exc.state
-                    rep.state["llm_quota_scope"] = str(getattr(llm_exc, "quota_scope", "") or "")
-                    rep.state["llm_error_breakdown"] = dict(getattr(llm_exc, "error_breakdown", {}) or {})
-                    rep.state["llm_key_states"] = dict(getattr(llm_exc, "key_states", {}) or {})
-                    rep.state["retry_at_ts"] = eff_retry_ts
-                    rep.state["retry_at_vn"] = eff_retry_vn
-                    rep.state["earliest_retry_at_vn"] = eff_retry_vn
-                    rep.state["scheduled_retry_at_vn"] = ""
-                    rep.state["next_remaining_eps"] = rem_eps
-                    wait_label = _ai_wait_label(llm_exc.state)
-                    if not is_auth_block and {"quota_exhausted", "overloaded"} <= {v.get("state") for v in llm_exc.provider_states.values() if isinstance(v, dict)}:
-                        wait_label = "AI chạm hạn mức (429) và quá tải (503)"
-                    if is_auth_block:
-                        msg_wait = (
-                            f"Dừng tại tập {actual_ep} vì {wait_label} — đã dựng {len(saved)}/{total_eps} tập. "
-                            "Cần kiểm tra/cập nhật khóa AI trong GitHub Secrets."
-                        )
-                        err_sum = f"Dừng do {wait_label} (cần kiểm tra khóa API)"
-                    else:
-                        msg_wait = (
-                            f"Tạm dừng chờ AI ({wait_label}) tại tập {actual_ep} — đã dựng {len(saved)}/{total_eps} tập."
-                            + (f" Giờ sớm nhất có thể thử lại: {eff_retry_vn}." if eff_retry_vn else "")
-                        )
-                        err_sum = f"Tạm chờ AI ({wait_label})" + (f" · sớm nhất {eff_retry_vn}" if eff_retry_vn else "")
-                    rep.update(
-                        msg_wait,
-                        step=int(rep.state.get("step") or 3),
-                        percent=int(round(ep_lo + ep_span * 0.35)),
-                        ep_now=actual_ep,
-                        status="waiting_llm",
-                        phase="waiting_llm",
-                        error_summary=err_sum,
-                        error_detail=_redact_public(str(llm_exc)[:1400]),
-                    )
-                    checkpoint_paused = True
-                    pause_status_code = "waiting_llm"
+                    pause_for_ai(llm_exc)
                     break
 
                 if hasattr(router, "get_episode_metrics"):
@@ -1553,14 +1589,10 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
                 rep.update(f"Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập {actual_ep}...", step=6, percent=int(round(ep_lo + ep_span * 0.95)), ep_now=actual_ep, phase="qa")
                 try:
-                    grids = build_qa_grids(ep_mp4, out_dir / "qa_grids", actual_ep)
-                    v_res = ai_vision_qa(router, grids, actual_ep)
-                    vision_qa_res = v_res if isinstance(v_res, dict) and v_res else {"passed": False, "status": "not_run", "issues": []}
-                except LLMUnavailableError as qa_llm_exc:
-                    vision_qa_res = {"passed": False, "status": "skipped_no_ai", "skipped": qa_llm_exc.state, "issues": []}
-                    print(f"[VISION_QA_SKIP ep{actual_ep:02d}] Bỏ qua chấm AI Vision do {qa_llm_exc.state} (vẫn chạy QA code + ASR cục bộ).", flush=True)
-                except Exception as qa_v_exc:
-                    vision_qa_res = {"passed": False, "status": "error", "error": _redact_public(str(qa_v_exc)[:160]), "issues": []}
+                    vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids", actual_ep)
+                except LLMUnavailableError as exc:
+                    pause_for_ai(exc)
+                    break
                 try:
                     from thumbnail_studio import harvest_clean_candidates
                     harvest_clean_candidates(actual_ep, vpath, sb_cached, out_dir / "thumb_candidates")
@@ -1578,14 +1610,14 @@ def cmd_auto(args: argparse.Namespace) -> None:
             try:
                 audit = analyze_episode_audio(ep_mp4, t_sb, ep_work / "audio_audit.json")
                 nar_audit = audit_narration_quality(t_sb, is_opening_ep=(actual_ep == 1 and pos_idx == 1), video_mp4=ep_mp4)
-                if not isinstance(nar_audit, dict) or not nar_audit:
-                    nar_audit = {"passed": True, "issues": []}
+                if not isinstance(nar_audit, dict) or type(nar_audit.get("passed")) is not bool:
+                    raise ValueError("Thiếu kết quả kiểm tra lời kể.")
                 qa_full = run_full_qa(
                     ep_mp4, t_sb, ep_work / "frame_alignment.json",
                     run_asr="auto", narration_qa=nar_audit, vision_qa=vision_qa_res,
                 )
-                if not isinstance(qa_full, dict) or not qa_full:
-                    qa_full = {"passed": True, "overall_status": "passed_partial", "audio_state": "passed_no_asr", "visual_state": "passed", "narration_state": "passed" if nar_audit.get("passed", True) else "failed", "vision_state": str(vision_qa_res.get("status") or "not_run"), "asr_ran": False, "asr_status": "not_run", "audio": {}, "visual": {}}
+                if not isinstance(qa_full, dict) or type(qa_full.get("passed")) is not bool:
+                    raise ValueError("Thiếu kết quả kiểm tra chất lượng tập.")
                 # Targeted single-beat voice repair if ASR pinpointed <= 4 defective sentences and not already built from cache
                 defective = qa_full.get("defective_beats") or []
                 if not already_built and defective and len(defective) <= 4 and vpath.is_file():
@@ -1598,28 +1630,36 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     try:
                         synth_voice(actual_ep, sb_cached, ep_work, engine=args.voice, router=router)
                         render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark)
+                        vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids", actual_ep)
                         t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else t_sb
                         nar_audit = audit_narration_quality(t_sb, is_opening_ep=(actual_ep == 1 and pos_idx == 1), video_mp4=ep_mp4)
-                        if not isinstance(nar_audit, dict) or not nar_audit:
-                            nar_audit = {"passed": True, "issues": []}
+                        if not isinstance(nar_audit, dict) or type(nar_audit.get("passed")) is not bool:
+                            raise ValueError("Thiếu kết quả kiểm tra lời kể.")
                         qa_full = run_full_qa(
                             ep_mp4, t_sb, ep_work / "frame_alignment.json",
                             run_asr="auto", narration_qa=nar_audit, vision_qa=vision_qa_res,
                         )
+                    except LLMUnavailableError:
+                        raise
                     except Exception as rep_exc:
-                        print(f"[QA_REPAIR_WARN ep{actual_ep:02d}] Không sửa được câu lệch ASR: {rep_exc}", flush=True)
+                        raise RuntimeError("Không xác nhận được video sau khi sửa giọng.") from rep_exc
 
+                if not isinstance(qa_full, dict) or type(qa_full.get("passed")) is not bool:
+                    raise ValueError("Thiếu kết quả kiểm tra sau khi sửa.")
                 qa_full["narration"] = nar_audit
                 qa_full["vision"] = vision_qa_res
                 (ep_work / "qa_report.json").write_text(json.dumps(qa_full, indent=2, ensure_ascii=False), encoding="utf-8")
+            except LLMUnavailableError as exc:
+                pause_for_ai(exc)
+                break
             except Exception as qa_exc:
                 qa_err_str = _redact_public(str(qa_exc)[:240])
                 print(f"[QA_ERROR ep{actual_ep:02d}] Lỗi chạy QA: {qa_err_str}", flush=True)
-                qa_full["error"] = qa_err_str
+                qa_full = {"passed": False, "error": qa_err_str}
 
-            nar_ok = bool(nar_audit.get("passed", True))
+            nar_ok = isinstance(nar_audit, dict) and nar_audit.get("passed") is True
             vis_st = str(qa_full.get("vision_state") or vision_qa_res.get("status") or "not_run")
-            vis_failed = vis_st == "failed"
+            vis_failed = vis_st != "passed"
             ep_qa_passed = bool(qa_full.get("passed")) and nar_ok and not vis_failed and not qa_err_str
             ep_qa_status = "failed" if not ep_qa_passed else (
                 "passed" if (qa_full.get("asr_ran") and vis_st == "passed") else "passed_partial"
@@ -1663,6 +1703,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
             if pos_idx == 1:
                 story_excerpt = " ".join(str(b.get("text") or "") for b in (sb_cached.get("beats") or [])[:2])
 
+            if not ep_qa_passed:
+                raise ValueError(f"Tập {actual_ep} chưa đạt kiểm tra chất lượng. Giữ lại để xử lý trước khi ghép.")
             # Only append to done_eps_actual AFTER QA has finished running & recording its verdict!
             ep_mp4s.append(ep_mp4)
             done_eps_actual.append(actual_ep)

@@ -12,6 +12,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 from checkpoint_utils import EDIT_VERSION
+from llm_router import LLMUnavailableError, PRODUCTION_MODEL
 
 ROLES = {"action", "reaction", "dialogue", "setting", "detail"}
 
@@ -489,10 +490,88 @@ def _expanded_event_windows(sb, n: int, beat: dict, cuts: list[float], min_lo: f
     return wins or [(round(a, 3), round(b, 3)) for a, b in spans if b - a >= 0.65]
 
 
-def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *, sb=None, min_lo: float = 0.0, resynth_beat=None, cuts=None):
+def _timed_dialogue(subs, windows, phrases, keys, budget=1100):
+    """Map subtitle timestamps to numbered rows. Lexical hits never approve a cut."""
+    def grams(text):
+        words = re.findall(r"[^\W_]+", text.casefold())
+        return set(zip(words, words[1:]))
+
+    lines, matches = [], []
+    for sub in subs:
+        start = float(sub["start"])
+        end = float(sub.get("end", start + 1))
+        ids = [i for i, (a, b) in enumerate(windows, 1) if start < b and end > a]
+        text = " ".join(str(sub["text"]).split())
+        if not ids or not text:
+            continue
+        label = ",".join(map(str, ids))
+        lines.append(f"[{label}] {text}")
+        matches.append((ids, grams(text)))
+    hints = []
+    for key, phrase in zip(keys, phrases):
+        terms = grams(phrase)
+        # At least two matching word pairs in an unambiguous source row.
+        scores = [len(terms & words) for _, words in matches]
+        best = max(scores, default=0)
+        if best >= 2 and scores.count(best) == 1:
+            ids = matches[scores.index(best)][0]
+            if len(ids) == 1:
+                hints.append(f"{key}→{ids[0]}")
+    note = ("Trùng lời (vẫn phải kiểm tra hình) " + ", ".join(hints) + "\n") if hints else ""
+    return (note + "Thoại [hàng] " + " ".join(lines))[:budget]
+
+
+class _SceneProgress:
+    """Small, revalidated per-beat decisions, portable across ephemeral runners."""
+    def __init__(self, path, signature):
+        self.path = path
+        self.signature = signature
+        self.rows = {}
+        try:
+            saved = json.loads(path.read_text(encoding="utf-8"))
+            if (isinstance(saved, dict) and saved.get("signature") == signature
+                    and isinstance(saved.get("rows"), dict)):
+                self.rows = saved["rows"]
+        except (OSError, ValueError):
+            pass
+
+    @staticmethod
+    def key(entry, timed):
+        payload = [entry, {k: timed[k]["audio_dur"] for k in _keys(entry)}]
+        return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
+    def restore(self, entry, timed):
+        records = self.rows.get(self.key(entry, timed))
+        if isinstance(records, list):
+            try:
+                return decode_edit({"edits": records}, [entry], timed)
+            except (ValueError, TypeError, KeyError, IndexError, AttributeError, OverflowError):
+                pass
+        return None
+
+    def save(self, entry, timed, records):
+        self.rows[self.key(entry, timed)] = records
+        tmp = self.path.with_suffix(".json.tmp")
+        try:
+            tmp.write_text(json.dumps({"signature": self.signature, "rows": self.rows},
+                                      ensure_ascii=False), encoding="utf-8")
+            tmp.replace(self.path)
+        except OSError as exc:
+            print(f"[SCENE_RESUME] Không lưu được tiến độ ({type(exc).__name__})", flush=True)
+
+
+def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *, sb=None, min_lo: float = 0.0, resynth_beat=None, cuts=None, memo=None):
     """Commit good beats once. Ask for missing IDs only, keeping the same row numbers."""
     rows, finished, problems, sheets = {}, {}, {}, {}
     provider = "storyboard"
+    if memo is not None:
+        for entry in entries:
+            cached = memo.restore(entry, timed)
+            if cached:
+                finished[entry[0]] = cached
+        if finished:
+            provider = "scene_progress"
+            print(f"[SCENE_RESUME] Khôi phục {len(finished)}/{len(entries)} đoạn đã khớp.", flush=True)
     for attempt in range(3):
         pending = [e for e in entries if e[0] not in finished and e[3]]
         if not pending:
@@ -508,11 +587,10 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
             wanted = missing or keys
             requested.update(wanted)
             lines = [f"{k} ({timed[k]['audio_dur']:.2f}s): {p}" for k,p in zip(keys,phrases)]
-            dialogue = [str(s["text"]) for s in subs
-                        if any(s["start"] < b and s.get("end",s["start"]+1) > a for a,b in windows)]
+            dialogue = _timed_dialogue(subs, windows, phrases, keys)
             durations = ", ".join(f"{i}={b-a:.2f}s" for i,(a,b) in enumerate(windows,1))
             notes.append(f"B{n} — thời lượng từng hàng: {durations}\n" + "\n".join(lines)
-                         + "\nThoại tham khảo: " + " ".join(dialogue)[:1100]
+                         + "\n" + dialogue
                          + "\n" + problems.get(n,"") + "\nChỉ trả các mã " + ", ".join(wanted))
         raw, provider = router.generate_json(prompt+"\n\n".join(notes), images=images, high_iq=True)
         incoming = _index_rows(raw,pending)
@@ -525,7 +603,10 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
                 problems[n] = "Thiếu mã hoặc sai dữ liệu cho " + ", ".join(missing)
                 continue
             try:
-                finished[n] = decode_edit({"edits":[rows[k] for k in keys]}, [entry], timed)
+                records = [rows[k] for k in keys]
+                finished[n] = decode_edit({"edits": records}, [entry], timed)
+                if memo is not None:
+                    memo.save(entry, timed, records)
             except ValueError as exc:
                 problems[n] = str(exc)
         print(f"[SCENE_IDS] Lần {attempt+1}: nhận {len(requested & incoming.keys())}/{len(requested)} mã,"
@@ -558,13 +639,12 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
                         exp_entry = (n, {**beat, "clips": [{"start": a, "end": b} for a, b in exp_wins]}, phrases, exp_wins)
                         keys = _keys(exp_entry)
                         lines = [f"{k} ({timed[k]['audio_dur']:.2f}s): {p}" for k, p in zip(keys, phrases)]
-                        dialogue = [str(s["text"]) for s in subs
-                                    if any(s["start"] < b and s.get("end", s["start"] + 1) > a for a, b in exp_wins)]
+                        dialogue = _timed_dialogue(subs, exp_wins, phrases, keys)
                         durations = ", ".join(f"{i}={b-a:.2f}s" for i, (a, b) in enumerate(exp_wins, 1))
                         exp_note = (
                             f"B{n} (MỞ RỘNG GÓC QUAY CÙNG SỰ KIỆN) — thời lượng từng hàng: {durations}\n"
                             + "\n".join(lines)
-                            + "\nThoại tham khảo: " + " ".join(dialogue)[:1100]
+                            + "\n" + dialogue
                             + f"\nLỗi trước đó: {problems.get(n) or exc}\n"
                             + "Hãy chọn đủ góc quay cùng sự kiện (đúng nhân vật, hành động, đồ vật, địa điểm, thứ tự thời gian) "
                             + "và ghi đủ support cho các mã: " + ", ".join(keys)
@@ -581,6 +661,8 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
                                 flush=True,
                             )
                             rescued = True
+                    except LLMUnavailableError:
+                        raise
                     except Exception:
                         pass
 
@@ -654,9 +736,10 @@ def match_storyboard(router, sb, source, work_dir, subs, timed, progress=None, *
     from local_vision import source_signature
     ep_num = int(sb.get("episode") or 0)
     src_sig = source_signature(source, ep_num, EDIT_VERSION)
-    signature = hashlib.sha256(json.dumps([EDIT_VERSION, src_sig,
-                                          sb["beats"], [b["audio_dur"] for b in timed.values()]],
+    signature = hashlib.sha256(json.dumps(["row-dialogue-v2", PRODUCTION_MODEL, EDIT_VERSION, src_sig, subs,
+                                          sb["beats"], {k: v["audio_dur"] for k, v in timed.items()}],
                                          sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:20]
+    memo = _SceneProgress(work_dir / "scene_progress.json", signature)
     folder = work_dir / "scene_evidence" / signature
     folder.mkdir(parents=True, exist_ok=True)
     if progress:
@@ -692,11 +775,16 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
             else:
                 chosen, provider = _choose_batch(
                     router, entries, source, folder, pool, subs, timed, prompt,
-                    sb=sb, min_lo=committed_end, resynth_beat=resynth_beat, cuts=cuts,
+                    sb=sb, min_lo=committed_end, resynth_beat=resynth_beat, cuts=cuts, memo=memo,
                 )
                 tmp = cache.with_suffix(".tmp")
                 tmp.write_text(json.dumps({"chosen":chosen}, ensure_ascii=False))
                 tmp.replace(cache)
+            if any(b.get("match_method") == "context" for b in chosen):
+                cache.unlink(missing_ok=True)
+                raise LLMUnavailableError(
+                    "Chưa xác nhận đủ cảnh khớp lời. Giữ bản nháp để kiểm tra lại.",
+                    state="unverified", retry_after_sec=300)
             edited.extend(chosen)
             non_fb_ends = [float(c["end"]) for b in chosen if not (b.get("flashback") or b.get("is_intro")) for c in b.get("clips") or []]
             if non_fb_ends:

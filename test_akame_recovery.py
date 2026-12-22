@@ -138,7 +138,7 @@ class Recovery(unittest.TestCase):
 
         with patch.object(llm, "_http_json", side_effect=fake_post), \
              patch.object(llm.random, "sample", return_value=["đỏ", "trắng"]):
-            health = r.probe_health(need_vision=True)
+            health = r.probe_health(need_vision=True, diagnostics=True)
             self.assertTrue(health["available"])
             chain = r._build_chain(need_vision=True, high_iq=True)
             self.assertTrue(chain[0]["name"].startswith("groq:"))
@@ -208,10 +208,14 @@ class Recovery(unittest.TestCase):
             mocked("agent.auto_download_episodes", side_effect=source)
             mocked("agent.generate_episode_storyboard", side_effect=storyboard)
             mocked("agent.render_episode", side_effect=render)
-            for name in ["agent.synth_voice", "agent.ai_vision_qa", "agent.build_qa_grids",
+            mocked("agent.ai_vision_qa", return_value={"passed": True, "status": "passed", "issues": []})
+            mocked("agent.build_qa_grids", return_value=[seed])
+            mocked("recap_agent.audit_narration_quality", return_value={"passed": True, "issues": []})
+            mocked("qa_inspector.run_full_qa", return_value={"passed": True, "vision_state": "passed",
+                   "audio_state": "passed_no_asr", "visual_state": "passed", "narration_state": "passed"})
+            for name in ["agent.synth_voice",
                          "thumbnail_studio.generate_pro_thumbnails", "thumbnail_studio.harvest_clean_candidates",
-                         "recap_agent.audit_narration_quality", "recap_agent.analyze_episode_audio",
-                         "qa_inspector.run_full_qa", "agent.build_youtube_metadata"]:
+                         "recap_agent.analyze_episode_audio", "agent.build_youtube_metadata"]:
                 mocked(name, return_value={})
             upload = mocked("agent.upload_youtube_clean", side_effect=AssertionError("preview only"))
             mocked("urllib.request.urlopen", side_effect=AssertionError("offline"))
@@ -274,7 +278,7 @@ class Recovery(unittest.TestCase):
                                          io.BytesIO(b"private-detail"))
         with patch.object(router, "_call_gemini", side_effect=fail), \
              patch.object(router, "_call_openai_compat", return_value="broken-json"):
-            result = router.probe_health()
+            result = router.probe_health(diagnostics=True)
         self.assertFalse(result["available"])
         for part in ("429", "503", "groq:", "JSONDecodeError"):
             self.assertIn(part, result["detail"])
@@ -339,7 +343,7 @@ class TestDec22ComprehensiveRecovery(unittest.TestCase):
                 raise urllib.error.HTTPError("https://generativelanguage.googleapis.com/v1beta/models/x", 401, "Unauthorized", Message(), io.BytesIO(body))
 
             with patch.object(llm.urllib.request, "urlopen", side_effect=err_401), patch.object(llm.time, "sleep"):
-                res = r.probe_health(live_probe=True, need_vision=True)
+                res = r.probe_health(live_probe=True, need_vision=True, diagnostics=True)
 
         self.assertFalse(res["available"])
         self.assertEqual(res["state"], "auth_error", f"Live 401 MUST NOT be masked behind stale 429! Got: {res}")
@@ -901,3 +905,121 @@ class TestDec22ComprehensiveRecovery(unittest.TestCase):
             self.assertEqual(len(dis_entry), 1)
             self.assertFalse(dis_entry[0]["enabled"])
 
+
+
+class TestQuotaSaving(unittest.TestCase):
+    def test_restore_only_verified_beats_after_interrupted_batch(self):
+        from unittest.mock import Mock
+        from scene_editor import _SceneProgress, _choose_batch
+        entries = [(n, {"clips": [{"start": t, "end": t+4}]}, [line], [(t, t+4)])
+                   for n, t, line in [(1, 0, "Đi"), (2, 5, "Về")]]
+        timed = {"1.1": {"audio_dur": 2}, "2.1": {"audio_dur": 2}}
+
+        def reply(n):
+            return {"edits": [{"id": f"{n}.1", "role": "action", "visible": "bước đi",
+                               "shots": [{"row": 1, "focus": "middle"}]}]}, "fixture"
+
+        with tempfile.TemporaryDirectory() as tmp, patch("scene_editor.evidence_sheet",
+                                                        side_effect=["A", "B", "B"]) as sheets:
+            root = Path(tmp)
+            work = root / "run1/work/ep01"
+            work.mkdir(parents=True)
+            (work / "storyboard.json").write_text("{}")
+            memo = _SceneProgress(work / "scene_progress.json", "source1")
+            model = Mock()
+            model.generate_json.side_effect = [reply(1), RuntimeError("429")]
+            with self.assertRaisesRegex(RuntimeError, "429"):
+                _choose_batch(model, entries, None, None, None, [], timed, "", memo=memo)
+            self.assertTrue(cu.sync_draft_to_ckpt(root / "run1", root / "draft", 1))
+            self.assertEqual(cu.restore_draft_into_proj(root / "draft", root / "run2"), [1])
+            path = root / "run2/work/ep01/scene_progress.json"
+            restored = _SceneProgress(path, "source1")
+            self.assertIsNone(_SceneProgress(path, "source2").restore(entries[0], timed))
+            self.assertIsNone(restored.restore((*entries[0][:3], [(0, 3)]), timed))
+            self.assertIsNone(restored.restore(entries[0], {"1.1": {"audio_dur": 3}}))
+            model.generate_json.side_effect = [reply(2)]
+            chosen, _ = _choose_batch(model, entries, None, None, None, [], timed, "", memo=restored)
+            self.assertEqual([item["text"] for item in chosen], ["Đi", "Về"])
+            self.assertEqual(model.generate_json.call_args.kwargs["images"], ["B"])
+            self.assertEqual(sheets.call_count, 3)
+            complete = _SceneProgress(path, "source1")
+            again, _ = _choose_batch(None, entries, None, None, None, [], timed, "", memo=complete)
+            self.assertEqual(chosen, again)
+            complete.rows[complete.key(entries[0], timed)][0]["shots"][0]["row"] = 99
+            self.assertIsNone(complete.restore(entries[0], timed))
+            path.write_text("{")
+            self.assertIsNone(_SceneProgress(path, "source1").restore(entries[0], timed))
+
+    def test_orphan_progress_is_not_an_episode_draft(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            work = root / "work/ep01"
+            work.mkdir(parents=True)
+            (work / "scene_progress.json").write_text("{}")
+            self.assertFalse(cu.sync_draft_to_ckpt(root, root / "draft", 1))
+
+    def test_subtitle_evidence_is_scoped_to_visible_rows(self):
+        from scene_editor import _timed_dialogue
+        subs = [{"start": 0, "end": 1, "text": "ngoài vùng"},
+                {"start": 6, "end": 8, "text": "Vừa tìm thấy con tàu!"}]
+        args = ([(1, 4), (5, 9)], ["Anh tìm thấy con tàu."], ["3.1"])
+        note = _timed_dialogue(subs, *args)
+        self.assertIn("3.1→2", note)
+        self.assertNotIn("ngoài vùng", note)
+        self.assertNotIn("→", _timed_dialogue(subs + [dict(subs[1], start=2, end=3)], *args))
+        self.assertNotIn("→", _timed_dialogue([dict(subs[1], start=2)], *args))
+
+    def test_production_pauses_on_429_without_switching_model_or_provider(self):
+        for mode in ("preflight", "story", "scene", "repair"):
+            router = Recovery().router()
+            router.openrouter_keys = ["fixture"]
+            router._sleep = lambda seconds: None
+            attempted = []
+            def limited(key, model, system, prompt, images, *args, **kw):
+                attempted.append((model, len(images)))
+                raise urllib.error.HTTPError("mock", 429, "", {"Retry-After": "3600"}, io.BytesIO())
+            with patch.object(router, "_call_gemini", side_effect=limited), \
+                 patch.object(router, "_call_openai_compat") as other:
+                if mode == "preflight":
+                    result = router.probe_health()
+                    self.assertFalse(result["available"])
+                    self.assertEqual(result["state"], "quota_exhausted")
+                else:
+                    images = [Path(__file__)] * 9 if mode == "scene" else []
+                    with self.assertRaises(llm.LLMUnavailableError) as caught:
+                        router.generate_json("test", images=images, high_iq=mode != "repair")
+                    self.assertEqual(caught.exception.state, "quota_exhausted")
+                    if images:
+                        self.assertEqual(attempted[0][1], len(images))
+                self.assertTrue(attempted)
+                self.assertEqual({m for m, _ in attempted}, {"gemini-3.5-flash-lite"})
+                other.assert_not_called()
+
+    def test_vision_requires_real_pass_and_rechecks_changed_file(self):
+        import recap_agent
+        router = Recovery().router()
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            video = work / "fixture"
+            video.write_bytes(b"one")
+            args = (router, video, work, work, 1)
+            with patch.object(agent, "build_qa_grids", return_value=[video]), \
+                 patch.object(router, "generate_json") as generate:
+                generate.side_effect = llm.LLMUnavailableError("429")
+                with self.assertRaises(llm.LLMUnavailableError):
+                    agent._checked_vision(*args)
+                generate.side_effect = None
+                generate.return_value = ({"passed": "false", "issues": []}, "fixture")
+                with self.assertRaises(llm.LLMUnavailableError):
+                    agent._checked_vision(*args)
+                generate.return_value = ({"passed": True, "issues": []}, "fixture")
+                verified = agent._checked_vision(*args)
+                (work / "qa_report.json").write_text(json.dumps({"vision": verified}))
+                generate.reset_mock()
+                self.assertEqual(agent._checked_vision(*args, cached=True), verified)
+                generate.assert_not_called()
+                video.write_bytes(b"two")
+                generate.return_value = ({"passed": False, "issues": [{"reason": "blur"}]}, "fixture")
+                with self.assertRaises(ValueError):
+                    agent._checked_vision(*args, cached=True)
+                generate.assert_called_once()
