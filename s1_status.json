@@ -31,7 +31,7 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 53,
-  "message": "Đã khớp hình với lời 28/28 đoạn của tập 6.",
+  "message": "Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 6 (6/12)...",
   "started_at": "19:06 22/12/2026",
   "updated_at": "19:38 22/12/2026",
   "logs": [
@@ -68,7 +68,8 @@
     "[19:33:12] Đã khớp hình với lời 16/28 đoạn của tập 6.",
     "[19:34:36] Đã khớp hình với lời 20/28 đoạn của tập 6.",
     "[19:35:11] Đã khớp hình với lời 24/28 đoạn của tập 6.",
-    "[19:38:56] Đã khớp hình với lời 28/28 đoạn của tập 6."
+    "[19:38:56] Đã khớp hình với lời 28/28 đoạn của tập 6.",
+    "[19:38:58] Đang cắt ghép dựng hình 2K 1440p (không phụ đề) tập 6 (6/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -86,7 +87,7 @@
     4,
     5
   ],
-  "updated_ts": 1797943136.6,
+  "updated_ts": 1797943138.1,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51052963799:13",
