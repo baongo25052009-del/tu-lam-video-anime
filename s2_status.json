@@ -32,11 +32,10 @@
   "avg_ep_sec": 843.0,
   "eta_sec": 5208,
   "render_started_ts": 1797968274.5,
-  "message": "Đã xuất 235/239 cảnh Full HD 1080p của tập 7.",
+  "message": "Đã xuất 239 cảnh tập 7. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "02:34 23/12/2026",
-  "updated_at": "04:14 23/12/2026",
+  "updated_at": "04:15 23/12/2026",
   "logs": [
-    "[03:51:38] Đã khớp hình với lời 21/21 đoạn của tập 6.",
     "[03:51:39] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 6 (6/12)...",
     "[03:51:47] Đã xuất 1/173 cảnh Full HD 1080p của tập 6.",
     "[03:52:27] Đã xuất 22/173 cảnh Full HD 1080p của tập 6.",
@@ -75,7 +74,8 @@
     "[04:12:56] Đã xuất 114/239 cảnh Full HD 1080p của tập 7.",
     "[04:13:37] Đã xuất 153/239 cảnh Full HD 1080p của tập 7.",
     "[04:14:17] Đã xuất 193/239 cảnh Full HD 1080p của tập 7.",
-    "[04:14:58] Đã xuất 235/239 cảnh Full HD 1080p của tập 7."
+    "[04:14:58] Đã xuất 235/239 cảnh Full HD 1080p của tập 7.",
+    "[04:15:00] Đã xuất 239 cảnh tập 7. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +92,7 @@
     5,
     6
   ],
-  "updated_ts": 1797974098.6,
+  "updated_ts": 1797974100.8,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
