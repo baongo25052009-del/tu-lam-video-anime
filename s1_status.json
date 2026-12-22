@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "qa",
+  "status": "done",
+  "phase": "done",
   "run_id": "51150319989",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
@@ -33,15 +33,14 @@
   "series_total_eps": 12,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 94,
+  "percent": 98,
   "avg_ep_sec": 923.9,
   "eta_sec": 120,
   "render_started_ts": 1797968610.5,
-  "message": "Đang viết tiêu đề & mô tả YouTube trung thực, cuốn hút...",
+  "message": "Đã dựng xong bản xem trước MP4 Full HD 1080p (không upload). Đang xác nhận đóng gói tệp tải về...",
   "started_at": "02:34 23/12/2026",
   "updated_at": "03:18 23/12/2026",
   "logs": [
-    "[02:52:14] Đã khớp hình với lời 8/23 đoạn của tập 11.",
     "[02:52:51] Đã khớp hình với lời 12/23 đoạn của tập 11.",
     "[02:53:28] Đã khớp hình với lời 16/23 đoạn của tập 11.",
     "[02:54:07] Đã khớp hình với lời 20/23 đoạn của tập 11.",
@@ -80,7 +79,8 @@
     "[03:13:46] Đã xuất 151 cảnh tập 12. Đang ghép tiếng và đối chiếu hình gốc.",
     "[03:14:18] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
     "[03:15:19] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
-    "[03:18:00] Đang viết tiêu đề & mô tả YouTube trung thực, cuốn hút..."
+    "[03:18:00] Đang viết tiêu đề & mô tả YouTube trung thực, cuốn hút...",
+    "[03:18:08] Đã dựng xong bản xem trước MP4 Full HD 1080p (không upload). Đang xác nhận đóng gói tệp tải về..."
   ],
   "error": "",
   "error_summary": "",
@@ -103,7 +103,7 @@
     11,
     12
   ],
-  "updated_ts": 1797970680.4,
+  "updated_ts": 1797970688.9,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51150319989:20",
@@ -279,5 +279,6 @@
         "gemini:gemini-3.1-flash-lite#k1": 20
       }
     }
-  ]
+  ],
+  "preview_artifact_verified": false
 }
