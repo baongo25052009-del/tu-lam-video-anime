@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 35,
-  "message": "Đang dò chuyển cảnh và chia hình cho 24 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/24 đoạn của tập 3.",
   "started_at": "11:51 22/12/2026",
-  "updated_at": "12:47 22/12/2026",
+  "updated_at": "12:49 22/12/2026",
   "logs": [
-    "[12:17:28] Đã xuất 131/167 cảnh 2K của tập 1.",
     "[12:18:08] Đã xuất 145/167 cảnh 2K của tập 1.",
     "[12:18:49] Đã xuất 163/167 cảnh 2K của tập 1.",
     "[12:18:52] Đã xuất 167 cảnh tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
@@ -74,7 +73,8 @@
     "[12:46:14] Đã đọc 60/82 cụm lời cho tập 3.",
     "[12:46:55] Đã đọc 72/82 cụm lời cho tập 3.",
     "[12:47:36] Đã đọc 82/82 cụm lời cho tập 3.",
-    "[12:47:50] Đang dò chuyển cảnh và chia hình cho 24 đoạn lời."
+    "[12:47:50] Đang dò chuyển cảnh và chia hình cho 24 đoạn lời.",
+    "[12:49:57] Đã khớp hình với lời 4/24 đoạn của tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -89,7 +89,7 @@
     1,
     2
   ],
-  "updated_ts": 1797918470.3,
+  "updated_ts": 1797918597.9,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50975510344:11",
