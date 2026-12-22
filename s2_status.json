@@ -37,11 +37,10 @@
   "avg_ep_sec": 1004.8,
   "eta_sec": 2160,
   "render_started_ts": 1797968274.5,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 11 (11/12)...",
+  "message": "Đã xuất 1/92 cảnh Full HD 1080p của tập 11.",
   "started_at": "02:34 23/12/2026",
   "updated_at": "05:22 23/12/2026",
   "logs": [
-    "[04:59:51] Đã đọc 60/70 cụm lời cho tập 10.",
     "[05:00:23] Đã đọc 70/70 cụm lời cho tập 10.",
     "[05:00:33] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
     "[05:02:41] Đã khớp hình với lời 4/26 đoạn của tập 10.",
@@ -80,7 +79,8 @@
     "[05:21:35] Đã khớp hình với lời 20/28 đoạn của tập 11.",
     "[05:22:03] Đã khớp hình với lời 24/28 đoạn của tập 11.",
     "[05:22:35] Đã khớp hình với lời 28/28 đoạn của tập 11.",
-    "[05:22:36] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 11 (11/12)..."
+    "[05:22:36] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 11 (11/12)...",
+    "[05:22:43] Đã xuất 1/92 cảnh Full HD 1080p của tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -101,7 +101,7 @@
     9,
     10
   ],
-  "updated_ts": 1797978156.7,
+  "updated_ts": 1797978163.5,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51150328622:19",
