@@ -1,6 +1,6 @@
 {
   "status": "running",
-  "phase": "init",
+  "phase": "migrating_1080p",
   "run_id": "51108911706",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
@@ -24,11 +24,12 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ xem trước MP4 (không upload).",
+  "message": "Đang chuẩn hóa 1 lần 9 tập cũ từ 2K sang Full HD 1080p (giữ nguyên bản nháp/lời kể)...",
   "started_at": "23:26 22/12/2026",
   "updated_at": "23:26 22/12/2026",
   "logs": [
-    "[23:26:26] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ xem trước MP4 (không upload)."
+    "[23:26:26] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ xem trước MP4 (không upload).",
+    "[23:26:32] Đang chuẩn hóa 1 lần 9 tập cũ từ 2K sang Full HD 1080p (giữ nguyên bản nháp/lời kể)..."
   ],
   "error": "",
   "error_summary": "",
@@ -38,5 +39,15 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1797956786.9
+  "updated_ts": 1797956792.0,
+  "series_key": "anilist:169580",
+  "anilist_id": 169580,
+  "lease_id": "s1:51108911706:15",
+  "selected_total_eps": 12,
+  "cache_prefix": "akame-ckpt-v2-c1-beb8b902c42ccb81-",
+  "cache_key": "akame-ckpt-v2-c1-beb8b902c42ccb81-e1-12-51108911706",
+  "draft_cache_prefix": "akame-ckpt-v2-draft-c1-beb8b902c42ccb81-",
+  "draft_cache_key": "akame-ckpt-v2-draft-c1-beb8b902c42ccb81-e1-12-51108911706",
+  "legacy_cache_prefix": "akame-c1-baa5bf548b67-",
+  "legacy_cache_prefix_all": "akame-c1-054d0590097d-"
 }
