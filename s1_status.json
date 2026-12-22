@@ -18,11 +18,12 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 7,
-  "message": "Đã giữ chỗ Even the Student Council Has Its Holes! (tập 1–11) — chế độ chỉ đăng riêng tư.",
+  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
   "started_at": "08:24 22/12/2026",
   "updated_at": "08:24 22/12/2026",
   "logs": [
-    "[08:24:21] Đã giữ chỗ Even the Student Council Has Its Holes! (tập 1–11) — chế độ chỉ đăng riêng tư."
+    "[08:24:21] Đã giữ chỗ Even the Student Council Has Its Holes! (tập 1–11) — chế độ chỉ đăng riêng tư.",
+    "[08:24:22] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
   ],
   "error": "",
   "error_summary": "",
@@ -34,5 +35,12 @@
   "eta_sec": null,
   "avg_ep_sec": null,
   "done_eps": [],
-  "updated_ts": 1797902661.3
+  "updated_ts": 1797902662.4,
+  "series_key": "anilist:191656",
+  "anilist_id": 191656,
+  "lease_id": "s1:50944100346:9",
+  "cache_prefix": "akame-ckpt-v2-c1-a221e9aaa087aa4a-",
+  "cache_key": "akame-ckpt-v2-c1-a221e9aaa087aa4a-e1-11-50944100346",
+  "legacy_cache_prefix": "akame-c1-325b8352d0df-",
+  "legacy_cache_prefix_all": "akame-c1-87315bff1736-"
 }
