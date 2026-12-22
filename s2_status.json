@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "preflight",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "51191850056",
   "run_attempt": "1",
   "anime": "Chitose Is in the Ramune Bottle",
@@ -24,22 +24,23 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
+  "message": "Tạm dừng trước khi tải phim vì phản hồi JSON/ảnh từ AI sai định dạng.",
   "started_at": "05:57 23/12/2026",
   "updated_at": "05:57 23/12/2026",
   "logs": [
     "[05:57:27] Đã giữ chỗ Chitose Is in the Ramune Bottle (tập 9–9) — chế độ chỉ đăng riêng tư.",
-    "[05:57:28] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
+    "[05:57:28] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
+    "[05:57:37] Tạm dừng trước khi tải phim vì phản hồi JSON/ảnh từ AI sai định dạng."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm dừng trước khi tải phim vì phản hồi JSON/ảnh từ AI sai định dạng.",
+  "error_detail": "Nguồn AI phản hồi sai định dạng JSON/ảnh thử: gemini:gemini-3.5-flash-lite#k1 trả sai kết quả kiểm tra JSON",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1797980248.7,
+  "updated_ts": 1797980257.7,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:51191850056:22",
@@ -50,5 +51,50 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c2-0b22b7cc3d0b01da-e9-9-51191850056",
   "legacy_cache_prefix": "akame-c2-47966ec455e0-",
   "legacy_cache_prefix_all": "akame-c2-82f4a7196ac5-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "llm_state": "format_error",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {
+    "format_error": 1
+  },
+  "llm_key_states": {
+    "gemini#k1": {
+      "slot": "gemini#k1",
+      "key_fp": "525634a0",
+      "state": "format_error",
+      "models": {
+        "gemini:gemini-3.5-flash-lite#k1": {
+          "state": "format_error",
+          "error_code": "format_error",
+          "http_code": 200,
+          "reason_code": "WRONG_VISION_JSON",
+          "source": "live_probe"
+        }
+      }
+    }
+  },
+  "llm_key_hygiene": [
+    {
+      "slot": "gemini#k1",
+      "source_env": "GEMINI_API_KEY",
+      "key_fp": "525634a0",
+      "key_kind": "aq_auth",
+      "format_ok": true,
+      "enabled": true,
+      "had_whitespace": false,
+      "had_quotes": false,
+      "had_bearer_prefix": false
+    }
+  ],
+  "pause_reason": "format_error",
+  "next_remaining_eps": [
+    9
+  ],
+  "retry_at_vn": "",
+  "earliest_retry_at_vn": "",
+  "scheduled_retry_at_vn": "",
+  "retry_at_ts": 0.0,
+  "ai_preflight": true,
+  "checkpoint_kind": "none",
+  "checkpoint_verified": false
 }
