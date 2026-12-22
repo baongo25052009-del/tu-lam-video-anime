@@ -37,11 +37,10 @@
   "avg_ep_sec": 765.1,
   "eta_sec": 1680,
   "render_started_ts": 1797960535.7,
-  "message": "Đã đọc 108/112 cụm lời cho tập 11.",
+  "message": "Đã đọc 112/112 cụm lời cho tập 11.",
   "started_at": "00:19 23/12/2026",
-  "updated_at": "00:50 23/12/2026",
+  "updated_at": "00:51 23/12/2026",
   "logs": [
-    "[00:22:15] Đang xác minh mốc lưu tập 3 bằng ffprobe (3/12)...",
     "[00:23:16] Đang xác minh mốc lưu tập 4 bằng ffprobe (4/12)...",
     "[00:24:20] Đang xác minh mốc lưu tập 5 bằng ffprobe (5/12)...",
     "[00:25:00] Đang xác minh mốc lưu tập 6 bằng ffprobe (6/12)...",
@@ -80,7 +79,8 @@
     "[00:48:22] Đã đọc 72/112 cụm lời cho tập 11.",
     "[00:49:09] Đã đọc 84/112 cụm lời cho tập 11.",
     "[00:49:57] Đã đọc 96/112 cụm lời cho tập 11.",
-    "[00:50:47] Đã đọc 108/112 cụm lời cho tập 11."
+    "[00:50:47] Đã đọc 108/112 cụm lời cho tập 11.",
+    "[00:51:03] Đã đọc 112/112 cụm lời cho tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -101,7 +101,7 @@
     9,
     10
   ],
-  "updated_ts": 1797961847.4,
+  "updated_ts": 1797961864.0,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51121024691:17",
