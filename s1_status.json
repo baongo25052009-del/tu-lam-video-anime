@@ -31,7 +31,7 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 41,
-  "message": "Đã khớp hình với lời 20/30 đoạn của tập 4.",
+  "message": "Đã khớp hình với lời 24/30 đoạn của tập 4.",
   "started_at": "13:57 22/12/2026",
   "updated_at": "14:23 22/12/2026",
   "logs": [
@@ -64,7 +64,8 @@
     "[14:19:06] Đã khớp hình với lời 8/30 đoạn của tập 4.",
     "[14:20:44] Đã khớp hình với lời 12/30 đoạn của tập 4.",
     "[14:21:46] Đã khớp hình với lời 16/30 đoạn của tập 4.",
-    "[14:23:23] Đã khớp hình với lời 20/30 đoạn của tập 4."
+    "[14:23:23] Đã khớp hình với lời 20/30 đoạn của tập 4.",
+    "[14:23:50] Đã khớp hình với lời 24/30 đoạn của tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -80,7 +81,7 @@
     2,
     3
   ],
-  "updated_ts": 1797924203.5,
+  "updated_ts": 1797924230.5,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50995077257:12",
