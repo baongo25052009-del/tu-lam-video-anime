@@ -31,9 +31,9 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 41,
-  "message": "Đã khớp hình với lời 28/30 đoạn của tập 4.",
+  "message": "Đã khớp hình với lời 30/30 đoạn của tập 4.",
   "started_at": "13:57 22/12/2026",
-  "updated_at": "14:24 22/12/2026",
+  "updated_at": "14:25 22/12/2026",
   "logs": [
     "[13:57:45] Đã giữ chỗ I Made Friends with the Second Prettiest Girl in My Class (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[13:57:48] Đang tải song song 9 tập cần dựng (đã xác minh 3 tập từ mốc lưu)...",
@@ -66,7 +66,8 @@
     "[14:21:46] Đã khớp hình với lời 16/30 đoạn của tập 4.",
     "[14:23:23] Đã khớp hình với lời 20/30 đoạn của tập 4.",
     "[14:23:50] Đã khớp hình với lời 24/30 đoạn của tập 4.",
-    "[14:24:48] Đã khớp hình với lời 28/30 đoạn của tập 4."
+    "[14:24:48] Đã khớp hình với lời 28/30 đoạn của tập 4.",
+    "[14:25:59] Đã khớp hình với lời 30/30 đoạn của tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -82,7 +83,7 @@
     2,
     3
   ],
-  "updated_ts": 1797924288.0,
+  "updated_ts": 1797924359.1,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:50995077257:12",
