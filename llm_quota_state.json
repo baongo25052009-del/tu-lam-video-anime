@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "version": 730,
-  "updated_at": "05:42:31 23/12/2026",
+  "version": 731,
+  "updated_at": "05:47:14 23/12/2026",
   "slot_fingerprints": {
     "gemini#k1": "525634a0"
   },
@@ -34,7 +34,7 @@
       "key_fp": "525634a0",
       "cooldown_until": 0.0,
       "retry_at_vn": "",
-      "updated_at": "03:18:07 23/12/2026"
+      "updated_at": "05:47:14 23/12/2026"
     },
     "gemini:gemini-3.1-flash-lite#k1": {
       "state": "available",
