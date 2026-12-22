@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "waiting_llm",
   "run_id": "51052963799",
   "run_attempt": "1",
   "anime": "I Made Friends with the Second Prettiest Girl in My Class",
@@ -31,11 +31,10 @@
   "publish_mode": "preview",
   "resumable": false,
   "percent": 75,
-  "message": "Đã khớp hình với lời 8/30 đoạn của tập 10.",
+  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 10 — đã dựng 9/12 tập. Giờ sớm nhất có thể thử lại: 21:12:27 22/12/2026.",
   "started_at": "19:06 22/12/2026",
   "updated_at": "21:11 22/12/2026",
   "logs": [
-    "[20:40:50] Đã đọc 12/95 cụm lời cho tập 9.",
     "[20:41:45] Đã đọc 24/95 cụm lời cho tập 9.",
     "[20:42:28] Đã đọc 36/95 cụm lời cho tập 9.",
     "[20:43:17] Đã đọc 48/95 cụm lời cho tập 9.",
@@ -74,11 +73,12 @@
     "[21:06:53] Đã đọc 60/60 cụm lời cho tập 10.",
     "[21:07:01] Đang dò chuyển cảnh và chia hình cho 30 đoạn lời.",
     "[21:10:17] Đã khớp hình với lời 4/30 đoạn của tập 10.",
-    "[21:11:01] Đã khớp hình với lời 8/30 đoạn của tập 10."
+    "[21:11:01] Đã khớp hình với lời 8/30 đoạn của tập 10.",
+    "[21:11:36] Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 10 — đã dựng 9/12 tập. Giờ sớm nhất có thể thử lại: 21:12:27 22/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (AI chạm hạn mức (429)) · sớm nhất 21:12:27 22/12/2026",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (quota_exhausted, thử lại sau 21:12:27 22/12/2026):\ngemini:gemini-3.5-flash-lite#k1: HTTP 503 (UNAVAILABLE)\ngemini:gemini-3.8-flash#k1: đang tạm nghỉ (quota_rpd_429) đến 10:27:57 23/12/2026\ngemini:gemini-3-flash-preview#k1: đang tạm nghỉ (quota_rpd_429) đến 10:14:35 23/12/2026\ngemini:gemini-3.1-flash-lite#k1: HTTP 503 (UNAVAILABLE)",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -96,7 +96,7 @@
     8,
     9
   ],
-  "updated_ts": 1797948661.2,
+  "updated_ts": 1797948696.4,
   "series_key": "anilist:169580",
   "anilist_id": 169580,
   "lease_id": "s1:51052963799:13",
@@ -179,5 +179,23 @@
         "gemini:gemini-3.5-flash-lite#k1": 1
       }
     }
+  ],
+  "draft_local_ready": true,
+  "pause_reason": "quota_exhausted",
+  "llm_state": "quota_exhausted",
+  "llm_quota_scope": "rpd",
+  "llm_error_breakdown": {
+    "overloaded_503": 2,
+    "quota_rpd_429": 2
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 1797948747.0,
+  "retry_at_vn": "21:12:27 22/12/2026",
+  "earliest_retry_at_vn": "21:12:27 22/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    10,
+    11,
+    12
   ]
 }
