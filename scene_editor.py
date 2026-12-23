@@ -759,8 +759,8 @@ def match_storyboard(router, sb, source, work_dir, subs, timed, progress=None, *
                        for n,beat in enumerate(sb["beats"][start:start+4], start+1)]
             cache = folder / f"edit_{start}.json"
             prompt = """Ghép từng cụm lời kể với hình trong bảng B tương ứng. Mỗi hàng là một đoạn nguồn,
-ba ảnh theo thứ tự đầu, giữa, cuối. Chọn đúng người, vật, hành động và kết quả; khi lời bình tâm lý,
-chọn biểu cảm hoặc bối cảnh liên quan. Đối thoại phải đúng người nói/nghe. Thời lượng cạnh mã là giọng đã thu.
+ba ảnh theo thứ tự đầu, giữa, cuối. Chọn đúng người, vật, hành động và kết quả; khi nhân vật phản ứng,
+chọn đúng biểu cảm ngay sau sự việc, không lấy cảnh nền thay hành động. Đối thoại phải đúng người nói/nghe. Thời lượng cạnh mã là giọng đã thu.
 Chọn đủ hình để phủ toàn bộ câu. Loại logo, credit, cảnh đen và cảnh mờ khi chuyển hình.
 Đi theo thứ tự thời gian trong từng beat. Có thể dùng lại cùng một hàng dài nếu hành động thật sự nối tiếp: cụm sau phải chọn mốc muộn hơn.
 Để giữ hành động liền mạch, mỗi hàng chỉ cần xuất hiện một lần trong mỗi cụm lời; chọn mốc early/middle/late quan trọng nhất. Khi một góc quay quá ngắn, thêm góc khác cùng sự kiện ngay trong câu.

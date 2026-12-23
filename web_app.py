@@ -36,6 +36,8 @@ from anime_finder import (
 from llm_router import FreeLLMRouter
 from recap_agent import (
     review_narration,
+    cached_story,
+    build_youtube_metadata,
     CopyrightBlockedError,
     NH40_ROOT,
     STUDIO_ROOT,
@@ -853,6 +855,7 @@ class AutoAnimeEngine:
                 # Steps 2..6 per episode
                 ep_mp4s: list[Path] = []
                 prev_summary = ""
+                story_excerpt = ""
                 for idx, vpath in enumerate(raw_files, 1):
                     self._check_stop()
                     base_pct = 20 + int(68 * (idx - 1) / total_eps)
@@ -860,7 +863,11 @@ class AutoAnimeEngine:
                     ep_work = work_root / f"ep{idx:02d}"
                     ep_work.mkdir(parents=True, exist_ok=True)
                     ep_mp4 = out_dir / f"ep{idx:02d}_final.mp4"
-                    if ep_mp4.exists() and ep_mp4.stat().st_size > 500_000:
+                    prior = cached_story(ep_work)
+                    if prior and ep_mp4.exists() and ep_mp4.stat().st_size > 500_000:
+                        prev_summary = " ".join(b["text"] for b in prior["beats"][-3:])[:400]
+                        if idx == 1:
+                            story_excerpt = " ".join(b["text"] for b in prior["beats"][:2])
                         ep_mp4s.append(ep_mp4)
                         with self._lock:
                             if self.active_job:
@@ -872,6 +879,8 @@ class AutoAnimeEngine:
                     self._log(f"AI đang xem cảnh và viết lời kể tập {idx}/{total_eps}...", step=3, percent=base_pct + int(span * 0.35), ep_now=idx)
                     sb = generate_episode_storyboard(router, anime_name, idx, vpath, ep_work, prev_summary=prev_summary)
                     prev_summary = " ".join(b["text"] for b in sb["beats"][-3:])[:400]
+                    if idx == 1:
+                        story_excerpt = " ".join(b["text"] for b in sb["beats"][:2])
 
                     self._check_stop()
                     self._log(f"Đang đọc lồng tiếng giọng Ngọc Huyền cho tập {idx}/{total_eps}...", step=4, percent=base_pct + int(span * 0.40), ep_now=idx)
@@ -916,20 +925,7 @@ class AutoAnimeEngine:
                 )
 
                 self._log("Đang viết tiêu đề và mô tả YouTube thật thu hút...", step=7, percent=94)
-                meta_prompt = (
-                    f"Viết tiêu đề YouTube tiếng Việt thật cuốn hút (dưới 92 ký tự, không giật tít bạo lực nhạy cảm), "
-                    f"mô tả ngắn gọn dễ hiểu (không phân tích phim), và từ khóa tìm kiếm (dưới 400 ký tự) "
-                    f"cho video tóm tắt trọn bộ anime '{anime_name}' ({total_eps} tập).\n"
-                    'Trả JSON: {"title": "...", "description": "...", "tags": "tag1,tag2,..."}'
-                )
-                try:
-                    yt_meta, _ = router.generate_json(meta_prompt, high_iq=False)
-                except Exception:
-                    yt_meta = {
-                        "title": f"Tóm Tắt Anime {anime_name} Full {total_eps} Tập Cực Cuốn",
-                        "description": f"Tóm tắt trọn bộ {anime_name} liền mạch, dễ hiểu từ đầu đến cuối.",
-                        "tags": f"tóm tắt anime,{anime_name},review anime,anime full",
-                    }
+                yt_meta = build_youtube_metadata(router, anime_name, f"{total_eps} tập đã chọn", story_excerpt)
 
                 yt_url = ""
                 yt_id = ""
