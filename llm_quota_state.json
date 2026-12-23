@@ -1,20 +1,20 @@
 {
   "schema_version": 2,
-  "version": 839,
-  "updated_at": "13:36:48 23/12/2026",
+  "version": 840,
+  "updated_at": "13:37:20 23/12/2026",
   "slot_fingerprints": {
     "gemini#k1": "525634a0"
   },
   "providers": {
     "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
-      "reason_code": "",
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "reason_code": "UNAVAILABLE",
       "key_fp": "525634a0",
-      "cooldown_until": 0.0,
-      "retry_at_vn": "",
-      "updated_at": "13:36:48 23/12/2026"
+      "cooldown_until": 1798007900.2,
+      "retry_at_vn": "13:38:20 23/12/2026",
+      "updated_at": "13:37:20 23/12/2026"
     },
     "gemini:gemini-3.1-flash-lite#k1": {
       "state": "available",
