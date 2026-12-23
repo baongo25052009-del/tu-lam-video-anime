@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798005058.0,
-  "message": "Đã đọc 24/29 cụm lời cho tập 1.",
+  "message": "Đã đọc 29/29 cụm lời cho tập 1.",
   "started_at": "12:38 23/12/2026",
-  "updated_at": "12:55 23/12/2026",
+  "updated_at": "12:56 23/12/2026",
   "logs": [
     "[12:38:57] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[12:38:58] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -43,7 +43,8 @@
     "[12:52:15] AI đang xem cảnh & viết lời kể 5–6 phút tập 1 (1/21)...",
     "[12:53:46] Đang đọc giọng Ngọc Huyền cho tập 1 (1/21)...",
     "[12:54:47] Đã đọc 12/29 cụm lời cho tập 1.",
-    "[12:55:42] Đã đọc 24/29 cụm lời cho tập 1."
+    "[12:55:42] Đã đọc 24/29 cụm lời cho tập 1.",
+    "[12:56:05] Đã đọc 29/29 cụm lời cho tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -53,7 +54,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798005342.2,
+  "updated_ts": 1798005365.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51257954149:28",
