@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "51246691147",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798000073.6,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút tập 1 (1/12)...",
+  "message": "Tạm dừng chờ AI (phản hồi JSON/ảnh từ AI sai định dạng) tại tập 1 — đã dựng 0/12 tập.",
   "started_at": "11:26 23/12/2026",
   "updated_at": "11:29 23/12/2026",
   "logs": [
@@ -40,17 +40,18 @@
     "[11:27:50] Đã tải xong tập 2 (1367 MB) — nguồn sẵn sàng 3/12 tập.",
     "[11:27:51] Đã sẵn sàng nguồn 3/12 tập (đã xong 0 tập từ mốc lưu).",
     "[11:27:53] Đang đọc lời thoại & chụp khung hình tập 1 (1/12)...",
-    "[11:29:06] AI đang xem cảnh & viết lời kể 5–6 phút tập 1 (1/12)..."
+    "[11:29:06] AI đang xem cảnh & viết lời kể 5–6 phút tập 1 (1/12)...",
+    "[11:29:15] Tạm dừng chờ AI (phản hồi JSON/ảnh từ AI sai định dạng) tại tập 1 — đã dựng 0/12 tập."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (phản hồi JSON/ảnh từ AI sai định dạng)",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (format_error):\ngemini:gemini-3.5-flash-lite#k1: JSONDecodeError",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798000146.4,
+  "updated_ts": 1798000155.0,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51246691147:23",
@@ -61,5 +62,34 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c2-d16793a460b45d75-e1-12-51246691147",
   "legacy_cache_prefix": "akame-c2-8e5b793d511c-",
   "legacy_cache_prefix_all": "akame-c2-a4dafdb7035c-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "checkpoint_kind": "draft_only",
+  "checkpoint_local_ready": false,
+  "draft_local_ready": true,
+  "checkpoint_verified": false,
+  "pause_reason": "format_error",
+  "llm_state": "format_error",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {
+    "format_error": 1
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 0.0,
+  "retry_at_vn": "",
+  "earliest_retry_at_vn": "",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ]
 }
