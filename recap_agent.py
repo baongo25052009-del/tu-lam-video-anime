@@ -26,7 +26,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
 
 from anime_finder import extract_or_transcribe
 from llm_router import FreeLLMRouter, LLMUnavailableError
-from scene_editor import EDIT_VERSION, match_storyboard, narration_phrases
+from scene_editor import (EDIT_VERSION, PACE_VERSION, add_reaction_time, match_storyboard,
+                          narration_phrases, pace_sequence)
 
 BASE_DIR = Path(__file__).resolve().parent
 VENDOR_DIR = BASE_DIR / "vendor"
@@ -325,6 +326,7 @@ LUẬT BẮT BUỘC 100% (vi phạm là bị hệ thống từ chối):
    - CẤM nói: "Tập 1/2/3", "phần trước", "tập trước", "mở đầu phần", "người xem", "khán giả", "phân tích anime", "cú twist", "bẻ lái", "khung hình", "tập phim", "đạo diễn", "cực cháy".
    - TUYỆT ĐỐI KHÔNG dịch từng câu thoại gốc và KHÔNG bịa chi tiết ngoài tập. Câu kết thúc cuối tập phải tròn ý, dứt câu rõ ràng, không bị ngắt lửng.
 3. CHỌN CẢNH PHỤC VỤ LỜI KỂ:
+   - Ở pha giao đấu, cao trào, cảnh tình cảm hay cú chốt hài, dành một câu đủ dài cho hành động chính và một câu cho hệ quả hoặc phản ứng có thật. Không lướt qua nhiều sự kiện trong một câu. Rút gọn đường đi, cảnh chờ và thông tin lặp trước khi lược khoảnh khắc chính.
    - Chọn cảnh thể hiện hành động, phản ứng hoặc bước ngoặt đang kể. Bỏ cảnh đứng nói chuyện lê thê, logo, bảng chữ tên phim và đoạn OP/ED.
    - Đối chiếu mốc giây trên khung hình với lời thoại và diễn biến. Không thêm chi tiết không có trong tập.
 4. NHỊP BEAT GỌN 5–6 PHÚT & CHỐNG LẶP CẢNH TUYỆT ĐỐI:
@@ -935,7 +937,7 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
     source = Path(sb["source_video"])
     src_sig = source_signature(source, ep_num, EDIT_VERSION)
     voice_input = hashlib.sha256(json.dumps([
-        EDIT_VERSION, engine, src_sig, [(b.get("text"), b.get("clips"), b.get("is_intro"),
+        EDIT_VERSION, PACE_VERSION, engine, src_sig, [(b.get("text"), b.get("clips"), b.get("is_intro"),
         b.get("flashback")) for b in sb["beats"]]
     ], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     if timed_path.exists() and voice_master.exists() and voice_master.stat().st_size > 1_000_000:
@@ -1068,8 +1070,15 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
             row["audio_start"] = round(t_cur, 3)
             row["audio_dur"] = round(dur_r, 3)
             row["audio_end"] = round(t_cur + dur_r, 3)
-            c_list.extend([wp, gap_wav])
-            t_cur += dur_r + gap
+            row_gap = gap + row.get("hold_extra", 0)
+            silence = gap_wav
+            if row_gap > gap:
+                silence = tts_dir / f"gap_{round(row_gap*1000)}.wav"
+                if not silence.exists():
+                    run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
+                         "anullsrc=r=48000:cl=mono", "-t", f"{row_gap:.3f}", str(silence)], timeout=30)
+            c_list.extend([wp, silence])
+            t_cur += dur_r + row_gap
         lf = tts_dir / "concat.txt"
         lf.write_text("\n".join(f"file '{p}'" for p in c_list), encoding="utf-8")
         rv = work_dir / "voice_raw.wav"
@@ -1181,13 +1190,16 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
     )
     sb["beats"] = [{**timed[b["phrase_id"]], **b} for b in matched["beats"]]
     _require_story(sb)
-    if any_resynthed:
+    if add_reaction_time(sb["beats"], gap) or any_resynthed:
         cur_t = _rebuild_voice_master(sb["beats"])
     sb["scene_edit_version"] = EDIT_VERSION
     sb["voice"] = voice_label
     sb["voice_input"] = voice_input
     sb["audio_duration"] = cur_t
-    _build_shot_plan(sb)  # Hard zero-repeat verification!
+    pace_sequence(sb)
+    plan = _build_shot_plan(sb)  # Hard zero-repeat verification!
+    print(f"[PACE ep{ep_num:02d}] {len(plan)} cảnh, {sum(x['frames'] < 24 for x in plan)} dưới 0.8s, "
+          f"{sum(bool(b.get('hold_extra')) for b in sb['beats'])} nhịp giữ phản ứng.", flush=True)
     _save_storyboard(timed_path, sb)
     _write_ass_subs(sb["beats"], work_dir / "narrator.ass")
     print(f"[VOICE_OK ep{ep_num:02d}] {voice_label} | {cur_t/60:.2f} min", flush=True)

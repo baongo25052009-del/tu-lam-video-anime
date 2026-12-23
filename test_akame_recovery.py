@@ -1130,3 +1130,88 @@ class StoryVoiceTests(unittest.TestCase):
         self.assertIn(lead, meta["description"])
         self.assertIn("Mưa", meta["description"])
         self.assertNotIn("hành trình", meta["description"])
+
+
+class EventTimingTests(unittest.TestCase):
+    def _plan(self, spans, duration, role="action", peak=1, moment="impact"):
+        import scene_editor as se
+        from vendor.recap_builder import _build_shot_plan
+        windows = [(10*i, 10*i+d) for i, d in enumerate(spans)]
+        picks = [{"row": i, "focus": "middle"} for i in range(1, len(spans)+1)]
+        answer = {"id": "1.1", "shots": picks, "role": role, "moment": moment,
+                  "key_row": peak, "visible": "Nhân vật né đòn."}
+        entry = (1, {}, ["Nhân vật né đòn."], windows)
+        rows = se.decode_edit({"edits": [answer]}, [entry], {"1.1": {"audio_dur": duration-.08}})
+        rows[0].update(audio_start=0, audio_end=duration-.08)
+        sb = {"beats": rows, "source_video": "fixture", "audio_duration": duration}
+        se.pace_sequence(sb)
+        result = _build_shot_plan(sb)
+        self.assertEqual(sum(c["frames"] for c in result), round(30*duration))
+        for shot in result:
+            self.assertLessEqual(shot["start"], shot["focus"]+.0001)
+            self.assertGreaterEqual(shot["src_end"], shot["focus"]-.0001)
+            self.assertTrue(any(a-.0001 <= shot["start"] and shot["src_end"] <= b+.0001 for a,b in windows))
+        for x, y in zip(result, result[1:]):
+            self.assertLessEqual(x["src_end"], y["start"]+.0001)
+        return result
+
+    def test_keep_impact_instead_of_four_flash_cuts(self):
+        shots = self._plan([3, 3, 3, 3], 2.5, peak=2)
+        self.assertEqual(len(shots), 1)
+        self.assertEqual(shots[0]["frames"], 75)
+        self.assertEqual(shots[0]["focus"], 11.5)
+        self.assertAlmostEqual(shots[0]["speed"], 1)
+        self.assertGreater(shots[0]["src_end"] - shots[0]["focus"], 1.25)
+
+    def test_emotion_over_long_cutaway_and_short_original_payoff(self):
+        shots = self._plan([7, 2.5], 4, "dialogue", 2, "emotion")
+        self.assertGreaterEqual(shots[-1]["frames"], 67)
+        self.assertAlmostEqual(shots[-1]["focus"], 11.25)
+        hit = self._plan([4, .45, 3], 3, peak=2)
+        self.assertTrue(any(abs(c["focus"]-10.225) < .001 and c["frames"] >= 13 for c in hit))
+        scarce = self._plan([.9, .7, .9], 3, peak=2)
+        self.assertEqual(len(scarce), 3)
+        self.assertTrue(all(.72 <= x["speed"] <= 1 for x in scarce))
+
+    def test_rapid_source_cuts_are_offered_as_a_sequence_within_one_clip(self):
+        from scene_editor import candidate_windows
+        bounds = candidate_windows([{"start": 0, "end": 2}, {"start": 5, "end": 7}],
+                                   [i/5 for i in range(1, 10)])
+        self.assertTrue(any(a <= .1 and b > 1.25 for a, b in bounds))
+        self.assertTrue(all(b <= 2 or a >= 5 for a, b in bounds))
+
+    def test_hold_only_when_source_and_sentence_allow_it(self):
+        from scene_editor import add_reaction_time
+        def row(txt="Mai nhìn sang.", span=4):
+            return dict(edit_role="reaction", text=txt, clips=[dict(start=0, end=span)], audio_dur=1.5)
+        rows = [row(), row("Mai nhìn sang,"), row(span=1.6), dict(row(), edit_role="setting")]
+        self.assertTrue(add_reaction_time(rows))
+        self.assertEqual([r.get("hold_extra", 0) for r in rows], [.4, 0, 0, 0])
+        many = [row() for _ in range(60)]
+        add_reaction_time(many)
+        self.assertLessEqual(sum(r.get("hold_extra", 0) for r in many), 6.0001)
+        self.assertFalse(add_reaction_time([row() for _ in range(230)]))
+
+    def test_truncated_json_never_recovers_partial_inner_object(self):
+        for txt in ['{"beats":[{"text":"A"}', '{"beats":[{"text":"A"}]', '{"a":1}{"a":2}']:
+            with self.assertRaises(ValueError):
+                llm._extract_json(txt)
+        self.assertEqual(llm._extract_json('{"text":"A\nB,]",}'), {"text": "A\nB,]"})
+        self.assertIn("edits", llm._coerce_json_dict([{"id": 1, "text": "A"}]))
+
+    def test_same_model_and_images_one_format_retry_only(self):
+        router = Recovery().router()
+        with patch.object(router, "_call_gemini", side_effect=['{"beats":[', '{"beats":[1,2]}']) as api:
+            answer, _ = router.generate_json("kịch bản", images=[Path(__file__)], system="quy tắc")
+            self.assertEqual(answer["beats"], [1,2])
+            self.assertEqual(api.call_count, 2)
+            for call in api.call_args_list:
+                self.assertEqual(call.args[1], llm.PRODUCTION_MODEL)
+                self.assertEqual(call.args[2], "quy tắc")
+                self.assertIn("kịch bản", call.args[3])
+                self.assertEqual(call.args[4], [Path(__file__)])
+        with patch.object(router, "_call_gemini", return_value='{"beats":[') as api:
+            with self.assertRaises(llm.LLMUnavailableError) as ctx:
+                router.generate_json("kịch bản")
+            self.assertEqual(ctx.exception.state, "format_error")
+            self.assertEqual(api.call_count, 2)

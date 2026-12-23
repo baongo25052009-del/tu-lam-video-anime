@@ -443,21 +443,21 @@ def _extract_json(text: str) -> Any:
     if m:
         s = m.group(1).strip()
 
-    def _loads_relaxed(raw: str) -> Any:
-        try:
-            return json.loads(raw)
-        except json.JSONDecodeError:
-            fixed = re.sub(r",\s*([}\]])", r"\1", raw)
-            return json.loads(fixed)
-
+    # Only relax literal newlines inside strings and trailing commas OUTSIDE
+    # strings. Never recover an inner array from an unfinished outer object.
     try:
-        return _loads_relaxed(s)
+        return json.loads(s)
     except json.JSONDecodeError:
-        for open_c, close_c in (("{", "}"), ("[", "]")):
-            i, j = s.find(open_c), s.rfind(close_c)
-            if i != -1 and j > i:
-                return _loads_relaxed(s[i : j + 1])
-        raise
+        start = re.search(r"[\[{]", s)
+        if not start:
+            raise
+        raw = s[start.start():]
+        token = re.compile(r'"(?:[^"\\]|\\.)*"|,\s*(?=[}\]])', re.S)
+        clean = token.sub(lambda m: m[0] if m[0].startswith('"') else "", raw)
+        parsed, end = json.JSONDecoder(strict=False).raw_decode(clean)
+        if re.search(r"[{}\[\]]", clean[end:]):
+            raise ValueError("Có nhiều khối JSON hoặc cấu trúc chưa khớp.")
+        return parsed
 
 
 def _probe_response(entry: dict[str, Any], vision: bool) -> bool:
@@ -1230,6 +1230,8 @@ class FreeLLMRouter:
         cands = res.get("candidates") or []
         if not cands or not isinstance(cands[0], dict):
             raise ValueError("Gemini không trả candidates hợp lệ")
+        if want_json and cands[0].get("finishReason") == "MAX_TOKENS":
+            raise ValueError("JSON vượt giới hạn đầu ra, chưa nhận đủ dữ liệu.")
         out_parts = (cands[0].get("content") or {}).get("parts") or []
         text = "".join(str(p.get("text") or "") for p in out_parts if isinstance(p, dict) and "text" in p and not p.get("thought"))
         if not text and out_parts and isinstance(out_parts[-1], dict):
@@ -1620,8 +1622,21 @@ class FreeLLMRouter:
         high_iq: bool = True,
         expect_dict: bool = True,
     ) -> tuple[Any, str]:
+        try:
+            return self._run_chain(
+                prompt, system=system, images=images, want_json=True, high_iq=high_iq, expect_dict=expect_dict
+            )
+        except LLMUnavailableError as exc:
+            if exc.state != "format_error" or set(exc.error_breakdown) != {"format_error"}:
+                raise
+        # A malformed production reply is not quota exhaustion. Ask once for
+        # fresh valid JSON, preserving the model, full prompt and every image.
+        print("[JSON_RETRY] Phản hồi sai định dạng, yêu cầu lại một lần với cùng bằng chứng.", flush=True)
+        retry = (prompt + "\nBản trả lời trước sai định dạng. Tạo lại trọn vẹn đúng cấu trúc được yêu cầu. "
+                 "Trả duy nhất một JSON gọn, giữ đủ các mục và nội dung. Không Markdown, "
+                 "không bình luận, không dùng ngoặc kép bên trong lời kể. Kiểm tra đủ dấu đóng.")
         return self._run_chain(
-            prompt, system=system, images=images, want_json=True, high_iq=high_iq, expect_dict=expect_dict
+            retry, system=system, images=images, want_json=True, high_iq=high_iq, expect_dict=expect_dict
         )
 
 
@@ -1631,7 +1646,7 @@ def _coerce_json_dict(parsed: Any) -> dict[str, Any]:
         return parsed
     if isinstance(parsed, list):
         dicts = [x for x in parsed if isinstance(x, dict)]
-        if dicts and all("id" in x and "shots" in x for x in dicts):
+        if dicts and all("id" in x and ("shots" in x or ("text" in x and "clips" not in x)) for x in dicts):
             return {"edits": dicts}
         if len(dicts) == 1 and any(k in dicts[0] for k in ("beats", "concepts", "title", "pick", "recommended", "passed")):
             return dicts[0]
