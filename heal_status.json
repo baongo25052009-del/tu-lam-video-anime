@@ -1,45 +1,41 @@
 {
   "health": "degraded",
-  "headline": "Dịch vụ AI đang quá tải tạm thời (503) — giờ sớm nhất có thể thử lại: 13:02:19 23/12/2026.",
+  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "13:01 23/12/2026",
-  "checked_ts": 1798005706.6,
+  "checked_at": "13:09 23/12/2026",
+  "checked_ts": 1798006154.3,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
-  "llm_state": "overloaded",
+  "llm_state": "available",
   "llm_configured": true,
-  "llm_ready": false,
+  "llm_ready": true,
   "llm_providers": [
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {
-    "overloaded_503": 1
-  },
+  "llm_error_breakdown": {},
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "overloaded",
+      "state": "available",
       "models": {
         "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "overloaded",
-          "error_code": "overloaded_503",
-          "http_code": 503,
-          "retry_at_vn": "13:02:19 23/12/2026",
-          "source": "shared_cooldown"
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
+          "source": "live_probe"
         }
       }
     }
   },
   "llm_model_states": {
     "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "overloaded",
-      "error_code": "overloaded_503",
-      "http_code": 503,
-      "retry_at_vn": "13:02:19 23/12/2026",
-      "source": "shared_cooldown"
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
+      "source": "live_probe"
     }
   },
   "llm_key_hygiene": [
@@ -55,23 +51,23 @@
       "had_bearer_prefix": false
     }
   ],
-  "llm_retry_at_ts": 1798005739.1,
-  "llm_retry_at_vn": "13:02:19 23/12/2026",
-  "earliest_retry_at_vn": "13:02:19 23/12/2026",
+  "llm_retry_at_ts": 0.0,
+  "llm_retry_at_vn": "",
+  "earliest_retry_at_vn": "",
   "scheduled_retry_at_vn": "",
-  "llm_detail": "Dịch vụ AI đang quá tải (503) — sớm nhất có thể thử lại sau 13:02:19 23/12/2026.",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt.",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "running",
+      "status": "error",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
+      "active_runs": 0,
+      "last_conclusion": "failure",
       "last_run_id": "51257954149",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
+      "error_class": "unknown",
+      "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": false,
@@ -83,7 +79,7 @@
       "retries_exhausted": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51257954149",
       "anime": "GNOSIA",
-      "percent": 22,
+      "percent": 23,
       "completed_eps": 0,
       "checkpoint_kind": "none",
       "run_id": "51257954149",
@@ -94,29 +90,29 @@
     "s2": {
       "label": "Máy chủ 2 (x64)",
       "workflow": "auto_anime.yml",
-      "status": "waiting_llm",
+      "status": "running",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 0,
-      "last_conclusion": "success",
-      "last_run_id": "51259066998",
-      "error_class": "llm_503",
-      "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
+      "active_runs": 1,
+      "last_conclusion": "in_progress",
+      "last_run_id": "51262236116",
+      "error_class": "none",
+      "error_summary": "Không có lỗi",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": true,
-      "waiting_until_vn": "13:02:19 23/12/2026",
-      "earliest_retry_at_vn": "13:02:19 23/12/2026",
+      "waiting_until_vn": "",
+      "earliest_retry_at_vn": "",
       "scheduled_retry_at_vn": "",
       "retries_used": 1,
       "retries_max": 2,
       "retries_exhausted": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51259066998",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51262236116",
       "anime": "Super Psychic Policeman Chojo",
-      "percent": 24,
+      "percent": 22,
       "completed_eps": 0,
-      "checkpoint_kind": "draft_only",
-      "run_id": "51259066998",
+      "checkpoint_kind": "none",
+      "run_id": "51262236116",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private"
@@ -124,16 +120,16 @@
   },
   "active_leases": [
     {
-      "lease_id": "s1:51257954149:28",
-      "series_key": "anilist:185116",
-      "anime": "GNOSIA",
-      "server_id": "s1",
-      "server": "s1",
-      "owner_run_id": "51257954149",
-      "run_id": "51257954149",
+      "lease_id": "s2:51262236116:30",
+      "series_key": "anilist:200294",
+      "anime": "Super Psychic Policeman Chojo",
+      "server_id": "s2",
+      "server": "s2",
+      "owner_run_id": "51262236116",
+      "run_id": "51262236116",
       "ep_start": 1,
-      "ep_end": 21,
-      "expires_at": 1798007756.861
+      "ep_end": 12,
+      "expires_at": 1798008760.685
     }
   ],
   "roles": {
@@ -163,7 +159,7 @@
     }
   },
   "actions_taken": [
-    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Super Psychic Policeman Chojo' trên Máy chủ 2 (x64) (trạng thái AI: overloaded, sớm nhất 13:02:19 23/12/2026, chưa đặt lịch chạy)."
+    "Đã kiểm tra YouTube, phản hồi AI trực tiếp, hàng đợi chung, cache và 2 máy chủ."
   ],
   "audit_log": [
     {
@@ -317,8 +313,14 @@
       }
     }
   ],
-  "failure_events": {},
-  "failure_counts_24h": {},
+  "failure_events": {
+    "gnosia": [
+      1798006144.0
+    ]
+  },
+  "failure_counts_24h": {
+    "gnosia": 1
+  },
   "retry_ledger": [
     {
       "server": "s2",
@@ -442,6 +444,7 @@
     "50825350595",
     "50831696542",
     "50832303508",
-    "50834007430"
+    "50834007430",
+    "51257954149"
   ]
 }
