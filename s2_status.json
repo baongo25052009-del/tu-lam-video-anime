@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "51323047665",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
@@ -30,11 +30,10 @@
   "avg_ep_sec": 1518.5,
   "eta_sec": 15335,
   "render_started_ts": 1798026163.6,
-  "message": "Gemini đang quá tải (503). Chờ 77 giây rồi thử lại một lần trên cùng model.",
+  "message": "Tạm dừng chờ AI (phản hồi JSON/ảnh từ AI sai định dạng) tại tập 3 — đã dựng 2/12 tập.",
   "started_at": "18:40 23/12/2026",
-  "updated_at": "19:14 23/12/2026",
+  "updated_at": "19:16 23/12/2026",
   "logs": [
-    "[18:41:36] Đã tải xong tập 2 (1367 MB) — nguồn sẵn sàng 2/12 tập.",
     "[18:41:37] Đã sẵn sàng nguồn 2/12 tập (đã xong 1 tập từ mốc lưu).",
     "[18:41:40] Đang xác minh mốc lưu tập 1 bằng ffprobe (1/12)...",
     "[18:42:43] Đang đọc giọng Ngọc Huyền cho tập 2 (2/12)...",
@@ -73,11 +72,12 @@
     "[19:11:15] AI đang xem cảnh & viết lời kể 5–6 phút tập 3 (3/12)...",
     "[19:11:21] Gemini đang quá tải (503). Chờ 78 giây rồi thử lại một lần trên cùng model.",
     "[19:12:43] Gemini đang quá tải (503). Chờ 110 giây rồi thử lại một lần trên cùng model.",
-    "[19:14:44] Gemini đang quá tải (503). Chờ 77 giây rồi thử lại một lần trên cùng model."
+    "[19:14:44] Gemini đang quá tải (503). Chờ 77 giây rồi thử lại một lần trên cùng model.",
+    "[19:16:11] Tạm dừng chờ AI (phản hồi JSON/ảnh từ AI sai định dạng) tại tập 3 — đã dựng 2/12 tập."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (phản hồi JSON/ảnh từ AI sai định dạng)",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (format_error):\ngemini:gemini-3.5-flash-lite#k1: JSONDecodeError",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -86,7 +86,7 @@
     1,
     2
   ],
-  "updated_ts": 1798028084.2,
+  "updated_ts": 1798028171.9,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51323047665:36",
@@ -153,5 +153,29 @@
       },
       "remake_of_marker": "bff6b8ba7e43f0508efdb"
     }
+  ],
+  "draft_local_ready": true,
+  "pause_reason": "format_error",
+  "llm_state": "format_error",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {
+    "format_error": 1
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 0.0,
+  "retry_at_vn": "",
+  "earliest_retry_at_vn": "",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
   ]
 }
