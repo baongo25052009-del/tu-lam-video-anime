@@ -706,20 +706,31 @@ class FreeLLMRouter:
         self._overload_waits = 0
         self._overload_seconds = 0.0
         self.render_recovery = False
+        self.render_worker = ""
+        self.overload_report = None
+        self.render_time_left = None
 
     def wait_for_short_overload(self, deadline, breakdown, report=None, *, retry_index=0):
-        """Cloud renders allow two short waits, capped across episodes."""
+        """Respect server deadlines, stagger runners and reserve time for checkpoints."""
         if not breakdown or set(breakdown) - {"overloaded_503", "overloaded"}:
             return False
         remaining = float(deadline or 0) - self._clock()
-        if self._overload_waits >= (8 if self.render_recovery else 4) or not 0 < remaining <= (125 if self.render_recovery else 92):
+        cloud = self.render_recovery and self.render_worker in ("s1", "s2")
+        if not 0 < remaining <= (125 if self.render_recovery else 92):
             return False
-        delay = max(remaining, 90 if self.render_recovery and retry_index else 0) + random.uniform(.5, 2.5)
-        if self._overload_seconds + delay > 600:
+        if self._overload_waits >= (24 if cloud else 8 if self.render_recovery else 4):
+            return False
+        backoff = (0, 90, 135, 200)[min(3, max(0, retry_index))] if self.render_recovery else 0
+        offset = 18 if cloud and self.render_worker == "s2" else 0
+        delay = max(remaining, backoff) + offset + random.uniform(.5, 2.5)
+        if self._overload_seconds + delay > (1800 if cloud else 600):
+            return False
+        if self.render_time_left and self.render_time_left() < delay + 180:
             return False
         self._overload_waits += 1
         self._overload_seconds += delay
         msg = f"Gemini đang quá tải (503). Chờ {delay:.0f} giây rồi thử lại một lần trên cùng model."
+        report = report or self.overload_report
         if report:
             report(msg)
         else:
@@ -1463,7 +1474,13 @@ class FreeLLMRouter:
         min_retry_after: float | None = None
         earliest_retry_at: float | None = None
 
-        for attempt in range(3):
+        # A cooldown written by the other worker is not a failed network request.
+        # Keep separate bounds on idle rounds, actual requests and wall time.
+        overload_calls = 0
+        max_retries = 4 if self.render_recovery else 1
+        idle_rounds = 0
+        attempt = 0
+        for _round in range(11 if self.render_recovery else 3):
             now = float(self._clock())
             tried_any = False
             round_retry_secs: list[float] = []
@@ -1569,8 +1586,13 @@ class FreeLLMRouter:
             if round_retry_secs:
                 min_retry_after = min(round_retry_secs)
             if saw_503 and not (saw_429_rpm or saw_429_rpd):
-                if attempt < (2 if self.render_recovery else 1) and self.wait_for_short_overload(
-                        earliest_retry_at, breakdown, retry_index=attempt):
+                if tried_any or not self.render_recovery:
+                    overload_calls += 1
+                else:
+                    idle_rounds += 1
+                if (overload_calls <= max_retries and idle_rounds <= 4
+                        and self.wait_for_short_overload(earliest_retry_at, breakdown,
+                                                         retry_index=max(0, overload_calls - 1))):
                     earliest_retry_at = min_retry_after = None
                     saw_503 = False
                     breakdown.clear()
@@ -1586,6 +1608,7 @@ class FreeLLMRouter:
                         f"({'503 quá tải' if saw_503 and not (saw_429_rpm or saw_429_rpd) else '429/503'}, lần {attempt+1}/2)...",
                         flush=True,
                     )
+                    attempt += 1
                     self._sleep(wait_with_jitter)
                     continue
             if not tried_any:

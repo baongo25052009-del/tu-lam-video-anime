@@ -1308,6 +1308,64 @@ class TransientRecoveryTests(unittest.TestCase):
     def busy(seconds):
         return urllib.error.HTTPError("mock", 503, "", {"Retry-After": str(seconds)}, io.BytesIO(b""))
 
+    def test_shared_cooldown_is_not_a_live_503(self):
+        r = self.router
+        r.render_recovery, r.render_worker = True, "s2"
+        r.overload_report = unittest.mock.Mock()
+        slot = r._production_chain(True)[0]
+        r.quota.record_failure(slot["name"], state="overloaded", error_code="overloaded_503",
+                               cooldown_sec=60, key_fp=slot["key_fp"])
+        responses = [self.busy(60) for _ in range(4)] + ['{"ok":true}']
+        with patch.object(r, "_call_gemini", side_effect=responses) as api:
+            result, _ = r.generate_json("giữ nguyên", images=[Path(__file__)])
+        self.assertTrue(result["ok"])
+        self.assertEqual(api.call_count, 5)
+        self.assertEqual(r.overload_report.call_count, 5)
+        self.assertTrue(all(c == api.call_args_list[0] for c in api.call_args_list))
+        self.assertGreaterEqual(min(self.delays), 78)
+        self.assertGreaterEqual(self.delays[-1], 218)
+
+    def test_cloud_reserves_checkpoint_time_and_caps_real_failures(self):
+        r = self.router
+        r.render_recovery, r.render_worker = True, "s1"
+        with patch.object(r, "_call_gemini", side_effect=[self.busy(60) for _ in range(5)]) as api:
+            with self.assertRaises(llm.LLMUnavailableError) as ctx:
+                r.generate_json("tập 2")
+        self.assertEqual(api.call_count, 5)
+        self.assertEqual(ctx.exception.state, "overloaded")
+        self.assertEqual(len(self.delays), 4)
+        r.render_time_left = lambda: 200
+        self.assertFalse(r.wait_for_short_overload(self.now+60, {"overloaded_503":1}))
+        r.render_time_left = lambda: 4000
+        for _ in range(30):
+            r.wait_for_short_overload(self.now+90, {"overloaded_503":1})
+        self.assertLessEqual(sum(self.delays), 1800)
+
+    def test_preflight_rechecks_wrong_answer_once_without_accepting_it(self):
+        r = self.router
+        r.render_recovery = True
+        for second, expected in [('{"trai":"đỏ","phai":"đen"}', True), ('{"ok":true}', False)]:
+            with patch.object(r, "_call_gemini", side_effect=['{"ok":true}', second]) as api, \
+                 patch.object(llm.random, "sample", return_value=["đỏ", "đen"]):
+                res = agent._probe_before_download(r, unittest.mock.Mock())
+                self.assertEqual(api.call_count, 2)
+                self.assertEqual(res["available"], expected)
+
+    def test_self_heal_restores_draft_only_for_matching_machine_and_range(self):
+        import self_heal as sh
+        prefix = "akame-ckpt-v2-draft-c1-0123456789abcdef-"
+        data = dict(checkpoint_kind="draft_only", draft_cache_prefix=prefix,
+                    selected_start=1, selected_end=21, draft_cache_saved=True,
+                    draft_cache_key=prefix+"e1-21-100")
+        caches = [dict(key=prefix+"e1-21-99", size_in_bytes=123)]
+        self.assertFalse(sh._has_verified_checkpoint(data, caches))
+        self.assertTrue(sh._resume_inputs(data, caches))
+        self.assertTrue(sh._resume_inputs(data, None))
+        self.assertFalse(sh._resume_inputs(data, []))
+        self.assertFalse(sh._resume_inputs(dict(data, selected_end=2), caches))
+        self.assertFalse(sh._resume_inputs(dict(data, draft_cache_prefix=prefix.replace("c1-", "c2-")), caches))
+        self.assertFalse(sh._resume_inputs(dict(data, checkpoint_kind="none"), caches))
+
     def test_cloud_worker_can_recover_two_consecutive_503s(self):
         self.router.render_recovery = True
         with patch.object(self.router, "_call_gemini", side_effect=[self.busy(60), self.busy(60), '{"ok":true}']) as api:
