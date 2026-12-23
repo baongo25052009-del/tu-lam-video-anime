@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "18:18 23/12/2026",
+  "updated_at": "18:54 23/12/2026",
   "runs": {
     "50975510344:1": {
       "run_id": "50975510344",
@@ -415,6 +415,20 @@
       "updated_ts": 1798024716.3,
       "checkpoint_verified": true,
       "artifact_verified": false
+    },
+    "51323172211:1": {
+      "run_id": "51323172211",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "GNOSIA",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 18:59:07 23/12/2026",
+      "done_eps": [],
+      "total_eps": 21,
+      "updated_at_vn": "18:54 23/12/2026",
+      "updated_ts": 1798026849.0,
+      "checkpoint_verified": false
     }
   }
 }
