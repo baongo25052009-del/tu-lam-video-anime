@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798039378.1,
-  "message": "Gemini đang quá tải (503). Chờ 91 giây rồi thử lại một lần trên cùng model.",
+  "message": "Gemini đang quá tải (503). Chờ 136 giây rồi thử lại một lần trên cùng model.",
   "started_at": "22:08 23/12/2026",
-  "updated_at": "22:30 23/12/2026",
+  "updated_at": "22:31 23/12/2026",
   "logs": [
     "[22:08:43] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[22:08:47] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -46,7 +46,8 @@
     "[22:26:14] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
     "[22:27:21] Gemini đang quá tải (503). Chờ 91 giây rồi thử lại một lần trên cùng model.",
     "[22:29:04] Gemini đang quá tải (503). Chờ 61 giây rồi thử lại một lần trên cùng model.",
-    "[22:30:10] Gemini đang quá tải (503). Chờ 91 giây rồi thử lại một lần trên cùng model."
+    "[22:30:10] Gemini đang quá tải (503). Chờ 91 giây rồi thử lại một lần trên cùng model.",
+    "[22:31:46] Gemini đang quá tải (503). Chờ 136 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -56,7 +57,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798039810.0,
+  "updated_ts": 1798039906.4,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51364387197:44",
