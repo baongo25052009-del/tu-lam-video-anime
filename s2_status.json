@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798000073.6,
-  "message": "Tạm dừng chờ AI (phản hồi JSON/ảnh từ AI sai định dạng) tại tập 1 — đã dựng 0/12 tập.",
+  "message": "Tạm dừng chờ AI (phản hồi JSON/ảnh từ AI sai định dạng) tại tập 1 — đã dựng 0/12 tập. • Mốc lưu — Chỉ lưu bản nháp (0 tập hoàn chỉnh) trên máy chủ.",
   "started_at": "11:26 23/12/2026",
   "updated_at": "11:29 23/12/2026",
   "logs": [
@@ -51,7 +51,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798000155.0,
+  "updated_ts": 1798000159.8,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51246691147:23",
@@ -91,5 +91,8 @@
     10,
     11,
     12
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
