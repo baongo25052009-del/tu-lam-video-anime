@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "13:08 23/12/2026",
+  "updated_at": "13:09 23/12/2026",
   "runs": {
     "50975510344:1": {
       "run_id": "50975510344",
@@ -315,8 +315,10 @@
       "summary": "Đã dừng ở bước Tự kiểm tra lại video do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
       "done_eps": [],
       "total_eps": 21,
-      "updated_at_vn": "13:08 23/12/2026",
-      "updated_ts": 1798006135.6
+      "updated_at_vn": "13:09 23/12/2026",
+      "updated_ts": 1798006140.1,
+      "artifact_verified": false,
+      "checkpoint_verified": false
     }
   }
 }
