@@ -758,8 +758,13 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
                     running_lo = max(running_lo, max(ends) + 0.05)
             continue
         ordered = [rows.get(k,dict(id=k, shots=[], visible="", role="setting")) for k in _keys(entry)]
+        candidate = None
         try:
-            finished[n] = _fit_phrases(beat, phrases, ordered, windows, timed, context=True)
+            candidate = _fit_phrases(beat, phrases, ordered, windows, timed, context=True)
+            if (sb is not None and source is not None and Path(source).is_file()
+                    and any(row.get("match_method") == "context" for row in candidate)):
+                raise ValueError("Hình bổ trợ chưa được xác minh, cần tìm thêm góc cùng sự kiện.")
+            finished[n] = candidate
         except ValueError as exc:
             rescued = False
             # Tier 1: Search expanded same-event angles (unused non-blackout footage inside beat n's event)
@@ -791,7 +796,7 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
                                 f_row["match_method"] = "expanded_vision"
                             finished[n] = fitted_exp
                             print(
-                                f"[SCENE_EXPAND] Đoạn {n}: đã tìm thêm góc quay cùng sự kiện và xác minh hình khớp 100% ({len(exp_wins)} hàng).",
+                                f"[SCENE_EXPAND] Đoạn {n}: đã chọn thêm góc quay sau khi kiểm tra hình ({len(exp_wins)} hàng).",
                                 flush=True,
                             )
                             rescued = True
@@ -804,7 +809,7 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
             error = exc
             if not rescued:
                 try:
-                    finished[n] = _review_only(entry, timed)
+                    finished[n] = candidate or _review_only(entry, timed)
                     rescued = True
                 except ValueError as err_rev:
                     error = err_rev
@@ -853,7 +858,7 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
                             finished[n] = fitted
                             print(
                                 f"[SCENE_TIGHTEN] Đoạn {n}: nguồn sạch chỉ có {avail_sec:.2f}s -> "
-                                f"đã rút gọn & đọc lại riêng đoạn {n} ({len(new_phrases)} cụm, khớp 100% không lặp hình).",
+                                f"đã rút gọn & đọc lại riêng đoạn {n} ({len(new_phrases)} cụm, cần xác nhận lại hình).",
                                 flush=True,
                             )
                             rescued = True
@@ -864,6 +869,61 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
             if ends:
                 running_lo = max(running_lo, max(ends) + 0.05)
     return [b for n, *_ in entries for b in finished[n]], provider
+
+
+def _verify_rescue_shots(chosen, router, source, folder, pool, subs):
+    """Check the exact images of uncertain inserts or re-voiced lines before rendering."""
+    pending = [b for b in chosen if b.get("match_method") in ("context", "tightened_evidence")]
+    if not pending:
+        return chosen
+    approved = {}
+    for start in range(0, len(pending), 4):
+        batch = pending[start:start+4]
+        notes, sheets = [], []
+        for b in batch:
+            key = b["phrase_id"]
+            windows = [(c["start"], c["end"]) for c in b["clips"]]
+            sheets.append(evidence_sheet(source, windows, key, folder, pool))
+            dialogue = _timed_dialogue(subs, windows, [b["text"]], [key])
+            notes.append(f"B{key} ({len(windows)} hàng), lời kể: {b['text']}\n{dialogue}")
+        prompt = """Kiểm tra từng hàng hình cho đúng mã B. Mỗi hàng là một cảnh thực sự sắp dùng,
+gồm ba ảnh theo thứ tự thời gian. Chỉ đánh dấu matches=true nếu mọi hàng đều thuộc đúng sự kiện,
+đúng nhân vật, hành động và kết quả được kể. Cảnh phụ phải nối tiếp trực tiếp động tác hoặc phản ứng.
+Không suy từ lời thoại thay cho hình. Nếu thiếu hình, sai thứ tự, mờ, khác sự việc hay không chắc, trả false.
+Ghi visible là chi tiết cụ thể mắt thấy, không chép lại câu kể. rows phải liệt kê các hàng đã kiểm tra từ 1.
+key_row là hàng quan trọng nhất. focus là early/middle/late. role là action/reaction/dialogue/setting/detail.
+moment là impact/reveal/emotion/comedy/normal. Trả JSON theo mẫu, giữ nguyên mã từng cụm:
+{"checks":[{"id":"1.1","matches":true,"rows":[1,2],"visible":"...","key_row":2,"focus":"middle","role":"action","moment":"impact"}]}
+""" + "\n".join(notes)
+        raw, _ = router.generate_json(prompt, images=sheets, high_iq=True)
+        checks = raw.get("checks") if isinstance(raw, dict) else None
+        if not isinstance(checks, list) or len(checks) != len(batch):
+            checks = []
+        for b in batch:
+            key = b["phrase_id"]
+            records = [r for r in checks if isinstance(r, dict) and r.get("id") == key]
+            check = records[0] if len(records) == 1 else {}
+            seen, peak = check.get("rows"), check.get("key_row")
+            visible = check.get("visible")
+            anchors = {"early": .16, "middle": .50, "late": .84}
+            if (check.get("matches") is not True or seen != list(range(1, len(b["clips"])+1))
+                    or not all(type(i) is int for i in seen) or type(peak) is not int or peak not in seen
+                    or check.get("role") not in tuple(ROLES) or check.get("focus") not in tuple(anchors)
+                    or check.get("moment") not in ("impact", "emotion", "reveal", "comedy", "normal")
+                    or not isinstance(visible, str) or len(visible.strip()) < 8
+                    or visible.strip().casefold() == b["text"].strip().casefold()):
+                raise LLMUnavailableError(
+                    f"Chưa xác nhận hình cho cụm {key}. Đã giữ lời và các cảnh khớp trước đó.",
+                    state="unverified", retry_after_sec=300)
+            clips = [dict(c) for c in b["clips"]]
+            for i, clip in enumerate(clips, 1):
+                clip["key_shot"] = i == peak
+                if i == peak:
+                    clip.pop("support_only", None)
+                    clip["focus"] = clip["start"] + (clip["end"]-clip["start"])*anchors[check["focus"]]
+            approved[key] = {**b, "clips": clips, "match_method": "verified_insert",
+                             "edit_role": check["role"], "visual_evidence": visible.strip(), "moment": check["moment"]}
+    return [approved.get(b["phrase_id"], b) for b in chosen]
 
 
 def match_storyboard(router, sb, source, work_dir, subs, timed, progress=None, *, resynth_beat=None):
@@ -915,14 +975,13 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                     router, entries, source, folder, pool, subs, timed, prompt,
                     sb=sb, min_lo=committed_end, resynth_beat=resynth_beat, cuts=cuts, memo=memo,
                 )
+            if any(b.get("match_method") in ("context", "tightened_evidence") for b in chosen):
+                cache.unlink(missing_ok=True)
+                chosen = _verify_rescue_shots(chosen, router, source, folder, pool, subs)
+            if not cache.exists() and not any(b.get("beat_rewritten_for_footage") for b in chosen):
                 tmp = cache.with_suffix(".tmp")
                 tmp.write_text(json.dumps({"chosen":chosen}, ensure_ascii=False))
                 tmp.replace(cache)
-            if any(b.get("match_method") == "context" for b in chosen):
-                cache.unlink(missing_ok=True)
-                raise LLMUnavailableError(
-                    "Chưa xác nhận đủ cảnh khớp lời. Giữ bản nháp để kiểm tra lại.",
-                    state="unverified", retry_after_sec=300)
             edited.extend(chosen)
             non_fb_ends = [float(c["end"]) for b in chosen if not (b.get("flashback") or b.get("is_intro")) for c in b.get("clips") or []]
             if non_fb_ends:
@@ -930,7 +989,7 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
             if progress:
                 progress(entries[-1][0], len(sb["beats"]))
             refits = sum(b.get("match_method") == "refit" for b in chosen)
-            contexts = sum(b.get("match_method") == "context" for b in chosen)
-            print(f"[SCENE_FIT] Tự cân {refits} cụm, cần duyệt {contexts} cụm.", flush=True)
+            verified = sum(b.get("match_method") == "verified_insert" for b in chosen)
+            print(f"[SCENE_FIT] Tự cân {refits} cụm, xác minh riêng {verified} cụm.", flush=True)
             print(f"[SCENE_MATCH] {provider} · đoạn {start+1}–{entries[-1][0]} · {len(chosen)} cụm lời", flush=True)
     return {**sb, "beats": edited, "scene_edit_version": EDIT_VERSION}
