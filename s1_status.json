@@ -69,7 +69,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798006134.5,
+  "updated_ts": 1798006138.7,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51257954149:28",
@@ -95,5 +95,7 @@
         "gemini:gemini-3.5-flash-lite#k1": 10
       }
     }
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false
 }
