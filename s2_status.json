@@ -49,7 +49,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798003520.4,
+  "updated_ts": 1798003529.5,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:51255637502:26",
@@ -60,5 +60,7 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c2-0b22b7cc3d0b01da-e9-13-51255637502",
   "legacy_cache_prefix": "akame-c2-1c3b80fda5c5-",
   "legacy_cache_prefix_all": "akame-c2-82f4a7196ac5-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false
 }
