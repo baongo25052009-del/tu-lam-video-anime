@@ -15,6 +15,33 @@ from checkpoint_utils import EDIT_VERSION
 from llm_router import LLMUnavailableError, PRODUCTION_MODEL
 
 ROLES = {"action", "reaction", "dialogue", "setting", "detail"}
+_ROLE_SYNONYMS = {
+    "emotion": "reaction",
+    "comedy": "reaction",
+    "expression": "reaction",
+    "shock": "reaction",
+    "reveal": "action",
+    "impact": "action",
+    "climax": "action",
+    "setup": "setting",
+    "intro": "setting",
+    "establishing": "setting",
+    "closeup": "detail",
+    "close_up": "detail",
+    "object": "detail",
+    "talk": "dialogue",
+    "speech": "dialogue",
+    "conversation": "dialogue",
+}
+
+
+def _norm_role(raw_role) -> str:
+    if not isinstance(raw_role, str):
+        return ""
+    r = raw_role.strip().lower()
+    if r in ROLES:
+        return r
+    return _ROLE_SYNONYMS.get(r, "")
 
 
 PACE_VERSION = "event-hold-v1"
@@ -480,7 +507,7 @@ def _index_rows(response, entries):
         if not isinstance(row, dict):
             continue
         key = _norm_phrase_id(row.get("id"), limits)
-        role = str(row.get("role") or "").strip().lower()
+        role = _norm_role(row.get("role"))
         if not key or role not in ROLES:
             continue
         if not isinstance(row.get("visible"), str) or not row["visible"].strip():
@@ -530,9 +557,10 @@ def _diagnose_dropped_rows(response, entries, requested, accepted_keys):
         if row is None:
             notes.append(f"{k}=omitted")
             continue
-        role = str(row.get("role") or "").strip().lower()
+        role = _norm_role(row.get("role"))
         if role not in ROLES:
-            notes.append(f"{k}=bad_role({role[:16]})")
+            raw_r = str(row.get("role") or "").strip().lower()
+            notes.append(f"{k}=bad_role({raw_r[:16]})")
             continue
         if not isinstance(row.get("visible"), str) or not row["visible"].strip():
             notes.append(f"{k}=no_visible")
@@ -960,7 +988,7 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
                                 f_row["match_method"] = "expanded_vision"
                             finished[n] = fitted_exp
                             if memo is not None:
-                                memo.save_chosen(entry, fitted_exp)
+                                memo.save_chosen(entry, fitted_exp, timed=timed)
                             print(
                                 f"[SCENE_EXPAND] Đoạn {n}: đã chọn thêm góc quay sau khi kiểm tra hình ({len(exp_wins)} hàng).",
                                 flush=True,
@@ -1063,8 +1091,13 @@ moment là impact/reveal/emotion/comedy/normal. Trả JSON theo mẫu, giữ ngu
 {"checks":[{"id":"1.1","matches":true,"rows":[1,2],"visible":"...","key_row":2,"focus":"middle","role":"action","moment":"impact"}]}
 """ + "\n".join(notes)
         raw, _ = router.generate_json(prompt, images=sheets, high_iq=True)
-        checks = raw.get("checks") if isinstance(raw, dict) else None
-        if not isinstance(checks, list) or len(checks) != len(batch):
+        if isinstance(raw, dict) and isinstance(raw.get("checks"), list):
+            checks = raw["checks"]
+        elif isinstance(raw, list):
+            checks = raw
+        elif isinstance(raw, dict) and len(batch) == 1 and "matches" in raw:
+            checks = [raw]
+        else:
             checks = []
         for b in batch:
             key = b["phrase_id"]
@@ -1073,20 +1106,24 @@ moment là impact/reveal/emotion/comedy/normal. Trả JSON theo mẫu, giữ ngu
             raw_seen = check.get("rows")
             seen = [_as_strict_int(i) for i in raw_seen] if isinstance(raw_seen, list) else None
             peak = _as_strict_int(check.get("key_row"))
-            role = str(check.get("role") or "").strip().lower()
+            role = _norm_role(check.get("role"))
             focus_lbl = str(check.get("focus") or "").strip().lower()
             moment_lbl = str(check.get("moment") or "").strip().lower()
             visible = check.get("visible")
             anchors = {"early": .16, "middle": .50, "late": .84}
             reject_why = ""
-            if check.get("matches") is not True:
+            if not check:
+                raw_ids = [r.get("id") for r in checks[:4] if isinstance(r, dict)]
+                raw_info = list(raw.keys())[:4] if isinstance(raw, dict) else type(raw).__name__
+                reject_why = f"missing_check(n={len(records)}, raw={raw_info}, ids={raw_ids})"
+            elif check.get("matches") is not True:
                 reject_why = f"matches={check.get('matches')!r}"
             elif seen != list(range(1, len(b["clips"])+1)):
                 reject_why = f"rows={raw_seen!r} != 1..{len(b['clips'])}"
             elif peak is None or peak not in seen:
                 reject_why = f"key_row={check.get('key_row')!r}"
             elif role not in tuple(ROLES):
-                reject_why = f"role={role!r}"
+                reject_why = f"role={check.get('role')!r}"
             elif focus_lbl not in tuple(anchors):
                 reject_why = f"focus={focus_lbl!r}"
             elif moment_lbl not in ("impact", "emotion", "reveal", "comedy", "normal"):
@@ -1272,7 +1309,7 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                 b_list = by_beat.get(entry[0])
                 if b_list and not any(b.get("beat_rewritten_for_footage") for b in b_list):
                     if memo.key(entry) not in memo.rows:
-                        memo.save_chosen(entry, b_list)
+                        memo.save_chosen(entry, b_list, timed=timed)
             if not cache.exists() and not any(b.get("beat_rewritten_for_footage") for b in chosen):
                 tmp = cache.with_suffix(".tmp")
                 tmp.write_text(json.dumps({"chosen":chosen}, ensure_ascii=False))

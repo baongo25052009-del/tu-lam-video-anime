@@ -305,6 +305,40 @@ class ChojoResumeAndVerifyTests(unittest.TestCase):
             self.assertTrue(matched["beats"][0].get("beat_rewritten_for_footage"))
             self.assertIn("khoanh tay", matched["beats"][0]["text"])
 
+    def test_role_synonyms_and_verify_single_object_strict(self):
+        import scene_editor as se
+        from unittest.mock import Mock, patch
+
+        entries = [(19, {}, ["Câu một.", "Câu hai."], [(1.0, 3.5), (3.5, 6.0)])]
+        indexed = se._index_rows({
+            "edits": [
+                {"id": "19.1", "role": "reveal", "visible": "Chojo giơ huy hiệu cảnh sát.", "shots": [{"row": 1, "focus": "middle"}]},
+                {"id": "19.2", "role": "emotion", "visible": "Nữ cảnh sát trợn mắt ngạc nhiên.", "shots": [{"row": 2, "focus": "late"}]},
+            ]
+        }, entries)
+        self.assertEqual(indexed["19.1"]["role"], "action")
+        self.assertEqual(indexed["19.2"]["role"], "reaction")
+        # Invalid/non-string roles must still be strictly rejected
+        self.assertEqual(se._index_rows({"edits": [
+            {"id": "19.1", "role": "bogus", "visible": "Chi tiết.", "shots": [{"row": 1, "focus": "middle"}]},
+            {"id": "19.2", "role": [], "visible": "Chi tiết.", "shots": [{"row": 2, "focus": "middle"}]},
+        ]}, entries), {})
+
+        # Single-object verify payload (observed in #51259066998 matches=None) with synonym role must verify cleanly
+        row = {"phrase_id": "19.2", "text": "Cô trợn mắt kinh ngạc.", "match_method": "context",
+               "clips": [{"start": 3.5, "end": 6.0, "focus": 4.7}]}
+        model = Mock()
+        model.generate_json.return_value = ({
+            "id": "B19.2", "matches": True, "rows": [1], "key_row": 1,
+            "role": "emotion", "focus": "late", "moment": "emotion",
+            "visible": "Nữ cảnh sát trợn tròn mắt há miệng trước bàn làm việc.",
+        }, "fake")
+        with patch.object(se, "evidence_sheet", return_value="ev.jpg"):
+            out = se._verify_rescue_shots([row], model, "video", None, None, [])
+        self.assertEqual(out[0]["match_method"], "verified_insert")
+        self.assertEqual(out[0]["edit_role"], "reaction")
+
 
 if __name__ == "__main__":
     unittest.main()
+
