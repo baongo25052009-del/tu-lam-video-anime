@@ -1308,6 +1308,64 @@ class TransientRecoveryTests(unittest.TestCase):
     def busy(seconds):
         return urllib.error.HTTPError("mock", 503, "", {"Retry-After": str(seconds)}, io.BytesIO(b""))
 
+    def test_cloud_worker_can_recover_two_consecutive_503s(self):
+        self.router.render_recovery = True
+        with patch.object(self.router, "_call_gemini", side_effect=[self.busy(60), self.busy(60), '{"ok":true}']) as api:
+            data, _ = self.router.generate_json("tập 2", images=[Path(__file__)])
+        self.assertTrue(data["ok"])
+        self.assertEqual(api.call_count, 3)
+        self.assertEqual(api.call_args_list[0], api.call_args_list[-1])
+        self.assertEqual(len(self.delays), 2)
+        self.assertGreaterEqual(self.delays[1], 90)
+
+    def test_cloud_stops_at_real_deadline_without_downgrade(self):
+        self.router.render_recovery = True
+        with patch.object(self.router, "_call_gemini", side_effect=[self.busy(i) for i in (60, 60, 180)]) as api:
+            with self.assertRaises(llm.LLMUnavailableError) as ctx:
+                self.router.generate_json("tập 2")
+        self.assertEqual(api.call_count, 3)
+        self.assertEqual(len(self.delays), 2)
+        self.assertEqual(ctx.exception.state, "overloaded")
+        self.assertGreaterEqual(ctx.exception.retry_at_ts, self.now + 179)
+        self.assertFalse(self.router.wait_for_short_overload(self.now+60, {"overloaded_503":1, "quota_429":1}))
+        for _ in range(9):
+            self.router.wait_for_short_overload(self.now+115, {"overloaded_503":1})
+        self.assertLessEqual(sum(self.delays), 600)
+
+    def test_short_draft_needs_source_based_expansion(self):
+        import recap_agent as a
+        beats = [dict(text="Cô ấy rời căn phòng.", clips=[dict(start=i*40, end=i*40+30)]) for i in range(28)]
+        data = dict(beats=beats)
+        model = unittest.mock.Mock()
+        edits = [dict(id=i+1, text=" ".join(f"t{i}_{j}" for j in range(47))+".") for i in range(28)]
+        model.generate_json.return_value = ({"edits":edits[::-1]}, "fixture")
+        with self.assertRaises(llm.LLMUnavailableError):
+            a._ensure_story_length(model, data, "thoại", [])
+        self.assertIs(data["beats"], beats)
+        model.generate_json.return_value = ({"edits":edits}, "fixture")
+        a._ensure_story_length(model, data, "thoại", [])
+        self.assertEqual(data["beats"][8]["text"], edits[8]["text"])
+        self.assertEqual(data["beats"][8]["clips"], beats[8]["clips"])
+        a._ensure_story_length(model, data, "thoại", [])
+        self.assertEqual(model.generate_json.call_count, 2)
+
+    def test_grid_requires_fresh_verdict_and_real_issues_are_retained(self):
+        import recap_agent as a
+        model = unittest.mock.Mock()
+        model.status.return_value = dict(configured=True)
+        grids = [Path("a"), Path("b")]
+        clean = dict(passed=True, issues=[], checked=32)
+        misfiled = dict(passed=False, issues=[dict(reason="OK") for _ in range(32)])
+        model.generate_json.side_effect = [(misfiled, "fixture"), (clean, "fixture")]
+        self.assertTrue(a.ai_vision_qa(model, grids, 1)["passed"])
+        self.assertEqual(model.generate_json.call_count, 2)
+        misfiled["issues"][0] = dict(ts="01:21", reason="blur")
+        model.generate_json.side_effect = [(misfiled, "fixture")]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(agent, "build_qa_grids", return_value=[Path(__file__)]*2):
+            with self.assertRaisesRegex(agent.VisionRejected, "01:21 blur"):
+                agent._checked_vision(model, Path(__file__), Path(tmp), Path(tmp), 1)
+        self.assertEqual(model.generate_json.call_count, 3)
+
     def test_short_outage_reuses_same_inputs_and_model(self):
         with patch.object(self.router, "_call_gemini", side_effect=[self.busy(60), '{"ok":true}']) as api:
             data, _ = self.router.generate_json("tập 1", images=[Path(__file__)])

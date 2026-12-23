@@ -704,16 +704,21 @@ class FreeLLMRouter:
         self._clock = clock
         self._metrics: dict[str, Any] = self._empty_metrics()
         self._overload_waits = 0
+        self._overload_seconds = 0.0
+        self.render_recovery = False
 
-    def wait_for_short_overload(self, deadline, breakdown, report=None):
-        """Allow one brief 503 recovery per request, at most four per render."""
+    def wait_for_short_overload(self, deadline, breakdown, report=None, *, retry_index=0):
+        """Cloud renders allow two short waits, capped across episodes."""
         if not breakdown or set(breakdown) - {"overloaded_503", "overloaded"}:
             return False
         remaining = float(deadline or 0) - self._clock()
-        if self._overload_waits >= 4 or not 0 < remaining <= 92:
+        if self._overload_waits >= (8 if self.render_recovery else 4) or not 0 < remaining <= (125 if self.render_recovery else 92):
+            return False
+        delay = max(remaining, 90 if self.render_recovery and retry_index else 0) + random.uniform(.5, 2.5)
+        if self._overload_seconds + delay > 600:
             return False
         self._overload_waits += 1
-        delay = remaining + random.uniform(.5, 2.5)
+        self._overload_seconds += delay
         msg = f"Gemini đang quá tải (503). Chờ {delay:.0f} giây rồi thử lại một lần trên cùng model."
         if report:
             report(msg)
@@ -1564,7 +1569,8 @@ class FreeLLMRouter:
             if round_retry_secs:
                 min_retry_after = min(round_retry_secs)
             if saw_503 and not (saw_429_rpm or saw_429_rpd):
-                if attempt == 0 and self.wait_for_short_overload(earliest_retry_at, breakdown):
+                if attempt < (2 if self.render_recovery else 1) and self.wait_for_short_overload(
+                        earliest_retry_at, breakdown, retry_index=attempt):
                     earliest_retry_at = min_retry_after = None
                     saw_503 = False
                     breakdown.clear()

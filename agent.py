@@ -40,6 +40,10 @@ from recap_agent import (
 )
 
 
+class VisionRejected(ValueError):
+    """A completed visual review returned a negative verdict."""
+
+
 def _checked_vision(router, video, work, grids_dir, episode, *, cached=False):
     """A skipped check never authorizes a completed episode. Bind results to the actual file."""
     import hashlib
@@ -63,7 +67,16 @@ def _checked_vision(router, video, work, grids_dir, episode, *, cached=False):
         raise LLMUnavailableError("Chưa xác minh được hình ảnh. Chờ Gemini kiểm tra lại.",
                                   state="unverified", retry_after_sec=180)
     if verdict["status"] != "passed" or not verdict["passed"] or verdict["issues"]:
-        raise ValueError(f"Tập {episode} không đạt kiểm tra hình ảnh. Chưa ghép hoặc đăng video.")
+        reasons = []
+        for item in verdict["issues"][:32]:
+            row = item if isinstance(item, dict) else {}
+            ts = str(row.get("ts", ""))
+            ts = ts if re.fullmatch(r"[0-9]{2,3}:[0-5][0-9]", ts) else "?"
+            reason = _redact_public(" ".join(str(row.get("reason") or "Thiếu mô tả").split()))[:140]
+            reasons.append(f"{ts} {reason}")
+            print(f"[VISION_REJECT ep{episode:02d}] {reasons[-1]}", flush=True)
+        raise VisionRejected(f"Tập {episode} không đạt kiểm tra hình ảnh ({len(verdict['issues'])} lỗi). "
+                             + " | ".join(reasons[:4]))
     return {**verdict, "video_sha256": digest, "model": PRODUCTION_MODEL}
 
 
@@ -781,10 +794,13 @@ def _ai_wait_label(state: str) -> str:
 
 def _probe_before_download(router, rep):
     health = router.probe_health(live_probe=True, need_vision=True)
-    if (health.get("state") == "overloaded" and not health.get("available")
-            and router.wait_for_short_overload(
+    for retry in range(2 if router.render_recovery else 1):
+        if health.get("state") != "overloaded" or health.get("available"):
+            break
+        if not router.wait_for_short_overload(
                 health.get("retry_at_ts"), health.get("error_breakdown"),
-                lambda msg: rep.update(msg, step=1, percent=7, phase="preflight"))):
+                lambda msg: rep.update(msg, step=1, percent=7, phase="preflight"), retry_index=retry):
+            break
         health = router.probe_health(live_probe=True, need_vision=True)
     return health
 
@@ -1081,6 +1097,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
         from recap_agent import audit_narration_quality
 
         router = FreeLLMRouter()
+        router.render_recovery = True
         slug = _slug(anime_name)
         proj = Path(args.workdir or (Path.home() / f"anime-agent-jobs/{slug}")).resolve()
         ckpt_dir = Path(getattr(args, "ckpt_dir", "") or (proj / "ckpt")).resolve()
@@ -1610,6 +1627,9 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 try:
                     vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids",
                                                     actual_ep, cached=True)
+                except VisionRejected as exc:
+                    pause_for_ai(LLMUnavailableError(str(exc), state="unverified", retry_after_sec=300))
+                    break
                 except LLMUnavailableError as exc:
                     pause_for_ai(exc)
                     break
@@ -1672,6 +1692,9 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 rep.update(f"Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập {actual_ep}...", step=6, percent=int(round(ep_lo + ep_span * 0.95)), ep_now=actual_ep, phase="qa")
                 try:
                     vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids", actual_ep)
+                except VisionRejected as exc:
+                    pause_for_ai(LLMUnavailableError(str(exc), state="unverified", retry_after_sec=300))
+                    break
                 except LLMUnavailableError as exc:
                     pause_for_ai(exc)
                     break
@@ -1716,6 +1739,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
                             ep_mp4, t_sb, ep_work / "frame_alignment.json",
                             run_asr="auto", narration_qa=nar_audit, vision_qa=vision_qa_res,
                         )
+                    except VisionRejected as exc:
+                        raise LLMUnavailableError(str(exc), state="unverified", retry_after_sec=300) from exc
                     except LLMUnavailableError:
                         raise
                     except Exception as rep_exc:
