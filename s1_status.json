@@ -1,6 +1,6 @@
 {
   "status": "running",
-  "phase": "init",
+  "phase": "preflight",
   "run_id": "51323172211",
   "run_attempt": "1",
   "anime": "GNOSIA",
@@ -24,11 +24,12 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
+  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
   "started_at": "18:41 23/12/2026",
   "updated_at": "18:41 23/12/2026",
   "logs": [
-    "[18:41:23] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư."
+    "[18:41:23] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
+    "[18:41:24] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
   ],
   "error": "",
   "error_summary": "",
@@ -38,5 +39,18 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798026083.6
+  "updated_ts": 1798026084.6,
+  "series_key": "anilist:185116",
+  "anilist_id": 185116,
+  "lease_id": "s1:51323172211:37",
+  "selected_total_eps": 21,
+  "cache_prefix": "akame-ckpt-v2-c1-051dfd05737f846b-",
+  "cache_key": "akame-ckpt-v2-c1-051dfd05737f846b-e1-21-51323172211",
+  "draft_cache_prefix": "akame-ckpt-v2-draft-c1-051dfd05737f846b-",
+  "draft_cache_key": "akame-ckpt-v2-draft-c1-051dfd05737f846b-e1-21-51323172211",
+  "legacy_cache_prefix": "akame-c1-e28e8d316efa-",
+  "legacy_cache_prefix_all": "akame-c1-d89bf95d2ff8-",
+  "restored_draft_eps": [
+    1
+  ]
 }
