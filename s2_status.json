@@ -6,7 +6,7 @@
   "anime": "Super Psychic Policeman Chojo",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 2,
+  "current_ep": 4,
   "completed_eps": 1,
   "verified_cached_eps": 1,
   "newly_built_eps": 0,
@@ -16,7 +16,7 @@
   "source_verified": false,
   "found_eps": [],
   "missing_eps": [],
-  "downloaded_eps": 0,
+  "downloaded_eps": 2,
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
@@ -24,13 +24,14 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 1 tập từ mốc lưu...",
+  "message": "Đã tải xong tập 4 (1371 MB) — nguồn sẵn sàng 2/12 tập.",
   "started_at": "17:59 23/12/2026",
-  "updated_at": "17:59 23/12/2026",
+  "updated_at": "18:00 23/12/2026",
   "logs": [
     "[17:59:53] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[17:59:54] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
-    "[17:59:59] Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 1 tập từ mốc lưu..."
+    "[17:59:59] Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 1 tập từ mốc lưu...",
+    "[18:00:57] Đã tải xong tập 4 (1371 MB) — nguồn sẵn sàng 2/12 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -42,7 +43,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1798023599.1,
+  "updated_ts": 1798023657.9,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51315335233:33",
