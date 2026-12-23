@@ -2,8 +2,8 @@
   "health": "degraded",
   "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "21:12 23/12/2026",
-  "checked_ts": 1798035152.0,
+  "checked_at": "22:23 23/12/2026",
+  "checked_ts": 1798039374.3,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -28,6 +28,12 @@
           "source": "live_probe"
         }
       }
+    },
+    "gemini#k2": {
+      "slot": "gemini#k2",
+      "key_fp": "62570371",
+      "state": "untested",
+      "models": {}
     }
   },
   "llm_model_states": {
@@ -49,25 +55,36 @@
       "had_whitespace": false,
       "had_quotes": false,
       "had_bearer_prefix": false
+    },
+    {
+      "slot": "gemini#k2",
+      "source_env": "GEMINI_BACKUP_KEY_1",
+      "key_fp": "62570371",
+      "key_kind": "unknown",
+      "format_ok": false,
+      "enabled": true,
+      "had_whitespace": false,
+      "had_quotes": false,
+      "had_bearer_prefix": false
     }
   ],
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 21:12 23/12/2026",
+  "scheduled_retry_at_vn": "",
   "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt.",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "waiting_llm",
+      "status": "running",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 0,
-      "last_conclusion": "success",
-      "last_run_id": "51332323452",
-      "error_class": "unknown",
-      "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
+      "active_runs": 1,
+      "last_conclusion": "in_progress",
+      "last_run_id": "51364387197",
+      "error_class": "none",
+      "error_summary": "Không có lỗi",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": false,
@@ -77,12 +94,12 @@
       "retries_used": 2,
       "retries_max": 2,
       "retries_exhausted": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51332323452",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51364387197",
       "anime": "GNOSIA",
-      "percent": 21,
+      "percent": 20,
       "completed_eps": 0,
-      "checkpoint_kind": "draft_only",
-      "run_id": "51332323452",
+      "checkpoint_kind": "none",
+      "run_id": "51364387197",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private"
@@ -95,35 +112,48 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "51342711001",
+      "last_run_id": "51364425666",
       "error_class": "unknown",
       "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
       "ghost_unlocked": false,
-      "auto_retried": true,
+      "auto_retried": false,
       "cache_verified": false,
-      "waiting_until_vn": "",
-      "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 21:12 23/12/2026",
+      "waiting_until_vn": "22:27 23/12/2026",
+      "earliest_retry_at_vn": "22:27 23/12/2026",
+      "scheduled_retry_at_vn": "",
       "retries_used": 1,
       "retries_max": 2,
       "retries_exhausted": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51342711001",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51364425666",
       "anime": "Chitose Is in the Ramune Bottle",
       "percent": 25,
       "completed_eps": 0,
       "checkpoint_kind": "draft_only",
-      "run_id": "51342711001",
+      "run_id": "51364425666",
       "dismissed_run_id": "",
       "source_mode": "search",
-      "publish_mode": "private"
+      "publish_mode": "preview"
     }
   },
-  "active_leases": [],
+  "active_leases": [
+    {
+      "lease_id": "s1:51364387197:44",
+      "series_key": "anilist:185116",
+      "anime": "GNOSIA",
+      "server_id": "s1",
+      "server": "s1",
+      "owner_run_id": "51364387197",
+      "run_id": "51364387197",
+      "ep_start": 1,
+      "ep_end": 21,
+      "expires_at": 1798042076.708
+    }
+  ],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 0,
+      "active_leases": 1,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
@@ -146,8 +176,7 @@
     }
   },
   "actions_taken": [
-    "Đã dùng 2/2 lượt tự thử cho 'GNOSIA' trên Máy chủ 1 (ARM64) — không tự chạy thêm.",
-    "Đã tự kích hoạt chạy tiếp 'Chitose Is in the Ramune Bottle' (tập 9–13, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 1/2)."
+    "Đang trong thời gian chờ hạn mức AI cho 'Chitose Is in the Ramune Bottle' trên Máy chủ 2 (x64) (giờ sớm nhất 22:27 23/12/2026, chưa đặt lịch)."
   ],
   "audit_log": [
     {
@@ -355,22 +384,6 @@
     "gnosia": 1
   },
   "retry_ledger": [
-    {
-      "server": "s1",
-      "anime": "Re:ZERO -Starting Life in Another World- Season 4",
-      "ts": 1797864223.8,
-      "reason": "llm_429",
-      "publish_mode": "private",
-      "at": "21:43 21/12/2026"
-    },
-    {
-      "server": "s2",
-      "anime": "Firefly Wedding",
-      "ts": 1797864223.8,
-      "reason": "llm_429",
-      "publish_mode": "private",
-      "at": "21:43 21/12/2026"
-    },
     {
       "server": "s2",
       "anime": "Even the Student Council Has Its Holes!",
