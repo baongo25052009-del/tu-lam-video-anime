@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "preflight",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "51315648389",
   "run_attempt": "1",
   "anime": "GNOSIA",
@@ -24,22 +24,23 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
+  "message": "Tạm dừng trước khi tải phim vì phản hồi JSON/ảnh từ AI sai định dạng.",
   "started_at": "18:01 23/12/2026",
   "updated_at": "18:01 23/12/2026",
   "logs": [
     "[18:01:47] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
-    "[18:01:48] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
+    "[18:01:48] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
+    "[18:01:51] Tạm dừng trước khi tải phim vì phản hồi JSON/ảnh từ AI sai định dạng."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm dừng trước khi tải phim vì phản hồi JSON/ảnh từ AI sai định dạng.",
+  "error_detail": "Nguồn AI phản hồi sai định dạng JSON/ảnh thử: gemini:gemini-3.5-flash-lite#k1 trả sai kết quả kiểm tra JSON",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798023708.8,
+  "updated_ts": 1798023711.2,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51315648389:34",
@@ -52,5 +53,70 @@
   "legacy_cache_prefix_all": "akame-c1-d89bf95d2ff8-",
   "restored_draft_eps": [
     1
-  ]
+  ],
+  "llm_state": "format_error",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {
+    "format_error": 1
+  },
+  "llm_key_states": {
+    "gemini#k1": {
+      "slot": "gemini#k1",
+      "key_fp": "525634a0",
+      "state": "format_error",
+      "models": {
+        "gemini:gemini-3.5-flash-lite#k1": {
+          "state": "format_error",
+          "error_code": "format_error",
+          "http_code": 200,
+          "reason_code": "WRONG_VISION_JSON",
+          "source": "live_probe"
+        }
+      }
+    }
+  },
+  "llm_key_hygiene": [
+    {
+      "slot": "gemini#k1",
+      "source_env": "GEMINI_API_KEY",
+      "key_fp": "525634a0",
+      "key_kind": "aq_auth",
+      "format_ok": true,
+      "enabled": true,
+      "had_whitespace": false,
+      "had_quotes": false,
+      "had_bearer_prefix": false
+    }
+  ],
+  "pause_reason": "format_error",
+  "next_remaining_eps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+  ],
+  "retry_at_vn": "",
+  "earliest_retry_at_vn": "",
+  "scheduled_retry_at_vn": "",
+  "retry_at_ts": 0.0,
+  "ai_preflight": true,
+  "checkpoint_kind": "draft_only",
+  "checkpoint_verified": false
 }
