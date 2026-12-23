@@ -1,6 +1,6 @@
 {
   "status": "running",
-  "phase": "init",
+  "phase": "preflight",
   "run_id": "51352894868",
   "run_attempt": "1",
   "anime": "Chitose Is in the Ramune Bottle",
@@ -24,11 +24,12 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đã giữ chỗ Chitose Is in the Ramune Bottle (tập 9–13) — chế độ chỉ đăng riêng tư.",
+  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
   "started_at": "21:14 23/12/2026",
   "updated_at": "21:14 23/12/2026",
   "logs": [
-    "[21:14:12] Đã giữ chỗ Chitose Is in the Ramune Bottle (tập 9–13) — chế độ chỉ đăng riêng tư."
+    "[21:14:12] Đã giữ chỗ Chitose Is in the Ramune Bottle (tập 9–13) — chế độ chỉ đăng riêng tư.",
+    "[21:14:14] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
   ],
   "error": "",
   "error_summary": "",
@@ -38,5 +39,18 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798035252.9
+  "updated_ts": 1798035254.1,
+  "series_key": "anilist:180082",
+  "anilist_id": 180082,
+  "lease_id": "s2:51352894868:42",
+  "selected_total_eps": 5,
+  "cache_prefix": "akame-ckpt-v2-c2-0b22b7cc3d0b01da-",
+  "cache_key": "akame-ckpt-v2-c2-0b22b7cc3d0b01da-e9-13-51352894868",
+  "draft_cache_prefix": "akame-ckpt-v2-draft-c2-0b22b7cc3d0b01da-",
+  "draft_cache_key": "akame-ckpt-v2-draft-c2-0b22b7cc3d0b01da-e9-13-51352894868",
+  "legacy_cache_prefix": "akame-c2-1c3b80fda5c5-",
+  "legacy_cache_prefix_all": "akame-c2-82f4a7196ac5-",
+  "restored_draft_eps": [
+    9
+  ]
 }
