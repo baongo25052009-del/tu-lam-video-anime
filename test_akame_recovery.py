@@ -1023,3 +1023,110 @@ class TestQuotaSaving(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     agent._checked_vision(*args, cached=True)
                 generate.assert_called_once()
+
+
+class StoryVoiceTests(unittest.TestCase):
+    def test_editorial_voice_in_opening_body_and_outro(self):
+        import recap_agent as a
+        for text in (
+            "Bộ anime Ánh Sao khắc họa hành trình dở khóc dở cười của cặp đôi bất đắc dĩ.",
+            "Khắc hoạ hành trình rở khóc rở cười của họ.",
+            "BỘ PHIM còn khéo léo lồng ghép thông điệp về tình bạn.",
+            "Những bài học về lòng tốt được truyền tải rất tinh tế.",
+            "Câu chuyện chuyển sang nơi khác.",
+            "Cả đội rời bến, khép lại tập mở màn nhiều tiếng cười.",
+            "Hãy cùng chờ đợi phần tiếp theo.",
+            "Một chương mới mở ra đầy hứa hẹn.",
+        ):
+            with self.subTest(text=text):
+                sb = {"beats": [{"text": text}]}
+                self.assertTrue(a.editorial_reason(text))
+                issues = a.audit_narration_quality(sb, is_opening_ep=False)["issues"]
+                self.assertIn("editorial_voice", [x["type"] for x in issues])
+                with self.assertRaises(llm.LLMUnavailableError):
+                    a.synth_voice(1, sb, Path("."))
+
+    def test_story_actions_survive_sanitizing(self):
+        import recap_agent as a
+        text = ("Mai phân tích dấu vân tay rồi đọc thông điệp trên cửa. "
+                "Bộ đôi cùng theo dõi tên trộm trong rạp chiếu một bộ phim hành động. "
+                "Cô định dạy hắn một bài học trước khi tiếp tục hành trình tới cảng.")
+        sb = {"beats": [{"text": text, "clips": [{"start": 100, "end": 130}]}]}
+        a._sanitize_storyboard_clips(sb, 1400)
+        self.assertEqual(sb["beats"][0]["text"], text)
+        self.assertEqual(a._voice_flags(sb), {})
+        a._rewrite_voice(None, sb, [], [])
+
+    def test_stale_timed_track_cannot_hide_behind_good_draft(self):
+        import recap_agent as a
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            draft = {"beats": [{"text": "Mai quay về nhà lấy chiếc áo khoác."}]}
+            (folder / "storyboard.json").write_text(json.dumps(draft))
+            self.assertEqual(a.cached_story(folder), draft)
+            bad = {"beats": [{"text": "Tác phẩm khéo léo", "phrase_id": "3.1"},
+                             {"text": "lồng ghép thông điệp về lòng tốt.", "phrase_id": "3.2"}]}
+            (folder / "storyboard_timed.json").write_text(json.dumps(bad))
+            self.assertFalse(a.cached_story(folder))
+            with self.assertRaises(llm.LLMUnavailableError):
+                a._require_story(bad)
+
+    def test_targeted_repair_preserves_clean_beats_and_times(self):
+        import recap_agent as a
+        clips = [{"start": 3, "end": 9}]
+        good = "Lâm lục tung cả căn phòng mà vẫn chưa tìm thấy chìa khóa."
+        bad = "Câu chuyện khép lại với một bài học về sự thấu cảm."
+        sb = {"beats": [{"text": good}, {"text": bad, "clips": clips}]}
+        new = "Mở cửa ra, Lâm thấy chìa khóa vẫn cắm bên ngoài ổ."
+        model = unittest.mock.Mock()
+        model.generate_json.return_value = ({"edits": [
+            {"id": 1, "text": new}, {"id": True, "text": new}, {"id": 2, "text": good},
+            {"id": 2, "text": bad}, {"id": 2, "text": new, "clips": []}
+        ]}, "fixture")
+        a._rewrite_voice(model, sb, [{"start": 4, "text": "Chìa đây"}, {"start": 30, "text": "Lạc cảnh"}], ["sheet"])
+        self.assertEqual(sb["beats"], [{"text": good}, {"text": new, "clips": clips}])
+        args, kwargs = model.generate_json.call_args
+        self.assertIn("Chìa đây", args[0])
+        self.assertNotIn("Lạc cảnh", args[0])
+        self.assertEqual(kwargs["images"], ["sheet"])
+        self.assertTrue(kwargs["high_iq"])
+
+    def test_bad_cache_is_repaired_or_paused_and_resumed(self):
+        import recap_agent as a
+        with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as stack:
+            folder = Path(tmp)
+            model = unittest.mock.Mock()
+            beats = [{"text": " ".join(f"t{i}_{j}" for j in range(50)) + ".",
+                      "clips": [{"start": 100+i*40, "end": 128+i*40}]} for i in range(26)]
+            bad = "Bộ phim khắc họa hành trình tìm em của Mai."
+            beats[9]["text"] = bad
+            (folder / "storyboard.json").write_text(json.dumps({"beats": beats}))
+            for key, value in [("probe_duration", 1400), ("extract_or_transcribe", []),
+                               ("detect_op_ed_blackouts", [(0, 90), (1320, 1400)])]:
+                stack.enter_context(patch.object(a, key, return_value=value))
+            stack.enter_context(patch("local_vision.build_compact_sheets", return_value={"sheet_paths": ["image"]}))
+            model.generate_json.return_value = ({"edits": [{"id": 10, "text": bad}]}, "fixture")
+            args = (model, "Test", 2, folder / "source", folder)
+            with self.assertRaises(llm.LLMUnavailableError):
+                a.generate_episode_storyboard(*args)
+            self.assertEqual(model.generate_json.call_count, 2)
+            self.assertTrue((folder / "storyboard_draft.json").exists())
+            new = "Mai chạy dọc bờ sông, gọi tên em đến khản giọng."
+            model.generate_json.return_value = ({"edits": [{"id": 10, "text": new}]}, "fixture")
+            result = a.generate_episode_storyboard(*args)
+            self.assertEqual(result["beats"][9]["text"], new)
+            self.assertEqual(model.generate_json.call_count, 3)
+            self.assertFalse((folder / "storyboard_draft.json").exists())
+            self.assertEqual(a.generate_episode_storyboard(*args), result)
+            self.assertEqual(model.generate_json.call_count, 3)
+
+    def test_youtube_copy_uses_the_real_event_on_editorial_output(self):
+        import recap_agent as a
+        model = unittest.mock.Mock()
+        lead = "Mai thấy chiếc xe của em bị bỏ lại bên cầu."
+        model.generate_json.return_value = ({"title": "Chiếc xe bỏ lại bên cầu",
+                                            "description": "Cùng theo dõi hành trình của bộ đôi."}, "fixture")
+        meta = a.build_youtube_metadata(model, "Mưa", "Tập 4", lead)
+        self.assertIn(lead, meta["description"])
+        self.assertIn("Mưa", meta["description"])
+        self.assertNotIn("hành trình", meta["description"])

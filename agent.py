@@ -30,6 +30,7 @@ from recap_agent import (
     audit_transformative_video,
     build_qa_grids,
     build_youtube_metadata,
+    cached_story,
     generate_episode_storyboard,
     render_episode,
     review_narration,
@@ -1151,6 +1152,11 @@ def cmd_auto(args: argparse.Namespace) -> None:
         if restored_draft_eps:
             print(f"[DRAFT_RESTORE] Khôi phục bản nháp cục bộ (ASR/phân tích/lời kể) cho tập: {restored_draft_eps}", flush=True)
 
+        for ep in sorted(valid_cached_eps):
+            if not cached_story(work_root / f"ep{ep:02d}"):
+                print(f"[STORY] Tập {ep} cần kiểm tra lại lời kể trước khi ghép.", flush=True)
+                valid_cached_eps.discard(ep)
+
         unfinished = [e for e in selected_eps if e not in valid_cached_eps]
         rep.state["done_eps"] = sorted(valid_cached_eps)
         rep.state["completed_eps"] = len(valid_cached_eps)
@@ -1163,7 +1169,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
             timed_f = ep_d / "storyboard_timed.json"
             if timed_f.is_file():
                 try:
-                    td = json.loads(timed_f.read_text(encoding="utf-8"))
+                    td = cached_story(ep_d)
                     beats = td.get("beats") if isinstance(td, dict) else []
                     if beats and all(b.get("clips") for b in beats) and (ep_d / "voice_master.wav").is_file():
                         return False
