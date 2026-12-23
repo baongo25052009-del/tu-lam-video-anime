@@ -160,7 +160,7 @@ def detect_op_ed_blackouts(video_path: Path, duration: float) -> list[tuple[floa
     return _merge_intervals(blackouts)
 
 
-STORY_RULES = """Kể cho người chưa xem hiểu chuyện gì vừa xảy ra. Tên phim chỉ nằm trên hình.
+STORY_RULES = """Kể cho người chưa xem hiểu chuyện gì vừa xảy ra. Không đọc tên phim trong lời kể.
 Mở ngay bằng người đang gặp rắc rối, mục đích hoặc việc trái dự tính. Nêu tên khi họ hành động.
 Mỗi câu phải thêm một việc, một thông tin trong lời thoại hoặc một phản ứng thấy được.
 Dùng câu nói tự nhiên, đổi nhịp dài ngắn. Khi đổi người hoặc đổi cảnh, gọi rõ tên, nơi hoặc thời điểm.
@@ -832,6 +832,11 @@ def generate_episode_storyboard(
     intro_ctx = ""
     if is_opening_ep:
         intro_ctx = (
+            "Chọn một tình huống sớm có cả nguyên nhân và phản ứng để làm trục mở đầu. Câu đầu ngắn, "
+            "có tên người hoặc vai trò và việc bất thường đang xảy ra. Trong 20–30 giây đầu phải thấy "
+            "hệ quả đầu tiên. Đừng kể hai lần cùng sự việc hay nhá trước kết cục. "
+            "Khi trả lời xong một thắc mắc, dẫn ngay sang việc nhân vật quyết định làm tiếp. "
+            "Không câu giờ, không xin lượt thích, không ngắt truyện để kêu gọi đăng ký.\n"
             "Hai beat đầu gắn is_intro=true và flashback=true để dựng. Đây vẫn là lời kể trong truyện. "
             "Mở bằng một sự việc trong nguồn rồi kể tiếp, không giới thiệu phim.\n"
         )
@@ -1391,7 +1396,7 @@ def render_episode(
     sb = json.loads(timed_sb.read_text(encoding="utf-8"))
     _require_story(sb)
     plan = _build_shot_plan(sb)
-    eff_intro = intro_title.strip() if intro_title else (str(sb.get("title") or "").strip() if ep_num == 1 else "")
+    eff_intro = intro_title.strip()
     from video_profile import VIDEO_RES_LABEL
     cmd = [
         "python3", str(STUDIO_ROOT / "recap_builder.py"), "render",
@@ -1526,45 +1531,97 @@ def audit_transformative_video(
     return report
 
 
+def _chapter_lines(episodes):
+    if not episodes or len(episodes) < 3:
+        return ""
+    lines, total = [], 0.0
+    for ep in episodes:
+        duration = float(ep.get("duration_sec") or 0)
+        if duration < 10 or not ep.get("ep"):
+            return ""
+        minutes, seconds = divmod(int(total), 60)
+        hours, minutes = divmod(minutes, 60)
+        timestamp = (f"{hours}:" if hours else "") + f"{minutes:02d}:{seconds:02d}"
+        lines.append(f"{timestamp} Tập {int(ep['ep'])}")
+        total += duration
+    return "\n".join(lines)
+
+
+def _story_title(meta, opening, spoken_line, hook, ep_label):
+    """Pick a concrete event shared with the opening rather than a stock superlative."""
+    ignore = set("người trong những một cảnh đang cùng rồi khi được không anime phim tóm tắt trọn tập chuyện thế nào".split())
+    def words(text):
+        return {w for w in re.findall(r"\w+", text.casefold()) if len(w) >= 3 and w not in ignore}
+    source, scene = words(opening), words(spoken_line)
+    titles = meta.get("titles") if isinstance(meta.get("titles"), list) else []
+    best, best_score = "", -1
+    for entry in [*titles[:3], meta.get("title")]:
+        if not isinstance(entry, str):
+            continue
+        title = _soften_sensitive_vi(" ".join(entry.split()))
+        if not 18 <= len(title) <= 96 or editorial_reason(title) or AUDIENCE_BANTER_RE.search(title):
+            continue
+        if re.search(r"(?i)\b(bá đạo|cực cháy|cực cuốn|hay nhất|top 1|không ai ngờ|sốc tận óc)\b|[<>]|[!?]{2}", title):
+            continue
+        if ep_label != "Trọn bộ" and re.search(r"(?i)\b(trọn bộ|full|toàn bộ)\b", title):
+            continue
+        if hook and hook.casefold().strip(" .!?") in title.casefold():
+            continue
+        overlap = words(title) & source
+        if len(source) >= 3 and len(overlap) < 2:
+            continue
+        score = min(4, len(overlap)) + 3*min(2, len(words(title[:60]) & scene)) - max(0, len(title)-72)*.08
+        if score > best_score:
+            best, best_score = title, score
+    return best
+
+
 def build_youtube_metadata(
     router: FreeLLMRouter,
     anime_title: str,
     ep_label: str,
     story_excerpt: str = "",
     anime_info: dict[str, Any] | None = None,
+    *, packaging=None, chapters=None,
 ) -> dict[str, str]:
-    """Build an accurate Vietnamese title and description from the story."""
+    package = packaging or {}
+    selected = next((v for v in package.get("variants", []) if v.get("id") == package.get("selected")), {})
+    hook = selected.get("hook_text") or ""
+    spoken = selected.get("spoken_line") or ""
+    opening = str(package.get("opening_text") or story_excerpt or "").strip()[:1600]
     label = f"Tóm tắt {anime_title} ({ep_label})."
-    lines = re.findall(r"[^.!?…]+[.!?…]+", (story_excerpt or "")[:400])
+    lines = re.findall(r"[^.!?…]+[.!?…]+", opening[:400])
     lead = " ".join(line.strip() for line in lines[:2] if not _voice_problem(line))
-    fallback = _soften_sensitive_vi(f"{lead} {label}".strip())
     genres = ", ".join((anime_info or {}).get("genres") or [])
-    excerpt = (story_excerpt or "").strip()[:700]
     prompt = (
-        f"Viết metadata YouTube cho video tóm tắt anime (phạm vi: {ep_label}, thể loại: {genres or 'Anime'}).\n"
-        f"Tên bộ anime: {anime_title}. Nêu đúng tên này trong mô tả.\n"
-        f"Trích đoạn nội dung video: {excerpt or anime_title}\n"
-        "- Tiêu đề tiếng Việt dưới 96 ký tự. Gợi tò mò bằng mâu thuẫn có thật của nhân vật. Chỉ nói trọn bộ nếu phạm vi xác nhận đủ tập.\n"
-        "- Mô tả: 1–2 câu nêu ai gặp rắc rối gì và hành động cụ thể trong trích đoạn. Không mời gọi, bình phim hoặc rút bài học.\n"
-        "- Tags: tiếng Việt liên quan thể loại/tóm tắt anime/review anime (dưới 400 ký tự).\n"
-        'Trả về ĐÚNG JSON: {"title": "...", "description": "...", "tags": "tag1,tag2,..."}'
+        f"Viết tiêu đề và mô tả tiếng Việt cho {anime_title} ({ep_label}, {genres}).\n"
+        f"Lời mở đầu thực tế: {opening}\nLời đúng lúc hiện hình bìa: {spoken}\nChữ trên bìa: {hook}\n"
+        "Đề xuất ba tiêu đề khác nhau về cùng sự việc trên bìa, ưu tiên 45–75 ký tự. "
+        "Đặt việc bất thường, lựa chọn khó hoặc hậu quả bất ngờ lên đầu. Nhắc chủ thể và chi tiết "
+        "có thật trong lời kể. Bổ sung ý cho hình, không đọc lại chữ bìa. Không tiết lộ kết cục. "
+        "Không thêm thứ hạng, thành tích, lời thoại, số liệu hay năng lực không có trong nguồn. "
+        "Mô tả 1–2 câu kể thẳng rắc rối ban đầu. Không viết văn giới thiệu, không mời gọi, không tự ghi mốc giờ. "
+        'Trả JSON {"titles":["...","...","..."],"description":"...","tags":"tag1,tag2"}.'
     )
     try:
-        meta, _ = router.generate_json(prompt, high_iq=False)
-        title = _soften_sensitive_vi(str(meta.get("title") or "").strip())[:98]
-        desc = _soften_sensitive_vi(str(meta.get("description") or "").strip())
-        tags = str(meta.get("tags") or "").strip()[:450]
-        if len(title) >= 18 and not editorial_reason(title) and not AUDIENCE_BANTER_RE.search(title):
-            if not desc or editorial_reason(desc) or AUDIENCE_BANTER_RE.search(desc):
-                desc = fallback
-            return {"title": title, "description": desc, "tags": tags or "tóm tắt anime,review anime"}
+        meta, _ = router.generate_json(prompt, high_iq=True)
+        if not isinstance(meta, dict):
+            meta = {}
     except Exception:
-        pass
-    return {
-        "title": f"Tóm tắt {anime_title} ({ep_label})"[:98],
-        "description": fallback,
-        "tags": "tóm tắt anime,review anime,anime hay",
-    }
+        meta = {}
+    title = _story_title(meta, opening, spoken, hook, ep_label)
+    desc = _soften_sensitive_vi(" ".join(str(meta.get("description") or "").split()))
+    if not desc or editorial_reason(desc) or AUDIENCE_BANTER_RE.search(desc) or re.search(r"[<>]|https?://", desc):
+        desc = _soften_sensitive_vi(lead)
+    if ep_label != "Trọn bộ" and re.search(r"(?i)\b(trọn bộ|full|toàn bộ)\b", desc):
+        desc = _soften_sensitive_vi(lead)
+    parts = [desc, label, _chapter_lines(chapters),
+             "Thích cách kể này? Đăng ký Akame Review để xem những bộ tiếp theo."]
+    if not title and lines:
+        title = _story_title({"title": lines[0].strip()}, opening, spoken, hook, ep_label)
+    return {"title": title or label.rstrip(".")[:96],
+            "description": "\n\n".join(p for p in parts if p),
+            "tags": str(meta.get("tags") or "tóm tắt anime,review anime,anime hay")[:400]}
 
 
 def assemble_all_in_one(
@@ -1629,6 +1686,10 @@ def assemble_all_in_one(
     if not full_chk.get("ok"):
         raise RuntimeError(f"Video ghép cuối ({aio_mp4.name}) không đạt kiểm chứng giải mã 1080p: {full_chk.get('reason')}")
 
+    try:
+        durations = [probe_duration(p) for p in ep_paths] if len(ep_paths) >= 3 else []
+    except Exception:
+        durations = []
     # Clean temporary normalized copies after final MP4 passes full decode
     if normalized_dir and normalized_dir.exists():
         shutil.rmtree(normalized_dir, ignore_errors=True)
@@ -1652,16 +1713,17 @@ def assemble_all_in_one(
                 ep_start=ep_start,
                 ep_end=end_num,
                 duration_sec=aio_dur,
+                first_file=ep_mp4s[0],
             )
         except Exception as exc:
             print(f"[THUMB_FALLBACK] Pro thumbnail studio error: {exc}", flush=True)
 
     # Clean fallback if thumbnail_studio couldn't run (full clean 16:9 frame)
-    if not thumb_jpg.exists() or thumb_jpg.stat().st_size < 10_000:
+    if not thumb_manifest or not thumb_jpg.exists() or thumb_jpg.stat().st_size < 10_000:
         d1 = probe_duration(ep_paths[0] if ep_paths[0].is_file() else aio_mp4)
         src_for_thumb = ep_paths[0] if ep_paths[0].is_file() else aio_mp4
         run([
-            "ffmpeg", "-y", "-v", "error", "-ss", str(round(d1 * 0.45, 1)),
+            "ffmpeg", "-y", "-v", "error", "-ss", str(round(min(12.0, d1 * 0.45), 1)),
             "-i", str(src_for_thumb), "-frames:v", "1",
             "-vf", "scale=1280:720:force_original_aspect_ratio=increase:flags=lanczos,crop=1280:720",
             "-q:v", "2", str(thumb_jpg),
@@ -1672,6 +1734,7 @@ def assemble_all_in_one(
         "thumbnail": str(thumb_jpg),
         "thumbnails_manifest": thumb_manifest,
         "duration_sec": aio_dur,
+        "episode_durations": durations,
         "episodes": len(ep_mp4s),
         "resolution": f"{VIDEO_WIDTH}x{VIDEO_HEIGHT}",
         "render_profile": RENDER_PROFILE_ID,

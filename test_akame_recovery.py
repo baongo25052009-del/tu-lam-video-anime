@@ -1215,3 +1215,76 @@ class EventTimingTests(unittest.TestCase):
                 router.generate_json("kịch bản")
             self.assertEqual(ctx.exception.state, "format_error")
             self.assertEqual(api.call_count, 2)
+
+
+class OpeningAndRemakeTests(unittest.TestCase):
+    def test_remake_requires_a_private_original_and_survives_retry(self):
+        original = cu.stable_upload_marker("anilist:1", [1, 2])
+        row = dict(upload_marker=original, done_eps=[1, 2], privacy="private",
+                   privacy_verified=True, youtube_id="demo")
+        with tempfile.TemporaryDirectory() as tmp:
+            path, metrics = Path(tmp)/"event.json", Path(tmp)/"ep_metrics.json"
+            with patch.dict(os.environ, {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_EVENT_PATH": str(path)}):
+                path.write_text('{"inputs":{"mode":"remake"}}')
+                def marker(h, mode="private"):
+                    return agent._private_remake([h], original, [1, 2], mode, [metrics])
+                recut = marker(row)
+                self.assertTrue(recut and recut != original)
+                self.assertEqual(marker(row), recut)
+                self.assertEqual(marker(row, "preview"), "")
+                for change in (dict(privacy="public"), dict(done_eps=[1]), dict(privacy_verified=False)):
+                    with self.assertRaises(ValueError):
+                        marker({**row, **change})
+                path.write_text('{"inputs":{"mode":"manual","resume":"true"}}')
+                self.assertFalse(marker(row))
+                metrics.write_text(json.dumps(dict(remake_of_marker=original)))
+                self.assertEqual(marker(row), recut)
+                path.write_text('{"inputs":{"mode":"manual","resume":"false"}}')
+                self.assertFalse(marker(row))
+
+    def test_opening_uses_actual_first_file_and_clips_windows(self):
+        import thumbnail_studio as t
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for i in (1, 6):
+                (root/f"ep{i:02d}").mkdir()
+                (root/f"ep{i:02d}_final.mp4").touch()
+                beats = [dict(audio_start=x, audio_end=x+4, text=f"{i} - {x}") for x in (0, 43, 46)]
+                (root/f"ep{i:02d}"/"storyboard_timed.json").write_text(json.dumps(dict(beats=beats)))
+            _, events = t._opening_events(root, root, 6, root/"ep01_final.mp4")
+            self.assertEqual(events[1]["text"], "1 - 0")
+            self.assertEqual(events[2]["end"], 45)
+            self.assertNotIn(3, events)
+            self.assertEqual(t._opening_events(root, root, 6)[1][1]["text"], "6 - 0")
+            ideas = t._opening_concepts([dict(event_id=i, hook_line1=h) for i,h in
+                                         [(1,"Mất chìa khóa"),(1,"Lạc đường"),(2,"Bá đạo"),(3,"Cánh cửa")]], events, 6)
+            self.assertEqual([c["event_id"] for c in ideas], [1, 2])
+            self.assertEqual([c["hook_line1"] for c in ideas], ["MẤT CHÌA KHÓA", ""])
+
+    def test_unverified_copy_is_removed_and_all_frames_are_in_the_spoken_window(self):
+        import thumbnail_studio as t
+        model = unittest.mock.Mock()
+        model.generate_json.return_value = ({"pick": 1, "matches": False}, "fixture")
+        c = dict(id=1, event=dict(start=8, end=10, text="Đèn tắt."), hook_line1="AI TẮT", hook_line2="ĐÈN?")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(t, "_extract_frame", return_value=True) as read, \
+                patch.object(t, "_frame_visual_score", return_value=1), patch.object(t, "_build_numbered_sheet"):
+            t._pick_opening_frame(model, c, Path("original.mp4"), Path(tmp))
+            self.assertEqual(read.call_count, 6)
+            self.assertTrue(all(8 < call.args[1] < 10 for call in read.call_args_list))
+            self.assertEqual(c["hook_line1"]+c["hook_line2"], "")
+
+    def test_title_matches_winning_frame_and_chapters_follow_real_durations(self):
+        import recap_agent as a
+        model = unittest.mock.Mock()
+        spoken = "Mai tìm thấy chiếc xe bị bỏ lại bên cầu."
+        selected = "Vì sao Mai tìm thấy chiếc xe bên cầu?"
+        model.generate_json.return_value = (dict(titles=["Câu chuyện bá đạo nhất", "Bí ẩn trong căn cứ ngoài vũ trụ", selected]), "fixture")
+        package = dict(opening_text=spoken, selected=2, variants=[dict(id=2, hook_text="XE CỦA AI?", spoken_line=spoken)])
+        chapters = [dict(ep=i+4, duration_sec=d) for i,d in enumerate([3590.8, 12.4, 200])]
+        result = a.build_youtube_metadata(model, "Mưa", "Tập 4–6", packaging=package, chapters=chapters)
+        self.assertEqual(result["title"], selected)
+        self.assertIn("00:00 Tập 4\n59:50 Tập 5\n1:00:03 Tập 6", result["description"])
+        self.assertNotIn("Đăng ký", result["title"])
+        self.assertEqual(a._chapter_lines(chapters[:2]), "")
+        self.assertFalse(a._story_title(dict(title="Trọn bộ chuyện chiếc xe bên cầu"), spoken, spoken, "", "Tập 4"))
+        self.assertFalse(a._story_title(dict(title="Chiếc xe bên cầu bị bỏ lại"), spoken, spoken, "CHIẾC XE BÊN CẦU", "Tập 4"))
