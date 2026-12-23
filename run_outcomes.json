@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "22:22 23/12/2026",
+  "updated_at": "22:37 23/12/2026",
   "runs": {
     "50975510344:1": {
       "run_id": "50975510344",
@@ -544,6 +544,20 @@
       "updated_ts": 1798039357.1,
       "checkpoint_verified": false,
       "artifact_verified": false
+    },
+    "51364387197:1": {
+      "run_id": "51364387197",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "GNOSIA",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 22:38:32 23/12/2026",
+      "done_eps": [],
+      "total_eps": 21,
+      "updated_at_vn": "22:37 23/12/2026",
+      "updated_ts": 1798040255.4,
+      "checkpoint_verified": false
     }
   }
 }
