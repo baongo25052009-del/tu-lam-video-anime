@@ -25,12 +25,12 @@
   "downloaded_eps": 5,
   "series_total_eps": 12,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 33,
   "avg_ep_sec": 1518.5,
   "eta_sec": 15335,
   "render_started_ts": 1798026163.6,
-  "message": "Tạm dừng chờ AI (phản hồi JSON/ảnh từ AI sai định dạng) tại tập 3 — đã dựng 2/12 tập.",
+  "message": "Tạm dừng chờ AI (phản hồi JSON/ảnh từ AI sai định dạng) tại tập 3 — đã dựng 2/12 tập. • Mốc lưu — Đã xác nhận lưu 2 tập hoàn chỉnh trên máy chủ.",
   "started_at": "18:40 23/12/2026",
   "updated_at": "19:16 23/12/2026",
   "logs": [
@@ -86,7 +86,7 @@
     1,
     2
   ],
-  "updated_ts": 1798028171.9,
+  "updated_ts": 1798028178.8,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51323047665:36",
@@ -137,7 +137,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "episode_metrics": [
     {
       "ep": 2,
@@ -177,5 +177,8 @@
     10,
     11,
     12
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
