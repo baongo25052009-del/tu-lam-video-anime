@@ -27,9 +27,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798026163.6,
-  "message": "Đã khớp hình với lời 12/21 đoạn của tập 2.",
+  "message": "Đã khớp hình với lời 16/21 đoạn của tập 2.",
   "started_at": "18:40 23/12/2026",
-  "updated_at": "18:56 23/12/2026",
+  "updated_at": "18:57 23/12/2026",
   "logs": [
     "[18:40:40] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[18:40:41] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -49,7 +49,8 @@
     "[18:54:32] Đã khớp hình với lời 4/21 đoạn của tập 2.",
     "[18:54:54] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
     "[18:56:00] Đã khớp hình với lời 8/21 đoạn của tập 2.",
-    "[18:56:33] Đã khớp hình với lời 12/21 đoạn của tập 2."
+    "[18:56:33] Đã khớp hình với lời 12/21 đoạn của tập 2.",
+    "[18:57:01] Đã khớp hình với lời 16/21 đoạn của tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -61,7 +62,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1798026993.1,
+  "updated_ts": 1798027021.0,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51323047665:36",
