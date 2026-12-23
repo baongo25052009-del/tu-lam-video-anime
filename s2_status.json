@@ -29,7 +29,7 @@
   "avg_ep_sec": 889.8,
   "eta_sec": 9938,
   "render_started_ts": 1798006061.8,
-  "message": "Đang đọc giọng Ngọc Huyền cho tập 2 (2/12)...",
+  "message": "Đã đọc 12/46 cụm lời cho tập 2.",
   "started_at": "13:06 23/12/2026",
   "updated_at": "13:28 23/12/2026",
   "logs": [
@@ -71,7 +71,8 @@
     "[13:26:09] Đã tải xong tập 2 (1367 MB) — nguồn sẵn sàng 4/12 tập.",
     "[13:26:11] Đang đọc lời thoại & chụp khung hình tập 2 (2/12)...",
     "[13:27:28] AI đang xem cảnh & viết lời kể 5–6 phút tập 2 (2/12)...",
-    "[13:28:01] Đang đọc giọng Ngọc Huyền cho tập 2 (2/12)..."
+    "[13:28:01] Đang đọc giọng Ngọc Huyền cho tập 2 (2/12)...",
+    "[13:28:49] Đã đọc 12/46 cụm lời cho tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -83,7 +84,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1798007281.1,
+  "updated_ts": 1798007329.2,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51262236116:30",
