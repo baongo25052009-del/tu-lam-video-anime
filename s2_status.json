@@ -17,19 +17,26 @@
   "found_eps": [],
   "missing_eps": [],
   "downloaded_eps": 0,
-  "series_total_eps": 0,
+  "series_total_eps": 13,
   "publish_mode": "preview",
   "resumable": false,
-  "percent": 2,
+  "percent": 7,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Máy chủ đám mây 24/7 đã khởi động xong, bắt đầu xử lý...",
+  "message": "Đã giữ chỗ Chitose Is in the Ramune Bottle (tập 9–13) — chế độ xem trước MP4 (không upload).",
   "started_at": "22:08 23/12/2026",
   "updated_at": "22:08 23/12/2026",
-  "logs": [],
+  "logs": [
+    "[22:08:38] Đã giữ chỗ Chitose Is in the Ramune Bottle (tập 9–13) — chế độ xem trước MP4 (không upload)."
+  ],
   "error": "",
   "error_summary": "",
   "error_detail": "",
-  "youtube_url": ""
+  "youtube_url": "",
+  "source_mode": "search",
+  "urls_count": 0,
+  "private_only_policy": true,
+  "done_eps": [],
+  "updated_ts": 1798038518.5
 }
