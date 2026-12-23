@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "downloading",
   "run_id": "51323047665",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 2,
-  "completed_eps": 1,
+  "step": 1,
+  "step_name": "Tìm & tải phim về",
+  "current_ep": 3,
+  "completed_eps": 2,
   "verified_cached_eps": 1,
-  "newly_built_eps": 0,
+  "newly_built_eps": 1,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -24,12 +24,12 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 31,
-  "avg_ep_sec": null,
-  "eta_sec": null,
+  "avg_ep_sec": 1518.5,
+  "eta_sec": 15335,
   "render_started_ts": 1798026163.6,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
+  "message": "Đang tải cuốn chiếu 3 tập (Tập 3–5) — đã có 1 tập từ mốc lưu...",
   "started_at": "18:40 23/12/2026",
-  "updated_at": "19:07 23/12/2026",
+  "updated_at": "19:08 23/12/2026",
   "logs": [
     "[18:40:40] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[18:40:41] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -64,7 +64,8 @@
     "[19:06:13] Đã xuất 94/142 cảnh Full HD 1080p của tập 2.",
     "[19:06:54] Đã xuất 125/142 cảnh Full HD 1080p của tập 2.",
     "[19:07:18] Đã xuất 142 cảnh tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[19:07:48] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2..."
+    "[19:07:48] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
+    "[19:08:52] Đang tải cuốn chiếu 3 tập (Tập 3–5) — đã có 1 tập từ mốc lưu..."
   ],
   "error": "",
   "error_summary": "",
@@ -74,9 +75,10 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [
-    1
+    1,
+    2
   ],
-  "updated_ts": 1798027668.7,
+  "updated_ts": 1798027732.6,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51323047665:36",
@@ -92,11 +94,21 @@
     2
   ],
   "qa_summary": {
-    "checked_eps": 1,
+    "checked_eps": 2,
     "all_passed": true,
     "per_episode": [
       {
         "ep": 1,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 2,
         "status": "passed_partial",
         "passed": true,
         "audio_state": "passed_no_asr",
