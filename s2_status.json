@@ -1,12 +1,12 @@
 {
   "status": "running",
-  "phase": "verifying_cache",
+  "phase": "rendering",
   "run_id": "51330362275",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
-  "current_ep": 2,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 3,
   "completed_eps": 2,
   "verified_cached_eps": 2,
   "newly_built_eps": 0,
@@ -24,13 +24,13 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 31,
+  "percent": 32,
   "avg_ep_sec": null,
   "eta_sec": null,
-  "render_started_ts": null,
-  "message": "Đang xác minh mốc lưu tập 2 bằng ffprobe (2/12)...",
+  "render_started_ts": 1798028658.7,
+  "message": "Đang đọc lời thoại & chụp khung hình tập 3 (3/12)...",
   "started_at": "19:19 23/12/2026",
-  "updated_at": "19:23 23/12/2026",
+  "updated_at": "19:24 23/12/2026",
   "logs": [
     "[19:19:58] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[19:20:00] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -38,7 +38,8 @@
     "[19:21:36] Đã tải xong tập 3 (1367 MB) — nguồn sẵn sàng 3/12 tập.",
     "[19:21:37] Đã sẵn sàng nguồn 3/12 tập (đã xong 2 tập từ mốc lưu).",
     "[19:21:40] Đang xác minh mốc lưu tập 1 bằng ffprobe (1/12)...",
-    "[19:23:08] Đang xác minh mốc lưu tập 2 bằng ffprobe (2/12)..."
+    "[19:23:08] Đang xác minh mốc lưu tập 2 bằng ffprobe (2/12)...",
+    "[19:24:18] Đang đọc lời thoại & chụp khung hình tập 3 (3/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -51,7 +52,7 @@
     1,
     2
   ],
-  "updated_ts": 1798028588.8,
+  "updated_ts": 1798028658.8,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51330362275:38",
@@ -67,11 +68,21 @@
     3
   ],
   "qa_summary": {
-    "checked_eps": 1,
+    "checked_eps": 2,
     "all_passed": true,
     "per_episode": [
       {
         "ep": 1,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 2,
         "status": "passed_partial",
         "passed": true,
         "audio_state": "passed_no_asr",
