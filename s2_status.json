@@ -29,7 +29,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798022628.1,
-  "message": "Đã khớp hình với lời 4/21 đoạn của tập 2.",
+  "message": "Đã khớp hình với lời 8/21 đoạn của tập 2.",
   "started_at": "17:40 23/12/2026",
   "updated_at": "17:46 23/12/2026",
   "logs": [
@@ -47,7 +47,8 @@
     "[17:45:48] Đã đọc 36/46 cụm lời cho tập 2.",
     "[17:46:21] Đã đọc 46/46 cụm lời cho tập 2.",
     "[17:46:27] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
-    "[17:46:28] Đã khớp hình với lời 4/21 đoạn của tập 2."
+    "[17:46:28] Đã khớp hình với lời 4/21 đoạn của tập 2.",
+    "[17:46:29] Đã khớp hình với lời 8/21 đoạn của tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -59,7 +60,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1798022788.8,
+  "updated_ts": 1798022789.9,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51311586480:31",
