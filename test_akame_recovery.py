@@ -1288,3 +1288,63 @@ class OpeningAndRemakeTests(unittest.TestCase):
         self.assertEqual(a._chapter_lines(chapters[:2]), "")
         self.assertFalse(a._story_title(dict(title="Trọn bộ chuyện chiếc xe bên cầu"), spoken, spoken, "", "Tập 4"))
         self.assertFalse(a._story_title(dict(title="Chiếc xe bên cầu bị bỏ lại"), spoken, spoken, "CHIẾC XE BÊN CẦU", "Tập 4"))
+
+
+class TransientRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.now = 1700000000.
+        self.delays = []
+        def sleep(delay):
+            self.now += delay
+            self.delays.append(delay)
+        def clock():
+            return self.now
+        quota = llm.SharedQuotaCoordinator(jc.InMemoryCASStore(), clock=clock)
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "fake"}, clear=True):
+            self.router = llm.FreeLLMRouter(quota_store=quota, sleep_fn=sleep, clock=clock)
+        self.router._ollama_alive = lambda: False
+
+    @staticmethod
+    def busy(seconds):
+        return urllib.error.HTTPError("mock", 503, "", {"Retry-After": str(seconds)}, io.BytesIO(b""))
+
+    def test_short_outage_reuses_same_inputs_and_model(self):
+        with patch.object(self.router, "_call_gemini", side_effect=[self.busy(60), '{"ok":true}']) as api:
+            data, _ = self.router.generate_json("tập 1", images=[Path(__file__)])
+        self.assertTrue(data["ok"])
+        self.assertEqual(api.call_count, 2)
+        self.assertEqual(*api.call_args_list)
+        self.assertTrue(len(self.delays) == 1 and self.delays[0] >= 60)
+
+    def test_repeated_outage_preserves_new_deadline_and_never_loops(self):
+        with patch.object(self.router, "_call_gemini", side_effect=[self.busy(60), self.busy(85)]) as api:
+            with self.assertRaises(llm.LLMUnavailableError) as ctx:
+                self.router.generate_json("tập 1")
+        self.assertEqual(api.call_count, 2)
+        self.assertEqual(len(self.delays), 1)
+        self.assertEqual(ctx.exception.state, "overloaded")
+        self.assertGreaterEqual(ctx.exception.retry_at_ts, self.now + 84.9)
+
+    def test_only_render_probe_waits_and_never_waits_on_quota_or_long_delays(self):
+        reporter = unittest.mock.Mock()
+        with patch.object(self.router, "_call_gemini", side_effect=[self.busy(60), '{"trai":"đỏ","phai":"đen"}']), \
+             patch.object(llm.random, "sample", return_value=["đỏ", "đen"]):
+            self.assertTrue(agent._probe_before_download(self.router, reporter)["available"])
+        reporter.update.assert_called_once()
+        self.assertEqual(len(self.delays), 1)
+        for secs, code in [(60, "quota_rpm_429"), (60, "auth_401"), (95, "overloaded_503")]:
+            self.assertFalse(self.router.wait_for_short_overload(self.now+secs, {code: 1}))
+        for _ in range(3):
+            self.assertTrue(self.router.wait_for_short_overload(self.now+60, {"overloaded_503":1}))
+        self.router.reset_episode_metrics()
+        self.assertFalse(self.router.wait_for_short_overload(self.now+60, {"overloaded_503":1}))
+        self.assertEqual(len(self.delays), 4)
+
+    def test_checkpoint_does_not_mix_old_and_new_edits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for ep, old in [(1, "ref"), (2, ""), (3, "other")]:
+                d = root / "work" / f"ep{ep:02d}"
+                d.mkdir(parents=True)
+                (d/"ep_metrics.json").write_text(json.dumps(dict(ep=ep, remake_of_marker=old)))
+            self.assertEqual(agent._edition_episodes(root, [1, 2, 3, 4], "ref"), {1})
