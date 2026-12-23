@@ -40,7 +40,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798023711.2,
+  "updated_ts": 1798023715.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51315648389:34",
@@ -118,5 +118,7 @@
   "retry_at_ts": 0.0,
   "ai_preflight": true,
   "checkpoint_kind": "draft_only",
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false
 }
