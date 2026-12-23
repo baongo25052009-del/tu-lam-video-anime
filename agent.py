@@ -176,8 +176,10 @@ def cmd_run(args: argparse.Namespace) -> None:
         ep_mp4s.append(ep_mp4)
 
     # 3. Assemble All In One + metadata
-    aio = assemble_all_in_one(ep_mp4s, out_dir, slug)
-    yt_meta = build_youtube_metadata(router, args.anime, f"{len(ep_mp4s)} tập đã chọn", story_excerpt)
+    aio = assemble_all_in_one(ep_mp4s, out_dir, slug, router=router, anime_title=args.anime,
+                              work_root=work_root, raw_dir=raw_dir)
+    yt_meta = build_youtube_metadata(router, args.anime, f"{len(ep_mp4s)} tập đã chọn", story_excerpt,
+                                     packaging=aio.get("thumbnails_manifest"))
     result = {"project": str(proj), "all_in_one": aio, "yt_meta": yt_meta, "qa": qa_reports}
 
     # 4. Optional clean 1-shot YouTube upload (--privacy public --no-notify)
@@ -777,6 +779,39 @@ def _ai_wait_label(state: str) -> str:
     }.get(state, "chưa xác minh được phản hồi AI")
 
 
+def _private_remake(history, original, episode_numbers, publish_mode, restored_metrics=()):
+    """An explicit 'remake' dispatch gets one separate, retry-stable private upload.
+    A normal dispatch, an encoding change or a new runner never opts in by itself.
+    """
+    import hashlib
+    import os
+    if publish_mode != "private" or os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch":
+        return ""
+    event_path = os.environ.get("GITHUB_EVENT_PATH")
+    if not event_path:
+        return ""
+    inputs = json.loads(Path(event_path).read_text(encoding="utf-8")).get("inputs") or {}
+    requested = str(inputs.get("mode", "")).strip().lower() == "remake"
+    if not requested and str(inputs.get("resume", "")).lower() == "true":
+        for path in restored_metrics:
+            if path.is_file():
+                try:
+                    saved = json.loads(path.read_text(encoding="utf-8"))
+                    if saved.get("remake_of_marker") == original:
+                        requested = True
+                        break
+                except (OSError, ValueError, AttributeError):
+                    continue
+    if not requested:
+        return ""
+    matches = [h for h in history if h.get("upload_marker") == original
+               and h.get("privacy") == "private" and h.get("privacy_verified") is True
+               and h.get("youtube_id") and h.get("done_eps") == episode_numbers]
+    if not matches:
+        raise ValueError("Không tìm được bản riêng tư gốc đúng bộ và đúng khoảng tập để dựng lại.")
+    return "b" + hashlib.sha256(f"private-recut-v1|{original}".encode()).hexdigest()[:20]
+
+
 def cmd_auto(args: argparse.Namespace) -> None:
     """P0/P1 Autonomous pipeline: atomic CAS queue lease -> download -> recap -> QA -> single PRIVATE YouTube test upload (never auto-public/auto-delete)."""
     import hashlib
@@ -1152,6 +1187,15 @@ def cmd_auto(args: argparse.Namespace) -> None:
         if restored_draft_eps:
             print(f"[DRAFT_RESTORE] Khôi phục bản nháp cục bộ (ASR/phân tích/lời kể) cho tập: {restored_draft_eps}", flush=True)
 
+        base_marker = stable_upload_marker(series_key, selected_eps, source_mode=rep.state["source_mode"],
+                                           urls_sha=urls_sha, edit_version=EDIT_VERSION)
+        remake_marker = _private_remake(
+            history, base_marker, selected_eps, pub_mode,
+            (work_root / f"ep{e:02d}" / "ep_metrics.json" for e in set(restored_draft_eps) | valid_cached_eps))
+        edition_info = {"remake_of_marker": base_marker} if remake_marker else {}
+        if remake_marker:
+            rep.state.update(edition_info)
+            print("[REMAKE] Bản dựng lại riêng tư, giữ video cũ và nhận diện riêng khi thử lại.", flush=True)
         for ep in sorted(valid_cached_eps):
             if not cached_story(work_root / f"ep{ep:02d}"):
                 print(f"[STORY] Tập {ep} cần kiểm tra lại lời kể trước khi ghép.", flush=True)
@@ -1436,7 +1480,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 if hasattr(router, "get_episode_metrics"):
                     try:
                         (ep_work / "ep_metrics.json").write_text(
-                            json.dumps({"ep": actual_ep, **router.get_episode_metrics()}, indent=2, ensure_ascii=False),
+                            json.dumps({"ep": actual_ep, **router.get_episode_metrics(), **edition_info}, indent=2, ensure_ascii=False),
                             encoding="utf-8",
                         )
                     except Exception:
@@ -1583,7 +1627,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     break
 
                 if hasattr(router, "get_episode_metrics"):
-                    ep_m = {"ep": actual_ep, **router.get_episode_metrics()}
+                    ep_m = {"ep": actual_ep, **router.get_episode_metrics(), **edition_info}
                     ep_metrics_list.append(ep_m)
                     rep.state["episode_metrics"] = ep_metrics_list[-24:]
                     try:
@@ -1599,11 +1643,6 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 except LLMUnavailableError as exc:
                     pause_for_ai(exc)
                     break
-                try:
-                    from thumbnail_studio import harvest_clean_candidates
-                    harvest_clean_candidates(actual_ep, vpath, sb_cached, out_dir / "thumb_candidates")
-                except Exception:
-                    pass
                 ep_durations_wall.append(time.monotonic() - ep_t0)
 
             # Real independent Audio/ASR + Visual + Narration + Vision QA BEFORE appending to done_eps!
@@ -1707,7 +1746,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
             }
 
             if pos_idx == 1:
-                story_excerpt = " ".join(str(b.get("text") or "") for b in (sb_cached.get("beats") or [])[:2])
+                story_excerpt = " ".join(str(b.get("text") or "") for b in (t_sb.get("beats") or [])
+                                         if float(b.get("audio_start") or 0) < 45)[:1150]
 
             if not ep_qa_passed:
                 raise ValueError(f"Tập {actual_ep} chưa đạt kiểm tra chất lượng. Giữ lại để xử lý trước khi ghép.")
@@ -1739,7 +1779,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         edit_report_path.write_text(json.dumps(edit_report, ensure_ascii=False), encoding="utf-8")
                 beats_out = review_narration(t_sb)
                 frame_check = ep_work / "frame_alignment.json"
-                qa_warns = [i.get("detail") for i in (qa_full.get("audio", {}).get("issues") or []) + (qa_full.get("visual", {}).get("issues") or []) + (nar_audit.get("issues") or []) + (vision_qa_res.get("issues") or []) if isinstance(i, dict) and (i.get("detail") or i.get("reason"))]
+                qa_warns = [(i.get("detail") or i.get("reason")) for i in (qa_full.get("audio", {}).get("issues") or []) + (qa_full.get("visual", {}).get("issues") or []) + (nar_audit.get("issues") or []) + (vision_qa_res.get("issues") or []) if isinstance(i, dict) and (i.get("detail") or i.get("reason"))]
                 review_eps.append({
                     **({"frame_alignment": json.loads(frame_check.read_text(encoding="utf-8"))} if frame_check.is_file() else {}),
                     "ep": actual_ep,
@@ -1810,7 +1850,11 @@ def cmd_auto(args: argparse.Namespace) -> None:
             f"{ep_range_str} (thiếu tập {', '.join(map(str, missing_eps))})" if missing_eps else ep_range_str
         )
         rep.update("Đang viết tiêu đề & mô tả YouTube trung thực, cuốn hút...", step=7, percent=94)
-        yt_meta = build_youtube_metadata(router, anime_name, ep_label, story_excerpt, pre_info)
+        durations = aio.get("episode_durations") or []
+        chapters = ([{"ep": e, "duration_sec": d} for e, d in zip(done_eps_actual, durations)]
+                    if len(durations) == len(done_eps_actual) else [])
+        yt_meta = build_youtube_metadata(router, anime_name, ep_label, story_excerpt, pre_info,
+                                         packaging=aio.get("thumbnails_manifest"), chapters=chapters)
 
         stage_dir = Path(args.stage_dir).resolve() if getattr(args, "stage_dir", "") else None
         if pub_mode == "preview":
@@ -1861,6 +1905,10 @@ def cmd_auto(args: argparse.Namespace) -> None:
             series_key, done_eps_actual,
             source_mode=rep.state["source_mode"], urls_sha=urls_sha, edit_version=EDIT_VERSION,
         )
+        if remake_marker:
+            if done_eps_actual != selected_eps or missing_eps:
+                raise ValueError("Bản dựng lại chưa đủ tập. Không đăng bản thiếu.")
+            upload_marker = remake_marker
         upload_state_file = ckpt_dir / f"upload_state_{upload_marker}.json"
 
         if args.upload and pub_mode == "private":
@@ -2020,6 +2068,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
             "publish_at": verified_publish_at,
             "channel_title": verified_channel,
             "upload_marker": upload_marker,
+            **edition_info,
             "youtube_url": yt_url,
             "youtube_id": yt_id,
             "studio_url": studio_url,

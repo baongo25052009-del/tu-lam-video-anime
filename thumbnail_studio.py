@@ -4,8 +4,8 @@ Akame Review — Autonomous 0-VND YouTube Thumbnail Studio.
 
 Upgrades anime recap thumbnails from random screenshots to high-CTR,
 mobile-tested (192x108 + 1280x720 + 2560x1440 master) story-driven thumbnails:
-  1. Reads actual episode storyboards to extract 3 genuinely distinct story hooks/paradoxes
-  2. Harvests clean raw frames (zero subtitle bar / zero watermark) from climax moments
+  1. Reads the opening lines from the timed narration of the first included episode
+  2. Extracts frames shown during those lines in the first 45 seconds of the final cut
   3. Uses Vision AI to pick the sharpest, highest-impact frame & subject focal point
   4. Renders 2560x1440 supersampled artwork with cinema color grade, focal contrast,
      native Vietnamese Be Vietnam Pro Black typography, accurate TẬP X–Y badge,
@@ -126,7 +126,7 @@ def _extract_frame(video_path: Path, sec: float, out_jpg: Path, crop_bottom_rati
     r = subprocess.run(
         [
             "ffmpeg", "-y", "-v", "error",
-            "-ss", f"{max(2.0, sec):.2f}",
+            "-ss", f"{max(0.0, sec):.3f}",
             "-i", str(video_path),
             "-frames:v", "1",
             "-vf", vf,
@@ -186,61 +186,66 @@ def harvest_clean_candidates(ep_num: int, raw_video_path: Path, sb: dict[str, An
     return saved
 
 
-def _collect_story_summary(work_root: Path, max_eps: int = 12) -> tuple[str, list[dict[str, Any]]]:
-    ep_dirs = sorted(work_root.glob("ep*"))[:max_eps]
-    lines: list[str] = []
-    sb_list: list[dict[str, Any]] = []
-    for d in ep_dirs:
-        sb_p = d / "storyboard.json"
-        if not sb_p.exists():
+def _opening_events(work_root: Path, out_dir: Path, ep_start: int, first_file=None) -> tuple[Path, dict]:
+    """Index the spoken opening against the actual episode MP4, including on resume."""
+    # Web numbers clips locally from 1. A cloud cut may start at any actual episode.
+    path = Path(first_file) if first_file else out_dir / f"ep{ep_start:02d}_final.mp4"
+    match = re.fullmatch(r"ep(\d+)_final\.mp4", path.name)
+    ep = int(match.group(1)) if match else ep_start
+    events = {}
+    timed = work_root / f"ep{ep:02d}" / "storyboard_timed.json"
+    if not path.is_file() or not timed.is_file():
+        return path, events
+    rows = json.loads(timed.read_text(encoding="utf-8")).get("beats") or []
+    for i, beat in enumerate(rows, 1):
+        start = max(0., float(beat.get("audio_start", 0)))
+        end = min(45., float(beat.get("audio_end", 0)))
+        text = str(beat.get("text") or "").strip()
+        if end - start >= .55 and text:
+            events[i] = dict(start=start, end=end, text=text, visible=str(beat.get("visual_evidence") or "")[:150])
+    return path, events
+
+
+def _opening_concepts(raw, events, ep):
+    """Reject nonexistent scenes, generic slogans and duplicate choices."""
+    choices, used, hooks = [], set(), set()
+    for item in raw if isinstance(raw, list) else []:
+        if not isinstance(item, dict):
             continue
-        try:
-            sb = json.loads(sb_p.read_text(encoding="utf-8"))
-        except Exception:
+        key = item.get("event_id")
+        if type(key) is not int or key not in events or key in used:
             continue
-        ep_num = int(sb.get("episode") or re.sub(r"\D+", "", d.name) or 1)
-        beats = sb.get("beats") or []
-        sb_list.append({"ep": ep_num, "beats": beats})
-        # Extract evenly spread key beats with exact timestamps so LLM pinpoints real visual moments
-        step = max(1, len(beats) // 9)
-        lines.append(f"--- TẬP {ep_num} ---")
-        for b in beats[::step][:9]:
-            clips = b.get("clips") or []
-            ts = int((float(clips[0]["start"]) + float(clips[-1]["end"])) * 0.5) if clips else 300
-            lines.append(f"[{ts}s] {b.get('text', '')[:190]}")
-    return "\n".join(lines), sb_list
+        first, second = (" ".join(str(item.get(k) or "").split()).upper() for k in ("hook_line1", "hook_line2"))
+        hook = f"{first} {second}".strip()
+        if (not 2 <= len(hook.split()) <= 6 or max(len(first), len(second)) > 20 or hook in hooks
+                or re.search(r"BÁ ĐẠO|CỰC CHÁY|LẬT KÈO|KHÔNG AI NGỜ|TRỌN BỘ|ALL IN ONE|ĐĂNG KÝ|TẬP \d", hook)):
+            continue
+        choices.append({**item, "hook_line1": first, "hook_line2": second,
+                        "needs_arrow": False, "target_ep": ep, "event": events[key]})
+        used.add(key)
+        hooks.add(hook)
+        if len(choices) == 3:
+            return choices
+    # Unverified alternatives may use actual frames but never invented copy.
+    while len(choices) < min(3, len(events)):
+        remaining = [k for k in events if k not in used]
+        key = remaining[len(remaining) * len(choices) // 3]
+        used.add(key)
+        choices.append({"event_id": key, "event": events[key], "target_ep": ep,
+                        "visual_moment": events[key]["visible"], "unique_premise": events[key]["text"],
+                        "hook_line1": "", "hook_line2": "", "needs_arrow": False,
+                        "mood": ("fire_crimson", "gold_paradox", "cyan_power")[len(choices)]})
+    return choices
 
 
-CONCEPT_SYSTEM = """Bạn là Giám đốc Hình ảnh YouTube chuyên thiết kế thumbnail CTR cực cao cho kênh tóm tắt anime Akame Review (học tư duy nghịch lý sắc bén của Bộ Tộc Anime, điểm nhấn nhân vật/năng lực của Vắt Anime, kể chuyện bằng hình ảnh của Dani Senpai Review — nhưng tạo phong cách gọn, sắc, đẳng cấp riêng cho Akame Review).
-
-LUẬT BẮT BUỘC:
-1. ĐỌC KỸ KỊCH BẢN THẬT: Tìm chi tiết ĐỘC NHẤT chỉ riêng câu chuyện và phạm vi tập này mới có. CẤM tuyệt đối dùng câu chung chung áp cho bộ nào cũng được ("SỨC MẠNH BÁ ĐẠO", "CỰC CHÁY", "PHẾ VẬT LẬT KÈO" trừ khi nói rõ chi tiết cụ thể!).
-2. TẠO ĐÚNG 3 PHƯƠNG ÁN THỰC SỰ KHÁC NHAU về khoảnh khắc, góc nhìn hoặc sức hút (ví dụ: 1 phương án hành động/va chạm trực diện, 1 phương án nghịch lý/đối đầu bất ngờ, 1 phương án biến hình/biểu cảm/năng lực đặc trưng).
-3. CHỮ TRÊN ẢNH BÌA:
-   - Cụm tiếng Việt 3–6 từ, chia tối đa 2 dòng ngắn (line1: 1–3 từ, line2: 2–4 từ), ĐÚNG DẤU TIẾNG VIỆT, ưu tiên ĐỘNG TỪ MẠNH hoặc NGHỊCH LÝ CỤ THỂ mà hình/tiêu đề chưa nói hết (VD: "THƯỜNG DÂN" / "ĐẤM GỤC ÁC MA!", "HỢP THỂ QUỶ" / "CHÉM ĐÔI ĐẠI MA!", "GIẢ KẺ ÁC" / "ĐỂ CỨU NGƯỜI").
-   - KHÔNG viết chữ "ALL IN ONE", KHÔNG nhét tên phim dài dòng, KHÔNG ghi số tập vào line1/line2 (hệ thống tự gắn nhãn gọn TẬP X–Y).
-4. CHỌN ĐÚNG MỐC THỜI GIAN (target_ep, target_sec) CÓ THẬT TRONG KỊCH BẢN (né 0–90s OP và 95s cuối ED).
-5. Chỉ bật needs_arrow=true nếu mũi tên thực sự giúp phát hiện một chi tiết nhỏ dễ bỏ sót (ví dụ sợi xích, con mắt lạ, dấu ấn).
-
-TRẢ VỀ ĐÚNG JSON:
-{
-  "concepts": [
-    {
-      "id": 1,
-      "angle": "action_climax | paradox_conflict | character_transform",
-      "unique_premise": "1 câu cụ thể chỉ đúng với bộ này...",
-      "visual_moment": "Mô tả ngắn khoảnh khắc cần tìm trong khung hình...",
-      "target_ep": 5,
-      "target_sec": 560,
-      "hook_line1": "THƯỜNG DÂN",
-      "hook_line2": "ĐẤM GỤC ÁC MA!",
-      "mood": "fire_crimson | gold_paradox | cyan_power | holy_gold | dark_mystery",
-      "text_zone": "bottom_left | left",
-      "needs_arrow": false,
-      "arrow_hint": ""
-    }
-  ]
-}"""
+CONCEPT_SYSTEM = """Thiết kế ba ảnh bìa tóm tắt anime dựa trên phần mở đầu có thật.
+Mỗi phương án chọn một event_id khác nhau trong dữ liệu. Ưu tiên khoảnh khắc thấy trong 30 giây đầu.
+Tìm vật lạ, hành động trái dự tính hoặc nét mặt khi nhân vật nhận ra điều vừa xảy ra.
+Chữ bìa 2–6 từ tiếng Việt gọn, có dấu, tối đa hai dòng. Nêu chi tiết gây tò mò, không kể lộ kết quả,
+không tự bịa lời thoại, sức mạnh, tình cảm, không dùng giật gân hay gợi dục. Mỗi câu chữ phải khớp hình được chọn.
+Trả JSON {"concepts":[{"event_id":1,"unique_premise":"...","visual_moment":"...","hook_line1":"...",
+"hook_line2":"...", "mood":"cyan_power","text_zone":"bottom_left"}]}.
+Chọn mood trong fire_crimson, gold_paradox, cyan_power, holy_gold, dark_mystery."""
 
 
 def _build_numbered_sheet(frames: list[Path], out_sheet: Path) -> Path:
@@ -260,55 +265,17 @@ def _build_numbered_sheet(frames: list[Path], out_sheet: Path) -> Path:
     return out_sheet
 
 
-def _pick_best_raw_frame(
-    router: FreeLLMRouter,
-    concept: dict[str, Any],
-    raw_dir: Path,
-    cand_dir: Path,
-    out_dir: Path,
-    tmp_dir: Path,
-) -> dict[str, Any]:
-    """Extract 6 crisp clean candidates around target_sec and ask Vision AI to pick the strongest frame + focal point."""
-    ep = int(concept.get("target_ep") or 1)
-    sec = float(concept.get("target_sec") or 420.0)
-    c_id = int(concept.get("id") or 1)
-
-    # Locate raw video first (cleanest, zero subtitle bar!)
-    raw_matches = sorted(raw_dir.glob(f"ep{ep:02d}.*")) if raw_dir.exists() else []
-    raw_v = raw_matches[0] if raw_matches else None
-    crop_sub = 0.0
-
-    # Fallback: try pre-harvested clean candidates or final rendered episode (with bottom 12% subtitle bar cropped!)
-    frames: list[Path] = []
-    if raw_v and raw_v.exists():
-        dur = _probe_dur(raw_v)
-        safe_sec = min(max(95.0, sec), max(105.0, dur - 105.0))
-        # Dense 12-frame burst across the climax window so Vision AI always gets upright, close, razor-sharp hero frames
-        offsets = [-30, -22, -15, -9, -4, 0, 5, 11, 17, 24, 32, 42]
-        scored: list[tuple[float, Path]] = []
-        for idx, off in enumerate(offsets, 1):
-            t = min(max(92.0, safe_sec + off), max(98.0, dur - 100.0))
-            fp = tmp_dir / f"c{c_id}_ep{ep:02d}_{idx:02d}.jpg"
-            if _extract_frame(raw_v, t, fp, crop_bottom_ratio=0.0):
-                scored.append((_frame_visual_score(fp), fp))
-        scored.sort(key=lambda x: x[0], reverse=True)
-        frames = [fp for _, fp in scored[:6]]
-    elif cand_dir.exists():
-        ep_cands = sorted(cand_dir.glob(f"ep{ep:02d}_*.jpg"))
-        all_cands = sorted(cand_dir.glob("ep*.jpg"))
-        pool = ep_cands if len(ep_cands) >= 3 else (ep_cands + all_cands)
-        scored = sorted(((_frame_visual_score(p), p) for p in pool), key=lambda x: x[0], reverse=True)
-        frames = [p for _, p in scored[:6]]
-    else:
-        fin_matches = sorted(out_dir.glob(f"ep{ep:02d}_final.mp4")) or sorted(out_dir.glob("ep*_final.mp4"))
-        if fin_matches:
-            fin_v = fin_matches[0]
-            dur = _probe_dur(fin_v)
-            crop_sub = 0.13  # Strip baked bottom subtitle bar cleanly!
-            for idx, frac in enumerate((0.20, 0.35, 0.50, 0.65, 0.78, 0.88), 1):
-                fp = tmp_dir / f"c{c_id}_fin_{idx}.jpg"
-                if _extract_frame(fin_v, dur * frac, fp, crop_bottom_ratio=crop_sub):
-                    frames.append(fp)
+def _pick_opening_frame(router, concept, video_path, tmp_dir):
+    """Only offer frames shown during the selected line, never another episode."""
+    c_id = concept["id"]
+    event = concept["event"]
+    frames = []
+    for idx, fraction in enumerate((.10, .26, .42, .58, .74, .90)):
+        t = event["start"] + (event["end"] - event["start"]) * fraction
+        fp = tmp_dir / f"opening_{c_id}_{idx}.jpg"
+        fp.unlink(missing_ok=True)
+        if _extract_frame(video_path, t, fp) and _frame_visual_score(fp) > 0:
+            frames.append(fp)
 
     if not frames:
         raise RuntimeError(f"Không trích được khung hình sạch nào cho phương án {c_id}.")
@@ -317,14 +284,16 @@ def _pick_best_raw_frame(
     pick_prompt = (
         f"Mục tiêu ảnh bìa phương án #{c_id}: {concept.get('unique_premise', '')}\n"
         f"Khoảnh khắc cần thể hiện bằng hình: {concept.get('visual_moment', '')}\n"
-        f"Hãy nhìn 6 khung hình đánh số #1 đến #6 và chọn ĐÚNG 1 khung hình MẠNH NHẤT cho YouTube điện thoại:\n"
+        f"Lời thật: {event['text']}. Chữ dự kiến: {concept['hook_line1']} {concept['hook_line2']}. "
+        "Chỉ trả matches=true nếu hình phù hợp với lời và chữ bìa. Nếu không chắc, trả false.\n"
+        f"Hãy nhìn {len(frames)} khung hình đánh số #1 đến #{len(frames)} và chọn ĐÚNG 1 khung hình MẠNH NHẤT cho YouTube điện thoại:\n"
         f"- ƯU TIÊN TUYỆT ĐỐI: cận/trung cảnh rõ khuôn mặt & đôi mắt có biểu cảm mạnh của nhân vật chính hoặc đối thủ (nhân vật chiếm >=35% khung hình), tư thế thuận mắt, rõ vũ khí/năng lượng/hành động.\n"
         f"- LOẠI NGAY: khung hình nhân vật bé xíu ở xa, mặt bị cắt mất ở mép ảnh, đầu ngược khó nhìn, khung nhòe mờ, hoặc dính bảng chữ tên phim.\n"
         f"- Xác định tâm khuôn mặt/chủ thể (focal_x, focal_y từ 0.0 đến 1.0) để căn bố cục tránh bị chữ che.\n"
         f"- Kiểm tra đáy khung hình có phụ đề gốc không (has_bottom_hardsub: true/false).\n"
         f"- Chọn vùng đặt chữ thoáng nhất không che mặt/mắt/vũ khí: 'bottom_left' hoặc 'left'.\n"
         f"- Chỉ đặt arrow_x/arrow_y khi needs_arrow={bool(concept.get('needs_arrow'))} và thực sự có chi tiết nhỏ dễ bỏ sót ({concept.get('arrow_hint', '')}), còn lại để null.\n"
-        'Trả JSON: {"pick": 1, "focal_x": 0.62, "focal_y": 0.42, "has_bottom_hardsub": false, "text_zone": "bottom_left", "arrow_x": null, "arrow_y": null}'
+        'Trả JSON: {"pick": 1, "matches": true, "focal_x": 0.62, "focal_y": 0.42, "has_bottom_hardsub": false, "text_zone": "bottom_left", "arrow_x": null, "arrow_y": null}'
     )
     try:
         res, _ = router.generate_json(pick_prompt, images=[sheet], high_iq=False)
@@ -332,11 +301,15 @@ def _pick_best_raw_frame(
             res = res[0]
         if not isinstance(res, dict):
             res = {}
-        pick_idx = max(1, min(len(frames), int(res.get("pick") or 1))) - 1
+        if type(res.get("pick")) is not int or not 1 <= res["pick"] <= len(frames):
+            raise ValueError("Không có ảnh khớp.")
+        pick_idx = res["pick"] - 1
     except Exception:
         res = {"focal_x": 0.62, "focal_y": 0.40, "has_bottom_hardsub": False, "text_zone": concept.get("text_zone", "bottom_left")}
-        pick_idx = 0
+        pick_idx = max(range(len(frames)), key=lambda i: _frame_visual_score(frames[i]))
 
+    if res.get("matches") is not True:
+        concept["hook_line1"] = concept["hook_line2"] = ""
     return {
         "frame_path": frames[pick_idx],
         "focal_x": float(res.get("focal_x") or 0.62),
@@ -656,61 +629,43 @@ def generate_pro_thumbnails(
     ep_start: int = 1,
     ep_end: int = 8,
     duration_sec: float = 3600.0,
+    first_file: Path | None = None,
 ) -> dict[str, Any]:
     """
     Full 7-step autonomous thumbnail studio:
-      Reads real storyboards -> 3 distinct concepts -> clean raw frame selection ->
+      Reads real storyboards -> 3 opening concepts -> matched frame selection ->
       2560x1440 master + 1280x720 YouTube + 192x108 mobile QA -> Vision AI picks best ->
       writes winning thumbnail directly to out_dir/thumbnail.jpg + thumbnails_manifest.json.
     """
     thumbs_dir = out_dir / "thumbnails"
     tmp_dir = thumbs_dir / "_tmp"
-    cand_dir = out_dir / "thumb_candidates"
     thumbs_dir.mkdir(parents=True, exist_ok=True)
     tmp_dir.mkdir(parents=True, exist_ok=True)
 
     ep_badge = f"TẬP {ep_start}–{ep_end}" if ep_end > ep_start else f"TẬP {ep_start}"
     dur_label = _fmt_dur_badge(duration_sec)
 
-    # STEP 1: Story-first 3 distinct concepts from actual episode storyboards
-    story_text, sb_list = _collect_story_summary(work_root)
-    max_ep_avail = max((x["ep"] for x in sb_list), default=ep_end)
-    concept_prompt = (
-        f"Anime: {anime_title} (phạm vi video tóm tắt: {ep_badge}, tổng {len(sb_list) or (ep_end - ep_start + 1)} tập).\n"
-        f"Hãy đọc kỹ kịch bản thật dưới đây rồi đề xuất ĐÚNG 3 phương án ảnh bìa YouTube THỰC SỰ KHÁC NHAU (target_ep từ 1 đến {max_ep_avail}):\n\n"
-        f"{story_text[:9500]}"
-    )
-    concepts: list[dict[str, Any]] = []
+    video_path, events = _opening_events(work_root, out_dir, ep_start, first_file)
+    if not events:
+        raise ValueError("Không có lời mở đầu kèm mốc hình đã dựng.")
+    concept_prompt = f"{anime_title} ({ep_badge})\n" + json.dumps(
+        [{"event_id": k, **ev} for k, ev in events.items()], ensure_ascii=False)
     try:
-        cdata, prov = router.generate_json(concept_prompt, system=CONCEPT_SYSTEM, high_iq=True)
-        raw_list = cdata if isinstance(cdata, list) else (cdata.get("concepts") if isinstance(cdata, dict) else [])
-        concepts = [x for x in (raw_list or []) if isinstance(x, dict)][:3]
-        print(f"[THUMB_STUDIO] {len(concepts)} story concepts generated via {prov}", flush=True)
-    except Exception as exc:
-        print(f"[THUMB_STUDIO] Concept LLM fallback: {exc}", flush=True)
+        cdata, _ = router.generate_json(concept_prompt, system=CONCEPT_SYSTEM, high_iq=True)
+        raw_list = cdata if isinstance(cdata, list) else cdata.get("concepts", [])
+    except Exception:
+        raw_list = []
+    concepts = _opening_concepts(raw_list, events, ep_start)
 
-    while len(concepts) < 3:
-        k = len(concepts) + 1
-        concepts.append({
-            "id": k,
-            "angle": ["action_climax", "paradox_conflict", "character_transform"][k - 1],
-            "unique_premise": f"Cao trào nổi bật của {anime_title} trong {ep_badge}.",
-            "visual_moment": "Khoảnh khắc chiến đấu hoặc biểu cảm cao trào rõ mặt nhân vật chính.",
-            "target_ep": min(max_ep_avail, max(1, [max_ep_avail // 2, max(1, max_ep_avail - 1), 1][k - 1])),
-            "target_sec": [620, 880, 480][k - 1],
-            "hook_line1": ["KHOẢNH KHẮC", "NGHỊCH LÝ", "SỨC MẠNH"][k - 1],
-            "hook_line2": ["LẬT NGƯỢC THẾ TRẬN!", "KHÔNG AI NGỜ TỚI!", "THỨC TỈNH BÙNG NỔ!"][k - 1],
-            "mood": ["fire_crimson", "gold_paradox", "cyan_power"][k - 1],
-            "text_zone": "bottom_left",
-            "needs_arrow": False,
-            "arrow_hint": "",
-        })
-
-    # STEP 2–4: Pick clean raw frame via Vision AI & compose 2560x1440 master + 1280x720 + 192x108 mobile preview
+    # STEP 2–4: Pick matched opening frame via Vision AI & compose 2560x1440 master + 1280x720 + 192x108 mobile preview
     variants: list[dict[str, Any]] = []
     for idx, c in enumerate(concepts[:3], 1):
         c["id"] = idx
-        pick_meta = _pick_best_raw_frame(router, c, raw_dir, cand_dir, out_dir, tmp_dir)
+        try:
+            pick_meta = _pick_opening_frame(router, c, video_path, tmp_dir)
+        except RuntimeError:
+            continue
+        idx = len(variants) + 1
         graded = _smart_crop_and_grade(
             pick_meta["frame_path"],
             focal_x=pick_meta["focal_x"],
@@ -734,7 +689,11 @@ def generate_pro_thumbnails(
         hook_full = " ".join(x for x in (c.get("hook_line1", ""), c.get("hook_line2", "")) if x).strip()
         variants.append({
             "id": idx,
-            "angle": c.get("angle", "action_climax"),
+            "angle": c.get("angle", "opening"),
+            "event_id": c["event_id"],
+            "spoken_line": c["event"]["text"],
+            "opening_start": c["event"]["start"],
+            "opening_end": c["event"]["end"],
             "unique_premise": c.get("unique_premise", ""),
             "visual_moment": c.get("visual_moment", ""),
             "hook_line1": c.get("hook_line1", ""),
@@ -751,13 +710,17 @@ def generate_pro_thumbnails(
         })
 
     # STEP 5: Automated 192x108 Mobile & Full-Res Vision AI QA to choose the recommended winner
+    if not variants:
+        raise ValueError("Không có khung hình mở đầu đủ rõ.")
     qa_board = _build_qa_comparison_board(variants, thumbs_dir / "thumb_qa_board.jpg")
     recommended = 1
-    qa_reason = "Bố cục rõ nhân vật, chữ nổi bật và dễ hiểu ngay ở kích thước điện thoại 192×108 px."
+    qa_reason = "Chưa có đánh giá hình từ AI."
     try:
         qa_prompt = (
-            f"Bạn đang duyệt 3 phương án ảnh bìa YouTube cho video tóm tắt '{anime_title}' ({ep_badge}).\n"
+            f"Bạn đang duyệt {len(variants)} phương án ảnh bìa YouTube cho video tóm tắt '{anime_title}' ({ep_badge}).\n"
             "Mỗi hàng gồm: Ảnh lớn bên trái, Bản điện thoại 192×108 có nhãn thời lượng ở giữa, và Bản hình che chữ bên phải.\n"
+            f"Lời đang kể ở từng phương án: {[(v['id'],v['spoken_line']) for v in variants]}. "
+            "Loại ảnh không khớp sự việc, ảnh tiết lộ kết quả và ảnh gợi dục. Ưu tiên cảm xúc rõ.\n"
             "Hãy chấm thật khắt khe theo 4 tiêu chí:\n"
             "1. Ở 192×108 px: có nhận ra ngay nhân vật/biểu cảm/hành động không?\n"
             "2. Khi che chữ: hình ảnh tự nó có kể được khoảnh khắc hấp dẫn không?\n"
@@ -778,6 +741,7 @@ def generate_pro_thumbnails(
             v["recommended"] = (v["id"] == recommended)
         print(f"[THUMB_QA] Winner = Variant #{recommended} via {qa_prov}: {qa_reason}", flush=True)
     except Exception as exc:
+        recommended = 1
         print(f"[THUMB_QA] Fallback pick #1: {exc}", flush=True)
         for v in variants:
             v["recommended"] = (v["id"] == 1)
@@ -794,6 +758,7 @@ def generate_pro_thumbnails(
         "recommended": recommended,
         "qa_reason": qa_reason,
         "qa_board": str(qa_board),
+        "opening_text": " ".join(ev["text"] for ev in events.values()),
         "active_thumbnail": str(final_thumb),
         "variants": variants,
     }

@@ -909,11 +909,6 @@ class AutoAnimeEngine:
                     with self._lock:
                         if self.active_job:
                             self.active_job["completed_eps"] = len(ep_mp4s)
-                    try:
-                        from thumbnail_studio import harvest_clean_candidates
-                        harvest_clean_candidates(idx, vpath, sb, out_dir / "thumb_candidates")
-                    except Exception:
-                        pass
 
                 # Step 7: Assemble All In One + Pro 3-Variant Thumbnail Studio + Private Copyright Pre-Check + Public Upload
                 self._check_stop()
@@ -925,7 +920,8 @@ class AutoAnimeEngine:
                 )
 
                 self._log("Đang viết tiêu đề và mô tả YouTube thật thu hút...", step=7, percent=94)
-                yt_meta = build_youtube_metadata(router, anime_name, f"{total_eps} tập đã chọn", story_excerpt)
+                yt_meta = build_youtube_metadata(router, anime_name, f"{total_eps} tập đã chọn", story_excerpt,
+                                                 packaging=aio.get("thumbnails_manifest"))
 
                 yt_url = ""
                 yt_id = ""
