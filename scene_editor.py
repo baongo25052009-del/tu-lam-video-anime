@@ -743,11 +743,14 @@ class _SceneProgress:
         self.path = path
         self.signature = signature
         self.rows = {}
+        self.durs = {}
         try:
             saved = json.loads(path.read_text(encoding="utf-8"))
             if (isinstance(saved, dict) and saved.get("signature") == signature
                     and isinstance(saved.get("rows"), dict)):
                 self.rows = saved["rows"]
+                if isinstance(saved.get("durs"), dict):
+                    self.durs = saved["durs"]
         except (OSError, ValueError):
             pass
 
@@ -760,6 +763,20 @@ class _SceneProgress:
         n, beat, phrases, windows = entry
         payload = [int(n), beat.get("text", ""), beat.get("clips", []), list(phrases), cls._win_sig(windows)]
         return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+    @staticmethod
+    def _durs_within_jitter(saved_durs, entry, timed):
+        """Allow small neural-TTS jitter (<=0.35s or 18%), reject material duration changes (e.g. 2s -> 3s)."""
+        if not isinstance(saved_durs, dict):
+            return True
+        for k in _keys(entry):
+            if k not in timed or k not in saved_durs:
+                return False
+            old_d = float(saved_durs[k])
+            cur_d = float(timed[k]["audio_dur"])
+            if abs(cur_d - old_d) > max(0.35, old_d * 0.18):
+                return False
+        return True
 
     @staticmethod
     def _chosen_fits_timed(chosen, entry, timed):
@@ -788,7 +805,10 @@ class _SceneProgress:
         return True
 
     def restore(self, entry, timed):
-        item = self.rows.get(self.key(entry, timed))
+        k_hash = self.key(entry, timed)
+        item = self.rows.get(k_hash)
+        if item is None or not self._durs_within_jitter(self.durs.get(k_hash), entry, timed):
+            return None
         if isinstance(item, list):
             try:
                 return decode_edit({"edits": item}, [entry], timed)
@@ -804,24 +824,29 @@ class _SceneProgress:
     def _flush(self):
         tmp = self.path.with_suffix(".json.tmp")
         try:
-            tmp.write_text(json.dumps({"signature": self.signature, "rows": self.rows},
+            tmp.write_text(json.dumps({"signature": self.signature, "rows": self.rows, "durs": self.durs},
                                       ensure_ascii=False), encoding="utf-8")
             tmp.replace(self.path)
         except OSError as exc:
             print(f"[SCENE_RESUME] Không lưu được tiến độ ({type(exc).__name__})", flush=True)
 
     def save(self, entry, timed, records):
-        self.rows[self.key(entry, timed)] = records
+        k_hash = self.key(entry, timed)
+        self.rows[k_hash] = records
+        self.durs[k_hash] = {k: round(float(timed[k]["audio_dur"]), 3) for k in _keys(entry) if k in timed}
         self._flush()
 
-    def save_chosen(self, entry, chosen):
+    def save_chosen(self, entry, chosen, timed=None):
         if any(b.get("match_method") in ("context", "tightened_evidence") for b in chosen):
             return
-        self.rows[self.key(entry)] = {
+        k_hash = self.key(entry)
+        self.rows[k_hash] = {
             "kind": "chosen",
             "windows": self._win_sig(entry[3]),
             "chosen": chosen,
         }
+        if timed is not None:
+            self.durs[k_hash] = {k: round(float(timed[k]["audio_dur"]), 3) for k in _keys(entry) if k in timed}
         self._flush()
 
 
