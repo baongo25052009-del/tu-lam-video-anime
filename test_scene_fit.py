@@ -112,5 +112,62 @@ class BatchRecoveryTests(unittest.TestCase):
         self.assertFalse(_index_rows(rows,[(7,{},["A","B"],[(1,3),(4,7)])]))
 
 
+class InsertReviewTests(unittest.TestCase):
+    def test_only_accept_complete_positive_evidence_for_exact_cuts(self):
+        import scene_editor as se
+        from unittest.mock import Mock, patch
+        row = dict(phrase_id="3.2", text="Cô mở cửa.", match_method="context",
+                   clips=[dict(start=1, end=2, focus=1.5), dict(start=4, end=6, focus=5)])
+        direct = dict(phrase_id="3.1", match_method="direct")
+        verdict = dict(id="3.2", matches=True, rows=[1, 2], visible="Cô gái đẩy cánh cửa gỗ.",
+                       role="action", moment="reveal", key_row=2, focus="early")
+        model = Mock()
+        with patch.object(se, "evidence_sheet", return_value="evidence.jpg") as sheet:
+            for change in [dict(matches=False), dict(matches=1), dict(rows=[1]), dict(rows=[1,3]),
+                           dict(id="3.1"), dict(key_row=3), dict(visible=row["text"]), dict(role=[])]:
+                model.generate_json.return_value = ({"checks": [{**verdict, **change}]}, "fake")
+                with self.assertRaises(se.LLMUnavailableError):
+                    se._verify_rescue_shots([direct, row], model, "video", None, None, [])
+            model.generate_json.return_value = ({"checks": [verdict]}, "fake")
+            kept, checked = se._verify_rescue_shots([direct, row], model, "video", None, None, [])
+            self.assertIs(kept, direct)
+            self.assertEqual(sheet.call_args.args[1:3], ([(1,2), (4,6)], "3.2"))
+            self.assertEqual(checked["match_method"], "verified_insert")
+            self.assertTrue(checked["clips"][1]["key_shot"])
+            self.assertAlmostEqual(checked["clips"][1]["focus"], 4.32)
+            self.assertEqual(row["clips"][1]["focus"], 5)
+            self.assertEqual(se._verify_rescue_shots([checked], None, None, None, None, []), [checked])
+
+    def test_tightened_line_still_needs_images_and_correct_ids(self):
+        import scene_editor as se
+        from unittest.mock import Mock, patch
+        row = dict(phrase_id="1.1", text="Cô chạy.", match_method="tightened_evidence",
+                   clips=[dict(start=1, end=3, focus=2)])
+        model = Mock()
+        check = dict(id="1.1", matches=True, rows=[1], visible="Cô gái chạy ra đường.",
+                     key_row=1, focus="late", moment="normal", role="action")
+        with patch.object(se, "evidence_sheet", return_value="picked.jpg"):
+            model.generate_json.return_value = ({"checks":[check, check]}, "fake")
+            with self.assertRaises(se.LLMUnavailableError):
+                se._verify_rescue_shots([row, {**row, "phrase_id":"1.2"}], model, "video", None, None, [])
+            self.assertEqual(len(model.generate_json.call_args.kwargs["images"]), 2)
+
+    def test_search_more_angles_even_when_unverified_context_is_long_enough(self):
+        import scene_editor as se
+        from unittest.mock import Mock, patch
+        beat = {"text":"Cô chạy.", "clips":[dict(start=1,end=4)]}
+        entry = (1, beat, ["Cô chạy."], [(1.,4.)])
+        model = Mock()
+        record = dict(id="1.1", role="action", visible="Cô gái chạy vào nhà.",
+                      key_row=1, shots=[dict(row=1, focus="middle")])
+        model.generate_json.side_effect = [({"edits":[]}, "fake")]*3 + [({"edits":[record]}, "fake")]
+        with patch.object(se, "evidence_sheet", return_value="picked.jpg"), \
+             patch.object(se, "_expanded_event_windows", return_value=[(1.,6.)]):
+            out, _ = se._choose_batch(model, [entry], __file__, None, None, [],
+                                      {"1.1":{"audio_dur":2.0}}, "test", sb={"beats":[beat]})
+        self.assertEqual(out[0]["match_method"], "expanded_vision")
+        self.assertTrue(out[0]["clips"][0]["key_shot"])
+
+
 if __name__ == "__main__":
     unittest.main()
