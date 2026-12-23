@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "51315335233",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
@@ -29,9 +29,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798024074.6,
-  "message": "Đã khớp hình với lời 8/21 đoạn của tập 2.",
+  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 2 — đã dựng 1/12 tập. Giờ sớm nhất có thể thử lại: 18:19:26 23/12/2026.",
   "started_at": "17:59 23/12/2026",
-  "updated_at": "18:15 23/12/2026",
+  "updated_at": "18:18 23/12/2026",
   "logs": [
     "[17:59:53] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[17:59:54] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -48,11 +48,12 @@
     "[18:10:18] Đã đọc 46/46 cụm lời cho tập 2.",
     "[18:10:24] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
     "[18:14:27] Đã khớp hình với lời 4/21 đoạn của tập 2.",
-    "[18:15:04] Đã khớp hình với lời 8/21 đoạn của tập 2."
+    "[18:15:04] Đã khớp hình với lời 8/21 đoạn của tập 2.",
+    "[18:18:27] Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 2 — đã dựng 1/12 tập. Giờ sớm nhất có thể thử lại: 18:19:26 23/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 18:19:26 23/12/2026",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (overloaded, thử lại sau 18:19:26 23/12/2026):\ngemini:gemini-3.5-flash-lite#k1: HTTP 503 (UNAVAILABLE)",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -60,7 +61,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1798024504.5,
+  "updated_ts": 1798024707.4,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51315335233:33",
@@ -99,5 +100,30 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "draft_local_ready": true,
+  "pause_reason": "overloaded",
+  "llm_state": "overloaded",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {
+    "overloaded_503": 1
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 1798024766.1,
+  "retry_at_vn": "18:19:26 23/12/2026",
+  "earliest_retry_at_vn": "18:19:26 23/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ]
 }
