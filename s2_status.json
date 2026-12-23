@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798002289.9,
-  "message": "Đã đọc 24/69 cụm lời cho tập 1.",
+  "message": "Đã đọc 36/69 cụm lời cho tập 1.",
   "started_at": "12:03 23/12/2026",
   "updated_at": "12:08 23/12/2026",
   "logs": [
@@ -43,7 +43,8 @@
     "[12:06:06] AI đang xem cảnh & viết lời kể 5–6 phút tập 1 (1/12)...",
     "[12:06:20] Đang đọc giọng Ngọc Huyền cho tập 1 (1/12)...",
     "[12:07:22] Đã đọc 12/69 cụm lời cho tập 1.",
-    "[12:08:00] Đã đọc 24/69 cụm lời cho tập 1."
+    "[12:08:00] Đã đọc 24/69 cụm lời cho tập 1.",
+    "[12:08:44] Đã đọc 36/69 cụm lời cho tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -53,7 +54,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798002480.3,
+  "updated_ts": 1798002524.6,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51251946210:25",
