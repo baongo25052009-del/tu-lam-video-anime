@@ -1,41 +1,45 @@
 {
   "health": "degraded",
-  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
+  "headline": "Dịch vụ AI đang quá tải tạm thời (503) — giờ sớm nhất có thể thử lại: 13:38:20 23/12/2026.",
   "policy": "private_only_test",
-  "checked_at": "13:24 23/12/2026",
-  "checked_ts": 1798007064.9,
+  "checked_at": "13:37 23/12/2026",
+  "checked_ts": 1798007874.1,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
-  "llm_state": "available",
+  "llm_state": "overloaded",
   "llm_configured": true,
-  "llm_ready": true,
+  "llm_ready": false,
   "llm_providers": [
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {},
+  "llm_error_breakdown": {
+    "overloaded_503": 1
+  },
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "available",
+      "state": "overloaded",
       "models": {
         "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
-          "source": "live_probe"
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "retry_at_vn": "13:38:20 23/12/2026",
+          "source": "shared_cooldown"
         }
       }
     }
   },
   "llm_model_states": {
     "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
-      "source": "live_probe"
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "retry_at_vn": "13:38:20 23/12/2026",
+      "source": "shared_cooldown"
     }
   },
   "llm_key_hygiene": [
@@ -51,11 +55,11 @@
       "had_bearer_prefix": false
     }
   ],
-  "llm_retry_at_ts": 0.0,
-  "llm_retry_at_vn": "",
-  "earliest_retry_at_vn": "",
+  "llm_retry_at_ts": 1798007900.2,
+  "llm_retry_at_vn": "13:38:20 23/12/2026",
+  "earliest_retry_at_vn": "13:38:20 23/12/2026",
   "scheduled_retry_at_vn": "",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt.",
+  "llm_detail": "Dịch vụ AI đang quá tải (503) — sớm nhất có thể thử lại sau 13:38:20 23/12/2026.",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -109,7 +113,7 @@
       "retries_exhausted": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51262236116",
       "anime": "Super Psychic Policeman Chojo",
-      "percent": 25,
+      "percent": 29,
       "completed_eps": 1,
       "checkpoint_kind": "episodes",
       "run_id": "51262236116",
