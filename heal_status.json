@@ -1,46 +1,68 @@
 {
   "health": "degraded",
-  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
+  "headline": "Dịch vụ AI đang quá tải tạm thời (503) — giờ sớm nhất có thể thử lại: 22:38:32 23/12/2026.",
   "policy": "private_only_test",
-  "checked_at": "22:23 23/12/2026",
-  "checked_ts": 1798039374.3,
+  "checked_at": "22:38 23/12/2026",
+  "checked_ts": 1798040277.3,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
-  "llm_state": "available",
+  "llm_state": "overloaded",
   "llm_configured": true,
-  "llm_ready": true,
+  "llm_ready": false,
   "llm_providers": [
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {},
+  "llm_error_breakdown": {
+    "overloaded_503": 1,
+    "auth_401": 1
+  },
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "available",
+      "state": "overloaded",
       "models": {
         "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
-          "source": "live_probe"
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "retry_at_vn": "22:38:32 23/12/2026",
+          "source": "shared_cooldown"
         }
       }
     },
     "gemini#k2": {
       "slot": "gemini#k2",
       "key_fp": "62570371",
-      "state": "untested",
-      "models": {}
+      "state": "auth_error",
+      "models": {
+        "gemini:gemini-3.5-flash-lite#k2": {
+          "state": "auth_error",
+          "error_code": "auth_401",
+          "http_code": 400,
+          "reason_code": "API_KEY_INVALID",
+          "retry_at_vn": "",
+          "source": "live_probe"
+        }
+      }
     }
   },
   "llm_model_states": {
     "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "retry_at_vn": "22:38:32 23/12/2026",
+      "source": "shared_cooldown"
+    },
+    "gemini:gemini-3.5-flash-lite#k2": {
+      "state": "auth_error",
+      "error_code": "auth_401",
+      "http_code": 400,
+      "reason_code": "API_KEY_INVALID",
+      "retry_at_vn": "",
       "source": "live_probe"
     }
   },
@@ -68,37 +90,37 @@
       "had_bearer_prefix": false
     }
   ],
-  "llm_retry_at_ts": 0.0,
-  "llm_retry_at_vn": "",
-  "earliest_retry_at_vn": "",
+  "llm_retry_at_ts": 1798040312.9,
+  "llm_retry_at_vn": "22:38:32 23/12/2026",
+  "earliest_retry_at_vn": "22:38:32 23/12/2026",
   "scheduled_retry_at_vn": "",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt.",
+  "llm_detail": "Dịch vụ AI đang quá tải (503) — sớm nhất có thể thử lại sau 22:38:32 23/12/2026. · Lưu ý: khóa gemini#k2 lỗi xác thực/quyền. gemini:gemini-3.5-flash-lite#k2: HTTP 400 (API_KEY_INVALID)",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "running",
+      "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
+      "active_runs": 0,
+      "last_conclusion": "success",
       "last_run_id": "51364387197",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
+      "error_class": "llm_503",
+      "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": false,
-      "waiting_until_vn": "",
-      "earliest_retry_at_vn": "",
+      "waiting_until_vn": "22:38:32 23/12/2026",
+      "earliest_retry_at_vn": "22:38:32 23/12/2026",
       "scheduled_retry_at_vn": "",
       "retries_used": 2,
       "retries_max": 2,
       "retries_exhausted": true,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51364387197",
       "anime": "GNOSIA",
-      "percent": 20,
+      "percent": 21,
       "completed_eps": 0,
-      "checkpoint_kind": "none",
+      "checkpoint_kind": "draft_only",
       "run_id": "51364387197",
       "dismissed_run_id": "",
       "source_mode": "search",
@@ -118,8 +140,8 @@
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": false,
-      "waiting_until_vn": "22:27 23/12/2026",
-      "earliest_retry_at_vn": "22:27 23/12/2026",
+      "waiting_until_vn": "22:38:32 23/12/2026",
+      "earliest_retry_at_vn": "22:38:32 23/12/2026",
       "scheduled_retry_at_vn": "",
       "retries_used": 1,
       "retries_max": 2,
@@ -135,25 +157,12 @@
       "publish_mode": "preview"
     }
   },
-  "active_leases": [
-    {
-      "lease_id": "s1:51364387197:44",
-      "series_key": "anilist:185116",
-      "anime": "GNOSIA",
-      "server_id": "s1",
-      "server": "s1",
-      "owner_run_id": "51364387197",
-      "run_id": "51364387197",
-      "ep_start": 1,
-      "ep_end": 21,
-      "expires_at": 1798042076.708
-    }
-  ],
+  "active_leases": [],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 1,
+      "active_leases": 0,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
@@ -176,7 +185,8 @@
     }
   },
   "actions_taken": [
-    "Đang trong thời gian chờ hạn mức AI cho 'Chitose Is in the Ramune Bottle' trên Máy chủ 2 (x64) (giờ sớm nhất 22:27 23/12/2026, chưa đặt lịch)."
+    "Tạm chờ AI hồi phục trước khi chạy tiếp 'GNOSIA' trên Máy chủ 1 (ARM64) (trạng thái AI: overloaded, sớm nhất 22:38:32 23/12/2026, chưa đặt lịch chạy).",
+    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Chitose Is in the Ramune Bottle' trên Máy chủ 2 (x64) (trạng thái AI: overloaded, sớm nhất 22:38:32 23/12/2026, chưa đặt lịch chạy)."
   ],
   "audit_log": [
     {
@@ -384,15 +394,6 @@
     "gnosia": 1
   },
   "retry_ledger": [
-    {
-      "server": "s2",
-      "anime": "Even the Student Council Has Its Holes!",
-      "ts": 1797866830.0,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "22:27 21/12/2026"
-    },
     {
       "server": "s1",
       "anime": "I Made Friends with the Second Prettiest Girl in My Class",
