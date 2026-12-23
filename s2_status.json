@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798032276.3,
-  "message": "Gemini đang quá tải (503). Chờ 220 giây rồi thử lại một lần trên cùng model.",
+  "message": "Gemini đang quá tải (503). Chờ 78 giây rồi thử lại một lần trên cùng model.",
   "started_at": "20:23 23/12/2026",
-  "updated_at": "20:31 23/12/2026",
+  "updated_at": "20:35 23/12/2026",
   "logs": [
     "[20:23:28] Đã giữ chỗ Chitose Is in the Ramune Bottle (tập 9–13) — chế độ chỉ đăng riêng tư.",
     "[20:23:29] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -44,7 +44,8 @@
     "[20:25:49] Gemini đang quá tải (503). Chờ 78 giây rồi thử lại một lần trên cùng model.",
     "[20:27:12] Gemini đang quá tải (503). Chờ 109 giây rồi thử lại một lần trên cùng model.",
     "[20:29:06] Gemini đang quá tải (503). Chờ 155 giây rồi thử lại một lần trên cùng model.",
-    "[20:31:46] Gemini đang quá tải (503). Chờ 220 giây rồi thử lại một lần trên cùng model."
+    "[20:31:46] Gemini đang quá tải (503). Chờ 220 giây rồi thử lại một lần trên cùng model.",
+    "[20:35:39] Gemini đang quá tải (503). Chờ 78 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -54,7 +55,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798032706.1,
+  "updated_ts": 1798032939.5,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:51342711001:41",
