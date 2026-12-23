@@ -1042,7 +1042,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                                 pub_m = "preview"
                             use_resume = "true" if _has_verified_checkpoint(st_data, remote_caches=remote_caches) else "false"
                             inputs = {
-                                "mode": "manual",
+                                "mode": "remake" if pub_m == "private" and st_data.get("remake_of_marker") else "manual",
                                 "anime": anime_nm,
                                 "ep_start": ep_s,
                                 "ep_end": ep_e,

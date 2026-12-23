@@ -779,6 +779,30 @@ def _ai_wait_label(state: str) -> str:
     }.get(state, "chưa xác minh được phản hồi AI")
 
 
+def _probe_before_download(router, rep):
+    health = router.probe_health(live_probe=True, need_vision=True)
+    if (health.get("state") == "overloaded" and not health.get("available")
+            and router.wait_for_short_overload(
+                health.get("retry_at_ts"), health.get("error_breakdown"),
+                lambda msg: rep.update(msg, step=1, percent=7, phase="preflight"))):
+        health = router.probe_health(live_probe=True, need_vision=True)
+    return health
+
+
+def _edition_episodes(root, episodes, original):
+    """Only restore work produced for this exact private recut."""
+    matched = set()
+    for ep in episodes:
+        path = root / "work" / f"ep{ep:02d}" / "ep_metrics.json"
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+            if record.get("ep") == ep and record.get("remake_of_marker") == original:
+                matched.add(ep)
+        except (OSError, ValueError, AttributeError):
+            continue
+    return matched
+
+
 def _private_remake(history, original, episode_numbers, publish_mode, restored_metrics=()):
     """An explicit 'remake' dispatch gets one separate, retry-stable private upload.
     A normal dispatch, an encoding change or a new runner never opts in by itself.
@@ -1139,6 +1163,33 @@ def cmd_auto(args: argparse.Namespace) -> None:
         if ckpt_check.get("rejected_eps"):
             print(f"[CKPT_WARN] Bỏ qua tập lỗi toàn vẹn ffprobe/SHA-256 trong mốc lưu: {ckpt_check['rejected_eps']}", flush=True)
 
+        # Also restore verified partial draft/ASR/segment_analysis from isolated draft_dir (never overwrites completed eps)
+        draft_check = verify_draft_dir(
+            draft_dir,
+            series_key=series_key,
+            source_mode=rep.state["source_mode"],
+            edit_version=EDIT_VERSION,
+            urls_sha=urls_sha,
+            selected_eps=selected_eps,
+            anime_name=anime_name,
+        )
+        checkpoint_numbers = set(selected_eps)
+        draft_numbers = set(draft_check.get("draft_eps") or []) if draft_check.get("valid") else set()
+        base_marker = stable_upload_marker(series_key, selected_eps, source_mode=rep.state["source_mode"],
+                                           urls_sha=urls_sha, edit_version=EDIT_VERSION)
+        remake_marker = _private_remake(
+            history, base_marker, selected_eps, pub_mode,
+            (root / "work" / f"ep{e:02d}" / "ep_metrics.json"
+             for root, numbers in ((ckpt_dir, valid_cached_eps), (draft_dir, draft_numbers))
+             for e in numbers))
+        edition_info = {"remake_of_marker": base_marker} if remake_marker else {}
+        if remake_marker:
+            checkpoint_numbers = _edition_episodes(ckpt_dir, checkpoint_numbers, base_marker)
+            draft_numbers = _edition_episodes(draft_dir, draft_numbers, base_marker)
+            valid_cached_eps.intersection_update(checkpoint_numbers)
+            previous_verified = previous_verified and bool(valid_cached_eps)
+            rep.state.update(edition_info)
+            print("[REMAKE] Bản dựng lại riêng tư, giữ video cũ và nhận diện riêng khi thử lại.", flush=True)
         # The legacy workflow restored files directly into work/ and out/. Keep those
         # files separate on fresh CI runners so unverified old scripts are never reused.
         if is_ci_runner:
@@ -1149,10 +1200,10 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     folder.rename(backup / folder.name)
                     folder.mkdir()
         if ckpt_check.get("manifest"):
-            restore_ckpt_into_proj(ckpt_dir, proj, verified=valid_cached_eps, selected=set(selected_eps))
+            restore_ckpt_into_proj(ckpt_dir, proj, verified=valid_cached_eps, selected=checkpoint_numbers)
 
         # One-time verified migration of legacy 2K (2560x1440) checkpoint episodes -> Full HD 1920x1080
-        legacy_2k_eps = list(ckpt_check.get("legacy_2k_eps") or [])
+        legacy_2k_eps = sorted(checkpoint_numbers.intersection(ckpt_check.get("legacy_2k_eps") or []))
         if legacy_2k_eps:
             rep.update(
                 f"Đang chuẩn hóa 1 lần {len(legacy_2k_eps)} tập cũ từ 2K sang Full HD 1080p (giữ nguyên bản nháp/lời kể)...",
@@ -1173,29 +1224,10 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 print(f"[CKPT_1080P_WARN] Bỏ tập {bad_ep} khỏi mốc lưu để dựng lại 1080p ({why})", flush=True)
                 valid_cached_eps.discard(int(bad_ep))
 
-        # Also restore verified partial draft/ASR/segment_analysis from isolated draft_dir (never overwrites completed eps)
-        draft_check = verify_draft_dir(
-            draft_dir,
-            series_key=series_key,
-            source_mode=rep.state["source_mode"],
-            edit_version=EDIT_VERSION,
-            urls_sha=urls_sha,
-            selected_eps=selected_eps,
-            anime_name=anime_name,
-        )
-        restored_draft_eps = restore_draft_into_proj(draft_dir, proj, selected=set(selected_eps)) if draft_check.get("valid") else []
+        restored_draft_eps = restore_draft_into_proj(draft_dir, proj, selected=draft_numbers) if draft_numbers else []
         if restored_draft_eps:
             print(f"[DRAFT_RESTORE] Khôi phục bản nháp cục bộ (ASR/phân tích/lời kể) cho tập: {restored_draft_eps}", flush=True)
 
-        base_marker = stable_upload_marker(series_key, selected_eps, source_mode=rep.state["source_mode"],
-                                           urls_sha=urls_sha, edit_version=EDIT_VERSION)
-        remake_marker = _private_remake(
-            history, base_marker, selected_eps, pub_mode,
-            (work_root / f"ep{e:02d}" / "ep_metrics.json" for e in set(restored_draft_eps) | valid_cached_eps))
-        edition_info = {"remake_of_marker": base_marker} if remake_marker else {}
-        if remake_marker:
-            rep.state.update(edition_info)
-            print("[REMAKE] Bản dựng lại riêng tư, giữ video cũ và nhận diện riêng khi thử lại.", flush=True)
         for ep in sorted(valid_cached_eps):
             if not cached_story(work_root / f"ep{ep:02d}"):
                 print(f"[STORY] Tập {ep} cần kiểm tra lại lời kể trước khi ghép.", flush=True)
@@ -1224,7 +1256,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
         if unfinished and any(_ep_needs_ai(e) for e in unfinished):
             rep.update("Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…", step=1, percent=7, phase="preflight")
-            health = router.probe_health(live_probe=True, need_vision=True)
+            health = _probe_before_download(router, rep)
             if not health["available"]:
                 h_state = str(health.get("state") or "configured_unverified")
                 is_auth_block = h_state in ("auth_error", "permission_error")
