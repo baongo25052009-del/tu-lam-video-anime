@@ -1,30 +1,33 @@
 {
   "health": "degraded",
-  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
+  "headline": "Phản hồi AI sai định dạng JSON/ảnh khi kiểm tra mẫu — đang tạm dừng để tránh dựng hỏng.",
   "policy": "private_only_test",
-  "checked_at": "05:45 24/12/2026",
-  "checked_ts": 1798065934.2,
+  "checked_at": "06:24 24/12/2026",
+  "checked_ts": 1798068251.7,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
-  "llm_state": "available",
+  "llm_state": "format_error",
   "llm_configured": true,
-  "llm_ready": true,
+  "llm_ready": false,
   "llm_providers": [
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {},
+  "llm_error_breakdown": {
+    "format_error": 1
+  },
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "available",
+      "state": "format_error",
       "models": {
         "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "available",
-          "error_code": "none",
+          "state": "format_error",
+          "error_code": "format_error",
           "http_code": 200,
+          "reason_code": "WRONG_VISION_JSON",
           "source": "live_probe"
         }
       }
@@ -32,9 +35,10 @@
   },
   "llm_model_states": {
     "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "available",
-      "error_code": "none",
+      "state": "format_error",
+      "error_code": "format_error",
       "http_code": 200,
+      "reason_code": "WRONG_VISION_JSON",
       "source": "live_probe"
     }
   },
@@ -55,7 +59,7 @@
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
   "scheduled_retry_at_vn": "",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt.",
+  "llm_detail": "Nguồn AI phản hồi sai định dạng JSON/ảnh thử: gemini:gemini-3.5-flash-lite#k1 trả sai kết quả kiểm tra JSON",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -74,9 +78,9 @@
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
       "scheduled_retry_at_vn": "",
-      "retries_used": 2,
+      "retries_used": 1,
       "retries_max": 2,
-      "retries_exhausted": true,
+      "retries_exhausted": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51364387197",
       "anime": "GNOSIA",
       "percent": 21,
@@ -101,8 +105,8 @@
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": false,
-      "waiting_until_vn": "05:50 24/12/2026",
-      "earliest_retry_at_vn": "05:50 24/12/2026",
+      "waiting_until_vn": "",
+      "earliest_retry_at_vn": "",
       "scheduled_retry_at_vn": "",
       "retries_used": 1,
       "retries_max": 2,
@@ -146,7 +150,8 @@
     }
   },
   "actions_taken": [
-    "Đang trong thời gian chờ hạn mức AI cho 'Chitose Is in the Ramune Bottle' trên Máy chủ 2 (x64) (giờ sớm nhất 05:50 24/12/2026, chưa đặt lịch)."
+    "Không tự chạy lại 'GNOSIA' trên Máy chủ 1 (ARM64) vì lỗi AI cần can thiệp (format_error/llm_503) — không chờ sai đến chiều.",
+    "Không tự chạy lại 'Chitose Is in the Ramune Bottle' trên Máy chủ 2 (x64) vì lỗi AI cần can thiệp (format_error/unknown) — không chờ sai đến chiều."
   ],
   "audit_log": [
     {
