@@ -4,8 +4,8 @@
   "run_id": "51330362275",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 2,
-  "step_name": "Đọc lời thoại gốc",
+  "step": 3,
+  "step_name": "Xem cảnh & viết lời kể",
   "current_ep": 3,
   "completed_eps": 2,
   "verified_cached_eps": 2,
@@ -24,11 +24,11 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 32,
+  "percent": 33,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798028658.7,
-  "message": "Đang đọc lời thoại & chụp khung hình tập 3 (3/12)...",
+  "message": "AI đang xem cảnh & viết lời kể 5–6 phút tập 3 (3/12)...",
   "started_at": "19:19 23/12/2026",
   "updated_at": "19:24 23/12/2026",
   "logs": [
@@ -39,7 +39,8 @@
     "[19:21:37] Đã sẵn sàng nguồn 3/12 tập (đã xong 2 tập từ mốc lưu).",
     "[19:21:40] Đang xác minh mốc lưu tập 1 bằng ffprobe (1/12)...",
     "[19:23:08] Đang xác minh mốc lưu tập 2 bằng ffprobe (2/12)...",
-    "[19:24:18] Đang đọc lời thoại & chụp khung hình tập 3 (3/12)..."
+    "[19:24:18] Đang đọc lời thoại & chụp khung hình tập 3 (3/12)...",
+    "[19:24:42] AI đang xem cảnh & viết lời kể 5–6 phút tập 3 (3/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -52,7 +53,7 @@
     1,
     2
   ],
-  "updated_ts": 1798028658.8,
+  "updated_ts": 1798028682.8,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51330362275:38",
