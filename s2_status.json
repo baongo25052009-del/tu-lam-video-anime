@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51323047665",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 1,
@@ -27,7 +27,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798026163.6,
-  "message": "Đã xuất 142 cảnh tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
   "started_at": "18:40 23/12/2026",
   "updated_at": "19:07 23/12/2026",
   "logs": [
@@ -63,7 +63,8 @@
     "[19:05:33] Đã xuất 61/142 cảnh Full HD 1080p của tập 2.",
     "[19:06:13] Đã xuất 94/142 cảnh Full HD 1080p của tập 2.",
     "[19:06:54] Đã xuất 125/142 cảnh Full HD 1080p của tập 2.",
-    "[19:07:18] Đã xuất 142 cảnh tập 2. Đang ghép tiếng và đối chiếu hình gốc."
+    "[19:07:18] Đã xuất 142 cảnh tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[19:07:48] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2..."
   ],
   "error": "",
   "error_summary": "",
@@ -75,7 +76,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1798027638.6,
+  "updated_ts": 1798027668.7,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51323047665:36",
@@ -116,5 +117,21 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "episode_metrics": [
+    {
+      "ep": 2,
+      "api_calls": 23,
+      "api_successes": 17,
+      "api_failures": 6,
+      "prompt_chars": 110737,
+      "image_count": 55,
+      "image_bytes": 13884073,
+      "response_chars": 26547,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 17
+      },
+      "remake_of_marker": "bff6b8ba7e43f0508efdb"
+    }
+  ]
 }
