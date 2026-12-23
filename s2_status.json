@@ -27,9 +27,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798026163.6,
-  "message": "Đang đọc giọng Ngọc Huyền cho tập 2 (2/12)...",
+  "message": "Đã đọc 12/46 cụm lời cho tập 2.",
   "started_at": "18:40 23/12/2026",
-  "updated_at": "18:42 23/12/2026",
+  "updated_at": "18:43 23/12/2026",
   "logs": [
     "[18:40:40] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[18:40:41] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -37,7 +37,8 @@
     "[18:41:36] Đã tải xong tập 2 (1367 MB) — nguồn sẵn sàng 2/12 tập.",
     "[18:41:37] Đã sẵn sàng nguồn 2/12 tập (đã xong 1 tập từ mốc lưu).",
     "[18:41:40] Đang xác minh mốc lưu tập 1 bằng ffprobe (1/12)...",
-    "[18:42:43] Đang đọc giọng Ngọc Huyền cho tập 2 (2/12)..."
+    "[18:42:43] Đang đọc giọng Ngọc Huyền cho tập 2 (2/12)...",
+    "[18:43:37] Đã đọc 12/46 cụm lời cho tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -49,7 +50,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1798026163.6,
+  "updated_ts": 1798026217.3,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51323047665:36",
