@@ -27,7 +27,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798026163.6,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 2 (2/12)...",
+  "message": "Đã xuất 1/142 cảnh Full HD 1080p của tập 2.",
   "started_at": "18:40 23/12/2026",
   "updated_at": "19:04 23/12/2026",
   "logs": [
@@ -57,7 +57,8 @@
     "[19:02:33] Đã khớp hình với lời 20/21 đoạn của tập 2.",
     "[19:02:42] Gemini đang quá tải (503). Chờ 79 giây rồi thử lại một lần trên cùng model.",
     "[19:04:07] Đã khớp hình với lời 21/21 đoạn của tập 2.",
-    "[19:04:09] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 2 (2/12)..."
+    "[19:04:09] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 2 (2/12)...",
+    "[19:04:12] Đã xuất 1/142 cảnh Full HD 1080p của tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -69,7 +70,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1798027449.2,
+  "updated_ts": 1798027452.3,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51323047665:36",
