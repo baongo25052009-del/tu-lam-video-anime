@@ -29,11 +29,10 @@
   "avg_ep_sec": 889.8,
   "eta_sec": 9938,
   "render_started_ts": 1798006061.8,
-  "message": "Đã khớp hình với lời 4/21 đoạn của tập 2.",
+  "message": "Đã khớp hình với lời 8/21 đoạn của tập 2.",
   "started_at": "13:06 23/12/2026",
   "updated_at": "13:36 23/12/2026",
   "logs": [
-    "[13:07:41] Đang đọc giọng Ngọc Huyền cho tập 1 (1/12)...",
     "[13:08:48] Đã đọc 12/69 cụm lời cho tập 1.",
     "[13:09:25] Đã đọc 24/69 cụm lời cho tập 1.",
     "[13:10:10] Đã đọc 36/69 cụm lời cho tập 1.",
@@ -72,7 +71,8 @@
     "[13:31:00] Đã đọc 36/46 cụm lời cho tập 2.",
     "[13:31:52] Đã đọc 46/46 cụm lời cho tập 2.",
     "[13:32:02] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
-    "[13:36:13] Đã khớp hình với lời 4/21 đoạn của tập 2."
+    "[13:36:13] Đã khớp hình với lời 4/21 đoạn của tập 2.",
+    "[13:36:50] Đã khớp hình với lời 8/21 đoạn của tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -84,7 +84,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1798007773.3,
+  "updated_ts": 1798007810.2,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51262236116:30",
