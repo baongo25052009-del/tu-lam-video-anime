@@ -1,49 +1,30 @@
 {
   "health": "degraded",
-  "headline": "Dịch vụ AI đang quá tải tạm thời (503) — giờ sớm nhất có thể thử lại: 22:38:32 23/12/2026.",
+  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "22:38 23/12/2026",
-  "checked_ts": 1798040277.3,
+  "checked_at": "05:45 24/12/2026",
+  "checked_ts": 1798065934.2,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
-  "llm_state": "overloaded",
+  "llm_state": "available",
   "llm_configured": true,
-  "llm_ready": false,
+  "llm_ready": true,
   "llm_providers": [
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {
-    "overloaded_503": 1,
-    "auth_401": 1
-  },
+  "llm_error_breakdown": {},
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "overloaded",
+      "state": "available",
       "models": {
         "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "overloaded",
-          "error_code": "overloaded_503",
-          "http_code": 503,
-          "retry_at_vn": "22:38:32 23/12/2026",
-          "source": "shared_cooldown"
-        }
-      }
-    },
-    "gemini#k2": {
-      "slot": "gemini#k2",
-      "key_fp": "62570371",
-      "state": "auth_error",
-      "models": {
-        "gemini:gemini-3.5-flash-lite#k2": {
-          "state": "auth_error",
-          "error_code": "auth_401",
-          "http_code": 400,
-          "reason_code": "API_KEY_INVALID",
-          "retry_at_vn": "",
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
           "source": "live_probe"
         }
       }
@@ -51,18 +32,9 @@
   },
   "llm_model_states": {
     "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "overloaded",
-      "error_code": "overloaded_503",
-      "http_code": 503,
-      "retry_at_vn": "22:38:32 23/12/2026",
-      "source": "shared_cooldown"
-    },
-    "gemini:gemini-3.5-flash-lite#k2": {
-      "state": "auth_error",
-      "error_code": "auth_401",
-      "http_code": 400,
-      "reason_code": "API_KEY_INVALID",
-      "retry_at_vn": "",
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
       "source": "live_probe"
     }
   },
@@ -77,24 +49,13 @@
       "had_whitespace": false,
       "had_quotes": false,
       "had_bearer_prefix": false
-    },
-    {
-      "slot": "gemini#k2",
-      "source_env": "GEMINI_BACKUP_KEY_1",
-      "key_fp": "62570371",
-      "key_kind": "unknown",
-      "format_ok": false,
-      "enabled": true,
-      "had_whitespace": false,
-      "had_quotes": false,
-      "had_bearer_prefix": false
     }
   ],
-  "llm_retry_at_ts": 1798040312.9,
-  "llm_retry_at_vn": "22:38:32 23/12/2026",
-  "earliest_retry_at_vn": "22:38:32 23/12/2026",
+  "llm_retry_at_ts": 0.0,
+  "llm_retry_at_vn": "",
+  "earliest_retry_at_vn": "",
   "scheduled_retry_at_vn": "",
-  "llm_detail": "Dịch vụ AI đang quá tải (503) — sớm nhất có thể thử lại sau 22:38:32 23/12/2026. · Lưu ý: khóa gemini#k2 lỗi xác thực/quyền. gemini:gemini-3.5-flash-lite#k2: HTTP 400 (API_KEY_INVALID)",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt.",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -110,8 +71,8 @@
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": false,
-      "waiting_until_vn": "22:38:32 23/12/2026",
-      "earliest_retry_at_vn": "22:38:32 23/12/2026",
+      "waiting_until_vn": "",
+      "earliest_retry_at_vn": "",
       "scheduled_retry_at_vn": "",
       "retries_used": 2,
       "retries_max": 2,
@@ -134,27 +95,27 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "51364425666",
+      "last_run_id": "51455733564",
       "error_class": "unknown",
       "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": false,
-      "waiting_until_vn": "22:38:32 23/12/2026",
-      "earliest_retry_at_vn": "22:38:32 23/12/2026",
+      "waiting_until_vn": "05:50 24/12/2026",
+      "earliest_retry_at_vn": "05:50 24/12/2026",
       "scheduled_retry_at_vn": "",
       "retries_used": 1,
       "retries_max": 2,
       "retries_exhausted": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51364425666",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51455733564",
       "anime": "Chitose Is in the Ramune Bottle",
       "percent": 25,
       "completed_eps": 0,
       "checkpoint_kind": "draft_only",
-      "run_id": "51364425666",
+      "run_id": "51455733564",
       "dismissed_run_id": "",
       "source_mode": "search",
-      "publish_mode": "preview"
+      "publish_mode": "private"
     }
   },
   "active_leases": [],
@@ -185,8 +146,7 @@
     }
   },
   "actions_taken": [
-    "Tạm chờ AI hồi phục trước khi chạy tiếp 'GNOSIA' trên Máy chủ 1 (ARM64) (trạng thái AI: overloaded, sớm nhất 22:38:32 23/12/2026, chưa đặt lịch chạy).",
-    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Chitose Is in the Ramune Bottle' trên Máy chủ 2 (x64) (trạng thái AI: overloaded, sớm nhất 22:38:32 23/12/2026, chưa đặt lịch chạy)."
+    "Đang trong thời gian chờ hạn mức AI cho 'Chitose Is in the Ramune Bottle' trên Máy chủ 2 (x64) (giờ sớm nhất 05:50 24/12/2026, chưa đặt lịch)."
   ],
   "audit_log": [
     {
