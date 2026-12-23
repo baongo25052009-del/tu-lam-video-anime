@@ -239,6 +239,27 @@ def evidence_sheet(source, windows, beat_no, folder, pool):
     return path
 
 
+def _as_strict_int(val):
+    """Accept exact int or clean ASCII integer string (never bool or float)."""
+    if type(val) is int:
+        return val
+    if isinstance(val, str):
+        s = val.strip()
+        if s.isdigit():
+            return int(s)
+    return None
+
+
+def _norm_phrase_id(raw_id, valid_keys):
+    """Normalize exact phrase ID (including optional leading 'B' echoed from prompt labels like 'B15.3')."""
+    key = str(raw_id or "").strip()
+    if key in valid_keys:
+        return key
+    if len(key) > 1 and key[0] in ("B", "b") and key[1:].strip() in valid_keys:
+        return key[1:].strip()
+    return ""
+
+
 def _continuous_picks(decision):
     """Several snapshots on one camera take are evidence for one continuous shot."""
     picks = decision.get("shots")
@@ -246,14 +267,19 @@ def _continuous_picks(decision):
         raise ValueError("Danh sách cảnh không hợp lệ.")
     groups = []
     for pick in picks:
-        if not isinstance(pick, dict) or type(pick.get("row")) is not int:
+        if not isinstance(pick, dict):
             raise ValueError("Mã cảnh không hợp lệ.")
-        if pick.get("focus") not in ("early", "middle", "late"):
+        row_num = _as_strict_int(pick.get("row"))
+        if row_num is None:
+            raise ValueError("Mã cảnh không hợp lệ.")
+        focus_val = str(pick.get("focus") or "").strip().lower()
+        if focus_val not in ("early", "middle", "late"):
             raise ValueError("Thiếu thời điểm hành động.")
-        if groups and groups[-1][0]["row"] == pick["row"]:
-            groups[-1].append(pick)
+        norm_pick = {"row": row_num, "focus": focus_val}
+        if groups and groups[-1][0]["row"] == row_num:
+            groups[-1].append(norm_pick)
         else:
-            groups.append([pick])
+            groups.append([norm_pick])
     result = []
     for group in groups:
         labels = {p["focus"] for p in group}
@@ -453,8 +479,9 @@ def _index_rows(response, entries):
     for row in response:
         if not isinstance(row, dict):
             continue
-        key = str(row.get("id", "")).strip()
-        if key not in limits or not isinstance(row.get("role"), str) or row["role"] not in ROLES:
+        key = _norm_phrase_id(row.get("id"), limits)
+        role = str(row.get("role") or "").strip().lower()
+        if not key or role not in ROLES:
             continue
         if not isinstance(row.get("visible"), str) or not row["visible"].strip():
             continue
@@ -466,12 +493,62 @@ def _index_rows(response, entries):
             continue
         if key in valid and valid[key]["shots"] != picks:
             conflicts.add(key)
-        peak = row.get("key_row")
-        if type(peak) is not int or peak not in {p["row"] for p in picks}:
+        peak = _as_strict_int(row.get("key_row"))
+        if peak is None or peak not in {p["row"] for p in picks}:
             peak = None
-        valid[key] = {**row, "id": key, "shots": picks, "key_row": peak,
-                      "support": row["support"] if isinstance(row.get("support"), list) else []}
+        raw_sup = row.get("support") if isinstance(row.get("support"), list) else []
+        sup_ints = [sv for sv in (_as_strict_int(x) for x in raw_sup) if sv is not None and 1 <= sv <= limits[key]]
+        mom = str(row.get("moment") or "").strip().lower() or row.get("moment")
+        valid[key] = {**row, "id": key, "role": role, "moment": mom, "shots": picks, "key_row": peak,
+                      "support": sup_ints}
     return {key:row for key,row in valid.items() if key not in conflicts}
+
+
+def _diagnose_dropped_rows(response, entries, requested, accepted_keys):
+    """Return compact diagnostic tags explaining why requested phrase IDs were not accepted."""
+    missing = sorted(requested - set(accepted_keys))
+    if not missing:
+        return ""
+    if isinstance(response, dict):
+        items = response.get("edits", [response])
+    else:
+        items = response
+    if not isinstance(items, list):
+        return f"non_list({type(response).__name__})"
+    limits = {f"{n}.{i}": len(windows) for n, _, phrases, windows in entries
+              for i in range(1, len(phrases)+1)}
+    by_key = {}
+    for row in items:
+        if not isinstance(row, dict):
+            continue
+        k = _norm_phrase_id(row.get("id"), limits)
+        if k:
+            by_key[k] = row
+    notes = []
+    for k in missing[:6]:
+        row = by_key.get(k)
+        if row is None:
+            notes.append(f"{k}=omitted")
+            continue
+        role = str(row.get("role") or "").strip().lower()
+        if role not in ROLES:
+            notes.append(f"{k}=bad_role({role[:16]})")
+            continue
+        if not isinstance(row.get("visible"), str) or not row["visible"].strip():
+            notes.append(f"{k}=no_visible")
+            continue
+        try:
+            picks = _continuous_picks(row)
+        except ValueError:
+            notes.append(f"{k}=bad_shots_fmt")
+            continue
+        if not picks:
+            notes.append(f"{k}=empty_shots")
+        elif any(not 1 <= p["row"] <= limits[k] for p in picks):
+            notes.append(f"{k}=row_oob(max={limits[k]})")
+        else:
+            notes.append(f"{k}=conflict")
+    return ", ".join(notes)
 
 
 def _keys(entry):
@@ -656,7 +733,12 @@ def _timed_dialogue(subs, windows, phrases, keys, budget=1100):
 
 
 class _SceneProgress:
-    """Small, revalidated per-beat decisions, portable across ephemeral runners."""
+    """Small, revalidated per-beat decisions, portable across ephemeral runners.
+
+    Keys depend strictly on (source signature, beat text/clips, candidate windows),
+    NOT volatile neural-TTS audio_dur. On restore, every saved decision is still
+    strictly re-validated and re-timed against the current run's audio durations.
+    """
     def __init__(self, path, signature):
         self.path = path
         self.signature = signature
@@ -670,21 +752,56 @@ class _SceneProgress:
             pass
 
     @staticmethod
-    def key(entry, timed):
-        payload = [entry, {k: timed[k]["audio_dur"] for k in _keys(entry)}]
-        return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+    def _win_sig(windows):
+        return [[round(float(a), 3), round(float(b), 3)] for a, b in (windows or [])]
+
+    @classmethod
+    def key(cls, entry, timed=None):
+        n, beat, phrases, windows = entry
+        payload = [int(n), beat.get("text", ""), beat.get("clips", []), list(phrases), cls._win_sig(windows)]
+        return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+    @staticmethod
+    def _chosen_fits_timed(chosen, entry, timed):
+        """Strictly verify saved verified_insert/expanded_vision clips still cover current TTS durations."""
+        keys = _keys(entry)
+        if not isinstance(chosen, list) or len(chosen) != len(keys):
+            return False
+        used_end = -1.0
+        is_intro = bool(entry[1].get("is_intro"))
+        for row, k in zip(chosen, keys):
+            if not isinstance(row, dict) or row.get("phrase_id") != k or k not in timed:
+                return False
+            clips = row.get("clips") or []
+            if not clips:
+                return False
+            total = 0.0
+            for c in clips:
+                a, b = float(c.get("start", 0.0)), float(c.get("end", 0.0))
+                if b <= a or (a < used_end - 0.001 and not is_intro):
+                    return False
+                used_end = b
+                total += b - a
+            dur = float(timed[k]["audio_dur"]) + 0.10
+            if total < dur * 0.74 - 1e-6:
+                return False
+        return True
 
     def restore(self, entry, timed):
-        records = self.rows.get(self.key(entry, timed))
-        if isinstance(records, list):
+        item = self.rows.get(self.key(entry, timed))
+        if isinstance(item, list):
             try:
-                return decode_edit({"edits": records}, [entry], timed)
+                return decode_edit({"edits": item}, [entry], timed)
             except (ValueError, TypeError, KeyError, IndexError, AttributeError, OverflowError):
-                pass
+                return None
+        if isinstance(item, dict) and item.get("kind") == "chosen":
+            if item.get("windows") == self._win_sig(entry[3]):
+                chosen = item.get("chosen")
+                if self._chosen_fits_timed(chosen, entry, timed):
+                    return [dict(r) for r in chosen]
         return None
 
-    def save(self, entry, timed, records):
-        self.rows[self.key(entry, timed)] = records
+    def _flush(self):
         tmp = self.path.with_suffix(".json.tmp")
         try:
             tmp.write_text(json.dumps({"signature": self.signature, "rows": self.rows},
@@ -692,6 +809,20 @@ class _SceneProgress:
             tmp.replace(self.path)
         except OSError as exc:
             print(f"[SCENE_RESUME] Không lưu được tiến độ ({type(exc).__name__})", flush=True)
+
+    def save(self, entry, timed, records):
+        self.rows[self.key(entry, timed)] = records
+        self._flush()
+
+    def save_chosen(self, entry, chosen):
+        if any(b.get("match_method") in ("context", "tightened_evidence") for b in chosen):
+            return
+        self.rows[self.key(entry)] = {
+            "kind": "chosen",
+            "windows": self._win_sig(entry[3]),
+            "chosen": chosen,
+        }
+        self._flush()
 
 
 def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *, sb=None, min_lo: float = 0.0, resynth_beat=None, cuts=None, memo=None):
@@ -743,8 +874,10 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
                     memo.save(entry, timed, records)
             except ValueError as exc:
                 problems[n] = str(exc)
+        diag = _diagnose_dropped_rows(raw, pending, requested, incoming.keys())
+        diag_part = f" ({diag})" if diag else ""
         print(f"[SCENE_IDS] Lần {attempt+1}: nhận {len(requested & incoming.keys())}/{len(requested)} mã,"
-              f" đã khớp {len(finished)}/{len(entries)} đoạn.", flush=True)
+              f" đã khớp {len(finished)}/{len(entries)} đoạn.{diag_part}", flush=True)
         if len(finished) == len(entries):
             break
     running_lo = float(min_lo)
@@ -772,7 +905,13 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
             exp_sheet_path = sheets.get(n)
             if sb is not None and source is not None and Path(source).is_file():
                 exp_wins = _expanded_event_windows(sb, n, beat, cuts or [], min_lo=running_lo)
-                if exp_wins and sum(b - a for a, b in exp_wins) > sum(b - a for a, b in windows) + 0.5:
+                has_new_angles = bool(
+                    exp_wins and (
+                        sum(b - a for a, b in exp_wins) > sum(b - a for a, b in windows) + 0.3
+                        or (len(exp_wins) > len(windows) and sum(b - a for a, b in exp_wins) >= sum(b - a for a, b in windows) - 0.1)
+                    )
+                )
+                if has_new_angles:
                     try:
                         exp_sheet_path = evidence_sheet(source, exp_wins, f"{n}_exp", folder, pool)
                         exp_entry = (n, {**beat, "clips": [{"start": a, "end": b} for a, b in exp_wins]}, phrases, exp_wins)
@@ -795,6 +934,8 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
                             for f_row in fitted_exp:
                                 f_row["match_method"] = "expanded_vision"
                             finished[n] = fitted_exp
+                            if memo is not None:
+                                memo.save_chosen(entry, fitted_exp)
                             print(
                                 f"[SCENE_EXPAND] Đoạn {n}: đã chọn thêm góc quay sau khi kiểm tra hình ({len(exp_wins)} hàng).",
                                 flush=True,
@@ -879,6 +1020,7 @@ def _verify_rescue_shots(chosen, router, source, folder, pool, subs):
     approved = {}
     for start in range(0, len(pending), 4):
         batch = pending[start:start+4]
+        batch_keys = {b["phrase_id"] for b in batch}
         notes, sheets = [], []
         for b in batch:
             key = b["phrase_id"]
@@ -892,7 +1034,7 @@ gồm ba ảnh theo thứ tự thời gian. Chỉ đánh dấu matches=true nế
 Không suy từ lời thoại thay cho hình. Nếu thiếu hình, sai thứ tự, mờ, khác sự việc hay không chắc, trả false.
 Ghi visible là chi tiết cụ thể mắt thấy, không chép lại câu kể. rows phải liệt kê các hàng đã kiểm tra từ 1.
 key_row là hàng quan trọng nhất. focus là early/middle/late. role là action/reaction/dialogue/setting/detail.
-moment là impact/reveal/emotion/comedy/normal. Trả JSON theo mẫu, giữ nguyên mã từng cụm:
+moment là impact/reveal/emotion/comedy/normal. Trả JSON theo mẫu, giữ nguyên mã cụm (không kèm chữ B ở id):
 {"checks":[{"id":"1.1","matches":true,"rows":[1,2],"visible":"...","key_row":2,"focus":"middle","role":"action","moment":"impact"}]}
 """ + "\n".join(notes)
         raw, _ = router.generate_json(prompt, images=sheets, high_iq=True)
@@ -901,28 +1043,46 @@ moment là impact/reveal/emotion/comedy/normal. Trả JSON theo mẫu, giữ ngu
             checks = []
         for b in batch:
             key = b["phrase_id"]
-            records = [r for r in checks if isinstance(r, dict) and r.get("id") == key]
+            records = [r for r in checks if isinstance(r, dict) and _norm_phrase_id(r.get("id"), batch_keys) == key]
             check = records[0] if len(records) == 1 else {}
-            seen, peak = check.get("rows"), check.get("key_row")
+            raw_seen = check.get("rows")
+            seen = [_as_strict_int(i) for i in raw_seen] if isinstance(raw_seen, list) else None
+            peak = _as_strict_int(check.get("key_row"))
+            role = str(check.get("role") or "").strip().lower()
+            focus_lbl = str(check.get("focus") or "").strip().lower()
+            moment_lbl = str(check.get("moment") or "").strip().lower()
             visible = check.get("visible")
             anchors = {"early": .16, "middle": .50, "late": .84}
-            if (check.get("matches") is not True or seen != list(range(1, len(b["clips"])+1))
-                    or not all(type(i) is int for i in seen) or type(peak) is not int or peak not in seen
-                    or check.get("role") not in tuple(ROLES) or check.get("focus") not in tuple(anchors)
-                    or check.get("moment") not in ("impact", "emotion", "reveal", "comedy", "normal")
-                    or not isinstance(visible, str) or len(visible.strip()) < 8
-                    or visible.strip().casefold() == b["text"].strip().casefold()):
-                raise LLMUnavailableError(
+            reject_why = ""
+            if check.get("matches") is not True:
+                reject_why = f"matches={check.get('matches')!r}"
+            elif seen != list(range(1, len(b["clips"])+1)):
+                reject_why = f"rows={raw_seen!r} != 1..{len(b['clips'])}"
+            elif peak is None or peak not in seen:
+                reject_why = f"key_row={check.get('key_row')!r}"
+            elif role not in tuple(ROLES):
+                reject_why = f"role={role!r}"
+            elif focus_lbl not in tuple(anchors):
+                reject_why = f"focus={focus_lbl!r}"
+            elif moment_lbl not in ("impact", "emotion", "reveal", "comedy", "normal"):
+                reject_why = f"moment={moment_lbl!r}"
+            elif not isinstance(visible, str) or len(visible.strip()) < 8 or visible.strip().casefold() == b["text"].strip().casefold():
+                reject_why = "visible_invalid"
+            if reject_why:
+                print(f"[SCENE_VERIFY_REJECT] cụm {key}: {reject_why}", flush=True)
+                err = LLMUnavailableError(
                     f"Chưa xác nhận hình cho cụm {key}. Đã giữ lời và các cảnh khớp trước đó.",
                     state="unverified", retry_after_sec=300)
+                err.failed_phrase_id = key
+                raise err
             clips = [dict(c) for c in b["clips"]]
             for i, clip in enumerate(clips, 1):
                 clip["key_shot"] = i == peak
                 if i == peak:
                     clip.pop("support_only", None)
-                    clip["focus"] = clip["start"] + (clip["end"]-clip["start"])*anchors[check["focus"]]
+                    clip["focus"] = clip["start"] + (clip["end"]-clip["start"])*anchors[focus_lbl]
             approved[key] = {**b, "clips": clips, "match_method": "verified_insert",
-                             "edit_role": check["role"], "visual_evidence": visible.strip(), "moment": check["moment"]}
+                             "edit_role": role, "visual_evidence": visible.strip(), "moment": moment_lbl}
     return [approved.get(b["phrase_id"], b) for b in chosen]
 
 
@@ -930,22 +1090,45 @@ def match_storyboard(router, sb, source, work_dir, subs, timed, progress=None, *
     from local_vision import source_signature
     ep_num = int(sb.get("episode") or 0)
     src_sig = source_signature(source, ep_num, EDIT_VERSION)
+    # Keep progress signature independent of stochastic neural-TTS audio_dur so [SCENE_RESUME]
+    # reliably restores already-matched beats across ephemeral runners while still strictly
+    # re-validating durations via decode_edit() on restore.
     signature = hashlib.sha256(json.dumps([PACE_VERSION, "row-dialogue-v2", PRODUCTION_MODEL, EDIT_VERSION, src_sig, subs,
-                                          sb["beats"], {k: v["audio_dur"] for k, v in timed.items()}],
+                                          sb["beats"]],
                                          sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:20]
     memo = _SceneProgress(work_dir / "scene_progress.json", signature)
     folder = work_dir / "scene_evidence" / signature
     folder.mkdir(parents=True, exist_ok=True)
     if progress:
         progress(0, len(sb["beats"]))
+    # Reuse src_sig-verified camera_cuts.json from draft cache to skip redundant 2-min scdet scan
+    shared_cuts_path = work_dir / "camera_cuts.json"
     cuts_path = folder / "cuts.json"
-    if cuts_path.exists():
-        cuts = json.loads(cuts_path.read_text())
-    else:
+    cuts = None
+    if shared_cuts_path.is_file():
+        try:
+            saved_cuts = json.loads(shared_cuts_path.read_text(encoding="utf-8"))
+            if isinstance(saved_cuts, dict) and saved_cuts.get("src_sig") == src_sig and isinstance(saved_cuts.get("cuts"), list):
+                cuts = [float(x) for x in saved_cuts["cuts"]]
+        except (OSError, ValueError, TypeError):
+            cuts = None
+    if cuts is None and cuts_path.exists():
+        try:
+            cuts = [float(x) for x in json.loads(cuts_path.read_text(encoding="utf-8"))]
+        except (OSError, ValueError, TypeError):
+            cuts = None
+    if cuts is None:
         cuts = camera_cuts(source)
-        cuts_path.write_text(json.dumps(cuts))
+        cuts_path.write_text(json.dumps(cuts), encoding="utf-8")
+        try:
+            tmp_c = shared_cuts_path.with_suffix(".json.tmp")
+            tmp_c.write_text(json.dumps({"src_sig": src_sig, "cuts": cuts}), encoding="utf-8")
+            tmp_c.replace(shared_cuts_path)
+        except OSError:
+            pass
     edited = []
     committed_end = 0.0
+    rewritten_beats: set[int] = set()
     with ThreadPoolExecutor(max_workers=2) as pool:
         for start in range(0, len(sb["beats"]), 4):
             entries = [(n, beat, narration_phrases(beat["text"]),
@@ -977,7 +1160,94 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                 )
             if any(b.get("match_method") in ("context", "tightened_evidence") for b in chosen):
                 cache.unlink(missing_ok=True)
-                chosen = _verify_rescue_shots(chosen, router, source, folder, pool, subs)
+                while True:
+                    try:
+                        chosen = _verify_rescue_shots(chosen, router, source, folder, pool, subs)
+                        break
+                    except LLMUnavailableError as ver_exc:
+                        failed_pid = str(getattr(ver_exc, "failed_phrase_id", "") or "")
+                        bad_n = int(failed_pid.split(".")[0]) if failed_pid and failed_pid.split(".")[0].isdigit() else 0
+                        if (ver_exc.state != "unverified" or resynth_beat is None
+                                or bad_n <= 0 or bad_n in rewritten_beats):
+                            raise
+                        entry_map = {e[0]: e for e in entries}
+                        if bad_n not in entry_map:
+                            raise
+                        rewritten_beats.add(bad_n)
+                        _, bad_beat, _, bad_wins = entry_map[bad_n]
+                        # Compute exact safe lower bound right after previous beat in this batch
+                        prev_end = committed_end
+                        for b_item in chosen:
+                            b_pid = str(b_item.get("phrase_id") or "")
+                            b_num = int(b_pid.split(".")[0]) if b_pid.split(".")[0].isdigit() else 0
+                            if b_num < bad_n and not (b_item.get("flashback") or b_item.get("is_intro")):
+                                prev_end = max(prev_end, max((float(c["end"]) for c in b_item.get("clips") or []), default=prev_end) + 0.05)
+                        avail_spans = _available_event_spans(sb, bad_n, bad_beat, min_lo=prev_end)
+                        if not avail_spans:
+                            avail_spans = list(bad_wins)
+                        avail_sec = sum(b - a for a, b in avail_spans)
+                        if not avail_spans or avail_sec < 1.2:
+                            raise
+                        ev_wins = candidate_windows([{"start": a, "end": b} for a, b in avail_spans], cuts or [], max_rows=10) or avail_spans
+                        ev_sheet = evidence_sheet(source, ev_wins, f"{bad_n}_rew", folder, pool)
+                        target_sec = min(max(2.2, avail_sec * 0.72), max(2.2, avail_sec / 0.86 - 0.15))
+                        max_words = max(8, int(target_sec * 3.4))
+                        try:
+                            res = resynth_beat(bad_n, bad_beat, ev_wins, target_sec, max_words, subs, evidence_img=ev_sheet)
+                        except TypeError:
+                            res = resynth_beat(bad_n, bad_beat, ev_wins, target_sec, max_words, subs)
+                        if not res or not res[0] or not res[1]:
+                            raise
+                        new_phrases, new_timed_rows = res
+                        for k in [k for k in list(timed.keys()) if k.startswith(f"{bad_n}.")]:
+                            del timed[k]
+                        for row_t in new_timed_rows:
+                            timed[row_t["phrase_id"]] = row_t
+                        rewritten_beat = {
+                            **bad_beat,
+                            "text": " ".join(new_phrases),
+                            "clips": [{"start": a, "end": b} for a, b in ev_wins],
+                            "beat_rewritten_for_footage": True,
+                        }
+                        rew_entry = (bad_n, rewritten_beat, new_phrases, ev_wins)
+                        print(
+                            f"[SCENE_REWRITE_VERIFY] Cụm {failed_pid} không khớp hình -> "
+                            f"viết lại & đọc lại riêng đoạn {bad_n} từ ảnh nguồn ({len(new_phrases)} cụm) rồi xác minh lại.",
+                            flush=True,
+                        )
+                        rew_chosen, provider = _choose_batch(
+                            router, [rew_entry], source, folder, pool, subs, timed, prompt,
+                            sb=sb, min_lo=prev_end, resynth_beat=None, cuts=cuts, memo=None,
+                        )
+                        for rc in rew_chosen:
+                            rc["beat_rewritten_for_footage"] = True
+                        # Replace ONLY bad_n's phrases inside chosen and re-verify strictly!
+                        rebuilt = []
+                        inserted = False
+                        for b_item in chosen:
+                            b_pid = str(b_item.get("phrase_id") or "")
+                            b_num = int(b_pid.split(".")[0]) if b_pid.split(".")[0].isdigit() else 0
+                            if b_num == bad_n:
+                                if not inserted:
+                                    rebuilt.extend(rew_chosen)
+                                    inserted = True
+                            else:
+                                rebuilt.append(b_item)
+                        if not inserted:
+                            rebuilt.extend(rew_chosen)
+                        chosen = rebuilt
+            # Save every verified beat into scene_progress.json so no verified work is ever lost on pause
+            by_beat = {}
+            for b_item in chosen:
+                b_pid = str(b_item.get("phrase_id") or "")
+                b_num = int(b_pid.split(".")[0]) if b_pid.split(".")[0].isdigit() else 0
+                if b_num > 0:
+                    by_beat.setdefault(b_num, []).append(b_item)
+            for entry in entries:
+                b_list = by_beat.get(entry[0])
+                if b_list and not any(b.get("beat_rewritten_for_footage") for b in b_list):
+                    if memo.key(entry) not in memo.rows:
+                        memo.save_chosen(entry, b_list)
             if not cache.exists() and not any(b.get("beat_rewritten_for_footage") for b in chosen):
                 tmp = cache.with_suffix(".tmp")
                 tmp.write_text(json.dumps({"chosen":chosen}, ensure_ascii=False))

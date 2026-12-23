@@ -241,6 +241,7 @@ _WORK_SYNC_FILES = (
     "storyboard_context.json",
     "subs.json",
     "segment_analysis.json",
+    "camera_cuts.json",
     "ep_metrics.json",
     "audio_audit.json",
     "frame_alignment.json",
@@ -254,6 +255,7 @@ _DRAFT_SYNC_FILES = (
     "storyboard_context.json",
     "subs.json",
     "segment_analysis.json",
+    "camera_cuts.json",
     "ep_metrics.json",
 )
 

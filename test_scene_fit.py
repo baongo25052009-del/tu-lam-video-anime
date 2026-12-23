@@ -169,5 +169,142 @@ class InsertReviewTests(unittest.TestCase):
         self.assertTrue(out[0]["clips"][0]["key_shot"])
 
 
+class ChojoResumeAndVerifyTests(unittest.TestCase):
+    def test_scene_resume_survives_tts_duration_drift_and_revalidates_strictly(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        import scene_editor as se
+
+        with tempfile.TemporaryDirectory() as td:
+            work = Path(td)
+            src = work / "ep01.mkv"
+            src.write_bytes(b"0" * 4096)
+            sb = {
+                "episode": 1,
+                "source_duration": 30.0,
+                "beats": [
+                    {"text": "Chojo vung tay phá tan máy móc.", "clips": [{"start": 1.0, "end": 7.0}]},
+                ],
+            }
+            calls = []
+
+            class FakeRouter:
+                def generate_json(self, prompt, images, high_iq):
+                    calls.append(prompt)
+                    return {
+                        "edits": [{
+                            "id": "B1.1", "role": "Action", "visible": "Chojo giơ tay làm nổ cỗ máy.",
+                            "key_row": "1", "moment": "Impact",
+                            "shots": [{"row": "1", "focus": "Middle"}], "support": [],
+                        }]
+                    }, "fake-gemini"
+
+            with patch.object(se, "evidence_sheet", return_value=work / "ev.jpg"), \
+                 patch.object(se, "camera_cuts", return_value=[1.0, 7.0]) as cuts_mock:
+                # Run 1: audio_dur = 2.40s -> matches via Gemini, writes scene_progress.json + camera_cuts.json
+                timed1 = {"1.1": {"audio_dur": 2.40, "audio_start": 0.0, "audio_end": 2.40}}
+                out1 = se.match_storyboard(FakeRouter(), sb, src, work, [], timed1)
+                self.assertEqual(len(calls), 1)
+                self.assertEqual(cuts_mock.call_count, 1)
+                self.assertEqual(out1["beats"][0]["phrase_id"], "1.1")
+                self.assertTrue((work / "camera_cuts.json").is_file())
+
+                # Run 2 (fresh runner with ONLY draft files: scene_progress.json + camera_cuts.json,
+                # NO scene_evidence folder, and VieNeu-TTS audio_dur drifted by +0.25s!)
+                for p in (work / "scene_evidence").glob("*"):
+                    if p.is_dir():
+                        import shutil
+                        shutil.rmtree(p)
+                timed2 = {"1.1": {"audio_dur": 2.65, "audio_start": 0.0, "audio_end": 2.65}}
+                out2 = se.match_storyboard(FakeRouter(), sb, src, work, [], timed2)
+                # ZERO new Gemini calls AND ZERO new camera_cuts scans!
+                self.assertEqual(len(calls), 1, "Expected [SCENE_RESUME] to reuse beat 1 without calling Gemini again")
+                self.assertEqual(cuts_mock.call_count, 1, "Expected camera_cuts.json reuse without re-running scdet")
+                self.assertEqual(out2["beats"][0]["clips"], out1["beats"][0]["clips"])
+
+                # Run 3: if TTS duration grows so large that saved 6s clip violates 0.74 floor (10s * 0.74 = 7.4s > 6s),
+                # restore MUST reject and re-query rather than silently accepting too-short footage!
+                timed3 = {"1.1": {"audio_dur": 10.0, "audio_start": 0.0, "audio_end": 10.0}}
+                memo = se._SceneProgress(work / "scene_progress.json",
+                                         se.json.loads((work / "scene_progress.json").read_text())["signature"])
+                entry3 = (1, sb["beats"][0], ["Chojo vung tay phá tan máy móc."], [(1.0, 7.0)])
+                self.assertIsNone(memo.restore(entry3, timed3))
+
+    def test_verify_rescue_accepts_b_prefix_and_rewrites_on_true_mismatch(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        import scene_editor as se
+
+        with tempfile.TemporaryDirectory() as td:
+            work = Path(td)
+            src = work / "ep01.mkv"
+            src.write_bytes(b"1" * 4096)
+
+            # Part A: B-prefix in verify response ("B15.3") + string row/key_row accepted strictly
+            row = dict(phrase_id="15.3", text="Hắn cười khẩy rồi bước ra.", match_method="context",
+                       clips=[dict(start=1.0, end=4.0, focus=2.5)])
+
+            class BPrefixRouter:
+                def generate_json(self, prompt, images, high_iq):
+                    return {"checks": [{
+                        "id": "B15.3", "matches": True, "rows": ["1"], "key_row": "1",
+                        "role": "Reaction", "focus": "Late", "moment": "Comedy",
+                        "visible": "Cảnh sát trưởng nhếch mép cười rồi quay lưng đi.",
+                    }]}, "fake"
+
+            with patch.object(se, "evidence_sheet", return_value=work / "ev.jpg"):
+                res = se._verify_rescue_shots([row], BPrefixRouter(), src, work, None, [])
+            self.assertEqual(res[0]["match_method"], "verified_insert")
+            self.assertEqual(res[0]["edit_role"], "reaction")
+
+            # Part B: Genuine mismatch (matches=False on 1.1) triggers visual-grounded resynth_beat + strict re-match
+            sb = {
+                "episode": 1,
+                "source_duration": 20.0,
+                "beats": [
+                    {"text": "Chi tiết không có trong ảnh.", "clips": [{"start": 1.0, "end": 6.0}]},
+                ],
+            }
+            timed = {"1.1": {"audio_dur": 2.5, "audio_start": 0.0, "audio_end": 2.5}}
+            rewrote = []
+
+            def fake_resynth(n, beat, spans, target_sec, max_words, subs, evidence_img=None):
+                rewrote.append((n, evidence_img))
+                txt = "Cảnh sát Chojo đứng khoanh tay nhìn bảng truy nã."
+                return [txt], [{"phrase_id": f"{n}.1", "text": txt, "audio_dur": 2.3, "audio_start": 0.0, "audio_end": 2.3}]
+
+            stage = {"verify_seen": 0, "rewritten": False}
+
+            class MismatchThenMatchRouter:
+                def generate_json(self, prompt, images, high_iq):
+                    if '"checks"' in prompt:
+                        stage["verify_seen"] += 1
+                        return {"checks": [{
+                            "id": "1.1", "matches": False, "rows": [1], "key_row": 1,
+                            "role": "setting", "focus": "middle", "moment": "normal",
+                            "visible": "Trong ảnh chỉ có Chojo nhìn bảng truy nã.",
+                        }]}, "fake"
+                    if not rewrote:
+                        return {"edits": [{"id": "1.1", "role": "action", "visible": "Không khớp", "shots": []}]}, "fake"
+                    # After visual-grounded rewrite, strict _choose_batch matches row 2 (1.0-6.0s) cleanly on attempt 1!
+                    return {"edits": [{
+                        "id": "1.1", "role": "reaction", "visible": "Chojo đứng khoanh tay nhìn bảng truy nã.",
+                        "key_row": 2, "moment": "comedy", "shots": [{"row": 2, "focus": "middle"}], "support": [],
+                    }]}, "fake"
+
+            with patch.object(se, "evidence_sheet", return_value=work / "ev.jpg"), \
+                 patch.object(se, "camera_cuts", return_value=[1.0, 6.0]):
+                matched = se.match_storyboard(
+                    MismatchThenMatchRouter(), sb, src, work, [], timed, resynth_beat=fake_resynth,
+                )
+            self.assertEqual(stage["verify_seen"], 1)
+            self.assertEqual(len(rewrote), 1)
+            self.assertEqual(rewrote[0][0], 1)
+            self.assertTrue(matched["beats"][0].get("beat_rewritten_for_footage"))
+            self.assertIn("khoanh tay", matched["beats"][0]["text"])
+
+
 if __name__ == "__main__":
     unittest.main()
