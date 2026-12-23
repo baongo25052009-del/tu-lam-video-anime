@@ -1,12 +1,12 @@
 {
   "status": "running",
-  "phase": "verifying_cache",
+  "phase": "rendering",
   "run_id": "51315335233",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
-  "current_ep": 1,
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
+  "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 1,
   "newly_built_eps": 0,
@@ -25,13 +25,13 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 25,
+  "percent": 28,
   "avg_ep_sec": null,
   "eta_sec": null,
-  "render_started_ts": null,
-  "message": "Đang xác minh mốc lưu tập 1 bằng ffprobe (1/12)...",
+  "render_started_ts": 1798024074.6,
+  "message": "Đang đọc giọng Ngọc Huyền cho tập 2 (2/12)...",
   "started_at": "17:59 23/12/2026",
-  "updated_at": "18:06 23/12/2026",
+  "updated_at": "18:07 23/12/2026",
   "logs": [
     "[17:59:53] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[17:59:54] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -40,7 +40,8 @@
     "[18:01:23] Đã tải xong tập 3 (1367 MB) — nguồn sẵn sàng 3/12 tập.",
     "[18:06:51] Đã tải xong tập 2 (344 MB) — nguồn sẵn sàng 4/12 tập.",
     "[18:06:52] Đã sẵn sàng nguồn 4/12 tập (đã xong 1 tập từ mốc lưu).",
-    "[18:06:55] Đang xác minh mốc lưu tập 1 bằng ffprobe (1/12)..."
+    "[18:06:55] Đang xác minh mốc lưu tập 1 bằng ffprobe (1/12)...",
+    "[18:07:54] Đang đọc giọng Ngọc Huyền cho tập 2 (2/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -52,7 +53,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1798024015.1,
+  "updated_ts": 1798024074.6,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51315335233:33",
@@ -64,5 +65,32 @@
   "legacy_cache_prefix": "akame-c2-8e5b793d511c-",
   "legacy_cache_prefix_all": "akame-c2-a4dafdb7035c-",
   "remake_of_marker": "bff6b8ba7e43f0508efdb",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "qa_summary": {
+    "checked_eps": 1,
+    "all_passed": true,
+    "per_episode": [
+      {
+        "ep": 1,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      }
+    ],
+    "audio_state": "passed_no_asr",
+    "visual_state": "passed",
+    "vision_state": "passed",
+    "asr_ran": false,
+    "asr_ran_eps": 0,
+    "asr_status": "not_run",
+    "narration_passed": true,
+    "last_error": ""
+  },
+  "checkpoint_kind": "episodes",
+  "checkpoint_local_ready": true,
+  "checkpoint_verified": false
 }
