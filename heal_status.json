@@ -1,9 +1,9 @@
 {
   "health": "degraded",
-  "headline": "Dịch vụ AI đang quá tải tạm thời (503) — giờ sớm nhất có thể thử lại: 14:00:25 23/12/2026.",
+  "headline": "Dịch vụ AI đang quá tải tạm thời (503) — giờ sớm nhất có thể thử lại: 17:55:05 23/12/2026.",
   "policy": "private_only_test",
-  "checked_at": "13:59 23/12/2026",
-  "checked_ts": 1798009163.4,
+  "checked_at": "17:55 23/12/2026",
+  "checked_ts": 1798023296.7,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -27,9 +27,8 @@
           "state": "overloaded",
           "error_code": "overloaded_503",
           "http_code": 503,
-          "reason_code": "UNAVAILABLE",
-          "retry_at_vn": "14:00:25 23/12/2026",
-          "source": "live_probe"
+          "retry_at_vn": "17:55:05 23/12/2026",
+          "source": "shared_cooldown"
         }
       }
     }
@@ -39,9 +38,8 @@
       "state": "overloaded",
       "error_code": "overloaded_503",
       "http_code": 503,
-      "reason_code": "UNAVAILABLE",
-      "retry_at_vn": "14:00:25 23/12/2026",
-      "source": "live_probe"
+      "retry_at_vn": "17:55:05 23/12/2026",
+      "source": "shared_cooldown"
     }
   },
   "llm_key_hygiene": [
@@ -57,23 +55,23 @@
       "had_bearer_prefix": false
     }
   ],
-  "llm_retry_at_ts": 1798009225.9,
-  "llm_retry_at_vn": "14:00:25 23/12/2026",
-  "earliest_retry_at_vn": "14:00:25 23/12/2026",
+  "llm_retry_at_ts": 1798023305.1,
+  "llm_retry_at_vn": "17:55:05 23/12/2026",
+  "earliest_retry_at_vn": "17:55:05 23/12/2026",
   "scheduled_retry_at_vn": "",
-  "llm_detail": "Dịch vụ AI đang quá tải (503) — sớm nhất có thể thử lại sau 14:00:25 23/12/2026. gemini:gemini-3.5-flash-lite#k1: HTTP 503 (UNAVAILABLE)",
+  "llm_detail": "Dịch vụ AI đang quá tải (503) — sớm nhất có thể thử lại sau 17:55:05 23/12/2026.",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "error",
+      "status": "running",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 0,
-      "last_conclusion": "failure",
-      "last_run_id": "51257954149",
-      "error_class": "unknown",
-      "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
+      "active_runs": 1,
+      "last_conclusion": "in_progress",
+      "last_run_id": "51311694983",
+      "error_class": "none",
+      "error_summary": "Không có lỗi",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": false,
@@ -83,12 +81,12 @@
       "retries_used": 0,
       "retries_max": 2,
       "retries_exhausted": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51257954149",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51311694983",
       "anime": "GNOSIA",
-      "percent": 23,
+      "percent": 21,
       "completed_eps": 0,
       "checkpoint_kind": "none",
-      "run_id": "51257954149",
+      "run_id": "51311694983",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private"
@@ -101,24 +99,24 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "51262236116",
+      "last_run_id": "51311586480",
       "error_class": "llm_503",
       "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": true,
-      "waiting_until_vn": "14:00:25 23/12/2026",
-      "earliest_retry_at_vn": "14:00:25 23/12/2026",
+      "waiting_until_vn": "17:55:05 23/12/2026",
+      "earliest_retry_at_vn": "17:55:05 23/12/2026",
       "scheduled_retry_at_vn": "",
-      "retries_used": 1,
+      "retries_used": 0,
       "retries_max": 2,
       "retries_exhausted": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51262236116",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51311586480",
       "anime": "Super Psychic Policeman Chojo",
-      "percent": 29,
+      "percent": 30,
       "completed_eps": 1,
       "checkpoint_kind": "episodes",
-      "run_id": "51262236116",
+      "run_id": "51311586480",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
@@ -148,12 +146,25 @@
       }
     }
   },
-  "active_leases": [],
+  "active_leases": [
+    {
+      "lease_id": "s1:51311694983:32",
+      "series_key": "anilist:185116",
+      "anime": "GNOSIA",
+      "server_id": "s1",
+      "server": "s1",
+      "owner_run_id": "51311694983",
+      "run_id": "51311694983",
+      "ep_start": 1,
+      "ep_end": 21,
+      "expires_at": 1798025792.146
+    }
+  ],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 0,
+      "active_leases": 1,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
@@ -176,7 +187,7 @@
     }
   },
   "actions_taken": [
-    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Super Psychic Policeman Chojo' trên Máy chủ 2 (x64) (trạng thái AI: overloaded, sớm nhất 14:00:25 23/12/2026, chưa đặt lịch chạy)."
+    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Super Psychic Policeman Chojo' trên Máy chủ 2 (x64) (trạng thái AI: overloaded, sớm nhất 17:55:05 23/12/2026, chưa đặt lịch chạy)."
   ],
   "audit_log": [
     {
