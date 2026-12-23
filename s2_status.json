@@ -24,12 +24,12 @@
   "downloaded_eps": 4,
   "series_total_eps": 12,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 29,
   "avg_ep_sec": 889.8,
   "eta_sec": 9938,
   "render_started_ts": 1798006061.8,
-  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 2 — đã dựng 1/12 tập. Giờ sớm nhất có thể thử lại: 13:39:23 23/12/2026.",
+  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 2 — đã dựng 1/12 tập. Giờ sớm nhất có thể thử lại: 13:39:23 23/12/2026. • Mốc lưu — Đã xác nhận lưu 1 tập hoàn chỉnh trên máy chủ.",
   "started_at": "13:06 23/12/2026",
   "updated_at": "13:38 23/12/2026",
   "logs": [
@@ -84,7 +84,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1798007905.0,
+  "updated_ts": 1798007915.1,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51262236116:30",
@@ -141,7 +141,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "draft_local_ready": true,
   "pause_reason": "overloaded",
   "llm_state": "overloaded",
@@ -166,5 +166,8 @@
     10,
     11,
     12
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
