@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798003719.1,
-  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 1 — đã dựng 0/12 tập. Giờ sớm nhất có thể thử lại: 12:42:26 23/12/2026.",
+  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 1 — đã dựng 0/12 tập. Giờ sớm nhất có thể thử lại: 12:42:26 23/12/2026. • Mốc lưu — Chỉ lưu bản nháp (0 tập hoàn chỉnh) trên máy chủ.",
   "started_at": "12:27 23/12/2026",
   "updated_at": "12:37 23/12/2026",
   "logs": [
@@ -56,7 +56,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798004247.0,
+  "updated_ts": 1798004257.6,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51256079515:27",
@@ -97,5 +97,8 @@
     10,
     11,
     12
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
