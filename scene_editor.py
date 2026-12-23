@@ -17,6 +17,123 @@ from llm_router import LLMUnavailableError, PRODUCTION_MODEL
 ROLES = {"action", "reaction", "dialogue", "setting", "detail"}
 
 
+PACE_VERSION = "event-hold-v1"
+
+
+def _protected(row):
+    return row.get("edit_role") in ("action", "reaction") or row.get("moment") in (
+        "impact", "reveal", "emotion", "comedy")
+
+
+def add_reaction_time(rows, base_gap=.08):
+    """Only extend complete sentences that have unused, approved footage."""
+    budget = min(6.0, max(0.0, 360 - sum(b["audio_dur"] + base_gap for b in rows)))
+    changed = False
+    for row in rows:
+        row.pop("hold_extra", None)
+        dur = row["audio_dur"] + base_gap
+        if (not _protected(row) or not row["text"].rstrip().endswith((".", "!", "?", "…"))
+                or dur >= 3.2 or budget < .2):
+            continue
+        spare = sum(c["end"] - c["start"] for c in row["clips"]) - dur
+        extra = next((v for v in (.4, .2) if v <= min(spare - .04, budget)), 0)
+        if extra:
+            row["hold_extra"] = extra
+            budget -= extra
+            changed = True
+    return changed
+
+
+def _pace_clips(row, duration):
+    """Reserve the key take first. Never extend beyond a verified source window.
+
+    The renderer allocates frames proportionally to the supplied spans. When
+    there is spare footage, trim the inputs to the desired on-screen lengths
+    around their anchors. For scarce footage retain its existing speed budget.
+    """
+    clips = row["clips"]
+    spans = [c["end"] - c["start"] for c in clips]
+    if len(clips) < 2 or duration <= 0 or min(spans) <= 0:
+        return clips
+    peak = next((i for i, c in enumerate(clips) if c.get("key_shot")), None)
+    if peak is None:
+        peak = max(range(len(spans)), key=lambda i: (not clips[i].get("support_only"), spans[i]))
+    important = _protected(row)
+    main_goal = 2.25 if important else 1.45
+    side_goal = 1.05 if important else .85
+    keep = list(range(len(spans)))
+    # Protect the marked payoff, even when it is a very brief original shot.
+    # Drop excess inserts only if the others can still cover the entire line.
+    total = sum(spans)
+    for i in sorted(keep, key=lambda i: (not clips[i].get("support_only"), spans[i], -abs(i-peak))):
+        if i == peak or total - spans[i] < duration:
+            continue
+        projected = spans[i] * duration / total
+        crowded = duration < min(main_goal, spans[peak]) + (len(keep)-1)*side_goal
+        if crowded or (projected < side_goal and (spans[i] < side_goal or clips[i].get("support_only"))):
+            keep.remove(i)
+            total -= spans[i]
+    if total <= duration + 1e-7:
+        return [clips[i] for i in keep]
+
+    # Distribute the remaining time without starving a short, crucial impact
+    # just because a less important establishing shot is much longer.
+    targets = {i: min(spans[i], main_goal if i == peak else side_goal) for i in keep}
+    required = sum(targets.values())
+    if required > duration:
+        factor = duration / required
+        targets = {i: v * factor for i, v in targets.items()}
+    else:
+        remaining = duration - required
+        while remaining > 1e-7:
+            active = [i for i in keep if spans[i] - targets[i] > 1e-7]
+            if not active:
+                break
+            weights = {i: (1.6 if important else 1.25) if i == peak else 1.0 for i in active}
+            unit = remaining / sum(weights.values())
+            for i in active:
+                delta = min(spans[i] - targets[i], unit * weights[i])
+                targets[i] += delta
+                remaining -= delta
+
+    result = []
+    for i in keep:
+        c = clips[i]
+        focus = c["focus"]
+        if not c["start"] <= focus <= c["end"]:
+            raise ValueError("Điểm nhấn nằm ngoài cảnh đã chọn.")
+        # Leave room after the hit, glance or punchline to see its result.
+        lead = .43 if row["edit_role"] == "action" else .34 if important else .5
+        take = targets[i]
+        left = max(c["start"], min(focus - lead*take, c["end"] - take))
+        result.append({**c, "start": left, "end": min(c["end"], left+take)})
+    return result
+
+
+def pace_sequence(sb):
+    """Use the exact cumulative frame boundaries of the 30 fps renderer."""
+    beats = sb["beats"]
+    cursor = 0
+    for i, row in enumerate(beats):
+        stop = round(30 * (beats[i+1]["audio_start"] if i+1 < len(beats) else sb["audio_duration"]))
+        row["clips"] = _pace_clips(row, (stop-cursor)/30)
+        cursor = stop
+    sb["pace_version"] = PACE_VERSION
+
+
+def _event_bounds(bounds):
+    # A fast pan or a chain of impacts can generate a cut every few frames.
+    # Present consecutive short fragments as ONE selectable sequence. Never
+    # bridge source clips or a rejected row after the model has made its picks.
+    out = [bounds[0]]
+    for i, point in enumerate(bounds[1:-1], 1):
+        if point - out[-1] < 1.45 and point - bounds[i-1] < .76 and bounds[i+1] - point < .76:
+            continue
+        out.append(point)
+    out.append(bounds[-1])
+    return out
+
+
 def camera_cuts(source: Path) -> list[float]:
     result = subprocess.run([
         "ffmpeg", "-hide_banner", "-nostats", "-loglevel", "info", "-i", str(source),
@@ -33,10 +150,11 @@ def candidate_windows(clips, cuts, max_rows=12):
     for clip in clips:
         start, end = clip["start"], clip["end"]
         bounds = [start, *cuts[bisect.bisect_right(cuts, start):bisect.bisect_left(cuts, end)], end]
+        bounds = _event_bounds(bounds)
         for lo, hi in zip(bounds, bounds[1:]):
             # Leave one frame of headroom at each edge of a detected camera change.
             lo, hi = lo + 0.05, hi - 0.05
-            if hi - lo < 0.65:
+            if hi - lo < 0.30:
                 continue
             count = math.ceil((hi - lo) / 7)
             for i in range(count):
@@ -200,16 +318,27 @@ def _fit_phrases(beat, phrases, decisions, windows, timed, context=False):
                         if hi-lo < 1e-6:
                             continue
                         left, right = a+(lo-p), a+(hi-p)
+                        key_shot = i in primary and decision.get("key_row") == i
                         if i in primary:
                             hit.add(i)
+                            if key_shot:
+                                score += 8 if left <= focus <= right else -8
+                                score += 2*min(hi-lo, 2.25)
                             score += 5*(hi-lo)/dur + (1.5 if left <= focus <= right else 0)
                             score -= abs((left+right)*.5-focus)*.20
                         elif i not in support:
                             fallback = True
                             score -= 3*(hi-lo)/dur
-                        if hi-lo < min(.40, minimum*.6):
+                        if hi-lo < min(.40, minimum*.6) and not key_shot:
                             score -= 5
-                        clips.append({"start": left, "end": right, "focus": max(left,min(right,focus))})
+                        piece = {"start": left, "end": right, "focus": max(left,min(right,focus))}
+                        if key_shot:
+                            piece["key_shot"] = True
+                        elif i not in primary:
+                            piece["support_only"] = True
+                        clips.append(piece)
+                    if decision.get("key_row") in primary and not any(c.get("key_shot") for c in clips):
+                        continue
                     if not clips or (not hit and not context):
                         continue
                     if len(clips) > 1 and any(c["end"] - c["start"] < .15 for c in clips):
@@ -223,7 +352,7 @@ def _fit_phrases(beat, phrases, decisions, windows, timed, context=False):
                         if fallback or not hit:
                             note = "Cần duyệt cảnh bổ trợ theo phân đoạn gốc. " + note
                         row = {**beat, "text":phrase, "phrase_id":key, "clips":clips,
-                               "edit_role":decision["role"], "visual_evidence":note.strip(),
+                               "moment":decision.get("moment"), "edit_role":decision["role"], "visual_evidence":note.strip(),
                                "match_method":"context" if fallback or not hit else "refit"}
                         states[last] = (score, prior[1]+[row])
         if not states:
@@ -298,6 +427,8 @@ def _direct_edit(decisions, entry, timed):
                 raise ValueError(f"{row['id']}: dùng trùng cảnh.")
             used_end = b
             clips.append({"start": a, "end": b, "focus": focus})
+            if row.get("key_row") == pick["row"]:
+                clips[-1]["key_shot"] = True
         duration = timed[row["id"]]["audio_dur"]
         if sum(c["end"]-c["start"] for c in clips) < (duration + 0.10) * 0.74:
             available = sum(c["end"]-c["start"] for c in clips)
@@ -306,7 +437,7 @@ def _direct_edit(decisions, entry, timed):
         if not isinstance(evidence, str) or not evidence.strip():
             raise ValueError(f"{row['id']}: thiếu mô tả bằng chứng trên hình.")
         result.append({**beat, "text": phrase, "clips": clips, "edit_role": role,
-                       "visual_evidence": evidence.strip(), "phrase_id": row["id"]})
+                       "moment": row.get("moment"), "visual_evidence": evidence.strip(), "phrase_id": row["id"]})
     return result
 
 
@@ -335,7 +466,10 @@ def _index_rows(response, entries):
             continue
         if key in valid and valid[key]["shots"] != picks:
             conflicts.add(key)
-        valid[key] = {**row, "id": key, "shots": picks,
+        peak = row.get("key_row")
+        if type(peak) is not int or peak not in {p["row"] for p in picks}:
+            peak = None
+        valid[key] = {**row, "id": key, "shots": picks, "key_row": peak,
                       "support": row["support"] if isinstance(row.get("support"), list) else []}
     return {key:row for key,row in valid.items() if key not in conflicts}
 
@@ -736,7 +870,7 @@ def match_storyboard(router, sb, source, work_dir, subs, timed, progress=None, *
     from local_vision import source_signature
     ep_num = int(sb.get("episode") or 0)
     src_sig = source_signature(source, ep_num, EDIT_VERSION)
-    signature = hashlib.sha256(json.dumps(["row-dialogue-v2", PRODUCTION_MODEL, EDIT_VERSION, src_sig, subs,
+    signature = hashlib.sha256(json.dumps([PACE_VERSION, "row-dialogue-v2", PRODUCTION_MODEL, EDIT_VERSION, src_sig, subs,
                                           sb["beats"], {k: v["audio_dur"] for k, v in timed.items()}],
                                          sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:20]
     memo = _SceneProgress(work_dir / "scene_progress.json", signature)
@@ -765,6 +899,10 @@ Chọn đủ hình để phủ toàn bộ câu. Loại logo, credit, cảnh đen
 Đi theo thứ tự thời gian trong từng beat. Có thể dùng lại cùng một hàng dài nếu hành động thật sự nối tiếp: cụm sau phải chọn mốc muộn hơn.
 Để giữ hành động liền mạch, mỗi hàng chỉ cần xuất hiện một lần trong mỗi cụm lời; chọn mốc early/middle/late quan trọng nhất. Khi một góc quay quá ngắn, thêm góc khác cùng sự kiện ngay trong câu.
 Không dùng một hàng chỉ vì màu hoặc chuyển động tương tự. Nếu không có hình phù hợp, trả shots rỗng.
+Mỗi cụm ghi key_row là số hàng chính trong shots và moment là impact (trúng đòn), reveal (bất ngờ), emotion (cảm xúc), comedy (cú chốt hài) hoặc normal.
+Ưu tiên một đoạn liên tục cho câu ngắn. Giao đấu cần thấy lấy đà, ra đòn, kết quả. Giữ đúng điểm va chạm trong key_row.
+Khi nhân vật nhìn nhau, ngượng ngùng, căng thẳng hoặc có tình huống hài, giữ tới lúc thấy rõ phản ứng. Không cắt sang cảnh khác giữa động tác.
+Chọn ít góc đủ kể đúng sự việc. Đưa góc phụ dư thời gian vào support thay vì nhồi hết vào shots.
 Ghi thêm support cho từng câu: liệt kê TẤT CẢ các hàng khác cùng sự kiện có thể dùng nối cảnh (phản ứng, chi tiết, toàn cảnh). Chỉ ghi số hàng, bỏ qua các hàng sai nhân vật, chữ, tối hoặc không liên quan. Máy sẽ chia thời lượng chính xác, không cần lặp cảnh.
 Trả JSON với một mảng edits. Mỗi phần tử có id (chuỗi mã được yêu cầu, giữ nguyên cả phần trước dấu chấm),
 role (action, reaction, dialogue, setting hoặc detail), visible (mô tả ai làm gì), shots (danh sách đối tượng có row là số hàng và focus là early, middle hoặc late) và support (danh sách số hàng).
