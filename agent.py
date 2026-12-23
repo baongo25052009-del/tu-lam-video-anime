@@ -794,12 +794,22 @@ def _ai_wait_label(state: str) -> str:
 
 def _probe_before_download(router, rep):
     health = router.probe_health(live_probe=True, need_vision=True)
-    for retry in range(2 if router.render_recovery else 1):
-        if health.get("state") != "overloaded" or health.get("available"):
-            break
-        if not router.wait_for_short_overload(
-                health.get("retry_at_ts"), health.get("error_breakdown"),
-                lambda msg: rep.update(msg, step=1, percent=7, phase="preflight"), retry_index=retry):
+    checked_format = False
+    waits = 0
+    while not health.get("available"):
+        state = health.get("state")
+        errors = health.get("error_breakdown") or {}
+        if (state == "format_error" and router.render_recovery and not checked_format
+                and set(errors) == {"format_error"}):
+            checked_format = True
+            rep.update("Phản hồi ảnh thử sai định dạng. Đang kiểm tra lại bằng ảnh mới.",
+                       step=1, percent=7, phase="preflight")
+        elif (state == "overloaded" and waits < (3 if router.render_recovery else 1)
+              and router.wait_for_short_overload(
+                  health.get("retry_at_ts"), errors,
+                  lambda msg: rep.update(msg, step=1, percent=7, phase="preflight"), retry_index=waits)):
+            waits += 1
+        else:
             break
         health = router.probe_health(live_probe=True, need_vision=True)
     return health
@@ -1098,6 +1108,9 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
         router = FreeLLMRouter()
         router.render_recovery = True
+        router.render_worker = server_id
+        router.overload_report = lambda msg: rep.update(msg)
+        router.render_time_left = lambda: time_budget_sec - (time.monotonic() - run_start_mono)
         slug = _slug(anime_name)
         proj = Path(args.workdir or (Path.home() / f"anime-agent-jobs/{slug}")).resolve()
         ckpt_dir = Path(getattr(args, "ckpt_dir", "") or (proj / "ckpt")).resolve()
@@ -1242,6 +1255,11 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 valid_cached_eps.discard(int(bad_ep))
 
         restored_draft_eps = restore_draft_into_proj(draft_dir, proj, selected=draft_numbers) if draft_numbers else []
+        # The full checkpoint may already have supplied all draft files, so the
+        # isolated draft copy can legitimately have nothing new to write.
+        if ckpt_check.get("valid"):
+            partial = set(ckpt_check.get("draft_eps") or []) & checkpoint_numbers
+            restored_draft_eps = sorted((partial | set(restored_draft_eps)) - valid_cached_eps)
         if restored_draft_eps:
             print(f"[DRAFT_RESTORE] Khôi phục bản nháp cục bộ (ASR/phân tích/lời kể) cho tập: {restored_draft_eps}", flush=True)
 

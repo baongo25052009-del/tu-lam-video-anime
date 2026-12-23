@@ -603,6 +603,27 @@ def _has_verified_checkpoint(st_data: dict[str, Any], remote_caches: list[dict[s
     return False
 
 
+def _resume_inputs(st_data, remote_caches):
+    """Allow draft restoration without claiming a finished or verified episode."""
+    if _has_verified_checkpoint(st_data, remote_caches=remote_caches):
+        return True
+    if st_data.get("checkpoint_kind") != "draft_only":
+        return False
+    prefix = str(st_data.get("draft_cache_prefix") or "")
+    if not prefix.startswith("akame-ckpt-v2-draft-c"):
+        return False
+    start = int(st_data.get("selected_start") or 1)
+    end = int(st_data.get("selected_end") or 0)
+    scope = f"{prefix}e{start}-{end}-"
+    if remote_caches is None:
+        return (st_data.get("draft_cache_saved") is True
+                and str(st_data.get("draft_cache_key") or "").startswith(scope))
+    # A failed preflight can reference a new run with no new draft. Restore the
+    # previous matching draft. The worker checks its manifest and edition again.
+    return any(str(c.get("key") or "").startswith(scope) and int(c.get("size_in_bytes") or 0) > 0
+               for c in remote_caches)
+
+
 def _verify_ghost_unlock(
     gh: _GitHubClient,
     st_data: dict[str, Any],
@@ -1040,7 +1061,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                             pub_m = normalize_private_publish_mode(st_data.get("publish_mode"))
                             if not yt_health["ok"]:
                                 pub_m = "preview"
-                            use_resume = "true" if _has_verified_checkpoint(st_data, remote_caches=remote_caches) else "false"
+                            use_resume = "true" if _resume_inputs(st_data, remote_caches) else "false"
                             inputs = {
                                 "mode": "remake" if pub_m == "private" and st_data.get("remake_of_marker") else "manual",
                                 "anime": anime_nm,
