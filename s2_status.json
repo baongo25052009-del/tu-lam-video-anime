@@ -25,11 +25,11 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 28,
+  "percent": 29,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798022628.1,
-  "message": "Đã đọc 24/46 cụm lời cho tập 2.",
+  "message": "Đã đọc 36/46 cụm lời cho tập 2.",
   "started_at": "17:40 23/12/2026",
   "updated_at": "17:45 23/12/2026",
   "logs": [
@@ -43,7 +43,8 @@
     "[17:42:48] Đang xác minh mốc lưu tập 1 bằng ffprobe (1/12)...",
     "[17:43:48] Đang đọc giọng Ngọc Huyền cho tập 2 (2/12)...",
     "[17:44:28] Đã đọc 12/46 cụm lời cho tập 2.",
-    "[17:45:04] Đã đọc 24/46 cụm lời cho tập 2."
+    "[17:45:04] Đã đọc 24/46 cụm lời cho tập 2.",
+    "[17:45:48] Đã đọc 36/46 cụm lời cho tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -55,7 +56,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1798022704.3,
+  "updated_ts": 1798022748.3,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51311586480:31",
