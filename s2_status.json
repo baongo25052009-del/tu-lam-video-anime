@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798004822.9,
-  "message": "Đang đọc giọng Ngọc Huyền cho tập 1 (1/12)...",
+  "message": "Đã đọc 12/69 cụm lời cho tập 1.",
   "started_at": "12:46 23/12/2026",
   "updated_at": "12:47 23/12/2026",
   "logs": [
@@ -35,7 +35,8 @@
     "[12:46:24] Đang tải cuốn chiếu 1 tập (Tập 1) — đã có 0 tập từ mốc lưu...",
     "[12:46:59] Đã tải xong tập 1 (1366 MB) — nguồn sẵn sàng 1/12 tập.",
     "[12:47:00] Đã sẵn sàng nguồn 1/12 tập (đã xong 0 tập từ mốc lưu).",
-    "[12:47:02] Đang đọc giọng Ngọc Huyền cho tập 1 (1/12)..."
+    "[12:47:02] Đang đọc giọng Ngọc Huyền cho tập 1 (1/12)...",
+    "[12:47:55] Đã đọc 12/69 cụm lời cho tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -45,7 +46,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798004822.9,
+  "updated_ts": 1798004875.5,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51259066998:29",
