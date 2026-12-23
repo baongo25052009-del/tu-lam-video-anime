@@ -1,9 +1,9 @@
 {
   "health": "degraded",
-  "headline": "Dịch vụ AI đang quá tải tạm thời (503) — giờ sớm nhất có thể thử lại: 13:39:23 23/12/2026.",
+  "headline": "Dịch vụ AI đang quá tải tạm thời (503) — giờ sớm nhất có thể thử lại: 14:00:25 23/12/2026.",
   "policy": "private_only_test",
-  "checked_at": "13:38 23/12/2026",
-  "checked_ts": 1798007932.1,
+  "checked_at": "13:59 23/12/2026",
+  "checked_ts": 1798009163.4,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -27,8 +27,9 @@
           "state": "overloaded",
           "error_code": "overloaded_503",
           "http_code": 503,
-          "retry_at_vn": "13:39:23 23/12/2026",
-          "source": "shared_cooldown"
+          "reason_code": "UNAVAILABLE",
+          "retry_at_vn": "14:00:25 23/12/2026",
+          "source": "live_probe"
         }
       }
     }
@@ -38,8 +39,9 @@
       "state": "overloaded",
       "error_code": "overloaded_503",
       "http_code": 503,
-      "retry_at_vn": "13:39:23 23/12/2026",
-      "source": "shared_cooldown"
+      "reason_code": "UNAVAILABLE",
+      "retry_at_vn": "14:00:25 23/12/2026",
+      "source": "live_probe"
     }
   },
   "llm_key_hygiene": [
@@ -55,11 +57,11 @@
       "had_bearer_prefix": false
     }
   ],
-  "llm_retry_at_ts": 1798007963.5,
-  "llm_retry_at_vn": "13:39:23 23/12/2026",
-  "earliest_retry_at_vn": "13:39:23 23/12/2026",
+  "llm_retry_at_ts": 1798009225.9,
+  "llm_retry_at_vn": "14:00:25 23/12/2026",
+  "earliest_retry_at_vn": "14:00:25 23/12/2026",
   "scheduled_retry_at_vn": "",
-  "llm_detail": "Dịch vụ AI đang quá tải (503) — sớm nhất có thể thử lại sau 13:39:23 23/12/2026.",
+  "llm_detail": "Dịch vụ AI đang quá tải (503) — sớm nhất có thể thử lại sau 14:00:25 23/12/2026. gemini:gemini-3.5-flash-lite#k1: HTTP 503 (UNAVAILABLE)",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -105,8 +107,8 @@
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": true,
-      "waiting_until_vn": "13:39:23 23/12/2026",
-      "earliest_retry_at_vn": "13:39:23 23/12/2026",
+      "waiting_until_vn": "14:00:25 23/12/2026",
+      "earliest_retry_at_vn": "14:00:25 23/12/2026",
       "scheduled_retry_at_vn": "",
       "retries_used": 1,
       "retries_max": 2,
@@ -174,7 +176,7 @@
     }
   },
   "actions_taken": [
-    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Super Psychic Policeman Chojo' trên Máy chủ 2 (x64) (trạng thái AI: overloaded, sớm nhất 13:39:23 23/12/2026, chưa đặt lịch chạy)."
+    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Super Psychic Policeman Chojo' trên Máy chủ 2 (x64) (trạng thái AI: overloaded, sớm nhất 14:00:25 23/12/2026, chưa đặt lịch chạy)."
   ],
   "audit_log": [
     {
