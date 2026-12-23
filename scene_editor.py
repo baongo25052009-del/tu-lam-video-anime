@@ -49,21 +49,23 @@ PACE_VERSION = "event-hold-v1"
 
 def _protected(row):
     return row.get("edit_role") in ("action", "reaction") or row.get("moment") in (
-        "impact", "reveal", "emotion", "comedy")
+        "impact", "reveal", "emotion", "comedy", "romance", "adult_romance")
 
 
 def add_reaction_time(rows, base_gap=.08):
     """Only extend complete sentences that have unused, approved footage."""
     budget = min(6.0, max(0.0, 360 - sum(b["audio_dur"] + base_gap for b in rows)))
     changed = False
-    for row in rows:
+    for row in sorted(rows, key=lambda r: r.get("moment") not in ("romance", "adult_romance")):
         row.pop("hold_extra", None)
         dur = row["audio_dur"] + base_gap
+        romantic = row.get("moment") in ("romance", "adult_romance")
         if (not _protected(row) or not row["text"].rstrip().endswith((".", "!", "?", "…"))
-                or dur >= 3.2 or budget < .2):
+                or dur >= (4.2 if romantic else 3.2) or budget < .2):
             continue
         spare = sum(c["end"] - c["start"] for c in row["clips"]) - dur
-        extra = next((v for v in (.4, .2) if v <= min(spare - .04, budget)), 0)
+        options = (.6, .4, .2) if romantic else (.4, .2)
+        extra = next((v for v in options if v <= min(spare - .04, budget)), 0)
         if extra:
             row["hold_extra"] = extra
             budget -= extra
@@ -86,14 +88,15 @@ def _pace_clips(row, duration):
     if peak is None:
         peak = max(range(len(spans)), key=lambda i: (not clips[i].get("support_only"), spans[i]))
     important = _protected(row)
-    main_goal = 2.25 if important else 1.45
+    romantic = row.get("moment") in ("romance", "adult_romance")
+    main_goal = 2.8 if row.get("moment") == "adult_romance" else 2.25 if important else 1.45
     side_goal = 1.05 if important else .85
     keep = list(range(len(spans)))
     # Protect the marked payoff, even when it is a very brief original shot.
     # Drop excess inserts only if the others can still cover the entire line.
     total = sum(spans)
     for i in sorted(keep, key=lambda i: (not clips[i].get("support_only"), spans[i], -abs(i-peak))):
-        if i == peak or total - spans[i] < duration:
+        if i == peak or (romantic and clips[i].get("reaction_shot")) or total - spans[i] < duration:
             continue
         projected = spans[i] * duration / total
         crowded = duration < min(main_goal, spans[peak]) + (len(keep)-1)*side_goal
@@ -105,7 +108,8 @@ def _pace_clips(row, duration):
 
     # Distribute the remaining time without starving a short, crucial impact
     # just because a less important establishing shot is much longer.
-    targets = {i: min(spans[i], main_goal if i == peak else side_goal) for i in keep}
+    targets = {i: min(spans[i], main_goal if i == peak else
+                      1.35 if romantic and clips[i].get("reaction_shot") else side_goal) for i in keep}
     required = sum(targets.values())
     if required > duration:
         factor = duration / required
@@ -387,6 +391,9 @@ def _fit_phrases(beat, phrases, decisions, windows, timed, context=False):
                         piece = {"start": left, "end": right, "focus": max(left,min(right,focus))}
                         if key_shot:
                             piece["key_shot"] = True
+                        elif i == decision.get("reaction_row"):
+                            piece["reaction_shot"] = True
+                            score += 3 * min(hi-lo, 1.35)
                         elif i not in primary:
                             piece["support_only"] = True
                         clips.append(piece)
@@ -482,6 +489,8 @@ def _direct_edit(decisions, entry, timed):
             clips.append({"start": a, "end": b, "focus": focus})
             if row.get("key_row") == pick["row"]:
                 clips[-1]["key_shot"] = True
+            elif row.get("reaction_row") == pick["row"]:
+                clips[-1]["reaction_shot"] = True
         duration = timed[row["id"]]["audio_dur"]
         if sum(c["end"]-c["start"] for c in clips) < (duration + 0.10) * 0.74:
             available = sum(c["end"]-c["start"] for c in clips)
@@ -502,6 +511,7 @@ def _index_rows(response, entries):
         return {}
     limits = {f"{n}.{i}": len(windows) for n, _, phrases, windows in entries
               for i in range(1, len(phrases)+1)}
+    owners = {k: entry[1] for entry in entries for k in _keys(entry)}
     valid, conflicts = {}, set()
     for row in response:
         if not isinstance(row, dict):
@@ -526,8 +536,17 @@ def _index_rows(response, entries):
         raw_sup = row.get("support") if isinstance(row.get("support"), list) else []
         sup_ints = [sv for sv in (_as_strict_int(x) for x in raw_sup) if sv is not None and 1 <= sv <= limits[key]]
         mom = str(row.get("moment") or "").strip().lower() or row.get("moment")
+        reaction = _as_strict_int(row.get("reaction_row"))
+        if mom == "adult_romance":
+            pair = owners[key].get("adult_pair")
+            if (not pair or row.get("confirmed_pair") != pair or row.get("safe_mutual") is not True
+                    or owners[key].get("flashback") or owners[key].get("is_intro") or not peak):
+                continue
+        if (mom not in ("romance", "adult_romance") or type(reaction) is not int
+                or not peak or reaction <= peak or reaction not in {p["row"] for p in picks}):
+            reaction = None
         valid[key] = {**row, "id": key, "role": role, "moment": mom, "shots": picks, "key_row": peak,
-                      "support": sup_ints}
+                      "reaction_row": reaction, "support": sup_ints}
     return {key:row for key,row in valid.items() if key not in conflicts}
 
 
@@ -907,7 +926,8 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
             lines = [f"{k} ({timed[k]['audio_dur']:.2f}s): {p}" for k,p in zip(keys,phrases)]
             dialogue = _timed_dialogue(subs, windows, phrases, keys)
             durations = ", ".join(f"{i}={b-a:.2f}s" for i,(a,b) in enumerate(windows,1))
-            notes.append(f"B{n} — thời lượng từng hàng: {durations}\n" + "\n".join(lines)
+            pair_hint = f" — adult_pair={json.dumps(beat['adult_pair'], ensure_ascii=False)}" if beat.get("adult_pair") else ""
+            notes.append(f"B{n}{pair_hint} — thời lượng từng hàng: {durations}\n" + "\n".join(lines)
                          + "\n" + dialogue
                          + "\n" + problems.get(n,"") + "\nChỉ trả các mã " + ", ".join(wanted))
         raw, provider = router.generate_json(prompt+"\n\n".join(notes), images=images, high_iq=True)
@@ -1084,10 +1104,10 @@ def _verify_rescue_shots(chosen, router, source, folder, pool, subs):
         prompt = """Kiểm tra từng hàng hình cho đúng mã B. Mỗi hàng là một cảnh thực sự sắp dùng,
 gồm ba ảnh theo thứ tự thời gian. Chỉ đánh dấu matches=true nếu mọi hàng đều thuộc đúng sự kiện,
 đúng nhân vật, hành động và kết quả được kể. Cảnh phụ phải nối tiếp trực tiếp động tác hoặc phản ứng.
-Không suy từ lời thoại thay cho hình. Nếu thiếu hình, sai thứ tự, mờ, khác sự việc hay không chắc, trả false.
+Chỉ chấp nhận góc trung tính cho cảnh tình cảm cần kiểm tra lại. Loại hình gợi dục và khỏa thân. Không suy từ lời thoại thay cho hình. Nếu thiếu hình, sai thứ tự, mờ, khác sự việc hay không chắc, trả false.
 Ghi visible là chi tiết cụ thể mắt thấy, không chép lại câu kể. rows phải liệt kê các hàng đã kiểm tra từ 1.
 key_row là hàng quan trọng nhất. focus là early/middle/late. role là action/reaction/dialogue/setting/detail.
-moment là impact/reveal/emotion/comedy/normal. Trả JSON theo mẫu, giữ nguyên mã cụm (không kèm chữ B ở id):
+moment là impact/reveal/emotion/comedy/romance/normal. Trả JSON theo mẫu, giữ nguyên mã cụm (không kèm chữ B ở id):
 {"checks":[{"id":"1.1","matches":true,"rows":[1,2],"visible":"...","key_row":2,"focus":"middle","role":"action","moment":"impact"}]}
 """ + "\n".join(notes)
         raw, _ = router.generate_json(prompt, images=sheets, high_iq=True)
@@ -1126,7 +1146,7 @@ moment là impact/reveal/emotion/comedy/normal. Trả JSON theo mẫu, giữ ngu
                 reject_why = f"role={check.get('role')!r}"
             elif focus_lbl not in tuple(anchors):
                 reject_why = f"focus={focus_lbl!r}"
-            elif moment_lbl not in ("impact", "emotion", "reveal", "comedy", "normal"):
+            elif moment_lbl not in ("impact", "emotion", "reveal", "comedy", "romance", "normal"):
                 reject_why = f"moment={moment_lbl!r}"
             elif not isinstance(visible, str) or len(visible.strip()) < 8 or visible.strip().casefold() == b["text"].strip().casefold():
                 reject_why = "visible_invalid"
@@ -1140,6 +1160,7 @@ moment là impact/reveal/emotion/comedy/normal. Trả JSON theo mẫu, giữ ngu
             clips = [dict(c) for c in b["clips"]]
             for i, clip in enumerate(clips, 1):
                 clip["key_shot"] = i == peak
+                clip.pop("reaction_shot", None)
                 if i == peak:
                     clip.pop("support_only", None)
                     clip["focus"] = clip["start"] + (clip["end"]-clip["start"])*anchors[focus_lbl]
@@ -1204,7 +1225,9 @@ Chọn đủ hình để phủ toàn bộ câu. Loại logo, credit, cảnh đen
 Đi theo thứ tự thời gian trong từng beat. Có thể dùng lại cùng một hàng dài nếu hành động thật sự nối tiếp: cụm sau phải chọn mốc muộn hơn.
 Để giữ hành động liền mạch, mỗi hàng chỉ cần xuất hiện một lần trong mỗi cụm lời; chọn mốc early/middle/late quan trọng nhất. Khi một góc quay quá ngắn, thêm góc khác cùng sự kiện ngay trong câu.
 Không dùng một hàng chỉ vì màu hoặc chuyển động tương tự. Nếu không có hình phù hợp, trả shots rỗng.
-Mỗi cụm ghi key_row là số hàng chính trong shots và moment là impact (trúng đòn), reveal (bất ngờ), emotion (cảm xúc), comedy (cú chốt hài) hoặc normal.
+Với tình cảm, dùng moment=romance cho góc trung tính như nét mặt, lời tỏ tình, ánh mắt. Khi có adult_pair và ảnh, thoại xác nhận đúng hai người trưởng thành đó ở hiện tại, tự nguyện, kín đáo, không khỏa thân hoặc tình dục rõ ràng, có thể dùng moment=adult_romance cho nụ hôn hoặc khoảnh khắc táo bạo quan trọng với câu chuyện. Chỉ khi đủ điều kiện, ghi confirmed_pair đúng thứ tự như adult_pair và safe_mutual=true. Không đoán tuổi theo ngoại hình. Nếu chưa rõ, có nhân vật nhỏ tuổi hoặc hồi tưởng, chỉ dùng góc trung tính. Không lấy cận cảnh cơ thể.
+Với romance và adult_romance giữ hành động chính ở key_row và nét mặt tiếp theo ở reaction_row nếu khác góc. Phải đưa cả hai hàng vào shots theo thứ tự, không dùng phản ứng của sự kiện khác.
+Mỗi cụm ghi key_row là số hàng chính trong shots và moment là impact (trúng đòn), reveal (bất ngờ), emotion (cảm xúc), comedy (cú chốt hài), romance, adult_romance hoặc normal.
 Ưu tiên một đoạn liên tục cho câu ngắn. Giao đấu cần thấy lấy đà, ra đòn, kết quả. Giữ đúng điểm va chạm trong key_row.
 Khi nhân vật nhìn nhau, ngượng ngùng, căng thẳng hoặc có tình huống hài, giữ tới lúc thấy rõ phản ứng. Không cắt sang cảnh khác giữa động tác.
 Chọn ít góc đủ kể đúng sự việc. Đưa góc phụ dư thời gian vào support thay vì nhồi hết vào shots.

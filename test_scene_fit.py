@@ -337,6 +337,69 @@ class ChojoResumeAndVerifyTests(unittest.TestCase):
             out = se._verify_rescue_shots([row], model, "video", None, None, [])
         self.assertEqual(out[0]["match_method"], "verified_insert")
         self.assertEqual(out[0]["edit_role"], "reaction")
+class RomanceTimingTests(unittest.TestCase):
+    def cast(self, ages=("25","24"), more=None):
+        return [dict(id=i, name=dict(first=name, full=name+" Phan"), age=age)
+                for i, (name,age) in enumerate(zip(["Mai","An"], ages), 1)] + (more or [])
+
+    def beat(self, cast, pair=None, **more):
+        import recap_agent as r
+        from unittest.mock import patch
+        b = dict(romance_pair=pair or ["An","Mai"], adult_pair=["fake"], **more)
+        with patch.object(r, "_romance_cast", return_value=cast):
+            r._mark_romance_pairs({"beats":[b]}, {"anilist_id":3})
+        return b
+
+    def choice(self, **kw):
+        return dict(dict(id="1.1", shots=[dict(row=i,focus="middle") for i in (1,2,3)],
+                         role="dialogue", visible="Hai người nhìn nhau rồi mỉm cười.",
+                         moment="adult_romance", key_row=2, reaction_row=3,
+                         safe_mutual=True, confirmed_pair=["An","Mai"]), **kw)
+
+    def test_no_bold_priority_without_two_unambiguous_adult_records(self):
+        self.assertEqual(self.beat(self.cast())["adult_pair"], ["An","Mai"])
+        for age in ("17", "", None, "16-22", "unknown", "16, 23"):
+            self.assertNotIn("adult_pair", self.beat(self.cast([age, "20"])))
+        self.assertNotIn("adult_pair", self.beat(self.cast(), flashback=True))
+        self.assertNotIn("adult_pair", self.beat(self.cast(), ["An", "An Phan"]))
+        self.assertNotIn("adult_pair", self.beat(self.cast(more=[dict(id=55,name={"first":"An"},age="24")])))
+        self.assertNotIn("adult_pair", self.beat([]))
+
+    def test_no_bold_priority_on_unknown_pair_or_unconfirmed_images(self):
+        import scene_editor as e
+        entry = (1,self.beat(self.cast()),["A"],[(1,2),(3,6),(8,10)])
+        for change in [dict(safe_mutual="true"),dict(safe_mutual=False),dict(confirmed_pair=["An","Kim"]),
+                       dict(key_row=9)]:
+            self.assertFalse(e._index_rows([self.choice(**change)], [entry]))
+        self.assertFalse(e._index_rows([self.choice()], [(1,{},*entry[2:])]))
+        neutral = self.choice(moment="romance", confirmed_pair=None, safe_mutual=False)
+        self.assertTrue(e._index_rows([neutral], [(1,{},*entry[2:])]))
+
+    def test_key_and_reaction_survive_when_the_cut_is_crowded(self):
+        import scene_editor as e
+        entry = (1,self.beat(self.cast()),["Mai mỉm cười."],[(1,5),(6,12),(13,15)])
+        result = e.decode_edit([self.choice()], [entry], {"1.1":dict(audio_dur=2.92)})[0]
+        result.update(audio_dur=2.92, audio_start=0., audio_end=2.92)
+        self.assertTrue(e.add_reaction_time([result]))
+        self.assertEqual(result["hold_extra"], .6)
+        sb = dict(source_video="test", beats=[result], audio_duration=3.6)
+        e.pace_sequence(sb)
+        cuts = _build_shot_plan(sb)
+        self.assertEqual(len(cuts),2)
+        self.assertEqual(sum(c["frames"] for c in cuts),108)
+        self.assertGreaterEqual(cuts[0]["frames"], 69)
+        self.assertGreaterEqual(cuts[1]["frames"], 32)
+        self.assertTrue(6 <= cuts[0]["start"] < cuts[0]["src_end"] <= 12)
+        self.assertTrue(13 <= cuts[1]["start"] < cuts[1]["src_end"] <= 15)
+        self.assertTrue(all(c["speed"] <= 1 for c in cuts))
+
+    def test_no_extra_hold_without_spare_footage_or_if_episode_is_full(self):
+        import scene_editor as e
+        row = dict(moment="romance", audio_dur=2.92, text="Mai mỉm cười.", clips=[dict(start=2,end=5)])
+        self.assertFalse(e.add_reaction_time([row]))
+        row["clips"][0]["end"] = 7
+        self.assertFalse(e.add_reaction_time([row]*121))
+        self.assertFalse(e.add_reaction_time([{**row, "text":"Mai nhìn anh,"}]))
 
 
 if __name__ == "__main__":

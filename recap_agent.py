@@ -24,6 +24,7 @@ from typing import Any
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
 
+from functools import lru_cache
 from anime_finder import extract_or_transcribe
 from llm_router import FreeLLMRouter, LLMUnavailableError
 from scene_editor import (EDIT_VERSION, PACE_VERSION, add_reaction_time, match_storyboard,
@@ -326,6 +327,7 @@ LUẬT BẮT BUỘC 100% (vi phạm là bị hệ thống từ chối):
    - CẤM nói: "Tập 1/2/3", "phần trước", "tập trước", "mở đầu phần", "người xem", "khán giả", "phân tích anime", "cú twist", "bẻ lái", "khung hình", "tập phim", "đạo diễn", "cực cháy".
    - TUYỆT ĐỐI KHÔNG dịch từng câu thoại gốc và KHÔNG bịa chi tiết ngoài tập. Câu kết thúc cuối tập phải tròn ý, dứt câu rõ ràng, không bị ngắt lửng.
 3. CHỌN CẢNH PHỤC VỤ LỜI KỂ:
+   - Khi quan hệ thay đổi vì lời tỏ tình, nụ hôn, cái ôm bất ngờ hoặc khoảnh khắc thân mật táo bạo nhưng kín đáo giữa hai người lớn đồng thuận, giữ nguyên nhân, hành động và phản ứng sau đó. Đặt romance_pair là mảng hai tên nhân vật đúng theo nguồn trong beat liên quan. Không bịa tên, tuổi hoặc quan hệ. Không tả cơ thể, không kéo dài cảnh gợi dục. Với người chưa rõ tuổi hoặc dưới 18, chỉ kể cảm xúc và hành động phù hợp lứa tuổi, chọn góc trung tính.
    - Ở pha giao đấu, cao trào, cảnh tình cảm hay cú chốt hài, dành một câu đủ dài cho hành động chính và một câu cho hệ quả hoặc phản ứng có thật. Không lướt qua nhiều sự kiện trong một câu. Rút gọn đường đi, cảnh chờ và thông tin lặp trước khi lược khoảnh khắc chính.
    - Chọn cảnh thể hiện hành động, phản ứng hoặc bước ngoặt đang kể. Bỏ cảnh đứng nói chuyện lê thê, logo, bảng chữ tên phim và đoạn OP/ED.
    - Đối chiếu mốc giây trên khung hình với lời thoại và diễn biến. Không thêm chi tiết không có trong tập.
@@ -374,7 +376,8 @@ def build_accurate_sheet(video_path: Path, out_dir: Path, step_sec: int = 15) ->
         draw = ImageDraw.Draw(canvas)
         for i, (s, p) in enumerate(batch):
             x, y = (i % 4) * 320, (i // 4) * 180
-            canvas.paste(Image.open(p).convert("RGB"), (x, y))
+            with Image.open(p) as frame:
+                canvas.paste(frame.convert("RGB"), (x, y + 22))
             draw.rectangle([x, y, x + 68, y + 18], fill=(0, 0, 0))
             draw.text((x + 4, y + 3), f"{s}s", font=font, fill=(255, 240, 60))
         sp = out_dir / f"sheet_{g // per_sheet + 1:02d}.jpg"
@@ -729,6 +732,66 @@ def _sanitize_storyboard_clips(
         b["clips"] = fixed_clips
 
 
+@lru_cache(maxsize=24)
+def _romance_cast(series_id):
+    """Optional, isolated lookup. A failed lookup never disables the ordinary recap."""
+    from anime_finder import _anilist_query
+    query = """query($id:Int!) {
+      Media(id:$id,type:ANIME) { id characters(perPage:50) {
+        nodes { id age name { full first native } }
+      } }
+    }"""
+    try:
+        media = _anilist_query(query, {"id":series_id})["data"]["Media"]
+        if media["id"] == series_id:
+            return media["characters"]["nodes"] or []
+    except (OSError, TypeError, KeyError, ValueError, RuntimeError, AttributeError):
+        pass
+    return []
+
+
+@lru_cache(maxsize=24)
+def _romance_series_id(title):
+    from anime_finder import get_series_info
+    try:
+        info = get_series_info(title)
+        if any(title.casefold() == name.casefold() for name in info.get("aliases", []) if isinstance(name, str)):
+            return info.get("anilist_id")
+    except (OSError, TypeError, ValueError, KeyError, RuntimeError, AttributeError):
+        pass
+    return None
+
+
+def _mark_romance_pairs(sb, info):
+    """Treat model-supplied names only as suggestions, never as proof of age."""
+    people = {}
+    for b in sb["beats"]:
+        b.pop("adult_pair", None)
+    if not any(b.get("romance_pair") for b in sb["beats"]):
+        return
+    series_id = (info or {}).get("anilist_id")
+    if not series_id and sb.get("title"):
+        series_id = _romance_series_id(sb["title"])
+    if type(series_id) is not int or series_id <= 0:
+        return
+    for person in _romance_cast(series_id):
+        if not isinstance(person, dict) or type(person.get("id")) is not int or not isinstance(person.get("name"), dict):
+            continue
+        age = str(person.get("age") or "").strip()
+        adult = bool(re.fullmatch(r"[0-9]{2}", age)) and int(age) >= 18
+        for name in (person.get("name") or {}).values():
+            if isinstance(name, str) and name.strip():
+                people.setdefault(name.strip().casefold(), {})[person["id"]] = adult
+    for b in sb["beats"]:
+        pair = b.get("romance_pair")
+        if (not isinstance(pair, list) or len(pair) != 2 or b.get("flashback") or b.get("is_intro")
+                or not all(isinstance(n, str) and n.strip() for n in pair)):
+            continue
+        candidates = [people.get(n.strip().casefold(), {}) for n in pair]
+        if all(len(c) == 1 and all(c.values()) for c in candidates) and candidates[0].keys() != candidates[1].keys():
+            b["adult_pair"] = [n.strip() for n in pair]
+
+
 def generate_episode_storyboard(
     router: FreeLLMRouter,
     anime_title: str,
@@ -743,7 +806,8 @@ def generate_episode_storyboard(
     sb_path = work_dir / "storyboard.json"
     if sb_path.exists():
         cached = json.loads(sb_path.read_text(encoding="utf-8"))
-        if cached.get("beats") and not _voice_flags(cached):
+        if (cached.get("beats") and not _voice_flags(cached)
+                and sum(len(b["text"].split()) for b in cached["beats"]) >= 1000):
             cached["source_video"] = str(video_path.resolve())
             return cached
         if cached.get("beats") and not (work_dir / "storyboard_draft.json").exists():
@@ -769,6 +833,7 @@ def generate_episode_storyboard(
                     cand["episode"] = ep_num
                     cand["title"] = anime_title
                     cand["blackouts"] = [list(x) for x in bl_ctx]
+                    _mark_romance_pairs(cand, anime_info)
                     _save_storyboard(sb_path, cand)
                     draft_path.unlink(missing_ok=True)
                     print(f"[LLM_SB ep{ep_num:02d}] Khôi phục trọn vẹn bản nháp lời kể ({len(cand['beats'])} beat) từ mốc lưu!", flush=True)
@@ -891,6 +956,7 @@ def generate_episode_storyboard(
         fix_prompt = (
             f"Storyboard vừa viết vi phạm các lỗi sau:\n- " + "\n- ".join(errs[:20])
             + f"\n\nKhoảng OP/ED cần loại: {bl_str}. Mục tiêu gọn 5–6 phút (26–32 beat, tổng 1,220–1,480 từ). "
+            + f"Viết trung bình {round(1320 / max(1,len(data['beats'])))} từ mỗi đoạn. Đếm lại trước khi gửi. "
             + ("Giữ is_intro=true CHỈ ở Beat 1 và Beat 2. " if is_opening_ep else "XÓA SẠCH mọi is_intro=true trên tất cả các beat. ")
             + "Cấm câu nói với khán giả ('Vâng… anh em ạ') và cấm đùa cắt ngang đoạn cao trào. "
             + f"Thoại gốc để đối chiếu, không thêm sự việc ngoài nguồn.\n{sub_lines}\n"
@@ -905,6 +971,7 @@ def generate_episode_storyboard(
 
     _sanitize_storyboard_clips(data, dur, blackouts=blackouts, require_intro=is_opening_ep)
     _require_story(data)
+    _ensure_story_length(router, data, sub_lines, img_sample)
     final_errs = validate_storyboard(data, dur, blackouts, require_intro=is_opening_ep)
     if final_errs:
         beats_now = data.get("beats") or []
@@ -918,9 +985,39 @@ def generate_episode_storyboard(
     data["episode"] = ep_num
     data["title"] = anime_title
     data["blackouts"] = [list(x) for x in blackouts]
+    _mark_romance_pairs(data, anime_info)
     _save_storyboard(sb_path, data)
     draft_path.unlink(missing_ok=True)
     return data
+
+
+def _ensure_story_length(router, data, sub_lines, images):
+    """Repair only narration, without regenerating shot ranges, IDs or character metadata."""
+    beats = data["beats"]
+    total = sum(len(b["text"].split()) for b in beats)
+    if total >= 1000:
+        return
+    rows = [dict(id=i, text=b["text"], clips=b["clips"]) for i, b in enumerate(beats, 1)]
+    prompt = (
+        f"Lời kể chỉ có {total} từ. Viết lại theo đúng thứ tự, tổng 1220–1480 từ, trung bình "
+        f"{round(1320/max(1,len(rows)))} từ mỗi đoạn, tối đa 85. Chỉ bổ sung hành động, nguyên nhân, "
+        "phản ứng và hệ quả có trong ảnh hoặc thoại của đúng khoảng giây. Không lặp, không bình phẩm, "
+        "không bịa. Thiếu căn cứ thì giữ câu cũ. Mỗi id đúng một lần. Chỉ trả JSON "
+        '{"edits":[{"id":1,"text":"..."}]}\n' + json.dumps(rows, ensure_ascii=False) + "\n" + sub_lines)
+    result, _ = router.generate_json(prompt, system=STORY_RULES, images=images, high_iq=True)
+    edits = result.get("edits") if isinstance(result, dict) else None
+    if isinstance(edits, list) and len(edits) == len(rows) and all(
+            isinstance(e, dict) and type(e.get("id")) is int and e["id"] == i
+            and isinstance(e.get("text"), str) for i, e in enumerate(edits, 1)):
+        texts = [_soften_sensitive_vi(" ".join(e["text"].split())) for e in edits]
+        updated = [dict(b, text=t) for b, t in zip(beats, texts)]
+        if (1000 <= sum(len(t.split()) for t in texts) <= 1750
+                and len(set(texts)) == len(texts) and all(1 <= len(t.split()) <= 85 for t in texts)
+                and not _voice_flags(dict(data, beats=updated))):
+            data["beats"] = updated
+            return
+    raise LLMUnavailableError(f"Lời kể còn ngắn ({total} từ). Giữ nháp để viết tiếp trước khi dựng.",
+                              state="unverified", retry_after_sec=300)
 
 
 def _save_storyboard(path, data):
@@ -943,7 +1040,7 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
     src_sig = source_signature(source, ep_num, EDIT_VERSION)
     voice_input = hashlib.sha256(json.dumps([
         EDIT_VERSION, PACE_VERSION, engine, src_sig, [(b.get("text"), b.get("clips"), b.get("is_intro"),
-        b.get("flashback")) for b in sb["beats"]]
+        b.get("flashback"), *([b["adult_pair"]] if b.get("adult_pair") else [])) for b in sb["beats"]]
     ], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     if timed_path.exists() and voice_master.exists() and voice_master.stat().st_size > 1_000_000:
         cached = json.loads(timed_path.read_text(encoding="utf-8"))
@@ -1230,7 +1327,7 @@ def review_narration(sb):
                "end": round(float(beat.get("audio_end") or 0), 2)}
         if beat.get("phrase_id") in by_phrase:
             row.update(shots=by_phrase[beat["phrase_id"]], match_method=beat.get("match_method", "direct"),
-                       visual_evidence=beat.get("visual_evidence", ""))
+                       visual_evidence=beat.get("visual_evidence", ""), moment=beat.get("moment") or "normal")
         rows.append(row)
     return rows
 
@@ -1250,11 +1347,12 @@ def build_qa_grids(video_mp4: Path, qa_dir: Path, ep_num: int) -> list[Path]:
     font = ImageFont.load_default()
     out_grids: list[Path] = []
     for g in range(2):
-        canvas = Image.new("RGB", (4 * 480, 4 * 270), (10, 10, 14))
+        canvas = Image.new("RGB", (4 * 480, 4 * 292), (10, 10, 14))
         draw = ImageDraw.Draw(canvas)
         for j, (t, p) in enumerate(imgs[g * 16 : (g + 1) * 16]):
-            x, y = (j % 4) * 480, (j // 4) * 270
-            canvas.paste(Image.open(p).convert("RGB"), (x, y))
+            x, y = (j % 4) * 480, (j // 4) * 292
+            with Image.open(p) as frame:
+                canvas.paste(frame.convert("RGB"), (x, y + 22))
             mm, ss = divmod(int(t), 60)
             draw.rectangle([x, y, x + 76, y + 20], fill=(0, 0, 0))
             draw.text((x + 6, y + 4), f"{mm:02d}:{ss:02d}", font=font, fill=(255, 235, 60))
@@ -1276,7 +1374,11 @@ def ai_vision_qa(router: FreeLLMRouter, grids: list[Path], ep_num: int) -> dict[
         "Hãy soi thật kỹ 2 lưới ảnh (32 khung hình toàn màn hình, không phụ đề) của video tóm tắt anime.\n"
         "Báo lỗi nếu thấy: (1) Logo OP/ED/tên phim chữ Nhật-Hàn giữa màn hình, (2) Cảnh lặp y hệt nhau liên tiếp, "
         "(3) Màn hình đen kịt, nhòe vỡ hoặc phụ đề ngoại ngữ dính trên hình.\n"
-        'Trả về JSON: {"passed": true/false, "issues": [{"ts": "MM:SS", "reason": "..."}]}'
+        "Báo lỗi nếu có hình khỏa thân, cảnh tình dục rõ ràng, góc máy tình dục hóa người trẻ hoặc không rõ tuổi.\n"
+        "Nhãn giờ vàng phía trên mỗi ô nằm ngoài video. Bỏ qua nhãn này, chữ trên đồ vật trong truyện "
+        "và dấu kênh nhỏ akame review ở góc. Kiểm tra từng ô. Chỉ ghi lỗi thật kèm mốc giờ và lý do cụ thể. "
+        "Không ghi các ô đạt vào issues. Nếu không lỗi, passed=true và issues=[]. "
+        'Trả JSON {"passed":false,"issues":[{"ts":"MM:SS","reason":"...","kind":"defect"}]}'
     )
     try:
         res, prov = router.generate_json(prompt, images=grids, high_iq=False)
@@ -1284,6 +1386,16 @@ def ai_vision_qa(router: FreeLLMRouter, grids: list[Path], ep_num: int) -> dict[
             return {"passed": False, "status": "error", "error": "Vision QA trả định dạng không hợp lệ", "issues": []}
         if type(res.get("passed")) is not bool or not isinstance(res.get("issues"), list):
             return {"passed": False, "status": "error", "error": "Thiếu kết quả kiểm tra hình", "issues": []}
+        # Reinspect only clearly misfiled clean rows, never override a reported defect.
+        if (len(grids) == 2 and len(res["issues"]) == 32 and all(
+                isinstance(row, dict) and str(row.get("reason", "")).strip().casefold()
+                in {"ok", "pass", "passed", "đạt", "không lỗi", "không có lỗi"}
+                for row in res["issues"])):
+            review, _ = router.generate_json(prompt + " Xác minh lại độc lập từng ô. "
+                "Thêm trường checked bằng số ô thực sự đã xem.", images=grids, high_iq=True)
+            if (isinstance(review, dict) and review.get("checked") == 32
+                    and type(review.get("passed")) is bool and isinstance(review.get("issues"), list)):
+                res = review
         passed_flag = res["passed"] and not res["issues"]
         res["passed"] = passed_flag
         res["status"] = "passed" if passed_flag else "failed"
