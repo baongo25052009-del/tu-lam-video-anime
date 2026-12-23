@@ -1,33 +1,30 @@
 {
   "health": "degraded",
-  "headline": "Phản hồi AI sai định dạng JSON/ảnh khi kiểm tra mẫu — đang tạm dừng để tránh dựng hỏng.",
+  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "12:25 23/12/2026",
-  "checked_ts": 1798003547.1,
+  "checked_at": "12:37 23/12/2026",
+  "checked_ts": 1798004273.8,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
-  "llm_state": "format_error",
+  "llm_state": "available",
   "llm_configured": true,
-  "llm_ready": false,
+  "llm_ready": true,
   "llm_providers": [
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {
-    "format_error": 1
-  },
+  "llm_error_breakdown": {},
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "format_error",
+      "state": "available",
       "models": {
         "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "format_error",
-          "error_code": "format_error",
+          "state": "available",
+          "error_code": "none",
           "http_code": 200,
-          "reason_code": "WRONG_VISION_JSON",
           "source": "live_probe"
         }
       }
@@ -35,10 +32,9 @@
   },
   "llm_model_states": {
     "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "format_error",
-      "error_code": "format_error",
+      "state": "available",
+      "error_code": "none",
       "http_code": 200,
-      "reason_code": "WRONG_VISION_JSON",
       "source": "live_probe"
     }
   },
@@ -59,7 +55,7 @@
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
   "scheduled_retry_at_vn": "",
-  "llm_detail": "Nguồn AI phản hồi sai định dạng JSON/ảnh thử: gemini:gemini-3.5-flash-lite#k1 trả sai kết quả kiểm tra JSON",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt.",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -67,9 +63,9 @@
       "status": "idle",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 0,
-      "last_conclusion": "success",
-      "last_run_id": "51150319989",
+      "active_runs": 1,
+      "last_conclusion": "in_progress",
+      "last_run_id": "51257954149",
       "error_class": "none",
       "error_summary": "Không có lỗi",
       "ghost_unlocked": false,
@@ -81,7 +77,7 @@
       "retries_used": 0,
       "retries_max": 2,
       "retries_exhausted": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51150319989",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51257954149",
       "anime": "",
       "percent": 0,
       "completed_eps": 0,
@@ -94,29 +90,29 @@
     "s2": {
       "label": "Máy chủ 2 (x64)",
       "workflow": "auto_anime.yml",
-      "status": "running",
+      "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
+      "active_runs": 0,
+      "last_conclusion": "success",
       "last_run_id": "51256079515",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
+      "error_class": "unknown",
+      "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
       "ghost_unlocked": false,
       "auto_retried": false,
-      "cache_verified": false,
-      "waiting_until_vn": "",
-      "earliest_retry_at_vn": "",
+      "cache_verified": true,
+      "waiting_until_vn": "12:42 23/12/2026",
+      "earliest_retry_at_vn": "12:42 23/12/2026",
       "scheduled_retry_at_vn": "",
       "retries_used": 1,
       "retries_max": 2,
       "retries_exhausted": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51256079515",
-      "anime": "Chitose Is in the Ramune Bottle",
-      "percent": 22,
+      "anime": "Super Psychic Policeman Chojo",
+      "percent": 24,
       "completed_eps": 0,
-      "checkpoint_kind": "none",
-      "run_id": "51255637502",
+      "checkpoint_kind": "draft_only",
+      "run_id": "51256079515",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private"
@@ -128,7 +124,7 @@
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
       "active_leases": 0,
-      "reaped_this_scan": 1
+      "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
       "name": "Biên tập & QA khớp hình",
@@ -151,7 +147,7 @@
   },
   "actions_taken": [
     "Giữ nguyên trạng thái rảnh trên Máy chủ 1 (ARM64) (bộ dở cũ #51150319989 đã được chủ kênh xóa — không tự hồi sinh).",
-    "Đã giải phóng khóa hàng đợi đã chết (Chitose Is in the Ramune Bottle · run 51255637502)."
+    "Đang trong thời gian chờ hạn mức AI cho 'Super Psychic Policeman Chojo' trên Máy chủ 2 (x64) (giờ sớm nhất 12:42 23/12/2026, chưa đặt lịch)."
   ],
   "audit_log": [
     {
