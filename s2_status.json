@@ -24,12 +24,13 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
+  "message": "Phản hồi ảnh thử sai định dạng. Đang kiểm tra lại bằng ảnh mới.",
   "started_at": "13:35 24/12/2026",
-  "updated_at": "13:35 24/12/2026",
+  "updated_at": "13:36 24/12/2026",
   "logs": [
     "[13:35:57] Đã giữ chỗ Chitose Is in the Ramune Bottle (tập 9–13) — chế độ chỉ đăng riêng tư.",
-    "[13:35:58] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
+    "[13:35:58] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
+    "[13:36:00] Phản hồi ảnh thử sai định dạng. Đang kiểm tra lại bằng ảnh mới."
   ],
   "error": "",
   "error_summary": "",
@@ -39,7 +40,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798094158.1,
+  "updated_ts": 1798094160.3,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:51527819961:47",
