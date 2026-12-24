@@ -4,8 +4,8 @@
   "run_id": "51679449168",
   "run_attempt": "1",
   "anime": "Chitose Is in the Ramune Bottle",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 9,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798151917.2,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút tập 9 (1/5)...",
+  "message": "Đang đọc giọng Ngọc Huyền cho tập 9 (1/5)...",
   "started_at": "05:37 25/12/2026",
   "updated_at": "05:39 25/12/2026",
   "logs": [
@@ -41,7 +41,8 @@
     "[05:38:33] Đã tải xong tập 9 (1382 MB) — nguồn sẵn sàng 3/5 tập.",
     "[05:38:34] Đã sẵn sàng nguồn 3/5 tập (đã xong 0 tập từ mốc lưu).",
     "[05:38:37] Đang đọc lời thoại & chụp khung hình tập 9 (1/5)...",
-    "[05:39:43] AI đang xem cảnh & viết lời kể 5–6 phút tập 9 (1/5)..."
+    "[05:39:43] AI đang xem cảnh & viết lời kể 5–6 phút tập 9 (1/5)...",
+    "[05:39:58] Đang đọc giọng Ngọc Huyền cho tập 9 (1/5)..."
   ],
   "error": "",
   "error_summary": "",
@@ -51,7 +52,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798151983.8,
+  "updated_ts": 1798151998.8,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:51679449168:50",
