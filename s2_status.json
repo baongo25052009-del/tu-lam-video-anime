@@ -1,6 +1,6 @@
 {
   "status": "running",
-  "phase": "downloading",
+  "phase": "rendering",
   "run_id": "51679449168",
   "run_attempt": "1",
   "anime": "Chitose Is in the Ramune Bottle",
@@ -13,18 +13,22 @@
   "total_eps": 5,
   "selected_start": 9,
   "selected_end": 13,
-  "source_verified": false,
-  "found_eps": [],
+  "source_verified": true,
+  "found_eps": [
+    9,
+    10,
+    11
+  ],
   "missing_eps": [],
   "downloaded_eps": 3,
   "series_total_eps": 13,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 15,
+  "percent": 20,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đã tải xong tập 9 (1382 MB) — nguồn sẵn sàng 3/5 tập.",
+  "message": "Đã sẵn sàng nguồn 3/5 tập (đã xong 0 tập từ mốc lưu).",
   "started_at": "05:37 25/12/2026",
   "updated_at": "05:38 25/12/2026",
   "logs": [
@@ -34,7 +38,8 @@
     "[05:37:35] Đang tải cuốn chiếu 3 tập (Tập 9–11) — đã có 0 tập từ mốc lưu...",
     "[05:38:25] Đã tải xong tập 11 (1379 MB) — nguồn sẵn sàng 1/5 tập.",
     "[05:38:31] Đã tải xong tập 10 (158 MB) — nguồn sẵn sàng 2/5 tập.",
-    "[05:38:33] Đã tải xong tập 9 (1382 MB) — nguồn sẵn sàng 3/5 tập."
+    "[05:38:33] Đã tải xong tập 9 (1382 MB) — nguồn sẵn sàng 3/5 tập.",
+    "[05:38:34] Đã sẵn sàng nguồn 3/5 tập (đã xong 0 tập từ mốc lưu)."
   ],
   "error": "",
   "error_summary": "",
@@ -44,7 +49,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798151913.4,
+  "updated_ts": 1798151914.6,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:51679449168:50",
