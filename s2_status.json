@@ -23,12 +23,12 @@
   "downloaded_eps": 3,
   "series_total_eps": 13,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 36,
   "avg_ep_sec": 662.2,
   "eta_sec": 2799,
   "render_started_ts": 1798151917.2,
-  "message": "Đã dừng ở bước Đọc lời thoại gốc do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "message": "Đã dừng ở bước Đọc lời thoại gốc do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật. • Mốc lưu — Đã xác nhận lưu 1 tập hoàn chỉnh trên máy chủ.",
   "started_at": "05:37 25/12/2026",
   "updated_at": "05:51 25/12/2026",
   "logs": [
@@ -74,7 +74,7 @@
   "done_eps": [
     9
   ],
-  "updated_ts": 1798152689.5,
+  "updated_ts": 1798152697.7,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:51679449168:50",
@@ -127,5 +127,8 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": true,
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": false
 }
