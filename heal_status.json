@@ -1,33 +1,30 @@
 {
   "health": "degraded",
-  "headline": "Phản hồi AI sai định dạng JSON/ảnh khi kiểm tra mẫu — đang tạm dừng để tránh dựng hỏng.",
+  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "20:43 24/12/2026",
-  "checked_ts": 1798119825.5,
+  "checked_at": "02:06 25/12/2026",
+  "checked_ts": 1798139189.7,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
-  "llm_state": "format_error",
+  "llm_state": "available",
   "llm_configured": true,
-  "llm_ready": false,
+  "llm_ready": true,
   "llm_providers": [
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {
-    "format_error": 1
-  },
+  "llm_error_breakdown": {},
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "format_error",
+      "state": "available",
       "models": {
         "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "format_error",
-          "error_code": "format_error",
+          "state": "available",
+          "error_code": "none",
           "http_code": 200,
-          "reason_code": "WRONG_VISION_JSON",
           "source": "live_probe"
         }
       }
@@ -35,10 +32,9 @@
   },
   "llm_model_states": {
     "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "format_error",
-      "error_code": "format_error",
+      "state": "available",
+      "error_code": "none",
       "http_code": 200,
-      "reason_code": "WRONG_VISION_JSON",
       "source": "live_probe"
     }
   },
@@ -58,8 +54,8 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "",
-  "llm_detail": "Nguồn AI phản hồi sai định dạng JSON/ảnh thử: gemini:gemini-3.5-flash-lite#k1 trả sai kết quả kiểm tra JSON",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 02:06 25/12/2026",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt.",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -103,11 +99,11 @@
       "error_class": "unknown",
       "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
       "ghost_unlocked": false,
-      "auto_retried": false,
+      "auto_retried": true,
       "cache_verified": false,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "",
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 02:06 25/12/2026",
       "retries_used": 1,
       "retries_max": 2,
       "retries_exhausted": false,
@@ -150,8 +146,7 @@
     }
   },
   "actions_taken": [
-    "Không tự chạy lại 'GNOSIA' trên Máy chủ 1 (ARM64) vì lỗi AI cần can thiệp (format_error/llm_503) — không chờ sai đến chiều.",
-    "Không tự chạy lại 'Chitose Is in the Ramune Bottle' trên Máy chủ 2 (x64) vì lỗi AI cần can thiệp (format_error/unknown) — không chờ sai đến chiều."
+    "Đã tự kích hoạt chạy tiếp 'Chitose Is in the Ramune Bottle' (tập 9–13, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 1/2)."
   ],
   "audit_log": [
     {
@@ -363,31 +358,26 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798139189.7,
+      "at": "02:06 25/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "Chitose Is in the Ramune Bottle",
+      "run_id": "51595043273",
+      "error_class": "waiting_llm",
+      "root_cause": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {},
   "failure_counts_24h": {},
   "retry_ledger": [
-    {
-      "server": "s1",
-      "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-      "run_id": "51108911706",
-      "ts": 1797959901.8,
-      "reason": "waiting_llm",
-      "publish_mode": "preview",
-      "resume": true,
-      "at": "00:18 23/12/2026"
-    },
-    {
-      "server": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "run_id": "51109464039",
-      "ts": 1797959901.8,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": false,
-      "at": "00:18 23/12/2026"
-    },
     {
       "server": "s1",
       "anime": "I Made Friends with the Second Prettiest Girl in My Class",
@@ -457,6 +447,16 @@
       "publish_mode": "private",
       "resume": true,
       "at": "13:34 24/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "Chitose Is in the Ramune Bottle",
+      "run_id": "51595043273",
+      "ts": 1798139189.7,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "02:06 25/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -469,7 +469,8 @@
     "s2:51121032995",
     "s2:51190812755",
     "s2:51342711001",
-    "s2:51517864848"
+    "s2:51517864848",
+    "s2:51595043273"
   ],
   "seen_failed_run_ids": [
     "50092966206",
