@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51679449168",
   "run_attempt": "1",
   "anime": "Chitose Is in the Ramune Bottle",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 9,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798151917.2,
-  "message": "Đã xuất 114 cảnh tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9...",
   "started_at": "05:37 25/12/2026",
   "updated_at": "05:49 25/12/2026",
   "logs": [
@@ -59,7 +59,8 @@
     "[05:47:15] Đã xuất 1/114 cảnh Full HD 1080p của tập 9.",
     "[05:47:56] Đã xuất 43/114 cảnh Full HD 1080p của tập 9.",
     "[05:48:36] Đã xuất 86/114 cảnh Full HD 1080p của tập 9.",
-    "[05:49:05] Đã xuất 114 cảnh tập 9. Đang ghép tiếng và đối chiếu hình gốc."
+    "[05:49:05] Đã xuất 114 cảnh tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[05:49:30] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9..."
   ],
   "error": "",
   "error_summary": "",
@@ -69,7 +70,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798152545.4,
+  "updated_ts": 1798152570.2,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:51679449168:50",
@@ -80,5 +81,20 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c2-0b22b7cc3d0b01da-e9-13-51679449168",
   "legacy_cache_prefix": "akame-c2-1c3b80fda5c5-",
   "legacy_cache_prefix_all": "akame-c2-82f4a7196ac5-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "episode_metrics": [
+    {
+      "ep": 9,
+      "api_calls": 12,
+      "api_successes": 12,
+      "api_failures": 0,
+      "prompt_chars": 80408,
+      "image_count": 40,
+      "image_bytes": 9522228,
+      "response_chars": 29648,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 12
+      }
+    }
+  ]
 }
