@@ -2,8 +2,8 @@
   "health": "degraded",
   "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "02:06 25/12/2026",
-  "checked_ts": 1798139189.7,
+  "checked_at": "05:52 25/12/2026",
+  "checked_ts": 1798152716.2,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -54,7 +54,7 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 02:06 25/12/2026",
+  "scheduled_retry_at_vn": "",
   "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt.",
   "servers": {
     "s1": {
@@ -90,32 +90,56 @@
     "s2": {
       "label": "Máy chủ 2 (x64)",
       "workflow": "auto_anime.yml",
-      "status": "waiting_llm",
+      "status": "error",
       "api_ok": true,
       "api_error": "",
       "active_runs": 0,
-      "last_conclusion": "success",
-      "last_run_id": "51595043273",
+      "last_conclusion": "failure",
+      "last_run_id": "51679449168",
       "error_class": "unknown",
       "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
       "ghost_unlocked": false,
-      "auto_retried": true,
-      "cache_verified": false,
+      "auto_retried": false,
+      "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 02:06 25/12/2026",
+      "scheduled_retry_at_vn": "",
       "retries_used": 1,
       "retries_max": 2,
       "retries_exhausted": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51595043273",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51679449168",
       "anime": "Chitose Is in the Ramune Bottle",
-      "percent": 25,
-      "completed_eps": 0,
-      "checkpoint_kind": "draft_only",
-      "run_id": "51595043273",
+      "percent": 36,
+      "completed_eps": 1,
+      "checkpoint_kind": "episodes",
+      "run_id": "51679449168",
       "dismissed_run_id": "",
       "source_mode": "search",
-      "publish_mode": "private"
+      "publish_mode": "private",
+      "qa_summary": {
+        "checked_eps": 1,
+        "all_passed": true,
+        "per_episode": [
+          {
+            "ep": 9,
+            "status": "passed_partial",
+            "passed": true,
+            "audio_state": "passed_no_asr",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "not_run",
+            "narration_passed": true
+          }
+        ],
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_ran": false,
+        "asr_ran_eps": 0,
+        "asr_status": "not_run",
+        "narration_passed": true,
+        "last_error": ""
+      }
     }
   },
   "active_leases": [],
@@ -128,15 +152,15 @@
     },
     "editorial_visual_qa": {
       "name": "Biên tập & QA khớp hình",
-      "status": "not_run",
-      "summary": "Chưa chạy QA hình ở lượt gần nhất",
+      "status": "passed",
+      "summary": "Đã kiểm tra khớp hình đạt",
       "rule": "Khớp từng câu với hình thực · Không lặp hình/OP-ED"
     },
     "audio_asr_qa": {
       "name": "QA giọng đọc & âm thanh độc lập",
-      "status": "not_run",
+      "status": "passed_no_asr",
       "asr_ran": false,
-      "summary": "Chưa chạy QA âm thanh / ASR ở lượt gần nhất",
+      "summary": "Đã kiểm âm thanh · Chưa chạy ASR",
       "rule": "Kiểm tra im lặng, méo tiếng, mất câu cuối & so ASR thực"
     },
     "growth_analyst": {
@@ -146,7 +170,7 @@
     }
   },
   "actions_taken": [
-    "Đã tự kích hoạt chạy tiếp 'Chitose Is in the Ramune Bottle' (tập 9–13, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 1/2)."
+    "Đã kiểm tra YouTube, phản hồi AI trực tiếp, hàng đợi chung, cache và 2 máy chủ."
   ],
   "audit_log": [
     {
@@ -375,29 +399,15 @@
       }
     }
   ],
-  "failure_events": {},
-  "failure_counts_24h": {},
+  "failure_events": {
+    "chitose is in the ramune bottle": [
+      1798152705.0
+    ]
+  },
+  "failure_counts_24h": {
+    "chitose is in the ramune bottle": 1
+  },
   "retry_ledger": [
-    {
-      "server": "s1",
-      "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-      "run_id": "51121024691",
-      "ts": 1797968005.1,
-      "reason": "waiting_llm",
-      "publish_mode": "preview",
-      "resume": true,
-      "at": "02:33 23/12/2026"
-    },
-    {
-      "server": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "run_id": "51121032995",
-      "ts": 1797968005.1,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "02:33 23/12/2026"
-    },
     {
       "server": "s2",
       "anime": "Chitose Is in the Ramune Bottle",
@@ -486,6 +496,7 @@
     "50831696542",
     "50832303508",
     "50834007430",
-    "51257954149"
+    "51257954149",
+    "51679449168"
   ]
 }
