@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "20:43 24/12/2026",
+  "updated_at": "02:11 25/12/2026",
   "runs": {
     "50975510344:1": {
       "run_id": "50975510344",
@@ -619,6 +619,20 @@
       "updated_ts": 1798119810.5,
       "checkpoint_verified": false,
       "artifact_verified": false
+    },
+    "51649693712:1": {
+      "run_id": "51649693712",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Chitose Is in the Ramune Bottle",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 02:16:05 25/12/2026",
+      "done_eps": [],
+      "total_eps": 5,
+      "updated_at_vn": "02:11 25/12/2026",
+      "updated_ts": 1798139466.4,
+      "checkpoint_verified": false
     }
   }
 }
