@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798151917.2,
-  "message": "Đã đọc 24/52 cụm lời cho tập 9.",
+  "message": "Đã đọc 36/52 cụm lời cho tập 9.",
   "started_at": "05:37 25/12/2026",
   "updated_at": "05:41 25/12/2026",
   "logs": [
@@ -44,7 +44,8 @@
     "[05:39:43] AI đang xem cảnh & viết lời kể 5–6 phút tập 9 (1/5)...",
     "[05:39:58] Đang đọc giọng Ngọc Huyền cho tập 9 (1/5)...",
     "[05:40:48] Đã đọc 12/52 cụm lời cho tập 9.",
-    "[05:41:16] Đã đọc 24/52 cụm lời cho tập 9."
+    "[05:41:16] Đã đọc 24/52 cụm lời cho tập 9.",
+    "[05:41:45] Đã đọc 36/52 cụm lời cho tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -54,7 +55,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798152076.7,
+  "updated_ts": 1798152105.8,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:51679449168:50",
