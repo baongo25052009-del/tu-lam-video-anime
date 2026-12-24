@@ -2,8 +2,8 @@
   "health": "degraded",
   "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "12:32 24/12/2026",
-  "checked_ts": 1798090330.4,
+  "checked_at": "13:34 24/12/2026",
+  "checked_ts": 1798094079.8,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -54,7 +54,7 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 13:34 24/12/2026",
   "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt.",
   "servers": {
     "s1": {
@@ -99,12 +99,12 @@
       "error_class": "unknown",
       "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
       "ghost_unlocked": false,
-      "auto_retried": false,
+      "auto_retried": true,
       "cache_verified": false,
-      "waiting_until_vn": "12:36 24/12/2026",
-      "earliest_retry_at_vn": "12:36 24/12/2026",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 0,
+      "waiting_until_vn": "",
+      "earliest_retry_at_vn": "",
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 13:34 24/12/2026",
+      "retries_used": 1,
       "retries_max": 2,
       "retries_exhausted": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51517864848",
@@ -146,7 +146,7 @@
     }
   },
   "actions_taken": [
-    "Đang trong thời gian chờ hạn mức AI cho 'Chitose Is in the Ramune Bottle' trên Máy chủ 2 (x64) (giờ sớm nhất 12:36 24/12/2026, chưa đặt lịch)."
+    "Đã tự kích hoạt chạy tiếp 'Chitose Is in the Ramune Bottle' (tập 9–13, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 1/2)."
   ],
   "audit_log": [
     {
@@ -343,16 +343,25 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798094079.8,
+      "at": "13:34 24/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "Chitose Is in the Ramune Bottle",
+      "run_id": "51517864848",
+      "error_class": "waiting_llm",
+      "root_cause": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
-  "failure_events": {
-    "gnosia": [
-      1798006144.0
-    ]
-  },
-  "failure_counts_24h": {
-    "gnosia": 1
-  },
+  "failure_events": {},
+  "failure_counts_24h": {},
   "retry_ledger": [
     {
       "server": "s1",
@@ -443,6 +452,16 @@
       "publish_mode": "private",
       "resume": true,
       "at": "21:12 23/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "Chitose Is in the Ramune Bottle",
+      "run_id": "51517864848",
+      "ts": 1798094079.8,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "13:34 24/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -454,7 +473,8 @@
     "s2:51109464039",
     "s2:51121032995",
     "s2:51190812755",
-    "s2:51342711001"
+    "s2:51342711001",
+    "s2:51517864848"
   ],
   "seen_failed_run_ids": [
     "50092966206",
