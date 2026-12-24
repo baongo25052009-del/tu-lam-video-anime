@@ -1,9 +1,43 @@
 {
   "schema_version": 2,
-  "version": 206,
-  "next_fencing_token": 49,
-  "updated_at": "20:43:27 24/12/2026",
-  "leases": [],
+  "version": 207,
+  "next_fencing_token": 50,
+  "updated_at": "02:07:44 25/12/2026",
+  "leases": [
+    {
+      "lease_id": "s2:51649693712:49",
+      "series_key": "anilist:180082",
+      "anilist_id": 180082,
+      "anime": "Chitose Is in the Ramune Bottle",
+      "aliases": [
+        "Chitose Is in the Ramune Bottle",
+        "Chitose-kun wa Ramune Bin no Naka",
+        "千歳くんはラムネ瓶のなか",
+        "Ramune no Bin ni Shizunda Biidama no Tsuki",
+        "ラムネの瓶に沈んだビー玉の月",
+        "Chiramune",
+        "チラムネ",
+        "ชีวิตรสโซดาของจิโตะเสะคุง"
+      ],
+      "alias_keys": [
+        "chitose_is_in_the_ramune_bottle::s1p1",
+        "chitose_kun_wa_ramune_bin_no_naka::s1p1",
+        "untitled::s1p1",
+        "ramune_no_bin_ni_shizunda_biidama_no_tsuki::s1p1",
+        "chiramune::s1p1"
+      ],
+      "ep_start": 9,
+      "ep_end": 13,
+      "owner_run_id": "51649693712",
+      "server_id": "s2",
+      "source_mode": "search",
+      "fencing_token": 49,
+      "acquired_at": 1798139264.708,
+      "heartbeat_at": 1798139264.708,
+      "expires_at": 1798141964.708,
+      "updated_at": "02:07:44 25/12/2026"
+    }
+  ],
   "alias_registry": {
     "re_zero_starting_life_in_another_world::s4p1": "anilist:189046",
     "re_zero_kara_hajimeru_isekai_seikatsu::s4p1": "anilist:189046",
