@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798151917.2,
-  "message": "Đã khớp hình với lời 16/24 đoạn của tập 9.",
+  "message": "Đã khớp hình với lời 20/24 đoạn của tập 9.",
   "started_at": "05:37 25/12/2026",
   "updated_at": "05:46 25/12/2026",
   "logs": [
@@ -52,7 +52,8 @@
     "[05:44:39] Đã khớp hình với lời 4/24 đoạn của tập 9.",
     "[05:45:17] Đã khớp hình với lời 8/24 đoạn của tập 9.",
     "[05:45:42] Đã khớp hình với lời 12/24 đoạn của tập 9.",
-    "[05:46:09] Đã khớp hình với lời 16/24 đoạn của tập 9."
+    "[05:46:09] Đã khớp hình với lời 16/24 đoạn của tập 9.",
+    "[05:46:35] Đã khớp hình với lời 20/24 đoạn của tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -62,7 +63,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798152369.4,
+  "updated_ts": 1798152395.6,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:51679449168:50",
