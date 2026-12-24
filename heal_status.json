@@ -2,8 +2,8 @@
   "health": "degraded",
   "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "12:18 24/12/2026",
-  "checked_ts": 1798089509.2,
+  "checked_at": "12:32 24/12/2026",
+  "checked_ts": 1798090330.4,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -95,24 +95,24 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "51455733564",
+      "last_run_id": "51517864848",
       "error_class": "unknown",
       "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": false,
-      "waiting_until_vn": "",
-      "earliest_retry_at_vn": "",
+      "waiting_until_vn": "12:36 24/12/2026",
+      "earliest_retry_at_vn": "12:36 24/12/2026",
       "scheduled_retry_at_vn": "",
       "retries_used": 0,
       "retries_max": 2,
       "retries_exhausted": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51455733564",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51517864848",
       "anime": "Chitose Is in the Ramune Bottle",
       "percent": 25,
       "completed_eps": 0,
       "checkpoint_kind": "draft_only",
-      "run_id": "51455733564",
+      "run_id": "51517864848",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private"
@@ -146,7 +146,7 @@
     }
   },
   "actions_taken": [
-    "Đã kiểm tra YouTube, phản hồi AI trực tiếp, hàng đợi chung, cache và 2 máy chủ."
+    "Đang trong thời gian chờ hạn mức AI cho 'Chitose Is in the Ramune Bottle' trên Máy chủ 2 (x64) (giờ sớm nhất 12:36 24/12/2026, chưa đặt lịch)."
   ],
   "audit_log": [
     {
