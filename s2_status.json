@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "51649693712",
   "run_attempt": "1",
   "anime": "Chitose Is in the Ramune Bottle",
@@ -26,9 +26,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798139338.1,
-  "message": "Gemini đang quá tải (503). Chờ 79 giây rồi thử lại một lần trên cùng model.",
+  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 9 — đã dựng 0/5 tập. Giờ sớm nhất có thể thử lại: 02:16:05 25/12/2026.",
   "started_at": "02:07 25/12/2026",
-  "updated_at": "02:09 25/12/2026",
+  "updated_at": "02:11 25/12/2026",
   "logs": [
     "[02:07:45] Đã giữ chỗ Chitose Is in the Ramune Bottle (tập 9–13) — chế độ chỉ đăng riêng tư.",
     "[02:07:46] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -37,17 +37,18 @@
     "[02:08:55] Đã sẵn sàng nguồn 1/5 tập (đã xong 0 tập từ mốc lưu).",
     "[02:08:58] Đang đọc lời thoại & chụp khung hình tập 9 (1/5)...",
     "[02:09:21] AI đang xem cảnh & viết lời kể 5–6 phút tập 9 (1/5)...",
-    "[02:09:25] Gemini đang quá tải (503). Chờ 79 giây rồi thử lại một lần trên cùng model."
+    "[02:09:25] Gemini đang quá tải (503). Chờ 79 giây rồi thử lại một lần trên cùng model.",
+    "[02:11:05] Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 9 — đã dựng 0/5 tập. Giờ sớm nhất có thể thử lại: 02:16:05 25/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 02:16:05 25/12/2026",
+  "error_detail": "Lời kể còn ngắn (678 từ). Giữ nháp để viết tiếp trước khi dựng.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798139365.4,
+  "updated_ts": 1798139465.4,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:51649693712:49",
@@ -60,5 +61,25 @@
   "legacy_cache_prefix_all": "akame-c2-82f4a7196ac5-",
   "restored_draft_eps": [
     9
+  ],
+  "checkpoint_kind": "draft_only",
+  "checkpoint_local_ready": false,
+  "draft_local_ready": true,
+  "checkpoint_verified": false,
+  "pause_reason": "unverified",
+  "llm_state": "unverified",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {},
+  "llm_key_states": {},
+  "retry_at_ts": 1798139765.4,
+  "retry_at_vn": "02:16:05 25/12/2026",
+  "earliest_retry_at_vn": "02:16:05 25/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    9,
+    10,
+    11,
+    12,
+    13
   ]
 }
