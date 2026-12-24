@@ -1,0 +1,207 @@
+{
+  "generated_at": "13:53 24/12/2026",
+  "channel": {
+    "id": "UCHigI_BUT-XXl_53XmPrEng",
+    "title": "akame review",
+    "subscribers": 195,
+    "total_views": 9687,
+    "public_video_count": 5,
+    "monetization_enabled": false,
+    "long_uploads_status": "allowed"
+  },
+  "ypp_tracker": {
+    "subscribers_current": 195,
+    "subscribers_target": 1000,
+    "subscribers_pct": 19.5,
+    "public_watch_hours_valid": null,
+    "public_watch_hours_target": 4000,
+    "public_watch_hours_note": "Thiếu quyền đọc số giờ xem công khai hợp lệ (YouTube Analytics API chưa bật hoặc cần xem mục Kiếm tiền trong YouTube Studio). Không bao giờ gộp giờ từ video Riêng tư hay Shorts.",
+    "public_long_count": 5,
+    "public_shorts_count": 0,
+    "private_test_count": 11
+  },
+  "analytics_windows": {
+    "28d": {
+      "available": false,
+      "reason": "Thiếu quyền YouTube Analytics API (cần bật YouTube Analytics API trên GCP & cấp scope yt-analytics.readonly)",
+      "views": null,
+      "watch_hours": null,
+      "avg_view_duration_sec": null,
+      "ctr_pct": null,
+      "retention_30s_pct": null,
+      "watch_hours_per_1000_impressions": null,
+      "returning_viewers": null,
+      "subs_per_1000_views": null
+    },
+    "90d": {
+      "available": false,
+      "reason": "Thiếu quyền YouTube Analytics API (cần bật YouTube Analytics API trên GCP & cấp scope yt-analytics.readonly)",
+      "views": null,
+      "watch_hours": null,
+      "avg_view_duration_sec": null,
+      "ctr_pct": null,
+      "retention_30s_pct": null,
+      "watch_hours_per_1000_impressions": null,
+      "returning_viewers": null,
+      "subs_per_1000_views": null
+    }
+  },
+  "analytics_permission_note": "YouTube Analytics API v2 chưa bật hoặc thiếu scope yt-analytics.readonly — các chỉ số CTR, giữ chân 30s, giờ xem và người quay lại được để trống (null), KHÔNG ghi giả thành 0.",
+  "length_comparison_public_long": {
+    "<30m": {
+      "count": 0,
+      "avg_views": null
+    },
+    "30-55m": {
+      "count": 3,
+      "avg_views": 476.3
+    },
+    "55m+": {
+      "count": 2,
+      "avg_views": 4207.0
+    }
+  },
+  "avg_public_long_duration_min": 51.5,
+  "top_public_videos": [
+    {
+      "video_id": "Jxr3PwPllSQ",
+      "title": "Thần Quan Không Chịu Chung Đội, Rồi Lại Đi Cứu Cô | Dark Summoner Tập 1–10",
+      "published_at": "2026-12-12T07:17:44Z",
+      "privacy": "public",
+      "upload_status": "processed",
+      "duration_sec": 3719,
+      "is_short": false,
+      "views": 7953,
+      "likes": 89,
+      "comments": 0,
+      "studio_url": "https://studio.youtube.com/video/Jxr3PwPllSQ/edit"
+    },
+    {
+      "video_id": "BVuplQRQu08",
+      "title": "Dragon Ball Super: Beerus 2026 | Tập 1-7 | Tóm Tắt Anime",
+      "published_at": "2026-11-27T02:00:38Z",
+      "privacy": "public",
+      "upload_status": "processed",
+      "duration_sec": 2066,
+      "is_short": false,
+      "views": 1305,
+      "likes": 6,
+      "comments": 0,
+      "studio_url": "https://studio.youtube.com/video/BVuplQRQu08/edit"
+    },
+    {
+      "video_id": "O_GYtXkh3xA",
+      "title": "The Vermilion Mask | Chiếc Mặt Nạ Phản Chủ | Tập 1–8",
+      "published_at": "2026-11-29T00:12:57Z",
+      "privacy": "public",
+      "upload_status": "processed",
+      "duration_sec": 3613,
+      "is_short": false,
+      "views": 461,
+      "likes": 3,
+      "comments": 0,
+      "studio_url": "https://studio.youtube.com/video/O_GYtXkh3xA/edit"
+    },
+    {
+      "video_id": "5XVqflbdlHg",
+      "title": "Có Đôi Mắt Thấy Trước Thảm Họa, Cậu Bé Đóng Giả Ác Nhân Cứu Cả Thành Phố | Terror Man Full Tập 1-8",
+      "published_at": "2026-12-11T05:59:37Z",
+      "privacy": "public",
+      "upload_status": "processed",
+      "duration_sec": 3187,
+      "is_short": false,
+      "views": 84,
+      "likes": 0,
+      "comments": 0,
+      "studio_url": "https://studio.youtube.com/video/5XVqflbdlHg/edit"
+    },
+    {
+      "video_id": "4ziXGFL_mS8",
+      "title": "Bé Bốn Tuổi Chém Đôi Khiên Thép | Nia Liston Tập 1–9 | All In One",
+      "published_at": "2026-12-07T05:30:38Z",
+      "privacy": "public",
+      "upload_status": "processed",
+      "duration_sec": 2859,
+      "is_short": false,
+      "views": 40,
+      "likes": 2,
+      "comments": 0,
+      "studio_url": "https://studio.youtube.com/video/4ziXGFL_mS8/edit"
+    }
+  ],
+  "packaging_recommendations": {
+    "three_concepts": [
+      {
+        "angle": "Xung đột nhân vật ngay 5 giây đầu (phong cách video cao lượt xem nhất kênh)",
+        "title": "Bị Đồng Đội Ghét Bỏ, Thần Quan Vẫn Quay Lại Cứu Cả Nhóm | Tóm Tắt Anime",
+        "thumb_text": "BỎ RƠI RỒI LẠI CỨU",
+        "thumb_visual": "Cận cảnh ánh mắt quyết tâm bên trái, cảnh nguy cấp đồng đội bên phải, tối đa 4 chữ lớn không che mặt.",
+        "legible_192x108": true
+      },
+      {
+        "angle": "Nghịch lý lựa chọn sống còn (giàu cảm xúc + bình luận tâm lý)",
+        "title": "Tiểu Thư Cầu Hôn Sát Thủ Để Sống Sót, Ai Ngờ Lọt Vào Âm Mưu Lớn Hơn",
+        "thumb_text": "CẦU HÔN SÁT THỦ",
+        "thumb_visual": "Hai nhân vật đối diện dưới ánh đèn tối tương phản cao, chữ ngắn 3 từ đặt góc dưới trái rõ ở 192×108.",
+        "legible_192x108": true
+      },
+      {
+        "angle": "Sức mạnh bị đánh giá thấp & bước ngoặt lật kèo (nhịp 5–6 phút/tập)",
+        "title": "Tưởng Vô Dụng Nhưng Lại Gánh Cả Đội Qua Mê Cung Tử Thần | Tóm Tắt",
+        "thumb_text": "YẾU NHẤT LẠI GÁNH TEAM",
+        "thumb_visual": "Nhân vật đứng giữa khung chiến đấu rõ hình, nền tối gọn, không chữ phụ đề, không clickbait sai sự thật.",
+        "legible_192x108": true
+      }
+    ],
+    "thumb_192x108_board": "/tmp/akame_growth/thumb_192x108_board.jpg",
+    "playlists": [
+      "Tóm Tắt Anime Fantasy & Dị Giới (Dài Tập)",
+      "Tóm Tắt Anime Tâm Lý · Kịch Tính · Lật Kèo",
+      "Tóm Tắt Anime Hài Tình Huống · Học Đường"
+    ],
+    "chapters_template": "00:00 Mở màn xung đột · 00:25 Bối cảnh & nhân vật · 05:30 Bước ngoặt đầu tiên · 18:00 Cao trào · Kết luận góc nhìn",
+    "end_screen_rule": "20 giây cuối luôn gắn 1 video dài cùng thể loại + 1 nút đăng ký, không chèn cảnh đen kéo dài."
+  },
+  "plan_14_days": [
+    {
+      "day": "2026-12-25",
+      "task": "Duyệt riêng tư các bản test hiện có trong YouTube Studio; chỉ công khai bản sạch kiểm tra & có mở đầu xung đột rõ.",
+      "format": "Kiểm tra & dọn bản test riêng tư"
+    },
+    {
+      "day": "2026-12-26",
+      "task": "Dựng riêng tư bộ Fantasy/Hành động mới (4–6 tập đầu, 22–32 phút, 5–6 phút/tập), gom playlist theo thể loại.",
+      "format": "Video dài Full HD 1080p không phụ đề"
+    },
+    {
+      "day": "2026-12-28",
+      "task": "Thêm Mục lục chương (Chapters) theo từng bước ngoặt + Màn hình kết thúc trỏ sang video dài cùng thể loại.",
+      "format": "Tối ưu giữ chân & phiên xem"
+    },
+    {
+      "day": "2026-12-30",
+      "task": "Dựng riêng tư bộ Tâm lý/Hài tình huống (6–8 tập, 30–45 phút), thử 2 phương án tiêu đề trung thực khác nhau.",
+      "format": "Video dài Full HD 1080p không phụ đề"
+    },
+    {
+      "day": "2027-01-01",
+      "task": "Đọc báo cáo 7 ngày trong YouTube Studio (CTR, giữ chân 30s, điểm rơi) để tinh chỉnh nhịp 15 giây mở đầu.",
+      "format": "Đánh giá số liệu thật"
+    },
+    {
+      "day": "2027-01-03",
+      "task": "Dựng riêng tư phần nối tiếp cho bộ đang có người xem quay lại cao (cấm lặp mở bài ở tập nối tiếp).",
+      "format": "Nối tập mới giữ khán giả cũ"
+    },
+    {
+      "day": "2027-01-06",
+      "task": "Dựng riêng tư bộ Trọn bộ ngắn (8–12 tập, 45–60 phút) tập trung giá trị bình luận nhân quả nguyên gốc.",
+      "format": "Video dài trụ cột tăng giờ xem"
+    },
+    {
+      "day": "2027-01-08",
+      "task": "Tổng kết 14 ngày: đối chiếu tiến độ YPP (1.000 sub & 4.000 giờ công khai hợp lệ) từ tab Kiếm tiền Studio.",
+      "format": "Đối soát YPP trung thực"
+    }
+  ]
+}
