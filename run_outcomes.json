@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "23:18 25/12/2026",
+  "updated_at": "23:42 25/12/2026",
   "runs": {
     "50975510344:1": {
       "run_id": "50975510344",
@@ -1144,6 +1144,32 @@
       "updated_ts": 1798215513.5,
       "checkpoint_verified": false,
       "artifact_verified": false
+    },
+    "51810036279:1": {
+      "run_id": "51810036279",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "GNOSIA",
+      "publish_mode": "private",
+      "outcome": "running",
+      "summary": "Đã xuất 29/130 cảnh Full HD 1080p của Tập 11.",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "total_eps": 21,
+      "updated_at_vn": "23:42 25/12/2026",
+      "updated_ts": 1798216955.8,
+      "artifact_verified": false,
+      "checkpoint_verified": false
     }
   }
 }
