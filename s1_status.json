@@ -1,15 +1,15 @@
 {
-  "status": "running",
-  "phase": "qa",
+  "status": "error",
+  "phase": "error",
   "run_id": "51769142315",
   "run_attempt": "1",
   "anime": "GNOSIA",
   "step": 6,
   "step_name": "Tự kiểm tra lại video",
   "current_ep": 7,
-  "completed_eps": 6,
+  "completed_eps": 7,
   "verified_cached_eps": 5,
-  "newly_built_eps": 1,
+  "newly_built_eps": 2,
   "total_eps": 21,
   "selected_start": 1,
   "selected_end": 21,
@@ -31,14 +31,13 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 43,
-  "avg_ep_sec": 753.9,
-  "eta_sec": 11459,
+  "avg_ep_sec": 2399.3,
+  "eta_sec": 33741,
   "render_started_ts": 1798194334.9,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7...",
+  "message": "Đã dừng ở bước Tự kiểm tra lại video vì bộ phim này đang có máy khác giữ chỗ xử lý (chống trùng lặp).",
   "started_at": "17:18 25/12/2026",
-  "updated_at": "18:28 25/12/2026",
+  "updated_at": "18:33 25/12/2026",
   "logs": [
-    "[17:29:50] Đã xuất 1/120 cảnh Full HD 1080p của tập 6.",
     "[17:30:32] Đã xuất 26/120 cảnh Full HD 1080p của tập 6.",
     "[17:31:14] Đã xuất 53/120 cảnh Full HD 1080p của tập 6.",
     "[17:31:54] Đã xuất 82/120 cảnh Full HD 1080p của tập 6.",
@@ -77,11 +76,12 @@
     "[18:26:47] Đã xuất 86/133 cảnh Full HD 1080p của tập 7.",
     "[18:27:29] Đã xuất 116/133 cảnh Full HD 1080p của tập 7.",
     "[18:27:49] Đã xuất 133 cảnh tập 7. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[18:28:25] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7..."
+    "[18:28:25] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7...",
+    "[18:33:22] Đã dừng ở bước Tự kiểm tra lại video vì bộ phim này đang có máy khác giữ chỗ xử lý (chống trùng lặp)."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Tự kiểm tra lại video vì bộ phim này đang có máy khác giữ chỗ xử lý (chống trùng lặp).",
+  "error_summary": "Đã dừng ở bước Tự kiểm tra lại video vì bộ phim này đang có máy khác giữ chỗ xử lý (chống trùng lặp).",
+  "error_detail": "Lease s1:51769142315:62 đã hết hạn hoặc thuộc về lượt chạy khác (owner=51769142315).",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -92,9 +92,10 @@
     3,
     4,
     5,
-    6
+    6,
+    7
   ],
-  "updated_ts": 1798198105.6,
+  "updated_ts": 1798198402.9,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51769142315:62",
@@ -109,7 +110,7 @@
     6
   ],
   "qa_summary": {
-    "checked_eps": 6,
+    "checked_eps": 7,
     "all_passed": true,
     "per_episode": [
       {
@@ -164,6 +165,16 @@
       },
       {
         "ep": 6,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 7,
         "status": "passed_partial",
         "passed": true,
         "audio_state": "passed_no_asr",
