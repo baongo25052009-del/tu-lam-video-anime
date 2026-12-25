@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "12:11 25/12/2026",
+  "updated_at": "13:00 25/12/2026",
   "runs": {
     "50975510344:1": {
       "run_id": "50975510344",
@@ -697,6 +697,19 @@
       "total_eps": 0,
       "updated_at_vn": "12:11 25/12/2026",
       "updated_ts": 1798175513.9
+    },
+    "51731557272:1": {
+      "run_id": "51731557272",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "GNOSIA",
+      "publish_mode": "private",
+      "outcome": "error",
+      "summary": "Đã dừng ở bước Tự kiểm tra lại video do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+      "done_eps": [],
+      "total_eps": 21,
+      "updated_at_vn": "13:00 25/12/2026",
+      "updated_ts": 1798178433.4
     }
   }
 }
