@@ -1,12 +1,12 @@
 {
   "status": "running",
-  "phase": "downloading",
+  "phase": "rendering",
   "run_id": "51816429319",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 1,
-  "step_name": "Tìm & tải phim về",
-  "current_ep": 5,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 4,
   "completed_eps": 3,
   "verified_cached_eps": 0,
   "newly_built_eps": 3,
@@ -17,7 +17,10 @@
   "found_eps": [
     1,
     2,
-    3
+    3,
+    4,
+    5,
+    6
   ],
   "missing_eps": [],
   "downloaded_eps": 6,
@@ -28,11 +31,10 @@
   "avg_ep_sec": 1436.6,
   "eta_sec": 26008,
   "render_started_ts": 1798217633.3,
-  "message": "Đã tải xong tập 5 (511 MB) — nguồn sẵn sàng 6/21 tập.",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 4 (4/21)...",
   "started_at": "23:44 25/12/2026",
   "updated_at": "01:15 26/12/2026",
   "logs": [
-    "[00:35:19] Đã khớp hình với lời 16/21 đoạn của Tập 2.",
     "[00:36:03] Đã khớp hình với lời 20/21 đoạn của Tập 2.",
     "[00:36:21] Đã khớp hình với lời 21/21 đoạn của Tập 2.",
     "[00:36:32] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 2 (2/21)...",
@@ -71,7 +73,8 @@
     "[01:08:18] Đang tải cuốn chiếu 3 tập (Tập 4–6) — đã có 0 tập từ mốc lưu...",
     "[01:12:32] Đã tải xong tập 6 (1512 MB) — nguồn sẵn sàng 4/21 tập.",
     "[01:14:11] Đã tải xong tập 4 (1393 MB) — nguồn sẵn sàng 5/21 tập.",
-    "[01:15:45] Đã tải xong tập 5 (511 MB) — nguồn sẵn sàng 6/21 tập."
+    "[01:15:45] Đã tải xong tập 5 (511 MB) — nguồn sẵn sàng 6/21 tập.",
+    "[01:15:46] Đang đọc lời thoại & chụp khung hình Tập 4 (4/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -88,7 +91,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798222545.6,
+  "updated_ts": 1798222547.0,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51816429319:72",
