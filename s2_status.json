@@ -23,14 +23,14 @@
   "downloaded_eps": 3,
   "series_total_eps": 12,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 33,
   "avg_ep_sec": 995.8,
   "eta_sec": 10108,
   "render_started_ts": 1798217200.9,
-  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 3 — đã dựng 2/12 tập. Giờ sớm nhất có thể thử lại: 00:27:59 26/12/2026.",
+  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 3 — đã dựng 2/12 tập. Giờ sớm nhất có thể thử lại: 00:27:59 26/12/2026. • Mốc lưu — Đã xác nhận lưu 2 tập hoàn chỉnh trên máy chủ.",
   "started_at": "23:44 25/12/2026",
-  "updated_at": "00:22 26/12/2026",
+  "updated_at": "00:23 26/12/2026",
   "logs": [
     "[23:55:34] Đã khớp hình với lời 12/30 đoạn của Tập 1.",
     "[23:55:58] Đã khớp hình với lời 16/30 đoạn của Tập 1.",
@@ -87,7 +87,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798219379.4,
+  "updated_ts": 1798219386.7,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51816431193:73",
@@ -173,7 +173,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "pause_reason": "unverified",
   "llm_state": "unverified",
   "llm_quota_scope": "",
@@ -194,5 +194,8 @@
     10,
     11,
     12
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
