@@ -24,11 +24,11 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 34,
+  "percent": 35,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798219864.9,
-  "message": "Đã đọc 60/70 cụm lời cho Tập 3.",
+  "message": "Đã đọc 70/70 cụm lời cho Tập 3.",
   "started_at": "00:29 26/12/2026",
   "updated_at": "00:34 26/12/2026",
   "logs": [
@@ -46,7 +46,8 @@
     "[00:33:00] Đã đọc 24/70 cụm lời cho Tập 3.",
     "[00:33:25] Đã đọc 36/70 cụm lời cho Tập 3.",
     "[00:33:58] Đã đọc 48/70 cụm lời cho Tập 3.",
-    "[00:34:30] Đã đọc 60/70 cụm lời cho Tập 3."
+    "[00:34:30] Đã đọc 60/70 cụm lời cho Tập 3.",
+    "[00:34:50] Đã đọc 70/70 cụm lời cho Tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -62,7 +63,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798220071.0,
+  "updated_ts": 1798220090.4,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51821945750:74",
