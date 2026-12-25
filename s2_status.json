@@ -31,11 +31,10 @@
   "avg_ep_sec": 1131.3,
   "eta_sec": 8069,
   "render_started_ts": 1798226640.0,
-  "message": "Đã xuất 1/164 cảnh Full HD 1080p của Tập 6.",
+  "message": "Đã xuất 25/164 cảnh Full HD 1080p của Tập 6.",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "03:47 26/12/2026",
+  "updated_at": "03:48 26/12/2026",
   "logs": [
-    "[03:09:24] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4...",
     "[03:11:54] Đang đọc lời thoại & chụp khung hình Tập 5 (5/12)...",
     "[03:13:11] AI đang xem cảnh & viết lời kể 5–6 phút Tập 5 (5/12)...",
     "[03:14:00] Đang đọc giọng Ngọc Huyền cho Tập 5 (5/12)...",
@@ -74,7 +73,8 @@
     "[03:46:59] Đã khớp hình với lời 20/23 đoạn của Tập 6.",
     "[03:47:38] Đã khớp hình với lời 23/23 đoạn của Tập 6.",
     "[03:47:51] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 6 (6/12)...",
-    "[03:47:54] Đã xuất 1/164 cảnh Full HD 1080p của Tập 6."
+    "[03:47:54] Đã xuất 1/164 cảnh Full HD 1080p của Tập 6.",
+    "[03:48:37] Đã xuất 25/164 cảnh Full HD 1080p của Tập 6."
   ],
   "error": "",
   "error_summary": "",
@@ -93,7 +93,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798231674.9,
+  "updated_ts": 1798231717.4,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51835536826:76",
