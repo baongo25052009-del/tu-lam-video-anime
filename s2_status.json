@@ -31,11 +31,11 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 58,
+  "percent": 59,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798197839.7,
-  "message": "Đã khớp hình với lời 27/27 đoạn của tập 7.",
+  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 7 (7/12)...",
   "started_at": "18:15 25/12/2026",
   "updated_at": "18:35 25/12/2026",
   "logs": [
@@ -66,7 +66,8 @@
     "[18:33:30] Đã khớp hình với lời 16/27 đoạn của tập 7.",
     "[18:33:54] Đã khớp hình với lời 20/27 đoạn của tập 7.",
     "[18:34:56] Đã khớp hình với lời 24/27 đoạn của tập 7.",
-    "[18:35:24] Đã khớp hình với lời 27/27 đoạn của tập 7."
+    "[18:35:24] Đã khớp hình với lời 27/27 đoạn của tập 7.",
+    "[18:35:31] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 7 (7/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -84,7 +85,7 @@
     6,
     8
   ],
-  "updated_ts": 1798198524.7,
+  "updated_ts": 1798198531.3,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51776239806:64",
