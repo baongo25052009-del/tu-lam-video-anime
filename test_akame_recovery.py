@@ -2014,6 +2014,21 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
         self.assertEqual(c["code"], "download_stall")
         self.assertTrue(c["retryable"])
 
+        # 4) _rewrite_voice accepts string numeric id "2", auto-punctuates missing period, and accepts concise factual rewrites
+        import recap_agent as ra
+        sb_v = {"beats": [
+            {"text": "Cảnh sát mở cửa văn phòng kiểm tra hồ sơ vụ án.", "clips": [{"start": 10, "end": 20}]},
+            {"text": "Bộ phim khéo léo khắc họa hành trình trưởng thành đầy ý nghĩa và lồng ghép nhiều bài học sâu sắc về tình đồng đội cho toàn bộ nhân vật chính.", "clips": [{"start": 30, "end": 45}]},
+        ]}
+        m_v = mock.MagicMock()
+        m_v.generate_json.return_value = ({"edits": [
+            {"id": "2", "text": "Chojo ném tập hồ sơ xuống bàn rồi kéo Ippongi chạy ra phố truy tìm kẻ gian"}
+        ]}, "mock")
+        ra._rewrite_voice(m_v, sb_v, [{"start": 32, "text": "Chạy nhanh lên!"}], ["sheet"])
+        self.assertEqual(ra._voice_flags(sb_v), {})
+        self.assertTrue(sb_v["beats"][1]["text"].endswith("."))
+
+
 
 
 
