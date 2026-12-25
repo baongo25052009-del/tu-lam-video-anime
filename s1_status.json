@@ -35,9 +35,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798206539.4,
-  "message": "Đang dò chuyển cảnh và chia hình cho 25 đoạn lời.",
+  "message": "Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
   "started_at": "20:34 25/12/2026",
-  "updated_at": "20:55 25/12/2026",
+  "updated_at": "20:57 25/12/2026",
   "logs": [
     "[20:34:26] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[20:34:29] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -62,7 +62,8 @@
     "[20:53:58] Đã đọc 36/56 cụm lời cho tập 8.",
     "[20:54:36] Đã đọc 48/56 cụm lời cho tập 8.",
     "[20:55:12] Đã đọc 56/56 cụm lời cho tập 8.",
-    "[20:55:21] Đang dò chuyển cảnh và chia hình cho 25 đoạn lời."
+    "[20:55:21] Đang dò chuyển cảnh và chia hình cho 25 đoạn lời.",
+    "[20:57:48] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -80,7 +81,7 @@
     6,
     7
   ],
-  "updated_ts": 1798206921.6,
+  "updated_ts": 1798207069.0,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51792953220:66",
