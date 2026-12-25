@@ -3,8 +3,8 @@
   "health_score": 100,
   "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "00:28 26/12/2026",
-  "checked_ts": 1798219698.9,
+  "checked_at": "01:55 26/12/2026",
+  "checked_ts": 1798224884.7,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -163,7 +163,7 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 00:28 26/12/2026",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 01:54 26/12/2026",
   "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3, gemini#s2).",
   "servers": {
     "s1": {
@@ -191,13 +191,67 @@
       "llm_dedicated": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51816429319",
       "anime": "GNOSIA",
-      "percent": 23,
-      "completed_eps": 0,
-      "checkpoint_kind": "none",
+      "percent": 35,
+      "completed_eps": 4,
+      "checkpoint_kind": "episodes",
       "run_id": "51816429319",
       "dismissed_run_id": "",
       "source_mode": "search",
-      "publish_mode": "private"
+      "publish_mode": "private",
+      "qa_summary": {
+        "checked_eps": 4,
+        "all_passed": true,
+        "per_episode": [
+          {
+            "ep": 1,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
+          },
+          {
+            "ep": 2,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
+          },
+          {
+            "ep": 3,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
+          },
+          {
+            "ep": 4,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
+          }
+        ],
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_ran": true,
+        "asr_ran_eps": 4,
+        "asr_status": "passed",
+        "narration_passed": true,
+        "last_error": ""
+      }
     },
     "s2": {
       "label": "Máy chủ 2 (x64)",
@@ -207,27 +261,27 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "51816431193",
-      "error_class": "storyboard_short",
-      "error_summary": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
+      "last_run_id": "51821945750",
+      "error_class": "visual_qa",
+      "error_summary": "Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi",
       "ghost_unlocked": false,
       "auto_retried": true,
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 00:28 26/12/2026",
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 01:54 26/12/2026",
       "retries_used": 6,
       "retries_max": 16,
       "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#s2",
       "llm_dedicated": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51816431193",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51821945750",
       "anime": "Super Psychic Policeman Chojo",
-      "percent": 33,
+      "percent": 37,
       "completed_eps": 2,
       "checkpoint_kind": "episodes",
-      "run_id": "51816431193",
+      "run_id": "51821945750",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
@@ -279,7 +333,7 @@
       "run_id": "51816429319",
       "ep_start": 1,
       "ep_end": 21,
-      "expires_at": 1798222166.384
+      "expires_at": 1798227461.192
     }
   ],
   "roles": {
@@ -291,8 +345,8 @@
     },
     "editorial_visual_qa": {
       "name": "Biên tập & QA khớp hình",
-      "status": "passed",
-      "summary": "Đã kiểm tra khớp hình đạt",
+      "status": "alert",
+      "summary": "Phát hiện lỗi QA hình ảnh / khớp cảnh",
       "rule": "Khớp từng câu với hình thực · Không lặp hình/OP-ED"
     },
     "audio_asr_qa": {
@@ -309,24 +363,10 @@
     }
   },
   "actions_taken": [
-    "Đã tự kích hoạt chạy tiếp 'Super Psychic Policeman Chojo' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 6/16)."
+    "Đã tự kích hoạt chạy tiếp 'Super Psychic Policeman Chojo' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 6/16).",
+    "Đã dọn 4 bản lưu mốc cũ đã bị thay thế (giải phóng 222.7 MB dung lượng cache)."
   ],
   "audit_log": [
-    {
-      "ts": 1797862076.1,
-      "at": "21:07 21/12/2026",
-      "role": "coordinator",
-      "server": "s1",
-      "anime": "Re:ZERO -Starting Life in Another World- Season 4",
-      "run_id": "50770427438",
-      "error_class": "llm_429",
-      "root_cause": "Hết hạn mức AI miễn phí tạm thời (429)",
-      "action": "auto_retry_resume (private)",
-      "regression_note": "Giữ riêng tư/xem trước, có backoff & giới hạn thử",
-      "rollback_state": {
-        "resume": false
-      }
-    },
     {
       "ts": 1797864223.8,
       "at": "21:43 21/12/2026",
@@ -703,6 +743,21 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798224884.7,
+      "at": "01:54 26/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "Super Psychic Policeman Chojo",
+      "run_id": "51821945750",
+      "error_class": "waiting_llm",
+      "root_cause": "Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {
@@ -847,6 +902,17 @@
       "publish_mode": "private",
       "resume": true,
       "at": "00:28 26/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "Super Psychic Policeman Chojo",
+      "run_id": "51821945750",
+      "completed_eps": 2,
+      "ts": 1798224884.7,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "01:54 26/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -870,7 +936,8 @@
     "s2:51791437207",
     "s2:51793632699",
     "s2:51804837504",
-    "s2:51816431193"
+    "s2:51816431193",
+    "s2:51821945750"
   ],
   "seen_failed_run_ids": [
     "50092966206",
