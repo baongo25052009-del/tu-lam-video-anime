@@ -28,11 +28,10 @@
   "avg_ep_sec": 1704.2,
   "eta_sec": 32531,
   "render_started_ts": 1798217633.3,
-  "message": "Đã khớp hình với lời 20/24 đoạn của Tập 3.",
+  "message": "Đã khớp hình với lời 24/24 đoạn của Tập 3.",
   "started_at": "23:44 25/12/2026",
   "updated_at": "01:00 26/12/2026",
   "logs": [
-    "[00:17:25] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/2): 1/139 cảnh.",
     "[00:19:34] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/2): 75/139 cảnh.",
     "[00:21:14] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/2): 139/139 cảnh.",
     "[00:23:55] Đang đọc lời thoại & chụp khung hình Tập 2 (2/21)...",
@@ -71,7 +70,8 @@
     "[00:55:34] Đã khớp hình với lời 8/24 đoạn của Tập 3.",
     "[00:58:01] Đã khớp hình với lời 12/24 đoạn của Tập 3.",
     "[00:59:43] Đã khớp hình với lời 16/24 đoạn của Tập 3.",
-    "[01:00:31] Đã khớp hình với lời 20/24 đoạn của Tập 3."
+    "[01:00:31] Đã khớp hình với lời 20/24 đoạn của Tập 3.",
+    "[01:00:44] Đã khớp hình với lời 24/24 đoạn của Tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -87,7 +87,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798221631.1,
+  "updated_ts": 1798221644.0,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51816429319:72",
