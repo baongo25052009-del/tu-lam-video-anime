@@ -1,7 +1,7 @@
 {
-  "status": "error",
+  "status": "running",
   "phase": "init",
-  "run_id": "51792500510",
+  "run_id": "51792735533",
   "run_attempt": "1",
   "anime": "GNOSIA",
   "step": 1,
@@ -24,15 +24,12 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Phiên chạy trước đã kết thúc bất thường (Run 51792500510 đã kết thúc (failure) nhưng tệp trạng thái vẫn kẹt 'running'.) — Agent đã mở khóa an toàn.",
-  "started_at": "20:30 25/12/2026",
-  "updated_at": "20:31 25/12/2026",
+  "message": "Máy chủ đám mây 24/7 đã khởi động xong, bắt đầu xử lý...",
+  "started_at": "20:32 25/12/2026",
+  "updated_at": "20:32 25/12/2026",
   "logs": [],
-  "error": "Phiên chạy trước đã kết thúc bất thường (Run 51792500510 đã kết thúc (failure) nhưng tệp trạng thái vẫn kẹt 'running'.) — Agent đã mở khóa an toàn.",
-  "error_summary": "Phiên chạy trước đã kết thúc bất thường (Run 51792500510 đã kết thúc (failure) nhưng tệp trạng thái vẫn kẹt 'running'.) — Agent đã mở khóa an toàn.",
+  "error": "",
+  "error_summary": "",
   "error_detail": "",
-  "youtube_url": "",
-  "preview_artifact_verified": false,
-  "rescue_artifact_verified": false,
-  "updated_ts": 1798205454.9
+  "youtube_url": ""
 }
