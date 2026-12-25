@@ -1,9 +1,10 @@
 {
   "health": "degraded",
+  "health_score": 88,
   "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "05:52 25/12/2026",
-  "checked_ts": 1798152716.2,
+  "checked_at": "12:00 25/12/2026",
+  "checked_ts": 1798174814.9,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -28,10 +29,29 @@
           "source": "live_probe"
         }
       }
+    },
+    "gemini#s2": {
+      "slot": "gemini#s2",
+      "key_fp": "63bbcd42",
+      "state": "available",
+      "models": {
+        "gemini:gemini-3.5-flash-lite#s2": {
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
+          "source": "live_probe"
+        }
+      }
     }
   },
   "llm_model_states": {
     "gemini:gemini-3.5-flash-lite#k1": {
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
+      "source": "live_probe"
+    },
+    "gemini:gemini-3.5-flash-lite#s2": {
       "state": "available",
       "error_code": "none",
       "http_code": 200,
@@ -49,13 +69,40 @@
       "had_whitespace": false,
       "had_quotes": false,
       "had_bearer_prefix": false
+    },
+    {
+      "slot": "gemini#s2",
+      "source_env": "GEMINI_API_KEY_S2",
+      "key_fp": "63bbcd42",
+      "key_kind": "aq_auth",
+      "format_ok": true,
+      "enabled": true,
+      "had_whitespace": false,
+      "had_quotes": false,
+      "had_bearer_prefix": false
     }
   ],
+  "server_llm": {
+    "s1": {
+      "available": true,
+      "state": "available",
+      "slot": "gemini#k1",
+      "key_fp": "525634a0",
+      "dedicated": false
+    },
+    "s2": {
+      "available": true,
+      "state": "available",
+      "slot": "gemini#s2",
+      "key_fp": "63bbcd42",
+      "dedicated": true
+    }
+  },
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt.",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 12:00 25/12/2026",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#s2).",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -69,14 +116,17 @@
       "error_class": "llm_503",
       "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
       "ghost_unlocked": false,
-      "auto_retried": false,
+      "auto_retried": true,
       "cache_verified": false,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 0,
-      "retries_max": 2,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 12:00 25/12/2026",
+      "retries_used": 1,
+      "retries_max": 6,
       "retries_exhausted": false,
+      "llm_state": "available",
+      "llm_slot": "gemini#k1",
+      "llm_dedicated": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51364387197",
       "anime": "GNOSIA",
       "percent": 21,
@@ -96,8 +146,8 @@
       "active_runs": 0,
       "last_conclusion": "failure",
       "last_run_id": "51679449168",
-      "error_class": "unknown",
-      "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
+      "error_class": "frame_extract",
+      "error_summary": "Lỗi tách khung hình từ tệp nguồn (cuối tập hoặc codec) — tự thử lại từ mốc lưu",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": true,
@@ -107,6 +157,9 @@
       "retries_used": 1,
       "retries_max": 2,
       "retries_exhausted": false,
+      "llm_state": "available",
+      "llm_slot": "gemini#s2",
+      "llm_dedicated": true,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51679449168",
       "anime": "Chitose Is in the Ramune Bottle",
       "percent": 36,
@@ -142,6 +195,9 @@
       }
     }
   },
+  "recommendations": [
+    "Máy chủ 2 (x64) lỗi 'Chitose Is in the Ramune Bottle': Lỗi tách khung hình từ tệp nguồn (cuối tập hoặc codec) — tự thử lại từ mốc lưu."
+  ],
   "active_leases": [],
   "roles": {
     "coordinator": {
@@ -170,7 +226,8 @@
     }
   },
   "actions_taken": [
-    "Đã kiểm tra YouTube, phản hồi AI trực tiếp, hàng đợi chung, cache và 2 máy chủ."
+    "Đã dọn 1 khe khóa AI cũ không còn cấu hình (gemini:gemini-3.5-flash-lite#k2).",
+    "Đã tự kích hoạt chạy tiếp 'GNOSIA' (tập 1–21, chế độ private, resume=true) trên Máy chủ 1 (ARM64) (lần 1/2)."
   ],
   "audit_log": [
     {
@@ -397,6 +454,21 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798174814.9,
+      "at": "12:00 25/12/2026",
+      "role": "coordinator",
+      "server": "s1",
+      "anime": "GNOSIA",
+      "run_id": "51364387197",
+      "error_class": "waiting_llm",
+      "root_cause": "Dịch vụ AI đang quá tải tạm thời (503)",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {
@@ -408,16 +480,6 @@
     "chitose is in the ramune bottle": 1
   },
   "retry_ledger": [
-    {
-      "server": "s2",
-      "anime": "Chitose Is in the Ramune Bottle",
-      "run_id": "51190812755",
-      "ts": 1797980167.2,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": false,
-      "at": "05:56 23/12/2026"
-    },
     {
       "server": "s1",
       "anime": "GNOSIA",
@@ -467,6 +529,16 @@
       "publish_mode": "private",
       "resume": true,
       "at": "02:06 25/12/2026"
+    },
+    {
+      "server": "s1",
+      "anime": "GNOSIA",
+      "run_id": "51364387197",
+      "ts": 1798174814.9,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "12:00 25/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -475,6 +547,7 @@
     "s1:51121024691",
     "s1:51315648389",
     "s1:51323172211",
+    "s1:51364387197",
     "s2:51109464039",
     "s2:51121032995",
     "s2:51190812755",
