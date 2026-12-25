@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "51741200895",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 3,
-  "completed_eps": 2,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 4,
+  "completed_eps": 3,
   "verified_cached_eps": 0,
-  "newly_built_eps": 2,
+  "newly_built_eps": 3,
   "total_eps": 21,
   "selected_start": 1,
   "selected_end": 21,
@@ -27,13 +27,12 @@
   "resumable": false,
   "percent": 30,
   "avg_ep_sec": 1030.2,
-  "eta_sec": 19723,
+  "eta_sec": 18693,
   "render_started_ts": 1798181098.0,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
+  "message": "Đang đọc lời thoại & chụp khung hình tập 4 (4/21)...",
   "started_at": "13:41 25/12/2026",
-  "updated_at": "14:52 25/12/2026",
+  "updated_at": "14:53 25/12/2026",
   "logs": [
-    "[14:21:21] Đã khớp hình với lời 4/30 đoạn của tập 2.",
     "[14:21:57] Đã khớp hình với lời 8/30 đoạn của tập 2.",
     "[14:22:30] Đã khớp hình với lời 12/30 đoạn của tập 2.",
     "[14:23:01] Đã khớp hình với lời 16/30 đoạn của tập 2.",
@@ -72,7 +71,8 @@
     "[14:50:05] Đã xuất 79/132 cảnh Full HD 1080p của tập 3.",
     "[14:50:46] Đã xuất 103/132 cảnh Full HD 1080p của tập 3.",
     "[14:51:21] Đã xuất 132 cảnh tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[14:52:16] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3..."
+    "[14:52:16] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
+    "[14:53:19] Đang đọc lời thoại & chụp khung hình tập 4 (4/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -83,9 +83,10 @@
   "private_only_policy": true,
   "done_eps": [
     1,
-    2
+    2,
+    3
   ],
-  "updated_ts": 1798185137.0,
+  "updated_ts": 1798185199.1,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
@@ -142,7 +143,7 @@
     }
   ],
   "qa_summary": {
-    "checked_eps": 2,
+    "checked_eps": 3,
     "all_passed": true,
     "per_episode": [
       {
@@ -157,6 +158,16 @@
       },
       {
         "ep": 2,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 3,
         "status": "passed_partial",
         "passed": true,
         "audio_state": "passed_no_asr",
