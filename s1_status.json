@@ -28,11 +28,10 @@
   "avg_ep_sec": 1704.2,
   "eta_sec": 32531,
   "render_started_ts": 1798217633.3,
-  "message": "Đã xuất 107/162 cảnh Full HD 1080p của Tập 3.",
+  "message": "Đã xuất 130/162 cảnh Full HD 1080p của Tập 3.",
   "started_at": "23:44 25/12/2026",
-  "updated_at": "01:03 26/12/2026",
+  "updated_at": "01:04 26/12/2026",
   "logs": [
-    "[00:27:29] Đã đọc 24/55 cụm lời cho Tập 2.",
     "[00:28:20] Đã đọc 36/55 cụm lời cho Tập 2.",
     "[00:29:14] Đã đọc 48/55 cụm lời cho Tập 2.",
     "[00:29:54] Đã đọc 55/55 cụm lời cho Tập 2.",
@@ -71,7 +70,8 @@
     "[01:01:41] Đã xuất 28/162 cảnh Full HD 1080p của Tập 3.",
     "[01:02:22] Đã xuất 60/162 cảnh Full HD 1080p của Tập 3.",
     "[01:03:02] Đã xuất 87/162 cảnh Full HD 1080p của Tập 3.",
-    "[01:03:43] Đã xuất 107/162 cảnh Full HD 1080p của Tập 3."
+    "[01:03:43] Đã xuất 107/162 cảnh Full HD 1080p của Tập 3.",
+    "[01:04:23] Đã xuất 130/162 cảnh Full HD 1080p của Tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -87,7 +87,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798221823.3,
+  "updated_ts": 1798221863.9,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51816429319:72",
