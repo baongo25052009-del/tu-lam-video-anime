@@ -35,7 +35,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798206539.4,
-  "message": "Đã xuất 25/119 cảnh Full HD 1080p của tập 8.",
+  "message": "Đã xuất 52/119 cảnh Full HD 1080p của tập 8.",
   "started_at": "20:34 25/12/2026",
   "updated_at": "21:06 25/12/2026",
   "logs": [
@@ -75,7 +75,8 @@
     "[21:05:09] Đã khớp hình với lời 25/25 đoạn của tập 8.",
     "[21:05:18] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 8 (8/21)...",
     "[21:05:28] Đã xuất 1/119 cảnh Full HD 1080p của tập 8.",
-    "[21:06:12] Đã xuất 25/119 cảnh Full HD 1080p của tập 8."
+    "[21:06:12] Đã xuất 25/119 cảnh Full HD 1080p của tập 8.",
+    "[21:06:53] Đã xuất 52/119 cảnh Full HD 1080p của tập 8."
   ],
   "error": "",
   "error_summary": "",
@@ -93,7 +94,7 @@
     6,
     7
   ],
-  "updated_ts": 1798207572.1,
+  "updated_ts": 1798207613.2,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51792953220:66",
