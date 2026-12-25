@@ -32,11 +32,10 @@
   "avg_ep_sec": 1320.8,
   "eta_sec": 22603,
   "render_started_ts": 1798181098.0,
-  "message": "Đang đọc giọng Ngọc Huyền cho tập 5 (5/21)...",
+  "message": "Đã đọc 12/39 cụm lời cho tập 5.",
   "started_at": "13:41 25/12/2026",
-  "updated_at": "15:26 25/12/2026",
+  "updated_at": "15:27 25/12/2026",
   "logs": [
-    "[14:48:40] Đã xuất 26/132 cảnh Full HD 1080p của tập 3.",
     "[14:49:21] Đã xuất 52/132 cảnh Full HD 1080p của tập 3.",
     "[14:50:05] Đã xuất 79/132 cảnh Full HD 1080p của tập 3.",
     "[14:50:46] Đã xuất 103/132 cảnh Full HD 1080p của tập 3.",
@@ -75,7 +74,8 @@
     "[15:24:30] Đã tải xong tập 5 (511 MB) — nguồn sẵn sàng 7/21 tập.",
     "[15:24:31] Đang đọc lời thoại & chụp khung hình tập 5 (5/21)...",
     "[15:25:57] AI đang xem cảnh & viết lời kể 5–6 phút tập 5 (5/21)...",
-    "[15:26:34] Đang đọc giọng Ngọc Huyền cho tập 5 (5/21)..."
+    "[15:26:34] Đang đọc giọng Ngọc Huyền cho tập 5 (5/21)...",
+    "[15:27:44] Đã đọc 12/39 cụm lời cho tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -90,7 +90,7 @@
     3,
     4
   ],
-  "updated_ts": 1798187194.4,
+  "updated_ts": 1798187264.2,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
