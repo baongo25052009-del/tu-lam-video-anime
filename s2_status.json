@@ -29,7 +29,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798181103.5,
-  "message": "Đã khớp hình với lời 4/16 đoạn của tập 4.",
+  "message": "Đã khớp hình với lời 8/16 đoạn của tập 4.",
   "started_at": "13:41 25/12/2026",
   "updated_at": "13:49 25/12/2026",
   "logs": [
@@ -48,7 +48,8 @@
     "[13:48:29] Đã đọc 48/50 cụm lời cho tập 4.",
     "[13:48:37] Đã đọc 50/50 cụm lời cho tập 4.",
     "[13:48:44] Đang dò chuyển cảnh và chia hình cho 16 đoạn lời.",
-    "[13:49:28] Đã khớp hình với lời 4/16 đoạn của tập 4."
+    "[13:49:28] Đã khớp hình với lời 4/16 đoạn của tập 4.",
+    "[13:49:29] Đã khớp hình với lời 8/16 đoạn của tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -62,7 +63,7 @@
     2,
     3
   ],
-  "updated_ts": 1798181368.7,
+  "updated_ts": 1798181369.7,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51741203115:57",
