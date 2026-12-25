@@ -2393,3 +2393,38 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
             # Mismatched SHA-256 or edit_version must reject fast-path!
             self.assertIsNone(agent._load_verified_cached_qa(ep_w, {**vis_ok, "video_sha256": "b" * 64}, ra.EDIT_VERSION))
             self.assertIsNone(agent._load_verified_cached_qa(ep_w, vis_ok, ra.EDIT_VERSION + 1))
+
+    def test_503_plus_json_decode_error_retries_healthy_fallback_key(self):
+        import io
+        import urllib.error
+        import llm_router
+
+        with tempfile.TemporaryDirectory() as td:
+            q_file = Path(td) / "quota.json"
+            with patch.dict(os.environ, {
+                "GEMINI_API_KEY": "AIzaSyPrimaryFallbackKey111111111",
+                "GEMINI_API_KEY_S2": "AIzaSyDedicatedS2Key2222222222222",
+                "AKAME_SERVER_ID": "s2",
+            }, clear=False):
+                router = llm_router.FreeLLMRouter(quota_store=llm_router.SharedQuotaCoordinator(q_file), server_id="s2")
+
+            calls = []
+
+            def _fake_call(api_key, *_args, **_kwargs):
+                calls.append(api_key)
+                if api_key == "AIzaSyDedicatedS2Key2222222222222":
+                    raise urllib.error.HTTPError(
+                        "https://generativelanguage.googleapis.com", 503, "Service Unavailable",
+                        hdrs={}, fp=io.BytesIO(b'{"error":{"status":"UNAVAILABLE"}}'),
+                    )
+                if len(calls) == 2:
+                    return '{"beats":[{"id":1,"text":"truncated'  # First fallback call hits JSONDecodeError
+                return '{"beats":[{"id":1,"text":"ok"}]}'  # Second call on healthy fallback succeeds!
+
+            with patch.object(router, "_call_gemini", side_effect=_fake_call):
+                res, prov = router.generate_json("Viết JSON mẫu")
+
+            self.assertEqual(res["beats"][0]["text"], "ok")
+            self.assertIn("#k1", prov)
+            self.assertEqual(len(calls), 3)  # #s2 (503) -> #k1 (bad JSON) -> [JSON_RETRY] #k1 (valid JSON!)
+

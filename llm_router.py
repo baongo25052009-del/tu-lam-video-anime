@@ -1906,11 +1906,13 @@ class FreeLLMRouter:
                 prompt, system=system, images=images, want_json=True, high_iq=high_iq, expect_dict=expect_dict
             )
         except LLMUnavailableError as exc:
-            if (exc.state != "format_error"
+            has_format_err = bool((exc.error_breakdown or {}).get("format_error"))
+            if (not has_format_err
+                    or exc.state not in ("format_error", "overloaded")
                     or not set(exc.error_breakdown).issubset({"format_error", "overloaded_503", "overloaded"})):
                 raise
-        # A malformed production reply is not quota exhaustion. Ask once for
-        # fresh valid JSON, preserving the model, full prompt and every image.
+        # A malformed production reply (even after another key hit 503) is not quota exhaustion.
+        # Ask once for fresh valid JSON on the healthy key, preserving model, prompt and images.
         print("[JSON_RETRY] Phản hồi sai định dạng, yêu cầu lại một lần với cùng bằng chứng.", flush=True)
         retry = (prompt + "\nBản trả lời trước sai định dạng. Tạo lại trọn vẹn đúng cấu trúc được yêu cầu. "
                  "Trả duy nhất một JSON gọn, giữ đủ các mục và nội dung. Không Markdown, "
