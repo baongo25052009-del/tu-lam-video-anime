@@ -33,15 +33,14 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 81,
+  "percent": 82,
   "avg_ep_sec": 890.9,
   "eta_sec": 1932,
   "render_started_ts": 1798206524.8,
-  "message": "Đã xuất 38/115 cảnh Full HD 1080p của tập 11.",
+  "message": "Đã xuất 59/115 cảnh Full HD 1080p của tập 11.",
   "started_at": "20:39 25/12/2026",
   "updated_at": "21:23 25/12/2026",
   "logs": [
-    "[20:52:40] Đã đọc 51/51 cụm lời cho tập 10.",
     "[20:52:48] Đang dò chuyển cảnh và chia hình cho 27 đoạn lời.",
     "[20:54:43] Đã khớp hình với lời 4/27 đoạn của tập 10.",
     "[20:55:10] Gemini đang quá tải (503). Chờ 75 giây rồi thử lại một lần trên cùng model.",
@@ -80,7 +79,8 @@
     "[21:22:14] Đã khớp hình với lời 26/26 đoạn của tập 11.",
     "[21:22:22] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 11 (11/12)...",
     "[21:22:27] Đã xuất 1/115 cảnh Full HD 1080p của tập 11.",
-    "[21:23:08] Đã xuất 38/115 cảnh Full HD 1080p của tập 11."
+    "[21:23:08] Đã xuất 38/115 cảnh Full HD 1080p của tập 11.",
+    "[21:23:49] Đã xuất 59/115 cảnh Full HD 1080p của tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -101,7 +101,7 @@
     9,
     10
   ],
-  "updated_ts": 1798208588.5,
+  "updated_ts": 1798208629.3,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51793632699:67",
