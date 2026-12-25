@@ -916,8 +916,9 @@
       ],
       "total_eps": 21,
       "updated_at_vn": "18:33 25/12/2026",
-      "updated_ts": 1798198404.0,
-      "checkpoint_verified": false
+      "updated_ts": 1798198416.0,
+      "checkpoint_verified": true,
+      "artifact_verified": false
     }
   }
 }
