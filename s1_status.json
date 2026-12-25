@@ -4,8 +4,8 @@
   "run_id": "51741200895",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 4,
   "completed_eps": 3,
   "verified_cached_eps": 0,
@@ -29,11 +29,10 @@
   "avg_ep_sec": 1030.2,
   "eta_sec": 18693,
   "render_started_ts": 1798181098.0,
-  "message": "Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
+  "message": "Đang đọc giọng Ngọc Huyền cho tập 4 (4/21)...",
   "started_at": "13:41 25/12/2026",
-  "updated_at": "14:57 25/12/2026",
+  "updated_at": "14:58 25/12/2026",
   "logs": [
-    "[14:24:20] Đã khớp hình với lời 24/30 đoạn của tập 2.",
     "[14:24:52] Đã khớp hình với lời 28/30 đoạn của tập 2.",
     "[14:25:11] Đã khớp hình với lời 30/30 đoạn của tập 2.",
     "[14:25:13] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 2 (2/21)...",
@@ -72,7 +71,8 @@
     "[14:54:47] AI đang xem cảnh & viết lời kể 5–6 phút tập 4 (4/21)...",
     "[14:54:52] Gemini đang quá tải (503). Chờ 61 giây rồi thử lại một lần trên cùng model.",
     "[14:56:31] Gemini đang quá tải (503). Chờ 59 giây rồi thử lại một lần trên cùng model.",
-    "[14:57:50] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model."
+    "[14:57:50] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
+    "[14:58:55] Đang đọc giọng Ngọc Huyền cho tập 4 (4/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -86,7 +86,7 @@
     2,
     3
   ],
-  "updated_ts": 1798185470.6,
+  "updated_ts": 1798185535.5,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
