@@ -25,11 +25,11 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 41,
+  "percent": 42,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798181103.5,
-  "message": "Đã khớp hình với lời 16/16 đoạn của tập 4.",
+  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 4 (4/12)...",
   "started_at": "13:41 25/12/2026",
   "updated_at": "13:50 25/12/2026",
   "logs": [
@@ -51,7 +51,8 @@
     "[13:49:28] Đã khớp hình với lời 4/16 đoạn của tập 4.",
     "[13:49:29] Đã khớp hình với lời 8/16 đoạn của tập 4.",
     "[13:49:30] Đã khớp hình với lời 12/16 đoạn của tập 4.",
-    "[13:50:12] Đã khớp hình với lời 16/16 đoạn của tập 4."
+    "[13:50:12] Đã khớp hình với lời 16/16 đoạn của tập 4.",
+    "[13:50:19] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 4 (4/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -65,7 +66,7 @@
     2,
     3
   ],
-  "updated_ts": 1798181412.9,
+  "updated_ts": 1798181419.6,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51741203115:57",
