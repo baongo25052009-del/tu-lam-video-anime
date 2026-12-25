@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "qa",
+  "status": "error",
+  "phase": "error",
   "run_id": "51764628754",
   "run_attempt": "1",
   "anime": "GNOSIA",
@@ -31,9 +31,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798192220.7,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6...",
+  "message": "Đã dừng ở bước Tự kiểm tra lại video vì phát hiện khung hình đen kéo dài trong video xuất — mở Chi tiết lỗi để xem mốc giây.",
   "started_at": "16:42 25/12/2026",
-  "updated_at": "16:58 25/12/2026",
+  "updated_at": "17:02 25/12/2026",
   "logs": [
     "[16:42:11] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[16:42:14] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -65,11 +65,12 @@
     "[16:56:38] Đã xuất 82/120 cảnh Full HD 1080p của tập 6.",
     "[16:57:19] Đã xuất 109/120 cảnh Full HD 1080p của tập 6.",
     "[16:57:34] Đã xuất 120 cảnh tập 6. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[16:58:11] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6..."
+    "[16:58:11] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6...",
+    "[17:02:52] Đã dừng ở bước Tự kiểm tra lại video vì phát hiện khung hình đen kéo dài trong video xuất — mở Chi tiết lỗi để xem mốc giây."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Tự kiểm tra lại video vì phát hiện khung hình đen kéo dài trong video xuất — mở Chi tiết lỗi để xem mốc giây.",
+  "error_summary": "Đã dừng ở bước Tự kiểm tra lại video vì phát hiện khung hình đen kéo dài trong video xuất — mở Chi tiết lỗi để xem mốc giây.",
+  "error_detail": "Tập 6 chưa đạt kiểm tra chất lượng (Hình: Khung hình đen 2.67s tại 190.40s–193.07s). Giữ lại để xử lý trước khi ghép.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -81,7 +82,7 @@
     4,
     5
   ],
-  "updated_ts": 1798192691.7,
+  "updated_ts": 1798192972.8,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51764628754:60",
@@ -96,8 +97,8 @@
     6
   ],
   "qa_summary": {
-    "checked_eps": 5,
-    "all_passed": true,
+    "checked_eps": 6,
+    "all_passed": false,
     "per_episode": [
       {
         "ep": 1,
@@ -148,16 +149,29 @@
         "vision_state": "passed",
         "asr_status": "not_run",
         "narration_passed": true
+      },
+      {
+        "ep": 6,
+        "status": "failed",
+        "passed": false,
+        "audio_state": "passed_no_asr",
+        "visual_state": "failed",
+        "vision_state": "passed",
+        "asr_status": "not_run",
+        "narration_passed": true,
+        "issues": [
+          "Hình: Khung hình đen 2.67s tại 190.40s–193.07s"
+        ]
       }
     ],
     "audio_state": "passed_no_asr",
-    "visual_state": "passed",
+    "visual_state": "failed",
     "vision_state": "passed",
     "asr_ran": false,
     "asr_ran_eps": 0,
     "asr_status": "not_run",
     "narration_passed": true,
-    "last_error": ""
+    "last_error": "Hình: Khung hình đen 2.67s tại 190.40s–193.07s"
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
