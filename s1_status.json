@@ -33,11 +33,10 @@
   "avg_ep_sec": 1246.7,
   "eta_sec": 17603,
   "render_started_ts": 1798227115.5,
-  "message": "Đã xuất 91/144 cảnh Full HD 1080p của Tập 8.",
+  "message": "Đã xuất 126/144 cảnh Full HD 1080p của Tập 8.",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "04:15 26/12/2026",
+  "updated_at": "04:16 26/12/2026",
   "logs": [
-    "[03:41:14] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
     "[03:43:30] Đã khớp hình với lời 4/21 đoạn của Tập 7.",
     "[03:44:25] Đã khớp hình với lời 8/21 đoạn của Tập 7.",
     "[03:45:27] Đã khớp hình với lời 12/21 đoạn của Tập 7.",
@@ -76,7 +75,8 @@
     "[04:13:32] Đã xuất 27/144 cảnh Full HD 1080p của Tập 8.",
     "[04:14:15] Đã xuất 46/144 cảnh Full HD 1080p của Tập 8.",
     "[04:15:00] Đã xuất 67/144 cảnh Full HD 1080p của Tập 8.",
-    "[04:15:41] Đã xuất 91/144 cảnh Full HD 1080p của Tập 8."
+    "[04:15:41] Đã xuất 91/144 cảnh Full HD 1080p của Tập 8.",
+    "[04:16:21] Đã xuất 126/144 cảnh Full HD 1080p của Tập 8."
   ],
   "error": "",
   "error_summary": "",
@@ -97,7 +97,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798233341.1,
+  "updated_ts": 1798233381.9,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51835532941:77",
