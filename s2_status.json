@@ -1,12 +1,12 @@
 {
   "status": "running",
-  "phase": "verifying_cache",
+  "phase": "rendering",
   "run_id": "51821945750",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
-  "current_ep": 2,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 3,
   "completed_eps": 2,
   "verified_cached_eps": 2,
   "newly_built_eps": 0,
@@ -24,13 +24,13 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 31,
+  "percent": 32,
   "avg_ep_sec": null,
   "eta_sec": null,
-  "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
+  "render_started_ts": 1798219864.9,
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 3 (3/12)...",
   "started_at": "00:29 26/12/2026",
-  "updated_at": "00:30 26/12/2026",
+  "updated_at": "00:31 26/12/2026",
   "logs": [
     "[00:29:25] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[00:29:27] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -38,7 +38,8 @@
     "[00:30:27] Đã tải xong tập 3 (1367 MB) — nguồn sẵn sàng 3/12 tập.",
     "[00:30:28] Đã sẵn sàng nguồn 3/12 tập (đã xong 2 tập từ mốc lưu).",
     "[00:30:31] Đang xác minh nhanh mốc lưu Tập 1 (1/12)...",
-    "[00:30:47] Đang xác minh nhanh mốc lưu Tập 2 (2/12)..."
+    "[00:30:47] Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
+    "[00:31:04] Đang đọc lời thoại & chụp khung hình Tập 3 (3/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -54,7 +55,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798219847.7,
+  "updated_ts": 1798219865.0,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51821945750:74",
@@ -71,11 +72,21 @@
     3
   ],
   "qa_summary": {
-    "checked_eps": 1,
+    "checked_eps": 2,
     "all_passed": true,
     "per_episode": [
       {
         "ep": 1,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      },
+      {
+        "ep": 2,
         "status": "passed",
         "passed": true,
         "audio_state": "passed",
@@ -89,7 +100,7 @@
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 1,
+    "asr_ran_eps": 2,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
