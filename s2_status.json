@@ -37,11 +37,10 @@
   "avg_ep_sec": 890.9,
   "eta_sec": 1932,
   "render_started_ts": 1798206524.8,
-  "message": "Đã khớp hình với lời 20/26 đoạn của tập 11.",
+  "message": "Đã khớp hình với lời 24/26 đoạn của tập 11.",
   "started_at": "20:39 25/12/2026",
-  "updated_at": "21:18 25/12/2026",
+  "updated_at": "21:21 25/12/2026",
   "logs": [
-    "[20:50:02] Đang đọc giọng Ngọc Huyền cho tập 10 (10/12)...",
     "[20:50:57] Đã đọc 12/51 cụm lời cho tập 10.",
     "[20:51:26] Đã đọc 24/51 cụm lời cho tập 10.",
     "[20:51:59] Đã đọc 36/51 cụm lời cho tập 10.",
@@ -80,7 +79,8 @@
     "[21:15:37] Đã khớp hình với lời 8/26 đoạn của tập 11.",
     "[21:16:24] Đã khớp hình với lời 12/26 đoạn của tập 11.",
     "[21:17:13] Đã khớp hình với lời 16/26 đoạn của tập 11.",
-    "[21:18:00] Đã khớp hình với lời 20/26 đoạn của tập 11."
+    "[21:18:00] Đã khớp hình với lời 20/26 đoạn của tập 11.",
+    "[21:21:08] Đã khớp hình với lời 24/26 đoạn của tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -101,7 +101,7 @@
     9,
     10
   ],
-  "updated_ts": 1798208280.9,
+  "updated_ts": 1798208468.8,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51793632699:67",
