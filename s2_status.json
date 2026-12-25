@@ -35,7 +35,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798197839.7,
-  "message": "Đã đọc 36/45 cụm lời cho tập 7.",
+  "message": "Đã đọc 45/45 cụm lời cho tập 7.",
   "started_at": "18:15 25/12/2026",
   "updated_at": "18:28 25/12/2026",
   "logs": [
@@ -57,7 +57,8 @@
     "[18:26:02] Đang đọc giọng Ngọc Huyền cho tập 7 (7/12)...",
     "[18:27:02] Đã đọc 12/45 cụm lời cho tập 7.",
     "[18:27:45] Đã đọc 24/45 cụm lời cho tập 7.",
-    "[18:28:27] Đã đọc 36/45 cụm lời cho tập 7."
+    "[18:28:27] Đã đọc 36/45 cụm lời cho tập 7.",
+    "[18:28:58] Đã đọc 45/45 cụm lời cho tập 7."
   ],
   "error": "",
   "error_summary": "",
@@ -75,7 +76,7 @@
     6,
     8
   ],
-  "updated_ts": 1798198107.6,
+  "updated_ts": 1798198138.2,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51776239806:64",
