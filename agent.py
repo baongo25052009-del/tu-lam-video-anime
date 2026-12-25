@@ -2022,7 +2022,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
         # P1 integrity guard: NEVER assemble or upload a gapped video missing middle/aired episodes
         # (e.g. missing Ep 7 & 9 out of 1–12 due to transient Nyaa 429). Preserve all completed episodes
         # in checkpoint and trigger a clean retryable download_stall so Self-Heal fills ONLY missing eps!
-        if source_mode == "search" and missing_eps:
+        if rep.state.get("source_mode") == "search" and missing_eps:
             max_built = max(done_eps_actual)
             aired_lim = int(pre_info.get("aired_episodes") or series_total_eps or 0)
             gapped_missing = [
