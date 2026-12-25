@@ -35,7 +35,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798197839.7,
-  "message": "Đã xuất 88/90 cảnh Full HD 1080p của tập 7.",
+  "message": "Đã xuất 90 cảnh tập 7. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "18:15 25/12/2026",
   "updated_at": "18:37 25/12/2026",
   "logs": [
@@ -71,7 +71,8 @@
     "[18:35:34] Đã xuất 1/90 cảnh Full HD 1080p của tập 7.",
     "[18:36:14] Đã xuất 33/90 cảnh Full HD 1080p của tập 7.",
     "[18:36:55] Đã xuất 60/90 cảnh Full HD 1080p của tập 7.",
-    "[18:37:37] Đã xuất 88/90 cảnh Full HD 1080p của tập 7."
+    "[18:37:37] Đã xuất 88/90 cảnh Full HD 1080p của tập 7.",
+    "[18:37:38] Đã xuất 90 cảnh tập 7. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -89,7 +90,7 @@
     6,
     8
   ],
-  "updated_ts": 1798198657.6,
+  "updated_ts": 1798198658.6,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51776239806:64",
