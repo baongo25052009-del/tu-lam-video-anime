@@ -31,11 +31,10 @@
   "avg_ep_sec": 1052.5,
   "eta_sec": 9623,
   "render_started_ts": 1798226640.0,
-  "message": "Đã đọc 48/84 cụm lời cho Tập 4.",
+  "message": "Đã đọc 60/84 cụm lời cho Tập 4.",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "02:50 26/12/2026",
+  "updated_at": "02:51 26/12/2026",
   "logs": [
-    "[02:23:35] Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
     "[02:24:00] Đang đọc giọng Ngọc Huyền cho Tập 3 (3/12)...",
     "[02:25:14] Đã đọc 12/70 cụm lời cho Tập 3.",
     "[02:26:18] Đã đọc 24/70 cụm lời cho Tập 3.",
@@ -74,7 +73,8 @@
     "[02:47:34] Đã đọc 12/84 cụm lời cho Tập 4.",
     "[02:48:25] Đã đọc 24/84 cụm lời cho Tập 4.",
     "[02:49:24] Đã đọc 36/84 cụm lời cho Tập 4.",
-    "[02:50:34] Đã đọc 48/84 cụm lời cho Tập 4."
+    "[02:50:34] Đã đọc 48/84 cụm lời cho Tập 4.",
+    "[02:51:27] Đã đọc 60/84 cụm lời cho Tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -91,7 +91,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798228234.4,
+  "updated_ts": 1798228287.0,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51835536826:76",
