@@ -27,15 +27,14 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 40,
+  "percent": 41,
   "avg_ep_sec": 946.2,
   "eta_sec": 8666,
   "render_started_ts": 1798176736.9,
-  "message": "Đang dò chuyển cảnh và chia hình cho 16 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/16 đoạn của tập 4.",
   "started_at": "12:27 25/12/2026",
-  "updated_at": "12:55 25/12/2026",
+  "updated_at": "13:00 25/12/2026",
   "logs": [
-    "[12:29:36] Đã sẵn sàng nguồn 3/12 tập (đã xong 2 tập từ mốc lưu).",
     "[12:29:38] Đang xác minh mốc lưu tập 1 bằng ffprobe (1/12)...",
     "[12:31:08] Đang xác minh mốc lưu tập 2 bằng ffprobe (2/12)...",
     "[12:32:17] Đang đọc lời thoại & chụp khung hình tập 3 (3/12)...",
@@ -74,7 +73,8 @@
     "[12:55:06] Đã đọc 36/50 cụm lời cho tập 4.",
     "[12:55:42] Đã đọc 48/50 cụm lời cho tập 4.",
     "[12:55:49] Đã đọc 50/50 cụm lời cho tập 4.",
-    "[12:55:58] Đang dò chuyển cảnh và chia hình cho 16 đoạn lời."
+    "[12:55:58] Đang dò chuyển cảnh và chia hình cho 16 đoạn lời.",
+    "[13:00:30] Đã khớp hình với lời 4/16 đoạn của tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -88,7 +88,7 @@
     2,
     3
   ],
-  "updated_ts": 1798178159.0,
+  "updated_ts": 1798178430.2,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51730302456:54",
