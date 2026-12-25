@@ -30,7 +30,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798227115.5,
-  "message": "Đang dò chuyển cảnh và chia hình cho 27 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/27 đoạn của Tập 5.",
   "started_at": "02:21 26/12/2026",
   "updated_at": "02:36 26/12/2026",
   "logs": [
@@ -49,7 +49,8 @@
     "[02:35:01] Đã đọc 36/53 cụm lời cho Tập 5.",
     "[02:35:52] Đã đọc 48/53 cụm lời cho Tập 5.",
     "[02:36:28] Đã đọc 53/53 cụm lời cho Tập 5.",
-    "[02:36:37] Đang dò chuyển cảnh và chia hình cho 27 đoạn lời."
+    "[02:36:37] Đang dò chuyển cảnh và chia hình cho 27 đoạn lời.",
+    "[02:36:38] Đã khớp hình với lời 4/27 đoạn của Tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -67,7 +68,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798227397.7,
+  "updated_ts": 1798227398.7,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51835532941:77",
