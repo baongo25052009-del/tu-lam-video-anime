@@ -28,7 +28,7 @@
   "avg_ep_sec": 935.3,
   "eta_sec": 10438,
   "render_started_ts": 1798217200.9,
-  "message": "Đã đọc 60/64 cụm lời cho Tập 2.",
+  "message": "Đã đọc 64/64 cụm lời cho Tập 2.",
   "started_at": "23:44 25/12/2026",
   "updated_at": "00:09 26/12/2026",
   "logs": [
@@ -70,7 +70,8 @@
     "[00:06:40] Đã đọc 24/64 cụm lời cho Tập 2.",
     "[00:07:35] Đã đọc 36/64 cụm lời cho Tập 2.",
     "[00:08:30] Đã đọc 48/64 cụm lời cho Tập 2.",
-    "[00:09:17] Đã đọc 60/64 cụm lời cho Tập 2."
+    "[00:09:17] Đã đọc 60/64 cụm lời cho Tập 2.",
+    "[00:09:30] Đã đọc 64/64 cụm lời cho Tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -85,7 +86,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798218557.2,
+  "updated_ts": 1798218570.1,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51816431193:73",
