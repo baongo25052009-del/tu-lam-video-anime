@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798225107.3,
-  "message": "Đã khớp hình với lời 4/22 đoạn của Tập 3.",
+  "message": "Đã khớp hình với lời 8/22 đoạn của Tập 3.",
   "started_at": "01:56 26/12/2026",
   "updated_at": "02:03 26/12/2026",
   "logs": [
@@ -47,7 +47,8 @@
     "[02:02:18] Đã đọc 60/70 cụm lời cho Tập 3.",
     "[02:02:46] Đã đọc 70/70 cụm lời cho Tập 3.",
     "[02:02:58] Đang dò chuyển cảnh và chia hình cho 22 đoạn lời.",
-    "[02:03:09] Đã khớp hình với lời 4/22 đoạn của Tập 3."
+    "[02:03:09] Đã khớp hình với lời 4/22 đoạn của Tập 3.",
+    "[02:03:10] Đã khớp hình với lời 8/22 đoạn của Tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -63,7 +64,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798225389.3,
+  "updated_ts": 1798225390.4,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51832477854:75",
