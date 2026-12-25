@@ -1,49 +1,48 @@
 {
   "health": "degraded",
-  "health_score": 62,
-  "headline": "Dịch vụ AI đang quá tải tạm thời (503) — giờ sớm nhất có thể thử lại: 12:09:24 25/12/2026.",
+  "health_score": 100,
+  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "12:09 25/12/2026",
-  "checked_ts": 1798175336.3,
+  "checked_at": "12:12 25/12/2026",
+  "checked_ts": 1798175527.5,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
-  "llm_state": "overloaded",
+  "llm_state": "available",
   "llm_configured": true,
-  "llm_ready": false,
+  "llm_ready": true,
   "llm_providers": [
     "gemini"
   ],
   "llm_quota_scope": "",
   "llm_error_breakdown": {
-    "overloaded_503": 1,
-    "format_error": 1
+    "overloaded_503": 1
   },
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "overloaded",
+      "state": "available",
       "models": {
         "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "overloaded",
-          "error_code": "overloaded_503",
-          "http_code": 503,
-          "retry_at_vn": "12:09:24 25/12/2026",
-          "source": "shared_cooldown"
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
+          "source": "live_probe"
         }
       }
     },
     "gemini#s2": {
       "slot": "gemini#s2",
       "key_fp": "63bbcd42",
-      "state": "format_error",
+      "state": "overloaded",
       "models": {
         "gemini:gemini-3.5-flash-lite#s2": {
-          "state": "format_error",
-          "error_code": "format_error",
-          "http_code": 200,
-          "reason_code": "WRONG_VISION_JSON",
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "reason_code": "UNAVAILABLE",
+          "retry_at_vn": "12:13:12 25/12/2026",
           "source": "live_probe"
         }
       }
@@ -51,17 +50,17 @@
   },
   "llm_model_states": {
     "gemini:gemini-3.5-flash-lite#k1": {
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
+      "source": "live_probe"
+    },
+    "gemini:gemini-3.5-flash-lite#s2": {
       "state": "overloaded",
       "error_code": "overloaded_503",
       "http_code": 503,
-      "retry_at_vn": "12:09:24 25/12/2026",
-      "source": "shared_cooldown"
-    },
-    "gemini:gemini-3.5-flash-lite#s2": {
-      "state": "format_error",
-      "error_code": "format_error",
-      "http_code": 200,
-      "reason_code": "WRONG_VISION_JSON",
+      "reason_code": "UNAVAILABLE",
+      "retry_at_vn": "12:13:12 25/12/2026",
       "source": "live_probe"
     }
   },
@@ -91,56 +90,54 @@
   ],
   "server_llm": {
     "s1": {
-      "available": false,
-      "state": "overloaded",
+      "available": true,
+      "state": "available",
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "retry_at_vn": "12:09:24 25/12/2026",
       "dedicated": false
     },
     "s2": {
-      "available": false,
-      "state": "format_error",
-      "slot": "gemini#s2",
-      "key_fp": "63bbcd42",
-      "retry_at_vn": "",
-      "dedicated": true
+      "available": true,
+      "state": "available",
+      "slot": "gemini#k1",
+      "key_fp": "525634a0",
+      "dedicated": false
     }
   },
-  "llm_retry_at_ts": 1798175364.7,
-  "llm_retry_at_vn": "12:09:24 25/12/2026",
-  "earliest_retry_at_vn": "12:09:24 25/12/2026",
+  "llm_retry_at_ts": 0.0,
+  "llm_retry_at_vn": "",
+  "earliest_retry_at_vn": "",
   "scheduled_retry_at_vn": "",
-  "llm_detail": "Dịch vụ AI đang quá tải (503) — sớm nhất có thể thử lại sau 12:09:24 25/12/2026. gemini:gemini-3.5-flash-lite#s2 trả sai kết quả kiểm tra JSON",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1). · Khe khác cần chú ý: gemini:gemini-3.5-flash-lite#s2: HTTP 503 (UNAVAILABLE)",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "running",
+      "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
+      "active_runs": 0,
+      "last_conclusion": "success",
       "last_run_id": "51728499627",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
+      "error_class": "storyboard_short",
+      "error_summary": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": false,
-      "waiting_until_vn": "",
-      "earliest_retry_at_vn": "",
+      "waiting_until_vn": "12:15 25/12/2026",
+      "earliest_retry_at_vn": "12:15 25/12/2026",
       "scheduled_retry_at_vn": "",
       "retries_used": 1,
-      "retries_max": 2,
+      "retries_max": 6,
       "retries_exhausted": false,
-      "llm_state": "overloaded",
+      "llm_state": "available",
       "llm_slot": "gemini#k1",
       "llm_dedicated": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51728499627",
       "anime": "GNOSIA",
       "percent": 21,
       "completed_eps": 0,
-      "checkpoint_kind": "none",
+      "checkpoint_kind": "draft_only",
       "run_id": "51728499627",
       "dismissed_run_id": "",
       "source_mode": "search",
@@ -154,22 +151,22 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "51728727824",
+      "last_run_id": "51729948769",
       "error_class": "storyboard_short",
       "error_summary": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": true,
-      "waiting_until_vn": "",
-      "earliest_retry_at_vn": "",
+      "waiting_until_vn": "12:13 25/12/2026",
+      "earliest_retry_at_vn": "12:13 25/12/2026",
       "scheduled_retry_at_vn": "",
       "retries_used": 0,
       "retries_max": 6,
       "retries_exhausted": false,
-      "llm_state": "format_error",
-      "llm_slot": "gemini#s2",
-      "llm_dedicated": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51728727824",
+      "llm_state": "available",
+      "llm_slot": "gemini#k1",
+      "llm_dedicated": false,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51729948769",
       "anime": "Super Psychic Policeman Chojo",
       "percent": 33,
       "completed_eps": 2,
@@ -215,29 +212,14 @@
     }
   },
   "recommendations": [
-    "AI đang tạm overloaded (dự kiến hồi phục 12:09:24 25/12/2026).",
-    "Máy chủ 1 (ARM64): khóa AI gemini#k1 đang ở trạng thái overloaded.",
-    "Máy chủ 2 (x64): khóa AI gemini#s2 đang ở trạng thái format_error."
+    "Gợi ý: cấu hình thêm khóa riêng GEMINI_API_KEY_S2 cho Máy 2 để hai máy không tranh hạn mức."
   ],
-  "active_leases": [
-    {
-      "lease_id": "s1:51728499627:51",
-      "series_key": "anilist:185116",
-      "anime": "GNOSIA",
-      "server_id": "s1",
-      "server": "s1",
-      "owner_run_id": "51728499627",
-      "run_id": "51728499627",
-      "ep_start": 1,
-      "ep_end": 21,
-      "expires_at": 1798177960.254
-    }
-  ],
+  "active_leases": [],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 1,
+      "active_leases": 0,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
@@ -260,7 +242,8 @@
     }
   },
   "actions_taken": [
-    "Không tự chạy lại 'Super Psychic Policeman Chojo' trên Máy chủ 2 (x64) vì lỗi AI cần can thiệp (format_error/storyboard_short) — không chờ sai đến chiều."
+    "Đang trong thời gian chờ hạn mức AI cho 'GNOSIA' trên Máy chủ 1 (ARM64) (giờ sớm nhất 12:15 25/12/2026, chưa đặt lịch).",
+    "Đang trong thời gian chờ hạn mức AI cho 'Super Psychic Policeman Chojo' trên Máy chủ 2 (x64) (giờ sớm nhất 12:13 25/12/2026, chưa đặt lịch)."
   ],
   "audit_log": [
     {
