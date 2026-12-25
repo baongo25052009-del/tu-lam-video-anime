@@ -689,6 +689,7 @@ def download_magnet(magnet_or_torrent: str, out_dir: Path, max_wait_sec: int = 3
         tmp_torrent.write_bytes(urllib.request.urlopen(req, timeout=20).read())
         target = str(tmp_torrent)
 
+    ok_dl = False
     try:
         r = subprocess.run(
             [
@@ -711,11 +712,16 @@ def download_magnet(magnet_or_torrent: str, out_dir: Path, max_wait_sec: int = 3
         if r.returncode != 0:
             tail = (r.stdout + "\n" + r.stderr).strip()[-280:]
             raise RuntimeError(f"aria2c lỗi ({r.returncode}): {tail}")
+        ok_dl = True
     finally:
         if tmp_torrent:
             tmp_torrent.unlink(missing_ok=True)
-        for leftover in out_dir.glob("*.aria2"):
+        for leftover in out_dir.rglob("*.aria2"):
             leftover.unlink(missing_ok=True)
+        if not ok_dl:
+            for partial in out_dir.rglob("*"):
+                if partial.is_file() and partial.suffix.lower() in VIDEO_EXTS and partial.resolve() not in before:
+                    partial.unlink(missing_ok=True)
 
     after = sorted(
         (p for p in out_dir.rglob("*") if p.suffix.lower() in VIDEO_EXTS and p.resolve() not in before),

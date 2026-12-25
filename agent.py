@@ -1979,6 +1979,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
             if args.cleanup_raw and vpath.is_file():
                 vpath.unlink(missing_ok=True)
+                (ep_work / "voice_master.wav").unlink(missing_ok=True)
                 shutil.rmtree(ep_work / "tts", ignore_errors=True)
                 shutil.rmtree(ep_work / "scene_evidence", ignore_errors=True)
                 shutil.rmtree(ep_work / "sheets" / "_frames", ignore_errors=True)
@@ -1996,6 +1997,11 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 "retry_at_vn": rep.state.get("retry_at_vn", ""),
             }, ensure_ascii=False))
             return
+
+        if not done_eps_actual or not ep_mp4s:
+            raise RuntimeError(
+                f"Không tải hoặc dựng được tập nào hợp lệ cho '{anime_name}' trong khoảng {ep_start}–{ep_end}."
+            )
 
         rep.update("Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...", step=7, percent=91, ep_now=done_eps_actual[-1])
         aio = assemble_all_in_one(

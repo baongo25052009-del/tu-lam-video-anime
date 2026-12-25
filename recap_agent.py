@@ -581,6 +581,8 @@ def _normalize_storyboard(raw: Any, require_intro: bool | None = None) -> dict[s
         txt = str(item.get("text") or "").strip()
         if not txt:
             continue
+        if not re.search(r"[.!?…\"'”)]$", txt):
+            txt += "."
         item["text"] = txt
         item.setdefault("id", idx)
         if require_intro is False:
@@ -2377,14 +2379,16 @@ def assemble_all_in_one(
         return str(p.resolve()).replace("'", "'\\''")
     concat_file.write_text("\n".join(f"file '{_esc_concat(p)}'" for p in ep_paths) + "\n", encoding="utf-8")
     aio_mp4 = out_dir / f"{slug}_all_in_one.mp4"
+    concat_timeout = max(300, len(ep_paths) * 20)
+    decode_timeout = max(360, len(ep_paths) * 45 + 180)
     run([
         "ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(concat_file),
         "-c", "copy", "-sn",
         "-movie_timescale", str(VIDEO_TIMESCALE), "-video_track_timescale", str(VIDEO_TIMESCALE),
         "-movflags", "+faststart", str(aio_mp4),
-    ], timeout=300)
+    ], timeout=concat_timeout)
 
-    full_chk = verify_full_decode(aio_mp4, expect_1080p=True, min_duration_sec=1.0, timeout=360)
+    full_chk = verify_full_decode(aio_mp4, expect_1080p=True, min_duration_sec=1.0, timeout=decode_timeout)
     if not full_chk.get("ok"):
         raise RuntimeError(f"Video ghép cuối ({aio_mp4.name}) không đạt kiểm chứng giải mã 1080p: {full_chk.get('reason')}")
 

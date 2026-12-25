@@ -57,9 +57,10 @@ RETRYABLE_CLASSES = {
     "frame_extract", "storyboard_short", "download_stall", "disk_space", "process_killed",
 }
 MAX_RETRIES_12H = 2
-MAX_PAUSED_RESUMES_12H = 6
+MAX_PAUSED_RESUMES_12H = 12
+MAX_STALLED_RESUMES_12H = 4
 MAX_REPAIR_ROUNDS_24H = 5
-MAX_PAUSED_ROUNDS_24H = 10
+MAX_PAUSED_ROUNDS_24H = 20
 MIN_RETRY_BACKOFF_SEC = 20 * 60
 MIN_PAUSED_BACKOFF_SEC = 3 * 60
 GHOST_GRACE_SEC = 300
@@ -541,6 +542,15 @@ class _GitHubClient:
             self.last_error = redact_public(str(exc)[:200])
             return None
 
+    def delete_cache(self, cache_id: int) -> bool:
+        """Delete a single superseded GitHub Actions cache by numeric ID."""
+        try:
+            self.api("DELETE", f"/actions/caches/{int(cache_id)}")
+            return True
+        except Exception as exc:
+            self.last_error = redact_public(str(exc)[:200])
+            return False
+
     def dispatch_workflow(self, workflow_file: str, inputs: dict[str, str], ref: str = "main") -> bool:
         try:
             self.api("POST", f"/actions/workflows/{workflow_file}/dispatches", {"ref": ref, "inputs": inputs})
@@ -548,6 +558,102 @@ class _GitHubClient:
         except Exception as exc:
             self.last_error = redact_public(str(exc)[:200])
             return False
+
+
+def _cache_series_group(key: str) -> str:
+    """Strip trailing -{run_id} or -{run_id}_{n} suffix from akame-ckpt-v2-* keys to group versions of the same series."""
+    m = re.match(r"^(akame-ckpt-v2-(?:draft-)?c[12]-[0-9a-f]+-e\d+-\d+-)[0-9]+(?:_[0-9]+)?$", str(key or ""))
+    return m.group(1) if m else ""
+
+
+def prune_superseded_caches(
+    gh: Any,
+    remote_caches: list[dict[str, Any]] | None,
+    *,
+    active_prefixes: set[str] | None = None,
+    now_ts: float | None = None,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Safely prune strictly superseded akame-ckpt-v2 caches so the 10 GB repo quota never evicts live progress.
+
+    Hard safety invariants:
+      - NEVER deletes setup-python-* or non-akame-ckpt-v2-* caches.
+      - For every series prefix group, ALWAYS keeps the newest cache AND the largest cache.
+      - Only deletes older caches from the SAME prefix that are strictly smaller-or-equal to a kept cache,
+        plus tiny (<5 MB) expired CI test caches (e1-2) older than 2 hours.
+      - If total repo cache still exceeds 6.5 GB, prunes inactive (non-active-prefix) checkpoints >72h old.
+    """
+    if not remote_caches:
+        return {"deleted_count": 0, "freed_mb": 0.0, "deleted_keys": []}
+    now = now_ts if now_ts is not None else time.time()
+    act = {p for p in (active_prefixes or set()) if p}
+
+    groups: dict[str, list[dict[str, Any]]] = {}
+    to_delete: dict[int, dict[str, Any]] = {}
+    for c in remote_caches:
+        key = str(c.get("key") or "")
+        cid = c.get("id")
+        if not cid or not key.startswith("akame-ckpt-v2-"):
+            continue
+        size = int(c.get("size_in_bytes") or 0)
+        created = _parse_iso(str(c.get("created_at") or ""))
+        # 1. Tiny CI smoke-test caches (e1-2, <5 MB, >2h old)
+        if re.search(r"-e1-2-[0-9]+_[0-9]+$", key) and size < 5 * 1024 * 1024 and (now - created) > 7200:
+            to_delete[int(cid)] = c
+            continue
+        grp = _cache_series_group(key)
+        if grp:
+            groups.setdefault(grp, []).append(c)
+
+    # 2. Same-prefix deduplication: keep newest + largest, prune strictly older superseded copies
+    for grp, items in groups.items():
+        if len(items) <= 1:
+            continue
+        sorted_new = sorted(items, key=lambda x: _parse_iso(str(x.get("created_at") or "")), reverse=True)
+        newest = sorted_new[0]
+        largest = max(items, key=lambda x: (int(x.get("size_in_bytes") or 0), _parse_iso(str(x.get("created_at") or ""))))
+        keep_ids = {int(newest["id"]), int(largest["id"])}
+        max_kept_sz = max(int(newest.get("size_in_bytes") or 0), int(largest.get("size_in_bytes") or 0))
+        for item in sorted_new:
+            iid = int(item["id"])
+            if iid in keep_ids:
+                continue
+            if int(item.get("size_in_bytes") or 0) <= max_kept_sz:
+                to_delete[iid] = item
+
+    # 3. High-water mark (>6.5 GB): prune inactive non-active-prefix checkpoints >72h old (oldest first)
+    remaining_bytes = sum(int(c.get("size_in_bytes") or 0) for c in remote_caches if int(c.get("id") or 0) not in to_delete)
+    if remaining_bytes > int(6.5 * 1024**3):
+        inactive_old = []
+        for c in remote_caches:
+            cid = int(c.get("id") or 0)
+            key = str(c.get("key") or "")
+            if not cid or cid in to_delete or not key.startswith("akame-ckpt-v2-"):
+                continue
+            if any(key.startswith(p) for p in act):
+                continue
+            age_h = (now - _parse_iso(str(c.get("created_at") or ""))) / 3600.0
+            if age_h >= 72.0:
+                inactive_old.append((age_h, c))
+        for _, c in sorted(inactive_old, key=lambda pair: pair[0], reverse=True):
+            if remaining_bytes <= int(5.5 * 1024**3):
+                break
+            cid = int(c["id"])
+            to_delete[cid] = c
+            remaining_bytes -= int(c.get("size_in_bytes") or 0)
+
+    deleted_keys: list[str] = []
+    freed_bytes = 0
+    for cid, c in list(to_delete.items())[:25]:
+        ok = True if dry_run else gh.delete_cache(cid)
+        if ok:
+            deleted_keys.append(str(c.get("key") or cid))
+            freed_bytes += int(c.get("size_in_bytes") or 0)
+    return {
+        "deleted_count": len(deleted_keys),
+        "freed_mb": round(freed_bytes / (1024 * 1024), 1),
+        "deleted_keys": deleted_keys,
+    }
 
 
 def _parse_iso(ts: str) -> float:
@@ -594,11 +700,13 @@ def can_auto_retry(
     min_backoff_sec: int | None = None,
     *,
     is_paused_resume: bool = False,
+    current_completed_eps: int | None = None,
 ) -> tuple[bool, int]:
     """Strictly cap auto-retries per (server, anime) in 12h + backoff spacing + 24h global cap.
 
-    Hard error retries stay capped at MAX_RETRIES_12H (2/12h); healthy checkpoint/AI-wait
-    continuations allow MAX_PAUSED_RESUMES_12H (6/12h) with shorter 3-min backoff.
+    Hard error retries stay capped at MAX_RETRIES_12H (2/12h); healthy progressing multi-episode
+    continuations allow up to MAX_PAUSED_RESUMES_12H (12/12h), while strictly stopping stalled
+    zero-progress loops after MAX_STALLED_RESUMES_12H (4/12h at the same completed_eps count).
     """
     now = now_ts if now_ts is not None else time.time()
     akey = (anime or "").strip().lower()
@@ -617,6 +725,13 @@ def can_auto_retry(
     ]
     if len(recent_12h) >= cap_12h:
         return False, len(recent_12h)
+    if is_paused_resume and current_completed_eps is not None:
+        stalled_12h = [
+            item for item in recent_12h
+            if "completed_eps" in item and int(item.get("completed_eps") or 0) == int(current_completed_eps)
+        ]
+        if len(stalled_12h) >= MAX_STALLED_RESUMES_12H:
+            return False, len(recent_12h)
     recent_24h_all = [
         item for item in (ledger or [])
         if str(item.get("anime") or "").strip().lower() == akey
@@ -973,6 +1088,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
     llm_key_hygiene = list(llm_health.get("key_hygiene") or [])
     llm_detail = str(llm_health.get("detail") or "")
     server_qa_summaries: list[dict[str, Any]] = []
+    active_cache_prefixes: set[str] = set()
     dispatched_any_vn = ""
 
     # Prune retired/unconfigured slots (e.g. removed backup keys stuck in 401/400) from shared llm_quota_state.json
@@ -1079,12 +1195,17 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             is_paused_cur = cur_status in ("checkpoint_paused", "waiting_llm")
             cap_cur = MAX_PAUSED_RESUMES_12H if is_paused_cur else MAX_RETRIES_12H
             srv_state["retries_max"] = cap_cur
+            for pk in ("cache_prefix", "draft_cache_prefix", "cache_key", "draft_cache_key"):
+                pv = str(st_data.get(pk) or "").strip()
+                if pv and cur_status not in ("idle", "done"):
+                    active_cache_prefixes.add(_cache_series_group(pv) or pv)
             if anime_nm_cur:
                 _allow_check, used_now = can_auto_retry(
-                    retry_ledger, sid, anime_nm_cur, now_ts=now_ts, min_backoff_sec=0, is_paused_resume=is_paused_cur
+                    retry_ledger, sid, anime_nm_cur, now_ts=now_ts, min_backoff_sec=0,
+                    is_paused_resume=is_paused_cur, current_completed_eps=srv_state["completed_eps"],
                 )
                 srv_state["retries_used"] = used_now
-                srv_state["retries_exhausted"] = used_now >= cap_cur
+                srv_state["retries_exhausted"] = (not _allow_check) and (used_now >= cap_cur or is_paused_cur)
 
             # Verify remote cache existence against GitHub /actions/caches
             cache_exists = _match_remote_cache(st_data, remote_caches)
@@ -1239,14 +1360,16 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                 if age_min <= max_age and retryable_now and anime_nm:
                     cap_eff = MAX_PAUSED_RESUMES_12H if is_paused_or_wait else MAX_RETRIES_12H
                     allowed, used = can_auto_retry(
-                        retry_ledger, sid, anime_nm, now_ts=now_ts, is_paused_resume=is_paused_or_wait
+                        retry_ledger, sid, anime_nm, now_ts=now_ts,
+                        is_paused_resume=is_paused_or_wait,
+                        current_completed_eps=srv_state["completed_eps"],
                     )
                     srv_state["retries_used"] = used
                     srv_state["retries_max"] = cap_eff
-                    srv_state["retries_exhausted"] = used >= cap_eff
+                    srv_state["retries_exhausted"] = (not allowed) and (used >= cap_eff or is_paused_or_wait)
                     if not allowed:
                         actions_taken.append(
-                            f"Đã dùng {used}/{cap_eff} lượt tự thử cho '{anime_nm}' trên {spec['label']} — không tự chạy thêm."
+                            f"Đã dùng {used}/{cap_eff} lượt tự thử cho '{anime_nm}' trên {spec['label']} (hoặc chạm ngưỡng dừng khi chưa tăng số tập) — không tự chạy thêm."
                         )
                     else:
                         # Fresh re-check right before dispatch to prevent racing against a manual Resume click!
@@ -1290,6 +1413,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                                     "server": sid,
                                     "anime": anime_nm,
                                     "run_id": latest_id,
+                                    "completed_eps": int(srv_state["completed_eps"] or 0),
                                     "ts": round(now_ts, 1),
                                     "reason": cur_status if is_paused_or_wait else err_code,
                                     "publish_mode": pub_m,
@@ -1298,7 +1422,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                                 })
                                 actions_taken.append(
                                     f"Đã tự kích hoạt chạy tiếp '{anime_nm}' (tập {ep_s}–{ep_e or 'hết'}, chế độ {pub_m}, resume={use_resume}) trên {spec['label']} "
-                                    f"(lần {used + 1}/{MAX_RETRIES_12H})."
+                                    f"(lần {used + 1}/{cap_eff})."
                                 )
                                 audit_log.append({
                                     "ts": round(now_ts, 1),
@@ -1334,6 +1458,19 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             active_leases = coord.list_active_leases(now_ts=now_ts)
         except Exception as exc:
             actions_taken.append(f"Bỏ qua dọn hàng đợi do lỗi tạm: {redact_public(str(exc)[:100])}")
+
+    # Safely prune superseded duplicate checkpoint caches so 10 GB repo limit never evicts active progress
+    if gh.enabled and all_apis_ok and remote_caches and not args.dry_run:
+        try:
+            prune_res = prune_superseded_caches(
+                gh, remote_caches, active_prefixes=active_cache_prefixes, now_ts=now_ts, dry_run=False,
+            )
+            if prune_res["deleted_count"] > 0:
+                actions_taken.append(
+                    f"Đã dọn {prune_res['deleted_count']} bản lưu mốc cũ đã bị thay thế (giải phóng {prune_res['freed_mb']} MB dung lượng cache)."
+                )
+        except Exception:
+            pass
 
     if not all_apis_ok:
         health = "unknown"

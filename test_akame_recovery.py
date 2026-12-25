@@ -1841,6 +1841,54 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
         self.assertFalse(r2["passed"])
         self.assertEqual(router.generate_json.call_count, 1)
 
+    def test_prune_superseded_caches_and_progress_aware_retry_cap(self):
+        import self_heal
+        import recap_agent as ra
+        now = 1800000000.0
+        # 1) Prune keeps newest AND largest per series prefix, deletes older superseded copies + tiny CI cache, never touches setup-python!
+        deleted = []
+        class FakeGH:
+            def delete_cache(self, cid):
+                deleted.append(cid)
+                return True
+        caches = [
+            {"id": 1, "key": "setup-python-Linux-x64-pip-abc", "size_in_bytes": 320_000_000, "created_at": "2026-12-15T00:00:00Z"},
+            {"id": 2, "key": "akame-ckpt-v2-c2-d16793a460b45d75-e1-12-100", "size_in_bytes": 150_000_000, "created_at": "2026-12-23T06:00:00Z"},
+            {"id": 3, "key": "akame-ckpt-v2-c2-d16793a460b45d75-e1-12-200", "size_in_bytes": 355_000_000, "created_at": "2026-12-25T06:00:00Z"},
+            {"id": 4, "key": "akame-ckpt-v2-c2-d16793a460b45d75-e1-12-300", "size_in_bytes": 442_000_000, "created_at": "2026-12-25T08:00:00Z"},
+            {"id": 5, "key": "akame-ckpt-v2-c1-deadbeef12345678-e1-2-999_1", "size_in_bytes": 500_000, "created_at": "2026-12-24T00:00:00Z"},
+        ]
+        res = self_heal.prune_superseded_caches(FakeGH(), caches, now_ts=now)
+        self.assertEqual(set(deleted), {2, 3, 5})
+        self.assertNotIn(1, deleted)  # pip cache untouched
+        self.assertNotIn(4, deleted)  # newest/largest Chojo kept
+        self.assertEqual(res["deleted_count"], 3)
+
+        # 2) Progress-aware retry cap: progressing 21-ep anime allowed past 6 resumes, stalled 0-progress blocked at 4!
+        prog_ledger = [
+            {"server": "s1", "anime": "GNOSIA", "ts": now - (7 - i) * 1800, "completed_eps": i * 2}
+            for i in range(1, 7)
+        ]
+        ok_prog, used_prog = self_heal.can_auto_retry(
+            prog_ledger, "s1", "GNOSIA", now_ts=now, is_paused_resume=True, current_completed_eps=14,
+        )
+        self.assertTrue(ok_prog)
+        self.assertEqual(used_prog, 6)
+
+        stalled_ledger = [
+            {"server": "s1", "anime": "GNOSIA", "ts": now - (5 - i) * 1800, "completed_eps": 4}
+            for i in range(4)
+        ]
+        ok_stall, _ = self_heal.can_auto_retry(
+            stalled_ledger, "s1", "GNOSIA", now_ts=now, is_paused_resume=True, current_completed_eps=4,
+        )
+        self.assertFalse(ok_stall)
+
+        # 3) _normalize_storyboard auto-punctuates missing trailing period
+        norm = ra._normalize_storyboard({"beats": [{"text": "Nhân vật rút kiếm xông thẳng về phía trước", "clips": [{"start": 5, "end": 15}]}]})
+        self.assertTrue(norm["beats"][0]["text"].endswith("."))
+
+
 
 
 
