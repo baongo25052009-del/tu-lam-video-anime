@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "51747361477",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
@@ -32,9 +32,9 @@
   "avg_ep_sec": 796.4,
   "eta_sec": 6521,
   "render_started_ts": 1798183960.7,
-  "message": "Gemini đang quá tải (503). Chờ 69 giây rồi thử lại một lần trên cùng model.",
+  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 5 — đã dựng 4/12 tập. Giờ sớm nhất có thể thử lại: 14:56:33 25/12/2026.",
   "started_at": "14:28 25/12/2026",
-  "updated_at": "14:50 25/12/2026",
+  "updated_at": "14:51 25/12/2026",
   "logs": [
     "[14:28:25] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[14:28:27] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -69,11 +69,12 @@
     "[14:48:11] Đã tải xong tập 7 (1369 MB) — nguồn sẵn sàng 7/12 tập.",
     "[14:48:12] Đang đọc lời thoại & chụp khung hình tập 5 (5/12)...",
     "[14:49:27] AI đang xem cảnh & viết lời kể 5–6 phút tập 5 (5/12)...",
-    "[14:50:13] Gemini đang quá tải (503). Chờ 69 giây rồi thử lại một lần trên cùng model."
+    "[14:50:13] Gemini đang quá tải (503). Chờ 69 giây rồi thử lại một lần trên cùng model.",
+    "[14:51:33] Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 5 — đã dựng 4/12 tập. Giờ sớm nhất có thể thử lại: 14:56:33 25/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 14:56:33 25/12/2026",
+  "error_detail": "Lời kể còn ngắn (988 từ). Giữ nháp để viết tiếp trước khi dựng.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -84,7 +85,7 @@
     3,
     4
   ],
-  "updated_ts": 1798185013.4,
+  "updated_ts": 1798185093.7,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51747361477:58",
@@ -170,5 +171,24 @@
       "providers_used": {},
       "remake_of_marker": "bff6b8ba7e43f0508efdb"
     }
+  ],
+  "pause_reason": "unverified",
+  "llm_state": "unverified",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {},
+  "llm_key_states": {},
+  "retry_at_ts": 1798185393.1,
+  "retry_at_vn": "14:56:33 25/12/2026",
+  "earliest_retry_at_vn": "14:56:33 25/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
   ]
 }
