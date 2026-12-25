@@ -6,7 +6,7 @@
   "anime": "Super Psychic Policeman Chojo",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 11,
+  "current_ep": 10,
   "completed_eps": 7,
   "verified_cached_eps": 5,
   "newly_built_eps": 2,
@@ -27,7 +27,7 @@
     7,
     9
   ],
-  "downloaded_eps": 8,
+  "downloaded_eps": 9,
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
@@ -35,11 +35,10 @@
   "avg_ep_sec": 1374.5,
   "eta_sec": 4274,
   "render_started_ts": 1798194222.2,
-  "message": "Đã tải xong tập 11 (900 MB) — nguồn sẵn sàng 8/12 tập.",
+  "message": "Đã tải xong tập 10 (882 MB) — nguồn sẵn sàng 9/12 tập.",
   "started_at": "17:18 25/12/2026",
   "updated_at": "18:04 25/12/2026",
   "logs": [
-    "[17:33:11] Gemini đang quá tải (503). Chờ 75 giây rồi thử lại một lần trên cùng model.",
     "[17:35:03] Đã khớp hình với lời 18/18 đoạn của tập 6.",
     "[17:35:09] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 6 (6/12)...",
     "[17:35:12] Đã xuất 1/102 cảnh Full HD 1080p của tập 6.",
@@ -78,7 +77,8 @@
     "[18:02:01] Đã xuất 99 cảnh tập 8. Đang ghép tiếng và đối chiếu hình gốc.",
     "[18:02:31] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
     "[18:03:25] Đang tải cuốn chiếu 3 tập (Tập 10–12) — đã có 5 tập từ mốc lưu...",
-    "[18:04:18] Đã tải xong tập 11 (900 MB) — nguồn sẵn sàng 8/12 tập."
+    "[18:04:18] Đã tải xong tập 11 (900 MB) — nguồn sẵn sàng 8/12 tập.",
+    "[18:04:26] Đã tải xong tập 10 (882 MB) — nguồn sẵn sàng 9/12 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -96,7 +96,7 @@
     6,
     8
   ],
-  "updated_ts": 1798196658.2,
+  "updated_ts": 1798196666.9,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51769145242:63",
