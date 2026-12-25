@@ -35,9 +35,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798212323.3,
-  "message": "Đã xuất 70/122 cảnh Full HD 1080p của Tập 10.",
+  "message": "Đã xuất 94/122 cảnh Full HD 1080p của Tập 10.",
   "started_at": "22:16 25/12/2026",
-  "updated_at": "22:31 25/12/2026",
+  "updated_at": "22:32 25/12/2026",
   "logs": [
     "[22:16:24] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[22:16:29] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -70,7 +70,8 @@
     "[22:29:46] Đã xuất 1/122 cảnh Full HD 1080p của Tập 10.",
     "[22:30:27] Đã xuất 19/122 cảnh Full HD 1080p của Tập 10.",
     "[22:31:10] Đã xuất 45/122 cảnh Full HD 1080p của Tập 10.",
-    "[22:31:54] Đã xuất 70/122 cảnh Full HD 1080p của Tập 10."
+    "[22:31:54] Đã xuất 70/122 cảnh Full HD 1080p của Tập 10.",
+    "[22:32:35] Đã xuất 94/122 cảnh Full HD 1080p của Tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -93,7 +94,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798212714.2,
+  "updated_ts": 1798212755.9,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51805486836:69",
