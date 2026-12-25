@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "qa",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "51805486836",
   "run_attempt": "1",
   "anime": "GNOSIA",
@@ -35,7 +35,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798212323.3,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
+  "message": "Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 10 — đã dựng 9/21 tập. Giờ sớm nhất có thể thử lại: 22:39:47 25/12/2026.",
   "started_at": "22:16 25/12/2026",
   "updated_at": "22:34 25/12/2026",
   "logs": [
@@ -74,11 +74,12 @@
     "[22:32:35] Đã xuất 94/122 cảnh Full HD 1080p của Tập 10.",
     "[22:33:17] Đã xuất 114/122 cảnh Full HD 1080p của Tập 10.",
     "[22:33:32] Đã xuất 122 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[22:34:34] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10..."
+    "[22:34:34] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
+    "[22:34:48] Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 10 — đã dựng 9/21 tập. Giờ sớm nhất có thể thử lại: 22:39:47 25/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) · sớm nhất 22:39:47 25/12/2026",
+  "error_detail": "Tập 10 không đạt kiểm tra hình ảnh (2 lỗi). 00:02 Hình khỏa thân của nhân vật. | 01:26 Hình khỏa thân của nhân vật.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -97,7 +98,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798212874.1,
+  "updated_ts": 1798212888.5,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51805486836:69",
@@ -231,5 +232,28 @@
       "response_chars": 0,
       "providers_used": {}
     }
+  ],
+  "pause_reason": "vision_rejected",
+  "llm_state": "vision_rejected",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {},
+  "llm_key_states": {},
+  "retry_at_ts": 1798213187.2,
+  "retry_at_vn": "22:39:47 25/12/2026",
+  "earliest_retry_at_vn": "22:39:47 25/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
   ]
 }
