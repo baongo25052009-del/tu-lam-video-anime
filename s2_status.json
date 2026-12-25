@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798225107.3,
-  "message": "Đã xuất 164/184 cảnh Full HD 1080p của Tập 3.",
+  "message": "Đã xuất 184 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "01:56 26/12/2026",
   "updated_at": "02:07 26/12/2026",
   "logs": [
@@ -59,7 +59,8 @@
     "[02:05:12] Đã xuất 58/184 cảnh Full HD 1080p của Tập 3.",
     "[02:05:56] Đã xuất 96/184 cảnh Full HD 1080p của Tập 3.",
     "[02:06:36] Đã xuất 120/184 cảnh Full HD 1080p của Tập 3.",
-    "[02:07:17] Đã xuất 164/184 cảnh Full HD 1080p của Tập 3."
+    "[02:07:17] Đã xuất 164/184 cảnh Full HD 1080p của Tập 3.",
+    "[02:07:31] Đã xuất 184 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -75,7 +76,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798225637.1,
+  "updated_ts": 1798225651.8,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51832477854:75",
