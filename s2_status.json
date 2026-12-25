@@ -34,11 +34,10 @@
   "avg_ep_sec": 1230.9,
   "eta_sec": 6305,
   "render_started_ts": 1798226640.0,
-  "message": "Đã khớp hình với lời 20/20 đoạn của Tập 8.",
+  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 8 (8/12)...",
   "started_at": "02:21 26/12/2026",
   "updated_at": "04:32 26/12/2026",
   "logs": [
-    "[03:57:05] Đã tải xong tập 8 (1369 MB) — nguồn sẵn sàng 8/12 tập.",
     "[03:57:24] Đã tải xong tập 7 (1369 MB) — nguồn sẵn sàng 9/12 tập.",
     "[03:57:25] Đang đọc lời thoại & chụp khung hình Tập 7 (7/12)...",
     "[03:58:44] AI đang xem cảnh & viết lời kể 5–6 phút Tập 7 (7/12)...",
@@ -77,7 +76,8 @@
     "[04:30:10] Đã khớp hình với lời 8/20 đoạn của Tập 8.",
     "[04:30:45] Đã khớp hình với lời 12/20 đoạn của Tập 8.",
     "[04:31:43] Đã khớp hình với lời 16/20 đoạn của Tập 8.",
-    "[04:32:05] Đã khớp hình với lời 20/20 đoạn của Tập 8."
+    "[04:32:05] Đã khớp hình với lời 20/20 đoạn của Tập 8.",
+    "[04:32:15] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 8 (8/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -98,7 +98,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798234325.9,
+  "updated_ts": 1798234336.0,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51835536826:76",
