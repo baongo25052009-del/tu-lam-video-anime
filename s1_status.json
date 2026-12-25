@@ -6,7 +6,7 @@
   "anime": "GNOSIA",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 6,
+  "current_ep": 7,
   "completed_eps": 9,
   "verified_cached_eps": 9,
   "newly_built_eps": 0,
@@ -35,7 +35,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 6 (6/21)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 7 (7/21)...",
   "started_at": "05:38 26/12/2026",
   "updated_at": "05:42 26/12/2026",
   "logs": [
@@ -49,7 +49,8 @@
     "[05:41:19] Đang xác minh nhanh mốc lưu Tập 3 (3/21)...",
     "[05:41:41] Đang xác minh nhanh mốc lưu Tập 4 (4/21)...",
     "[05:42:06] Đang xác minh nhanh mốc lưu Tập 5 (5/21)...",
-    "[05:42:27] Đang xác minh nhanh mốc lưu Tập 6 (6/21)..."
+    "[05:42:27] Đang xác minh nhanh mốc lưu Tập 6 (6/21)...",
+    "[05:42:48] Đang xác minh nhanh mốc lưu Tập 7 (7/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -72,7 +73,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798238547.0,
+  "updated_ts": 1798238568.9,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51858511551:78",
@@ -87,7 +88,7 @@
     10
   ],
   "qa_summary": {
-    "checked_eps": 5,
+    "checked_eps": 6,
     "all_passed": true,
     "per_episode": [
       {
@@ -139,13 +140,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 6,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 5,
+    "asr_ran_eps": 6,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
