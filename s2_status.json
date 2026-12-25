@@ -6,7 +6,7 @@
   "anime": "Super Psychic Policeman Chojo",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 1,
+  "current_ep": 2,
   "completed_eps": 2,
   "verified_cached_eps": 2,
   "newly_built_eps": 0,
@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 1 (1/12)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
   "started_at": "02:21 26/12/2026",
   "updated_at": "02:23 26/12/2026",
   "logs": [
@@ -37,7 +37,8 @@
     "[02:21:29] Đang tải cuốn chiếu 1 tập (Tập 3) — đã có 2 tập từ mốc lưu...",
     "[02:23:08] Đã tải xong tập 3 (1367 MB) — nguồn sẵn sàng 3/12 tập.",
     "[02:23:10] Đã sẵn sàng nguồn 3/12 tập (đã xong 2 tập từ mốc lưu).",
-    "[02:23:12] Đang xác minh nhanh mốc lưu Tập 1 (1/12)..."
+    "[02:23:12] Đang xác minh nhanh mốc lưu Tập 1 (1/12)...",
+    "[02:23:35] Đang xác minh nhanh mốc lưu Tập 2 (2/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -53,7 +54,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798226592.9,
+  "updated_ts": 1798226615.5,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51835536826:76",
@@ -68,5 +69,32 @@
   "remake_marker": "b43f883d52195f92aaa7b",
   "restored_draft_eps": [
     3
-  ]
+  ],
+  "qa_summary": {
+    "checked_eps": 1,
+    "all_passed": true,
+    "per_episode": [
+      {
+        "ep": 1,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      }
+    ],
+    "audio_state": "passed",
+    "visual_state": "passed",
+    "vision_state": "passed",
+    "asr_ran": true,
+    "asr_ran_eps": 1,
+    "asr_status": "passed",
+    "narration_passed": true,
+    "last_error": ""
+  },
+  "checkpoint_kind": "episodes",
+  "checkpoint_local_ready": true,
+  "checkpoint_verified": false
 }
