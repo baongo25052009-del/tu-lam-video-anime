@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "51741200895",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 5,
-  "completed_eps": 4,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 6,
+  "completed_eps": 5,
   "verified_cached_eps": 0,
-  "newly_built_eps": 4,
+  "newly_built_eps": 5,
   "total_eps": 21,
   "selected_start": 1,
   "selected_end": 21,
@@ -28,15 +28,14 @@
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 36,
-  "avg_ep_sec": 1320.8,
-  "eta_sec": 22603,
+  "percent": 37,
+  "avg_ep_sec": 1140.3,
+  "eta_sec": 18395,
   "render_started_ts": 1798181098.0,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
+  "message": "Đang đọc lời thoại & chụp khung hình tập 6 (6/21)...",
   "started_at": "13:41 25/12/2026",
-  "updated_at": "15:43 25/12/2026",
+  "updated_at": "15:44 25/12/2026",
   "logs": [
-    "[15:06:44] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
     "[15:08:02] Đã khớp hình với lời 4/22 đoạn của tập 4.",
     "[15:09:33] Đã khớp hình với lời 8/22 đoạn của tập 4.",
     "[15:10:19] Đã khớp hình với lời 12/22 đoạn của tập 4.",
@@ -75,7 +74,8 @@
     "[15:41:22] Đã xuất 88/127 cảnh Full HD 1080p của tập 5.",
     "[15:42:04] Đã xuất 114/127 cảnh Full HD 1080p của tập 5.",
     "[15:42:29] Đã xuất 127 cảnh tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[15:43:23] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5..."
+    "[15:43:23] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
+    "[15:44:22] Đang đọc lời thoại & chụp khung hình tập 6 (6/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -88,9 +88,10 @@
     1,
     2,
     3,
-    4
+    4,
+    5
   ],
-  "updated_ts": 1798188203.6,
+  "updated_ts": 1798188262.4,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
@@ -173,7 +174,7 @@
     }
   ],
   "qa_summary": {
-    "checked_eps": 4,
+    "checked_eps": 5,
     "all_passed": true,
     "per_episode": [
       {
@@ -208,6 +209,16 @@
       },
       {
         "ep": 4,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 5,
         "status": "passed_partial",
         "passed": true,
         "audio_state": "passed_no_asr",
