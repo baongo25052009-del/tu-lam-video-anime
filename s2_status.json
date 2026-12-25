@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51776239806",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 7,
   "completed_eps": 7,
   "verified_cached_eps": 7,
@@ -35,9 +35,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798197839.7,
-  "message": "Đã xuất 90 cảnh tập 7. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7...",
   "started_at": "18:15 25/12/2026",
-  "updated_at": "18:37 25/12/2026",
+  "updated_at": "18:38 25/12/2026",
   "logs": [
     "[18:16:00] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[18:16:04] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -72,7 +72,8 @@
     "[18:36:14] Đã xuất 33/90 cảnh Full HD 1080p của tập 7.",
     "[18:36:55] Đã xuất 60/90 cảnh Full HD 1080p của tập 7.",
     "[18:37:37] Đã xuất 88/90 cảnh Full HD 1080p của tập 7.",
-    "[18:37:38] Đã xuất 90 cảnh tập 7. Đang ghép tiếng và đối chiếu hình gốc."
+    "[18:37:38] Đã xuất 90 cảnh tập 7. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[18:38:08] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7..."
   ],
   "error": "",
   "error_summary": "",
@@ -90,7 +91,7 @@
     6,
     8
   ],
-  "updated_ts": 1798198658.6,
+  "updated_ts": 1798198688.1,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51776239806:64",
@@ -182,5 +183,22 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 7,
+      "api_calls": 39,
+      "api_successes": 38,
+      "api_failures": 1,
+      "prompt_chars": 263172,
+      "image_count": 92,
+      "image_bytes": 16843961,
+      "response_chars": 61749,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 37,
+        "gemini:gemini-3.5-flash-lite#k1": 1
+      },
+      "remake_of_marker": "bff6b8ba7e43f0508efdb"
+    }
+  ]
 }
