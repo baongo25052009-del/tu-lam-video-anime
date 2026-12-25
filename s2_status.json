@@ -30,7 +30,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798189898.8,
-  "message": "Đã xuất 66/125 cảnh Full HD 1080p của tập 5.",
+  "message": "Đã xuất 87/125 cảnh Full HD 1080p của tập 5.",
   "started_at": "16:04 25/12/2026",
   "updated_at": "16:41 25/12/2026",
   "logs": [
@@ -69,7 +69,8 @@
     "[16:39:14] Đã xuất 1/125 cảnh Full HD 1080p của tập 5.",
     "[16:39:55] Đã xuất 21/125 cảnh Full HD 1080p của tập 5.",
     "[16:40:36] Đã xuất 45/125 cảnh Full HD 1080p của tập 5.",
-    "[16:41:18] Đã xuất 66/125 cảnh Full HD 1080p của tập 5."
+    "[16:41:18] Đã xuất 66/125 cảnh Full HD 1080p của tập 5.",
+    "[16:41:58] Đã xuất 87/125 cảnh Full HD 1080p của tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -84,7 +85,7 @@
     3,
     4
   ],
-  "updated_ts": 1798191678.0,
+  "updated_ts": 1798191718.4,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51759806516:59",
