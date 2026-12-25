@@ -18,7 +18,7 @@
     1
   ],
   "missing_eps": [],
-  "downloaded_eps": 1,
+  "downloaded_eps": 2,
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
@@ -26,9 +26,9 @@
   "avg_ep_sec": 1001.1,
   "eta_sec": 20171,
   "render_started_ts": 1798181098.0,
-  "message": "Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 0 tập từ mốc lưu...",
+  "message": "Đã tải xong tập 2 (458 MB) — nguồn sẵn sàng 2/21 tập.",
   "started_at": "13:41 25/12/2026",
-  "updated_at": "14:02 25/12/2026",
+  "updated_at": "14:10 25/12/2026",
   "logs": [
     "[13:41:17] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[13:41:18] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -61,7 +61,8 @@
     "[14:00:29] Đã xuất 119/131 cảnh Full HD 1080p của tập 1.",
     "[14:00:44] Đã xuất 131 cảnh tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
     "[14:01:24] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
-    "[14:02:33] Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 0 tập từ mốc lưu..."
+    "[14:02:33] Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 0 tập từ mốc lưu...",
+    "[14:10:39] Đã tải xong tập 2 (458 MB) — nguồn sẵn sàng 2/21 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -73,7 +74,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1798182153.9,
+  "updated_ts": 1798182639.7,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
