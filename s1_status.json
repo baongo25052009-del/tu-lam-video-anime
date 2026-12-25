@@ -27,7 +27,7 @@
     10
   ],
   "missing_eps": [],
-  "downloaded_eps": 10,
+  "downloaded_eps": 11,
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
@@ -35,11 +35,10 @@
   "avg_ep_sec": 1188.2,
   "eta_sec": 13221,
   "render_started_ts": 1798214417.7,
-  "message": "Đang tải cuốn chiếu 3 tập (Tập 11–13) — đã có 9 tập từ mốc lưu...",
+  "message": "Đã tải xong tập 11 (1484 MB) — nguồn sẵn sàng 11/21 tập.",
   "started_at": "22:53 25/12/2026",
-  "updated_at": "23:21 25/12/2026",
+  "updated_at": "23:26 25/12/2026",
   "logs": [
-    "[22:57:09] Đã tải xong tập 10 (489 MB) — nguồn sẵn sàng 10/21 tập.",
     "[22:57:10] Đã sẵn sàng nguồn 10/21 tập (đã xong 9 tập từ mốc lưu).",
     "[22:57:12] Đang xác minh nhanh mốc lưu Tập 1 (1/21)...",
     "[22:57:34] Đang xác minh nhanh mốc lưu Tập 2 (2/21)...",
@@ -78,7 +77,8 @@
     "[23:15:05] Đang tự sửa khung lỗi Vision QA tập 10 (vòng 2/2, cụm 18.2) và dựng lại Full HD 1080p...",
     "[23:15:08] Đang dựng lại tập 10 sau sửa Vision QA (vòng 2/2): 1/120 cảnh.",
     "[23:18:55] Đang dựng lại tập 10 sau sửa Vision QA (vòng 2/2): 120/120 cảnh.",
-    "[23:21:41] Đang tải cuốn chiếu 3 tập (Tập 11–13) — đã có 9 tập từ mốc lưu..."
+    "[23:21:41] Đang tải cuốn chiếu 3 tập (Tập 11–13) — đã có 9 tập từ mốc lưu...",
+    "[23:26:08] Đã tải xong tập 11 (1484 MB) — nguồn sẵn sàng 11/21 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -102,7 +102,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798215701.5,
+  "updated_ts": 1798215968.4,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51810036279:71",
