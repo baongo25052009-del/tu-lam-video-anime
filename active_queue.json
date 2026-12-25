@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 263,
-  "next_fencing_token": 60,
-  "updated_at": "16:11:37 25/12/2026",
+  "version": 264,
+  "next_fencing_token": 61,
+  "updated_at": "16:42:10 25/12/2026",
   "leases": [
     {
       "lease_id": "s2:51759806516:59",
@@ -31,6 +31,31 @@
       "heartbeat_at": 1798189897.642,
       "expires_at": 1798192597.642,
       "updated_at": "16:11:37 25/12/2026"
+    },
+    {
+      "lease_id": "s1:51764628754:60",
+      "series_key": "anilist:185116",
+      "anilist_id": 185116,
+      "anime": "GNOSIA",
+      "aliases": [
+        "GNOSIA",
+        "Gnosia",
+        "グノーシア"
+      ],
+      "alias_keys": [
+        "gnosia::s1p1",
+        "untitled::s1p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 21,
+      "owner_run_id": "51764628754",
+      "server_id": "s1",
+      "source_mode": "search",
+      "fencing_token": 60,
+      "acquired_at": 1798191730.968,
+      "heartbeat_at": 1798191730.968,
+      "expires_at": 1798194430.968,
+      "updated_at": "16:42:10 25/12/2026"
     }
   ],
   "alias_registry": {
@@ -40,7 +65,7 @@
     "re_zero_4::s1p1": "anilist:189046",
     "firefly_wedding::s1p1": "anilist:205909",
     "hotaru_no_yomeiri::s1p1": "anilist:205909",
-    "untitled::s1p1": "anilist:200294",
+    "untitled::s1p1": "anilist:185116",
     "les_noces_des_lucioles::s1p1": "anilist:205909",
     "even_the_student_council_has_its_holes::s1p1": "anilist:191656",
     "seitokai_ni_mo_ana_wa_aru::s1p1": "anilist:191656",
