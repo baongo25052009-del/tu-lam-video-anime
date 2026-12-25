@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "51766366190",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
@@ -31,9 +31,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798192916.9,
-  "message": "Gemini đang quá tải (503). Chờ 219 giây rồi thử lại một lần trên cùng model.",
+  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 6 — đã dựng 5/12 tập. Giờ sớm nhất có thể thử lại: 17:13:30 25/12/2026.",
   "started_at": "16:56 25/12/2026",
-  "updated_at": "17:08 25/12/2026",
+  "updated_at": "17:12 25/12/2026",
   "logs": [
     "[16:56:07] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[16:56:09] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -50,11 +50,12 @@
     "[17:02:41] Gemini đang quá tải (503). Chờ 59 giây rồi thử lại một lần trên cùng model.",
     "[17:03:51] Gemini đang quá tải (503). Chờ 109 giây rồi thử lại một lần trên cùng model.",
     "[17:05:53] Gemini đang quá tải (503). Chờ 155 giây rồi thử lại một lần trên cùng model.",
-    "[17:08:46] Gemini đang quá tải (503). Chờ 219 giây rồi thử lại một lần trên cùng model."
+    "[17:08:46] Gemini đang quá tải (503). Chờ 219 giây rồi thử lại một lần trên cùng model.",
+    "[17:12:40] Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 6 — đã dựng 5/12 tập. Giờ sớm nhất có thể thử lại: 17:13:30 25/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 17:13:30 25/12/2026",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (overloaded, thử lại sau 17:13:30 25/12/2026):\ngemini:gemini-3.5-flash-lite#s2: HTTP 503 (UNAVAILABLE)\ngemini:gemini-3.5-flash-lite#k1: HTTP 503 (UNAVAILABLE)",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -66,7 +67,7 @@
     4,
     5
   ],
-  "updated_ts": 1798193326.1,
+  "updated_ts": 1798193561.0,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51766366190:61",
@@ -147,5 +148,26 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "draft_local_ready": true,
+  "pause_reason": "overloaded",
+  "llm_state": "overloaded",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {
+    "overloaded_503": 2
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 1798193610.8,
+  "retry_at_vn": "17:13:30 25/12/2026",
+  "earliest_retry_at_vn": "17:13:30 25/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ]
 }
