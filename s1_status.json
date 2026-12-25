@@ -22,7 +22,7 @@
     5
   ],
   "missing_eps": [],
-  "downloaded_eps": 5,
+  "downloaded_eps": 6,
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
@@ -30,9 +30,9 @@
   "avg_ep_sec": 878.3,
   "eta_sec": 14203,
   "render_started_ts": 1798227115.5,
-  "message": "Đang tải cuốn chiếu 3 tập (Tập 6–8) — đã có 4 tập từ mốc lưu...",
+  "message": "Đã tải xong tập 6 (1512 MB) — nguồn sẵn sàng 6/21 tập.",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "02:48 26/12/2026",
+  "updated_at": "02:53 26/12/2026",
   "logs": [
     "[02:21:31] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[02:21:34] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -68,7 +68,8 @@
     "[02:42:10] Đang tự sửa khung lỗi Vision QA tập 5 (vòng 1/2, cụm 9.1) và dựng lại Full HD 1080p...",
     "[02:42:14] Đang dựng lại tập 5 sau sửa Vision QA (vòng 1/2): 1/144 cảnh.",
     "[02:45:35] Đang dựng lại tập 5 sau sửa Vision QA (vòng 1/2): 144/144 cảnh.",
-    "[02:48:04] Đang tải cuốn chiếu 3 tập (Tập 6–8) — đã có 4 tập từ mốc lưu..."
+    "[02:48:04] Đang tải cuốn chiếu 3 tập (Tập 6–8) — đã có 4 tập từ mốc lưu...",
+    "[02:53:35] Đã tải xong tập 6 (1512 MB) — nguồn sẵn sàng 6/21 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -87,7 +88,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798228084.7,
+  "updated_ts": 1798228415.5,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51835532941:77",
