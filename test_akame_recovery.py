@@ -2428,3 +2428,63 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
             self.assertIn("#k1", prov)
             self.assertEqual(len(calls), 3)  # #s2 (503) -> #k1 (bad JSON) -> [JSON_RETRY] #k1 (valid JSON!)
 
+    def test_story_quality_title_retry_and_thumbnail_hook_balancing(self):
+        import recap_agent as ra
+        import scene_editor as se
+        import thumbnail_studio as ts
+
+        # 1) narration_phrases must NOT chop 4-word subject before 'ngay sau đó' (Chojo Ep 1 beat 9-10 repro)
+        s_chojo = "Meguru Chojo xuất hiện ngay sau đó và phàn nàn vị sếp nói xấu mình chưa tới nơi tới chốn."
+        phr = se.narration_phrases(s_chojo)
+        self.assertEqual(len(phr), 1, f"Unexpected choppy split: {phr}")
+        self.assertEqual(phr[0], s_chojo)
+
+        # 2) _soften_sensitive_vi cleans English rank leaks, duplicate-word typos & sensitive phrasing
+        cleaned = ra._soften_sensitive_vi(
+            "Cảnh cảnh sát trưởng báo Senior Officer Chojo tránh quấy rối tình dục."
+        )
+        self.assertEqual(cleaned, "Cảnh sát trưởng báo sĩ quan Chojo tránh quấy rối vô duyên.")
+
+        # 3) build_youtube_metadata retries once when pass 1 titles get rejected, avoiding bland 'Tóm tắt X (Trọn bộ)'
+        opening = (
+            "Ngày đầu nhận việc ở đồn cảnh sát khu phố đèn đỏ, cô tân binh Nao đứng hình khi thấy đồng nghiệp mới Chojo "
+            "đọc vanh vách mật khẩu điện thoại của ông khách say mềm rồi quay sang bắt bài thẳng suy nghĩ trong đầu cô."
+        )
+        pkg = {
+            "opening_text": opening,
+            "selected": 1,
+            "variants": [{"id": 1, "hook_text": "LỘ SẠCH SUY NGHĨ", "spoken_line": opening}],
+        }
+        m_retry = unittest.mock.Mock()
+        m_retry.generate_json.side_effect = [
+            ({"titles": ["Cảnh sát bá đạo cực cháy không ai ngờ"], "description": "Mô tả tốt."}, "fixture"),
+            ({"titles": ["Tân binh Nao sốc nặng khi đồng nghiệp Chojo đọc vanh vách mật khẩu điện thoại"], "description": "Mô tả tốt."}, "fixture"),
+        ]
+        meta = ra.build_youtube_metadata(m_retry, "Super Psychic Policeman Chojo", "Trọn bộ", packaging=pkg)
+        self.assertEqual(m_retry.generate_json.call_count, 2)
+        self.assertIn("Chojo", meta["title"])
+        self.assertNotEqual(meta["title"], "Tóm tắt Super Psychic Policeman Chojo (Trọn bộ)")
+
+        # 4) Even if both AI calls fail and lines[0] is >96 chars (123 chars Chojo repro), smart trim prevents bland fallback
+        m_fail = unittest.mock.Mock()
+        m_fail.generate_json.return_value = ({"titles": ["Bá đạo cực cháy"]}, "fixture")
+        long_open = (
+            "Nao Ippongi đang tìm kiếm mật khẩu điện thoại bị quên với sự giúp đỡ từ viên cảnh sát có năng lực siêu nhiên Meguru Chojo."
+        )
+        meta_fb = ra.build_youtube_metadata(m_fail, "Super Psychic Policeman Chojo", "Trọn bộ", story_excerpt=long_open)
+        self.assertNotEqual(meta_fb["title"], "Tóm tắt Super Psychic Policeman Chojo (Trọn bộ)")
+        self.assertLessEqual(len(meta_fb["title"]), 96)
+
+        # 5) thumbnail_studio._opening_concepts auto-balances a >20-char single-line hook cleanly across 2 lines instead of dropping it
+        events = {1: {"start": 2.0, "end": 8.0, "text": opening, "visible": "Nao giật mình"}}
+        cands = ts._opening_concepts(
+            [{"event_id": 1, "hook_line1": "CẢNH SÁT ĐỌC THẤU TÂM TRÍ", "hook_line2": "", "mood": "cyan_power"}],
+            events,
+            1,
+        )
+        self.assertEqual(len(cands), 1)
+        self.assertTrue(cands[0]["hook_line1"] and cands[0]["hook_line2"])
+        self.assertLessEqual(len(cands[0]["hook_line1"]), 20)
+        self.assertLessEqual(len(cands[0]["hook_line2"]), 20)
+
+

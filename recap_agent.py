@@ -107,6 +107,16 @@ _SENSITIVE_SWAPS = (
     (re.compile(r"\bchém\s+đứt\s+đầu\b|\bcắt\s+cổ\b", re.I), "hạ gục trong một nốt nhạc"),
     (re.compile(r"\bmáu\s+me\s+be\s+bét\b|\bmáu\s+đổ\s+thành\s+sông\b", re.I), "thương tích đầy mình"),
     (re.compile(r"\btra\s+tấn\b", re.I), "hành ra bã"),
+    (re.compile(r"\bquấy\s+rối\s+tình\s+dục\b", re.I), "quấy rối vô duyên"),
+    (re.compile(r"\btấn\s+công\s+tình\s+dục\b", re.I), "giở trò đồi bại"),
+    (re.compile(r"\bSenior\s+Officer\b", re.I), "sĩ quan"),
+    (re.compile(r"\bChief\s+Inspector\b", re.I), "thanh tra trưởng"),
+    (re.compile(r"\bPolice\s+Officer\b", re.I), "cảnh sát"),
+)
+
+_DUP_WORD_TYPO_RE = re.compile(
+    r"\b(cảnh|của|và|đã|đang|sẽ|bị|được|là|một|những|các|trong|với|khi|tại|nhưng|rằng)\s+\1\b",
+    re.IGNORECASE,
 )
 
 _OP_ED_CHAPTER_RE = re.compile(
@@ -119,6 +129,7 @@ def _soften_sensitive_vi(text: str) -> str:
     out = text
     for pat, rep in _SENSITIVE_SWAPS:
         out = pat.sub(rep, out)
+    out = _DUP_WORD_TYPO_RE.sub(r"\1", out)
     return out
 
 
@@ -161,18 +172,15 @@ def detect_op_ed_blackouts(video_path: Path, duration: float) -> list[tuple[floa
     return _merge_intervals(blackouts)
 
 
-STORY_RULES = """Kể cho người chưa xem hiểu chuyện gì vừa xảy ra. Không đọc tên phim trong lời kể.
-Mở ngay bằng người đang gặp rắc rối, mục đích hoặc việc trái dự tính. Nêu tên khi họ hành động.
-Mỗi câu phải thêm một việc, một thông tin trong lời thoại hoặc một phản ứng thấy được.
-Dùng câu nói tự nhiên, đổi nhịp dài ngắn. Khi đổi người hoặc đổi cảnh, gọi rõ tên, nơi hoặc thời điểm.
-Nối bằng nguyên nhân thật và hệ quả. Nếu hai vụ độc lập, vào thẳng vụ mới, đừng bịa quan hệ nhân quả.
-Để cái hài tự bật ra từ chênh lệch giữa điều định làm và kết quả. Không chế lời nghĩ, động cơ hay câu đùa.
-Không giới thiệu tác phẩm, bình phẩm cách kể, giải nghĩa biểu tượng, tổng kết tình bạn, rút bài học,
-khen nhân vật, mời xem tiếp hoặc đọc nhãn chuyển cảnh. Dừng ở việc cuối cùng có thật và hệ quả của nó.
-Tự rà từng câu kể cả giữa và cuối. Nếu thay tên mà câu áp được cho mọi phim, thay bằng hành động cụ thể
-từ đúng đoạn hình và thoại. Muốn đủ thời lượng, kể thêm bước bị bỏ sót, không kéo dài bằng nhận xét.
-Ví dụ nhịp kể giả định, tuyệt đối không chép sự kiện này vào phim khác.
-“Lâm giấu chìa khóa trong giày để khỏi mất. Sáng ra, đôi giày cũng biến mất.”
+STORY_RULES = """Kể chuyện tự nhiên, cuốn hút như người thật kể cho người chưa xem anime hiểu trọn diễn biến. Không đọc tên phim trong lời kể.
+Mở ngay bằng bối cảnh ngắn gọn và rắc rối tréo ngoe đang xảy ra trước mắt. Đối chiếu kỹ thoại gốc xem AI làm gì, đồ vật của AI — tuyệt đối không nhầm lẫn nhân vật phụ với nhân vật chính.
+Chỉ gọi họ tên đầy đủ 1 lần khi nhân vật mới xuất hiện; các câu sau gọi tên ngắn hoặc vai tự nhiên (ví dụ: Nao, Chojo, cô tân binh, ông anh, anh ta, lão sếp) — CẤM lặp họ tên dài ngoằng ở mọi câu như biên bản.
+100% tiếng Việt mượt mà: dịch tự nhiên mọi chức danh (không để lọt tiếng Anh như Senior Officer, Police Officer), không lặp từ chính tả.
+Mỗi câu phải đẩy mạch truyện đi tiếp bằng hành động, phản ứng thấy được trên mặt nhân vật hoặc câu thoại đắt giá. Đổi nhịp câu dài ngắn linh hoạt, có cảm xúc thật và nét hài duyên bật ra từ tình huống tréo ngoe (không đùa giữa cảnh căng thẳng/bi thương).
+Nối mạch bằng nhân quả rõ ràng; nếu tập có nhiều vụ độc lập thì dẫn thẳng sang tình huống tiếp theo một cách tự nhiên.
+Không viết kiểu văn mẫu hay nhà phê bình: cấm giới thiệu tác phẩm, bình phẩm, rút bài học, tổng kết kiểu "trải qua sóng gió biến cô thành huyền thoại...", kêu gọi like/đăng ký hay đọc nhãn chuyển cảnh. Dừng gọn ở sự việc cuối cùng có thật và hệ quả của nó.
+Ví dụ nhịp kể tự nhiên (tuyệt đối không chép vào phim khác):
+“Ngày đầu nhận việc, Lâm giấu chìa khóa vào trong giày cho chắc ăn. Ai ngờ sáng hôm sau, đôi giày cũng không cánh mà bay.”
 """
 
 # Match editorial constructions in a sentence, not isolated plot words such as
@@ -358,29 +366,30 @@ STORYBOARD_SYSTEM = STORY_RULES + """Viết kịch bản tóm tắt anime bằng
 LUẬT BẮT BUỘC 100% (vi phạm là bị hệ thống từ chối):
 1. HAI NHỊP MỞ ĐẦU CÂU CHUYỆN (CHỈ KHI LÀ TẬP MỞ ĐẦU):
    - Khi đề bài yêu cầu phần mở đầu, CHỈ 2 beat đầu tiên (Beat 1 và Beat 2, tổng ~85–115 từ, ~18–25 giây) gắn `"is_intro": true, "flashback": true`.
-   - 3–5 giây đầu (câu mở của Beat 1) PHẢI vào thẳng một xung đột/tình huống cụ thể có thật trong tập, rồi kể phản ứng và việc tiếp theo. Không đọc tên phim hay giới thiệu thể loại.
-   - Hình ảnh 2 beat đầu phải khớp đúng việc đang kể theo thứ tự, không ghép cảnh nổi bật không liên quan. Tránh OP/ED, mỗi beat tổng clips >= 20 giây.
+   - 10–15 giây đầu (Beat 1) PHẢI đi thẳng vào tình huống mở màn đầu tập thật sự: làm rõ nhân vật chính là ai, đang ở đâu và gặp rắc rối bất thường nào trước mắt. Đối chiếu đúng thoại gốc xem việc đó xảy ra với AI (không gán nhầm việc của nhân vật phụ cho nhân vật chính!). Không đọc tên phim hay giới thiệu thể loại.
+   - Hình ảnh 2 beat đầu PHẢI lấy đúng theo thứ tự liền mạch của chính tình huống mở màn đó (tuyệt đối không trộn cảnh xa nhau gây rối mạch truyện). Tránh OP/ED, mỗi beat tổng clips >= 20 giây.
    - Từ Beat 3 trở đi (hoặc toàn bộ các tập nối tiếp): KHÔNG BAO GIỜ gắn `is_intro` hay `flashback`, không lặp lại mở bài, đi thẳng vào diễn biến câu chuyện tăng dần 1 chiều từ đầu đến cuối.
-2. GU KỂ CHUYỆN CHỦ KÊNH (KỂ MẠCH PHIM · NHÂN QUẢ RÕ · KHÔNG PHÁ NHỊP CAO TRÀO):
-   - Kể liền mạch theo diễn biến thật: nguyên nhân -> lựa chọn/hành động -> hệ quả, cảm xúc tự nhiên khớp đúng sắc thái cảnh phim.
+2. GU KỂ CHUYỆN CHỦ KÊNH (KỂ MẠCH PHIM · CÓ HỒN · TỰ NHIÊN · KHÔNG KHÔ NHƯ BÁO CÁO):
+   - Kể liền mạch, có cảm xúc thật khớp đúng sắc thái cảnh phim: nguyên nhân -> lựa chọn/hành động -> phản ứng/hệ quả.
+   - Gọi họ tên đầy đủ tối đa 1 lần khi nhân vật mới xuất hiện; các câu sau gọi tên ngắn hoặc vai tự nhiên (ví dụ: Nao, Chojo, cô tân binh, ông anh, gã sếp...) — TUYỆT ĐỐI KHÔNG lặp họ tên dài ở mọi câu, KHÔNG để lọt tiếng Anh thô vào lời kể.
    - Chỉ tạo nét duyên/hài khi chính tình huống nhân vật buồn cười hoặc tréo ngoe; TUYỆT ĐỐI KHÔNG đùa cợt, dùng tiếng lóng meme hay cà khịa cắt ngang những đoạn căng thẳng, xúc động, sinh tử hoặc cao trào.
    - TUYỆT ĐỐI KHÔNG chen câu nói trực tiếp với khán giả như "Vâng... anh em ạ", "anh em ơi", "các bạn thấy sao", "mọi người ơi", "nhớ like/đăng ký kênh".
    - CẤM nói: "Tập 1/2/3", "phần trước", "tập trước", "mở đầu phần", "người xem", "khán giả", "phân tích anime", "cú twist", "bẻ lái", "khung hình", "tập phim", "đạo diễn", "cực cháy".
-   - TUYỆT ĐỐI KHÔNG dịch từng câu thoại gốc và KHÔNG bịa chi tiết ngoài tập. Câu kết thúc cuối tập phải tròn ý, dứt câu rõ ràng, không bị ngắt lửng.
+   - TUYỆT ĐỐI KHÔNG dịch từng câu thoại gốc và KHÔNG bịa chi tiết ngoài tập. Câu kết thúc cuối tập phải dừng gọn ở sự kiện cuối có thật, không tổng kết đạo lý kiểu "trải qua sóng gió...".
 3. CHỌN CẢNH PHỤC VỤ LỜI KỂ:
    - Khi quan hệ thay đổi vì lời tỏ tình, nụ hôn, cái ôm bất ngờ hoặc khoảnh khắc thân mật táo bạo nhưng kín đáo giữa hai người lớn đồng thuận, giữ nguyên nhân, hành động và phản ứng sau đó. Đặt romance_pair là mảng hai tên nhân vật đúng theo nguồn trong beat liên quan. Không bịa tên, tuổi hoặc quan hệ. Không tả cơ thể, không kéo dài cảnh gợi dục. Với người chưa rõ tuổi hoặc dưới 18, chỉ kể cảm xúc và hành động phù hợp lứa tuổi, chọn góc trung tính.
    - Ở pha giao đấu, cao trào, cảnh tình cảm hay cú chốt hài, dành một câu đủ dài cho hành động chính và một câu cho hệ quả hoặc phản ứng có thật. Không lướt qua nhiều sự kiện trong một câu. Rút gọn đường đi, cảnh chờ và thông tin lặp trước khi lược khoảnh khắc chính.
    - Chọn cảnh thể hiện hành động, phản ứng hoặc bước ngoặt đang kể. Bỏ cảnh đứng nói chuyện lê thê, logo, bảng chữ tên phim và đoạn OP/ED.
    - Đối chiếu mốc giây trên khung hình với lời thoại và diễn biến. Không thêm chi tiết không có trong tập.
 4. NHỊP BEAT GỌN 5–6 PHÚT & CHỐNG LẶP CẢNH TUYỆT ĐỐI:
-   - Chia mỗi tập thành 26–32 beat ngắn (mỗi beat 40–52 từ tiếng Việt, đọc ~9–11.5 giây).
-   - Tổng từ mỗi tập: 1,220–1,480 từ (đọc ra đúng 5.0–5.9 phút, nén ~4x so với tập gốc 24 phút).
+   - Chia mỗi tập thành 26–32 beat ngắn (mỗi beat 42–55 từ tiếng Việt, đọc ~9.5–12 giây).
+   - Tổng từ mỗi tập: 1,250–1,480 từ (đọc ra đúng 5.0–5.9 phút, nén ~4x so với tập gốc 24 phút).
    - Mỗi beat thân bài phải cấp khoảng clips rộng >= 22 giây (có thể gồm 2–3 mảnh cảnh [{"start": s1, "end": e1}, {"start": s2, "end": e2}] để bộ dựng nhảy cóc qua đoạn thừa, KHÔNG bao giờ lặp cảnh), và `start` của beat thân bài sau PHẢI >= `end` của beat thân bài trước.
 5. TRẢ VỀ ĐÚNG JSON:
 {
   "beats": [
-    {"is_intro": true, "flashback": true, "text": "<Việc nhân vật đang làm và trở ngại ngay lúc đó>", "clips": [{"start": 115.0, "end": 127.0}, {"start": 540.0, "end": 554.0}]},
-    {"is_intro": true, "flashback": true, "text": "<Phản ứng dẫn tới việc kế tiếp>", "clips": [{"start": 554.0, "end": 580.0}]}
+    {"is_intro": true, "flashback": true, "text": "<Bối cảnh mở màn, nhân vật chính và rắc rối bất ngờ ngay đầu tập>", "clips": [{"start": 100.0, "end": 124.0}]},
+    {"is_intro": true, "flashback": true, "text": "<Phản ứng ngay lập tức dẫn sang diễn biến tiếp theo>", "clips": [{"start": 124.0, "end": 150.0}]}
   ]
 }"""
 
@@ -968,13 +977,12 @@ def generate_episode_storyboard(
     intro_ctx = ""
     if is_opening_ep:
         intro_ctx = (
-            "Chọn một tình huống sớm có cả nguyên nhân và phản ứng để làm trục mở đầu. Câu đầu ngắn, "
-            "có tên người hoặc vai trò và việc bất thường đang xảy ra. Trong 20–30 giây đầu phải thấy "
-            "hệ quả đầu tiên. Đừng kể hai lần cùng sự việc hay nhá trước kết cục. "
-            "Khi trả lời xong một thắc mắc, dẫn ngay sang việc nhân vật quyết định làm tiếp. "
-            "Không câu giờ, không xin lượt thích, không ngắt truyện để kêu gọi đăng ký.\n"
-            "Hai beat đầu gắn is_intro=true và flashback=true để dựng. Đây vẫn là lời kể trong truyện. "
-            "Mở bằng một sự việc trong nguồn rồi kể tiếp, không giới thiệu phim.\n"
+            "Đi thẳng vào đúng tình huống mở màn đầu tập theo trình tự tự nhiên (không trộn cảnh xa nhau gây rối cốt truyện). "
+            "Câu đầu ngắn gọn, cuốn hút, nêu rõ nhân vật chính là ai, bối cảnh và rắc rối bất ngờ đang xảy ra trước mắt. "
+            "Kiểm tra thật kỹ thoại gốc xem việc đó xảy ra với AI, đồ vật của AI (tuyệt đối không gán nhầm chuyện của nhân vật phụ cho nhân vật chính). "
+            "Trong 20–30 giây đầu phải thấy rõ phản ứng và hệ quả đầu tiên, rồi nối liền sang diễn biến tiếp theo. "
+            "Đừng kể hai lần cùng sự việc hay nhá trước kết cục. Không câu giờ, không xin lượt thích/đăng ký.\n"
+            "Hai beat đầu gắn is_intro=true và flashback=true để dựng (vẫn là lời kể liền mạch trong truyện, không giới thiệu phim).\n"
         )
     else:
         intro_ctx = (
@@ -986,8 +994,9 @@ def generate_episode_storyboard(
         f"Anime: {anime_title} (nội dung đoạn #{ep_num}, tổng thời lượng file gốc: {dur:.1f}s).\n"
         f"{intro_ctx}"
         f"Khoảng cấm OP/ED/Preview đã dò tự động (TUYỆT ĐỐI KHÔNG CHẠM): {bl_str} (và né mọi logo/bảng chữ tên phim Nhật thấy trong ảnh).\n"
-        f"Hãy viết 26–32 beat ngắn tiếng Việt (tổng 1,220–1,480 từ để đọc gọn 5–6 phút/tập), kể theo mạch phim, nhân quả rõ, cảm xúc tự nhiên, hài từ tình huống, "
-        f"KHÔNG chen câu nói với khán giả ('Vâng… anh em ạ'), KHÔNG đùa cợt cắt ngang đoạn cao trào, "
+        f"Hãy viết 26–32 beat ngắn tiếng Việt (tổng 1,250–1,480 từ để đọc gọn 5–6 phút/tập), giọng kể tự nhiên có hồn như người thật kể chuyện, "
+        f"chỉ gọi họ tên đầy đủ 1 lần rồi dùng tên ngắn hoặc vai tự nhiên (KHÔNG lặp họ tên đầy đủ ở mọi câu, KHÔNG để lọt tiếng Anh thô như Senior Officer), "
+        f"nhân quả rõ, cảm xúc tự nhiên, hài từ tình huống, KHÔNG chen câu nói với khán giả ('Vâng… anh em ạ'), KHÔNG đùa cợt cắt ngang đoạn cao trào, "
         f"mỗi beat thân bài cấp khoảng clips rộng >= 22s khớp 1-1 với ảnh khung hình và thoại gốc sau:\n\n{sub_lines}"
     )
 
@@ -1244,7 +1253,7 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
                 _save_storyboard(draft_path, dict(data, beats=patched))
             chunk_size = 6
             for expand_pass, word_cap in enumerate((58, 68)):
-                if sum(len(b["text"].split()) for b in patched) >= 1020:
+                if sum(len(b["text"].split()) for b in patched) >= 1140:
                     break
                 short_idxs = sorted(
                     [idx for idx in range(len(patched)) if len(patched[idx]["text"].split()) < word_cap],
@@ -1253,7 +1262,7 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
                 max_beats_pass = 24 if expand_pass == 0 else 12
                 for c_start in range(0, min(len(short_idxs), max_beats_pass), chunk_size):
                     cur_total = sum(len(b["text"].split()) for b in patched)
-                    if cur_total >= 1020:
+                    if cur_total >= 1140:
                         break
                     batch_idxs = sorted(short_idxs[c_start:c_start + chunk_size])
                     batch_rows = [
@@ -2402,6 +2411,19 @@ def _story_title(meta, opening, spoken_line, hook, ep_label):
     return best
 
 
+def _trim_title_clause(sentence: str, max_len: int = 86) -> str:
+    """Trim an overly long opening sentence (>96 chars) cleanly at clause/word boundary for title fallback."""
+    s = " ".join(str(sentence or "").split()).strip(" .…")
+    if len(s) <= max_len:
+        return s
+    for sep in (", ", " — ", " - ", " nhưng ", " khiến ", " khi "):
+        idx = s.rfind(sep, 24, max_len)
+        if idx >= 24:
+            return s[:idx].strip(" ,;:-—")
+    cut = s.rfind(" ", 24, max_len)
+    return (s[:cut] if cut >= 24 else s[:max_len]).strip(" ,;:-—")
+
+
 def build_youtube_metadata(
     router: FreeLLMRouter,
     anime_title: str,
@@ -2420,12 +2442,13 @@ def build_youtube_metadata(
     lead = " ".join(line.strip() for line in lines[:2] if not _voice_problem(line))
     genres = ", ".join((anime_info or {}).get("genres") or [])
     prompt = (
-        f"Viết tiêu đề và mô tả tiếng Việt cho {anime_title} ({ep_label}, {genres}).\n"
+        f"Viết tiêu đề và mô tả YouTube tiếng Việt cực cuốn hút cho {anime_title} ({ep_label}, {genres}).\n"
         f"Lời mở đầu thực tế: {opening}\nLời đúng lúc hiện hình bìa: {spoken}\nChữ trên bìa: {hook}\n"
-        "Đề xuất ba tiêu đề khác nhau về cùng sự việc trên bìa, ưu tiên 45–75 ký tự. "
-        "Đặt việc bất thường, lựa chọn khó hoặc hậu quả bất ngờ lên đầu. Nhắc chủ thể và chi tiết "
-        "có thật trong lời kể. Bổ sung ý cho hình, không đọc lại chữ bìa. Không tiết lộ kết cục. "
-        "Không thêm thứ hạng, thành tích, lời thoại, số liệu hay năng lực không có trong nguồn. "
+        "Đề xuất ba tiêu đề khác nhau đánh thẳng vào sự việc bất thường, tình huống tréo ngoe hoặc phản ứng gây tò mò "
+        "ở phần mở đầu, ưu tiên 48–76 ký tự. Dùng đúng tên/chi tiết có thật trong lời mở đầu (nhắc rõ chủ thể và "
+        "rắc rối chính), bổ sung ý cho hình bìa và KHÔNG lặp lại nguyên văn cụm chữ trên bìa. "
+        "Không tiết lộ kết cục, không dùng từ sáo rỗng ('bá đạo', 'cực cháy', 'không ai ngờ', 'top 1'), "
+        "không bịa sức mạnh/thành tích ngoài nguồn. "
         "Mô tả 1–2 câu kể thẳng rắc rối ban đầu. Không viết văn giới thiệu, không mời gọi, không tự ghi mốc giờ. "
         'Trả JSON {"titles":["...","...","..."],"description":"...","tags":"tag1,tag2"}.'
     )
@@ -2436,6 +2459,34 @@ def build_youtube_metadata(
     except Exception:
         meta = {}
     title = _story_title(meta, opening, spoken, hook, ep_label)
+    if not title and opening:
+        # Retry ONCE with explicit real opening words so we don't silently drop to bland 'Tóm tắt X (Trọn bộ)'!
+        ignore_kw = set("người trong những một cảnh đang cùng rồi khi được không anime phim tóm tắt trọn tập chuyện thế nào".split())
+        kw_list = []
+        for w in re.findall(r"\w+", opening.casefold()):
+            if len(w) >= 3 and w not in ignore_kw and w not in kw_list:
+                kw_list.append(w)
+            if len(kw_list) >= 10:
+                break
+        bad_cands = [str(x)[:90] for x in (meta.get("titles") or [meta.get("title")]) if isinstance(x, str) and x.strip()][:3]
+        print(f"[TITLE_RETRY] Vòng 1 bị lọc ({bad_cands}) -> yêu cầu AI viết lại tiêu đề bám sát mở đầu.", flush=True)
+        retry_prompt = (
+            prompt
+            + f"\nLƯU Ý BẮT BUỘC: Các tiêu đề trước bị từ chối ({bad_cands}). "
+            f"Hãy viết lại 3 tiêu đề tiếng Việt 45–75 ký tự, BẮT BUỘC chứa ít nhất 3 từ khóa thật trong nhóm [{', '.join(kw_list)}], "
+            + (f"TUYỆT ĐỐI KHÔNG chứa cụm '{hook}', " if hook else "")
+            + ("được phép dùng 'Trọn bộ' nếu phù hợp." if str(ep_label or "").strip().lower().startswith("trọn bộ") else "KHÔNG dùng từ 'trọn bộ'/'full'.")
+        )
+        try:
+            meta2, _ = router.generate_json(retry_prompt, high_iq=True)
+            if isinstance(meta2, dict):
+                title = _story_title(meta2, opening, spoken, hook, ep_label)
+                if meta2.get("description") and not meta.get("description"):
+                    meta["description"] = meta2["description"]
+                if meta2.get("tags") and not meta.get("tags"):
+                    meta["tags"] = meta2["tags"]
+        except Exception:
+            pass
     desc = _soften_sensitive_vi(" ".join(str(meta.get("description") or "").split()))
     if not desc or editorial_reason(desc) or AUDIENCE_BANTER_RE.search(desc) or re.search(r"[<>]|https?://", desc):
         desc = _soften_sensitive_vi(lead)
@@ -2445,8 +2496,13 @@ def build_youtube_metadata(
     parts = [desc, label, _chapter_lines(chapters),
              "Thích cách kể này? Đăng ký Akame Review để xem những bộ tiếp theo."]
     if not title and lines:
-        title = _story_title({"title": lines[0].strip()}, opening, spoken, hook, ep_label)
-    return {"title": title or label.rstrip(".")[:96],
+        for cand_line in (lines[0].strip(), _trim_title_clause(lines[0], 86)):
+            title = _story_title({"title": cand_line}, opening, spoken, hook, ep_label)
+            if title:
+                break
+    final_title = title or label.rstrip(".")[:96]
+    print(f"[TITLE_PICK] {final_title}", flush=True)
+    return {"title": final_title,
             "description": "\n\n".join(p for p in parts if p),
             "tags": str(meta.get("tags") or "tóm tắt anime,review anime,anime hay")[:400]}
 

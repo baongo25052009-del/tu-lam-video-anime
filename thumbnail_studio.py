@@ -206,8 +206,28 @@ def _opening_events(work_root: Path, out_dir: Path, ep_start: int, first_file=No
     return path, events
 
 
+def _balance_hook_lines(first: str, second: str, max_line: int = 20) -> tuple[str, str]:
+    """Balance a valid 2-6 word Vietnamese thumbnail hook cleanly across 1-2 lines (<=max_line each)."""
+    if first and len(first) <= max_line and len(second) <= max_line:
+        return first, second
+    words = f"{first} {second}".split()
+    if not 2 <= len(words) <= 6:
+        return first, second
+    best: tuple[str, str] | None = None
+    best_diff = 999
+    for cut in range(1, len(words)):
+        l1 = " ".join(words[:cut])
+        l2 = " ".join(words[cut:])
+        if len(l1) <= max_line and len(l2) <= max_line:
+            diff = abs(len(l1) - len(l2))
+            if diff < best_diff:
+                best = (l1, l2)
+                best_diff = diff
+    return best if best is not None else (first, second)
+
+
 def _opening_concepts(raw, events, ep):
-    """Reject nonexistent scenes, generic slogans and duplicate choices."""
+    """Reject nonexistent scenes, generic slogans and duplicate choices; auto-balance 2-line hooks."""
     choices, used, hooks = [], set(), set()
     for item in raw if isinstance(raw, list) else []:
         if not isinstance(item, dict):
@@ -215,7 +235,8 @@ def _opening_concepts(raw, events, ep):
         key = item.get("event_id")
         if type(key) is not int or key not in events or key in used:
             continue
-        first, second = (" ".join(str(item.get(k) or "").split()).upper() for k in ("hook_line1", "hook_line2"))
+        first, second = (" ".join(str(item.get(k) or "").split()).upper().strip(" .,:;\"'") for k in ("hook_line1", "hook_line2"))
+        first, second = _balance_hook_lines(first, second, max_line=20)
         hook = f"{first} {second}".strip()
         if (not 2 <= len(hook.split()) <= 6 or max(len(first), len(second)) > 20 or hook in hooks
                 or re.search(r"BÁ ĐẠO|CỰC CHÁY|LẬT KÈO|KHÔNG AI NGỜ|TRỌN BỘ|ALL IN ONE|ĐĂNG KÝ|TẬP \d", hook)):
@@ -238,11 +259,12 @@ def _opening_concepts(raw, events, ep):
     return choices
 
 
-CONCEPT_SYSTEM = """Thiết kế ba ảnh bìa tóm tắt anime dựa trên phần mở đầu có thật.
-Mỗi phương án chọn một event_id khác nhau trong dữ liệu. Ưu tiên khoảnh khắc thấy trong 30 giây đầu.
+CONCEPT_SYSTEM = """Thiết kế ba ảnh bìa YouTube tóm tắt anime cực hút click dựa trên phần mở đầu có thật.
+Mỗi phương án chọn một event_id khác nhau trong dữ liệu. Ưu tiên khoảnh khắc có biểu cảm sốc/hài/căng thẳng rõ nhất trong 30 giây đầu.
 Tìm vật lạ, hành động trái dự tính hoặc nét mặt khi nhân vật nhận ra điều vừa xảy ra.
-Chữ bìa 2–6 từ tiếng Việt gọn, có dấu, tối đa hai dòng. Nêu chi tiết gây tò mò, không kể lộ kết quả,
-không tự bịa lời thoại, sức mạnh, tình cảm, không dùng giật gân hay gợi dục. Mỗi câu chữ phải khớp hình được chọn.
+Chữ bìa BẮT BUỘC 3–5 từ tiếng Việt gọn gắt, có dấu, chia 2 dòng (mỗi dòng tối đa 16 ký tự, ví dụ line1="ĐỌC THẤU TÂM TRÍ", line2="LỘ SẠCH BÍ MẬT?").
+Nêu chi tiết gây tò mò mạnh, không kể lộ kết quả, không tự bịa lời thoại/sức mạnh/tình cảm, không dùng từ sáo rỗng ("BÁ ĐẠO", "CỰC CHÁY", "KHÔNG AI NGỜ") hay gợi dục.
+Mỗi cụm chữ phải khớp trực tiếp hình của event_id được chọn.
 Trả JSON {"concepts":[{"event_id":1,"unique_premise":"...","visual_moment":"...","hook_line1":"...",
 "hook_line2":"...", "mood":"cyan_power","text_zone":"bottom_left"}]}.
 Chọn mood trong fire_crimson, gold_paradox, cyan_power, holy_gold, dark_mystery."""
@@ -656,6 +678,21 @@ def generate_pro_thumbnails(
     except Exception:
         raw_list = []
     concepts = _opening_concepts(raw_list, events, ep_start)
+    if sum(1 for c in concepts if c.get("hook_line1")) < min(2, len(events)):
+        print("[THUMB_CONCEPT_RETRY] Thiếu cụm chữ bìa đạt chuẩn -> yêu cầu AI viết gọn lại 1 lần (3–5 từ, mỗi dòng <=16 ký tự).", flush=True)
+        retry_prompt = (
+            concept_prompt
+            + "\nLƯU Ý: Lần trước chữ bìa bị quá dài hoặc dính từ cấm. "
+            "Hãy tạo lại đúng 3 phương án với event_id KHÁC NHAU, mỗi cụm hook_line1 + hook_line2 tổng CHỈ 3–5 từ tiếng Việt sắc nét, mỗi dòng <=16 ký tự."
+        )
+        try:
+            cdata2, _ = router.generate_json(retry_prompt, system=CONCEPT_SYSTEM, high_iq=True)
+            raw_list2 = cdata2 if isinstance(cdata2, list) else cdata2.get("concepts", [])
+            cand_concepts = _opening_concepts(raw_list2, events, ep_start)
+            if sum(1 for c in cand_concepts if c.get("hook_line1")) > sum(1 for c in concepts if c.get("hook_line1")):
+                concepts = cand_concepts
+        except Exception:
+            pass
 
     # STEP 2–4: Pick matched opening frame via Vision AI & compose 2560x1440 master + 1280x720 + 192x108 mobile preview
     variants: list[dict[str, Any]] = []
@@ -687,6 +724,7 @@ def generate_pro_thumbnails(
         _render_mobile_qa_tile(master, duration_label=dur_label).save(p_mob, "PNG")
 
         hook_full = " ".join(x for x in (c.get("hook_line1", ""), c.get("hook_line2", "")) if x).strip()
+        print(f"[THUMB_V{idx}] event={c['event_id']} | hook='{hook_full or '(trống)'}' | mood={c.get('mood', 'fire_crimson')}", flush=True)
         variants.append({
             "id": idx,
             "angle": c.get("angle", "opening"),
@@ -719,8 +757,8 @@ def generate_pro_thumbnails(
         qa_prompt = (
             f"Bạn đang duyệt {len(variants)} phương án ảnh bìa YouTube cho video tóm tắt '{anime_title}' ({ep_badge}).\n"
             "Mỗi hàng gồm: Ảnh lớn bên trái, Bản điện thoại 192×108 có nhãn thời lượng ở giữa, và Bản hình che chữ bên phải.\n"
-            f"Lời đang kể ở từng phương án: {[(v['id'],v['spoken_line']) for v in variants]}. "
-            "Loại ảnh không khớp sự việc, ảnh tiết lộ kết quả và ảnh gợi dục. Ưu tiên cảm xúc rõ.\n"
+            f"Lời đang kể ở từng phương án: {[(v['id'], v['hook_text'], v['spoken_line']) for v in variants]}. "
+            "Loại ảnh không khớp sự việc, ảnh tiết lộ kết quả và ảnh gợi dục. Ưu tiên cảm xúc rõ VÀ có cụm chữ bìa sắc nét khớp hình hơn ảnh trống chữ.\n"
             "Hãy chấm thật khắt khe theo 4 tiêu chí:\n"
             "1. Ở 192×108 px: có nhận ra ngay nhân vật/biểu cảm/hành động không?\n"
             "2. Khi che chữ: hình ảnh tự nó có kể được khoảnh khắc hấp dẫn không?\n"
@@ -738,13 +776,29 @@ def generate_pro_thumbnails(
         scores = qa_res.get("scores") or {}
         for v in variants:
             v["score"] = scores.get(str(v["id"]))
-            v["recommended"] = (v["id"] == recommended)
-        print(f"[THUMB_QA] Winner = Variant #{recommended} via {qa_prov}: {qa_reason}", flush=True)
-    except Exception as exc:
-        recommended = 1
-        print(f"[THUMB_QA] Fallback pick #1: {exc}", flush=True)
+        # If winner has blank hook text while a verified text+face variant scored >= 7.5, prefer the verified text variant!
+        win_v = next((v for v in variants if v["id"] == recommended), variants[0])
+        if not win_v.get("hook_text"):
+            text_cands = [v for v in variants if v.get("hook_text")]
+            if text_cands:
+                def _vscore(x):
+                    try:
+                        return float(x.get("score") or 0.0)
+                    except Exception:
+                        return 0.0
+                best_txt = max(text_cands, key=_vscore)
+                if _vscore(best_txt) >= 7.5 or _vscore(best_txt) >= _vscore(win_v) - 1.0:
+                    recommended = best_txt["id"]
+                    qa_reason = f"{qa_reason} (Ưu tiên phương án #{recommended} có chữ bìa đã xác minh khớp hình: '{best_txt['hook_text']}')."
         for v in variants:
-            v["recommended"] = (v["id"] == 1)
+            v["recommended"] = (v["id"] == recommended)
+        print(f"[THUMB_QA] Winner = Variant #{recommended} (hook='{next((v['hook_text'] for v in variants if v['id'] == recommended), '')}') via {qa_prov}: {qa_reason}", flush=True)
+    except Exception as exc:
+        text_cands = [v for v in variants if v.get("hook_text")]
+        recommended = text_cands[0]["id"] if text_cands else 1
+        print(f"[THUMB_QA] Fallback pick #{recommended}: {exc}", flush=True)
+        for v in variants:
+            v["recommended"] = (v["id"] == recommended)
 
     winner = next((v for v in variants if v["id"] == recommended), variants[0])
     final_thumb = out_dir / "thumbnail.jpg"

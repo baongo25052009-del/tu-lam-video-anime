@@ -196,15 +196,35 @@ def candidate_windows(clips, cuts, max_rows=12):
 
 
 def narration_phrases(text):
-    # Keep the wording and punctuation. Short clauses stay with their sentence.
-    units = re.split(r"(?<=[.!?…])\s+|\s+(?=(?:nhưng rồi|đúng lúc ấy|ngay sau đó|cùng lúc đó)\b)",
-                     text.strip(), flags=re.IGNORECASE)
+    # Keep wording and punctuation intact; never split mid-sentence into choppy <7-word fragments
+    # (e.g. "Meguru Chojo xuất hiện" | "ngay sau đó và phàn nàn...").
+    raw_units = re.split(r"(?<=[.!?…])\s+", text.strip())
+    units = []
+    for u in raw_units:
+        u = u.strip()
+        if not u:
+            continue
+        # Only split a single long sentence at transition markers when BOTH halves have >= 7 words
+        if len(u.split()) >= 16:
+            sub = re.split(r"\s+(?=(?:nhưng rồi|đúng lúc ấy|ngay sau đó|cùng lúc đó)\b)", u, flags=re.IGNORECASE)
+            acc = ""
+            for piece in sub:
+                piece = piece.strip()
+                if acc and len(acc.split()) >= 7 and len(piece.split()) >= 7:
+                    units.append(acc)
+                    acc = piece
+                else:
+                    acc = (acc + " " + piece).strip()
+            if acc:
+                units.append(acc)
+        else:
+            units.append(u)
     phrases = []
     for unit in units:
-        parts = re.split(r"(?<=[,;:])\s+|\s+(?=(?:nhưng rồi|đúng lúc ấy|ngay sau đó)\b)", unit) if len(unit.split()) > 22 else [unit]
+        parts = re.split(r"(?<=[,;:])\s+", unit) if len(unit.split()) > 24 else [unit]
         joined = ""
         for part in parts:
-            if joined and len(joined.split()) >= 8 and len((joined + " " + part).split()) > 18:
+            if joined and len(joined.split()) >= 11 and len((joined + " " + part).split()) > 22:
                 phrases.append(joined)
                 joined = ""
             joined = (joined + " " + part).strip()
