@@ -106,7 +106,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798215503.5,
+  "updated_ts": 1798215512.1,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51810040020:70",
@@ -274,5 +274,7 @@
       },
       "remake_of_marker": "bff6b8ba7e43f0508efdb"
     }
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false
 }
