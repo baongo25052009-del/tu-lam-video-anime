@@ -33,11 +33,10 @@
   "avg_ep_sec": 1941.5,
   "eta_sec": 13740,
   "render_started_ts": 1798189898.8,
-  "message": "Gemini đang quá tải (503). Chờ 56 giây rồi thử lại một lần trên cùng model.",
+  "message": "Gemini đang quá tải (503). Chờ 68 giây rồi thử lại một lần trên cùng model.",
   "started_at": "16:04 25/12/2026",
-  "updated_at": "16:49 25/12/2026",
+  "updated_at": "16:50 25/12/2026",
   "logs": [
-    "[16:09:39] Đang xác minh mốc lưu tập 3 bằng ffprobe (3/12)...",
     "[16:10:39] Đang xác minh mốc lưu tập 4 bằng ffprobe (4/12)...",
     "[16:11:38] Đang đọc lời thoại & chụp khung hình tập 5 (5/12)...",
     "[16:12:04] AI đang xem cảnh & viết lời kể 5–6 phút tập 5 (5/12)...",
@@ -76,7 +75,8 @@
     "[16:47:22] Đã tải xong tập 8 (1369 MB) — nguồn sẵn sàng 8/12 tập.",
     "[16:47:23] Đang đọc lời thoại & chụp khung hình tập 6 (6/12)...",
     "[16:48:38] AI đang xem cảnh & viết lời kể 5–6 phút tập 6 (6/12)...",
-    "[16:49:06] Gemini đang quá tải (503). Chờ 56 giây rồi thử lại một lần trên cùng model."
+    "[16:49:06] Gemini đang quá tải (503). Chờ 56 giây rồi thử lại một lần trên cùng model.",
+    "[16:50:18] Gemini đang quá tải (503). Chờ 68 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +92,7 @@
     4,
     5
   ],
-  "updated_ts": 1798192146.2,
+  "updated_ts": 1798192218.2,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51759806516:59",
