@@ -6,7 +6,7 @@
   "anime": "GNOSIA",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 8,
+  "current_ep": 7,
   "completed_eps": 5,
   "verified_cached_eps": 4,
   "newly_built_eps": 1,
@@ -22,7 +22,7 @@
     5
   ],
   "missing_eps": [],
-  "downloaded_eps": 7,
+  "downloaded_eps": 8,
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
@@ -30,7 +30,7 @@
   "avg_ep_sec": 878.3,
   "eta_sec": 14203,
   "render_started_ts": 1798227115.5,
-  "message": "Đã tải xong tập 8 (642 MB) — nguồn sẵn sàng 7/21 tập.",
+  "message": "Đã tải xong tập 7 (1402 MB) — nguồn sẵn sàng 8/21 tập.",
   "started_at": "02:21 26/12/2026",
   "updated_at": "02:55 26/12/2026",
   "logs": [
@@ -70,7 +70,8 @@
     "[02:45:35] Đang dựng lại tập 5 sau sửa Vision QA (vòng 1/2): 144/144 cảnh.",
     "[02:48:04] Đang tải cuốn chiếu 3 tập (Tập 6–8) — đã có 4 tập từ mốc lưu...",
     "[02:53:35] Đã tải xong tập 6 (1512 MB) — nguồn sẵn sàng 6/21 tập.",
-    "[02:55:08] Đã tải xong tập 8 (642 MB) — nguồn sẵn sàng 7/21 tập."
+    "[02:55:08] Đã tải xong tập 8 (642 MB) — nguồn sẵn sàng 7/21 tập.",
+    "[02:55:46] Đã tải xong tập 7 (1402 MB) — nguồn sẵn sàng 8/21 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -89,7 +90,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798228508.9,
+  "updated_ts": 1798228546.8,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51835532941:77",
