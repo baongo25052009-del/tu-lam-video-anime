@@ -4,8 +4,8 @@
   "run_id": "51741200895",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -26,9 +26,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798181098.0,
-  "message": "Gemini đang quá tải (503). Chờ 59 giây rồi thử lại một lần trên cùng model.",
+  "message": "Đang đọc giọng Ngọc Huyền cho tập 1 (1/21)...",
   "started_at": "13:41 25/12/2026",
-  "updated_at": "13:45 25/12/2026",
+  "updated_at": "13:46 25/12/2026",
   "logs": [
     "[13:41:17] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[13:41:18] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -37,7 +37,8 @@
     "[13:44:55] Đã sẵn sàng nguồn 1/21 tập (đã xong 0 tập từ mốc lưu).",
     "[13:44:58] Đang đọc lời thoại & chụp khung hình tập 1 (1/21)...",
     "[13:45:13] AI đang xem cảnh & viết lời kể 5–6 phút tập 1 (1/21)...",
-    "[13:45:30] Gemini đang quá tải (503). Chờ 59 giây rồi thử lại một lần trên cùng model."
+    "[13:45:30] Gemini đang quá tải (503). Chờ 59 giây rồi thử lại một lần trên cùng model.",
+    "[13:46:38] Đang đọc giọng Ngọc Huyền cho tập 1 (1/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -47,7 +48,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798181130.8,
+  "updated_ts": 1798181199.0,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
@@ -60,5 +61,6 @@
   "legacy_cache_prefix_all": "akame-c1-d89bf95d2ff8-",
   "restored_draft_eps": [
     1
-  ]
+  ],
+  "draft_local_ready": true
 }
