@@ -1,12 +1,12 @@
 {
   "status": "running",
-  "phase": "downloading",
+  "phase": "rendering",
   "run_id": "51730302456",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 1,
-  "step_name": "Tìm & tải phim về",
-  "current_ep": 5,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 4,
   "completed_eps": 3,
   "verified_cached_eps": 2,
   "newly_built_eps": 1,
@@ -17,18 +17,21 @@
   "found_eps": [
     1,
     2,
-    3
+    3,
+    4,
+    5,
+    6
   ],
   "missing_eps": [],
   "downloaded_eps": 6,
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 37,
+  "percent": 38,
   "avg_ep_sec": 946.2,
   "eta_sec": 8666,
   "render_started_ts": 1798176736.9,
-  "message": "Đã tải xong tập 5 (1370 MB) — nguồn sẵn sàng 6/12 tập.",
+  "message": "Đang đọc lời thoại & chụp khung hình tập 4 (4/12)...",
   "started_at": "12:27 25/12/2026",
   "updated_at": "12:51 25/12/2026",
   "logs": [
@@ -66,7 +69,8 @@
     "[12:49:04] Đang tải cuốn chiếu 3 tập (Tập 4–6) — đã có 2 tập từ mốc lưu...",
     "[12:49:54] Đã tải xong tập 4 (1371 MB) — nguồn sẵn sàng 4/12 tập.",
     "[12:51:02] Đã tải xong tập 6 (1369 MB) — nguồn sẵn sàng 5/12 tập.",
-    "[12:51:07] Đã tải xong tập 5 (1370 MB) — nguồn sẵn sàng 6/12 tập."
+    "[12:51:07] Đã tải xong tập 5 (1370 MB) — nguồn sẵn sàng 6/12 tập.",
+    "[12:51:08] Đang đọc lời thoại & chụp khung hình tập 4 (4/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -80,7 +84,7 @@
     2,
     3
   ],
-  "updated_ts": 1798177867.4,
+  "updated_ts": 1798177868.7,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51730302456:54",
