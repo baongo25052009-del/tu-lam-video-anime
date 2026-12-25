@@ -33,11 +33,10 @@
   "avg_ep_sec": 878.3,
   "eta_sec": 14203,
   "render_started_ts": 1798227115.5,
-  "message": "Đã khớp hình với lời 16/23 đoạn của Tập 6.",
+  "message": "Đã khớp hình với lời 20/23 đoạn của Tập 6.",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "03:06 26/12/2026",
+  "updated_at": "03:07 26/12/2026",
   "logs": [
-    "[02:34:08] Đã đọc 24/53 cụm lời cho Tập 5.",
     "[02:35:01] Đã đọc 36/53 cụm lời cho Tập 5.",
     "[02:35:52] Đã đọc 48/53 cụm lời cho Tập 5.",
     "[02:36:28] Đã đọc 53/53 cụm lời cho Tập 5.",
@@ -76,7 +75,8 @@
     "[03:04:16] Đã khớp hình với lời 4/23 đoạn của Tập 6.",
     "[03:04:50] Đã khớp hình với lời 8/23 đoạn của Tập 6.",
     "[03:05:31] Đã khớp hình với lời 12/23 đoạn của Tập 6.",
-    "[03:06:29] Đã khớp hình với lời 16/23 đoạn của Tập 6."
+    "[03:06:29] Đã khớp hình với lời 16/23 đoạn của Tập 6.",
+    "[03:07:12] Đã khớp hình với lời 20/23 đoạn của Tập 6."
   ],
   "error": "",
   "error_summary": "",
@@ -95,7 +95,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798229189.4,
+  "updated_ts": 1798229232.8,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51835532941:77",
