@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "51835532941",
   "run_attempt": "1",
   "anime": "GNOSIA",
@@ -36,11 +36,10 @@
   "avg_ep_sec": 1288.3,
   "eta_sec": 15610,
   "render_started_ts": 1798227115.5,
-  "message": "Đang dò chuyển cảnh và chia hình cho 29 đoạn lời.",
+  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 10 — đã dựng 9/21 tập. Giờ sớm nhất có thể thử lại: 05:08:12 26/12/2026.",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "05:03 26/12/2026",
+  "updated_at": "05:08 26/12/2026",
   "logs": [
-    "[04:24:01] Đã tải xong tập 11 (1484 MB) — nguồn sẵn sàng 10/21 tập.",
     "[04:27:50] Đã tải xong tập 9 (516 MB) — nguồn sẵn sàng 11/21 tập.",
     "[04:27:51] Đang đọc lời thoại & chụp khung hình Tập 9 (9/21)...",
     "[04:29:24] AI đang xem cảnh & viết lời kể 5–6 phút Tập 9 (9/21)...",
@@ -79,11 +78,12 @@
     "[05:01:50] Đã đọc 48/63 cụm lời cho Tập 10.",
     "[05:02:50] Đã đọc 60/63 cụm lời cho Tập 10.",
     "[05:03:13] Đã đọc 63/63 cụm lời cho Tập 10.",
-    "[05:03:25] Đang dò chuyển cảnh và chia hình cho 29 đoạn lời."
+    "[05:03:25] Đang dò chuyển cảnh và chia hình cho 29 đoạn lời.",
+    "[05:08:12] Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 10 — đã dựng 9/21 tập. Giờ sớm nhất có thể thử lại: 05:08:12 26/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (AI chạm hạn mức (429)) · sớm nhất 05:08:12 26/12/2026",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (quota_exhausted, thử lại sau 05:08:12 26/12/2026):\ngemini:gemini-3.5-flash-lite#k1: đang tạm nghỉ (quota_rpd_429) đến 14:59:59 26/12/2026\ngemini:gemini-3.5-flash-lite#k2: HTTP 503 (UNAVAILABLE)\ngemini:gemini-3.5-flash-lite#k3: HTTP 503 (UNAVAILABLE)",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -102,7 +102,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798236205.4,
+  "updated_ts": 1798236492.8,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51835532941:77",
@@ -298,5 +298,31 @@
         "gemini:gemini-3.5-flash-lite#k2": 5
       }
     }
+  ],
+  "pause_reason": "quota_exhausted",
+  "llm_state": "quota_exhausted",
+  "llm_quota_scope": "rpd",
+  "llm_error_breakdown": {
+    "quota_rpd_429": 1,
+    "overloaded_503": 2
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 1798236492.7,
+  "retry_at_vn": "05:08:12 26/12/2026",
+  "earliest_retry_at_vn": "05:08:12 26/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
   ]
 }
