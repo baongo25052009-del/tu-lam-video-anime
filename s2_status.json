@@ -34,11 +34,10 @@
   "avg_ep_sec": 1313.4,
   "eta_sec": 8031,
   "render_started_ts": 1798226640.0,
-  "message": "Đã khớp hình với lời 12/23 đoạn của Tập 7.",
+  "message": "Đã khớp hình với lời 16/23 đoạn của Tập 7.",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "04:09 26/12/2026",
+  "updated_at": "04:10 26/12/2026",
   "logs": [
-    "[03:35:38] Đã đọc 12/72 cụm lời cho Tập 6.",
     "[03:36:34] Đã đọc 24/72 cụm lời cho Tập 6.",
     "[03:37:34] Đã đọc 36/72 cụm lời cho Tập 6.",
     "[03:38:42] Đã đọc 48/72 cụm lời cho Tập 6.",
@@ -77,7 +76,8 @@
     "[04:04:25] Đang dò chuyển cảnh và chia hình cho 23 đoạn lời.",
     "[04:08:10] Đã khớp hình với lời 4/23 đoạn của Tập 7.",
     "[04:08:57] Đã khớp hình với lời 8/23 đoạn của Tập 7.",
-    "[04:09:50] Đã khớp hình với lời 12/23 đoạn của Tập 7."
+    "[04:09:50] Đã khớp hình với lời 12/23 đoạn của Tập 7.",
+    "[04:10:37] Đã khớp hình với lời 16/23 đoạn của Tập 7."
   ],
   "error": "",
   "error_summary": "",
@@ -97,7 +97,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798232990.9,
+  "updated_ts": 1798233037.7,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51835536826:76",
