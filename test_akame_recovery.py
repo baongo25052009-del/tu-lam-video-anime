@@ -2514,5 +2514,94 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
                 evp.write_text('{"inputs":{"mode":"manual","resume":"true"}}')
                 self.assertEqual(agent._private_remake([h_v0, h_v1], orig_m, [1, 2], "private", [met]), m_v2)
 
+    def test_cinematic_pacing_combat_continuity_and_reaction_holds(self):
+        import recap_agent as ra
+        import scene_editor as se
+        from vendor.recap_builder import _build_shot_plan
+
+        # 1) Rapid fight flashes (0.5s apart) coalesce into ONE continuous ~2.5s take instead of 5 micro-shards
+        wins = se.candidate_windows([{"start": 10.0, "end": 12.7}], [10.5, 11.0, 11.5, 12.0, 12.4])
+        self.assertEqual(len(wins), 1)
+        self.assertGreaterEqual(wins[0][1] - wins[0][0], 2.5)
+        # Isolated 0.35s flash cut inside a 3s clip is absorbed into its neighbor (no tiny micro-shard)
+        wins_iso = se.candidate_windows([{"start": 20.0, "end": 23.0}], [21.3, 21.65])
+        self.assertTrue(all((b - a) >= 0.9 for a, b in wins_iso))
+
+        # 2) Moment synonyms normalize cleanly and NEVER auto-promote to adult_romance
+        self.assertEqual(se._norm_moment("Fight"), "impact")
+        self.assertEqual(se._norm_moment("twist"), "reveal")
+        self.assertEqual(se._norm_moment("funny"), "comedy")
+        self.assertEqual(se._norm_moment("flirt"), "romance")
+        self.assertEqual(se._norm_moment("adult_romance"), "adult_romance")
+
+        # 3) Combat impact + paired reaction_row survives anti-slideshow pruning in a 4.5s sentence with 5 candidate clips
+        windows = [(0.0, 2.0), (4.0, 8.5), (10.0, 12.0), (14.0, 16.5), (18.0, 20.0)]
+        picks = [{"row": i, "focus": "middle"} for i in range(1, 6)]
+        ans = {
+            "id": "1.1", "role": "action", "moment": "impact", "key_row": 2, "reaction_row": 4,
+            "visible": "Anh tung cú đấm vỡ tường rồi đối thủ trợn mắt lùi lại.", "shots": picks, "support": [],
+        }
+        entry = (1, {}, ["Anh tung cú đấm vỡ tường khiến đối thủ trợn mắt lùi lại."], windows)
+        rows = se.decode_edit({"edits": [ans]}, [entry], {"1.1": {"audio_dur": 4.42}})
+        rows[0].update(audio_start=0.0, audio_dur=4.42, audio_end=4.42)
+        # Real 4.42s Vietnamese sentence NOW qualifies for add_reaction_time (was previously blocked by dur >= 3.2!)
+        self.assertTrue(se.add_reaction_time(rows))
+        self.assertEqual(rows[0]["hold_extra"], 0.4)
+        total_dur = 4.42 + 0.08 + 0.4
+        sb = {"beats": rows, "source_video": "fixture", "audio_duration": total_dur}
+        se.pace_sequence(sb)
+        shots = _build_shot_plan(sb)
+        self.assertLessEqual(len(shots), 3, "Anti-slideshow cap must drop excess cutaways from 5 clips down to <=3")
+        # Both key_row (4.0..8.5) and paired reaction_row (14.0..16.5) must survive with generous follow-through!
+        key_s = next((s for s in shots if 4.0 <= s["start"] and s["src_end"] <= 8.5), None)
+        react_s = next((s for s in shots if 14.0 <= s["start"] and s["src_end"] <= 16.5), None)
+        self.assertIsNotNone(key_s)
+        self.assertIsNotNone(react_s)
+        self.assertGreaterEqual(key_s["frames"], 72)   # >= 2.4s on main combat impact!
+        self.assertGreaterEqual(react_s["frames"], 36)  # >= 1.2s on shocked reaction!
+        self.assertGreater(key_s["src_end"] - key_s["focus"], key_s["focus"] - key_s["start"])
+
+        # 4) Single-clip _matched_shots also preserves 60%+ follow-through after impact/romance focus
+        single_sb = {
+            "source_video": "fixture", "audio_duration": 3.0,
+            "beats": [{
+                "phrase_id": "1.1", "edit_role": "dialogue", "moment": "romance",
+                "audio_start": 0.0, "audio_end": 2.92,
+                "clips": [{"start": 10.0, "end": 18.0, "focus": 14.0, "key_shot": True}],
+            }],
+        }
+        s1 = _build_shot_plan(single_sb)[0]
+        self.assertGreater(s1["src_end"] - s1["focus"], (s1["focus"] - s1["start"]) * 1.5)
+
+        # 5) _mark_romance_pairs handles unambiguous 3-digit / '20+' adult ages & unique surname while keeping strict safety
+        cast = [
+            {"id": 1, "name": {"full": "Meguru Chojo", "first": "Meguru"}, "age": "20+"},
+            {"id": 2, "name": {"full": "Frieren Elf", "first": "Frieren"}, "age": "1000"},
+            {"id": 3, "name": {"full": "Kid Hero", "first": "Kid"}, "age": "16-20"},
+        ]
+        b_ok = {"romance_pair": ["Chojo", "Frieren"]}
+        b_minor = {"romance_pair": ["Chojo", "Kid"]}
+        with patch.object(ra, "_romance_cast", return_value=cast):
+            ra._mark_romance_pairs({"beats": [b_ok, b_minor]}, {"anilist_id": 99})
+        self.assertEqual(b_ok.get("adult_pair"), ["Chojo", "Frieren"])
+        self.assertNotIn("adult_pair", b_minor)
+
+        # 6) thumbnail_studio accepts string/#-prefixed event_id & pick without blanking verified hooks
+        import thumbnail_studio as ts
+        ev_map = {1: {"start": 4.0, "end": 8.0, "text": "Cảnh sát đọc suy nghĩ.", "visible": "Chojo nheo mắt"}}
+        cands = ts._opening_concepts([{"event_id": "#1", "hook_line1": "ĐỌC THẤU", "hook_line2": "TÂM TRÍ?"}], ev_map, 1)
+        self.assertEqual(cands[0]["event_id"], 1)
+        self.assertEqual(cands[0]["hook_line1"], "ĐỌC THẤU")
+        m_pick = unittest.mock.Mock()
+        m_pick.generate_json.return_value = ({"pick": "#2", "matches": True, "focal_x": 0.6, "focal_y": 0.4}, "fixture")
+        c_obj = {"id": 1, "event": ev_map[1], "hook_line1": "ĐỌC THẤU", "hook_line2": "TÂM TRÍ?"}
+        with tempfile.TemporaryDirectory() as td_t, \
+                patch.object(ts, "_extract_frame", return_value=True), \
+                patch.object(ts, "_frame_visual_score", return_value=1.0), \
+                patch.object(ts, "_build_numbered_sheet"):
+            picked = ts._pick_opening_frame(m_pick, c_obj, Path("ep01.mp4"), Path(td_t))
+        self.assertTrue(picked["frame_path"].name.endswith("_1.jpg"))
+        self.assertEqual(c_obj["hook_line1"], "ĐỌC THẤU")
+
 
 

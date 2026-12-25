@@ -378,16 +378,16 @@ LUẬT BẮT BUỘC 100% (vi phạm là bị hệ thống từ chối):
    - TUYỆT ĐỐI KHÔNG chen câu nói trực tiếp với khán giả như "Vâng... anh em ạ", "anh em ơi", "các bạn thấy sao", "mọi người ơi", "nhớ like/đăng ký kênh".
    - CẤM nói: "Tập 1/2/3", "phần trước", "tập trước", "mở đầu phần", "người xem", "khán giả", "phân tích anime", "cú twist", "bẻ lái", "khung hình", "tập phim", "đạo diễn", "cực cháy".
    - TUYỆT ĐỐI KHÔNG dịch từng câu thoại gốc và KHÔNG bịa chi tiết ngoài tập. Câu kết thúc cuối tập phải dừng gọn ở sự kiện cuối có thật, không tổng kết đạo lý kiểu "trải qua sóng gió...".
-3. CHỌN CẢNH PHỤC VỤ LỜI KỂ:
-   - Khi quan hệ thay đổi vì lời tỏ tình, nụ hôn, cái ôm bất ngờ hoặc khoảnh khắc thân mật táo bạo nhưng kín đáo giữa hai người lớn đồng thuận, giữ nguyên nhân, hành động và phản ứng sau đó. Đặt romance_pair là mảng hai tên nhân vật đúng theo nguồn trong beat liên quan. Không bịa tên, tuổi hoặc quan hệ. Không tả cơ thể, không kéo dài cảnh gợi dục. Với người chưa rõ tuổi hoặc dưới 18, chỉ kể cảm xúc và hành động phù hợp lứa tuổi, chọn góc trung tính.
-   - Ở pha giao đấu, cao trào, cảnh tình cảm hay cú chốt hài, dành một câu đủ dài cho hành động chính và một câu cho hệ quả hoặc phản ứng có thật. Không lướt qua nhiều sự kiện trong một câu. Rút gọn đường đi, cảnh chờ và thông tin lặp trước khi lược khoảnh khắc chính.
+3. CHỌN CẢNH PHỤC VỤ LỜI KỂ & GIỮ TRỌN CAO TRÀO (CẤM CẮT LƯỚT CẢNH HAY):
+   - Khi quan hệ thay đổi vì lời tỏ tình, nụ hôn, cái ôm bất ngờ hoặc khoảnh khắc thân mật táo bạo nhưng kín đáo giữa hai người lớn đồng thuận, giữ nguyên nhân, hành động và phản ứng sau đó. Đặt `"romance_pair": ["Tên A", "Tên B"]` đúng theo tên nguồn trong beat liên quan. Không bịa tên, tuổi hoặc quan hệ. Không tả cơ thể, không kéo dài cảnh gợi dục. Với người chưa rõ tuổi hoặc dưới 18, chỉ kể cảm xúc và hành động phù hợp lứa tuổi, chọn góc trung tính.
+   - Ở pha giao đấu đẹp, biến hình/bùng sức mạnh, cao trào, cảnh tình cảm nóng bỏng kín đáo hay cú chốt hài đắt giá: TUYỆT ĐỐI KHÔNG lướt nhanh trong nửa câu! Hãy dành 1–2 beat riêng thật đã mắt với khoảng `clips` rộng >= 26–38 giây phủ đủ lấy đà -> tung đòn/điểm nhấn -> hệ quả & biểu cảm phản ứng, và viết 2–3 câu sinh động để bộ dựng giữ hình đủ lâu cho người xem thưởng thức trọn vẹn. Rút gọn đoạn đi đường, giải thích dài dòng và cảnh đứng nói chuyện lê thê thay vì cắt cảnh cao trào.
    - Chọn cảnh thể hiện hành động, phản ứng hoặc bước ngoặt đang kể. Bỏ cảnh đứng nói chuyện lê thê, logo, bảng chữ tên phim và đoạn OP/ED.
    - Đối chiếu mốc giây trên khung hình với lời thoại và diễn biến. Không thêm chi tiết không có trong tập.
 4. NHỊP BEAT GỌN 5–6 PHÚT & CHỐNG LẶP CẢNH TUYỆT ĐỐI:
-   - Chia mỗi tập thành 26–32 beat ngắn (mỗi beat 42–55 từ tiếng Việt, đọc ~9.5–12 giây).
-   - Tổng từ mỗi tập: 1,250–1,480 từ (đọc ra đúng 5.0–5.9 phút, nén ~4x so với tập gốc 24 phút).
-   - Mỗi beat thân bài phải cấp khoảng clips rộng >= 22 giây (có thể gồm 2–3 mảnh cảnh [{"start": s1, "end": e1}, {"start": s2, "end": e2}] để bộ dựng nhảy cóc qua đoạn thừa, KHÔNG bao giờ lặp cảnh), và `start` của beat thân bài sau PHẢI >= `end` của beat thân bài trước.
-5. TRẢ VỀ ĐÚNG JSON:
+   - Chia mỗi tập thành 26–32 beat ngắn (mỗi beat 45–56 từ tiếng Việt, đọc ~10–13 giây).
+   - Tổng từ mỗi tập: 1,280–1,480 từ (đọc ra đúng 5.0–5.9 phút, nén ~4x so với tập gốc 24 phút).
+   - Mỗi beat thân bài phải cấp khoảng clips rộng >= 22 giây (ưu tiên >= 28 giây ở cảnh đánh nhau/cao trào/tình cảm; có thể gồm 2–3 mảnh cảnh [{"start": s1, "end": e1}, {"start": s2, "end": e2}] để bộ dựng nhảy cóc qua đoạn thừa, KHÔNG bao giờ lặp cảnh), và `start` của beat thân bài sau PHẢI >= `end` của beat thân bài trước.
+5. TRẢ VỀ ĐÚNG JSON (thêm `"romance_pair": ["Tên A", "Tên B"]` CHỈ ở beat có khoảnh khắc tình cảm thật giữa hai nhân vật):
 {
   "beats": [
     {"is_intro": true, "flashback": true, "text": "<Bối cảnh mở màn, nhân vật chính và rắc rối bất ngờ ngay đầu tập>", "clips": [{"start": 100.0, "end": 124.0}]},
@@ -860,16 +860,26 @@ def _mark_romance_pairs(sb, info):
         if not isinstance(person, dict) or type(person.get("id")) is not int or not isinstance(person.get("name"), dict):
             continue
         age = str(person.get("age") or "").strip()
-        adult = bool(re.fullmatch(r"[0-9]{2}", age)) and int(age) >= 18
+        m_age = re.fullmatch(r"([0-9]{2,4})\+?", age)
+        adult = bool(m_age) and int(m_age.group(1)) >= 18
+        aliases: set[str] = set()
         for name in (person.get("name") or {}).values():
             if isinstance(name, str) and name.strip():
-                people.setdefault(name.strip().casefold(), {})[person["id"]] = adult
+                clean_n = " ".join(name.strip().split())
+                aliases.add(clean_n.casefold())
+                parts = clean_n.split()
+                if len(parts) == 2:
+                    aliases.add(f"{parts[1]} {parts[0]}".casefold())
+                    if len(parts[1]) >= 3:
+                        aliases.add(parts[1].casefold())
+        for key_n in aliases:
+            people.setdefault(key_n, {})[person["id"]] = adult
     for b in sb["beats"]:
         pair = b.get("romance_pair")
         if (not isinstance(pair, list) or len(pair) != 2 or b.get("flashback") or b.get("is_intro")
                 or not all(isinstance(n, str) and n.strip() for n in pair)):
             continue
-        candidates = [people.get(n.strip().casefold(), {}) for n in pair]
+        candidates = [people.get(" ".join(n.strip().split()).casefold(), {}) for n in pair]
         if all(len(c) == 1 and all(c.values()) for c in candidates) and candidates[0].keys() != candidates[1].keys():
             b["adult_pair"] = [n.strip() for n in pair]
 
@@ -1213,12 +1223,12 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
     """Repair only narration, without regenerating shot ranges, IDs or character metadata."""
     beats = data["beats"]
     total = sum(len(b["text"].split()) for b in beats)
-    if total >= 1120:
+    if total >= 1200:
         return
-    # Avoid impossible math (e.g. 15 beats * 85 max words vs 1320 target -> avg 88 > 85!)
+    # Avoid impossible math (e.g. 15 beats * 85 max words vs 1360 target -> avg 91 > 85!)
     work_beats = _split_wide_beats_layout(beats, target_count=22) if len(beats) < 18 else beats
     rows = [dict(id=i, text=b["text"], clips=b["clips"]) for i, b in enumerate(work_beats, 1)]
-    per_beat = min(76, max(45, round(1320 / max(1, len(rows)))))
+    per_beat = min(76, max(48, round(1360 / max(1, len(rows)))))
     split_note = (
         f"Đã chia thành {len(rows)} khoảng giây liên tiếp để mỗi đoạn gọn và đủ chi tiết. "
         "Mỗi đoạn kể đúng diễn biến trong khoảng clips của chính nó, KHÔNG lặp ý đoạn liền kề. "
@@ -1226,7 +1236,7 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
         else ""
     )
     prompt = (
-        f"Lời kể chỉ có {total} từ. {split_note}Viết lại theo đúng thứ tự, tổng 1250–1480 từ, trung bình "
+        f"Lời kể chỉ có {total} từ. {split_note}Viết lại theo đúng thứ tự, tổng 1280–1480 từ, trung bình "
         f"{per_beat} từ mỗi đoạn, tối đa 85 từ mỗi đoạn. BẮT BUỘC mở rộng rõ rệt từng đoạn ngắn bằng hành động, "
         "cử chỉ, nguyên nhân, phản ứng và hệ quả có thật trong ảnh hoặc thoại của đúng khoảng clips, giữ giọng kể tự nhiên có hồn. "
         "Không chép lại nguyên văn câu cũ, không lặp ý, không bình phẩm, không bịa ngoài nguồn. "
@@ -1249,14 +1259,14 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
         max_w = max((len(t.split()) for t in texts), default=0)
         uniq_ok = len(set(texts)) == len(texts)
         v_flags = _voice_flags(dict(data, beats=updated))
-        if 1120 <= new_total <= 1750 and uniq_ok and 1 <= min(len(t.split()) for t in texts) and max_w <= 85 and not v_flags:
+        if 1180 <= new_total <= 1750 and uniq_ok and 1 <= min(len(t.split()) for t in texts) and max_w <= 85 and not v_flags:
             data["beats"] = updated
             if draft_path is not None:
                 _save_storyboard(draft_path, data)
             return
         # When single-shot Flash-Lite output stays short (e.g. 642 or 1040 words across 17–22 beats),
         # expand short beats in focused 6-beat chunks (~400 words/call) with exact clip-window dialogue!
-        if uniq_ok and max_w <= 85 and not v_flags and new_total < 1120 and len(updated) >= 14:
+        if uniq_ok and max_w <= 85 and not v_flags and new_total < 1180 and len(updated) >= 14:
             patched = list(updated)
             if draft_path is not None and new_total >= total:
                 _save_storyboard(draft_path, dict(data, beats=patched))
@@ -2336,6 +2346,7 @@ def audit_transformative_video(
         comp_ratio = round(source_dur / max(dur, 1.0), 2) if source_dur > 0 else None
         beats = (timed_sb or {}).get("beats") or []
         voice_end = float(beats[-1].get("audio_end", 0.0)) if beats else 0.0
+        last_hold = float(beats[-1].get("hold_extra") or 0.0) if beats else 0.0
         has_intro = bool(beats and beats[0].get("is_intro"))
         planned_shots = _build_shot_plan(timed_sb) if timed_sb and beats else []
         checks = {
@@ -2356,7 +2367,7 @@ def audit_transformative_video(
                     for s in planned_shots)
                 if planned_shots else bool(qa_data.get("pass_shot_cap"))
             ),
-            "voice_reaches_end": voice_end > 0 and abs(dur - voice_end) < 0.35,
+            "voice_reaches_end": voice_end > 0 and dur >= voice_end - 0.15 and abs(dur - (voice_end + last_hold)) < 0.35,
             "duration_sec": round(dur, 2),
             "recap_length_ok": source_dur < 900 or (240 <= dur <= 400),
         }

@@ -393,9 +393,18 @@ def _matched_shots(beat, beat_index, default_source, first_frame, end_frame, fir
         focus = float(clip["focus"])
         if not clip["start"] <= focus <= clip["end"]:
             raise ValueError(f"Cụm {beat.get('phrase_id')} có điểm hành động ngoài cảnh.")
-        # Give an action a little lead-in. Hold a reaction nearer its onset.
-        lead = {"action": 0.50, "reaction": 0.32, "detail": 0.40}.get(beat["edit_role"], 0.5)
-        start = max(clip["start"], min(focus-take*lead, clip["end"]-take))
+        # Leave generous follow-through after an impact, reveal, comedy punchline, or romantic spark.
+        mom = str(beat.get("moment") or "").strip().lower()
+        role = str(beat.get("edit_role") or "").strip().lower()
+        if role == "action" or mom == "impact":
+            lead = 0.40
+        elif role == "reaction" or mom in ("reveal", "emotion", "comedy", "romance", "adult_romance"):
+            lead = 0.34
+        elif role == "detail":
+            lead = 0.40
+        else:
+            lead = 0.48
+        start = max(clip["start"], min(focus - take * lead, clip["end"] - take))
         source = clip.get("source", default_source)
         if not is_flashback and start < previous.get(source, -1) - 0.001:
             raise ValueError(f"Cụm {beat.get('phrase_id')} dùng lại khung hình nguồn.")

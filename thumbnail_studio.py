@@ -232,8 +232,14 @@ def _opening_concepts(raw, events, ep):
     for item in raw if isinstance(raw, list) else []:
         if not isinstance(item, dict):
             continue
-        key = item.get("event_id")
-        if type(key) is not int or key not in events or key in used:
+        raw_key = item.get("event_id")
+        if type(raw_key) is int:
+            key = raw_key
+        elif isinstance(raw_key, str) and raw_key.strip().lstrip("#").isdigit():
+            key = int(raw_key.strip().lstrip("#"))
+        else:
+            continue
+        if key not in events or key in used:
             continue
         first, second = (" ".join(str(item.get(k) or "").split()).upper().strip(" .,:;\"'") for k in ("hook_line1", "hook_line2"))
         first, second = _balance_hook_lines(first, second, max_line=20)
@@ -241,7 +247,7 @@ def _opening_concepts(raw, events, ep):
         if (not 2 <= len(hook.split()) <= 6 or max(len(first), len(second)) > 20 or hook in hooks
                 or re.search(r"BÁ ĐẠO|CỰC CHÁY|LẬT KÈO|KHÔNG AI NGỜ|TRỌN BỘ|ALL IN ONE|ĐĂNG KÝ|TẬP \d", hook)):
             continue
-        choices.append({**item, "hook_line1": first, "hook_line2": second,
+        choices.append({**item, "event_id": key, "hook_line1": first, "hook_line2": second,
                         "needs_arrow": False, "target_ep": ep, "event": events[key]})
         used.add(key)
         hooks.add(hook)
@@ -323,9 +329,16 @@ def _pick_opening_frame(router, concept, video_path, tmp_dir):
             res = res[0]
         if not isinstance(res, dict):
             res = {}
-        if type(res.get("pick")) is not int or not 1 <= res["pick"] <= len(frames):
+        raw_pick = res.get("pick")
+        if type(raw_pick) is int:
+            pick_num = raw_pick
+        elif isinstance(raw_pick, str) and raw_pick.strip().lstrip("#").isdigit():
+            pick_num = int(raw_pick.strip().lstrip("#"))
+        else:
+            pick_num = 0
+        if not 1 <= pick_num <= len(frames):
             raise ValueError("Không có ảnh khớp.")
-        pick_idx = res["pick"] - 1
+        pick_idx = pick_num - 1
     except Exception:
         res = {"focal_x": 0.62, "focal_y": 0.40, "has_bottom_hardsub": False, "text_zone": concept.get("text_zone", "bottom_left")}
         pick_idx = max(range(len(frames)), key=lambda i: _frame_visual_score(frames[i]))

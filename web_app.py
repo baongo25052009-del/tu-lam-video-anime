@@ -51,6 +51,7 @@ from recap_agent import (
     generate_episode_storyboard,
     humanize_error_vi,
     render_episode,
+    repair_vision_rejected_beats,
     synth_voice,
     upload_youtube_clean,
 )
@@ -856,6 +857,11 @@ class AutoAnimeEngine:
                 ep_mp4s: list[Path] = []
                 prev_summary = ""
                 story_excerpt = ""
+                series_cast_names: list[str] = []
+                try:
+                    web_anime_info = get_series_info(anime_name) or {}
+                except Exception:
+                    web_anime_info = {}
                 for idx, vpath in enumerate(raw_files, 1):
                     self._check_stop()
                     base_pct = 20 + int(68 * (idx - 1) / total_eps)
@@ -877,8 +883,17 @@ class AutoAnimeEngine:
 
                     self._log(f"Đang đọc lời thoại & chụp khung hình tập {idx}/{total_eps}...", step=2, percent=base_pct + int(span * 0.15), ep_now=idx)
                     self._log(f"AI đang xem cảnh và viết lời kể tập {idx}/{total_eps}...", step=3, percent=base_pct + int(span * 0.35), ep_now=idx)
-                    sb = generate_episode_storyboard(router, anime_name, idx, vpath, ep_work, prev_summary=prev_summary)
+                    sb = generate_episode_storyboard(
+                        router, anime_name, idx, vpath, ep_work,
+                        prev_summary=prev_summary,
+                        anime_info=web_anime_info,
+                        cast_glossary=", ".join(series_cast_names[:14]),
+                    )
                     prev_summary = " ".join(b["text"] for b in sb["beats"][-3:])[:400]
+                    for b_item in sb.get("beats") or []:
+                        for cand_n in re.findall(r"\b[A-Z][a-z]{2,14}(?:\s+[A-Z][a-z]{2,14})?\b", str(b_item.get("text") or "")):
+                            if cand_n not in series_cast_names and len(series_cast_names) < 20:
+                                series_cast_names.append(cand_n)
                     if idx == 1:
                         story_excerpt = " ".join(b["text"] for b in sb["beats"][:2])
 
@@ -894,7 +909,7 @@ class AutoAnimeEngine:
                         self._log(f"{title} · {done}/{total} · tập {idx}/{total_eps}",
                                   step=4 if stage=="voice" else 5, ep_now=idx,
                                   percent=base_pct+int(span*(start+length*done/total)))
-                    synth_voice(idx, sb, ep_work, engine="auto", progress=progress)
+                    synth_voice(idx, sb, ep_work, engine="auto", router=router, progress=progress)
 
                     self._check_stop()
                     self._log(f"Đang cắt ghép dựng hình Full HD 1080p tập {idx}/{total_eps}...", step=5, percent=base_pct + int(span * 0.80), ep_now=idx)
@@ -903,8 +918,23 @@ class AutoAnimeEngine:
 
                     self._check_stop()
                     self._log(f"Đang tự kiểm tra lỗi hình & phụ đề tập {idx}/{total_eps}...", step=6, percent=base_pct + int(span * 0.95), ep_now=idx)
-                    grids = build_qa_grids(ep_mp4, out_dir / "qa_grids", idx)
-                    ai_vision_qa(router, grids, idx)
+                    for vis_try in range(3):
+                        grids = build_qa_grids(ep_mp4, out_dir / "qa_grids", idx)
+                        v_res = ai_vision_qa(router, grids, idx)
+                        if v_res.get("passed") or v_res.get("status") == "skipped_no_ai":
+                            break
+                        t_sb_v = ep_work / "storyboard_timed.json"
+                        if vis_try < 2 and vpath.is_file() and t_sb_v.is_file():
+                            cur_tsb = json.loads(t_sb_v.read_text(encoding="utf-8"))
+                            rep_pids = repair_vision_rejected_beats(
+                                cur_tsb, v_res.get("issues"), vpath, t_sb_v,
+                                orig_sb=sb, allow_safety_excise=True,
+                            )
+                            if rep_pids:
+                                self._log(f"Đang tự sửa khung lỗi Vision QA tập {idx} (vòng {vis_try+1}/2)...", step=6, ep_now=idx)
+                                render_episode(idx, ep_work, ep_mp4, watermark=cfg.get("watermark", "akame review"))
+                                continue
+                        break
                     ep_mp4s.append(ep_mp4)
                     with self._lock:
                         if self.active_job:
@@ -920,8 +950,15 @@ class AutoAnimeEngine:
                 )
 
                 self._log("Đang viết tiêu đề và mô tả YouTube thật thu hút...", step=7, percent=94)
-                yt_meta = build_youtube_metadata(router, anime_name, f"{total_eps} tập đã chọn", story_excerpt,
-                                                 packaging=aio.get("thumbnails_manifest"))
+                durs_w = aio.get("episode_durations") or []
+                web_chapters = (
+                    [{"ep": ep_start + i, "duration_sec": d} for i, d in enumerate(durs_w)]
+                    if len(durs_w) == total_eps else []
+                )
+                yt_meta = build_youtube_metadata(
+                    router, anime_name, f"{total_eps} tập đã chọn", story_excerpt,
+                    web_anime_info, packaging=aio.get("thumbnails_manifest"), chapters=web_chapters,
+                )
 
                 yt_url = ""
                 yt_id = ""
