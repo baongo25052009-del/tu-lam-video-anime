@@ -996,6 +996,21 @@
       "updated_at_vn": "20:32 25/12/2026",
       "updated_ts": 1798205536.2,
       "checkpoint_verified": false
+    },
+    "51792735533:1": {
+      "run_id": "51792735533",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "GNOSIA",
+      "publish_mode": "private",
+      "outcome": "running",
+      "summary": "Máy chủ đám mây 24/7 đã khởi động xong, bắt đầu xử lý...",
+      "done_eps": [],
+      "total_eps": 21,
+      "updated_at_vn": "20:32 25/12/2026",
+      "updated_ts": 1798205537.1,
+      "artifact_verified": false,
+      "checkpoint_verified": false
     }
   }
 }
