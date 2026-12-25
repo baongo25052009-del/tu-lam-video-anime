@@ -4,8 +4,8 @@
   "run_id": "51816431193",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 0,
@@ -28,7 +28,7 @@
   "avg_ep_sec": 935.3,
   "eta_sec": 10438,
   "render_started_ts": 1798217200.9,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 2 (2/12)...",
+  "message": "Đang đọc giọng Ngọc Huyền cho Tập 2 (2/12)...",
   "started_at": "23:44 25/12/2026",
   "updated_at": "00:04 26/12/2026",
   "logs": [
@@ -64,7 +64,8 @@
     "[00:01:32] Đã xuất 138 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
     "[00:02:05] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
     "[00:03:25] Đang đọc lời thoại & chụp khung hình Tập 2 (2/12)...",
-    "[00:04:36] AI đang xem cảnh & viết lời kể 5–6 phút Tập 2 (2/12)..."
+    "[00:04:36] AI đang xem cảnh & viết lời kể 5–6 phút Tập 2 (2/12)...",
+    "[00:04:55] Đang đọc giọng Ngọc Huyền cho Tập 2 (2/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -79,7 +80,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798218276.3,
+  "updated_ts": 1798218295.3,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51816431193:73",
