@@ -28,12 +28,12 @@
   "downloaded_eps": 8,
   "series_total_eps": 12,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 50,
   "avg_ep_sec": 1941.5,
   "eta_sec": 13740,
   "render_started_ts": 1798189898.8,
-  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 6 — đã dựng 5/12 tập. Giờ sớm nhất có thể thử lại: 16:58:18 25/12/2026.",
+  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 6 — đã dựng 5/12 tập. Giờ sớm nhất có thể thử lại: 16:58:18 25/12/2026. • Mốc lưu — Đã xác nhận lưu 5 tập hoàn chỉnh trên máy chủ.",
   "started_at": "16:04 25/12/2026",
   "updated_at": "16:53 25/12/2026",
   "logs": [
@@ -92,7 +92,7 @@
     4,
     5
   ],
-  "updated_ts": 1798192399.8,
+  "updated_ts": 1798192413.4,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51759806516:59",
@@ -173,7 +173,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "draft_local_ready": true,
   "episode_metrics": [
     {
@@ -209,5 +209,8 @@
     10,
     11,
     12
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
