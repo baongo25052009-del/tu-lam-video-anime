@@ -31,11 +31,11 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 75,
+  "percent": 76,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798238877.8,
-  "message": "Đã khớp hình với lời 18/18 đoạn của Tập 10.",
+  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 10 (10/12)...",
   "started_at": "05:42 26/12/2026",
   "updated_at": "05:56 26/12/2026",
   "logs": [
@@ -63,7 +63,8 @@
     "[05:53:47] Đã khớp hình với lời 8/18 đoạn của Tập 10.",
     "[05:54:19] Đã khớp hình với lời 12/18 đoạn của Tập 10.",
     "[05:55:29] Đã khớp hình với lời 16/18 đoạn của Tập 10.",
-    "[05:56:09] Đã khớp hình với lời 18/18 đoạn của Tập 10."
+    "[05:56:09] Đã khớp hình với lời 18/18 đoạn của Tập 10.",
+    "[05:56:20] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 10 (10/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -86,7 +87,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798239369.8,
+  "updated_ts": 1798239380.7,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51859005853:79",
