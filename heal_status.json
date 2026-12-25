@@ -3,8 +3,8 @@
   "health_score": 100,
   "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "01:55 26/12/2026",
-  "checked_ts": 1798224884.7,
+  "checked_at": "02:20 26/12/2026",
+  "checked_ts": 1798226409.0,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -163,35 +163,35 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 01:54 26/12/2026",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 02:20 26/12/2026",
   "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3, gemini#s2).",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "running",
+      "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
+      "active_runs": 0,
+      "last_conclusion": "success",
       "last_run_id": "51816429319",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
+      "error_class": "visual_qa",
+      "error_summary": "Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi",
       "ghost_unlocked": false,
-      "auto_retried": false,
-      "cache_verified": false,
+      "auto_retried": true,
+      "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 3,
-      "retries_max": 2,
-      "retries_exhausted": true,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 02:20 26/12/2026",
+      "retries_used": 4,
+      "retries_max": 16,
+      "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#k1",
       "llm_dedicated": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51816429319",
       "anime": "GNOSIA",
-      "percent": 35,
+      "percent": 36,
       "completed_eps": 4,
       "checkpoint_kind": "episodes",
       "run_id": "51816429319",
@@ -261,7 +261,7 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "51821945750",
+      "last_run_id": "51832477854",
       "error_class": "visual_qa",
       "error_summary": "Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi",
       "ghost_unlocked": false,
@@ -269,19 +269,19 @@
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 01:54 26/12/2026",
-      "retries_used": 6,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 02:20 26/12/2026",
+      "retries_used": 7,
       "retries_max": 16,
       "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#s2",
       "llm_dedicated": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51821945750",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51832477854",
       "anime": "Super Psychic Policeman Chojo",
       "percent": 37,
       "completed_eps": 2,
       "checkpoint_kind": "episodes",
-      "run_id": "51821945750",
+      "run_id": "51832477854",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
@@ -322,25 +322,12 @@
     }
   },
   "recommendations": [],
-  "active_leases": [
-    {
-      "lease_id": "s1:51816429319:72",
-      "series_key": "anilist:185116",
-      "anime": "GNOSIA",
-      "server_id": "s1",
-      "server": "s1",
-      "owner_run_id": "51816429319",
-      "run_id": "51816429319",
-      "ep_start": 1,
-      "ep_end": 21,
-      "expires_at": 1798227461.192
-    }
-  ],
+  "active_leases": [],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 1,
+      "active_leases": 0,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
@@ -363,25 +350,11 @@
     }
   },
   "actions_taken": [
-    "Đã tự kích hoạt chạy tiếp 'Super Psychic Policeman Chojo' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 6/16).",
-    "Đã dọn 4 bản lưu mốc cũ đã bị thay thế (giải phóng 222.7 MB dung lượng cache)."
+    "Đã tự kích hoạt chạy tiếp 'GNOSIA' (tập 1–21, chế độ private, resume=true) trên Máy chủ 1 (ARM64) (lần 4/16).",
+    "Đã tự kích hoạt chạy tiếp 'Super Psychic Policeman Chojo' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 7/16).",
+    "Đã dọn 1 bản lưu mốc cũ đã bị thay thế (giải phóng 0.1 MB dung lượng cache)."
   ],
   "audit_log": [
-    {
-      "ts": 1797864223.8,
-      "at": "21:43 21/12/2026",
-      "role": "coordinator",
-      "server": "s1",
-      "anime": "Re:ZERO -Starting Life in Another World- Season 4",
-      "run_id": "50818398785",
-      "error_class": "llm_429",
-      "root_cause": "Hết hạn mức AI miễn phí tạm thời (429)",
-      "action": "auto_retry_resume (private)",
-      "regression_note": "Giữ riêng tư/xem trước, có backoff & giới hạn thử",
-      "rollback_state": {
-        "resume": false
-      }
-    },
     {
       "ts": 1797864223.8,
       "at": "21:43 21/12/2026",
@@ -758,6 +731,36 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798226409.0,
+      "at": "02:20 26/12/2026",
+      "role": "coordinator",
+      "server": "s1",
+      "anime": "GNOSIA",
+      "run_id": "51816429319",
+      "error_class": "waiting_llm",
+      "root_cause": "Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
+    },
+    {
+      "ts": 1798226409.0,
+      "at": "02:20 26/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "Super Psychic Policeman Chojo",
+      "run_id": "51832477854",
+      "error_class": "waiting_llm",
+      "root_cause": "Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {
@@ -913,6 +916,28 @@
       "publish_mode": "private",
       "resume": true,
       "at": "01:54 26/12/2026"
+    },
+    {
+      "server": "s1",
+      "anime": "GNOSIA",
+      "run_id": "51816429319",
+      "completed_eps": 4,
+      "ts": 1798226409.0,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "02:20 26/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "Super Psychic Policeman Chojo",
+      "run_id": "51832477854",
+      "completed_eps": 2,
+      "ts": 1798226409.0,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "02:20 26/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -925,6 +950,7 @@
     "s1:51792500510",
     "s1:51792953220",
     "s1:51805486836",
+    "s1:51816429319",
     "s2:51109464039",
     "s2:51121032995",
     "s2:51190812755",
@@ -937,7 +963,8 @@
     "s2:51793632699",
     "s2:51804837504",
     "s2:51816431193",
-    "s2:51821945750"
+    "s2:51821945750",
+    "s2:51832477854"
   ],
   "seen_failed_run_ids": [
     "50092966206",
