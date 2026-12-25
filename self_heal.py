@@ -1556,7 +1556,12 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
     elif llm_state == "configured_unverified":
         health = "degraded"
         headline = "AI đã cấu hình nhưng chưa xác minh được phản hồi trực tiếp — không tự khẳng định AI sẵn sàng."
-    elif any(s.get("status") in ("error", "waiting_llm") and not s.get("auto_retried") for s in servers_report.values()):
+    elif any(
+        s.get("status") in ("error", "waiting_llm")
+        and not s.get("auto_retried")
+        and not int(s.get("active_runs") or 0)
+        for s in servers_report.values()
+    ):
         health = "degraded"
         headline = "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu."
     else:
@@ -1636,14 +1641,19 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             f"AI đang tạm {llm_state}" + (f" (dự kiến hồi phục {llm_retry_at_vn})." if llm_retry_at_vn else " — Agent sẽ tự quét lại mỗi giờ.")
         )
     s2_llm = llm_server_readiness.get("s2") if isinstance(llm_server_readiness.get("s2"), dict) else {}
-    if not s2_llm.get("dedicated"):
+    s2_has_dedicated = bool(s2_llm.get("dedicated") or s2_llm.get("dedicated_configured") or ("gemini#s2" in llm_key_states))
+    if not s2_has_dedicated:
         recommendations.append("Gợi ý: cấu hình thêm khóa riêng GEMINI_API_KEY_S2 cho Máy 2 để hai máy không tranh hạn mức.")
+    elif not s2_llm.get("dedicated") and s2_llm.get("available"):
+        s2_ks = llm_key_states.get("gemini#s2") or {}
+        s2_st = str(s2_ks.get("state") or "tạm bận")
+        recommendations.append(f"Khóa riêng Máy 2 (gemini#s2) đang tạm {s2_st} — đang dùng dự phòng {s2_llm.get('slot', 'gemini#k1')} và tự hồi phục.")
     for sid, sv in servers_report.items():
         s_llm = llm_server_readiness.get(sid) if isinstance(llm_server_readiness.get(sid), dict) else {}
         if s_llm and not s_llm.get("available") and s_llm.get("state") not in ("", "configured_unverified"):
             health_score -= 10
             recommendations.append(f"{sv.get('label', sid)}: khóa AI {s_llm.get('slot', '')} đang ở trạng thái {s_llm.get('state')}.")
-        if sv.get("status") == "error" and not sv.get("auto_retried"):
+        if sv.get("status") == "error" and not sv.get("auto_retried") and not int(sv.get("active_runs") or 0):
             health_score -= 12
             recommendations.append(f"{sv.get('label', sid)} lỗi '{sv.get('anime') or 'tác vụ trước'}': {sv.get('error_summary') or 'xem chi tiết kỹ thuật'}.")
     health_score = max(0, min(100, health_score))

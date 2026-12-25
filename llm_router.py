@@ -536,10 +536,11 @@ def _compute_server_readiness(key_states: dict[str, Any] | None) -> dict[str, di
     """Derive independent AI readiness for Máy 1 (s1: #k1 + backups) and Máy 2 (s2: #s2 dedicated, else #k1/backups)."""
     ks = key_states or {}
 
-    def _eval(preferred_slots: list[str], fallback_slots: list[str]) -> dict[str, Any]:
+    def _eval(preferred_slots: list[str], fallback_slots: list[str], *, check_s2: bool = False) -> dict[str, Any]:
         ordered = [s for s in preferred_slots + fallback_slots if s in ks]
+        s2_configured = bool(check_s2 and "gemini#s2" in ks)
         if not ordered:
-            return {"available": False, "state": "unconfigured", "slot": "", "dedicated": False}
+            return {"available": False, "state": "unconfigured", "slot": "", "dedicated": False, "dedicated_configured": s2_configured}
         for s in ordered:
             if str((ks[s] or {}).get("state") or "") == "available":
                 return {
@@ -548,6 +549,7 @@ def _compute_server_readiness(key_states: dict[str, Any] | None) -> dict[str, di
                     "slot": s,
                     "key_fp": str((ks[s] or {}).get("key_fp") or ""),
                     "dedicated": s == "gemini#s2",
+                    "dedicated_configured": s2_configured,
                 }
         primary = ks[ordered[0]] or {}
         st = str(primary.get("state") or "configured_unverified")
@@ -564,12 +566,13 @@ def _compute_server_readiness(key_states: dict[str, Any] | None) -> dict[str, di
             "key_fp": str(primary.get("key_fp") or ""),
             "retry_at_vn": retry_vn,
             "dedicated": ordered[0] == "gemini#s2",
+            "dedicated_configured": s2_configured,
         }
 
     backups = sorted(s for s in ks if s.startswith("gemini#k") and s != "gemini#k1")
     return {
-        "s1": _eval(["gemini#k1"], backups),
-        "s2": _eval(["gemini#s2"], backups + ["gemini#k1"]),
+        "s1": _eval(["gemini#k1"], backups, check_s2=False),
+        "s2": _eval(["gemini#s2"], backups + ["gemini#k1"], check_s2=True),
     }
 
 

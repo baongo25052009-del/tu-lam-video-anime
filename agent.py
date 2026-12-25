@@ -83,6 +83,60 @@ def _checked_vision(router, video, work, grids_dir, episode, *, cached=False):
     return {**verdict, "video_sha256": digest, "model": PRODUCTION_MODEL}
 
 
+def _load_verified_cached_qa(
+    ep_work: Path,
+    vision_qa_res: dict[str, Any] | None,
+    edit_version: int,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]] | None:
+    """Reuse prior qa_report.json ONLY when cryptographically bound to the exact MP4 SHA-256, model, and edit_version."""
+    if not isinstance(vision_qa_res, dict):
+        return None
+    cur_sha = str(vision_qa_res.get("video_sha256") or "").strip()
+    if (
+        not cur_sha
+        or vision_qa_res.get("status") != "passed"
+        or vision_qa_res.get("passed") is not True
+        or vision_qa_res.get("issues") != []
+    ):
+        return None
+    qa_path = Path(ep_work) / "qa_report.json"
+    if not qa_path.is_file():
+        return None
+    try:
+        saved = json.loads(qa_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    if not isinstance(saved, dict):
+        return None
+    saved_vis = saved.get("vision") if isinstance(saved.get("vision"), dict) else {}
+    saved_sha = str(saved.get("video_sha256") or saved_vis.get("video_sha256") or "").strip()
+    if saved_sha != cur_sha:
+        return None
+    if saved_vis.get("model") != PRODUCTION_MODEL:
+        return None
+    if saved.get("edit_version") not in (None, edit_version):
+        return None
+    if saved.get("passed") is not True:
+        return None
+    if saved.get("visual_state") != "passed":
+        return None
+    if saved.get("audio_state") in ("failed", "error"):
+        return None
+    nar_saved = saved.get("narration")
+    if not isinstance(nar_saved, dict) or nar_saved.get("passed") is not True:
+        return None
+    audit_saved: dict[str, Any] = {"audio_analyzed": True, "note": "Đã xác minh mốc lưu (SHA-256)", "warnings": []}
+    aud_path = Path(ep_work) / "audio_audit.json"
+    if aud_path.is_file():
+        try:
+            parsed_aud = json.loads(aud_path.read_text(encoding="utf-8"))
+            if isinstance(parsed_aud, dict):
+                audit_saved = parsed_aud
+        except Exception:
+            pass
+    return saved, nar_saved, audit_saved
+
+
 def _parse_eps(spec: str) -> list[int]:
     eps: list[int] = []
     for part in spec.split(","):
@@ -1839,9 +1893,11 @@ def cmd_auto(args: argparse.Namespace) -> None:
             ep_t0 = time.monotonic()
             vision_qa_res: dict = {"passed": False, "status": "not_run", "issues": []}
             if already_built:
+                min_cached_pct = int(round(20.0 + 68.0 * len(valid_cached_eps) / max(1, total_eps))) if valid_cached_eps else 0
+                pct_verify = max(min_cached_pct, int(round(ep_lo + ep_span * 0.92)))
                 rep.update(
-                    f"Đang xác minh mốc lưu tập {actual_ep} bằng ffprobe ({pos_idx}/{total_eps})...",
-                    step=5, percent=int(round(ep_lo + ep_span * 0.92)), ep_now=actual_ep, phase="verifying_cache",
+                    f"Đang xác minh nhanh mốc lưu {ep_lbl} ({pos_idx}/{total_eps})...",
+                    step=5, percent=pct_verify, ep_now=actual_ep, phase="verifying_cache",
                 )
                 sb_cached: dict = {}
                 for cand_sb in (ep_work / "storyboard_timed.json", ep_work / "storyboard.json"):
@@ -1940,7 +1996,12 @@ def cmd_auto(args: argparse.Namespace) -> None:
                             try:
                                 cur_tsb = json.loads(t_sb_v.read_text(encoding="utf-8"))
                                 rep_pids = repair_vision_rejected_beats(
-                                    cur_tsb, getattr(exc, "issues", None), vpath, t_sb_v, orig_sb=sb_cached,
+                                    cur_tsb,
+                                    getattr(exc, "issues", None),
+                                    vpath,
+                                    t_sb_v,
+                                    orig_sb=sb_cached,
+                                    allow_safety_excise=True,
                                 )
                             except Exception:
                                 rep_pids = []
@@ -1976,43 +2037,12 @@ def cmd_auto(args: argparse.Namespace) -> None:
             nar_audit: dict = {"passed": True, "issues": []}
             audit: dict = {"audio_analyzed": False, "note": "Chưa phân tích", "warnings": []}
             try:
-                audit = analyze_episode_audio(ep_mp4, t_sb, ep_work / "audio_audit.json")
-                nar_audit = audit_narration_quality(t_sb, is_opening_ep=(actual_ep == 1 and pos_idx == 1), video_mp4=ep_mp4)
-                if not isinstance(nar_audit, dict) or type(nar_audit.get("passed")) is not bool:
-                    raise ValueError("Thiếu kết quả kiểm tra lời kể.")
-                qa_full = run_full_qa(
-                    ep_mp4, t_sb, ep_work / "frame_alignment.json",
-                    run_asr="auto", narration_qa=nar_audit, vision_qa=vision_qa_res,
-                )
-                if not isinstance(qa_full, dict) or type(qa_full.get("passed")) is not bool:
-                    raise ValueError("Thiếu kết quả kiểm tra chất lượng tập.")
-                # Targeted up to 2-pass pure-black excision / clean same-event neighbor swap if ONLY black_frame failed Visual QA
-                for blk_try in range(2):
-                    if not (not already_built and qa_full.get("visual_state") == "failed"
-                            and (qa_full.get("audio") or {}).get("passed") is True
-                            and nar_audit.get("passed") is True
-                            and str(qa_full.get("vision_state") or vision_qa_res.get("status") or "") == "passed"
-                            and vpath.is_file()):
-                        break
-                    repaired_blk = repair_black_frame_beats(t_sb, qa_full, vpath, t_sb_p, orig_sb=sb_cached)
-                    if not repaired_blk:
-                        break
-                    msg_br = (
-                        f"Đang tự cắt bỏ khung đen nguồn tập {actual_ep} (vòng {blk_try+1}/2, cụm "
-                        f"{', '.join(repaired_blk[:4])}) và dựng lại Full HD 1080p..."
-                    )
-                    print(f"[QA_BLACK_REPAIR ep{actual_ep:02d} ({blk_try+1}/2)] {msg_br}", flush=True)
-                    rep.update(msg_br, step=6, ep_now=actual_ep, phase="qa")
-                    _sync_active_draft(actual_ep)
-                    def _br_prog(done, total, _ep=actual_ep, _b=blk_try + 1):
-                        if done == 1 or done == total or done % 25 == 0:
-                            rep.update(f"Đang dựng lại tập {_ep} sau cắt khung đen (vòng {_b}/2): {done}/{total} cảnh.", step=6, ep_now=_ep, phase="qa")
-                    render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark, progress=_br_prog)
-                    try:
-                        vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids", actual_ep)
-                    except VisionRejected as exc:
-                        raise LLMUnavailableError(str(exc), state="vision_rejected", retry_after_sec=300) from exc
-                    t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else t_sb
+                cached_qa_hit = _load_verified_cached_qa(ep_work, vision_qa_res, EDIT_VERSION) if already_built else None
+                if cached_qa_hit is not None:
+                    qa_full, nar_audit, audit = cached_qa_hit
+                    print(f"[QA_CACHE_HIT ep{actual_ep:02d}] Khớp SHA-256 & Vision QA -> dùng lại kết quả QA đã xác minh.", flush=True)
+                else:
+                    audit = analyze_episode_audio(ep_mp4, t_sb, ep_work / "audio_audit.json")
                     nar_audit = audit_narration_quality(t_sb, is_opening_ep=(actual_ep == 1 and pos_idx == 1), video_mp4=ep_mp4)
                     if not isinstance(nar_audit, dict) or type(nar_audit.get("passed")) is not bool:
                         raise ValueError("Thiếu kết quả kiểm tra lời kể.")
@@ -2020,19 +2050,34 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         ep_mp4, t_sb, ep_work / "frame_alignment.json",
                         run_asr="auto", narration_qa=nar_audit, vision_qa=vision_qa_res,
                     )
-                # Targeted single-beat voice repair if ASR pinpointed <= 4 defective sentences and not already built from cache
-                defective = qa_full.get("defective_beats") or []
-                if not already_built and defective and len(defective) <= 4 and vpath.is_file():
-                    print(f"[QA_REPAIR ep{actual_ep:02d}] ASR phát hiện {len(defective)} câu lệch/thiếu — thử đọc lại & ghép lại 1 vòng...", flush=True)
-                    for db in defective:
-                        bi = int(db.get("beat_index", -1))
-                        if 0 <= bi < len(sb_cached.get("beats") or []):
-                            for c_wav in (ep_work / "tts").glob(f"*{bi+1:02d}*"):
-                                c_wav.unlink(missing_ok=True)
-                    try:
-                        synth_voice(actual_ep, sb_cached, ep_work, engine=args.voice, router=router)
-                        render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark)
-                        vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids", actual_ep)
+                    if not isinstance(qa_full, dict) or type(qa_full.get("passed")) is not bool:
+                        raise ValueError("Thiếu kết quả kiểm tra chất lượng tập.")
+                    # Targeted up to 2-pass pure-black excision / clean same-event neighbor swap if ONLY black_frame failed Visual QA
+                    for blk_try in range(2):
+                        if not (not already_built and qa_full.get("visual_state") == "failed"
+                                and (qa_full.get("audio") or {}).get("passed") is True
+                                and nar_audit.get("passed") is True
+                                and str(qa_full.get("vision_state") or vision_qa_res.get("status") or "") == "passed"
+                                and vpath.is_file()):
+                            break
+                        repaired_blk = repair_black_frame_beats(t_sb, qa_full, vpath, t_sb_p, orig_sb=sb_cached)
+                        if not repaired_blk:
+                            break
+                        msg_br = (
+                            f"Đang tự cắt bỏ khung đen nguồn tập {actual_ep} (vòng {blk_try+1}/2, cụm "
+                            f"{', '.join(repaired_blk[:4])}) và dựng lại Full HD 1080p..."
+                        )
+                        print(f"[QA_BLACK_REPAIR ep{actual_ep:02d} ({blk_try+1}/2)] {msg_br}", flush=True)
+                        rep.update(msg_br, step=6, ep_now=actual_ep, phase="qa")
+                        _sync_active_draft(actual_ep)
+                        def _br_prog(done, total, _ep=actual_ep, _b=blk_try + 1):
+                            if done == 1 or done == total or done % 25 == 0:
+                                rep.update(f"Đang dựng lại tập {_ep} sau cắt khung đen (vòng {_b}/2): {done}/{total} cảnh.", step=6, ep_now=_ep, phase="qa")
+                        render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark, progress=_br_prog)
+                        try:
+                            vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids", actual_ep)
+                        except VisionRejected as exc:
+                            raise LLMUnavailableError(str(exc), state="vision_rejected", retry_after_sec=300) from exc
                         t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else t_sb
                         nar_audit = audit_narration_quality(t_sb, is_opening_ep=(actual_ep == 1 and pos_idx == 1), video_mp4=ep_mp4)
                         if not isinstance(nar_audit, dict) or type(nar_audit.get("passed")) is not bool:
@@ -2041,18 +2086,42 @@ def cmd_auto(args: argparse.Namespace) -> None:
                             ep_mp4, t_sb, ep_work / "frame_alignment.json",
                             run_asr="auto", narration_qa=nar_audit, vision_qa=vision_qa_res,
                         )
-                    except VisionRejected as exc:
-                        raise LLMUnavailableError(str(exc), state="vision_rejected", retry_after_sec=300) from exc
-                    except LLMUnavailableError:
-                        raise
-                    except Exception as rep_exc:
-                        raise RuntimeError("Không xác nhận được video sau khi sửa giọng.") from rep_exc
+                    # Targeted single-beat voice repair if ASR pinpointed <= 4 defective sentences and not already built from cache
+                    defective = qa_full.get("defective_beats") or []
+                    if not already_built and defective and len(defective) <= 4 and vpath.is_file():
+                        print(f"[QA_REPAIR ep{actual_ep:02d}] ASR phát hiện {len(defective)} câu lệch/thiếu — thử đọc lại & ghép lại 1 vòng...", flush=True)
+                        for db in defective:
+                            bi = int(db.get("beat_index", -1))
+                            if 0 <= bi < len(sb_cached.get("beats") or []):
+                                for c_wav in (ep_work / "tts").glob(f"*{bi+1:02d}*"):
+                                    c_wav.unlink(missing_ok=True)
+                        try:
+                            synth_voice(actual_ep, sb_cached, ep_work, engine=args.voice, router=router)
+                            render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark)
+                            vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids", actual_ep)
+                            t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else t_sb
+                            nar_audit = audit_narration_quality(t_sb, is_opening_ep=(actual_ep == 1 and pos_idx == 1), video_mp4=ep_mp4)
+                            if not isinstance(nar_audit, dict) or type(nar_audit.get("passed")) is not bool:
+                                raise ValueError("Thiếu kết quả kiểm tra lời kể.")
+                            qa_full = run_full_qa(
+                                ep_mp4, t_sb, ep_work / "frame_alignment.json",
+                                run_asr="auto", narration_qa=nar_audit, vision_qa=vision_qa_res,
+                            )
+                        except VisionRejected as exc:
+                            raise LLMUnavailableError(str(exc), state="vision_rejected", retry_after_sec=300) from exc
+                        except LLMUnavailableError:
+                            raise
+                        except Exception as rep_exc:
+                            raise RuntimeError("Không xác nhận được video sau khi sửa giọng.") from rep_exc
 
-                if not isinstance(qa_full, dict) or type(qa_full.get("passed")) is not bool:
-                    raise ValueError("Thiếu kết quả kiểm tra sau khi sửa.")
-                qa_full["narration"] = nar_audit
-                qa_full["vision"] = vision_qa_res
-                (ep_work / "qa_report.json").write_text(json.dumps(qa_full, indent=2, ensure_ascii=False), encoding="utf-8")
+                    if not isinstance(qa_full, dict) or type(qa_full.get("passed")) is not bool:
+                        raise ValueError("Thiếu kết quả kiểm tra sau khi sửa.")
+                    qa_full["narration"] = nar_audit
+                    qa_full["vision"] = vision_qa_res
+                    qa_full["video_sha256"] = str(vision_qa_res.get("video_sha256") or "")
+                    qa_full["edit_version"] = EDIT_VERSION
+                    qa_full["model"] = str(vision_qa_res.get("model") or PRODUCTION_MODEL)
+                    (ep_work / "qa_report.json").write_text(json.dumps(qa_full, indent=2, ensure_ascii=False), encoding="utf-8")
             except LLMUnavailableError as exc:
                 pause_for_ai(exc)
                 break

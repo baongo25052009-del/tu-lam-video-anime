@@ -1076,12 +1076,14 @@ def generate_episode_storyboard(
                 flush=True,
             )
 
-    # Escape corrupted short restored draft (e.g. 15-beat draft stuck in retry loop across runs)
+    # Escape short storyboards (<18 beats & <900 words, or restored short draft <950 words)
+    # instead of failing/pausing on impossible word-per-beat math (e.g. 17 beats / 642 words).
     cur_beats = len(data.get("beats") or [])
     cur_words = sum(len((b.get("text") or "").split()) for b in (data.get("beats") or []))
-    if loaded_from_draft and cur_beats < 18 and cur_words < 950:
+    if (loaded_from_draft and cur_beats < 18 and cur_words < 950) or (cur_beats < 18 and cur_words < 900):
+        src_kind = "Bản nháp khôi phục" if loaded_from_draft else "Bản nháp lượt đầu"
         print(
-            f"[LLM_SB ep{ep_num:02d}] Bản nháp khôi phục quá ngắn ({cur_beats} beat, {cur_words} từ) -> viết lại tươi 1 lần.",
+            f"[LLM_SB ep{ep_num:02d}] {src_kind} quá ngắn ({cur_beats} beat, {cur_words} từ) -> viết lại tươi 1 lần.",
             flush=True,
         )
         raw_fresh, provider = router.generate_json(prompt, system=STORYBOARD_SYSTEM, images=img_sample, high_iq=True)
@@ -1133,34 +1135,41 @@ def _strict_edit_id(val: Any) -> int | None:
 def _split_wide_beats_layout(beats: list[dict[str, Any]], target_count: int = 22) -> list[dict[str, Any]]:
     """Split widest non-intro beats chronologically into two valid clip spans so <18-beat drafts can reach 1220+ words at <=85 words/beat."""
     out = [dict(b, clips=[dict(c) for c in (b.get("clips") or [])]) for b in beats]
-    while len(out) < target_count:
-        best_idx = -1
-        best_span = 0.0
-        for i, b in enumerate(out):
-            if b.get("is_intro") or b.get("flashback"):
-                continue
-            clips = b.get("clips") or []
-            span = sum(max(0.0, float(c["end"]) - float(c["start"])) for c in clips)
-            if span >= 26.0 and span > best_span:
-                best_span = span
-                best_idx = i
-        if best_idx < 0:
-            break
-        b = out[best_idx]
-        clips = sorted(b.get("clips") or [], key=lambda c: float(c["start"]))
-        if len(clips) >= 2:
-            mid = len(clips) // 2
-            left_clips, right_clips = clips[:mid], clips[mid:]
-        else:
-            cs, ce = float(clips[0]["start"]), float(clips[0]["end"])
-            mid_t = round((cs + ce) / 2.0, 2)
-            left_clips = [{"start": cs, "end": round(mid_t - 0.1, 2)}]
-            right_clips = [{"start": round(mid_t + 0.1, 2), "end": ce}]
-        first = {**b, "clips": left_clips}
-        second = {k: v for k, v in b.items() if k not in ("is_intro", "flashback")}
-        second["clips"] = right_clips
-        second["text"] = b.get("text", "")
-        out[best_idx:best_idx + 1] = [first, second]
+
+    def _split_pass(min_span: float, goal_count: int) -> None:
+        while len(out) < goal_count:
+            best_idx = -1
+            best_span = 0.0
+            for i, b in enumerate(out):
+                if b.get("is_intro") or b.get("flashback"):
+                    continue
+                clips = b.get("clips") or []
+                span = sum(max(0.0, float(c["end"]) - float(c["start"])) for c in clips)
+                if span >= min_span and span > best_span:
+                    best_span = span
+                    best_idx = i
+            if best_idx < 0:
+                break
+            b = out[best_idx]
+            clips = sorted(b.get("clips") or [], key=lambda c: float(c["start"]))
+            if len(clips) >= 2:
+                mid = len(clips) // 2
+                left_clips, right_clips = clips[:mid], clips[mid:]
+            else:
+                cs, ce = float(clips[0]["start"]), float(clips[0]["end"])
+                mid_t = round((cs + ce) / 2.0, 2)
+                left_clips = [{"start": cs, "end": round(mid_t - 0.1, 2)}]
+                right_clips = [{"start": round(mid_t + 0.1, 2), "end": ce}]
+            first = {**b, "clips": left_clips}
+            second = {k: v for k, v in b.items() if k not in ("is_intro", "flashback")}
+            second["clips"] = right_clips
+            second["text"] = b.get("text", "")
+            out[best_idx:best_idx + 1] = [first, second]
+
+    # Pass 1: split wide spans (>=24s) up to target_count; Pass 2: if still <18 beats, split medium spans (>=14s) up to 20 beats
+    _split_pass(24.0, target_count)
+    if len(out) < 18:
+        _split_pass(14.0, min(target_count, 20))
     for idx, b in enumerate(out, 1):
         b["id"] = idx
     return out
@@ -1227,9 +1236,9 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
             if draft_path is not None:
                 _save_storyboard(draft_path, data)
             return
-        # When single-shot Flash-Lite output stays short (e.g. 679 or 940 words across 22 beats),
+        # When single-shot Flash-Lite output stays short (e.g. 642 or 940 words across 17–22 beats),
         # expand short beats in focused 6-beat chunks (~400 words/call) with exact clip-window dialogue!
-        if uniq_ok and max_w <= 85 and not v_flags and new_total < 1000 and len(updated) >= 18:
+        if uniq_ok and max_w <= 85 and not v_flags and new_total < 1000 and len(updated) >= 14:
             patched = list(updated)
             if draft_path is not None and new_total >= total:
                 _save_storyboard(draft_path, dict(data, beats=patched))
@@ -1475,7 +1484,14 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
         lf.write_text("\n".join(f"file '{p}'" for p in c_list), encoding="utf-8")
         rv = work_dir / "voice_raw.wav"
         run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lf), "-c:a", "pcm_s16le", str(rv)], timeout=300)
-        run(["ffmpeg", "-y", "-v", "error", "-i", str(rv), "-af", "loudnorm=I=-14:LRA=2.0:TP=-1.5", "-ac", "2", "-ar", "48000", str(voice_master)], timeout=300)
+        # Studio Broadcast Vocal Mastering: de-mud <75Hz, 3.2kHz phone-speaker clarity, smooth dynamics, -14 LUFS / -1.5 dBTP
+        vocal_af = (
+            "highpass=f=75,"
+            "equalizer=f=3200:t=q:w=1.2:g=1.8,"
+            "acompressor=threshold=-20dB:ratio=2.4:attack=10:release=110:makeup=1.2,"
+            "loudnorm=I=-14:LRA=2.0:TP=-1.5"
+        )
+        run(["ffmpeg", "-y", "-v", "error", "-i", str(rv), "-af", vocal_af, "-ac", "2", "-ar", "48000", str(voice_master)], timeout=300)
         rv.unlink(missing_ok=True)
         return t_cur
 
@@ -1893,11 +1909,16 @@ def repair_vision_rejected_beats(
     *,
     orig_sb: dict[str, Any] | None = None,
     exact_black_only: bool = False,
+    allow_safety_excise: bool = False,
 ) -> list[str]:
-    """Surgically excise black/blank/blur/transition frames flagged by Gemini Vision QA (e.g. '03:12 Màn hình tối đen kịt').
+    """Surgically excise black/blank/blur/transition (and optionally safety-flagged) frames flagged by Gemini Vision QA.
 
-    Never bypasses safety/NSFW rejections. Strictly preserves zero-repeat shot plans, non-overlap across
-    neighboring beats, OP/ED blackout boundaries, and >= 0.74x spoken duration coverage.
+    When allow_safety_excise=False (default), never touches safety/NSFW rejections (returns []).
+    When allow_safety_excise=True (used ONLY before a mandatory fresh Gemini Vision QA re-audit),
+    cuts out flagged safety shots with a wider ±2.4s margin and remembers excised spans across rounds
+    so clean clothed same-event footage replaces them without ever bypassing Vision QA.
+    Strictly preserves zero-repeat shot plans, non-overlap across neighboring beats, OP/ED blackout
+    boundaries, and >= 0.74x spoken duration coverage.
     """
     if not isinstance(timed_sb, dict) or not vision_issues:
         return []
@@ -1906,23 +1927,27 @@ def repair_vision_rejected_beats(
         return []
 
     safety_terms = ("khỏa thân", "tình dục", "gợi dục", "nsfw", "18+", "nhạy cảm")
-    bad_secs: list[float] = []
+    bad_sec_flags: dict[float, bool] = {}
     for item in vision_issues:
         if not isinstance(item, dict):
             continue
         reason_low = str(item.get("reason") or "").lower()
-        if any(t in reason_low for t in safety_terms):
+        is_safety = any(t in reason_low for t in safety_terms)
+        if is_safety and not allow_safety_excise:
             return []
+        sec_val: float | None = None
         if item.get("sec") is not None:
             try:
-                bad_secs.append(max(0.0, float(item["sec"])))
-                continue
+                sec_val = max(0.0, float(item["sec"]))
             except Exception:
-                pass
-        m_ts = re.fullmatch(r"\s*([0-9]{1,3}):([0-5][0-9])\s*", str(item.get("ts") or ""))
-        if m_ts:
-            bad_secs.append(int(m_ts.group(1)) * 60.0 + int(m_ts.group(2)))
-    bad_secs = sorted(set(bad_secs))
+                sec_val = None
+        if sec_val is None:
+            m_ts = re.fullmatch(r"\s*([0-9]{1,3}):([0-5][0-9])\s*", str(item.get("ts") or ""))
+            if m_ts:
+                sec_val = int(m_ts.group(1)) * 60.0 + int(m_ts.group(2))
+        if sec_val is not None:
+            bad_sec_flags[sec_val] = bool(bad_sec_flags.get(sec_val) or is_safety)
+    bad_secs = sorted(bad_sec_flags.keys())
     if not bad_secs or len(bad_secs) > 10:
         return []
 
@@ -1935,10 +1960,11 @@ def repair_vision_rejected_beats(
     except Exception:
         plan = []
 
-    offending_src_ts: dict[int, list[float]] = {}
+    offending_src_ts: dict[int, list[tuple[float, bool]]] = {}
     pid_to_idx = {str(b.get("phrase_id") or ""): idx for idx, b in enumerate(beats)}
     match_tol = 0.02 if exact_black_only else 0.18
     for bt in bad_secs:
+        is_saf = bool(bad_sec_flags.get(bt))
         matched_any = False
         for sh in plan:
             sh_lo = float(sh["timeline_start"])
@@ -1947,7 +1973,7 @@ def repair_vision_rejected_beats(
                 bi = pid_to_idx.get(str(sh.get("phrase_id") or ""))
                 if bi is not None:
                     src_t = float(sh["start"]) + max(0.0, min(sh_hi - sh_lo, bt - sh_lo)) * float(sh.get("speed") or 1.0)
-                    offending_src_ts.setdefault(bi, []).append(src_t)
+                    offending_src_ts.setdefault(bi, []).append((src_t, is_saf))
                     matched_any = True
         if not matched_any:
             for idx, b in enumerate(beats):
@@ -1957,7 +1983,7 @@ def repair_vision_rejected_beats(
                     clips_b = b.get("clips") or []
                     if clips_b:
                         mid_src = (float(clips_b[0]["start"]) + float(clips_b[-1]["end"])) / 2.0
-                        offending_src_ts.setdefault(idx, []).append(mid_src)
+                        offending_src_ts.setdefault(idx, []).append((mid_src, is_saf))
                     break
 
     if not offending_src_ts:
@@ -1981,17 +2007,27 @@ def repair_vision_rejected_beats(
         is_fb = bool(beat.get("flashback") or beat.get("is_intro"))
         audio_dur = float(beat.get("audio_dur") or 0.0)
         min_needed = (audio_dur + 0.10) * 0.74
+        has_safety_mark = any(is_saf for _, is_saf in src_marks)
 
         # Build exact exclusion intervals: for exact_black_only require actual detected black frames so bright neighbors are never cut.
         detected_clip_blacks: list[tuple[float, float]] = []
         for c in clips:
             detected_clip_blacks.extend(_detect_blacks_in_span(src, float(c["start"]), float(c["end"]), d=0.10))
+        prior_excised: list[tuple[float, float]] = []
+        if not exact_black_only:
+            for pair in (beat.get("_excised_bad_spans") or []):
+                if isinstance(pair, (list, tuple)) and len(pair) == 2 and float(pair[1]) > float(pair[0]):
+                    prior_excised.append((float(pair[0]), float(pair[1])))
         if exact_black_only:
             if not detected_clip_blacks:
                 continue
             bad_spans: list[tuple[float, float]] = list(detected_clip_blacks)
         else:
-            bad_spans = [(max(0.0, t - 0.70), t + 0.70) for t in src_marks] + detected_clip_blacks
+            mark_spans = [
+                (max(0.0, t - (2.40 if is_saf else 0.70)), t + (2.40 if is_saf else 0.70))
+                for t, is_saf in src_marks
+            ]
+            bad_spans = prior_excised + mark_spans + detected_clip_blacks
 
         # Attempt A: In-place excision of bad spans from current beat's clips
         trimmed_clips: list[dict[str, Any]] = []
@@ -2010,6 +2046,8 @@ def repair_vision_rejected_beats(
 
         if trimmed_clips and sum(float(x["end"]) - float(x["start"]) for x in trimmed_clips) >= min_needed:
             beat["clips"] = trimmed_clips
+            if not exact_black_only:
+                beat["_excised_bad_spans"] = [[round(a, 3), round(b, 3)] for a, b in bad_spans[:24]]
             repaired_pids.append(str(beat.get("phrase_id") or bi + 1))
             continue
 
@@ -2042,6 +2080,8 @@ def repair_vision_rejected_beats(
             elif bx >= c_hi:
                 next_start = min(next_start, bx - 0.05)
 
+        scan_pad = 22.0 if has_safety_mark else 16.0
+
         def _scan_clean_pool(lo_lim: float, hi_lim: float) -> list[tuple[float, float]]:
             cand_base: list[tuple[float, float]] = []
             pid_str = str(beat.get("phrase_id") or "")
@@ -2052,8 +2092,8 @@ def repair_vision_rejected_beats(
                     ob = min(hi_lim, float(oc.get("end") or 0.0))
                     if ob - oa >= 0.40:
                         cand_base.append((oa, ob))
-            loc_lo = max(lo_lim, c_lo - 16.0)
-            loc_hi = min(hi_lim, c_hi + 16.0)
+            loc_lo = max(lo_lim, c_lo - scan_pad)
+            loc_hi = min(hi_lim, c_hi + scan_pad)
             if loc_hi - loc_lo >= 0.40:
                 cand_base.append((loc_lo, loc_hi))
             merged: list[tuple[float, float]] = []
@@ -2152,6 +2192,8 @@ def repair_vision_rejected_beats(
                     first_nc["start"] = round(new_hi + 0.06, 3)
                     first_nc["focus"] = round(max(float(first_nc["start"]), min(float(first_nc["end"]), float(first_nc.get("focus") or first_nc["start"]))), 3)
             beat["clips"] = repl_clips
+            if not exact_black_only:
+                beat["_excised_bad_spans"] = [[round(a, 3), round(b, 3)] for a, b in bad_spans[:24]]
             repaired_pids.append(str(beat.get("phrase_id") or bi + 1))
 
     if not repaired_pids:

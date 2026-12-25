@@ -2229,13 +2229,167 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
         )
         self.assertFalse(plan_blocked["should_run"])
 
+    def test_vip_pro_fixes_end_to_end(self):
+        import types
+        import numpy as np
+        import qa_inspector as qi
+        import recap_agent as ra
+        import llm_router
 
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
 
+            # 1) Vocal mastering filter + ffmpeg->numpy Whisper ASR bypass (never passes file path to PyAV!)
+            raw_wav = tdp / "raw.wav"
+            master_wav = tdp / "master.wav"
+            sample_mp4 = tdp / "sample.mp4"
+            subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=220:sample_rate=48000:duration=2.5", str(raw_wav)],
+                check=True,
+            )
+            vocal_af = (
+                "highpass=f=75,equalizer=f=3200:t=q:w=1.2:g=1.8,"
+                "acompressor=threshold=-20dB:ratio=2.4:attack=10:release=110:makeup=1.2,"
+                "loudnorm=I=-14:LRA=2.0:TP=-1.5"
+            )
+            subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", "-i", str(raw_wav), "-af", vocal_af, "-ac", "2", "-ar", "48000", str(master_wav)],
+                check=True,
+            )
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-v", "error",
+                    "-f", "lavfi", "-i", "color=c=blue:s=320x180:r=30:d=2.5",
+                    "-i", str(master_wav), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest",
+                    str(sample_mp4),
+                ],
+                check=True,
+            )
+            seen_inputs = []
 
+            class _FakeWhisper:
+                def __init__(self, model_name, device="cpu", compute_type="int8"):
+                    self.model_name = model_name
 
+                def transcribe(self, audio_in, language="vi", vad_filter=True):
+                    seen_inputs.append(audio_in)
+                    seg = types.SimpleNamespace(start=0.0, end=2.3, text="Akame kể chuyện anime siêu mượt")
+                    return [seg], None
 
+            fake_fw = types.ModuleType("faster_whisper")
+            fake_fw.WhisperModel = _FakeWhisper
+            old_fw = sys.modules.get("faster_whisper")
+            sys.modules["faster_whisper"] = fake_fw
+            try:
+                sb_asr = {"beats": [{"phrase_id": "1.1", "text": "Akame kể chuyện anime siêu mượt.", "audio_start": 0.0, "audio_end": 2.3}]}
+                asr_res = qi.audit_audio_and_asr(sample_mp4, sb_asr, run_asr=True, whisper_model="tiny")
+            finally:
+                if old_fw is None:
+                    sys.modules.pop("faster_whisper", None)
+                else:
+                    sys.modules["faster_whisper"] = old_fw
 
+            self.assertTrue(asr_res["passed"])
+            self.assertTrue(asr_res["asr_ran"])
+            self.assertEqual(asr_res["asr_status"], "passed")
+            self.assertEqual(len(seen_inputs), 1)
+            self.assertIsInstance(seen_inputs[0], np.ndarray)
+            self.assertEqual(seen_inputs[0].dtype, np.float32)
+            self.assertGreater(len(seen_inputs[0]), 30000)
 
+            # 2) repair_vision_rejected_beats: default blocks safety bypass, allow_safety_excise=True cuts ±2.4s & remembers spans
+            src_clip = tdp / "src_bright.mp4"
+            subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=0x4080c0:s=320x180:r=30:d=32.0", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(src_clip)],
+                check=True,
+            )
+            tsb_path = tdp / "storyboard_timed.json"
+            tsb = {
+                "source_video": str(src_clip),
+                "source_duration": 32.0,
+                "audio_duration": 8.1,
+                "scene_edit_version": ra.EDIT_VERSION,
+                "blackouts": [],
+                "beats": [
+                    {
+                        "phrase_id": "1.1",
+                        "edit_role": "detail",
+                        "text": "Cảnh mở đầu của tập này diễn ra ngay trong phòng họp.",
+                        "audio_start": 0.0,
+                        "audio_dur": 4.0,
+                        "audio_end": 4.0,
+                        "clips": [{"start": 2.0, "end": 12.0, "focus": 7.0}],
+                    },
+                    {
+                        "phrase_id": "2.1",
+                        "edit_role": "detail",
+                        "text": "Nhân vật chính lập tức bước sang hành lang bên cạnh.",
+                        "audio_start": 4.1,
+                        "audio_dur": 4.0,
+                        "audio_end": 8.1,
+                        "clips": [{"start": 24.0, "end": 30.0, "focus": 27.0}],
+                    },
+                ],
+            }
+            tsb_path.write_text(json.dumps(tsb, ensure_ascii=False), encoding="utf-8")
+            saf_issues = [{"ts": "00:02", "reason": "Cảnh nhân vật nữ khỏa thân phần trên"}]
+            # Default must remain strictly False -> returns []
+            self.assertEqual(ra.repair_vision_rejected_beats(tsb, saf_issues, src_clip, tsb_path), [])
+            # Explicit allow_safety_excise=True excises flagged region & records _excised_bad_spans
+            rep_s = ra.repair_vision_rejected_beats(
+                tsb, saf_issues, src_clip, tsb_path, allow_safety_excise=True,
+            )
+            self.assertEqual(rep_s, ["1.1"])
+            b0 = tsb["beats"][0]
+            self.assertTrue(b0.get("_excised_bad_spans"))
+            for c in b0["clips"]:
+                # Source around t=7.0s (timeline 00:02 of [2..12]) must be completely excised (±2.4s)
+                self.assertFalse(float(c["start"]) <= 7.0 <= float(c["end"]), f"Flagged source time still inside {c}")
+            # Round 2 safety rejection must remember round 1 _excised_bad_spans and never re-enter them!
+            first_excised = list(b0["_excised_bad_spans"])
+            rep_s2 = ra.repair_vision_rejected_beats(
+                tsb, [{"ts": "00:01", "reason": "Cảnh gợi dục nhạy cảm"}], src_clip, tsb_path, allow_safety_excise=True,
+            )
+            self.assertEqual(rep_s2, ["1.1"])
+            for c in tsb["beats"][0]["clips"]:
+                for ea, eb in first_excised:
+                    self.assertTrue(float(c["end"]) <= ea + 0.01 or float(c["start"]) >= eb - 0.01, f"Re-entered excised span {[ea, eb]} via {c}")
 
+            # 3) _split_wide_beats_layout splits 17 medium-width beats (18s each) up to >=18 beats
+            med_beats = [
+                {"id": i + 1, "text": f"Đoạn số {i + 1} kể diễn biến nhanh.", "clips": [{"start": float(i * 20), "end": float(i * 20 + 18)}]}
+                for i in range(17)
+            ]
+            split_out = ra._split_wide_beats_layout(med_beats, target_count=22)
+            self.assertGreaterEqual(len(split_out), 18)
+            for j in range(1, len(split_out)):
+                self.assertGreaterEqual(float(split_out[j]["clips"][0]["start"]), float(split_out[j - 1]["clips"][-1]["end"]))
 
+            # 4) _compute_server_readiness marks dedicated_configured=True even when #s2 has transient 503
+            readiness = llm_router._compute_server_readiness({
+                "gemini#k1": {"state": "available", "key_fp": "aaaa"},
+                "gemini#s2": {"state": "overloaded", "key_fp": "bbbb", "retry_at_ts": 9999999999.0},
+            })
+            self.assertTrue(readiness["s2"]["available"])
+            self.assertFalse(readiness["s2"]["dedicated"])
+            self.assertTrue(readiness["s2"]["dedicated_configured"])
+            self.assertEqual(readiness["s2"]["slot"], "gemini#k1")
 
+            # 5) _load_verified_cached_qa binds strictly to video_sha256, model & edit_version
+            ep_w = tdp / "ep01"
+            ep_w.mkdir()
+            vis_ok = {"status": "passed", "passed": True, "issues": [], "video_sha256": "a" * 64, "model": agent.PRODUCTION_MODEL}
+            (ep_w / "audio_audit.json").write_text(json.dumps({"audio_analyzed": True, "warnings": []}), encoding="utf-8")
+            (ep_w / "qa_report.json").write_text(json.dumps({
+                "passed": True, "visual_state": "passed", "audio_state": "passed",
+                "asr_ran": True, "asr_status": "passed", "vision_state": "passed",
+                "video_sha256": "a" * 64, "edit_version": ra.EDIT_VERSION,
+                "narration": {"passed": True, "issues": []},
+                "vision": vis_ok,
+            }), encoding="utf-8")
+            hit = agent._load_verified_cached_qa(ep_w, vis_ok, ra.EDIT_VERSION)
+            self.assertIsNotNone(hit)
+            self.assertEqual(hit[0]["video_sha256"], "a" * 64)
+            # Mismatched SHA-256 or edit_version must reject fast-path!
+            self.assertIsNone(agent._load_verified_cached_qa(ep_w, {**vis_ok, "video_sha256": "b" * 64}, ra.EDIT_VERSION))
+            self.assertIsNone(agent._load_verified_cached_qa(ep_w, vis_ok, ra.EDIT_VERSION + 1))

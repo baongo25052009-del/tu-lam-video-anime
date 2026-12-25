@@ -20,6 +20,8 @@ from typing import Any
 
 from PIL import Image, ImageFilter, ImageStat
 
+_WHISPER_MODEL_CACHE: dict[tuple[Any, str], Any] = {}
+
 
 def _run_cmd(cmd: list[str], timeout: int = 180) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=timeout)
@@ -120,11 +122,29 @@ def audit_audio_and_asr(
     asr_report: dict[str, Any] = {"ran": False, "status": "not_run", "reason": "Chưa bật so lời ASR", "defective_beats": []}
     if run_asr and intended_text:
         try:
+            import numpy as np
             from faster_whisper import WhisperModel
 
-            model = WhisperModel(whisper_model, device="cpu", compute_type="int8")
-            segs_raw, _ = model.transcribe(str(video_mp4), language="vi", vad_filter=True)
-            segs = list(segs_raw)
+            # Decode via ffmpeg -> 16kHz mono float32 numpy array to bypass PyAV >=14 `metadata_errors` TypeError!
+            dec_r = subprocess.run(
+                ["ffmpeg", "-nostdin", "-v", "error", "-i", str(video_mp4), "-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+                capture_output=True, check=False, timeout=120,
+            )
+            if dec_r.returncode != 0 or not dec_r.stdout:
+                raise RuntimeError(f"ffmpeg decode 16kHz thất bại (rc={dec_r.returncode})")
+            audio_np = np.frombuffer(dec_r.stdout, dtype=np.float32)
+
+            cache_key = (WhisperModel, whisper_model)
+            model = _WHISPER_MODEL_CACHE.get(cache_key)
+            if model is None:
+                model = WhisperModel(whisper_model, device="cpu", compute_type="int8")
+                _WHISPER_MODEL_CACHE[cache_key] = model
+            try:
+                segs_raw, _ = model.transcribe(audio_np, language="vi", vad_filter=True)
+                segs = list(segs_raw)
+            except Exception:
+                segs_raw, _ = model.transcribe(audio_np, language="vi", vad_filter=False)
+                segs = list(segs_raw)
             hyp_text = " ".join(s.text.strip() for s in segs if s.text.strip())
             ref_toks = _tokenize_vi(intended_text)
             hyp_toks = set(_tokenize_vi(hyp_text))
@@ -187,6 +207,7 @@ def audit_audio_and_asr(
                     "detail": f"Câu/đoạn {db['phrase_id']} tại {db['audio_start']}s chỉ khớp ASR {db['overlap']:.0%}.",
                 })
         except Exception as exc:
+            print(f"[ASR_WARN] Chưa chạy được ASR cục bộ: {str(exc)[:160]}", flush=True)
             asr_report = {
                 "ran": False,
                 "status": "not_run",
