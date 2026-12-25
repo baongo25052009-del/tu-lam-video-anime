@@ -3,8 +3,8 @@
   "health_score": 100,
   "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "12:12 25/12/2026",
-  "checked_ts": 1798175527.5,
+  "checked_at": "12:20 25/12/2026",
+  "checked_ts": 1798176021.0,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -15,9 +15,7 @@
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {
-    "overloaded_503": 1
-  },
+  "llm_error_breakdown": {},
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
@@ -35,14 +33,12 @@
     "gemini#s2": {
       "slot": "gemini#s2",
       "key_fp": "63bbcd42",
-      "state": "overloaded",
+      "state": "available",
       "models": {
         "gemini:gemini-3.5-flash-lite#s2": {
-          "state": "overloaded",
-          "error_code": "overloaded_503",
-          "http_code": 503,
-          "reason_code": "UNAVAILABLE",
-          "retry_at_vn": "12:13:12 25/12/2026",
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
           "source": "live_probe"
         }
       }
@@ -56,11 +52,9 @@
       "source": "live_probe"
     },
     "gemini:gemini-3.5-flash-lite#s2": {
-      "state": "overloaded",
-      "error_code": "overloaded_503",
-      "http_code": 503,
-      "reason_code": "UNAVAILABLE",
-      "retry_at_vn": "12:13:12 25/12/2026",
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
       "source": "live_probe"
     }
   },
@@ -99,49 +93,49 @@
     "s2": {
       "available": true,
       "state": "available",
-      "slot": "gemini#k1",
-      "key_fp": "525634a0",
-      "dedicated": false
+      "slot": "gemini#s2",
+      "key_fp": "63bbcd42",
+      "dedicated": true
     }
   },
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
   "scheduled_retry_at_vn": "",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1). · Khe khác cần chú ý: gemini:gemini-3.5-flash-lite#s2: HTTP 503 (UNAVAILABLE)",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#s2).",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "waiting_llm",
+      "status": "idle",
       "api_ok": true,
       "api_error": "",
       "active_runs": 0,
-      "last_conclusion": "success",
-      "last_run_id": "51728499627",
-      "error_class": "storyboard_short",
-      "error_summary": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
+      "last_conclusion": "cancelled",
+      "last_run_id": "51730910120",
+      "error_class": "none",
+      "error_summary": "Không có lỗi",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": false,
-      "waiting_until_vn": "12:15 25/12/2026",
-      "earliest_retry_at_vn": "12:15 25/12/2026",
+      "waiting_until_vn": "",
+      "earliest_retry_at_vn": "",
       "scheduled_retry_at_vn": "",
-      "retries_used": 1,
-      "retries_max": 6,
+      "retries_used": 0,
+      "retries_max": 2,
       "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#k1",
       "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51728499627",
-      "anime": "GNOSIA",
-      "percent": 21,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51730910120",
+      "anime": "",
+      "percent": 0,
       "completed_eps": 0,
-      "checkpoint_kind": "draft_only",
-      "run_id": "51728499627",
-      "dismissed_run_id": "",
+      "checkpoint_kind": "none",
+      "run_id": "",
+      "dismissed_run_id": "51728499627",
       "source_mode": "search",
-      "publish_mode": "private"
+      "publish_mode": ""
     },
     "s2": {
       "label": "Máy chủ 2 (x64)",
@@ -149,24 +143,24 @@
       "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 0,
-      "last_conclusion": "success",
-      "last_run_id": "51729948769",
+      "active_runs": 1,
+      "last_conclusion": "in_progress",
+      "last_run_id": "51730302456",
       "error_class": "storyboard_short",
       "error_summary": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": true,
-      "waiting_until_vn": "12:13 25/12/2026",
-      "earliest_retry_at_vn": "12:13 25/12/2026",
+      "waiting_until_vn": "",
+      "earliest_retry_at_vn": "",
       "scheduled_retry_at_vn": "",
       "retries_used": 0,
       "retries_max": 6,
       "retries_exhausted": false,
       "llm_state": "available",
-      "llm_slot": "gemini#k1",
-      "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51729948769",
+      "llm_slot": "gemini#s2",
+      "llm_dedicated": true,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51730302456",
       "anime": "Super Psychic Policeman Chojo",
       "percent": 33,
       "completed_eps": 2,
@@ -211,9 +205,7 @@
       }
     }
   },
-  "recommendations": [
-    "Gợi ý: cấu hình thêm khóa riêng GEMINI_API_KEY_S2 cho Máy 2 để hai máy không tranh hạn mức."
-  ],
+  "recommendations": [],
   "active_leases": [],
   "roles": {
     "coordinator": {
@@ -242,8 +234,7 @@
     }
   },
   "actions_taken": [
-    "Đang trong thời gian chờ hạn mức AI cho 'GNOSIA' trên Máy chủ 1 (ARM64) (giờ sớm nhất 12:15 25/12/2026, chưa đặt lịch).",
-    "Đang trong thời gian chờ hạn mức AI cho 'Super Psychic Policeman Chojo' trên Máy chủ 2 (x64) (giờ sớm nhất 12:13 25/12/2026, chưa đặt lịch)."
+    "Giữ nguyên trạng thái rảnh trên Máy chủ 1 (ARM64) (bộ dở cũ #51728499627 đã được chủ kênh xóa — không tự hồi sinh)."
   ],
   "audit_log": [
     {
