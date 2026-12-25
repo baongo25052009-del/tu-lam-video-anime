@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "20:20 25/12/2026",
+  "updated_at": "20:30 25/12/2026",
   "runs": {
     "50975510344:1": {
       "run_id": "50975510344",
@@ -957,6 +957,21 @@
       "total_eps": 0,
       "updated_at_vn": "20:20 25/12/2026",
       "updated_ts": 1798204832.2
+    },
+    "51792500510:1": {
+      "run_id": "51792500510",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "GNOSIA",
+      "publish_mode": "private",
+      "outcome": "running",
+      "summary": "Máy chủ đám mây 24/7 đã khởi động xong, bắt đầu xử lý...",
+      "done_eps": [],
+      "total_eps": 21,
+      "updated_at_vn": "20:30 25/12/2026",
+      "updated_ts": 1798205442.0,
+      "artifact_verified": false,
+      "checkpoint_verified": false
     }
   }
 }
