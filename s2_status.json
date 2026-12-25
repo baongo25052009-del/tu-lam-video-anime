@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "51759806516",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
@@ -33,11 +33,10 @@
   "avg_ep_sec": 1941.5,
   "eta_sec": 13740,
   "render_started_ts": 1798189898.8,
-  "message": "Gemini đang quá tải (503). Chờ 73 giây rồi thử lại một lần trên cùng model.",
+  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 6 — đã dựng 5/12 tập. Giờ sớm nhất có thể thử lại: 16:58:18 25/12/2026.",
   "started_at": "16:04 25/12/2026",
-  "updated_at": "16:51 25/12/2026",
+  "updated_at": "16:53 25/12/2026",
   "logs": [
-    "[16:11:38] Đang đọc lời thoại & chụp khung hình tập 5 (5/12)...",
     "[16:12:04] AI đang xem cảnh & viết lời kể 5–6 phút tập 5 (5/12)...",
     "[16:14:44] Gemini đang quá tải (503). Chờ 37 giây rồi thử lại một lần trên cùng model.",
     "[16:15:28] Gemini đang quá tải (503). Chờ 109 giây rồi thử lại một lần trên cùng model.",
@@ -76,11 +75,12 @@
     "[16:48:38] AI đang xem cảnh & viết lời kể 5–6 phút tập 6 (6/12)...",
     "[16:49:06] Gemini đang quá tải (503). Chờ 56 giây rồi thử lại một lần trên cùng model.",
     "[16:50:18] Gemini đang quá tải (503). Chờ 68 giây rồi thử lại một lần trên cùng model.",
-    "[16:51:41] Gemini đang quá tải (503). Chờ 73 giây rồi thử lại một lần trên cùng model."
+    "[16:51:41] Gemini đang quá tải (503). Chờ 73 giây rồi thử lại một lần trên cùng model.",
+    "[16:53:19] Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 6 — đã dựng 5/12 tập. Giờ sớm nhất có thể thử lại: 16:58:18 25/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 16:58:18 25/12/2026",
+  "error_detail": "Lời kể còn ngắn (964 từ). Giữ nháp để viết tiếp trước khi dựng.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -92,7 +92,7 @@
     4,
     5
   ],
-  "updated_ts": 1798192301.2,
+  "updated_ts": 1798192399.8,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51759806516:59",
@@ -191,5 +191,23 @@
       },
       "remake_of_marker": "bff6b8ba7e43f0508efdb"
     }
+  ],
+  "pause_reason": "unverified",
+  "llm_state": "unverified",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {},
+  "llm_key_states": {},
+  "retry_at_ts": 1798192698.8,
+  "retry_at_vn": "16:58:18 25/12/2026",
+  "earliest_retry_at_vn": "16:58:18 25/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
   ]
 }
