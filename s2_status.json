@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51793632699",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 11,
   "completed_eps": 10,
   "verified_cached_eps": 9,
@@ -37,11 +37,10 @@
   "avg_ep_sec": 890.9,
   "eta_sec": 1932,
   "render_started_ts": 1798206524.8,
-  "message": "Đã xuất 115 cảnh tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11...",
   "started_at": "20:39 25/12/2026",
   "updated_at": "21:25 25/12/2026",
   "logs": [
-    "[20:55:10] Gemini đang quá tải (503). Chờ 75 giây rồi thử lại một lần trên cùng model.",
     "[20:56:33] Đã khớp hình với lời 8/27 đoạn của tập 10.",
     "[20:57:04] Đã khớp hình với lời 12/27 đoạn của tập 10.",
     "[20:57:50] Đã khớp hình với lời 16/27 đoạn của tập 10.",
@@ -80,7 +79,8 @@
     "[21:23:08] Đã xuất 38/115 cảnh Full HD 1080p của tập 11.",
     "[21:23:49] Đã xuất 59/115 cảnh Full HD 1080p của tập 11.",
     "[21:24:30] Đã xuất 85/115 cảnh Full HD 1080p của tập 11.",
-    "[21:25:04] Đã xuất 115 cảnh tập 11. Đang ghép tiếng và đối chiếu hình gốc."
+    "[21:25:04] Đã xuất 115 cảnh tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[21:25:35] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11..."
   ],
   "error": "",
   "error_summary": "",
@@ -101,7 +101,7 @@
     9,
     10
   ],
-  "updated_ts": 1798208704.5,
+  "updated_ts": 1798208735.7,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51793632699:67",
@@ -246,6 +246,21 @@
       "response_chars": 55847,
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#s2": 14,
+        "gemini:gemini-3.5-flash-lite#k1": 16
+      },
+      "remake_of_marker": "bff6b8ba7e43f0508efdb"
+    },
+    {
+      "ep": 11,
+      "api_calls": 60,
+      "api_successes": 58,
+      "api_failures": 2,
+      "prompt_chars": 248684,
+      "image_count": 132,
+      "image_bytes": 31241475,
+      "response_chars": 79884,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 42,
         "gemini:gemini-3.5-flash-lite#k1": 16
       },
       "remake_of_marker": "bff6b8ba7e43f0508efdb"
