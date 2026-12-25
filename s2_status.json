@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51835536826",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 3,
   "completed_eps": 2,
   "verified_cached_eps": 2,
@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798226640.0,
-  "message": "Đã xuất 184 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
   "started_at": "02:21 26/12/2026",
   "updated_at": "02:35 26/12/2026",
   "logs": [
@@ -61,7 +61,8 @@
     "[02:33:05] Đã xuất 98/184 cảnh Full HD 1080p của Tập 3.",
     "[02:33:45] Đã xuất 116/184 cảnh Full HD 1080p của Tập 3.",
     "[02:34:25] Đã xuất 150/184 cảnh Full HD 1080p của Tập 3.",
-    "[02:35:00] Đã xuất 184 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc."
+    "[02:35:00] Đã xuất 184 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[02:35:43] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3..."
   ],
   "error": "",
   "error_summary": "",
@@ -77,7 +78,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798227300.7,
+  "updated_ts": 1798227343.4,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51835536826:76",
@@ -130,5 +131,20 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 3,
+      "api_calls": 0,
+      "api_successes": 0,
+      "api_failures": 0,
+      "prompt_chars": 0,
+      "image_count": 0,
+      "image_bytes": 0,
+      "response_chars": 0,
+      "providers_used": {},
+      "remake_of_marker": "bff6b8ba7e43f0508efdb",
+      "remake_marker": "b43f883d52195f92aaa7b"
+    }
+  ]
 }
