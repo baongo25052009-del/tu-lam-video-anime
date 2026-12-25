@@ -30,14 +30,14 @@
   "downloaded_eps": 10,
   "series_total_eps": 21,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 52,
   "avg_ep_sec": 1914.5,
   "eta_sec": 23124,
   "render_started_ts": 1798206539.4,
-  "message": "Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 10 — đã dựng 9/21 tập. Giờ sớm nhất có thể thử lại: 22:14:43 25/12/2026.",
+  "message": "Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 10 — đã dựng 9/21 tập. Giờ sớm nhất có thể thử lại: 22:14:43 25/12/2026. • Mốc lưu — Đã xác nhận lưu 9 tập hoàn chỉnh trên máy chủ.",
   "started_at": "20:34 25/12/2026",
-  "updated_at": "22:09 25/12/2026",
+  "updated_at": "22:10 25/12/2026",
   "logs": [
     "[21:36:16] Đã khớp hình với lời 16/22 đoạn của tập 9.",
     "[21:37:22] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
@@ -98,7 +98,7 @@
     8,
     9
   ],
-  "updated_ts": 1798211385.0,
+  "updated_ts": 1798211401.3,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51792953220:66",
@@ -216,7 +216,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "draft_local_ready": true,
   "episode_metrics": [
     {
@@ -281,5 +281,8 @@
     19,
     20,
     21
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
