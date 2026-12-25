@@ -1,10 +1,10 @@
 {
-  "health": "healthy",
+  "health": "degraded",
   "health_score": 100,
-  "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
+  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "16:53 25/12/2026",
-  "checked_ts": 1798192384.0,
+  "checked_at": "16:55 25/12/2026",
+  "checked_ts": 1798192503.4,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -129,7 +129,7 @@
       "llm_dedicated": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51764628754",
       "anime": "GNOSIA",
-      "percent": 38,
+      "percent": 39,
       "completed_eps": 5,
       "checkpoint_kind": "episodes",
       "run_id": "51764628754",
@@ -204,14 +204,14 @@
     "s2": {
       "label": "Máy chủ 2 (x64)",
       "workflow": "auto_anime.yml",
-      "status": "running",
+      "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
       "active_runs": 1,
       "last_conclusion": "in_progress",
-      "last_run_id": "51759806516",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
+      "last_run_id": "51766366190",
+      "error_class": "storyboard_short",
+      "error_summary": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": true,
@@ -219,12 +219,12 @@
       "earliest_retry_at_vn": "",
       "scheduled_retry_at_vn": "",
       "retries_used": 2,
-      "retries_max": 2,
-      "retries_exhausted": true,
+      "retries_max": 12,
+      "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#s2",
       "llm_dedicated": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51759806516",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51766366190",
       "anime": "Super Psychic Policeman Chojo",
       "percent": 50,
       "completed_eps": 5,
@@ -302,18 +302,6 @@
   "recommendations": [],
   "active_leases": [
     {
-      "lease_id": "s2:51759806516:59",
-      "series_key": "anilist:200294",
-      "anime": "Super Psychic Policeman Chojo",
-      "server_id": "s2",
-      "server": "s2",
-      "owner_run_id": "51759806516",
-      "run_id": "51759806516",
-      "ep_start": 1,
-      "ep_end": 12,
-      "expires_at": 1798194605.101
-    },
-    {
       "lease_id": "s1:51764628754:60",
       "series_key": "anilist:185116",
       "anime": "GNOSIA",
@@ -330,7 +318,7 @@
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 2,
+      "active_leases": 1,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
@@ -353,7 +341,7 @@
     }
   },
   "actions_taken": [
-    "Đã dọn 25 bản lưu mốc cũ đã bị thay thế (giải phóng 12.3 MB dung lượng cache)."
+    "Đã dọn 50 bản lưu mốc cũ đã bị thay thế (giải phóng 5132.9 MB dung lượng cache)."
   ],
   "audit_log": [
     {
