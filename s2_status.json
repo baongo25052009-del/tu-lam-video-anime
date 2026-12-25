@@ -37,11 +37,10 @@
   "avg_ep_sec": 760.1,
   "eta_sec": 1670,
   "render_started_ts": 1798238877.8,
-  "message": "Đã đọc 60/65 cụm lời cho Tập 11.",
+  "message": "Đã đọc 65/65 cụm lời cho Tập 11.",
   "started_at": "05:42 26/12/2026",
   "updated_at": "06:10 26/12/2026",
   "logs": [
-    "[05:43:42] Đã sẵn sàng nguồn 10/12 tập (đã xong 9 tập từ mốc lưu).",
     "[05:43:44] Đang xác minh nhanh mốc lưu Tập 1 (1/12)...",
     "[05:44:10] Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
     "[05:44:37] Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
@@ -80,7 +79,8 @@
     "[06:07:17] Đã đọc 24/65 cụm lời cho Tập 11.",
     "[06:08:13] Đã đọc 36/65 cụm lời cho Tập 11.",
     "[06:09:30] Đã đọc 48/65 cụm lời cho Tập 11.",
-    "[06:10:32] Đã đọc 60/65 cụm lời cho Tập 11."
+    "[06:10:32] Đã đọc 60/65 cụm lời cho Tập 11.",
+    "[06:10:58] Đã đọc 65/65 cụm lời cho Tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -104,7 +104,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798240232.5,
+  "updated_ts": 1798240258.9,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51859005853:79",
