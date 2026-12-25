@@ -35,7 +35,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798214417.7,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
+  "message": "Đang tự sửa khung lỗi Vision QA tập 10 (vòng 1/2, cụm 1.1, 7.2) và dựng lại Full HD 1080p...",
   "started_at": "22:53 25/12/2026",
   "updated_at": "23:09 25/12/2026",
   "logs": [
@@ -74,7 +74,8 @@
     "[23:07:35] Đã xuất 93/122 cảnh Full HD 1080p của Tập 10.",
     "[23:08:18] Đã xuất 114/122 cảnh Full HD 1080p của Tập 10.",
     "[23:08:34] Đã xuất 122 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[23:09:35] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10..."
+    "[23:09:35] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
+    "[23:09:58] Đang tự sửa khung lỗi Vision QA tập 10 (vòng 1/2, cụm 1.1, 7.2) và dựng lại Full HD 1080p..."
   ],
   "error": "",
   "error_summary": "",
@@ -97,7 +98,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798214975.1,
+  "updated_ts": 1798214998.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51810036279:71",
