@@ -33,11 +33,11 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 94,
+  "percent": 96,
   "avg_ep_sec": 661.7,
   "eta_sec": 120,
   "render_started_ts": 1798214323.1,
-  "message": "Đang viết tiêu đề & mô tả YouTube trung thực, cuốn hút...",
+  "message": "Đang đối soát & đăng 1 bản Riêng tư duy nhất lên YouTube để test (tắt thông báo, không tự công khai)...",
   "started_at": "22:52 25/12/2026",
   "updated_at": "23:15 25/12/2026",
   "logs": [
@@ -79,7 +79,8 @@
     "[23:08:55] Đã xuất 123 cảnh Tập 12. Đang ghép tiếng và đối chiếu hình gốc.",
     "[23:09:34] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
     "[23:11:13] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
-    "[23:15:07] Đang viết tiêu đề & mô tả YouTube trung thực, cuốn hút..."
+    "[23:15:07] Đang viết tiêu đề & mô tả YouTube trung thực, cuốn hút...",
+    "[23:15:14] Đang đối soát & đăng 1 bản Riêng tư duy nhất lên YouTube để test (tắt thông báo, không tự công khai)..."
   ],
   "error": "",
   "error_summary": "",
@@ -105,7 +106,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798215307.3,
+  "updated_ts": 1798215314.5,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51810040020:70",
