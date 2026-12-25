@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "51769145242",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
@@ -38,11 +38,10 @@
   "avg_ep_sec": 1374.5,
   "eta_sec": 4274,
   "render_started_ts": 1798194222.2,
-  "message": "Gemini đang quá tải (503). Chờ 66 giây rồi thử lại một lần trên cùng model.",
+  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 10 — đã dựng 7/12 tập. Giờ sớm nhất có thể thử lại: 18:10:22 25/12/2026.",
   "started_at": "17:18 25/12/2026",
-  "updated_at": "18:06 25/12/2026",
+  "updated_at": "18:07 25/12/2026",
   "logs": [
-    "[17:36:33] Đã xuất 57/102 cảnh Full HD 1080p của tập 6.",
     "[17:37:18] Đã xuất 88/102 cảnh Full HD 1080p của tập 6.",
     "[17:37:36] Đã xuất 102 cảnh tập 6. Đang ghép tiếng và đối chiếu hình gốc.",
     "[17:38:05] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6...",
@@ -81,11 +80,12 @@
     "[18:04:35] Đã tải xong tập 12 (872 MB) — nguồn sẵn sàng 10/12 tập.",
     "[18:04:36] Đang đọc lời thoại & chụp khung hình tập 10 (10/12)...",
     "[18:05:50] AI đang xem cảnh & viết lời kể 5–6 phút tập 10 (10/12)...",
-    "[18:06:06] Gemini đang quá tải (503). Chờ 66 giây rồi thử lại một lần trên cùng model."
+    "[18:06:06] Gemini đang quá tải (503). Chờ 66 giây rồi thử lại một lần trên cùng model.",
+    "[18:07:23] Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 10 — đã dựng 7/12 tập. Giờ sớm nhất có thể thử lại: 18:10:22 25/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 18:10:22 25/12/2026",
+  "error_detail": "Lời kể cần viết lại theo cảnh ở đoạn [21]. Đã giữ bản nháp, chưa duyệt giọng.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -99,7 +99,7 @@
     6,
     8
   ],
-  "updated_ts": 1798196766.9,
+  "updated_ts": 1798196843.6,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51769145242:63",
@@ -232,5 +232,19 @@
       },
       "remake_of_marker": "bff6b8ba7e43f0508efdb"
     }
+  ],
+  "pause_reason": "unverified",
+  "llm_state": "unverified",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {},
+  "llm_key_states": {},
+  "retry_at_ts": 1798197022.6,
+  "retry_at_vn": "18:10:22 25/12/2026",
+  "earliest_retry_at_vn": "18:10:22 25/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    10,
+    11,
+    12
   ]
 }
