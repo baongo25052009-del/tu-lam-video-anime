@@ -37,11 +37,10 @@
   "avg_ep_sec": 1251.7,
   "eta_sec": 1402,
   "render_started_ts": 1798238877.8,
-  "message": "Đã khớp hình với lời 16/32 đoạn của Tập 12.",
+  "message": "Đã khớp hình với lời 20/32 đoạn của Tập 12.",
   "started_at": "05:42 26/12/2026",
   "updated_at": "06:37 26/12/2026",
   "logs": [
-    "[06:03:17] Đã tải xong tập 12 (872 MB) — nguồn sẵn sàng 12/12 tập.",
     "[06:03:18] Đang đọc lời thoại & chụp khung hình Tập 11 (11/12)...",
     "[06:04:41] AI đang xem cảnh & viết lời kể 5–6 phút Tập 11 (11/12)...",
     "[06:04:57] Đang đọc giọng Ngọc Huyền cho Tập 11 (11/12)...",
@@ -80,7 +79,8 @@
     "[06:35:35] Đã khớp hình với lời 4/32 đoạn của Tập 12.",
     "[06:36:12] Đã khớp hình với lời 8/32 đoạn của Tập 12.",
     "[06:36:43] Đã khớp hình với lời 12/32 đoạn của Tập 12.",
-    "[06:37:10] Đã khớp hình với lời 16/32 đoạn của Tập 12."
+    "[06:37:10] Đã khớp hình với lời 16/32 đoạn của Tập 12.",
+    "[06:37:43] Đã khớp hình với lời 20/32 đoạn của Tập 12."
   ],
   "error": "",
   "error_summary": "",
@@ -105,7 +105,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798241830.5,
+  "updated_ts": 1798241863.5,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51859005853:79",
