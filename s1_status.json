@@ -35,7 +35,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798214417.7,
-  "message": "Đã xuất 114/122 cảnh Full HD 1080p của Tập 10.",
+  "message": "Đã xuất 122 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "22:53 25/12/2026",
   "updated_at": "23:08 25/12/2026",
   "logs": [
@@ -72,7 +72,8 @@
     "[23:06:11] Đã xuất 45/122 cảnh Full HD 1080p của Tập 10.",
     "[23:06:55] Đã xuất 70/122 cảnh Full HD 1080p của Tập 10.",
     "[23:07:35] Đã xuất 93/122 cảnh Full HD 1080p của Tập 10.",
-    "[23:08:18] Đã xuất 114/122 cảnh Full HD 1080p của Tập 10."
+    "[23:08:18] Đã xuất 114/122 cảnh Full HD 1080p của Tập 10.",
+    "[23:08:34] Đã xuất 122 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -95,7 +96,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798214898.5,
+  "updated_ts": 1798214914.1,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51810036279:71",
