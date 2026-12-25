@@ -35,11 +35,10 @@
   "avg_ep_sec": 871.7,
   "eta_sec": 5380,
   "render_started_ts": 1798194222.2,
-  "message": "Đã khớp hình với lời 12/22 đoạn của tập 8.",
+  "message": "Đã khớp hình với lời 16/22 đoạn của tập 8.",
   "started_at": "17:18 25/12/2026",
-  "updated_at": "17:57 25/12/2026",
+  "updated_at": "17:58 25/12/2026",
   "logs": [
-    "[17:24:02] AI đang xem cảnh & viết lời kể 5–6 phút tập 6 (6/12)...",
     "[17:24:26] Gemini đang quá tải (503). Chờ 74 giây rồi thử lại một lần trên cùng model.",
     "[17:25:53] Đang đọc giọng Ngọc Huyền cho tập 6 (6/12)...",
     "[17:26:55] Đã đọc 12/45 cụm lời cho tập 6.",
@@ -78,7 +77,8 @@
     "[17:54:44] Đã khớp hình với lời 4/22 đoạn của tập 8.",
     "[17:55:31] Đã khớp hình với lời 8/22 đoạn của tập 8.",
     "[17:56:27] Gemini đang quá tải (503). Chờ 76 giây rồi thử lại một lần trên cùng model.",
-    "[17:57:57] Đã khớp hình với lời 12/22 đoạn của tập 8."
+    "[17:57:57] Đã khớp hình với lời 12/22 đoạn của tập 8.",
+    "[17:58:34] Đã khớp hình với lời 16/22 đoạn của tập 8."
   ],
   "error": "",
   "error_summary": "",
@@ -95,7 +95,7 @@
     5,
     6
   ],
-  "updated_ts": 1798196277.4,
+  "updated_ts": 1798196314.1,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51769145242:63",
