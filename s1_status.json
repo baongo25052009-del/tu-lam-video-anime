@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51741200895",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -26,9 +26,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798181098.0,
-  "message": "Đã xuất 131 cảnh tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
   "started_at": "13:41 25/12/2026",
-  "updated_at": "14:00 25/12/2026",
+  "updated_at": "14:01 25/12/2026",
   "logs": [
     "[13:41:17] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[13:41:18] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -59,7 +59,8 @@
     "[13:59:06] Đã xuất 61/131 cảnh Full HD 1080p của tập 1.",
     "[13:59:46] Đã xuất 87/131 cảnh Full HD 1080p của tập 1.",
     "[14:00:29] Đã xuất 119/131 cảnh Full HD 1080p của tập 1.",
-    "[14:00:44] Đã xuất 131 cảnh tập 1. Đang ghép tiếng và đối chiếu hình gốc."
+    "[14:00:44] Đã xuất 131 cảnh tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[14:01:24] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1..."
   ],
   "error": "",
   "error_summary": "",
@@ -69,7 +70,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798182044.5,
+  "updated_ts": 1798182084.8,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
@@ -83,5 +84,20 @@
   "restored_draft_eps": [
     1
   ],
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 1,
+      "api_calls": 15,
+      "api_successes": 12,
+      "api_failures": 3,
+      "prompt_chars": 162473,
+      "image_count": 39,
+      "image_bytes": 13121610,
+      "response_chars": 38388,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 12
+      }
+    }
+  ]
 }
