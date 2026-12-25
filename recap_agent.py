@@ -1096,6 +1096,22 @@ def _split_wide_beats_layout(beats: list[dict[str, Any]], target_count: int = 22
     return out
 
 
+def _filter_sub_lines_for_clips(sub_lines: str, clips: list[dict[str, Any]], pad_sec: float = 12.0) -> str:
+    """Slice timed subtitle lines to the exact [min_start - pad .. max_end + pad] range of a beat batch."""
+    if not sub_lines or not clips:
+        return sub_lines
+    lo = min(float(c.get("start", 0.0)) for c in clips) - pad_sec
+    hi = max(float(c.get("end", 0.0)) for c in clips) + pad_sec
+    kept = []
+    for ln in sub_lines.splitlines():
+        m = re.match(r"^\s*\[?\s*(\d+(?:\.\d+)?)\s*(?:s|[-–>])", ln)
+        if m:
+            t = float(m.group(1))
+            if lo <= t <= hi:
+                kept.append(ln)
+    return "\n".join(kept) if len(kept) >= 4 else sub_lines
+
+
 def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | None = None):
     """Repair only narration, without regenerating shot ranges, IDs or character metadata."""
     beats = data["beats"]
@@ -1114,10 +1130,11 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
     )
     prompt = (
         f"Lời kể chỉ có {total} từ. {split_note}Viết lại theo đúng thứ tự, tổng 1220–1480 từ, trung bình "
-        f"{per_beat} từ mỗi đoạn, tối đa 85 từ mỗi đoạn. Chỉ bổ sung hành động, nguyên nhân, "
-        "phản ứng và hệ quả có trong ảnh hoặc thoại của đúng khoảng giây. Không lặp, không bình phẩm, "
-        "không bịa. Thiếu căn cứ thì giữ câu cũ. Mỗi id đúng một lần. Chỉ trả JSON "
-        '{"edits":[{"id":1,"text":"..."}]}\n' + json.dumps(rows, ensure_ascii=False) + "\n" + sub_lines)
+        f"{per_beat} từ mỗi đoạn, tối đa 85 từ mỗi đoạn. BẮT BUỘC mở rộng rõ rệt từng đoạn ngắn bằng hành động, "
+        "cử chỉ, nguyên nhân, phản ứng và hệ quả có thật trong ảnh hoặc thoại của đúng khoảng clips. "
+        "Không chép lại nguyên văn câu cũ, không lặp ý, không bình phẩm, không bịa ngoài nguồn. "
+        'Mỗi id đúng một lần. Chỉ trả JSON {"edits":[{"id":1,"text":"..."}]}\n'
+        + json.dumps(rows, ensure_ascii=False) + "\n" + sub_lines)
     result, _ = router.generate_json(prompt, system=STORY_RULES, images=images, high_iq=True)
     edits = result.get("edits") if isinstance(result, dict) else None
     valid_shape = (
@@ -1140,56 +1157,75 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
             if draft_path is not None:
                 _save_storyboard(draft_path, data)
             return
-        # Save genuine partial progress and run ONE tiny targeted micro-pass if within 160 words of 1000
-        if uniq_ok and max_w <= 85 and not v_flags and total < new_total < 1000:
-            if draft_path is not None:
-                _save_storyboard(draft_path, dict(data, beats=updated))
-            if new_total >= 840 and len(updated) >= 18:
-                need = max(60, 1120 - new_total)
-                short_idxs = sorted(
-                    range(len(updated)),
-                    key=lambda idx: len(updated[idx]["text"].split()),
-                )[:6]
-                short_rows = [
-                    dict(id=idx + 1, text=updated[idx]["text"], clips=updated[idx]["clips"])
-                    for idx in short_idxs
+        # When single-shot Flash-Lite output stays short (e.g. 679 or 940 words across 22 beats),
+        # expand short beats in focused 6-beat chunks (~400 words/call) with exact clip-window dialogue!
+        if uniq_ok and max_w <= 85 and not v_flags and new_total < 1000 and len(updated) >= 18:
+            patched = list(updated)
+            if draft_path is not None and new_total >= total:
+                _save_storyboard(draft_path, dict(data, beats=patched))
+            short_idxs = sorted(
+                [idx for idx in range(len(patched)) if len(patched[idx]["text"].split()) < 58],
+                key=lambda idx: len(patched[idx]["text"].split()),
+            )
+            chunk_size = 6
+            for c_start in range(0, min(len(short_idxs), 24), chunk_size):
+                cur_total = sum(len(b["text"].split()) for b in patched)
+                if cur_total >= 1020:
+                    break
+                batch_idxs = sorted(short_idxs[c_start:c_start + chunk_size])
+                batch_rows = [
+                    dict(id=idx + 1, text=patched[idx]["text"], clips=patched[idx]["clips"])
+                    for idx in batch_idxs
                 ]
-                micro_prompt = (
-                    f"Toàn tập đang có {new_total} từ (cần thêm khoảng {need} từ để đạt 1100–1350 từ). "
-                    f"Chỉ mở rộng {len(short_rows)} đoạn ngắn sau đây (mỗi đoạn lên 60–80 từ, tối đa 85 từ) "
-                    "bằng hành động, biểu cảm và hệ quả thật trong ảnh/thoại của đúng khoảng clips. "
-                    "Không lặp đoạn khác, không bình phẩm, không bịa. Chỉ trả JSON "
+                batch_clips = [c for idx in batch_idxs for c in (patched[idx].get("clips") or [])]
+                local_subs = _filter_sub_lines_for_clips(sub_lines, batch_clips)
+                need_each = min(74, max(58, round((1220 - cur_total) / max(1, len(batch_rows)) + sum(len(patched[i]["text"].split()) for i in batch_idxs) / max(1, len(batch_rows)))))
+                chunk_prompt = (
+                    f"Toàn tập hiện mới có {cur_total} từ (cần đạt 1100–1380 từ cho 5–6 phút). "
+                    f"Hãy viết mở rộng CHỈ {len(batch_rows)} đoạn sau đây lên khoảng {need_each}–80 từ mỗi đoạn "
+                    f"(tối đa 85 từ/đoạn, BẮT BUỘC dài hơn câu cũ ít nhất +20 từ). "
+                    "Kể cụ thể hành động, biểu cảm, lời nói chính và hệ quả có thật trong đúng khoảng clips dưới đây. "
+                    "Không lặp đoạn khác, không bình phẩm, không bịa ngoài nguồn. Chỉ trả JSON "
                     '{"edits":[{"id":...,"text":"..."}]}\n'
-                    + json.dumps(short_rows, ensure_ascii=False) + "\n" + sub_lines
+                    + json.dumps(batch_rows, ensure_ascii=False) + "\n" + local_subs
                 )
-                m_res, _ = router.generate_json(micro_prompt, system=STORY_RULES, images=images, high_iq=True)
+                m_res, _ = router.generate_json(chunk_prompt, system=STORY_RULES, images=images, high_iq=True)
                 m_edits = m_res.get("edits") if isinstance(m_res, dict) else None
-                want_ids = {idx + 1 for idx in short_idxs}
+                want_ids = {idx + 1 for idx in batch_idxs}
                 if isinstance(m_edits, list):
-                    patched = list(updated)
                     applied = 0
+                    trial = list(patched)
                     for me in m_edits:
                         if not isinstance(me, dict) or not isinstance(me.get("text"), str):
                             continue
                         mid = _strict_edit_id(me.get("id"))
                         if mid in want_ids:
                             nt = _soften_sensitive_vi(" ".join(me["text"].split()))
-                            if nt and 1 <= len(nt.split()) <= 85:
-                                patched[mid - 1] = dict(patched[mid - 1], text=nt)
+                            if nt and 1 <= len(nt.split()) <= 85 and not _voice_problem(nt):
+                                trial[mid - 1] = dict(trial[mid - 1], text=nt)
                                 applied += 1
-                    p_texts = [b["text"] for b in patched]
-                    p_total = sum(len(t.split()) for t in p_texts)
-                    if (applied > 0 and 1000 <= p_total <= 1750
-                            and len(set(p_texts)) == len(p_texts)
-                            and not _voice_flags(dict(data, beats=patched))):
-                        data["beats"] = patched
+                    t_texts = [b["text"] for b in trial]
+                    t_total = sum(len(t.split()) for t in t_texts)
+                    if applied > 0 and t_total > cur_total and len(set(t_texts)) == len(t_texts):
+                        patched = trial
                         if draft_path is not None:
-                            _save_storyboard(draft_path, data)
-                        return
-                    print(f"[SB_LEN_MICRO_REJECT] applied={applied} total={p_total}", flush=True)
-            total = new_total
+                            _save_storyboard(draft_path, dict(data, beats=patched))
+                        print(f"[SB_LEN_CHUNK] Mở rộng +{t_total - cur_total} từ -> {t_total} từ ({applied}/{len(batch_rows)} đoạn).", flush=True)
+                    else:
+                        print(f"[SB_LEN_CHUNK_SKIP] applied={applied} total={t_total} cur={cur_total}", flush=True)
+            p_texts = [b["text"] for b in patched]
+            p_total = sum(len(t.split()) for t in p_texts)
+            if (1000 <= p_total <= 1750
+                    and len(set(p_texts)) == len(p_texts)
+                    and all(1 <= len(t.split()) <= 85 for t in p_texts)
+                    and not _voice_flags(dict(data, beats=patched))):
+                data["beats"] = patched
+                if draft_path is not None:
+                    _save_storyboard(draft_path, data)
+                return
+            total = p_total
         print(
-            f"[SB_LEN_REJECT] total={new_total} max_w={max_w} uniq={uniq_ok} voice_flags={len(v_flags)} beats={len(updated)}",
+            f"[SB_LEN_REJECT] total={total} max_w={max_w} uniq={uniq_ok} voice_flags={len(v_flags)} beats={len(updated)}",
             flush=True,
         )
     else:

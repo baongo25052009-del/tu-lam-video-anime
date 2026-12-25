@@ -2681,7 +2681,7 @@
       if (Array.isArray(missingEps) && missingEps.length) {
         parts.push(`<span style="color:var(--warn-ink)">Thiếu nguồn: <strong>Tập ${esc(missingEps.join(", "))}</strong></span>`);
       } else if (sourceVerified === true && wantCnt > 0 && foundCnt > 0 && foundCnt < wantCnt) {
-        parts.push(`<span style="color:var(--warn-ink)">Thiếu nguồn: <strong>${wantCnt - foundCnt} tập (chưa rõ số)</strong></span>`);
+        parts.push(`<span>Tải cuốn chiếu: <strong>chờ tải ${wantCnt - foundCnt} tập kế tiếp</strong></span>`);
       }
       const ph = String(phase || "").toLowerCase();
       if (currentEp > 0 && (foundCnt > 0 || ph === "verifying_cache" || ph === "migrating_1080p")) {

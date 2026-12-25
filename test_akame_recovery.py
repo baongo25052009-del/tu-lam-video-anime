@@ -1521,14 +1521,19 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
                 {"name": "gemini:test#k1", "fn": lambda s, p, i, j, t=15: '{"trái":"màu đỏ.","phải":"den"}'},
                 vision=True,
             )
+            ok_list = llm._probe_response(
+                {"name": "gemini:test#s2", "fn": lambda s, p, i, j, t=15: '[{"trai":"đỏ","phai":"đen"}]'},
+                vision=True,
+            )
             bad = llm._probe_response(
                 {"name": "gemini:test#k1", "fn": lambda s, p, i, j, t=15: '{"trai":"vàng","phai":"trắng"}'},
                 vision=True,
             )
         self.assertTrue(ok)
+        self.assertTrue(ok_list)
         self.assertFalse(bad)
 
-    def test_ensure_story_length_splits_15_beats_and_runs_micro_pass_near_1000(self):
+    def test_ensure_story_length_splits_15_beats_and_runs_batched_chunks_on_short_reply(self):
         import recap_agent as ra
         # Case 1: 15-beat 540-word draft (Chojo Ep 3 / Chitose Ep 9 repro) -> auto-splits wide clips to 22 beats
         beats15 = [dict(text=" ".join(f"w{i}_{j}" for j in range(36)) + ".", clips=[dict(start=i*70+10, end=i*70+60)]) for i in range(15)]
@@ -1543,16 +1548,18 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
         self.assertGreaterEqual(sum(len(b["text"].split()) for b in data15["beats"]), 1200)
         self.assertNotIn("trung bình 88", model1.generate_json.call_args.args[0])
 
-        # Case 2: 20-beat draft expanding to 940 words -> micro-pass tops up 6 shortest beats past 1000!
-        beats20 = [dict(text=f"Câu ngắn {i}.", clips=[dict(start=i*50+10, end=i*50+40)]) for i in range(20)]
-        data20 = dict(beats=beats20)
-        first_edits = [dict(id=i+1, text=" ".join(f"a{i}_{j}" for j in range(47)) + ".") for i in range(20)]  # 940 words
-        micro_edits = [dict(id=i+1, text=" ".join(f"b{i}_{j}" for j in range(72)) + ".") for i in range(6)]    # +150 words -> 1090
+        # Case 2: Exact Chojo #51728727824 repro: 22 beats at 679 words where Call 1 echoes 679 words unchanged ->
+        # batched 6-beat chunks cleanly expand 679 -> 1,100+ words!
+        beats22 = [dict(text=" ".join(f"c{i}_{j}" for j in range(31)) + ".", clips=[dict(start=i*50+10, end=i*50+45)]) for i in range(22)]
+        data22 = dict(beats=beats22)
+        echo_edits = [dict(id=i+1, text=beats22[i]["text"]) for i in range(22)]
+        chunk1 = [dict(id=i+1, text=" ".join(f"e1_{i}_{j}" for j in range(70)) + ".") for i in range(0, 6)]
+        chunk2 = [dict(id=i+1, text=" ".join(f"e2_{i}_{j}" for j in range(70)) + ".") for i in range(6, 12)]
         model2 = unittest.mock.Mock()
-        model2.generate_json.side_effect = [({"edits": first_edits}, "fixture"), ({"edits": micro_edits}, "fixture")]
-        ra._ensure_story_length(model2, data20, "thoại", [])
-        self.assertGreaterEqual(sum(len(b["text"].split()) for b in data20["beats"]), 1050)
-        self.assertEqual(model2.generate_json.call_count, 2)
+        model2.generate_json.side_effect = [({"edits": echo_edits}, "fixture"), ({"edits": chunk1}, "fixture"), ({"edits": chunk2}, "fixture")]
+        ra._ensure_story_length(model2, data22, "[10.0s] Thoại gốc\n[500.0s] Thoại tiếp", [])
+        self.assertGreaterEqual(sum(len(b["text"].split()) for b in data22["beats"]), 1100)
+        self.assertEqual(model2.generate_json.call_count, 3)
 
     def test_build_accurate_sheet_skips_unreadable_eof_frame_without_filenotfound(self):
         import recap_agent as ra

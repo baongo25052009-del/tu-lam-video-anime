@@ -507,7 +507,10 @@ def _probe_response(entry: dict[str, Any], vision: bool) -> bool:
                           '"phai":"màu nửa phải"}. Chỉ dùng tên màu đỏ, vàng, trắng hoặc đen.',
                           [img], True, 15)
     data = _extract_json(out)
+    if isinstance(data, list) and len(data) == 1 and isinstance(data[0], dict):
+        data = data[0]
     if not isinstance(data, dict):
+        print(f"[LLM_PROBE_MISMATCH] {entry.get('name', 'unknown')}: non_dict={type(data).__name__}", flush=True)
         return False
     got_l = norm_colour(data.get("trai") if "trai" in data else data.get("trái", ""))
     got_r = norm_colour(data.get("phai") if "phai" in data else data.get("phải", ""))
@@ -1126,7 +1129,10 @@ class FreeLLMRouter:
             if probe_all_slots and slot in verified_slots:
                 continue
             try:
-                if _probe_response(entry, need_vision):
+                probe_ok = _probe_response(entry, need_vision)
+                if not probe_ok and probe_all_slots:
+                    probe_ok = _probe_response(entry, need_vision)
+                if probe_ok:
                     if need_vision and not self._verified_vision:
                         self._verified_vision = name
                     self.quota.record_success(name, key_fp=kfp)
