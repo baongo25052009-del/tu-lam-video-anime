@@ -36,11 +36,10 @@
   "avg_ep_sec": 1288.3,
   "eta_sec": 16898,
   "render_started_ts": 1798227115.5,
-  "message": "Đã đọc 60/69 cụm lời cho Tập 9.",
+  "message": "Đã đọc 69/69 cụm lời cho Tập 9.",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "04:34 26/12/2026",
+  "updated_at": "04:35 26/12/2026",
   "logs": [
-    "[03:51:33] Đang tự sửa khung lỗi Vision QA tập 7 (vòng 1/2, cụm 13.3) và dựng lại Full HD 1080p...",
     "[03:51:38] Đang dựng lại tập 7 sau sửa Vision QA (vòng 1/2): 1/107 cảnh.",
     "[03:54:31] Đang dựng lại tập 7 sau sửa Vision QA (vòng 1/2): 107/107 cảnh.",
     "[03:56:43] Đang đọc lời thoại & chụp khung hình Tập 8 (8/21)...",
@@ -79,7 +78,8 @@
     "[04:31:23] Đã đọc 24/69 cụm lời cho Tập 9.",
     "[04:32:31] Đã đọc 36/69 cụm lời cho Tập 9.",
     "[04:33:21] Đã đọc 48/69 cụm lời cho Tập 9.",
-    "[04:34:29] Đã đọc 60/69 cụm lời cho Tập 9."
+    "[04:34:29] Đã đọc 60/69 cụm lời cho Tập 9.",
+    "[04:35:14] Đã đọc 69/69 cụm lời cho Tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -101,7 +101,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798234469.1,
+  "updated_ts": 1798234514.5,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51835532941:77",
