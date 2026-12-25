@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51741200895",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 4,
   "completed_eps": 3,
   "verified_cached_eps": 0,
@@ -29,11 +29,10 @@
   "avg_ep_sec": 1030.2,
   "eta_sec": 18693,
   "render_started_ts": 1798181098.0,
-  "message": "Đã xuất 107 cảnh tập 4. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4...",
   "started_at": "13:41 25/12/2026",
-  "updated_at": "15:15 25/12/2026",
+  "updated_at": "15:16 25/12/2026",
   "logs": [
-    "[14:42:40] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
     "[14:43:55] Đã khớp hình với lời 4/19 đoạn của tập 3.",
     "[14:44:59] Đã khớp hình với lời 8/19 đoạn của tập 3.",
     "[14:46:06] Đã khớp hình với lời 12/19 đoạn của tập 3.",
@@ -72,7 +71,8 @@
     "[15:13:46] Đã xuất 52/107 cảnh Full HD 1080p của tập 4.",
     "[15:14:28] Đã xuất 73/107 cảnh Full HD 1080p của tập 4.",
     "[15:15:09] Đã xuất 98/107 cảnh Full HD 1080p của tập 4.",
-    "[15:15:27] Đã xuất 107 cảnh tập 4. Đang ghép tiếng và đối chiếu hình gốc."
+    "[15:15:27] Đã xuất 107 cảnh tập 4. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[15:16:32] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4..."
   ],
   "error": "",
   "error_summary": "",
@@ -86,7 +86,7 @@
     2,
     3
   ],
-  "updated_ts": 1798186527.7,
+  "updated_ts": 1798186592.9,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
@@ -139,6 +139,19 @@
       "response_chars": 53168,
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#k1": 23
+      }
+    },
+    {
+      "ep": 4,
+      "api_calls": 33,
+      "api_successes": 29,
+      "api_failures": 4,
+      "prompt_chars": 262481,
+      "image_count": 73,
+      "image_bytes": 14386672,
+      "response_chars": 62915,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 29
       }
     }
   ],
