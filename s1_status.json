@@ -35,11 +35,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798214417.7,
-  "message": "Đang dựng lại tập 10 sau sửa Vision QA (vòng 2/2): 1/120 cảnh.",
+  "message": "Đang dựng lại tập 10 sau sửa Vision QA (vòng 2/2): 120/120 cảnh.",
   "started_at": "22:53 25/12/2026",
-  "updated_at": "23:15 25/12/2026",
+  "updated_at": "23:18 25/12/2026",
   "logs": [
-    "[22:53:16] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
     "[22:53:20] Đang tải cuốn chiếu 1 tập (Tập 10) — đã có 9 tập từ mốc lưu...",
     "[22:57:09] Đã tải xong tập 10 (489 MB) — nguồn sẵn sàng 10/21 tập.",
     "[22:57:10] Đã sẵn sàng nguồn 10/21 tập (đã xong 9 tập từ mốc lưu).",
@@ -78,7 +77,8 @@
     "[23:10:02] Đang dựng lại tập 10 sau sửa Vision QA (vòng 1/2): 1/120 cảnh.",
     "[23:13:48] Đang dựng lại tập 10 sau sửa Vision QA (vòng 1/2): 120/120 cảnh.",
     "[23:15:05] Đang tự sửa khung lỗi Vision QA tập 10 (vòng 2/2, cụm 18.2) và dựng lại Full HD 1080p...",
-    "[23:15:08] Đang dựng lại tập 10 sau sửa Vision QA (vòng 2/2): 1/120 cảnh."
+    "[23:15:08] Đang dựng lại tập 10 sau sửa Vision QA (vòng 2/2): 1/120 cảnh.",
+    "[23:18:55] Đang dựng lại tập 10 sau sửa Vision QA (vòng 2/2): 120/120 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -101,7 +101,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798215308.8,
+  "updated_ts": 1798215535.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51810036279:71",
