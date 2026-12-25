@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "18:07 25/12/2026",
+  "updated_at": "18:33 25/12/2026",
   "runs": {
     "50975510344:1": {
       "run_id": "50975510344",
@@ -896,6 +896,28 @@
       "updated_ts": 1798196855.0,
       "checkpoint_verified": true,
       "artifact_verified": false
+    },
+    "51769142315:1": {
+      "run_id": "51769142315",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "GNOSIA",
+      "publish_mode": "private",
+      "outcome": "error",
+      "summary": "Đã dừng ở bước Tự kiểm tra lại video vì bộ phim này đang có máy khác giữ chỗ xử lý (chống trùng lặp).",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "total_eps": 21,
+      "updated_at_vn": "18:33 25/12/2026",
+      "updated_ts": 1798198404.0,
+      "checkpoint_verified": false
     }
   }
 }
