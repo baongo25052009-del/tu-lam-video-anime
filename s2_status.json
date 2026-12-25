@@ -32,12 +32,12 @@
   "downloaded_eps": 12,
   "series_total_eps": 12,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 76,
   "avg_ep_sec": 1131.3,
   "eta_sec": 3544,
   "render_started_ts": 1798226640.0,
-  "message": "Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 10 — đã dựng 9/12 tập. Giờ sớm nhất có thể thử lại: 05:41:14 26/12/2026.",
+  "message": "Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 10 — đã dựng 9/12 tập. Giờ sớm nhất có thể thử lại: 05:41:14 26/12/2026. • Mốc lưu — Đã xác nhận lưu 9 tập hoàn chỉnh trên máy chủ.",
   "started_at": "02:21 26/12/2026",
   "updated_at": "05:36 26/12/2026",
   "logs": [
@@ -103,7 +103,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798238175.9,
+  "updated_ts": 1798238188.9,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51835536826:76",
@@ -225,7 +225,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "draft_local_ready": true,
   "episode_metrics": [
     {
@@ -371,5 +371,8 @@
     10,
     11,
     12
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
