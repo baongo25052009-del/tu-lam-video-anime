@@ -37,11 +37,10 @@
   "avg_ep_sec": 890.9,
   "eta_sec": 1932,
   "render_started_ts": 1798206524.8,
-  "message": "Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/26 đoạn của tập 11.",
   "started_at": "20:39 25/12/2026",
-  "updated_at": "21:12 25/12/2026",
+  "updated_at": "21:14 25/12/2026",
   "logs": [
-    "[20:46:30] Đang xác minh mốc lưu tập 7 bằng ffprobe (7/12)...",
     "[20:47:10] Đang xác minh mốc lưu tập 8 bằng ffprobe (8/12)...",
     "[20:47:57] Đang xác minh mốc lưu tập 9 bằng ffprobe (9/12)...",
     "[20:48:44] Đang đọc lời thoại & chụp khung hình tập 10 (10/12)...",
@@ -80,7 +79,8 @@
     "[21:10:40] Đã đọc 36/58 cụm lời cho tập 11.",
     "[21:11:22] Đã đọc 48/58 cụm lời cho tập 11.",
     "[21:11:53] Đã đọc 58/58 cụm lời cho tập 11.",
-    "[21:12:01] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời."
+    "[21:12:01] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
+    "[21:14:50] Đã khớp hình với lời 4/26 đoạn của tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -101,7 +101,7 @@
     9,
     10
   ],
-  "updated_ts": 1798207921.8,
+  "updated_ts": 1798208090.1,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51793632699:67",
