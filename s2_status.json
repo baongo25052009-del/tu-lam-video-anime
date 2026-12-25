@@ -31,7 +31,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798194222.2,
-  "message": "Đã khớp hình với lời 18/18 đoạn của tập 6.",
+  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 6 (6/12)...",
   "started_at": "17:18 25/12/2026",
   "updated_at": "17:35 25/12/2026",
   "logs": [
@@ -59,7 +59,8 @@
     "[17:32:18] Đã khớp hình với lời 12/18 đoạn của tập 6.",
     "[17:32:51] Đã khớp hình với lời 16/18 đoạn của tập 6.",
     "[17:33:11] Gemini đang quá tải (503). Chờ 75 giây rồi thử lại một lần trên cùng model.",
-    "[17:35:03] Đã khớp hình với lời 18/18 đoạn của tập 6."
+    "[17:35:03] Đã khớp hình với lời 18/18 đoạn của tập 6.",
+    "[17:35:09] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 6 (6/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -75,7 +76,7 @@
     4,
     5
   ],
-  "updated_ts": 1798194903.5,
+  "updated_ts": 1798194909.6,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51769145242:63",
