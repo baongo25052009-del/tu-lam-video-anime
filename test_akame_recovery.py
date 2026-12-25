@@ -1819,5 +1819,28 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
             for c in timed_sb["beats"][0]["clips"]:
                 self.assertFalse(c["start"] < 4.4 and c["end"] > 3.1, timed_sb["beats"][0]["clips"])
 
+    def test_ai_vision_qa_reinspects_watermark_only_fp_never_overrides_real_defect(self):
+        from unittest import mock
+        import recap_agent as ra
+        grids = [Path(__file__), Path(__file__)]
+        router = mock.MagicMock()
+        router.status.return_value = {"configured": True}
+        # 1) Pure watermark-only complaints -> triggers 1 independent re-inspection and passes if re-inspection returns checked=32 passed=True
+        wm_fp = {"passed": False, "issues": [{"ts": "00:02", "reason": "Có logo/watermark 'akame review' nhỏ ở góc"}]}
+        clean = {"passed": True, "checked": 32, "issues": []}
+        router.generate_json.side_effect = [(wm_fp, "mock"), (clean, "mock")]
+        r1 = ra.ai_vision_qa(router, grids, 4)
+        self.assertTrue(r1["passed"])
+        self.assertEqual(router.generate_json.call_count, 2)
+
+        # 2) Real defect mixed with watermark -> NEVER re-inspects away a real black frame!
+        router.generate_json.reset_mock()
+        real_bad = {"passed": False, "issues": [{"ts": "03:12", "reason": "Màn hình tối đen kịt và watermark akame review"}]}
+        router.generate_json.side_effect = [(real_bad, "mock")]
+        r2 = ra.ai_vision_qa(router, grids, 4)
+        self.assertFalse(r2["passed"])
+        self.assertEqual(router.generate_json.call_count, 1)
+
+
 
 

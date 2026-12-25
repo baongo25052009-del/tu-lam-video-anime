@@ -1163,56 +1163,60 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
             patched = list(updated)
             if draft_path is not None and new_total >= total:
                 _save_storyboard(draft_path, dict(data, beats=patched))
-            short_idxs = sorted(
-                [idx for idx in range(len(patched)) if len(patched[idx]["text"].split()) < 58],
-                key=lambda idx: len(patched[idx]["text"].split()),
-            )
             chunk_size = 6
-            for c_start in range(0, min(len(short_idxs), 24), chunk_size):
-                cur_total = sum(len(b["text"].split()) for b in patched)
-                if cur_total >= 1020:
+            for expand_pass, word_cap in enumerate((58, 68)):
+                if sum(len(b["text"].split()) for b in patched) >= 1020:
                     break
-                batch_idxs = sorted(short_idxs[c_start:c_start + chunk_size])
-                batch_rows = [
-                    dict(id=idx + 1, text=patched[idx]["text"], clips=patched[idx]["clips"])
-                    for idx in batch_idxs
-                ]
-                batch_clips = [c for idx in batch_idxs for c in (patched[idx].get("clips") or [])]
-                local_subs = _filter_sub_lines_for_clips(sub_lines, batch_clips)
-                need_each = min(74, max(58, round((1220 - cur_total) / max(1, len(batch_rows)) + sum(len(patched[i]["text"].split()) for i in batch_idxs) / max(1, len(batch_rows)))))
-                chunk_prompt = (
-                    f"Toàn tập hiện mới có {cur_total} từ (cần đạt 1100–1380 từ cho 5–6 phút). "
-                    f"Hãy viết mở rộng CHỈ {len(batch_rows)} đoạn sau đây lên khoảng {need_each}–80 từ mỗi đoạn "
-                    f"(tối đa 85 từ/đoạn, BẮT BUỘC dài hơn câu cũ ít nhất +20 từ). "
-                    "Kể cụ thể hành động, biểu cảm, lời nói chính và hệ quả có thật trong đúng khoảng clips dưới đây. "
-                    "Không lặp đoạn khác, không bình phẩm, không bịa ngoài nguồn. Chỉ trả JSON "
-                    '{"edits":[{"id":...,"text":"..."}]}\n'
-                    + json.dumps(batch_rows, ensure_ascii=False) + "\n" + local_subs
+                short_idxs = sorted(
+                    [idx for idx in range(len(patched)) if len(patched[idx]["text"].split()) < word_cap],
+                    key=lambda idx: len(patched[idx]["text"].split()),
                 )
-                m_res, _ = router.generate_json(chunk_prompt, system=STORY_RULES, images=images, high_iq=True)
-                m_edits = m_res.get("edits") if isinstance(m_res, dict) else None
-                want_ids = {idx + 1 for idx in batch_idxs}
-                if isinstance(m_edits, list):
-                    applied = 0
-                    trial = list(patched)
-                    for me in m_edits:
-                        if not isinstance(me, dict) or not isinstance(me.get("text"), str):
-                            continue
-                        mid = _strict_edit_id(me.get("id"))
-                        if mid in want_ids:
-                            nt = _soften_sensitive_vi(" ".join(me["text"].split()))
-                            if nt and 1 <= len(nt.split()) <= 85 and not _voice_problem(nt):
-                                trial[mid - 1] = dict(trial[mid - 1], text=nt)
-                                applied += 1
-                    t_texts = [b["text"] for b in trial]
-                    t_total = sum(len(t.split()) for t in t_texts)
-                    if applied > 0 and t_total > cur_total and len(set(t_texts)) == len(t_texts):
-                        patched = trial
-                        if draft_path is not None:
-                            _save_storyboard(draft_path, dict(data, beats=patched))
-                        print(f"[SB_LEN_CHUNK] Mở rộng +{t_total - cur_total} từ -> {t_total} từ ({applied}/{len(batch_rows)} đoạn).", flush=True)
-                    else:
-                        print(f"[SB_LEN_CHUNK_SKIP] applied={applied} total={t_total} cur={cur_total}", flush=True)
+                max_beats_pass = 24 if expand_pass == 0 else 12
+                for c_start in range(0, min(len(short_idxs), max_beats_pass), chunk_size):
+                    cur_total = sum(len(b["text"].split()) for b in patched)
+                    if cur_total >= 1020:
+                        break
+                    batch_idxs = sorted(short_idxs[c_start:c_start + chunk_size])
+                    batch_rows = [
+                        dict(id=idx + 1, text=patched[idx]["text"], clips=patched[idx]["clips"])
+                        for idx in batch_idxs
+                    ]
+                    batch_clips = [c for idx in batch_idxs for c in (patched[idx].get("clips") or [])]
+                    local_subs = _filter_sub_lines_for_clips(sub_lines, batch_clips)
+                    need_each = min(74, max(58, round((1220 - cur_total) / max(1, len(batch_rows)) + sum(len(patched[i]["text"].split()) for i in batch_idxs) / max(1, len(batch_rows)))))
+                    chunk_prompt = (
+                        f"Toàn tập hiện mới có {cur_total} từ (cần đạt 1100–1380 từ cho 5–6 phút). "
+                        f"Hãy viết mở rộng CHỈ {len(batch_rows)} đoạn sau đây lên khoảng {need_each}–80 từ mỗi đoạn "
+                        f"(tối đa 85 từ/đoạn, BẮT BUỘC dài hơn câu cũ ít nhất +20 từ). "
+                        "Kể cụ thể hành động, biểu cảm, lời nói chính và hệ quả có thật trong đúng khoảng clips dưới đây. "
+                        "Không lặp đoạn khác, không bình phẩm, không bịa ngoài nguồn. Chỉ trả JSON "
+                        '{"edits":[{"id":...,"text":"..."}]}\n'
+                        + json.dumps(batch_rows, ensure_ascii=False) + "\n" + local_subs
+                    )
+                    m_res, _ = router.generate_json(chunk_prompt, system=STORY_RULES, images=images, high_iq=True)
+                    m_edits = m_res.get("edits") if isinstance(m_res, dict) else None
+                    want_ids = {idx + 1 for idx in batch_idxs}
+                    if isinstance(m_edits, list):
+                        applied = 0
+                        trial = list(patched)
+                        for me in m_edits:
+                            if not isinstance(me, dict) or not isinstance(me.get("text"), str):
+                                continue
+                            mid = _strict_edit_id(me.get("id"))
+                            if mid in want_ids:
+                                nt = _soften_sensitive_vi(" ".join(me["text"].split()))
+                                if nt and 1 <= len(nt.split()) <= 85 and not _voice_problem(nt):
+                                    trial[mid - 1] = dict(trial[mid - 1], text=nt)
+                                    applied += 1
+                        t_texts = [b["text"] for b in trial]
+                        t_total = sum(len(t.split()) for t in t_texts)
+                        if applied > 0 and t_total > cur_total and len(set(t_texts)) == len(t_texts):
+                            patched = trial
+                            if draft_path is not None:
+                                _save_storyboard(draft_path, dict(data, beats=patched))
+                            print(f"[SB_LEN_CHUNK] Mở rộng +{t_total - cur_total} từ -> {t_total} từ ({applied}/{len(batch_rows)} đoạn).", flush=True)
+                        else:
+                            print(f"[SB_LEN_CHUNK_SKIP] applied={applied} total={t_total} cur={cur_total}", flush=True)
             p_texts = [b["text"] for b in patched]
             p_total = sum(len(t.split()) for t in p_texts)
             if (1000 <= p_total <= 1750
@@ -1602,13 +1606,35 @@ def ai_vision_qa(router: FreeLLMRouter, grids: list[Path], ep_num: int) -> dict[
             return {"passed": False, "status": "error", "error": "Vision QA trả định dạng không hợp lệ", "issues": []}
         if type(res.get("passed")) is not bool or not isinstance(res.get("issues"), list):
             return {"passed": False, "status": "error", "error": "Thiếu kết quả kiểm tra hình", "issues": []}
-        # Reinspect only clearly misfiled clean rows, never override a reported defect.
-        if (len(grids) == 2 and len(res["issues"]) == 32 and all(
+        def _is_watermark_only_fp(row: Any) -> bool:
+            if not isinstance(row, dict):
+                return False
+            low = str(row.get("reason") or "").strip().casefold()
+            has_wm = any(k in low for k in ("akame review", "watermark", "dấu kênh", "nhãn giờ"))
+            has_real = any(k in low for k in (
+                "đen", "nhòe", "vỡ", "lặp", "phụ đề", "sub", "khỏa thân", "tình dục", "gợi dục",
+                "op", "ed", "credit", "chữ nhật", "chữ hàn", "blur", "black",
+            ))
+            return has_wm and not has_real
+
+        # Reinspect only clearly misfiled clean/watermark-only rows, never override a real reported defect.
+        all_ok_rows = (
+            len(grids) == 2 and len(res["issues"]) == 32 and all(
                 isinstance(row, dict) and str(row.get("reason", "")).strip().casefold()
                 in {"ok", "pass", "passed", "đạt", "không lỗi", "không có lỗi"}
-                for row in res["issues"])):
-            review, _ = router.generate_json(prompt + " Xác minh lại độc lập từng ô. "
-                "Thêm trường checked bằng số ô thực sự đã xem.", images=grids, high_iq=True)
+                for row in res["issues"]
+            )
+        )
+        all_wm_rows = bool(res["issues"]) and all(_is_watermark_only_fp(row) for row in res["issues"])
+        if all_ok_rows or all_wm_rows:
+            extra_warn = (
+                " LƯU Ý: Dấu kênh nhỏ 'akame review' ở góc và nhãn giờ vàng là hợp lệ của chủ kênh, KHÔNG PHẢI lỗi! "
+                if all_wm_rows else " "
+            )
+            review, _ = router.generate_json(
+                prompt + extra_warn + "Xác minh lại độc lập từng ô. Thêm trường checked bằng số ô thực sự đã xem.",
+                images=grids, high_iq=True,
+            )
             if (isinstance(review, dict) and review.get("checked") == 32
                     and type(review.get("passed")) is bool and isinstance(review.get("issues"), list)):
                 res = review
@@ -1886,7 +1912,7 @@ def repair_vision_rejected_beats(
         if m_ts:
             bad_secs.append(int(m_ts.group(1)) * 60.0 + int(m_ts.group(2)))
     bad_secs = sorted(set(bad_secs))
-    if not bad_secs:
+    if not bad_secs or len(bad_secs) > 10:
         return []
 
     trial_sb = json.loads(json.dumps(timed_sb, ensure_ascii=False))

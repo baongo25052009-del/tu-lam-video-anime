@@ -1,5 +1,5 @@
 name: Agent Tự Kiểm Tra & Sửa Lỗi 24/7
-run-name: "Agent Tự Sửa Lỗi · ${{ github.event_name == 'workflow_run' && 'Phản ứng sau lượt chạy' || (github.event_name == 'workflow_dispatch' && 'Quét & sửa lỗi theo yêu cầu' || 'Khám sức khỏe định kỳ 1h') }}"
+run-name: "Agent Tự Sửa Lỗi · ${{ github.event_name == 'workflow_run' && 'Phản ứng sau lượt chạy' || (github.event_name == 'workflow_dispatch' && 'Quét & sửa lỗi theo yêu cầu' || 'Khám sức khỏe định kỳ 20p') }}"
 
 on:
   workflow_run:
@@ -8,7 +8,7 @@ on:
       - "Tự Động Làm Video Anime 24/7"
     types: [completed]
   schedule:
-    - cron: "17 * * * *"
+    - cron: "*/20 * * * *"
   workflow_dispatch:
     inputs:
       auto_retry:
