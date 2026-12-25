@@ -34,7 +34,7 @@
   "avg_ep_sec": 753.9,
   "eta_sec": 11459,
   "render_started_ts": 1798194334.9,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút tập 7 (7/21)...",
+  "message": "Gemini đang quá tải (503). Chờ 61 giây rồi thử lại một lần trên cùng model.",
   "started_at": "17:18 25/12/2026",
   "updated_at": "18:09 25/12/2026",
   "logs": [
@@ -76,7 +76,8 @@
     "[17:51:18] Đã tải xong tập 7 (1402 MB) — nguồn sẵn sàng 8/21 tập.",
     "[17:52:27] Đã tải xong tập 9 (516 MB) — nguồn sẵn sàng 9/21 tập.",
     "[17:52:29] Đang đọc lời thoại & chụp khung hình tập 7 (7/21)...",
-    "[18:09:45] AI đang xem cảnh & viết lời kể 5–6 phút tập 7 (7/21)..."
+    "[18:09:45] AI đang xem cảnh & viết lời kể 5–6 phút tập 7 (7/21)...",
+    "[18:09:59] Gemini đang quá tải (503). Chờ 61 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -93,7 +94,7 @@
     5,
     6
   ],
-  "updated_ts": 1798196985.9,
+  "updated_ts": 1798196999.5,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51769142315:62",
