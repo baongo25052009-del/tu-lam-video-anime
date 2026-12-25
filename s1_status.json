@@ -6,7 +6,7 @@
   "anime": "GNOSIA",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 2,
+  "current_ep": 3,
   "completed_eps": 4,
   "verified_cached_eps": 4,
   "newly_built_eps": 0,
@@ -30,9 +30,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 2 (2/21)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 3 (3/21)...",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "02:30 26/12/2026",
+  "updated_at": "02:31 26/12/2026",
   "logs": [
     "[02:21:31] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[02:21:34] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -40,7 +40,8 @@
     "[02:30:23] Đã tải xong tập 5 (511 MB) — nguồn sẵn sàng 5/21 tập.",
     "[02:30:24] Đã sẵn sàng nguồn 5/21 tập (đã xong 4 tập từ mốc lưu).",
     "[02:30:27] Đang xác minh nhanh mốc lưu Tập 1 (1/21)...",
-    "[02:30:47] Đang xác minh nhanh mốc lưu Tập 2 (2/21)..."
+    "[02:30:47] Đang xác minh nhanh mốc lưu Tập 2 (2/21)...",
+    "[02:31:10] Đang xác minh nhanh mốc lưu Tập 3 (3/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -58,7 +59,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798227048.0,
+  "updated_ts": 1798227070.4,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51835532941:77",
@@ -73,11 +74,21 @@
     5
   ],
   "qa_summary": {
-    "checked_eps": 1,
+    "checked_eps": 2,
     "all_passed": true,
     "per_episode": [
       {
         "ep": 1,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      },
+      {
+        "ep": 2,
         "status": "passed",
         "passed": true,
         "audio_state": "passed",
@@ -91,7 +102,7 @@
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 1,
+    "asr_ran_eps": 2,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
