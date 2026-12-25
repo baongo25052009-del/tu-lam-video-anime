@@ -17,6 +17,7 @@ import json
 import re
 import shutil
 import sys
+import threading
 from pathlib import Path
 
 from anime_finder import auto_download_episodes, download_web_url, find_nyaa, search_anime, trending_anime
