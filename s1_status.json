@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "51816429319",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 4,
-  "completed_eps": 3,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 5,
+  "completed_eps": 4,
   "verified_cached_eps": 0,
-  "newly_built_eps": 3,
+  "newly_built_eps": 4,
   "total_eps": 21,
   "selected_start": 1,
   "selected_end": 21,
@@ -29,13 +29,12 @@
   "resumable": false,
   "percent": 33,
   "avg_ep_sec": 1436.6,
-  "eta_sec": 26008,
+  "eta_sec": 24572,
   "render_started_ts": 1798217633.3,
-  "message": "Đang dựng lại tập 4 sau cắt khung đen (vòng 1/2): 125/125 cảnh.",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 5 (5/21)...",
   "started_at": "23:44 25/12/2026",
-  "updated_at": "01:39 26/12/2026",
+  "updated_at": "01:42 26/12/2026",
   "logs": [
-    "[01:02:22] Đã xuất 60/162 cảnh Full HD 1080p của Tập 3.",
     "[01:03:02] Đã xuất 87/162 cảnh Full HD 1080p của Tập 3.",
     "[01:03:43] Đã xuất 107/162 cảnh Full HD 1080p của Tập 3.",
     "[01:04:23] Đã xuất 130/162 cảnh Full HD 1080p của Tập 3.",
@@ -74,7 +73,8 @@
     "[01:33:48] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4...",
     "[01:35:29] Đang tự cắt bỏ khung đen nguồn tập 4 (vòng 1/2, cụm 11.3, 19.1) và dựng lại Full HD 1080p...",
     "[01:35:33] Đang dựng lại tập 4 sau cắt khung đen (vòng 1/2): 1/125 cảnh.",
-    "[01:39:21] Đang dựng lại tập 4 sau cắt khung đen (vòng 1/2): 125/125 cảnh."
+    "[01:39:21] Đang dựng lại tập 4 sau cắt khung đen (vòng 1/2): 125/125 cảnh.",
+    "[01:42:08] Đang đọc lời thoại & chụp khung hình Tập 5 (5/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -86,12 +86,13 @@
   "done_eps": [
     1,
     2,
-    3
+    3,
+    4
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798223961.2,
+  "updated_ts": 1798224128.1,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51816429319:72",
@@ -165,7 +166,7 @@
     }
   ],
   "qa_summary": {
-    "checked_eps": 3,
+    "checked_eps": 4,
     "all_passed": true,
     "per_episode": [
       {
@@ -197,13 +198,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 4,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 3,
+    "asr_ran_eps": 4,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
