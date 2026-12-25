@@ -1,12 +1,12 @@
 {
   "status": "running",
-  "phase": "downloading",
+  "phase": "rendering",
   "run_id": "51741200895",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 1,
-  "step_name": "Tìm & tải phim về",
-  "current_ep": 4,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 0,
   "newly_built_eps": 1,
@@ -15,18 +15,21 @@
   "selected_end": 21,
   "source_verified": true,
   "found_eps": [
-    1
+    1,
+    2,
+    3,
+    4
   ],
   "missing_eps": [],
   "downloaded_eps": 4,
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 23,
+  "percent": 24,
   "avg_ep_sec": 1001.1,
   "eta_sec": 20171,
   "render_started_ts": 1798181098.0,
-  "message": "Đã tải xong tập 4 (482 MB) — nguồn sẵn sàng 4/21 tập.",
+  "message": "Đang đọc lời thoại & chụp khung hình tập 2 (2/21)...",
   "started_at": "13:41 25/12/2026",
   "updated_at": "14:12 25/12/2026",
   "logs": [
@@ -64,7 +67,8 @@
     "[14:02:33] Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 0 tập từ mốc lưu...",
     "[14:10:39] Đã tải xong tập 2 (458 MB) — nguồn sẵn sàng 2/21 tập.",
     "[14:11:20] Đã tải xong tập 3 (540 MB) — nguồn sẵn sàng 3/21 tập.",
-    "[14:12:27] Đã tải xong tập 4 (482 MB) — nguồn sẵn sàng 4/21 tập."
+    "[14:12:27] Đã tải xong tập 4 (482 MB) — nguồn sẵn sàng 4/21 tập.",
+    "[14:12:28] Đang đọc lời thoại & chụp khung hình tập 2 (2/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -76,7 +80,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1798182747.9,
+  "updated_ts": 1798182749.0,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
