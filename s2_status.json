@@ -1,12 +1,12 @@
 {
   "status": "running",
-  "phase": "verifying_cache",
+  "phase": "rendering",
   "run_id": "51804837504",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
-  "current_ep": 11,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 12,
   "completed_eps": 11,
   "verified_cached_eps": 11,
   "newly_built_eps": 0,
@@ -33,11 +33,11 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 82,
+  "percent": 83,
   "avg_ep_sec": null,
   "eta_sec": null,
-  "render_started_ts": null,
-  "message": "Đang xác minh mốc lưu tập 11 bằng ffprobe (11/12)...",
+  "render_started_ts": 1798212411.5,
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 12 (12/12)...",
   "started_at": "22:15 25/12/2026",
   "updated_at": "22:26 25/12/2026",
   "logs": [
@@ -56,7 +56,8 @@
     "[22:23:41] Đang xác minh mốc lưu tập 8 bằng ffprobe (8/12)...",
     "[22:24:29] Đang xác minh mốc lưu tập 9 bằng ffprobe (9/12)...",
     "[22:25:17] Đang xác minh mốc lưu tập 10 bằng ffprobe (10/12)...",
-    "[22:26:03] Đang xác minh mốc lưu tập 11 bằng ffprobe (11/12)..."
+    "[22:26:03] Đang xác minh mốc lưu tập 11 bằng ffprobe (11/12)...",
+    "[22:26:51] Đang đọc lời thoại & chụp khung hình Tập 12 (12/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -81,7 +82,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798212363.4,
+  "updated_ts": 1798212411.6,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51804837504:68",
@@ -97,7 +98,7 @@
     12
   ],
   "qa_summary": {
-    "checked_eps": 10,
+    "checked_eps": 11,
     "all_passed": true,
     "per_episode": [
       {
@@ -192,6 +193,16 @@
       },
       {
         "ep": 10,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 11,
         "status": "passed_partial",
         "passed": true,
         "audio_state": "passed_no_asr",
