@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51731557272",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798176892.0,
-  "message": "Đã xuất 169 cảnh tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
   "started_at": "12:25 25/12/2026",
-  "updated_at": "12:58 25/12/2026",
+  "updated_at": "12:59 25/12/2026",
   "logs": [
     "[12:25:32] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[12:25:33] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -65,7 +65,8 @@
     "[12:56:54] Đã xuất 102/169 cảnh Full HD 1080p của tập 1.",
     "[12:57:35] Đã xuất 130/169 cảnh Full HD 1080p của tập 1.",
     "[12:58:18] Đã xuất 158/169 cảnh Full HD 1080p của tập 1.",
-    "[12:58:34] Đã xuất 169 cảnh tập 1. Đang ghép tiếng và đối chiếu hình gốc."
+    "[12:58:34] Đã xuất 169 cảnh tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[12:59:38] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1..."
   ],
   "error": "",
   "error_summary": "",
@@ -75,7 +76,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798178314.0,
+  "updated_ts": 1798178378.0,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51731557272:53",
@@ -86,5 +87,20 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c1-051dfd05737f846b-e1-21-51731557272",
   "legacy_cache_prefix": "akame-c1-e28e8d316efa-",
   "legacy_cache_prefix_all": "akame-c1-d89bf95d2ff8-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "episode_metrics": [
+    {
+      "ep": 1,
+      "api_calls": 13,
+      "api_successes": 13,
+      "api_failures": 0,
+      "prompt_chars": 88711,
+      "image_count": 37,
+      "image_bytes": 14697032,
+      "response_chars": 34411,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 13
+      }
+    }
+  ]
 }
