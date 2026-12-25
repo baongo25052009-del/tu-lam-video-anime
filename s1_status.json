@@ -35,7 +35,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798212323.3,
-  "message": "Đang dò chuyển cảnh và chia hình cho 22 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/22 đoạn của Tập 10.",
   "started_at": "22:16 25/12/2026",
   "updated_at": "22:29 25/12/2026",
   "logs": [
@@ -59,7 +59,8 @@
     "[22:28:10] Đã đọc 36/54 cụm lời cho Tập 10.",
     "[22:29:05] Đã đọc 48/54 cụm lời cho Tập 10.",
     "[22:29:27] Đã đọc 54/54 cụm lời cho Tập 10.",
-    "[22:29:36] Đang dò chuyển cảnh và chia hình cho 22 đoạn lời."
+    "[22:29:36] Đang dò chuyển cảnh và chia hình cho 22 đoạn lời.",
+    "[22:29:37] Đã khớp hình với lời 4/22 đoạn của Tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -82,7 +83,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798212576.2,
+  "updated_ts": 1798212577.3,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51805486836:69",
