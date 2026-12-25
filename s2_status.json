@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "51776239806",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 9,
-  "completed_eps": 8,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 10,
+  "completed_eps": 9,
   "verified_cached_eps": 7,
-  "newly_built_eps": 1,
+  "newly_built_eps": 2,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -31,15 +31,14 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 71,
+  "percent": 72,
   "avg_ep_sec": 856.9,
-  "eta_sec": 3578,
+  "eta_sec": 2721,
   "render_started_ts": 1798197839.7,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9...",
+  "message": "Đang đọc lời thoại & chụp khung hình tập 10 (10/12)...",
   "started_at": "18:15 25/12/2026",
-  "updated_at": "18:52 25/12/2026",
+  "updated_at": "18:53 25/12/2026",
   "logs": [
-    "[18:27:02] Đã đọc 12/45 cụm lời cho tập 7.",
     "[18:27:45] Đã đọc 24/45 cụm lời cho tập 7.",
     "[18:28:27] Đã đọc 36/45 cụm lời cho tập 7.",
     "[18:28:58] Đã đọc 45/45 cụm lời cho tập 7.",
@@ -78,7 +77,8 @@
     "[18:50:34] Đã xuất 55/103 cảnh Full HD 1080p của tập 9.",
     "[18:51:17] Đã xuất 81/103 cảnh Full HD 1080p của tập 9.",
     "[18:51:43] Đã xuất 103 cảnh tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[18:52:16] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9..."
+    "[18:52:16] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9...",
+    "[18:53:16] Đang đọc lời thoại & chụp khung hình tập 10 (10/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -95,9 +95,10 @@
     5,
     6,
     7,
-    8
+    8,
+    9
   ],
-  "updated_ts": 1798199536.3,
+  "updated_ts": 1798199596.0,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51776239806:64",
@@ -113,7 +114,7 @@
     10
   ],
   "qa_summary": {
-    "checked_eps": 8,
+    "checked_eps": 9,
     "all_passed": true,
     "per_episode": [
       {
@@ -188,6 +189,16 @@
       },
       {
         "ep": 8,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 9,
         "status": "passed_partial",
         "passed": true,
         "audio_state": "passed_no_asr",
