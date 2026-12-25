@@ -1,34 +1,9 @@
 {
   "schema_version": 2,
-  "version": 582,
+  "version": 583,
   "next_fencing_token": 80,
-  "updated_at": "06:10:44 26/12/2026",
+  "updated_at": "06:12:43 26/12/2026",
   "leases": [
-    {
-      "lease_id": "s1:51858511551:78",
-      "series_key": "anilist:185116",
-      "anilist_id": 185116,
-      "anime": "GNOSIA",
-      "aliases": [
-        "GNOSIA",
-        "Gnosia",
-        "グノーシア"
-      ],
-      "alias_keys": [
-        "gnosia::s1p1",
-        "untitled::s1p1"
-      ],
-      "ep_start": 1,
-      "ep_end": 21,
-      "owner_run_id": "51858511551",
-      "server_id": "s1",
-      "source_mode": "search",
-      "fencing_token": 78,
-      "acquired_at": 1798238317.855,
-      "heartbeat_at": 1798240244.219,
-      "expires_at": 1798242944.219,
-      "updated_at": "06:10:44 26/12/2026"
-    },
     {
       "lease_id": "s2:51859005853:79",
       "series_key": "anilist:200294",
