@@ -31,7 +31,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798194334.9,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6...",
+  "message": "Gemini đang quá tải (503). Chờ 37 giây rồi thử lại một lần trên cùng model.",
   "started_at": "17:18 25/12/2026",
   "updated_at": "17:33 25/12/2026",
   "logs": [
@@ -65,7 +65,8 @@
     "[17:31:54] Đã xuất 82/120 cảnh Full HD 1080p của tập 6.",
     "[17:32:35] Đã xuất 109/120 cảnh Full HD 1080p của tập 6.",
     "[17:32:50] Đã xuất 120 cảnh tập 6. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[17:33:27] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6..."
+    "[17:33:27] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6...",
+    "[17:33:34] Gemini đang quá tải (503). Chờ 37 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -81,7 +82,7 @@
     4,
     5
   ],
-  "updated_ts": 1798194807.9,
+  "updated_ts": 1798194814.8,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51769142315:62",
