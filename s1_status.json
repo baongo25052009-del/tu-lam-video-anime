@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51816429319",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 0,
@@ -28,11 +28,10 @@
   "avg_ep_sec": 1704.2,
   "eta_sec": 34235,
   "render_started_ts": 1798217633.3,
-  "message": "Đã xuất 132 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
   "started_at": "23:44 25/12/2026",
   "updated_at": "00:40 26/12/2026",
   "logs": [
-    "[00:07:02] Đã khớp hình với lời 12/28 đoạn của Tập 1.",
     "[00:08:12] Đã khớp hình với lời 16/28 đoạn của Tập 1.",
     "[00:09:17] Đã khớp hình với lời 20/28 đoạn của Tập 1.",
     "[00:10:23] Đã khớp hình với lời 24/28 đoạn của Tập 1.",
@@ -71,7 +70,8 @@
     "[00:38:05] Đã xuất 50/132 cảnh Full HD 1080p của Tập 2.",
     "[00:38:46] Đã xuất 80/132 cảnh Full HD 1080p của Tập 2.",
     "[00:39:28] Đã xuất 109/132 cảnh Full HD 1080p của Tập 2.",
-    "[00:40:06] Đã xuất 132 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc."
+    "[00:40:06] Đã xuất 132 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[00:40:46] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2..."
   ],
   "error": "",
   "error_summary": "",
@@ -86,7 +86,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798220406.4,
+  "updated_ts": 1798220446.8,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51816429319:72",
@@ -113,6 +113,20 @@
         "gemini:gemini-3.5-flash-lite#k1": 12,
         "gemini:gemini-3.5-flash-lite#k2": 1,
         "gemini:gemini-3.5-flash-lite#k3": 1
+      }
+    },
+    {
+      "ep": 2,
+      "api_calls": 19,
+      "api_successes": 18,
+      "api_failures": 1,
+      "prompt_chars": 158344,
+      "image_count": 43,
+      "image_bytes": 14275466,
+      "response_chars": 43627,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 14,
+        "gemini:gemini-3.5-flash-lite#k2": 4
       }
     }
   ],
