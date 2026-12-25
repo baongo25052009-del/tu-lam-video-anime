@@ -31,5 +31,8 @@
   "error": "",
   "error_summary": "",
   "error_detail": "",
-  "youtube_url": ""
+  "youtube_url": "",
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "updated_ts": 1798205535.5
 }
