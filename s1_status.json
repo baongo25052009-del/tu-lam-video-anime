@@ -31,11 +31,10 @@
   "avg_ep_sec": 1436.6,
   "eta_sec": 26008,
   "render_started_ts": 1798217633.3,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4...",
+  "message": "Đang tự cắt bỏ khung đen nguồn tập 4 (vòng 1/2, cụm 11.3, 19.1) và dựng lại Full HD 1080p...",
   "started_at": "23:44 25/12/2026",
-  "updated_at": "01:33 26/12/2026",
+  "updated_at": "01:35 26/12/2026",
   "logs": [
-    "[01:00:53] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 3 (3/21)...",
     "[01:00:59] Đã xuất 1/162 cảnh Full HD 1080p của Tập 3.",
     "[01:01:41] Đã xuất 28/162 cảnh Full HD 1080p của Tập 3.",
     "[01:02:22] Đã xuất 60/162 cảnh Full HD 1080p của Tập 3.",
@@ -74,7 +73,8 @@
     "[01:32:10] Đã xuất 93/126 cảnh Full HD 1080p của Tập 4.",
     "[01:32:51] Đã xuất 115/126 cảnh Full HD 1080p của Tập 4.",
     "[01:33:06] Đã xuất 126 cảnh Tập 4. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[01:33:48] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4..."
+    "[01:33:48] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4...",
+    "[01:35:29] Đang tự cắt bỏ khung đen nguồn tập 4 (vòng 1/2, cụm 11.3, 19.1) và dựng lại Full HD 1080p..."
   ],
   "error": "",
   "error_summary": "",
@@ -91,7 +91,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798223628.5,
+  "updated_ts": 1798223729.1,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51816429319:72",
