@@ -29,9 +29,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798181103.5,
-  "message": "Đã khớp hình với lời 12/16 đoạn của tập 4.",
+  "message": "Đã khớp hình với lời 16/16 đoạn của tập 4.",
   "started_at": "13:41 25/12/2026",
-  "updated_at": "13:49 25/12/2026",
+  "updated_at": "13:50 25/12/2026",
   "logs": [
     "[13:41:24] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[13:41:26] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -50,7 +50,8 @@
     "[13:48:44] Đang dò chuyển cảnh và chia hình cho 16 đoạn lời.",
     "[13:49:28] Đã khớp hình với lời 4/16 đoạn của tập 4.",
     "[13:49:29] Đã khớp hình với lời 8/16 đoạn của tập 4.",
-    "[13:49:30] Đã khớp hình với lời 12/16 đoạn của tập 4."
+    "[13:49:30] Đã khớp hình với lời 12/16 đoạn của tập 4.",
+    "[13:50:12] Đã khớp hình với lời 16/16 đoạn của tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -64,7 +65,7 @@
     2,
     3
   ],
-  "updated_ts": 1798181370.7,
+  "updated_ts": 1798181412.9,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51741203115:57",
