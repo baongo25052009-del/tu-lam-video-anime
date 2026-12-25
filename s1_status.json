@@ -1,7 +1,7 @@
 {
   "status": "running",
   "phase": "init",
-  "run_id": "51792735533",
+  "run_id": "51792953220",
   "run_attempt": "1",
   "anime": "GNOSIA",
   "step": 1,
@@ -25,14 +25,11 @@
   "eta_sec": null,
   "render_started_ts": null,
   "message": "Máy chủ đám mây 24/7 đã khởi động xong, bắt đầu xử lý...",
-  "started_at": "20:32 25/12/2026",
-  "updated_at": "20:32 25/12/2026",
+  "started_at": "20:34 25/12/2026",
+  "updated_at": "20:34 25/12/2026",
   "logs": [],
   "error": "",
   "error_summary": "",
   "error_detail": "",
-  "youtube_url": "",
-  "preview_artifact_verified": false,
-  "rescue_artifact_verified": false,
-  "updated_ts": 1798205535.5
+  "youtube_url": ""
 }
