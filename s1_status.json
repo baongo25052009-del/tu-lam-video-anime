@@ -30,9 +30,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798227115.5,
-  "message": "Đã khớp hình với lời 16/27 đoạn của Tập 5.",
+  "message": "Đã khớp hình với lời 20/27 đoạn của Tập 5.",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "02:36 26/12/2026",
+  "updated_at": "02:37 26/12/2026",
   "logs": [
     "[02:21:31] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[02:21:34] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -53,7 +53,8 @@
     "[02:36:38] Đã khớp hình với lời 4/27 đoạn của Tập 5.",
     "[02:36:39] Đã khớp hình với lời 8/27 đoạn của Tập 5.",
     "[02:36:40] Đã khớp hình với lời 12/27 đoạn của Tập 5.",
-    "[02:36:41] Đã khớp hình với lời 16/27 đoạn của Tập 5."
+    "[02:36:41] Đã khớp hình với lời 16/27 đoạn của Tập 5.",
+    "[02:37:37] Đã khớp hình với lời 20/27 đoạn của Tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -71,7 +72,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798227401.6,
+  "updated_ts": 1798227457.8,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51835532941:77",
