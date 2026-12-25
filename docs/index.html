@@ -2221,6 +2221,12 @@
       if (low.includes("bản quyền") || low.includes("copyright") || low.includes("blocked_vn") || low.includes("region_blocked")) {
         return `YouTube báo giới hạn lãnh thổ hoặc cảnh báo${where} — mở mục Kiểm tra trong YouTube Studio để xem chi tiết.`;
       }
+      if (low.includes("chưa đạt kiểm tra chất lượng") || low.includes("khung hình đen") || low.includes("lệch hình câu")) {
+        if (low.includes("khung hình đen")) return `Đã dừng${where} vì phát hiện khung hình đen kéo dài trong video xuất — mở Chi tiết lỗi để xem mốc giây.`;
+        if (low.includes("lệch hình câu")) return `Đã dừng${where} vì phát hiện mốc hình lệch so với phim nguồn — mở Chi tiết lỗi để xem câu lỗi.`;
+        if (low.includes("giải mã toàn tệp") || low.includes("decode")) return `Đã dừng${where} vì tệp MP4 vừa xuất bị lỗi giải mã — đã lưu bản nháp để dựng lại.`;
+        return `Đã dừng${where} vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.`;
+      }
       if (low.includes("không tải được") || low.includes("không tìm thấy") || low.includes("seeders") || low.includes("aria2")) {
         return `Đã dừng${where} vì chưa tải đủ nguồn phim cho khoảng tập đã chọn.`;
       }
@@ -2988,11 +2994,25 @@
           ? "Thiếu cảnh khớp với lời đọc. Kiểm tra nguồn rồi chạy lại để máy chọn lại cảnh."
           : (isAuthBlock && effLlmSt !== llmStCode) ? humanizeErrorVi(rawErr, curName)
           : (isErr || isAuthBlock) ? (liveSt.error_summary || humanizeErrorVi(rawErr, curName)) : (liveSt.message || "");
-        $(`errDrawer${n}`).classList.toggle("hidden", !((isErr || isWaitingLlm) && rawErr));
-        $(`errDetail${n}`).textContent = rawErr;
+        const qaSum = liveSt.qa_summary && typeof liveSt.qa_summary === "object" ? liveSt.qa_summary : null;
+        const qaBadEps = Array.isArray(qaSum?.per_episode) ? qaSum.per_episode.filter(e => e && e.passed === false) : [];
+        let qaExtra = "";
+        if (qaBadEps.length) {
+          qaExtra = "\nQA chi tiết: " + qaBadEps.map(e => {
+            const iss = Array.isArray(e.issues) && e.issues.length ? ` (${e.issues.join("; ")})` : "";
+            return `Tập ${e.ep}: hình=${e.visual_state || "?"}, âm=${e.audio_state || "?"}, vision=${e.vision_state || "?"}, lời=${e.narration_passed ? "đạt" : "lỗi"}${iss}`;
+          }).join(" | ");
+        } else if (qaSum && (qaSum.visual_state === "failed" || qaSum.audio_state === "failed" || qaSum.last_error)) {
+          qaExtra = `\nQA: hình=${qaSum.visual_state || "?"}, âm=${qaSum.audio_state || "?"}, vision=${qaSum.vision_state || "?"}${qaSum.last_error ? ` · ${qaSum.last_error}` : ""}`;
+        }
+        const fullErrDetail = (rawErr + qaExtra).trim();
+        $(`errDrawer${n}`).classList.toggle("hidden", !((isErr || isWaitingLlm) && fullErrDetail));
+        $(`errDetail${n}`).textContent = fullErrDetail;
 
         $(`btnRetry${n}`).textContent = cur === 1 && !isWaitingLlm ? "Sửa nguồn và thử lại" : "Kiểm tra và chạy lại";
-        const canRes = Boolean((isErr || isPaused || isWaitingLlm) && !srv.busy && !isAuthBlock && !persistedRes && liveSt.resumable && liveSt.anime);
+        const hasDraftRes = Boolean(!liveSt.resumable && liveSt.draft_cache_saved);
+        const canRes = Boolean((isErr || isPaused || isWaitingLlm) && !srv.busy && !isAuthBlock && !persistedRes && (liveSt.resumable || hasDraftRes) && liveSt.anime);
+        $(`btnResume${n}`).textContent = hasDraftRes ? "Tiếp tục từ bản nháp đã lưu" : "Tiếp tục từ bước bị lỗi";
         $(`btnResume${n}`).classList.toggle("hidden", !canRes);
         $(`btnRetry${n}`).classList.toggle("hidden", !((isErr || isPaused || isWaitingLlm) && !srv.busy && !canRes && !persistedRes && liveSt.anime));
         const watchBtn = $(`btnWatchFromJob${n}`);

@@ -877,8 +877,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
         resolve_aired_episodes,
     )
     from job_coordinator import LeaseLostError, build_default_coordinator, canonical_series_key
-    from qa_inspector import run_full_qa
-    from recap_agent import analyze_episode_audio, cleanup_if_full_series, humanize_error_vi
+    from qa_inspector import collect_qa_failure_reasons, run_full_qa
+    from recap_agent import analyze_episode_audio, cleanup_if_full_series, humanize_error_vi, repair_black_frame_beats
     from scene_editor import EDIT_VERSION
 
     run_start_mono = time.monotonic()
@@ -1490,7 +1490,24 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     extra=extra_meta,
                 )
 
+        cur_ep_working: int | None = None
+
+        def _sync_active_draft(ep_n: int) -> bool:
+            try:
+                ok_d = sync_draft_to_ckpt(
+                    proj, draft_dir, ep_n,
+                    anime_name=anime_name, anilist_id=pre_info.get("anilist_id"),
+                    series_key=series_key, source_mode=rep.state["source_mode"],
+                    urls_sha=urls_sha, edit_version=EDIT_VERSION,
+                )
+                if ok_d:
+                    rep.state["draft_local_ready"] = True
+                return ok_d
+            except Exception:
+                return False
+
         for pos_idx, actual_ep in enumerate(found_eps, 1):
+            cur_ep_working = actual_ep
             # Exact monotonic interval [ep_lo, ep_hi] — NEVER drops % when moving from ep 1 -> ep 2!
             ep_lo = 20.0 + (68.0 * (pos_idx - 1)) / total_eps
             ep_span = 68.0 / total_eps
@@ -1668,6 +1685,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         router, anime_name, actual_ep, vpath, ep_work,
                         prev_summary=prev_summary, on_stage=_on_stage, anime_info=pre_info,
                     )
+                    _sync_active_draft(actual_ep)
                     prev_summary = " ".join(b["text"] for b in sb_cached["beats"][-3:])[:400]
 
                     rep.update(f"Đang đọc giọng Ngọc Huyền cho tập {actual_ep} ({pos_idx}/{total_eps})...", step=4, percent=int(round(ep_lo + ep_span * 0.40)), ep_now=actual_ep, phase="rendering")
@@ -1683,6 +1701,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         rep.update(msg, step=4 if stage == "voice" else 5, percent=int(round(_lo + _sp * fraction)), ep_now=_ep, phase="rendering")
 
                     synth_voice(actual_ep, sb_cached, ep_work, engine=args.voice, router=router, progress=report_edit)
+                    _sync_active_draft(actual_ep)
 
                     rep.update(f"Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập {actual_ep} ({pos_idx}/{total_eps})...", step=5, percent=int(round(ep_lo + ep_span * 0.80)), ep_now=actual_ep, phase="rendering")
 
@@ -1736,6 +1755,28 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 )
                 if not isinstance(qa_full, dict) or type(qa_full.get("passed")) is not bool:
                     raise ValueError("Thiếu kết quả kiểm tra chất lượng tập.")
+                # Targeted 1-pass pure-black fade excision if ONLY black_frame failed Visual QA
+                if (not already_built and qa_full.get("visual_state") == "failed"
+                        and (qa_full.get("audio") or {}).get("passed") is True
+                        and nar_audit.get("passed") is True
+                        and str(qa_full.get("vision_state") or vision_qa_res.get("status") or "") == "passed"
+                        and vpath.is_file()):
+                    repaired_blk = repair_black_frame_beats(t_sb, qa_full, vpath, t_sb_p)
+                    if repaired_blk:
+                        print(
+                            f"[QA_BLACK_REPAIR ep{actual_ep:02d}] Cắt bỏ đoạn khung đen nguồn ở cụm {', '.join(repaired_blk[:6])} — dựng lại 1 vòng & kiểm tra QA...",
+                            flush=True,
+                        )
+                        render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark)
+                        vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids", actual_ep)
+                        t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else t_sb
+                        nar_audit = audit_narration_quality(t_sb, is_opening_ep=(actual_ep == 1 and pos_idx == 1), video_mp4=ep_mp4)
+                        if not isinstance(nar_audit, dict) or type(nar_audit.get("passed")) is not bool:
+                            raise ValueError("Thiếu kết quả kiểm tra lời kể.")
+                        qa_full = run_full_qa(
+                            ep_mp4, t_sb, ep_work / "frame_alignment.json",
+                            run_asr="auto", narration_qa=nar_audit, vision_qa=vision_qa_res,
+                        )
                 # Targeted single-beat voice repair if ASR pinpointed <= 4 defective sentences and not already built from cache
                 defective = qa_full.get("defective_beats") or []
                 if not already_built and defective and len(defective) <= 4 and vpath.is_file():
@@ -1784,6 +1825,18 @@ def cmd_auto(args: argparse.Namespace) -> None:
             ep_qa_status = "failed" if not ep_qa_passed else (
                 "passed" if (qa_full.get("asr_ran") and vis_st == "passed") else "passed_partial"
             )
+            qa_fail_reasons: list[str] = []
+            if not ep_qa_passed:
+                qa_fail_reasons = collect_qa_failure_reasons(qa_full)
+                if qa_err_str and qa_err_str not in qa_fail_reasons:
+                    qa_fail_reasons.insert(0, qa_err_str)
+                qa_fail_reasons = [_redact_public(r)[:180] for r in qa_fail_reasons[:6]]
+                print(
+                    f"[QA_FAIL_DETAIL ep{actual_ep:02d}] visual={qa_full.get('visual_state')} "
+                    f"audio={qa_full.get('audio_state')} vision={vis_st} narration={nar_ok} | "
+                    + ("; ".join(qa_fail_reasons) or "Không rõ chi tiết"),
+                    flush=True,
+                )
             qa_reports_all.append({
                 "ep": actual_ep,
                 "status": ep_qa_status,
@@ -1795,7 +1848,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 "asr_status": qa_full.get("asr_status", "not_run"),
                 "narration_passed": nar_ok,
                 "narration_issues": len(nar_audit.get("issues") or []),
-                "error": qa_err_str,
+                "issues": qa_fail_reasons,
+                "error": qa_err_str or ("; ".join(qa_fail_reasons[:2]) if not ep_qa_passed else ""),
             })
             asr_ran_cnt = sum(1 for q in qa_reports_all if q["asr_ran"])
             rep.state["qa_summary"] = {
@@ -1807,6 +1861,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         "audio_state": q["audio_state"], "visual_state": q["visual_state"],
                         "vision_state": q["vision_state"], "asr_status": q["asr_status"],
                         "narration_passed": q["narration_passed"],
+                        **({"issues": q["issues"]} if q.get("issues") else {}),
                     }
                     for q in qa_reports_all
                 ],
@@ -1817,7 +1872,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 "asr_ran_eps": asr_ran_cnt,
                 "asr_status": "issues" if any(q["asr_status"] == "issues" for q in qa_reports_all) else ("passed" if asr_ran_cnt == len(qa_reports_all) and asr_ran_cnt > 0 else ("partial" if asr_ran_cnt > 0 else "not_run")),
                 "narration_passed": all(q["narration_passed"] for q in qa_reports_all),
-                "last_error": qa_err_str,
+                "last_error": qa_err_str or ("; ".join(qa_fail_reasons[:3]) if qa_fail_reasons else ""),
             }
 
             if pos_idx == 1:
@@ -1825,7 +1880,9 @@ def cmd_auto(args: argparse.Namespace) -> None:
                                          if float(b.get("audio_start") or 0) < 45)[:1150]
 
             if not ep_qa_passed:
-                raise ValueError(f"Tập {actual_ep} chưa đạt kiểm tra chất lượng. Giữ lại để xử lý trước khi ghép.")
+                _sync_active_draft(actual_ep)
+                why_qa = f" ({'; '.join(qa_fail_reasons[:3])})" if qa_fail_reasons else ""
+                raise ValueError(f"Tập {actual_ep} chưa đạt kiểm tra chất lượng{why_qa}. Giữ lại để xử lý trước khi ghép.")
             # Only append to done_eps_actual AFTER QA has finished running & recording its verdict!
             ep_mp4s.append(ep_mp4)
             done_eps_actual.append(actual_ep)
@@ -2184,6 +2241,11 @@ def cmd_auto(args: argparse.Namespace) -> None:
         }, indent=2, ensure_ascii=False))
         return
     except Exception as exc:
+        try:
+            if "cur_ep_working" in locals() and cur_ep_working is not None and "_sync_active_draft" in locals():
+                _sync_active_draft(cur_ep_working)
+        except Exception:
+            pass
         raw_err = _redact_public(str(exc).strip()[:1600])
         step_nm = rep.state.get("step_name") or ""
         friendly = humanize_error_vi(raw_err, step_nm)

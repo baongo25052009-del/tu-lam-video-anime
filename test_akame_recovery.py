@@ -1638,3 +1638,135 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
         self.assertNotIn("FakeDummy", scrubbed)
         self.assertIn("[REDACTED]", scrubbed)
 
+    def test_qa_inspector_dark_scifi_scene_passes_and_pure_black_fails_with_reasons(self):
+        import qa_inspector
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            dark_mp4 = td / "dark_space.mp4"
+            # Dark sci-fi space scene (#10141e, luma ~21/255) — previously false-positived by blackdetect pix_th=0.08!
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error",
+                "-f", "lavfi", "-i", "color=c=0x10141e:s=1920x1080:r=30:d=3",
+                "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=3",
+                "-af", "volume=-14dB", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(dark_mp4),
+            ], check=True)
+            res_dark = qa_inspector.audit_visual_frames(dark_mp4)
+            self.assertTrue(res_dark["passed"], res_dark)
+
+            # Solid pure-black 2.0s screen MUST still fail visual QA and report explicit failure reason!
+            blk_mp4 = td / "pure_black.mp4"
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error",
+                "-f", "lavfi", "-i", "color=c=black:s=1920x1080:r=30:d=3",
+                "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=3",
+                "-af", "volume=-14dB", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(blk_mp4),
+            ], check=True)
+            res_blk = qa_inspector.run_full_qa(blk_mp4, run_asr=False)
+            self.assertFalse(res_blk["passed"])
+            self.assertEqual(res_blk["visual_state"], "failed")
+            reasons = qa_inspector.collect_qa_failure_reasons(res_blk)
+            self.assertTrue(any("Khung hình đen" in r for r in reasons), reasons)
+
+    def test_repair_black_frame_beats_excises_source_fade_and_keeps_valid_shot_plan(self):
+        import recap_agent as ra
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            src = td / "src.mp4"
+            # 2s bright + 2s pure black fade + 3s bright -> total 7s source
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error",
+                "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=30:duration=2",
+                "-f", "lavfi", "-i", "color=c=black:s=320x180:r=30:d=2",
+                "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=30:duration=3",
+                "-filter_complex", "[0:v][1:v][2:v]concat=n=3:v=1:a=0[v]",
+                "-map", "[v]", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(src),
+            ], check=True)
+            timed_sb = {
+                "source_video": str(src),
+                "audio_duration": 4.0,
+                "scene_edit_version": 8,
+                "beats": [{
+                    "phrase_id": "1.1",
+                    "text": "Nhân vật bước qua hành lang sáng.",
+                    "audio_start": 0.0,
+                    "audio_end": 4.0,
+                    "audio_dur": 3.9,
+                    "edit_role": "action",
+                    "clips": [{"start": 0.0, "end": 7.0, "focus": 3.0, "key_shot": True}],
+                }],
+            }
+            qa_full = {
+                "visual_state": "failed",
+                "visual": {"issues": [{"type": "black_frame", "severity": "error", "timestamp": 1.1, "end": 2.8, "duration": 1.7}]},
+            }
+            out_sb = td / "storyboard_timed.json"
+            repaired = ra.repair_black_frame_beats(timed_sb, qa_full, src, out_sb)
+            self.assertEqual(repaired, ["1.1"])
+            clips_after = timed_sb["beats"][0]["clips"]
+            # The 2.0s..4.0s black segment must be excised!
+            for c in clips_after:
+                self.assertFalse(c["start"] < 3.8 and c["end"] > 2.2, clips_after)
+            self.assertTrue(out_sb.is_file())
+
+    def test_self_heal_classifies_visual_qa_failure_not_unknown(self):
+        import self_heal
+        import recap_agent as ra
+        c1 = self_heal.classify_error("Tập 1 chưa đạt kiểm tra chất lượng (Hình: Khung hình đen 1.80s tại 42.0s–43.8s).")
+        self.assertEqual(c1["code"], "visual_qa")
+        h1 = ra.humanize_error_vi("Tập 1 chưa đạt kiểm tra chất lượng (Hình: Khung hình đen 1.80s tại 42.0s–43.8s).", "Tự kiểm tra lại video")
+        self.assertIn("khung hình đen", h1.lower())
+
+    def test_scene_rewrite_verify_sizes_from_ev_wins_and_allows_two_passes(self):
+        from unittest import mock
+        import scene_editor as se
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            src = td / "ep.mp4"
+            src.write_bytes(b"fake")
+            sb = {
+                "episode": 4,
+                "source_duration": 120.0,
+                "blackouts": [],
+                "beats": [
+                    {"id": 1, "text": "Cảnh mở đầu rất rõ ràng.", "clips": [{"start": 10.0, "end": 70.0}]},
+                ],
+            }
+            timed = {"1.1": {"phrase_id": "1.1", "audio_dur": 5.0, "audio_file": "a.wav"}}
+            seen_targets = []
+
+            def fake_resynth(n_beat, beat, ev_wins, target_sec, max_words, subs, evidence_img=None):
+                seen_targets.append((len(ev_wins), round(target_sec, 2), max_words))
+                phr = "Nhân vật bước ra khỏi phòng."
+                return [phr], [{"phrase_id": f"{n_beat}.1", "text": phr, "audio_dur": 2.0, "audio_file": "b.wav"}]
+
+            # Simulate 1st _choose_batch producing context -> verify rejects -> pass 1 rewrite produces context -> verify rejects -> pass 2 rewrite passes directly!
+            batch_calls = {"n": 0}
+            def fake_choose(router, entries, source, folder, pool, subs, timed_d, prompt, **kw):
+                batch_calls["n"] += 1
+                n, beat, phrases, wins = entries[0]
+                if batch_calls["n"] < 3:
+                    return [{**beat, "text": phrases[0], "phrase_id": f"{n}.1", "clips": [{"start": 10.0, "end": 16.0, "focus": 13.0}], "match_method": "context"}], "mock"
+                return [{**beat, "text": phrases[0], "phrase_id": f"{n}.1", "clips": [{"start": 10.0, "end": 14.0, "focus": 12.0}], "match_method": "direct"}], "mock"
+
+            def fake_verify(chosen, router, source, folder, pool, subs):
+                if not any(b.get("match_method") in ("context", "tightened_evidence") for b in chosen):
+                    return chosen
+                err = se.LLMUnavailableError("reject", state="unverified", retry_after_sec=300)
+                err.failed_phrase_id = "1.1"
+                raise err
+
+            with mock.patch.object(se, "camera_cuts", return_value=[10 + i * 3.0 for i in range(20)]), \
+                 mock.patch.object(se, "evidence_sheet", return_value=td / "s.jpg"), \
+                 mock.patch.object(se, "_choose_batch", side_effect=fake_choose), \
+                 mock.patch.object(se, "_verify_rescue_shots", side_effect=fake_verify):
+                out = se.match_storyboard(mock.MagicMock(), sb, src, td, [], timed, resynth_beat=fake_resynth)
+            self.assertEqual(len(seen_targets), 2)
+            # Pass 1 capped <= 10.5s, Pass 2 tightened <= 5.5s (never inflated by 60s avail_sec!)
+            self.assertLessEqual(seen_targets[0][1], 10.5)
+            self.assertLessEqual(seen_targets[1][1], 5.5)
+            self.assertLess(seen_targets[1][2], seen_targets[0][2])
+            self.assertEqual(len(out["beats"]), 1)
+
+

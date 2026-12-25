@@ -960,7 +960,9 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
             except ValueError as exc:
                 problems[n] = str(exc)
         diag = _diagnose_dropped_rows(raw, pending, requested, incoming.keys())
-        diag_part = f" ({diag})" if diag else ""
+        prob_notes = [f"B{n}: {problems[n]}" for n in sorted(problems) if n not in finished and problems.get(n)]
+        extra_parts = [p for p in (diag, "; ".join(prob_notes[:3])) if p]
+        diag_part = f" ({' | '.join(extra_parts)[:240]})" if extra_parts else ""
         print(f"[SCENE_IDS] Lần {attempt+1}: nhận {len(requested & incoming.keys())}/{len(requested)} mã,"
               f" đã khớp {len(finished)}/{len(entries)} đoạn.{diag_part}", flush=True)
         if len(finished) == len(entries):
@@ -1223,7 +1225,7 @@ def match_storyboard(router, sb, source, work_dir, subs, timed, progress=None, *
             pass
     edited = []
     committed_end = 0.0
-    rewritten_beats: set[int] = set()
+    rewritten_counts: dict[int, int] = {}
     with ThreadPoolExecutor(max_workers=2) as pool:
         for start in range(0, len(sb["beats"]), 4):
             entries = [(n, beat, narration_phrases(beat["text"]),
@@ -1264,13 +1266,15 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                     except LLMUnavailableError as ver_exc:
                         failed_pid = str(getattr(ver_exc, "failed_phrase_id", "") or "")
                         bad_n = int(failed_pid.split(".")[0]) if failed_pid and failed_pid.split(".")[0].isdigit() else 0
+                        attempt_rew = rewritten_counts.get(bad_n, 0)
                         if (ver_exc.state != "unverified" or resynth_beat is None
-                                or bad_n <= 0 or bad_n in rewritten_beats):
+                                or bad_n <= 0 or attempt_rew >= 2):
                             raise
                         entry_map = {e[0]: e for e in entries}
                         if bad_n not in entry_map:
                             raise
-                        rewritten_beats.add(bad_n)
+                        attempt_rew += 1
+                        rewritten_counts[bad_n] = attempt_rew
                         _, bad_beat, _, bad_wins = entry_map[bad_n]
                         # Compute exact safe lower bound right after previous beat in this batch
                         prev_end = committed_end
@@ -1285,10 +1289,19 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                         avail_sec = sum(b - a for a, b in avail_spans)
                         if not avail_spans or avail_sec < 1.2:
                             raise
-                        ev_wins = candidate_windows([{"start": a, "end": b} for a, b in avail_spans], cuts or [], max_rows=10) or avail_spans
-                        ev_sheet = evidence_sheet(source, ev_wins, f"{bad_n}_rew", folder, pool)
-                        target_sec = min(max(2.2, avail_sec * 0.72), max(2.2, avail_sec / 0.86 - 0.15))
-                        max_words = max(8, int(target_sec * 3.4))
+                        ev_wins = candidate_windows([{"start": a, "end": b} for a, b in avail_spans], cuts or [], max_rows=16) or avail_spans
+                        ev_sec = sum(b - a for a, b in ev_wins)
+                        if ev_sec < 1.2:
+                            raise
+                        ev_sheet = evidence_sheet(source, ev_wins, f"{bad_n}_rew{attempt_rew}", folder, pool)
+                        # Size strictly from ev_sec (the actual visible rows on ev_sheet), NOT raw avail_sec,
+                        # so Gemini's directly chosen matching shots easily cover 100% of the rewritten narration!
+                        if attempt_rew == 1:
+                            target_sec = min(max(2.4, ev_sec * 0.45), 10.5, max(2.2, ev_sec / 0.86 - 0.20))
+                            max_words = max(8, min(36, int(target_sec * 3.2)))
+                        else:
+                            target_sec = min(max(2.0, ev_sec * 0.28), 5.5, max(1.8, ev_sec / 0.86 - 0.20))
+                            max_words = max(7, min(18, int(target_sec * 3.0)))
                         try:
                             res = resynth_beat(bad_n, bad_beat, ev_wins, target_sec, max_words, subs, evidence_img=ev_sheet)
                         except TypeError:
@@ -1308,8 +1321,8 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                         }
                         rew_entry = (bad_n, rewritten_beat, new_phrases, ev_wins)
                         print(
-                            f"[SCENE_REWRITE_VERIFY] Cụm {failed_pid} không khớp hình -> "
-                            f"viết lại & đọc lại riêng đoạn {bad_n} từ ảnh nguồn ({len(new_phrases)} cụm) rồi xác minh lại.",
+                            f"[SCENE_REWRITE_VERIFY] Cụm {failed_pid} không khớp hình (vòng {attempt_rew}/2) -> "
+                            f"viết lại & đọc lại riêng đoạn {bad_n} từ ảnh nguồn ({len(new_phrases)} cụm, {ev_sec:.1f}s hình) rồi xác minh lại.",
                             flush=True,
                         )
                         rew_chosen, provider = _choose_batch(

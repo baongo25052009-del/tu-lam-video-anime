@@ -1433,11 +1433,11 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
         try:
             if eff_router.status().get("ready"):
                 prompt = (
-                    f"Rút gọn duy nhất đoạn lời kể sau xuống TỐI ĐA {max_words} từ tiếng Việt "
-                    f"(đọc gọn trong ~{target_sec:.1f} giây) để khớp sát lượng cảnh thật còn lại ({sum(b-a for a,b in avail_spans):.1f}s), "
-                    "giữ đúng nhân vật, hành động, đồ vật, hệ quả thấy trong ảnh bằng chứng và kết câu trọn ý "
+                    f"Viết gọn duy nhất đoạn lời kể sau thành 1–2 câu ngắn (TỐI ĐA {max_words} từ tiếng Việt, "
+                    f"đọc gọn trong ~{target_sec:.1f} giây) để khớp sát các hàng hình rõ nét nhất trong ảnh bằng chứng ({sum(b-a for a,b in avail_spans):.1f}s), "
+                    "giữ đúng nhân vật, hành động, đồ vật, biểu cảm mắt thấy ngay trên ảnh và kết câu trọn ý "
                     "(KHÔNG ngắt lửng, KHÔNG bịa tình tiết, KHÔNG chen câu nói với khán giả hay đùa gượng lúc cao trào).\n"
-                    "Nếu chi tiết trong lời gốc không có trên ảnh bằng chứng, bỏ chi tiết đó và chỉ kể đúng sự việc mắt thấy trên ảnh (vào việc ngay, tự nhiên).\n"
+                    "Nếu chi tiết trong lời gốc không xuất hiện rõ trên ảnh bằng chứng, bỏ hẳn chi tiết đó và chỉ kể đúng MỘT diễn biến liên tiếp mắt thấy rõ nhất trên các hàng ảnh.\n"
                     "Chỉ kể sự việc trong cảnh. Không chèn nhận xét, bài học hay giới thiệu phim.\n"
                     f"Lời gốc: {orig_text}\n"
                     f"Thoại gốc tại cảnh: {' '.join(dlg)[:500]}\n"
@@ -1446,7 +1446,7 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
                 imgs = [evidence_img] if (evidence_img is not None and Path(evidence_img).is_file()) else None
                 res_j, _ = eff_router.generate_json(prompt, images=imgs, high_iq=False)
                 cand_txt = _soften_sensitive_vi(re.sub(r"\s{2,}", " ", str(res_j.get("text") or "")).strip())
-                if cand_txt and 4 <= len(cand_txt.split()) <= max_words + 2:
+                if cand_txt and 4 <= len(cand_txt.split()) <= max_words + 3:
                     if not _voice_problem(cand_txt):
                         if cand_txt[-1] not in ".!?…\"'”)":
                             cand_txt += "."
@@ -1711,6 +1711,111 @@ def audit_selected_frames(video: Path, plan: list[dict], *, report_path: Path | 
             f'(bản dựng {m0["output_sec"]:.2f}s, phim gốc {m0["source_sec"]:.2f}s; tổng {len(mismatches)} mốc lệch).'
         )
     return report
+
+
+def repair_black_frame_beats(
+    timed_sb: dict[str, Any],
+    qa_full: dict[str, Any],
+    source_video: Path,
+    timed_sb_path: Path,
+) -> list[str]:
+    """Excise pure-black fade spans from offending beats' source clips when visual QA fails ONLY on black_frame.
+
+    Strictly preserves zero-repeat shot ordering, focus bounds, and >= 0.74x spoken duration coverage.
+    Returns list of repaired phrase_ids (empty if nothing could be safely trimmed).
+    """
+    if not isinstance(timed_sb, dict) or not isinstance(qa_full, dict):
+        return []
+    src = Path(source_video)
+    if not src.is_file():
+        return []
+    vis_issues = [
+        i for i in ((qa_full.get("visual") or {}).get("issues") or [])
+        if isinstance(i, dict) and i.get("severity") == "error"
+    ]
+    if not vis_issues or any(i.get("type") != "black_frame" for i in vis_issues):
+        return []
+    black_spans = [
+        (float(i.get("timestamp") or 0.0), float(i.get("end") or (float(i.get("timestamp") or 0.0) + float(i.get("duration") or 1.5))))
+        for i in vis_issues
+    ]
+    beats = timed_sb.get("beats") or []
+    if not beats:
+        return []
+    trial_sb = json.loads(json.dumps(timed_sb, ensure_ascii=False))
+    repaired_pids: list[str] = []
+    for beat in trial_sb.get("beats") or []:
+        bs_t = float(beat.get("audio_start") or 0.0)
+        be_t = float(beat.get("audio_end") or (bs_t + float(beat.get("audio_dur") or 0.0)))
+        if not any(be_t > b0 - 0.15 and bs_t < b1 + 0.15 for b0, b1 in black_spans):
+            continue
+        clips = beat.get("clips") or []
+        if not clips:
+            continue
+        min_needed = (float(beat.get("audio_dur") or 0.0) + 0.10) * 0.74
+        new_clips: list[dict[str, Any]] = []
+        trimmed_any = False
+        for c in clips:
+            c0, c1 = float(c.get("start") or 0.0), float(c.get("end") or 0.0)
+            cdur = c1 - c0
+            if cdur < 0.55:
+                new_clips.append(c)
+                continue
+            r_b = subprocess.run(
+                [
+                    "ffmpeg", "-nostdin", "-v", "info",
+                    "-ss", f"{c0:.3f}", "-t", f"{cdur:.3f}", "-i", str(src),
+                    "-an", "-sn", "-vf", "blackdetect=d=0.40:pix_th=0.05:pic_th=0.99",
+                    "-f", "null", "-",
+                ],
+                capture_output=True, text=True, check=False, timeout=45,
+            )
+            sub_blacks = [
+                (max(c0, c0 + float(s) - 0.06), min(c1, c0 + float(e) + 0.06))
+                for s, e, _ in re.findall(r"black_start:([0-9.]+)\s+black_end:([0-9.]+)\s+black_duration:([0-9.]+)", r_b.stderr or "")
+            ]
+            if not sub_blacks:
+                new_clips.append(c)
+                continue
+            segs = [(c0, c1)]
+            for ba, bb in sorted(sub_blacks):
+                nxt = []
+                for s0, s1 in segs:
+                    if bb <= s0 or ba >= s1:
+                        nxt.append((s0, s1))
+                    else:
+                        if s0 < ba:
+                            nxt.append((s0, ba))
+                        if bb < s1:
+                            nxt.append((bb, s1))
+                segs = nxt
+            kept_segs = [(round(a, 3), round(b, 3)) for a, b in segs if b - a >= 0.40]
+            if not kept_segs:
+                new_clips.append(c)
+                continue
+            trimmed_any = True
+            orig_focus = float(c.get("focus") or ((c0 + c1) / 2.0))
+            for idx_k, (ka, kb) in enumerate(kept_segs):
+                piece = {k: v for k, v in c.items() if k not in ("start", "end", "focus")}
+                piece["start"] = ka
+                piece["end"] = kb
+                piece["focus"] = round(max(ka, min(kb, orig_focus if ka <= orig_focus <= kb else (ka + kb) / 2.0)), 3)
+                if idx_k > 0:
+                    piece.pop("key_shot", None)
+                new_clips.append(piece)
+        if trimmed_any and new_clips and sum(float(x["end"]) - float(x["start"]) for x in new_clips) >= min_needed:
+            beat["clips"] = new_clips
+            repaired_pids.append(str(beat.get("phrase_id") or "?"))
+    if not repaired_pids:
+        return []
+    try:
+        pace_sequence(trial_sb)
+        _build_shot_plan(trial_sb)
+    except Exception:
+        return []
+    timed_sb["beats"] = trial_sb["beats"]
+    _save_storyboard(timed_sb_path, timed_sb)
+    return repaired_pids
 
 
 def render_episode(
@@ -2343,6 +2448,14 @@ def humanize_error_vi(raw_err: str, step_name: str = "") -> str:
         return "Mất phản hồi lúc đăng YouTube và chưa đối soát được — đã giữ MP4 cứu hộ, không tự đăng lại để tránh trùng."
     if "ghép lời với hình" in low or "thiếu hình khớp" in low:
         return "Chưa ghép đủ cảnh phù hợp với lời đọc. Mở chi tiết để xem đoạn thiếu hình."
+    if "chưa đạt kiểm tra chất lượng" in low or "khung hình đen" in low or "lệch hình câu" in low:
+        if "khung hình đen" in low:
+            return f"Đã dừng{where} vì phát hiện khung hình đen kéo dài trong video xuất — mở Chi tiết lỗi để xem mốc giây."
+        if "lệch hình câu" in low:
+            return f"Đã dừng{where} vì phát hiện mốc hình bị lệch so với phim nguồn — mở Chi tiết lỗi để xem câu lỗi."
+        if "giải mã toàn tệp" in low or "decode" in low:
+            return f"Đã dừng{where} vì tệp MP4 vừa xuất bị lỗi giải mã — đã lưu bản nháp để dựng lại."
+        return f"Đã dừng{where} vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể."
     if any(k in low_clean for k in (
         "invalid_grant", "youtube_token_json", "not authorized", "client_secret.json",
         "token.json", "token has been expired or revoked", "refresh_token",

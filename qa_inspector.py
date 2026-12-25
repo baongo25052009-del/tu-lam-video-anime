@@ -263,10 +263,10 @@ def audit_visual_frames(
     if not dec_chk.get("ok"):
         issues.append({"type": "decode_error", "severity": "error", "detail": str(dec_chk.get("reason") or "Lỗi giải mã toàn tệp MP4.")})
 
-    # 1. Black frame detection (ignore tiny <0.45s fade or very start/end 0.3s)
+    # 1. Black frame detection (strict dead-black pix_th=0.05/pic_th=0.99 to avoid false positives on dark night/space anime)
     r_blk = _run_cmd([
         "ffmpeg", "-nostdin", "-v", "info", "-i", str(video_mp4),
-        "-an", "-vf", "blackdetect=d=0.45:pix_th=0.08",
+        "-an", "-vf", "blackdetect=d=0.45:pix_th=0.05:pic_th=0.99",
         "-f", "null", "-",
     ], timeout=120)
     blacks = []
@@ -277,8 +277,10 @@ def audit_visual_frames(
             blacks.append({"start": round(bs_f, 2), "end": round(be_f, 2), "duration": round(bd_f, 2)})
             issues.append({
                 "type": "black_frame",
-                "severity": "error" if bd_f >= 1.2 else "warning",
+                "severity": "error" if bd_f >= 1.5 else "warning",
                 "timestamp": round(bs_f, 2),
+                "end": round(be_f, 2),
+                "duration": round(bd_f, 2),
                 "detail": f"Khung hình đen {bd_f:.2f}s tại {bs_f:.2f}s–{be_f:.2f}s",
             })
     metrics["black_segments"] = blacks
@@ -419,6 +421,48 @@ def run_full_qa(
         "narration": narration_qa,
         "vision": vision_qa,
     }
+
+
+def collect_qa_failure_reasons(qa_full: dict[str, Any] | None) -> list[str]:
+    """Extract concise human-readable failure details from all failed QA stages."""
+    if not isinstance(qa_full, dict):
+        return ["Thiếu báo cáo QA."]
+    reasons: list[str] = []
+    if qa_full.get("error"):
+        reasons.append(str(qa_full["error"])[:180])
+    for section_key, label in (("visual", "Hình"), ("audio", "Âm thanh"), ("narration", "Lời kể"), ("vision", "Vision QA")):
+        sec = qa_full.get(section_key)
+        if not isinstance(sec, dict):
+            continue
+        if sec.get("error"):
+            reasons.append(f"{label}: {str(sec['error'])[:160]}")
+        for iss in (sec.get("issues") or []):
+            if isinstance(iss, dict):
+                sev = str(iss.get("severity") or "").lower()
+                if section_key in ("narration", "vision") or sev == "error":
+                    txt = str(iss.get("detail") or iss.get("reason") or iss.get("type") or "").strip()
+                    if txt:
+                        reasons.append(f"{label}: {txt[:160]}")
+            elif isinstance(iss, str) and iss.strip():
+                reasons.append(f"{label}: {iss.strip()[:160]}")
+    if not reasons:
+        for st_key, lbl in (
+            ("visual_state", "QA hình ảnh"),
+            ("audio_state", "QA âm thanh"),
+            ("narration_state", "QA lời kể"),
+            ("vision_state", "Vision QA"),
+        ):
+            st_val = str(qa_full.get(st_key) or "")
+            if st_val in ("failed", "error"):
+                reasons.append(f"{lbl} trạng thái {st_val}")
+    # Deduplicate preserving order
+    seen: set[str] = set()
+    uniq: list[str] = []
+    for r in reasons:
+        if r not in seen:
+            seen.add(r)
+            uniq.append(r)
+    return uniq
 
 
 def main() -> None:

@@ -209,11 +209,20 @@ def classify_error(raw_err: str) -> dict[str, Any]:
             "retryable": True,
             "summary": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
         }
-    if any(k in low_clean for k in ("ghép lời với hình", "thiếu hình khớp", "scene_editor", "khung hình", "góc quay cùng sự kiện")):
+    if any(k in low_clean for k in ("ghép lời với hình", "thiếu hình khớp", "scene_editor", "góc quay cùng sự kiện")):
         return {
             "code": "scene_match",
             "retryable": False,
             "summary": "Lỗi khớp cảnh với lời đọc (Editorial/Visual QA)",
+        }
+    if any(k in low_clean for k in (
+        "chưa đạt kiểm tra chất lượng", "khung hình đen", "lệch hình câu", "giải mã toàn tệp",
+        "độ phân giải", "luồng phụ đề", "visual_state", "khung hình",
+    )):
+        return {
+            "code": "visual_qa",
+            "retryable": False,
+            "summary": "Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi",
         }
     if any(k in low_clean for k in ("qa âm thanh", "im lặng kéo dài", "cắt câu cuối", "asr", "lệch tiếng")):
         return {
@@ -1370,19 +1379,19 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
     if not actions_taken:
         actions_taken.append("Đã kiểm tra YouTube, phản hồi AI trực tiếp, hàng đợi chung, cache và 2 máy chủ.")
 
-    # Separate real content QA status from service health (NEVER report 'ok' / 'So ASR' when QA hasn't run!)
-    has_visual_alert = any(s.get("error_class") == "scene_match" for s in servers_report.values()) or any(
-        str(q.get("visual_state") or "") == "issues" for q in server_qa_summaries
+    # Separate real content QA status from service health (NEVER report 'ok' / 'So ASR' when QA hasn't run or failed!)
+    has_visual_alert = any(s.get("error_class") in ("scene_match", "visual_qa") for s in servers_report.values()) or any(
+        str(q.get("visual_state") or "") in ("failed", "error", "issues") for q in server_qa_summaries
     )
     has_visual_pass = any(str(q.get("visual_state") or "") == "passed" for q in server_qa_summaries)
     vis_status = "alert" if has_visual_alert else ("passed" if has_visual_pass else "not_run")
     vis_label = (
-        "Phát hiện lỗi khớp hình / cảnh" if vis_status == "alert"
+        "Phát hiện lỗi QA hình ảnh / khớp cảnh" if vis_status == "alert"
         else ("Đã kiểm tra khớp hình đạt" if vis_status == "passed" else "Chưa chạy QA hình ở lượt gần nhất")
     )
 
     has_audio_alert = any(s.get("error_class") == "audio_qa" for s in servers_report.values()) or any(
-        str(q.get("audio_state") or "") == "issues" for q in server_qa_summaries
+        str(q.get("audio_state") or "") in ("failed", "error", "issues") for q in server_qa_summaries
     )
     has_asr_pass = any(bool(q.get("asr_ran")) and str(q.get("audio_state") or "") == "passed" for q in server_qa_summaries)
     has_audio_only_pass = any(str(q.get("audio_state") or "") in ("passed", "passed_no_asr") for q in server_qa_summaries)
