@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798219864.9,
-  "message": "Đang tự sửa khung lỗi Vision QA tập 3 (vòng 1/2, cụm 20.2, 21.1) và dựng lại Full HD 1080p...",
+  "message": "Đang dựng lại tập 3 sau sửa Vision QA (vòng 1/2): 1/165 cảnh.",
   "started_at": "00:29 26/12/2026",
   "updated_at": "00:45 26/12/2026",
   "logs": [
@@ -62,7 +62,8 @@
     "[00:43:57] Đã xuất 133/172 cảnh Full HD 1080p của Tập 3.",
     "[00:44:21] Đã xuất 172 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
     "[00:44:47] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
-    "[00:45:02] Đang tự sửa khung lỗi Vision QA tập 3 (vòng 1/2, cụm 20.2, 21.1) và dựng lại Full HD 1080p..."
+    "[00:45:02] Đang tự sửa khung lỗi Vision QA tập 3 (vòng 1/2, cụm 20.2, 21.1) và dựng lại Full HD 1080p...",
+    "[00:45:08] Đang dựng lại tập 3 sau sửa Vision QA (vòng 1/2): 1/165 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -78,7 +79,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798220702.0,
+  "updated_ts": 1798220708.2,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51821945750:74",
