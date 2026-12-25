@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798176736.9,
-  "message": "Đã xuất 21/139 cảnh Full HD 1080p của tập 3.",
+  "message": "Đã xuất 53/139 cảnh Full HD 1080p của tập 3.",
   "started_at": "12:27 25/12/2026",
-  "updated_at": "12:44 25/12/2026",
+  "updated_at": "12:45 25/12/2026",
   "logs": [
     "[12:27:31] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[12:27:33] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -56,7 +56,8 @@
     "[12:43:37] Đã khớp hình với lời 22/22 đoạn của tập 3.",
     "[12:43:47] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 3 (3/12)...",
     "[12:43:52] Đã xuất 1/139 cảnh Full HD 1080p của tập 3.",
-    "[12:44:32] Đã xuất 21/139 cảnh Full HD 1080p của tập 3."
+    "[12:44:32] Đã xuất 21/139 cảnh Full HD 1080p của tập 3.",
+    "[12:45:13] Đã xuất 53/139 cảnh Full HD 1080p của tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -69,7 +70,7 @@
     1,
     2
   ],
-  "updated_ts": 1798177472.6,
+  "updated_ts": 1798177513.4,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51730302456:54",
