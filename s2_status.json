@@ -35,9 +35,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798206524.8,
-  "message": "Đã đọc 36/51 cụm lời cho tập 10.",
+  "message": "Đã đọc 48/51 cụm lời cho tập 10.",
   "started_at": "20:39 25/12/2026",
-  "updated_at": "20:51 25/12/2026",
+  "updated_at": "20:52 25/12/2026",
   "logs": [
     "[20:39:37] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[20:39:41] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -58,7 +58,8 @@
     "[20:50:02] Đang đọc giọng Ngọc Huyền cho tập 10 (10/12)...",
     "[20:50:57] Đã đọc 12/51 cụm lời cho tập 10.",
     "[20:51:26] Đã đọc 24/51 cụm lời cho tập 10.",
-    "[20:51:59] Đã đọc 36/51 cụm lời cho tập 10."
+    "[20:51:59] Đã đọc 36/51 cụm lời cho tập 10.",
+    "[20:52:30] Đã đọc 48/51 cụm lời cho tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -78,7 +79,7 @@
     8,
     9
   ],
-  "updated_ts": 1798206719.8,
+  "updated_ts": 1798206750.3,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51793632699:67",
