@@ -33,11 +33,10 @@
   "avg_ep_sec": 1246.7,
   "eta_sec": 18850,
   "render_started_ts": 1798227115.5,
-  "message": "Đã đọc 48/55 cụm lời cho Tập 7.",
+  "message": "Đã đọc 55/55 cụm lời cho Tập 7.",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "03:40 26/12/2026",
+  "updated_at": "03:41 26/12/2026",
   "logs": [
-    "[02:42:10] Đang tự sửa khung lỗi Vision QA tập 5 (vòng 1/2, cụm 9.1) và dựng lại Full HD 1080p...",
     "[02:42:14] Đang dựng lại tập 5 sau sửa Vision QA (vòng 1/2): 1/144 cảnh.",
     "[02:45:35] Đang dựng lại tập 5 sau sửa Vision QA (vòng 1/2): 144/144 cảnh.",
     "[02:48:04] Đang tải cuốn chiếu 3 tập (Tập 6–8) — đã có 4 tập từ mốc lưu...",
@@ -76,7 +75,8 @@
     "[03:37:43] Đã đọc 12/55 cụm lời cho Tập 7.",
     "[03:38:37] Đã đọc 24/55 cụm lời cho Tập 7.",
     "[03:39:37] Đã đọc 36/55 cụm lời cho Tập 7.",
-    "[03:40:33] Đã đọc 48/55 cụm lời cho Tập 7."
+    "[03:40:33] Đã đọc 48/55 cụm lời cho Tập 7.",
+    "[03:41:04] Đã đọc 55/55 cụm lời cho Tập 7."
   ],
   "error": "",
   "error_summary": "",
@@ -96,7 +96,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798231233.9,
+  "updated_ts": 1798231264.7,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51835532941:77",
