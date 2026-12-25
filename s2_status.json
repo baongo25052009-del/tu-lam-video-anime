@@ -33,15 +33,14 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 79,
+  "percent": 80,
   "avg_ep_sec": 890.9,
   "eta_sec": 1932,
   "render_started_ts": 1798206524.8,
-  "message": "Đã đọc 24/58 cụm lời cho tập 11.",
+  "message": "Đã đọc 36/58 cụm lời cho tập 11.",
   "started_at": "20:39 25/12/2026",
-  "updated_at": "21:09 25/12/2026",
+  "updated_at": "21:10 25/12/2026",
   "logs": [
-    "[20:43:08] Đang xác minh mốc lưu tập 3 bằng ffprobe (3/12)...",
     "[20:43:59] Đang xác minh mốc lưu tập 4 bằng ffprobe (4/12)...",
     "[20:44:49] Đang xác minh mốc lưu tập 5 bằng ffprobe (5/12)...",
     "[20:45:43] Đang xác minh mốc lưu tập 6 bằng ffprobe (6/12)...",
@@ -80,7 +79,8 @@
     "[21:07:57] AI đang xem cảnh & viết lời kể 5–6 phút tập 11 (11/12)...",
     "[21:08:25] Đang đọc giọng Ngọc Huyền cho tập 11 (11/12)...",
     "[21:09:08] Đã đọc 12/58 cụm lời cho tập 11.",
-    "[21:09:55] Đã đọc 24/58 cụm lời cho tập 11."
+    "[21:09:55] Đã đọc 24/58 cụm lời cho tập 11.",
+    "[21:10:40] Đã đọc 36/58 cụm lời cho tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -101,7 +101,7 @@
     9,
     10
   ],
-  "updated_ts": 1798207795.6,
+  "updated_ts": 1798207840.4,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51793632699:67",
