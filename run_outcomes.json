@@ -1224,6 +1224,25 @@
       "updated_ts": 1798226060.1,
       "checkpoint_verified": true,
       "artifact_verified": false
+    },
+    "51816429319:1": {
+      "run_id": "51816429319",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "GNOSIA",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) · sớm nhất 02:19:46 26/12/2026",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "total_eps": 21,
+      "updated_at_vn": "02:14 26/12/2026",
+      "updated_ts": 1798226087.9,
+      "checkpoint_verified": false
     }
   }
 }
