@@ -30,7 +30,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798189898.8,
-  "message": "Đã khớp hình với lời 12/19 đoạn của tập 5.",
+  "message": "Đã khớp hình với lời 16/19 đoạn của tập 5.",
   "started_at": "16:04 25/12/2026",
   "updated_at": "16:38 25/12/2026",
   "logs": [
@@ -62,7 +62,8 @@
     "[16:34:58] Đã khớp hình với lời 4/19 đoạn của tập 5.",
     "[16:35:39] Gemini đang quá tải (503). Chờ 75 giây rồi thử lại một lần trên cùng model.",
     "[16:37:32] Đã khớp hình với lời 8/19 đoạn của tập 5.",
-    "[16:38:13] Đã khớp hình với lời 12/19 đoạn của tập 5."
+    "[16:38:13] Đã khớp hình với lời 12/19 đoạn của tập 5.",
+    "[16:38:45] Đã khớp hình với lời 16/19 đoạn của tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -77,7 +78,7 @@
     3,
     4
   ],
-  "updated_ts": 1798191493.8,
+  "updated_ts": 1798191525.5,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51759806516:59",
