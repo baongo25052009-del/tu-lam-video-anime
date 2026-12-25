@@ -32,11 +32,10 @@
   "avg_ep_sec": 1320.8,
   "eta_sec": 22603,
   "render_started_ts": 1798181098.0,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 5 (5/21)...",
+  "message": "Đã xuất 1/127 cảnh Full HD 1080p của tập 5.",
   "started_at": "13:41 25/12/2026",
   "updated_at": "15:39 25/12/2026",
   "logs": [
-    "[14:58:55] Đang đọc giọng Ngọc Huyền cho tập 4 (4/21)...",
     "[14:59:45] Đã đọc 12/56 cụm lời cho tập 4.",
     "[15:00:44] Đã đọc 24/56 cụm lời cho tập 4.",
     "[15:01:36] Đã đọc 36/56 cụm lời cho tập 4.",
@@ -75,7 +74,8 @@
     "[15:36:59] Đã khớp hình với lời 12/18 đoạn của tập 5.",
     "[15:38:08] Đã khớp hình với lời 16/18 đoạn của tập 5.",
     "[15:39:13] Đã khớp hình với lời 18/18 đoạn của tập 5.",
-    "[15:39:14] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 5 (5/21)..."
+    "[15:39:14] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 5 (5/21)...",
+    "[15:39:20] Đã xuất 1/127 cảnh Full HD 1080p của tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -90,7 +90,7 @@
     3,
     4
   ],
-  "updated_ts": 1798187954.4,
+  "updated_ts": 1798187960.0,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
