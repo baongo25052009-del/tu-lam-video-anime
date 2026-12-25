@@ -77,7 +77,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798178432.2,
+  "updated_ts": 1798178436.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51731557272:53",
@@ -127,5 +127,7 @@
     "asr_status": "not_run",
     "narration_passed": true,
     "last_error": ""
-  }
+  },
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false
 }
