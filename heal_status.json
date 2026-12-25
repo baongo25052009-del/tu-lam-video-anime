@@ -1,22 +1,22 @@
 {
   "health": "degraded",
-  "health_score": 78,
-  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
+  "health_score": 50,
+  "headline": "Dịch vụ AI đang quá tải tạm thời (503) — giờ sớm nhất có thể thử lại: 17:13:30 25/12/2026.",
   "policy": "private_only_test",
-  "checked_at": "17:03 25/12/2026",
-  "checked_ts": 1798193000.0,
+  "checked_at": "17:13 25/12/2026",
+  "checked_ts": 1798193584.4,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
-  "llm_state": "available",
+  "llm_state": "overloaded",
   "llm_configured": true,
-  "llm_ready": true,
+  "llm_ready": false,
   "llm_providers": [
     "gemini"
   ],
   "llm_quota_scope": "",
   "llm_error_breakdown": {
-    "overloaded_503": 1
+    "overloaded_503": 2
   },
   "llm_key_states": {
     "gemini#k1": {
@@ -28,7 +28,7 @@
           "state": "overloaded",
           "error_code": "overloaded_503",
           "http_code": 503,
-          "retry_at_vn": "17:03:40 25/12/2026",
+          "retry_at_vn": "17:13:39 25/12/2026",
           "source": "shared_cooldown"
         }
       }
@@ -36,13 +36,14 @@
     "gemini#s2": {
       "slot": "gemini#s2",
       "key_fp": "63bbcd42",
-      "state": "available",
+      "state": "overloaded",
       "models": {
         "gemini:gemini-3.5-flash-lite#s2": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
-          "source": "live_probe"
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "retry_at_vn": "17:13:30 25/12/2026",
+          "source": "shared_cooldown"
         }
       }
     }
@@ -52,14 +53,15 @@
       "state": "overloaded",
       "error_code": "overloaded_503",
       "http_code": 503,
-      "retry_at_vn": "17:03:40 25/12/2026",
+      "retry_at_vn": "17:13:39 25/12/2026",
       "source": "shared_cooldown"
     },
     "gemini:gemini-3.5-flash-lite#s2": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
-      "source": "live_probe"
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "retry_at_vn": "17:13:30 25/12/2026",
+      "source": "shared_cooldown"
     }
   },
   "llm_key_hygiene": [
@@ -92,22 +94,23 @@
       "state": "overloaded",
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "retry_at_vn": "17:03:40 25/12/2026",
+      "retry_at_vn": "17:13:39 25/12/2026",
       "dedicated": false
     },
     "s2": {
-      "available": true,
-      "state": "available",
+      "available": false,
+      "state": "overloaded",
       "slot": "gemini#s2",
       "key_fp": "63bbcd42",
+      "retry_at_vn": "17:13:30 25/12/2026",
       "dedicated": true
     }
   },
-  "llm_retry_at_ts": 0.0,
-  "llm_retry_at_vn": "",
-  "earliest_retry_at_vn": "",
+  "llm_retry_at_ts": 1798193610.8,
+  "llm_retry_at_vn": "17:13:30 25/12/2026",
+  "earliest_retry_at_vn": "17:13:30 25/12/2026",
   "scheduled_retry_at_vn": "",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#s2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#s2).",
+  "llm_detail": "Dịch vụ AI đang quá tải (503) — sớm nhất có thể thử lại sau 17:13:30 25/12/2026.",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -222,24 +225,24 @@
     "s2": {
       "label": "Máy chủ 2 (x64)",
       "workflow": "auto_anime.yml",
-      "status": "running",
+      "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
+      "active_runs": 0,
+      "last_conclusion": "success",
       "last_run_id": "51766366190",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
+      "error_class": "llm_503",
+      "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": true,
-      "waiting_until_vn": "",
-      "earliest_retry_at_vn": "",
+      "waiting_until_vn": "17:13:30 25/12/2026",
+      "earliest_retry_at_vn": "17:13:30 25/12/2026",
       "scheduled_retry_at_vn": "",
       "retries_used": 2,
-      "retries_max": 2,
-      "retries_exhausted": true,
-      "llm_state": "available",
+      "retries_max": 12,
+      "retries_exhausted": false,
+      "llm_state": "overloaded",
       "llm_slot": "gemini#s2",
       "llm_dedicated": true,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51766366190",
@@ -318,28 +321,17 @@
     }
   },
   "recommendations": [
+    "AI đang tạm overloaded (dự kiến hồi phục 17:13:30 25/12/2026).",
     "Máy chủ 1 (ARM64): khóa AI gemini#k1 đang ở trạng thái overloaded.",
-    "Máy chủ 1 (ARM64) lỗi 'GNOSIA': Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi."
+    "Máy chủ 1 (ARM64) lỗi 'GNOSIA': Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi.",
+    "Máy chủ 2 (x64): khóa AI gemini#s2 đang ở trạng thái overloaded."
   ],
-  "active_leases": [
-    {
-      "lease_id": "s2:51766366190:61",
-      "series_key": "anilist:200294",
-      "anime": "Super Psychic Policeman Chojo",
-      "server_id": "s2",
-      "server": "s2",
-      "owner_run_id": "51766366190",
-      "run_id": "51766366190",
-      "ep_start": 1,
-      "ep_end": 12,
-      "expires_at": 1798195615.786
-    }
-  ],
+  "active_leases": [],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 1,
+      "active_leases": 0,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
@@ -362,7 +354,8 @@
     }
   },
   "actions_taken": [
-    "Đã dọn 45 bản lưu mốc cũ đã bị thay thế (giải phóng 7.1 MB dung lượng cache)."
+    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Super Psychic Policeman Chojo' trên Máy chủ 2 (x64) (trạng thái AI: overloaded, sớm nhất 17:13:30 25/12/2026, chưa đặt lịch chạy).",
+    "Đã dọn 2 bản lưu mốc cũ đã bị thay thế (giải phóng 560.0 MB dung lượng cache)."
   ],
   "audit_log": [
     {
