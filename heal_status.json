@@ -3,8 +3,8 @@
   "health_score": 88,
   "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "18:54 25/12/2026",
-  "checked_ts": 1798199665.6,
+  "checked_at": "20:20 25/12/2026",
+  "checked_ts": 1798204844.6,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -15,7 +15,9 @@
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {},
+  "llm_error_breakdown": {
+    "overloaded_503": 1
+  },
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
@@ -33,12 +35,14 @@
     "gemini#s2": {
       "slot": "gemini#s2",
       "key_fp": "63bbcd42",
-      "state": "available",
+      "state": "overloaded",
       "models": {
         "gemini:gemini-3.5-flash-lite#s2": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "reason_code": "UNAVAILABLE",
+          "retry_at_vn": "20:21:48 25/12/2026",
           "source": "live_probe"
         }
       }
@@ -52,9 +56,11 @@
       "source": "live_probe"
     },
     "gemini:gemini-3.5-flash-lite#s2": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "reason_code": "UNAVAILABLE",
+      "retry_at_vn": "20:21:48 25/12/2026",
       "source": "live_probe"
     }
   },
@@ -93,16 +99,16 @@
     "s2": {
       "available": true,
       "state": "available",
-      "slot": "gemini#s2",
-      "key_fp": "63bbcd42",
-      "dedicated": true
+      "slot": "gemini#k1",
+      "key_fp": "525634a0",
+      "dedicated": false
     }
   },
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#s2).",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 20:20 25/12/2026",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1). · Khe khác cần chú ý: gemini:gemini-3.5-flash-lite#s2: HTTP 503 (UNAVAILABLE)",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -229,22 +235,22 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "51776239806",
+      "last_run_id": "51791437207",
       "error_class": "unknown",
       "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
       "ghost_unlocked": false,
-      "auto_retried": false,
+      "auto_retried": true,
       "cache_verified": true,
-      "waiting_until_vn": "18:56 25/12/2026",
-      "earliest_retry_at_vn": "18:56 25/12/2026",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 2,
+      "waiting_until_vn": "",
+      "earliest_retry_at_vn": "",
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 20:20 25/12/2026",
+      "retries_used": 3,
       "retries_max": 12,
       "retries_exhausted": false,
       "llm_state": "available",
-      "llm_slot": "gemini#s2",
-      "llm_dedicated": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51776239806",
+      "llm_slot": "gemini#k1",
+      "llm_dedicated": false,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51791437207",
       "anime": "Super Psychic Policeman Chojo",
       "percent": 73,
       "completed_eps": 9,
@@ -360,6 +366,7 @@
     }
   },
   "recommendations": [
+    "Gợi ý: cấu hình thêm khóa riêng GEMINI_API_KEY_S2 cho Máy 2 để hai máy không tranh hạn mức.",
     "Máy chủ 1 (ARM64) lỗi 'GNOSIA': Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật."
   ],
   "active_leases": [],
@@ -390,8 +397,8 @@
     }
   },
   "actions_taken": [
-    "Đang trong thời gian chờ mốc thử lại sau kiểm tra hình ảnh cho 'Super Psychic Policeman Chojo' trên Máy chủ 2 (x64) (giờ sớm nhất 18:56 25/12/2026, chưa đặt lịch).",
-    "Đã dọn 6 bản lưu mốc cũ đã bị thay thế (giải phóng 750.7 MB dung lượng cache)."
+    "Đã tự kích hoạt chạy tiếp 'Super Psychic Policeman Chojo' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 3/12).",
+    "Đã dọn 10 bản lưu mốc cũ đã bị thay thế (giải phóng 4.9 MB dung lượng cache)."
   ],
   "audit_log": [
     {
@@ -663,6 +670,21 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798204844.6,
+      "at": "20:20 25/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "Super Psychic Policeman Chojo",
+      "run_id": "51791437207",
+      "error_class": "waiting_llm",
+      "root_cause": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {
@@ -680,16 +702,6 @@
     "gnosia": 3
   },
   "retry_ledger": [
-    {
-      "server": "s1",
-      "anime": "GNOSIA",
-      "run_id": "51323172211",
-      "ts": 1798028914.4,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "19:28 23/12/2026"
-    },
     {
       "server": "s2",
       "anime": "Chitose Is in the Ramune Bottle",
@@ -749,6 +761,17 @@
       "publish_mode": "private",
       "resume": true,
       "at": "16:03 25/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "Super Psychic Policeman Chojo",
+      "run_id": "51791437207",
+      "completed_eps": 9,
+      "ts": 1798204844.6,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "20:20 25/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -765,7 +788,8 @@
     "s2:51517864848",
     "s2:51595043273",
     "s2:51730302456",
-    "s2:51747361477"
+    "s2:51747361477",
+    "s2:51791437207"
   ],
   "seen_failed_run_ids": [
     "50092966206",
