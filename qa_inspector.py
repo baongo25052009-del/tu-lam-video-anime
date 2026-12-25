@@ -20,6 +20,11 @@ from typing import Any
 
 from PIL import Image, ImageFilter, ImageStat
 
+try:
+    import numpy as _np
+except Exception:
+    _np = None
+
 _WHISPER_MODEL_CACHE: dict[tuple[Any, str], Any] = {}
 
 
@@ -122,7 +127,9 @@ def audit_audio_and_asr(
     asr_report: dict[str, Any] = {"ran": False, "status": "not_run", "reason": "Chưa bật so lời ASR", "defective_beats": []}
     if run_asr and intended_text:
         try:
-            import numpy as np
+            np = _np
+            if np is None:
+                import numpy as np
             from faster_whisper import WhisperModel
 
             # Decode via ffmpeg -> 16kHz mono float32 numpy array to bypass PyAV >=14 `metadata_errors` TypeError!

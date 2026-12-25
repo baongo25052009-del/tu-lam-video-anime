@@ -1124,13 +1124,20 @@ class TestPostDeployFixesDec21(unittest.TestCase):
                 def transcribe(self, *_a, **_kw): return [fake_seg], None
 
             fake_fw = types.SimpleNamespace(WhisperModel=FakeWhisperModel)
-            with mock.patch.object(qa_inspector, "is_asr_available", return_value=True), \
-                 mock.patch.dict(sys.modules, {"faster_whisper": fake_fw}):
-                r_asr_bad = qa_inspector.run_full_qa(mp4, timed_sb=sb, run_asr="auto")
-                self.assertTrue(r_asr_bad["asr_ran"])
-                self.assertEqual(r_asr_bad["asr_status"], "issues")
-                self.assertEqual(r_asr_bad["audio_state"], "issues")
-                self.assertTrue(any(d["beat_index"] == 1 for d in r_asr_bad["defective_beats"]), r_asr_bad["defective_beats"])
+            old_fw = sys.modules.get("faster_whisper")
+            sys.modules["faster_whisper"] = fake_fw
+            try:
+                with mock.patch.object(qa_inspector, "is_asr_available", return_value=True):
+                    r_asr_bad = qa_inspector.run_full_qa(mp4, timed_sb=sb, run_asr="auto")
+                    self.assertTrue(r_asr_bad["asr_ran"])
+                    self.assertEqual(r_asr_bad["asr_status"], "issues")
+                    self.assertEqual(r_asr_bad["audio_state"], "issues")
+                    self.assertTrue(any(d["beat_index"] == 1 for d in r_asr_bad["defective_beats"]), r_asr_bad["defective_beats"])
+            finally:
+                if old_fw is None:
+                    sys.modules.pop("faster_whisper", None)
+                else:
+                    sys.modules["faster_whisper"] = old_fw
 
         # 3) Monotonic progress across 19 episodes (fixes old ep_span=max(8, int(68/19)) drop bug!)
         rep = agent._CloudStatusReporter("Re:ZERO S4", 19, ep_start=1, ep_end=19, publish_mode="private")
