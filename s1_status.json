@@ -33,11 +33,10 @@
   "avg_ep_sec": 1246.7,
   "eta_sec": 18850,
   "render_started_ts": 1798227115.5,
-  "message": "Đang tự sửa khung lỗi Vision QA tập 7 (vòng 1/2, cụm 13.3) và dựng lại Full HD 1080p...",
+  "message": "Đang dựng lại tập 7 sau sửa Vision QA (vòng 1/2): 1/107 cảnh.",
   "started_at": "02:21 26/12/2026",
   "updated_at": "03:51 26/12/2026",
   "logs": [
-    "[03:04:50] Đã khớp hình với lời 8/23 đoạn của Tập 6.",
     "[03:05:31] Đã khớp hình với lời 12/23 đoạn của Tập 6.",
     "[03:06:29] Đã khớp hình với lời 16/23 đoạn của Tập 6.",
     "[03:07:12] Đã khớp hình với lời 20/23 đoạn của Tập 6.",
@@ -76,7 +75,8 @@
     "[03:50:37] Đã xuất 101/107 cảnh Full HD 1080p của Tập 7.",
     "[03:50:44] Đã xuất 107 cảnh Tập 7. Đang ghép tiếng và đối chiếu hình gốc.",
     "[03:51:19] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7...",
-    "[03:51:33] Đang tự sửa khung lỗi Vision QA tập 7 (vòng 1/2, cụm 13.3) và dựng lại Full HD 1080p..."
+    "[03:51:33] Đang tự sửa khung lỗi Vision QA tập 7 (vòng 1/2, cụm 13.3) và dựng lại Full HD 1080p...",
+    "[03:51:38] Đang dựng lại tập 7 sau sửa Vision QA (vòng 1/2): 1/107 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -96,7 +96,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798231893.8,
+  "updated_ts": 1798231898.8,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51835532941:77",
