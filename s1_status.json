@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51792953220",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 10,
   "completed_eps": 9,
   "verified_cached_eps": 7,
@@ -35,11 +35,10 @@
   "avg_ep_sec": 1914.5,
   "eta_sec": 23124,
   "render_started_ts": 1798206539.4,
-  "message": "Đã xuất 122 cảnh tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
   "started_at": "20:34 25/12/2026",
-  "updated_at": "22:08 25/12/2026",
+  "updated_at": "22:09 25/12/2026",
   "logs": [
-    "[21:34:00] Gemini đang quá tải (503). Chờ 61 giây rồi thử lại một lần trên cùng model.",
     "[21:35:09] Gemini đang quá tải (503). Chờ 61 giây rồi thử lại một lần trên cùng model.",
     "[21:36:16] Đã khớp hình với lời 16/22 đoạn của tập 9.",
     "[21:37:22] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
@@ -78,7 +77,8 @@
     "[22:06:40] Đã xuất 68/122 cảnh Full HD 1080p của tập 10.",
     "[22:07:22] Đã xuất 90/122 cảnh Full HD 1080p của tập 10.",
     "[22:08:04] Đã xuất 112/122 cảnh Full HD 1080p của tập 10.",
-    "[22:08:27] Đã xuất 122 cảnh tập 10. Đang ghép tiếng và đối chiếu hình gốc."
+    "[22:08:27] Đã xuất 122 cảnh tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[22:09:31] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10..."
   ],
   "error": "",
   "error_summary": "",
@@ -98,7 +98,7 @@
     8,
     9
   ],
-  "updated_ts": 1798211307.3,
+  "updated_ts": 1798211371.1,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51792953220:66",
@@ -243,6 +243,19 @@
       "response_chars": 64043,
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#k1": 31
+      }
+    },
+    {
+      "ep": 10,
+      "api_calls": 19,
+      "api_successes": 17,
+      "api_failures": 2,
+      "prompt_chars": 232146,
+      "image_count": 55,
+      "image_bytes": 15018754,
+      "response_chars": 54044,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 17
       }
     }
   ]
