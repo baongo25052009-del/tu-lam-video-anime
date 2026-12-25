@@ -34,11 +34,10 @@
   "avg_ep_sec": 1230.9,
   "eta_sec": 5074,
   "render_started_ts": 1798226640.0,
-  "message": "Đang dò chuyển cảnh và chia hình cho 20 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/20 đoạn của Tập 9.",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "04:51 26/12/2026",
+  "updated_at": "04:54 26/12/2026",
   "logs": [
-    "[04:13:44] Đã xuất 25/140 cảnh Full HD 1080p của Tập 7.",
     "[04:14:25] Đã xuất 50/140 cảnh Full HD 1080p của Tập 7.",
     "[04:15:06] Đã xuất 75/140 cảnh Full HD 1080p của Tập 7.",
     "[04:15:48] Đã xuất 102/140 cảnh Full HD 1080p của Tập 7.",
@@ -77,7 +76,8 @@
     "[04:49:54] Đã đọc 48/70 cụm lời cho Tập 9.",
     "[04:50:37] Đã đọc 60/70 cụm lời cho Tập 9.",
     "[04:51:24] Đã đọc 70/70 cụm lời cho Tập 9.",
-    "[04:51:35] Đang dò chuyển cảnh và chia hình cho 20 đoạn lời."
+    "[04:51:35] Đang dò chuyển cảnh và chia hình cho 20 đoạn lời.",
+    "[04:54:34] Đã khớp hình với lời 4/20 đoạn của Tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -99,7 +99,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798235496.0,
+  "updated_ts": 1798235674.1,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51835536826:76",
