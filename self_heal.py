@@ -528,16 +528,22 @@ class _GitHubClient:
             self.last_error = redact_public(str(exc)[:200])
             return None
 
-    def list_caches(self, key_prefix: str = "", per_page: int = 100) -> list[dict[str, Any]] | None:
-        """Return GitHub Actions caches list on HTTP 200, or None on API failure."""
+    def list_caches(self, key_prefix: str = "", per_page: int = 100, max_pages: int = 5) -> list[dict[str, Any]] | None:
+        """Return all GitHub Actions caches across pages on HTTP 200, or None on API failure."""
         try:
-            q = f"/actions/caches?per_page={per_page}"
-            if key_prefix:
-                q += f"&key={urllib.parse.quote(key_prefix)}"
-            res = self.api("GET", q)
-            if not isinstance(res, dict) or "actions_caches" not in res:
-                return None
-            return list(res.get("actions_caches") or [])
+            out: list[dict[str, Any]] = []
+            for page in range(1, max(1, max_pages) + 1):
+                q = f"/actions/caches?per_page={per_page}&page={page}"
+                if key_prefix:
+                    q += f"&key={urllib.parse.quote(key_prefix)}"
+                res = self.api("GET", q)
+                if not isinstance(res, dict) or "actions_caches" not in res:
+                    return None
+                batch = list(res.get("actions_caches") or [])
+                out.extend(batch)
+                if len(batch) < per_page:
+                    break
+            return out
         except Exception as exc:
             self.last_error = redact_public(str(exc)[:200])
             return None
@@ -581,7 +587,8 @@ def prune_superseded_caches(
       - For every series prefix group, ALWAYS keeps the newest cache AND the largest cache.
       - Only deletes older caches from the SAME prefix that are strictly smaller-or-equal to a kept cache,
         plus tiny (<5 MB) expired CI test caches (e1-2) older than 2 hours.
-      - If total repo cache still exceeds 6.5 GB, prunes inactive (non-active-prefix) checkpoints >72h old.
+      - If total repo cache still exceeds 5.5 GB, prunes inactive (non-active-prefix) checkpoints >48h old
+        (largest & oldest first, stopping at <=4.0 GB).
     """
     if not remote_caches:
         return {"deleted_count": 0, "freed_mb": 0.0, "deleted_keys": []}
@@ -621,9 +628,9 @@ def prune_superseded_caches(
             if int(item.get("size_in_bytes") or 0) <= max_kept_sz:
                 to_delete[iid] = item
 
-    # 3. High-water mark (>6.5 GB): prune inactive non-active-prefix checkpoints >72h old (oldest first)
+    # 3. High-water mark (>5.5 GB): prune inactive non-active-prefix checkpoints >48h old (largest first)
     remaining_bytes = sum(int(c.get("size_in_bytes") or 0) for c in remote_caches if int(c.get("id") or 0) not in to_delete)
-    if remaining_bytes > int(6.5 * 1024**3):
+    if remaining_bytes > int(5.5 * 1024**3):
         inactive_old = []
         for c in remote_caches:
             cid = int(c.get("id") or 0)
@@ -633,10 +640,10 @@ def prune_superseded_caches(
             if any(key.startswith(p) for p in act):
                 continue
             age_h = (now - _parse_iso(str(c.get("created_at") or ""))) / 3600.0
-            if age_h >= 72.0:
-                inactive_old.append((age_h, c))
-        for _, c in sorted(inactive_old, key=lambda pair: pair[0], reverse=True):
-            if remaining_bytes <= int(5.5 * 1024**3):
+            if age_h >= 48.0:
+                inactive_old.append((int(c.get("size_in_bytes") or 0), age_h, c))
+        for _, _, c in sorted(inactive_old, key=lambda tup: (tup[0], tup[1]), reverse=True):
+            if remaining_bytes <= int(4.0 * 1024**3):
                 break
             cid = int(c["id"])
             to_delete[cid] = c
@@ -644,7 +651,9 @@ def prune_superseded_caches(
 
     deleted_keys: list[str] = []
     freed_bytes = 0
-    for cid, c in list(to_delete.items())[:25]:
+    # ALWAYS delete largest obsolete caches first so GBs are freed immediately!
+    ordered_del = sorted(to_delete.items(), key=lambda kv: int(kv[1].get("size_in_bytes") or 0), reverse=True)
+    for cid, c in ordered_del[:50]:
         ok = True if dry_run else gh.delete_cache(cid)
         if ok:
             deleted_keys.append(str(c.get("key") or cid))
