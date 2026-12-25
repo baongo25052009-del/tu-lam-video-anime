@@ -32,14 +32,14 @@
   "downloaded_eps": 12,
   "series_total_eps": 12,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 86,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798212411.5,
-  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 12 — đã dựng 11/12 tập. Giờ sớm nhất có thể thử lại: 22:35:44 25/12/2026.",
+  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 12 — đã dựng 11/12 tập. Giờ sớm nhất có thể thử lại: 22:35:44 25/12/2026. • Mốc lưu — Đã xác nhận lưu 11 tập hoàn chỉnh trên máy chủ.",
   "started_at": "22:15 25/12/2026",
-  "updated_at": "22:34 25/12/2026",
+  "updated_at": "22:35 25/12/2026",
   "logs": [
     "[22:15:43] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[22:15:48] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -92,7 +92,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798212892.6,
+  "updated_ts": 1798212907.2,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51804837504:68",
@@ -233,7 +233,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "draft_local_ready": true,
   "pause_reason": "overloaded",
   "llm_state": "overloaded",
@@ -249,5 +249,8 @@
   "scheduled_retry_at_vn": "",
   "next_remaining_eps": [
     12
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
