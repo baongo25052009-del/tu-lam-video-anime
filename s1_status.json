@@ -31,7 +31,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798192220.7,
-  "message": "Đã đọc 12/54 cụm lời cho tập 6.",
+  "message": "Đã đọc 24/54 cụm lời cho tập 6.",
   "started_at": "16:42 25/12/2026",
   "updated_at": "16:51 25/12/2026",
   "logs": [
@@ -46,7 +46,8 @@
     "[16:48:44] Đang xác minh mốc lưu tập 4 bằng ffprobe (4/21)...",
     "[16:49:31] Đang xác minh mốc lưu tập 5 bằng ffprobe (5/21)...",
     "[16:50:20] Đang đọc giọng Ngọc Huyền cho tập 6 (6/21)...",
-    "[16:51:15] Đã đọc 12/54 cụm lời cho tập 6."
+    "[16:51:15] Đã đọc 12/54 cụm lời cho tập 6.",
+    "[16:51:54] Đã đọc 24/54 cụm lời cho tập 6."
   ],
   "error": "",
   "error_summary": "",
@@ -62,7 +63,7 @@
     4,
     5
   ],
-  "updated_ts": 1798192275.5,
+  "updated_ts": 1798192314.8,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51764628754:60",
