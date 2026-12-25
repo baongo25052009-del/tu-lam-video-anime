@@ -4,12 +4,12 @@
   "run_id": "51810040020",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
+  "step": 7,
+  "step_name": "Ghép đầy đủ & đăng YouTube",
   "current_ep": 12,
-  "completed_eps": 11,
+  "completed_eps": 12,
   "verified_cached_eps": 11,
-  "newly_built_eps": 0,
+  "newly_built_eps": 1,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -33,13 +33,13 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 88,
-  "avg_ep_sec": null,
-  "eta_sec": null,
+  "percent": 91,
+  "avg_ep_sec": 661.7,
+  "eta_sec": 120,
   "render_started_ts": 1798214323.1,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
+  "message": "Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
   "started_at": "22:52 25/12/2026",
-  "updated_at": "23:09 25/12/2026",
+  "updated_at": "23:11 25/12/2026",
   "logs": [
     "[22:52:59] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[22:53:05] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -77,7 +77,8 @@
     "[23:08:11] Đã xuất 96/123 cảnh Full HD 1080p của Tập 12.",
     "[23:08:53] Đã xuất 121/123 cảnh Full HD 1080p của Tập 12.",
     "[23:08:55] Đã xuất 123 cảnh Tập 12. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[23:09:34] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12..."
+    "[23:09:34] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
+    "[23:11:13] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)..."
   ],
   "error": "",
   "error_summary": "",
@@ -97,12 +98,13 @@
     8,
     9,
     10,
-    11
+    11,
+    12
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798214974.4,
+  "updated_ts": 1798215073.2,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51810040020:70",
@@ -118,7 +120,7 @@
     12
   ],
   "qa_summary": {
-    "checked_eps": 11,
+    "checked_eps": 12,
     "all_passed": true,
     "per_episode": [
       {
@@ -230,14 +232,24 @@
         "vision_state": "passed",
         "asr_status": "not_run",
         "narration_passed": true
+      },
+      {
+        "ep": 12,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
-    "audio_state": "passed_no_asr",
+    "audio_state": "passed_partial_asr",
     "visual_state": "passed",
     "vision_state": "passed",
-    "asr_ran": false,
-    "asr_ran_eps": 0,
-    "asr_status": "not_run",
+    "asr_ran": true,
+    "asr_ran_eps": 1,
+    "asr_status": "partial",
     "narration_passed": true,
     "last_error": ""
   },
