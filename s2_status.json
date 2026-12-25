@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51747361477",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 4,
   "completed_eps": 3,
   "verified_cached_eps": 3,
@@ -29,9 +29,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798183960.7,
-  "message": "Đã xuất 134 cảnh tập 4. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4...",
   "started_at": "14:28 25/12/2026",
-  "updated_at": "14:39 25/12/2026",
+  "updated_at": "14:40 25/12/2026",
   "logs": [
     "[14:28:25] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[14:28:27] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -58,7 +58,8 @@
     "[14:37:35] Đã xuất 52/134 cảnh Full HD 1080p của tập 4.",
     "[14:38:17] Đã xuất 79/134 cảnh Full HD 1080p của tập 4.",
     "[14:38:58] Đã xuất 110/134 cảnh Full HD 1080p của tập 4.",
-    "[14:39:35] Đã xuất 134 cảnh tập 4. Đang ghép tiếng và đối chiếu hình gốc."
+    "[14:39:35] Đã xuất 134 cảnh tập 4. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[14:40:11] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4..."
   ],
   "error": "",
   "error_summary": "",
@@ -72,7 +73,7 @@
     2,
     3
   ],
-  "updated_ts": 1798184375.2,
+  "updated_ts": 1798184411.2,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51747361477:58",
@@ -134,5 +135,19 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 4,
+      "api_calls": 0,
+      "api_successes": 0,
+      "api_failures": 0,
+      "prompt_chars": 0,
+      "image_count": 0,
+      "image_bytes": 0,
+      "response_chars": 0,
+      "providers_used": {},
+      "remake_of_marker": "bff6b8ba7e43f0508efdb"
+    }
+  ]
 }
