@@ -715,6 +715,7 @@ def _verify_checkpoint_manifest(
     selected_eps: list[int] | None = None,
     min_duration_sec: float = 5.0,
     anime_name: str = "",
+    seasons: str = "",
 ) -> dict:
     """Strictly verify checkpoint_manifest.json + ffprobe integrity of every claimed epNN_final.mp4."""
     from checkpoint_utils import verify_checkpoint_dir
@@ -728,6 +729,7 @@ def _verify_checkpoint_manifest(
         selected_eps=selected_eps,
         min_duration_sec=min_duration_sec,
         anime_name=anime_name,
+        seasons=seasons,
     )
 
 
@@ -745,9 +747,10 @@ def _write_checkpoint_manifest(
     missing_eps: list[int],
     avg_ep_sec: float,
     extra: dict | None = None,
+    seasons: str = "",
 ) -> Path:
     from datetime import datetime, timedelta, timezone
-    from checkpoint_utils import file_sha256
+    from checkpoint_utils import _normalize_seasons_tag, file_sha256
 
     done_sorted = sorted(set(done_eps))
     remaining = [e for e in selected_eps if e not in set(done_sorted) and e not in set(missing_eps)]
@@ -759,10 +762,12 @@ def _write_checkpoint_manifest(
                 ep_hashes[str(ep)] = file_sha256(mp4)
             except Exception:
                 pass
+    s_tag = _normalize_seasons_tag(seasons)
     payload = {
         "anime": anime_name,
         "anilist_id": anilist_id,
         "series_key": series_key,
+        **({"seasons": s_tag} if s_tag else {}),
         "source_mode": source_mode,
         "urls_sha": urls_sha,
         "edit_version": int(edit_version),
@@ -874,7 +879,10 @@ def cmd_auto(args: argparse.Namespace) -> None:
     from datetime import datetime, timedelta, timezone
     from anime_finder import (
         add_copyright_blacklist,
+        build_multi_season_plan,
+        download_mapped_episodes,
         find_new_episode_batch,
+        get_franchise_seasons,
         get_series_info,
         load_copyright_blacklist,
         pick_best_hot_anime,
@@ -903,6 +911,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
     anime_name = (args.anime or "").strip()
     search_name = anime_name
+    seasons_spec = str(getattr(args, "seasons", "") or "").strip()
     ep_start = int(args.ep_start)
     req_ep_end = int(args.ep_end)  # 0 means "all aired episodes"
     if ep_start < 1 or (req_ep_end > 0 and req_ep_end < ep_start):
@@ -940,6 +949,9 @@ def cmd_auto(args: argparse.Namespace) -> None:
     rep.state["eta_sec"] = None
     rep.state["avg_ep_sec"] = None
     rep.state["done_eps"] = []
+    rep.state["seasons"] = ""
+    rep.state["season_range_label"] = ""
+    rep.state["season_plan"] = []
 
     coord = build_default_coordinator()
     active_lease: dict | None = None
@@ -957,6 +969,53 @@ def cmd_auto(args: argparse.Namespace) -> None:
         pre_info: dict = {}
         alt_names: list[str] = []
         series_total_eps = 0
+        multi_plan: dict = {}
+        ep_plan_map: dict[int, dict] = {}
+        seasons_id_str = ""
+        season_range_label = ""
+        season_synopsis_by_num: dict[int, str] = {}
+
+        def _activate_multi_plan(mp: dict) -> None:
+            nonlocal multi_plan, ep_plan_map, seasons_id_str, season_range_label
+            nonlocal anime_name, search_name, ep_start, ep_end, series_total_eps, pre_info
+            multi_plan = mp
+            ep_plan_map = dict(mp.get("ep_map") or {})
+            seasons_id_str = str(mp.get("seasons_id_str") or "")
+            season_range_label = str(mp.get("season_range_label") or "")
+            anime_name = str(mp.get("display_title") or anime_name)
+            search_name = anime_name
+            ep_start = 1
+            ep_end = int(mp.get("total_eps") or len(ep_plan_map) or 1)
+            series_total_eps = ep_end
+            for s_row in (mp.get("seasons") or []):
+                if s_row.get("synopsis"):
+                    season_synopsis_by_num[int(s_row.get("season_num") or 1)] = str(s_row["synopsis"])
+            pre_info = {
+                "anilist_id": mp.get("primary_anilist_id"),
+                "title": anime_name,
+                "search_name": anime_name,
+                "alt_search": "",
+                "aliases": list(mp.get("all_aliases") or [anime_name]),
+                "total_episodes": ep_end,
+                "aired_episodes": ep_end,
+                "series_status": "FINISHED" if mp.get("all_finished") else "RELEASING",
+                "genres": list(mp.get("genres") or []),
+                "synopsis": str(mp.get("synopsis") or ""),
+                "cover": str(mp.get("cover") or ""),
+            }
+            rep.state["seasons"] = seasons_id_str
+            rep.state["season_range_label"] = season_range_label
+            rep.state["season_plan"] = [
+                {
+                    "season_num": int(s.get("season_num") or 1),
+                    "anilist_id": int(s.get("anilist_id") or 0),
+                    "title": str(s.get("title") or ""),
+                    "global_start": int(s.get("global_start") or 1),
+                    "global_end": int(s.get("global_end") or 1),
+                    "ep_count": int(s.get("ep_count") or 0),
+                }
+                for s in (mp.get("seasons") or [])
+            ]
 
         # 1. Resolve target anime & atomically acquire shared queue lease BEFORE downloading!
         if args.check_new_eps and not anime_name and not raw_urls:
@@ -1008,6 +1067,9 @@ def cmd_auto(args: argparse.Namespace) -> None:
             done_keys = {
                 canonical_series_key(str(x.get("anime", "")), anilist_id=x.get("anilist_id"))
                 for x in tracked if x.get("anime")
+            } | {
+                canonical_series_key(str(x.get("anime", "")), anilist_id=x.get("anilist_id"))
+                for x in history if x.get("anime") and x.get("privacy") != "removed"
             }
             target_eps = (ep_end - ep_start + 1) if ep_end >= ep_start else 0
             try:
@@ -1042,9 +1104,70 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 "series_status": picked.get("series_status") or "UNKNOWN",
             }
             series_total_eps = int(pre_info.get("total_episodes") or 0)
+
+            # Smart franchise continuity: if auto-pick landed on Season 2/3 whose Season 1 is NOT yet made,
+            # automatically combine Phần 1 -> target season (when <= 36 total eps) so viewers get full story context!
+            try:
+                chain = get_franchise_seasons(anime_name, anilist_id=pre_info.get("anilist_id"))
+                if len(chain) >= 2:
+                    t_idx = next(
+                        (i for i, s in enumerate(chain) if int(s.get("anilist_id") or 0) == int(pre_info.get("anilist_id") or -1)),
+                        -1,
+                    )
+                    if t_idx >= 1:
+                        s1_node = chain[0]
+                        s1_key = canonical_series_key(str(s1_node.get("title") or ""), anilist_id=s1_node.get("anilist_id"))
+                        s1_done = (s1_key in done_keys) or (str(s1_node.get("title") or "").strip().lower() in {d.lower() for d in done_set})
+                        combo_eps = sum(int(s.get("aired_episodes") or 0) for s in chain[: t_idx + 1])
+                        if not s1_done and 2 <= combo_eps <= 36:
+                            mp_auto = build_multi_season_plan(
+                                anime_name, "from_s1",
+                                anilist_id=pre_info.get("anilist_id"),
+                                max_total_eps=36,
+                                chain_override=chain,
+                            )
+                            if mp_auto:
+                                old_lease = active_lease
+                                if old_lease is not None:
+                                    try:
+                                        coord.release_lease(old_lease["lease_id"], owner_run_id, fencing_token=old_lease["fencing_token"])
+                                    except Exception:
+                                        pass
+                                acq_mp = coord.acquire_lease(
+                                    anime=mp_auto["display_title"],
+                                    owner_run_id=owner_run_id,
+                                    server_id=server_id,
+                                    ep_start=1,
+                                    ep_end=int(mp_auto["total_eps"]),
+                                    anilist_id=mp_auto.get("primary_anilist_id"),
+                                    aliases=mp_auto.get("all_aliases"),
+                                    extra_series_keys=mp_auto.get("extra_series_keys"),
+                                    source_mode="search",
+                                )
+                                if acq_mp.acquired:
+                                    active_lease = acq_mp.lease
+                                    _activate_multi_plan(mp_auto)
+                                    print(f"[MULTI_SEASON_AUTO] Tự động gộp {anime_name} ({season_range_label} · {ep_end} tập) vì Phần 1 chưa làm.", flush=True)
+                                elif old_lease is not None:
+                                    # Re-claim original single-season lease if another machine holds Season 1
+                                    re_acq = coord.acquire_lease(
+                                        anime=anime_name,
+                                        owner_run_id=owner_run_id,
+                                        server_id=server_id,
+                                        ep_start=ep_start,
+                                        ep_end=ep_end,
+                                        anilist_id=pre_info.get("anilist_id"),
+                                        aliases=pre_info.get("aliases"),
+                                        source_mode="search",
+                                    )
+                                    active_lease = re_acq.lease if re_acq.acquired else None
+            except Exception as ms_exc:
+                print(f"[MULTI_SEASON_AUTO_WARN] Giữ nguyên bản đơn phần: {ms_exc}", flush=True)
+
             warn_note = " (lưu ý: bộ từng có cảnh báo, chỉ test riêng tư)" if picked.get("has_warning") else ""
+            ms_note = f" · gộp {season_range_label}" if season_range_label else ""
             rep.update(
-                f"Đã giữ chỗ độc quyền: {anime_name} (tập 1–{ep_end}){warn_note}.",
+                f"Đã giữ chỗ độc quyền: {anime_name}{ms_note} (tập 1–{ep_end}){warn_note}.",
                 step=1, percent=7, anime=anime_name, total_eps=ep_end,
                 selected_start=ep_start, selected_end=ep_end,
                 series_total_eps=series_total_eps,
@@ -1053,18 +1176,35 @@ def cmd_auto(args: argparse.Namespace) -> None:
             if not anime_name:
                 anime_name = "Anime Tu Dong"
             search_name = anime_name
-            if not raw_urls and ep_end < ep_start:
-                rep.update(f"Đang kiểm tra số tập đã ra của {anime_name}...", step=1, percent=6, anime=anime_name)
-                ep_end, pre_info = resolve_aired_episodes(anime_name, ep_start=ep_start, max_cap=24)
-                series_total_eps = int(pre_info.get("total_episodes") or 0)
-                if pre_info.get("search_name"):
-                    search_name = pre_info["search_name"]
-            else:
+            extra_lease_keys: list[str] = []
+            if not raw_urls and seasons_spec:
+                rep.update(f"Đang lập lộ trình gộp nhiều phần cho {anime_name} ({seasons_spec})...", step=1, percent=5, anime=anime_name)
                 try:
-                    pre_info = get_series_info(anime_name)
+                    mp_req = build_multi_season_plan(anime_name, seasons_spec, max_total_eps=60)
+                except Exception as mp_exc:
+                    print(f"[MULTI_SEASON_WARN] Không lập được lộ trình nhiều phần ({mp_exc}), chuyển về đơn phần.", flush=True)
+                    mp_req = {}
+                if mp_req:
+                    _activate_multi_plan(mp_req)
+                    extra_lease_keys = list(mp_req.get("extra_series_keys") or [])
+                    print(
+                        f"[MULTI_SEASON] Kích hoạt gộp {anime_name}: {season_range_label} "
+                        f"({ep_end} tập, seasons={seasons_id_str}).",
+                        flush=True,
+                    )
+            if not multi_plan:
+                if not raw_urls and ep_end < ep_start:
+                    rep.update(f"Đang kiểm tra số tập đã ra của {anime_name}...", step=1, percent=6, anime=anime_name)
+                    ep_end, pre_info = resolve_aired_episodes(anime_name, ep_start=ep_start, max_cap=24)
                     series_total_eps = int(pre_info.get("total_episodes") or 0)
-                except Exception:
-                    pre_info = {}
+                    if pre_info.get("search_name"):
+                        search_name = pre_info["search_name"]
+                else:
+                    try:
+                        pre_info = get_series_info(anime_name)
+                        series_total_eps = int(pre_info.get("total_episodes") or 0)
+                    except Exception:
+                        pre_info = {}
             # Acquire atomic lease for manual / link / retry / replace run BEFORE downloading!
             acq = coord.acquire_lease(
                 anime=anime_name,
@@ -1074,6 +1214,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 ep_end=ep_end,
                 anilist_id=pre_info.get("anilist_id"),
                 aliases=pre_info.get("aliases") or [anime_name, search_name],
+                extra_series_keys=extra_lease_keys or None,
                 source_mode="links" if raw_urls else "search",
             )
             if not acq.acquired:
@@ -1081,8 +1222,9 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 raise RuntimeError(acq.reason)
             active_lease = acq.lease
             mode_note = "chế độ xem trước MP4 (không upload)" if pub_mode == "preview" else "chế độ chỉ đăng riêng tư"
+            ms_note = f" ({season_range_label} · {ep_end} tập)" if season_range_label else f" (tập {ep_start}–{ep_end or 'hết'})"
             rep.update(
-                f"Đã giữ chỗ {anime_name} (tập {ep_start}–{ep_end or 'hết'}) — {mode_note}.",
+                f"Đã giữ chỗ {anime_name}{ms_note} — {mode_note}.",
                 step=1, percent=7, anime=anime_name,
                 total_eps=(ep_end - ep_start + 1 if ep_end >= ep_start else 0),
                 selected_start=ep_start, selected_end=ep_end, series_total_eps=series_total_eps,
@@ -1166,9 +1308,10 @@ def cmd_auto(args: argparse.Namespace) -> None:
             series_key=series_key,
             run_id=owner_run_id + ("-" + os.environ["GITHUB_RUN_ATTEMPT"]
                                   if os.environ.get("GITHUB_RUN_ATTEMPT", "1") != "1" else ""),
+            seasons=seasons_id_str,
         )
         (proj / ".resolved_ckpt.json").write_text(
-            json.dumps({**resolved_keys, "anime": anime_name, "series_key": series_key, "ep_start": ep_start, "ep_end": ep_end}, indent=2, ensure_ascii=False) + "\n",
+            json.dumps({**resolved_keys, "anime": anime_name, "series_key": series_key, "ep_start": ep_start, "ep_end": ep_end, "seasons": seasons_id_str}, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
         rep.state["cache_prefix"] = resolved_keys["cache_prefix"]
@@ -1193,11 +1336,12 @@ def cmd_auto(args: argparse.Namespace) -> None:
             urls_sha=urls_sha,
             selected_eps=selected_eps,
             anime_name=anime_name,
+            seasons=seasons_id_str,
         )
         previous_key = os.environ.get("AKAME_RESTORED_KEY", "").strip()
         previous_verified = bool(ckpt_check["done_eps"] and
                                  (not is_ci_runner or (previous_key and previous_key.startswith(resolved_keys["cache_prefix"]))))
-        if len(ckpt_check["done_eps"]) < len(selected_eps) and any(out_dir.glob("ep*_final.mp4")):
+        if not seasons_id_str and len(ckpt_check["done_eps"]) < len(selected_eps) and any(out_dir.glob("ep*_final.mp4")):
             mig = migrate_legacy_checkpoint(
                 proj,
                 ckpt_dir,
@@ -1220,6 +1364,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     urls_sha=urls_sha,
                     selected_eps=selected_eps,
                     anime_name=anime_name,
+                    seasons=seasons_id_str,
                 )
         valid_cached_eps = set(ckpt_check["done_eps"]) if ckpt_check["valid"] else set()
         if ckpt_check.get("rejected_eps"):
@@ -1234,11 +1379,12 @@ def cmd_auto(args: argparse.Namespace) -> None:
             urls_sha=urls_sha,
             selected_eps=selected_eps,
             anime_name=anime_name,
+            seasons=seasons_id_str,
         )
         checkpoint_numbers = set(selected_eps)
         draft_numbers = set(draft_check.get("draft_eps") or []) if draft_check.get("valid") else set()
         base_marker = stable_upload_marker(series_key, selected_eps, source_mode=rep.state["source_mode"],
-                                           urls_sha=urls_sha, edit_version=EDIT_VERSION)
+                                           urls_sha=urls_sha, edit_version=EDIT_VERSION, seasons=seasons_id_str)
         remake_marker = _private_remake(
             history, base_marker, selected_eps, pub_mode,
             (root / "work" / f"ep{e:02d}" / "ep_metrics.json"
@@ -1431,10 +1577,16 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 phase="downloading",
             )
             batch_missing: list[int] = []
-            dl_paths = auto_download_episodes(
-                search_name, batch, raw_dir, max_workers=min(3, len(batch)),
-                on_ep_done=_on_ep, missing_out=batch_missing, alt_names=alt_names,
-            )
+            if ep_plan_map:
+                dl_paths = download_mapped_episodes(
+                    ep_plan_map, batch, raw_dir, max_workers=min(3, len(batch)),
+                    on_ep_done=_on_ep, missing_out=batch_missing,
+                )
+            else:
+                dl_paths = auto_download_episodes(
+                    search_name, batch, raw_dir, max_workers=min(3, len(batch)),
+                    on_ep_done=_on_ep, missing_out=batch_missing, alt_names=alt_names,
+                )
             for p in dl_paths:
                 m_ep = re.search(r"ep(\d+)", p.stem, re.I)
                 if m_ep:
@@ -1504,6 +1656,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 missing_eps=missing_eps,
                 avg_ep_sec=avg_now,
                 extra=extra_meta,
+                seasons=seasons_id_str,
             )
             # NEVER write a 0-episode checkpoint_manifest.json into ckpt_dir (prevents 0.01 MB cache pollution)!
             if write_ckpt_dir and len(saved) >= 1:
@@ -1520,6 +1673,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     missing_eps=missing_eps,
                     avg_ep_sec=avg_now,
                     extra=extra_meta,
+                    seasons=seasons_id_str,
                 )
 
         cur_ep_working: int | None = None
@@ -1531,6 +1685,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     anime_name=anime_name, anilist_id=pre_info.get("anilist_id"),
                     series_key=series_key, source_mode=rep.state["source_mode"],
                     urls_sha=urls_sha, edit_version=EDIT_VERSION,
+                    seasons=seasons_id_str,
                 )
                 if ok_d:
                     rep.state["draft_local_ready"] = True
@@ -1540,6 +1695,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
         for pos_idx, actual_ep in enumerate(found_eps, 1):
             cur_ep_working = actual_ep
+            ep_meta = ep_plan_map.get(actual_ep) if ep_plan_map else None
+            ep_lbl = str(ep_meta["label"]) if ep_meta else f"Tập {actual_ep}"
             # Exact monotonic interval [ep_lo, ep_hi] — NEVER drops % when moving from ep 1 -> ep 2!
             ep_lo = 20.0 + (68.0 * (pos_idx - 1)) / total_eps
             ep_span = 68.0 / total_eps
@@ -1564,7 +1721,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         missing_eps.append(actual_ep)
                         missing_eps.sort()
                         rep.state["missing_eps"] = list(missing_eps)
-                    print(f"[MISSING_EP] Bỏ qua tập {actual_ep} vì không tải được nguồn.", flush=True)
+                    print(f"[MISSING_EP] Bỏ qua {ep_lbl} vì không tải được nguồn.", flush=True)
                     continue
                 vpath = Path(vpath_cand)
             else:
@@ -1612,6 +1769,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     anime_name=anime_name, anilist_id=pre_info.get("anilist_id"),
                     series_key=series_key, source_mode=rep.state["source_mode"],
                     urls_sha=urls_sha, edit_version=EDIT_VERSION,
+                    seasons=seasons_id_str,
                 )
                 is_auth_block = llm_exc.state in ("auth_error", "permission_error")
                 eff_retry_vn = "" if is_auth_block else str(llm_exc.retry_at_vn or "")
@@ -1710,28 +1868,36 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 if hasattr(router, "reset_episode_metrics"):
                     router.reset_episode_metrics()
 
-                def _on_stage(st_num: int, _ep: int = actual_ep, _lo: float = ep_lo, _sp: float = ep_span, _p: int = pos_idx, _tot: int = total_eps) -> None:
+                def _on_stage(st_num: int, _ep: int = actual_ep, _lbl: str = ep_lbl, _lo: float = ep_lo, _sp: float = ep_span, _p: int = pos_idx, _tot: int = total_eps) -> None:
                     if st_num == 2:
-                        rep.update(f"Đang đọc lời thoại & chụp khung hình tập {_ep} ({_p}/{_tot})...", step=2, percent=int(round(_lo + _sp * 0.15)), ep_now=_ep, total_eps=_tot, phase="rendering")
+                        rep.update(f"Đang đọc lời thoại & chụp khung hình {_lbl} ({_p}/{_tot})...", step=2, percent=int(round(_lo + _sp * 0.15)), ep_now=_ep, total_eps=_tot, phase="rendering")
                     elif st_num == 3:
-                        rep.update(f"AI đang xem cảnh & viết lời kể 5–6 phút tập {_ep} ({_p}/{_tot})...", step=3, percent=int(round(_lo + _sp * 0.35)), ep_now=_ep, phase="rendering")
+                        rep.update(f"AI đang xem cảnh & viết lời kể 5–6 phút {_lbl} ({_p}/{_tot})...", step=3, percent=int(round(_lo + _sp * 0.35)), ep_now=_ep, phase="rendering")
 
                 try:
+                    ep_anime_info = pre_info
+                    cur_prev_summary = prev_summary
+                    if ep_meta:
+                        s_syn = season_synopsis_by_num.get(int(ep_meta.get("season_num") or 1))
+                        if s_syn:
+                            ep_anime_info = {**pre_info, "synopsis": s_syn}
+                        if ep_meta.get("is_season_start") and prev_summary:
+                            cur_prev_summary = f"Tiếp nối mạch truyện sang chặng mới ({ep_meta.get('season_title') or ep_lbl}): {prev_summary}"
                     sb_cached = generate_episode_storyboard(
                         router, anime_name, actual_ep, vpath, ep_work,
-                        prev_summary=prev_summary, on_stage=_on_stage, anime_info=pre_info,
+                        prev_summary=cur_prev_summary, on_stage=_on_stage, anime_info=ep_anime_info,
                     )
                     _sync_active_draft(actual_ep)
                     prev_summary = " ".join(b["text"] for b in sb_cached["beats"][-3:])[:400]
 
-                    rep.update(f"Đang đọc giọng Ngọc Huyền cho tập {actual_ep} ({pos_idx}/{total_eps})...", step=4, percent=int(round(ep_lo + ep_span * 0.40)), ep_now=actual_ep, phase="rendering")
+                    rep.update(f"Đang đọc giọng Ngọc Huyền cho {ep_lbl} ({pos_idx}/{total_eps})...", step=4, percent=int(round(ep_lo + ep_span * 0.40)), ep_now=actual_ep, phase="rendering")
 
-                    def report_edit(stage, done, total, _ep=actual_ep, _lo=ep_lo, _sp=ep_span):
+                    def report_edit(stage, done, total, _ep=actual_ep, _lbl=ep_lbl, _lo=ep_lo, _sp=ep_span):
                         if stage == "voice":
-                            msg = f"Đã đọc {done}/{total} cụm lời cho tập {_ep}."
+                            msg = f"Đã đọc {done}/{total} cụm lời cho {_lbl}."
                             fraction = 0.40 + 0.18 * done / max(1, total)
                         else:
-                            msg = (f"Đã khớp hình với lời {done}/{total} đoạn của tập {_ep}."
+                            msg = (f"Đã khớp hình với lời {done}/{total} đoạn của {_lbl}."
                                    if done else f"Đang dò chuyển cảnh và chia hình cho {total} đoạn lời.")
                             fraction = 0.59 + 0.20 * done / max(1, total)
                         rep.update(msg, step=4 if stage == "voice" else 5, percent=int(round(_lo + _sp * fraction)), ep_now=_ep, phase="rendering")
@@ -1739,11 +1905,11 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     synth_voice(actual_ep, sb_cached, ep_work, engine=args.voice, router=router, progress=report_edit)
                     _sync_active_draft(actual_ep)
 
-                    rep.update(f"Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập {actual_ep} ({pos_idx}/{total_eps})...", step=5, percent=int(round(ep_lo + ep_span * 0.80)), ep_now=actual_ep, phase="rendering")
+                    rep.update(f"Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) {ep_lbl} ({pos_idx}/{total_eps})...", step=5, percent=int(round(ep_lo + ep_span * 0.80)), ep_now=actual_ep, phase="rendering")
 
-                    def shot_progress(done, total, _ep=actual_ep, _lo=ep_lo, _sp=ep_span):
-                        message = (f"Đã xuất {done}/{total} cảnh Full HD 1080p của tập {_ep}."
-                                   if done < total else f"Đã xuất {total} cảnh tập {_ep}. Đang ghép tiếng và đối chiếu hình gốc.")
+                    def shot_progress(done, total, _ep=actual_ep, _lbl=ep_lbl, _lo=ep_lo, _sp=ep_span):
+                        message = (f"Đã xuất {done}/{total} cảnh Full HD 1080p của {_lbl}."
+                                   if done < total else f"Đã xuất {total} cảnh {_lbl}. Đang ghép tiếng và đối chiếu hình gốc.")
                         rep.update(message, step=5, percent=int(round(_lo + _sp * (0.80 + 0.14 * done / max(1, total)))), ep_now=_ep, phase="rendering")
 
                     render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark, progress=shot_progress)
@@ -1992,7 +2158,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 review_eps.append({
                     **({"frame_alignment": json.loads(frame_check.read_text(encoding="utf-8"))} if frame_check.is_file() else {}),
                     "ep": actual_ep,
-                    "label": f"Tập {actual_ep}",
+                    "label": ep_lbl,
                     "duration_sec": round(float(t_sb.get("audio_duration") or beats_out[-1]["end"]) * 30) / 30 if beats_out else 0.0,
                     "has_video": False,
                     "audio_analyzed": bool(audit.get("audio_analyzed")),
@@ -2038,6 +2204,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 "checkpoint_kind": rep.state.get("checkpoint_kind", "none"),
                 "llm_state": rep.state.get("llm_state", ""),
                 "retry_at_vn": rep.state.get("retry_at_vn", ""),
+                **({"seasons": seasons_id_str, "season_range_label": season_range_label} if seasons_id_str else {}),
             }, ensure_ascii=False))
             return
 
@@ -2072,21 +2239,47 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
         # NEVER claim "Trọn bộ" if any requested or series episode is missing!
         ep_range_str = _format_ep_ranges(done_eps_actual)
-        is_exact_full_range = bool(
-            not missing_eps
-            and series_total_eps > 0
-            and done_eps_actual == list(range(1, series_total_eps + 1))
-            and pre_info.get("series_status") == "FINISHED"
-        )
-        ep_label = "Trọn bộ" if is_exact_full_range else (
-            f"{ep_range_str} (thiếu tập {', '.join(map(str, missing_eps))})" if missing_eps else ep_range_str
-        )
+        if multi_plan and season_range_label:
+            is_exact_full_range = bool(
+                not missing_eps
+                and multi_plan.get("all_finished")
+                and done_eps_actual == list(range(1, series_total_eps + 1))
+            )
+            if is_exact_full_range:
+                ep_label = f"Trọn bộ {season_range_label} ({len(done_eps_actual)} tập)"
+            elif missing_eps:
+                ep_label = f"{season_range_label} ({ep_range_str}, thiếu tập {', '.join(map(str, missing_eps))})"
+            else:
+                ep_label = f"{season_range_label} ({len(done_eps_actual)} tập)"
+        else:
+            is_exact_full_range = bool(
+                not missing_eps
+                and series_total_eps > 0
+                and done_eps_actual == list(range(1, series_total_eps + 1))
+                and pre_info.get("series_status") == "FINISHED"
+            )
+            ep_label = "Trọn bộ" if is_exact_full_range else (
+                f"{ep_range_str} (thiếu tập {', '.join(map(str, missing_eps))})" if missing_eps else ep_range_str
+            )
         rep.update("Đang viết tiêu đề & mô tả YouTube trung thực, cuốn hút...", step=7, percent=94)
         durations = aio.get("episode_durations") or []
-        chapters = ([{"ep": e, "duration_sec": d} for e, d in zip(done_eps_actual, durations)]
-                    if len(durations) == len(done_eps_actual) else [])
+        chapters = (
+            [
+                {
+                    "ep": e,
+                    "duration_sec": d,
+                    **({"label": ep_plan_map[e]["label"]} if ep_plan_map and e in ep_plan_map else {}),
+                }
+                for e, d in zip(done_eps_actual, durations)
+            ]
+            if len(durations) == len(done_eps_actual) else []
+        )
         yt_meta = build_youtube_metadata(router, anime_name, ep_label, story_excerpt, pre_info,
                                          packaging=aio.get("thumbnails_manifest"), chapters=chapters)
+        ms_extra_meta = (
+            {"seasons": seasons_id_str, "season_range_label": season_range_label}
+            if seasons_id_str else {}
+        )
 
         stage_dir = Path(args.stage_dir).resolve() if getattr(args, "stage_dir", "") else None
         if pub_mode == "preview":
@@ -2105,6 +2298,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 stale_dup.unlink(missing_ok=True)
             preview = {
                 "anime": anime_name, "episodes": done_eps_actual, "missing_eps": missing_eps,
+                **ms_extra_meta,
                 "video": staged_video.name, "thumbnail": thumb_path.name,
                 "resolution": aio.get("resolution", "1920x1080"),
                 "render_profile": aio.get("render_profile", "fhd1080p_crf18_v1"),
@@ -2136,6 +2330,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
         upload_marker = stable_upload_marker(
             series_key, done_eps_actual,
             source_mode=rep.state["source_mode"], urls_sha=urls_sha, edit_version=EDIT_VERSION,
+            seasons=seasons_id_str,
         )
         if remake_marker:
             if done_eps_actual != selected_eps or missing_eps:
@@ -2166,6 +2361,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         rescue_meta = {
                             "video": "video.mp4",
                             "anime": anime_name,
+                            **ms_extra_meta,
                             "ep_start": done_eps_actual[0],
                             "ep_end": done_eps_actual[-1],
                             "episodes": done_eps_actual,
@@ -2221,30 +2417,67 @@ def cmd_auto(args: argparse.Namespace) -> None:
         t_entry: dict = {}
         clean_res: dict = {"cleaned": False, "reason": "Bỏ qua dọn tệp vì video bị YouTube từ chối."}
         if not was_rejected:
-            t_entry = _upsert_tracked(
-                tracked_file,
-                anime_name,
-                search_name,
-                done_eps_actual,
-                yt_url,
-                info,
-                cleaned_full=False,
-                missing_eps=missing_eps,
-            )
-            rec_check = {
-                "done_up_to": int(t_entry.get("done_up_to") or 0),
-                "total_episodes": int(t_entry.get("total_episodes") or 0),
-                "series_status": str(t_entry.get("series_status") or "UNKNOWN"),
-                "missing_eps": list(t_entry.get("missing_eps") or []),
-                "youtube_url": yt_url,
-                "video_path": aio["video"],
-            }
-            clean_res = cleanup_if_full_series(rec_check, proj_dir=proj, require_uploaded=bool(args.upload))
-            if clean_res["cleaned"]:
+            if multi_plan and multi_plan.get("seasons"):
+                done_set_g = set(done_eps_actual)
+                miss_set_g = set(missing_eps)
+                for s_row in multi_plan["seasons"]:
+                    g_s = int(s_row.get("global_start") or 1)
+                    g_e = int(s_row.get("global_end") or 0)
+                    s_done_local = [ep_plan_map[g]["local_ep"] for g in range(g_s, g_e + 1) if g in done_set_g and g in ep_plan_map]
+                    s_miss_local = [ep_plan_map[g]["local_ep"] for g in range(g_s, g_e + 1) if g in miss_set_g and g in ep_plan_map]
+                    if not s_done_local:
+                        continue
+                    s_info = {
+                        "anilist_id": s_row.get("anilist_id"),
+                        "aliases": s_row.get("aliases") or [s_row.get("title") or anime_name],
+                        "aired_episodes": int(s_row.get("aired_episodes") or len(s_done_local)),
+                        "total_episodes": int(s_row.get("total_episodes") or 0),
+                        "series_status": str(s_row.get("series_status") or "UNKNOWN"),
+                    }
+                    t_entry = _upsert_tracked(
+                        tracked_file,
+                        str(s_row.get("title") or anime_name),
+                        str(s_row.get("search_name") or s_row.get("title") or anime_name),
+                        s_done_local,
+                        yt_url,
+                        s_info,
+                        cleaned_full=False,
+                        missing_eps=s_miss_local,
+                    )
+                rec_check = {
+                    "done_up_to": len(done_eps_actual),
+                    "total_episodes": series_total_eps,
+                    "series_status": "FINISHED" if multi_plan.get("all_finished") else "RELEASING",
+                    "missing_eps": list(missing_eps),
+                    "youtube_url": yt_url,
+                    "video_path": aio["video"],
+                }
+                clean_res = cleanup_if_full_series(rec_check, proj_dir=proj, require_uploaded=bool(args.upload))
+            else:
                 t_entry = _upsert_tracked(
-                    tracked_file, anime_name, search_name, done_eps_actual, yt_url, info,
-                    cleaned_full=True, missing_eps=missing_eps,
+                    tracked_file,
+                    anime_name,
+                    search_name,
+                    done_eps_actual,
+                    yt_url,
+                    info,
+                    cleaned_full=False,
+                    missing_eps=missing_eps,
                 )
+                rec_check = {
+                    "done_up_to": int(t_entry.get("done_up_to") or 0),
+                    "total_episodes": int(t_entry.get("total_episodes") or 0),
+                    "series_status": str(t_entry.get("series_status") or "UNKNOWN"),
+                    "missing_eps": list(t_entry.get("missing_eps") or []),
+                    "youtube_url": yt_url,
+                    "video_path": aio["video"],
+                }
+                clean_res = cleanup_if_full_series(rec_check, proj_dir=proj, require_uploaded=bool(args.upload))
+                if clean_res["cleaned"]:
+                    t_entry = _upsert_tracked(
+                        tracked_file, anime_name, search_name, done_eps_actual, yt_url, info,
+                        cleaned_full=True, missing_eps=missing_eps,
+                    )
 
         sec = int(round(aio["duration_sec"]))
         mm, ss = divmod(sec, 60)
@@ -2261,8 +2494,9 @@ def cmd_auto(args: argparse.Namespace) -> None:
             has_review_pub = rep.publish_json(f"reviews/{review_id}.json", {
                 "job_id": review_id,
                 "anime": anime_name,
+                **ms_extra_meta,
                 "title": yt_meta.get("title") or f"Tóm Tắt {anime_name} {ep_label}",
-                "ep_range": ep_range_str,
+                "ep_range": f"{season_range_label} ({ep_range_str})" if season_range_label else ep_range_str,
                 "done_eps": done_eps_actual,
                 "missing_eps": missing_eps,
                 "youtube_url": yt_url,
@@ -2280,15 +2514,16 @@ def cmd_auto(args: argparse.Namespace) -> None:
             "review_id": review_id if has_review_pub else "",
             "anime": anime_name,
             "anilist_id": t_entry.get("anilist_id") or pre_info.get("anilist_id"),
+            **ms_extra_meta,
             "title": yt_meta.get("title") or f"Tóm Tắt {anime_name} {ep_label}",
             "episodes": len(done_eps_actual),
             "done_eps": done_eps_actual,
             "missing_eps": missing_eps,
-            "ep_range": ep_range_str,
-            "done_up_to": int(t_entry.get("done_up_to") or 0),
-            "total_episodes": t_entry.get("total_episodes", series_total_eps),
-            "series_status": t_entry.get("series_status", pre_info.get("series_status", "UNKNOWN")),
-            "series_full": bool(t_entry.get("series_full")) and not was_rejected,
+            "ep_range": f"{season_range_label} ({ep_range_str})" if season_range_label else ep_range_str,
+            "done_up_to": len(done_eps_actual) if multi_plan else int(t_entry.get("done_up_to") or 0),
+            "total_episodes": series_total_eps if multi_plan else t_entry.get("total_episodes", series_total_eps),
+            "series_status": ("FINISHED" if multi_plan.get("all_finished") else "RELEASING") if multi_plan else t_entry.get("series_status", pre_info.get("series_status", "UNKNOWN")),
+            "series_full": (bool(multi_plan.get("all_finished")) and not missing_eps) if multi_plan else (bool(t_entry.get("series_full")) and not was_rejected),
             "cleaned_full": bool(clean_res["cleaned"]),
             "duration_sec": aio.get("duration_sec", 0),
             "duration_text": dur_text,
@@ -2649,6 +2884,7 @@ def main() -> None:
     p_auto.add_argument("--anime", default="", help="Để trống để tự chọn phim hot chưa làm")
     p_auto.add_argument("--ep-start", type=int, default=1)
     p_auto.add_argument("--ep-end", type=int, default=0, help="0 = tự động làm toàn bộ tập đã ra")
+    p_auto.add_argument("--seasons", default="", help="Gộp nhiều phần liền mạch thành 1 video: '' | 'from_s1' | 'all' | 'id1,id2,...'")
     p_auto.add_argument("--urls", default="", help="Mỗi dòng 1 link nếu muốn dán sẵn")
     p_auto.add_argument("--voice", choices=["auto", "nh40", "edge"], default="auto")
     p_auto.add_argument("--watermark", default="akame review")

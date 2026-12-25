@@ -50,6 +50,18 @@ def urls_digest(urls: list[str] | str) -> str:
     return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()[:16]
 
 
+def _normalize_seasons_tag(seasons: str | None) -> str:
+    raw = str(seasons or "").strip().lower()
+    if not raw:
+        return ""
+    if raw in ("all", "from_s1"):
+        return raw
+    nums = re.findall(r"\d+", raw)
+    if nums:
+        return ",".join(nums)
+    return re.sub(r"[^a-z0-9,_-]+", "", raw)
+
+
 def stable_checkpoint_id(
     anime: str,
     ep_start: int | str = 1,
@@ -60,6 +72,7 @@ def stable_checkpoint_id(
     edit_version: int = EDIT_VERSION,
     anilist_id: int | None = None,
     series_key: str = "",
+    seasons: str = "",
 ) -> str:
     """Stable canonical ID across workflow prep (pre-AniList, ep_end=0), auto-pick -> resume, and machines.
 
@@ -72,7 +85,10 @@ def stable_checkpoint_id(
     if not base_key:
         return ""
     sm = (source_mode or "search").strip().lower()
+    s_tag = _normalize_seasons_tag(seasons)
     raw = f"v2|{base_key}|{sm}|{urls_sha if sm == 'links' else ''}|ev{int(edit_version)}"
+    if s_tag:
+        raw += f"|ms:{s_tag}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
 
 
@@ -99,14 +115,17 @@ def build_cache_keys(
     anilist_id: int | None = None,
     series_key: str = "",
     run_id: str = "0",
+    seasons: str = "",
 ) -> dict[str, str]:
     """Return separated v2 completed-episode keys, v2 draft-only keys, and legacy read-only fallback prefixes."""
     ep_s = str(int(ep_start or 1))
     ep_e = str(int(ep_end or 0))
+    s_tag = _normalize_seasons_tag(seasons)
     sid = stable_checkpoint_id(
         anime, ep_s, ep_e,
         source_mode=source_mode, urls_sha=urls_sha,
         edit_version=edit_version, anilist_id=anilist_id, series_key=series_key,
+        seasons=s_tag,
     )
     prefix = f"akame-ckpt-v2-c{server_slot}-{sid}-" if sid else ""
     range_prefix = f"{prefix}e{ep_s}-{ep_e}-" if prefix else ""
@@ -115,10 +134,15 @@ def build_cache_keys(
     draft_range_prefix = f"{draft_prefix}e{ep_s}-{ep_e}-" if draft_prefix else ""
     draft_full_key = f"{draft_range_prefix}{run_id}" if draft_range_prefix else ""
     an_low = (anime or "").strip().lower()
-    legacy_slug = hashlib.md5(f"{an_low}|{ep_s}|{ep_e}".encode("utf-8")).hexdigest()[:12]
-    legacy_slug_all = hashlib.md5(f"{an_low}|{ep_s}|0".encode("utf-8")).hexdigest()[:12]
-    legacy_prefix = f"akame-c{server_slot}-{legacy_slug}-" if an_low else ""
-    legacy_prefix_all = f"akame-c{server_slot}-{legacy_slug_all}-" if an_low else ""
+    # Multi-season runs must never fall back to legacy single-season caches
+    if s_tag:
+        legacy_prefix = ""
+        legacy_prefix_all = ""
+    else:
+        legacy_slug = hashlib.md5(f"{an_low}|{ep_s}|{ep_e}".encode("utf-8")).hexdigest()[:12]
+        legacy_slug_all = hashlib.md5(f"{an_low}|{ep_s}|0".encode("utf-8")).hexdigest()[:12]
+        legacy_prefix = f"akame-c{server_slot}-{legacy_slug}-" if an_low else ""
+        legacy_prefix_all = f"akame-c{server_slot}-{legacy_slug_all}-" if an_low else ""
     return {
         "stable_id": sid,
         "cache_prefix": prefix,
@@ -140,6 +164,7 @@ def stable_upload_marker(
     urls_sha: str = "",
     edit_version: int = EDIT_VERSION,
     render_profile: str = "",
+    seasons: str = "",
 ) -> str:
     """Durable anti-duplicate YouTube upload build ID decoupled from render resolution/version & run_id.
 
@@ -149,7 +174,10 @@ def stable_upload_marker(
     _ = (edit_version, render_profile)
     eps_norm = ",".join(str(int(e)) for e in sorted({int(e) for e in done_eps if int(e) >= 1}))
     sm = (source_mode or "search").strip().lower()
+    s_tag = _normalize_seasons_tag(seasons)
     raw = f"upv2|{series_key}|{eps_norm}|{sm}|{urls_sha if sm == 'links' else ''}"
+    if s_tag:
+        raw += f"|ms:{s_tag}"
     return "b" + hashlib.sha256(raw.encode("utf-8")).hexdigest()[:20]
 
 
@@ -284,6 +312,7 @@ def sync_draft_to_ckpt(
     source_mode: str = "search",
     urls_sha: str = "",
     edit_version: int = EDIT_VERSION,
+    seasons: str = "",
 ) -> bool:
     """Mirror ONLY lightweight draft/ASR/segment_analysis files into isolated draft_dir (never touches completed-ep ckpt)."""
     ep_work = Path(proj) / "work" / f"ep{ep_num:02d}"
@@ -298,12 +327,17 @@ def sync_draft_to_ckpt(
     if not copied:
         return False
 
+    s_tag = _normalize_seasons_tag(seasons)
     draft_eps: set[int] = {int(ep_num)}
     mf = draft_dir / "draft_manifest.json"
     if mf.is_file():
         try:
             old = json.loads(mf.read_text(encoding="utf-8"))
-            if isinstance(old, dict) and str(old.get("series_key") or "") == str(series_key):
+            if (
+                isinstance(old, dict)
+                and str(old.get("series_key") or "") == str(series_key)
+                and _normalize_seasons_tag(old.get("seasons")) == s_tag
+            ):
                 for e in (old.get("draft_eps") or []):
                     if re.fullmatch(r"[1-9][0-9]{0,5}", str(e)):
                         draft_eps.add(int(e))
@@ -314,6 +348,7 @@ def sync_draft_to_ckpt(
         "anime": anime_name,
         "anilist_id": anilist_id,
         "series_key": series_key,
+        **({"seasons": s_tag} if s_tag else {}),
         "source_mode": source_mode,
         "urls_sha": urls_sha,
         "edit_version": int(edit_version),
@@ -336,6 +371,7 @@ def verify_draft_dir(
     urls_sha: str = "",
     selected_eps: list[int] | None = None,
     anime_name: str = "",
+    seasons: str = "",
 ) -> dict[str, Any]:
     """Verify isolated draft_dir provenance before reusing partial ASR/segment/storyboard drafts."""
     draft_dir = Path(draft_dir)
@@ -357,6 +393,8 @@ def verify_draft_dir(
             skey_match = canonical_series_key(str(data.get("anime") or "")) == canonical_series_key(anime_name)
     if not skey_match:
         return {"valid": False, "draft_eps": [], "reason": "Bản nháp thuộc bộ phim/mùa khác"}
+    if _normalize_seasons_tag(data.get("seasons")) != _normalize_seasons_tag(seasons):
+        return {"valid": False, "draft_eps": [], "reason": "Bản nháp thuộc cấu hình ghép phần khác"}
     if str(data.get("source_mode") or "") != str(source_mode):
         return {"valid": False, "draft_eps": [], "reason": "Bản nháp khác chế độ nguồn"}
     if source_mode == "links" and urls_sha and str(data.get("urls_sha") or "") != urls_sha:
@@ -446,6 +484,7 @@ def verify_checkpoint_dir(
     selected_eps: list[int] | None = None,
     min_duration_sec: float = 5.0,
     anime_name: str = "",
+    seasons: str = "",
 ) -> dict[str, Any]:
     """Strictly verify checkpoint_manifest.json + SHA-256 + ffprobe integrity of every claimed epNN_final.mp4."""
     ckpt_dir = Path(ckpt_dir)
@@ -483,6 +522,12 @@ def verify_checkpoint_dir(
             "valid": False, "has_drafts": False, "checkpoint_kind": "none",
             "done_eps": [], "draft_eps": [], "rejected_eps": {},
             "reason": "Checkpoint thuộc bộ phim/mùa khác",
+        }
+    if _normalize_seasons_tag(data.get("seasons")) != _normalize_seasons_tag(seasons):
+        return {
+            "valid": False, "has_drafts": False, "checkpoint_kind": "none",
+            "done_eps": [], "draft_eps": [], "rejected_eps": {},
+            "reason": "Checkpoint thuộc cấu hình ghép phần khác",
         }
     if str(data.get("source_mode") or "") != str(source_mode):
         return {

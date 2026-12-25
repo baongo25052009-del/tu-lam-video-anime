@@ -716,6 +716,21 @@
       font-size: 12.5px; font-weight: 600; cursor: pointer;
     }
     .qchip.active { background: var(--info-soft); border-color: var(--info-line); color: #e0f2fe; }
+    .season-box {
+      padding: 10px 11px; border-radius: 11px;
+      background: rgba(244, 63, 94, 0.06); border: 1px solid rgba(244, 63, 94, 0.28);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .season-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-size: 13px; font-weight: 700; color: #fff;
+    }
+    .season-badge {
+      font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: var(--primary-soft); border: 1px solid var(--primary-line); color: #ffe4e6;
+    }
+    .season-note { font-size: 12px; color: var(--ink-2); line-height: 1.4; }
+    .season-note.err { color: var(--danger-ink); font-weight: 600; }
 
     /* Thumbnail Studio Modal */
     .thumb-body { padding: 14px 15px 18px; display: flex; flex-direction: column; gap: 14px; }
@@ -1452,6 +1467,10 @@
             <input id="mAllAired" type="checkbox" />
             <span>Tự động làm toàn bộ tập đã ra (tối đa 24 tập)</span>
           </label>
+          <label class="check-inline" id="mFromS1Wrap">
+            <input id="mFromS1" type="checkbox" />
+            <span>🎬 Tự gộp từ Phần 1 → Phần này thành 1 video (nếu nhập Phần 2/3)</span>
+          </label>
 
           <div class="row2">
             <div class="field"><label for="mStart">Từ tập</label><input id="mStart" type="text" inputmode="numeric" value="1" /></div>
@@ -1755,6 +1774,15 @@
           <span id="pickActiveText"></span>
           <div><button id="btnOpenActiveProg" class="btn btn-secondary btn-sm" type="button">Mở tiến độ đang chạy</button></div>
         </div>
+        <div id="pickSeasonsBox" class="season-box hidden">
+          <div class="season-head">
+            <span>🎬 Gộp nhiều phần liền mạch (1 video)</span>
+            <span id="pickSeasonBadge" class="season-badge">1 phần</span>
+          </div>
+          <div id="pickSeasonPresets" class="quick-chips"></div>
+          <div id="pickSeasonChips" class="quick-chips"></div>
+          <div id="pickSeasonNote" class="season-note"></div>
+        </div>
         <div id="pickChips" class="quick-chips"></div>
         <div class="row2">
           <div class="field"><label for="pickStart">Từ tập</label><input id="pickStart" type="text" inputmode="numeric" value="1" /></div>
@@ -2024,16 +2052,19 @@
     }
     function findActiveLeaseForAnime(title, anilistId = 0) {
       const targetNorm = _normTitle(title);
+      const targetAidKey = anilistId ? `anilist:${Number(anilistId)}` : "";
       const nowSec = Date.now() / 1000;
       for (const le of (activeQueue.leases || [])) {
         if (Number(le.expires_at || 0) > 0 && Number(le.expires_at) < nowSec) continue;
         if (anilistId && Number(le.anilist_id || 0) === Number(anilistId)) return le;
+        if (targetAidKey && Array.isArray(le.extra_series_keys) && le.extra_series_keys.includes(targetAidKey)) return le;
         if (targetNorm && _normTitle(le.anime) === targetNorm) return le;
         if (targetNorm && Array.isArray(le.aliases) && le.aliases.some(a => _normTitle(a) === targetNorm)) return le;
       }
       for (const srv of [s1, s2]) {
         if (!srv.busy || !srv.live?.anime) continue;
-        if (anilistId && Number(srv.live.anilist_id || 0) === Number(anilistId)) {
+        const liveSeasonIds = String(srv.live.seasons || "").split(",").map(Number).filter(n => n > 0);
+        if (anilistId && (Number(srv.live.anilist_id || 0) === Number(anilistId) || liveSeasonIds.includes(Number(anilistId)))) {
           return { server_id: `s${srv.slot}`, server: `s${srv.slot}`, anime: srv.live.anime, ep_start: srv.live.selected_start || 1, ep_end: srv.live.selected_end || 0 };
         }
         if (targetNorm && _normTitle(srv.live.anime) === targetNorm) {
@@ -2129,13 +2160,13 @@
     };
     $("cancelPending").onclick = () => { pendingJob=null; $("pendingBox").classList.add("hidden"); };
     $("pendingRun").onclick = () => { if (pendingJob) startJob(...pendingJob); };
-    function waitForKey(srv, anime, start, end, links, mode, pub, resume) {
+    function waitForKey(srv, anime, start, end, links, mode, pub, resume, seasons = "") {
       const safePub = normalizePrivatePubMode(pub);
-      pendingJob = [anime,start,end,links,srv.key,mode,safePub,resume];
+      pendingJob = [anime,start,end,links,srv.key,mode,safePub,resume,seasons];
       $("pendingDetails").textContent = [
         `Chưa gửi · ${srv.name} · ${anime || (mode==="check_new_eps"?"Kiểm tra tập mới":"Tự chọn phim")}`,
-        `Tập ${start}–${end || "hết"} · ${pubModeLabel(safePub)}`,
-        `mode = ${mode} · auto_upload = ${safePub!=="preview"} · publish_mode = ${safePub} · resume = ${resume}`,
+        `${seasons ? `Gộp nhiều phần (${seasons}) · ` : ""}Tập ${start}–${end || "hết"} · ${pubModeLabel(safePub)}`,
+        `mode = ${mode} · auto_upload = ${safePub!=="preview"} · publish_mode = ${safePub} · resume = ${resume}${seasons ? ` · seasons = ${seasons}` : ""}`,
         links ? "Dùng lại link đã nhập trong Nguồn & Link." : ""
       ].filter(Boolean).join("\n");
       $("pendingLink").href = `https://github.com/${GH_OWNER}/${GH_REPO}/actions/workflows/${srv.wf}`;
@@ -2310,7 +2341,65 @@
       return chosen;
     }
 
+    const franchiseCache = new Map();
+    let pickChain = [];
+    let pickMultiIds = [];
+    let pickChainSeq = 0;
+
+    function _formatSeasonNumsVi(nums) {
+      const clean = [...new Set((nums || []).map(Number).filter(n => n > 0))].sort((a, b) => a - b);
+      if (!clean.length) return "";
+      if (clean.length === 1) return `Phần ${clean[0]}`;
+      if (clean[clean.length - 1] - clean[0] + 1 === clean.length) return `Phần ${clean[0]}–${clean[clean.length - 1]}`;
+      return "Phần " + clean.join(", ");
+    }
+
+    function _getSelectedPickSeasons() {
+      if (!pickChain.length || pickMultiIds.length < 2) return [];
+      const set = new Set(pickMultiIds.map(Number));
+      return pickChain.filter(s => set.has(Number(s.id)));
+    }
+
     function syncPickForm() {
+      const selSeasons = _getSelectedPickSeasons();
+      const isMulti = selSeasons.length >= 2;
+      const srvChoice = $("pickSrv").value || "auto";
+      const effSrv = resolveEffectiveServer(srvChoice);
+      const pub = syncPublishGroup("pickPubGroup", "pickPubNote", "pickPub");
+      const srvLabel = effSrv === "live" ? "Máy chủ 1 (ARM64)" : "Máy chủ 2 (x64)";
+      const busy = effSrv === "live" ? s1.busy : s2.busy;
+
+      if (isMulti) {
+        const totalMultiEps = selSeasons.reduce((acc, s) => acc + Number(s.aired || 0), 0);
+        const sLabel = _formatSeasonNumsVi(selSeasons.map(s => s.season_num));
+        const overCap = totalMultiEps > 60;
+        $("pickChips").classList.add("hidden");
+        $("pickStart").disabled = true;
+        $("pickEnd").disabled = true;
+        $("pickStart").value = "1";
+        $("pickEnd").value = String(totalMultiEps);
+        $("pickStart").classList.remove("input-invalid");
+        $("pickEnd").classList.remove("input-invalid");
+        $("pickRangeErr").textContent = overCap ? `Tổng ${totalMultiEps} tập vượt giới hạn 60 tập/video — hãy bỏ bớt 1 phần để máy dựng ổn định.` : "";
+        $("pickRangeErr").classList.toggle("hidden", !overCap);
+        const multiConflict = selSeasons.map(s => findActiveLeaseForAnime(s.title, s.id)).find(Boolean) || null;
+        if (multiConflict) {
+          const cSlot = String(multiConflict.server_id || multiConflict.server || "").toLowerCase() === "s2" ? 2 : 1;
+          pickActiveSlot = cSlot;
+          $("pickActiveText").textContent = `Một phần trong chuỗi chọn đang được Máy ${cSlot} xử lý ("${multiConflict.anime}"). Hệ thống chống trùng sẽ không dựng đè.`;
+          $("pickActiveWarn").classList.remove("hidden");
+        }
+        $("pickSummary").textContent = overCap
+          ? `${sLabel} (${totalMultiEps} tập · vượt giới hạn 60 tập)`
+          : `Gộp ${sLabel} (${totalMultiEps} tập · 1 video) · ${srvLabel} · ${pubModeLabel(pub)}`;
+        $("btnConfirmPick").disabled = overCap || isSubmittingJob || busy;
+        $("btnConfirmPick").textContent = busy ? "Máy đang bận, chọn máy khác" : `Bắt đầu gộp ${sLabel} (1 video)`;
+        return;
+      }
+
+      $("pickChips").classList.remove("hidden");
+      $("pickStart").disabled = false;
+      $("pickEnd").disabled = false;
       const maxAired = pickTarget ? (Number(pickTarget.aired || 0) || Number(pickTarget.tot || 0)) : 0;
       const v = validateEpRange($("pickStart").value, $("pickEnd").value, false, maxAired);
       $("pickStart").classList.toggle("input-invalid", !v.ok);
@@ -2319,13 +2408,8 @@
       $("pickRangeErr").classList.toggle("hidden", v.ok);
       syncQuickChips("#pickChips", v.s, v.e, v.ok);
 
-      const srvChoice = $("pickSrv").value || "auto";
-      const effSrv = resolveEffectiveServer(srvChoice);
-      const pub = syncPublishGroup("pickPubGroup", "pickPubNote", "pickPub");
-      const srvLabel = effSrv === "live" ? "Máy chủ 1 (ARM64)" : "Máy chủ 2 (x64)";
       const epTxt = v.ok ? (v.s === v.e ? `Tập ${v.s}` : `Tập ${v.s}–${v.e}`) : "Khoảng tập chưa hợp lệ";
       $("pickSummary").textContent = `${epTxt} · ${srvLabel} · ${pubModeLabel(pub)}`;
-      const busy = effSrv==="live"?s1.busy:s2.busy;
       $("btnConfirmPick").disabled = !v.ok || isSubmittingJob || busy;
       $("btnConfirmPick").textContent = busy ? "Máy đang bận, chọn máy khác" : "Bắt đầu làm phim";
     }
@@ -2345,21 +2429,26 @@
       });
       // Restore the original range when all pasted links are removed.
       const note = $("sourceNote");
+      const fromS1El = $("mFromS1");
       if (hasLinks && !$("mAllAired").disabled) {
         $("mEnd").dataset.prev = $("mEnd").value;
         $("mAllAired").dataset.prev = String($("mAllAired").checked);
       }
       if (hasLinks) {
         $("mAllAired").checked = false;
+        if (fromS1El) fromS1El.checked = false;
         $("mEnd").value = String((Number($("mStart").value)||1) + links.length - 1);
-      } else if ($("mAllAired").disabled) {
+      } else if ($("mAllAired").disabled && !(fromS1El && fromS1El.checked)) {
         $("mEnd").value = $("mEnd").dataset.prev || "1";
         $("mAllAired").checked = $("mAllAired").dataset.prev === "true";
       }
-      const allAired = $("mAllAired").checked;
-      $("mAllAired").disabled = hasLinks;
-      $("manChips").classList.toggle("hidden", hasLinks);
-      $("mEnd").disabled = hasLinks || $("mAllAired").checked;
+      const fromS1 = Boolean(fromS1El && fromS1El.checked && !hasLinks);
+      if (fromS1El) fromS1El.disabled = hasLinks;
+      const allAired = $("mAllAired").checked || fromS1;
+      $("mAllAired").disabled = hasLinks || fromS1;
+      $("manChips").classList.toggle("hidden", hasLinks || fromS1);
+      $("mStart").disabled = fromS1;
+      $("mEnd").disabled = hasLinks || allAired;
       const noSource = requireLinks && !hasLinks;
       $("autoSource").classList.toggle("hidden", !noSource);
       const manName = $("mName").value.trim();
@@ -2370,7 +2459,7 @@
       note.textContent = problem || (hasLinks ? `${links.length} link · tính từ tập ${$("mStart").value}. Link chỉ lưu trong thẻ này khi gửi lệnh.` : "Để trống nếu muốn máy tự tìm theo tên phim.");
       note.style.color = problem && hasLinks ? "var(--danger-ink)" : "";
       $("mUrls").classList.toggle("input-invalid", !!problem && hasLinks);
-      const v = validateEpRange($("mStart").value, $("mEnd").value, allAired);
+      const v = fromS1 ? { ok: true, s: 1, e: 0, error: "" } : validateEpRange($("mStart").value, $("mEnd").value, allAired);
       $("mStart").classList.toggle("input-invalid", !v.ok);
       $("mEnd").classList.toggle("input-invalid", !allAired && !v.ok);
       $("manRangeErr").textContent = v.error;
@@ -2399,9 +2488,11 @@
       const effSrv = resolveEffectiveServer(srvChoice);
       const pub = syncPublishGroup("manPubGroup", "manPubNote", "manPub");
       const srvLabel = effSrv === "live" ? "Máy chủ 1 (ARM64)" : "Máy chủ 2 (x64)";
-      const epTxt = !v.ok
-        ? "Khoảng tập chưa hợp lệ"
-        : (allAired ? `Từ tập ${v.s} đến hết tập đã ra` : (v.s === v.e ? `Tập ${v.s}` : `Tập ${v.s}–${v.e}`));
+      const epTxt = fromS1
+        ? "Gộp từ Phần 1 → Phần này (1 video)"
+        : !v.ok
+          ? "Khoảng tập chưa hợp lệ"
+          : (allAired ? `Từ tập ${v.s} đến hết tập đã ra` : (v.s === v.e ? `Tập ${v.s}` : `Tập ${v.s}–${v.e}`));
       $("manSummary").textContent = overlapConflict
         ? `${epTxt} · Trùng phim đang chạy trên Máy ${busySlot} (không chạy máy còn lại)`
         : `${epTxt} · ${srvLabel} · ${pubModeLabel(pub)}`;
@@ -2409,7 +2500,7 @@
       $("btnRunMan").disabled = !v.ok || !!problem || targetBusy || overlapConflict || isSubmittingJob;
       $("btnRunMan").textContent = overlapConflict
         ? `Đang chạy trên Máy ${busySlot} (chống trùng)`
-        : targetBusy ? "Máy đã chọn đang bận" : isSubmittingJob ? "Đang gửi…" : "Bắt đầu làm phim";
+        : targetBusy ? "Máy đã chọn đang bận" : isSubmittingJob ? "Đang gửi…" : (fromS1 ? "Bắt đầu gộp từ Phần 1 (1 video)" : "Bắt đầu làm phim");
       return !problem && v.ok && !targetBusy && !overlapConflict && !isSubmittingJob;
     }
 
@@ -2913,7 +3004,8 @@
           polPill.textContent = pmInfo.pill;
         }
 
-        $(`p${n}Title`).textContent = liveSt.anime || srv.name;
+        const msLbl = liveSt.season_range_label ? ` · ${liveSt.season_range_label}` : "";
+        $(`p${n}Title`).textContent = (liveSt.anime || srv.name) + msLbl;
         const pct = isDone ? 100 : (liveSt.percent || 5);
         $(`p${n}Pct`).textContent = `${pct}%`;
         $(`bar${n}`).style.width = `${pct}%`;
@@ -4110,9 +4202,167 @@
       return merged;
     }
 
+    const _FRANCHISE_NODE_Q = `
+      query($id:Int){
+        Media(id:$id, type:ANIME){
+          id format status episodes seasonYear
+          startDate{year month day}
+          title{english romaji}
+          nextAiringEpisode{episode}
+          relations{edges{relationType node{id type format}}}
+        }
+      }`;
+
+    async function _fetchFranchiseSeasons(startId) {
+      const sid = Number(startId || 0);
+      if (!sid) return [];
+      if (franchiseCache.has(sid)) return franchiseCache.get(sid);
+      const visited = new Map();
+      const queue = [sid];
+      while (queue.length && visited.size < 12) {
+        const cur = queue.shift();
+        if (visited.has(cur)) continue;
+        try {
+          const data = await _anilistReq(_FRANCHISE_NODE_Q, { id: cur });
+          const m = data?.data?.Media;
+          if (!m) continue;
+          visited.set(cur, m);
+          for (const e of (m.relations?.edges || [])) {
+            const rt = String(e?.relationType || "").toUpperCase();
+            const nd = e?.node || {};
+            const nid = Number(nd.id || 0);
+            const fmt = String(nd.format || "").toUpperCase();
+            if ((rt === "PREQUEL" || rt === "SEQUEL") && nd.type === "ANIME" && nid && !visited.has(nid) && ["TV", "MOVIE", "OVA", "ONA", "TV_SHORT"].includes(fmt)) {
+              queue.push(nid);
+            }
+          }
+        } catch (_) {
+          continue;
+        }
+      }
+      const tv = [];
+      for (const m of visited.values()) {
+        if (String(m.format || "").toUpperCase() !== "TV") continue;
+        const st = String(m.status || "").toUpperCase();
+        if (!["FINISHED", "RELEASING"].includes(st)) continue;
+        const tot = Number(m.episodes || 0);
+        const aired = st === "FINISHED" && tot > 0 ? tot : (m.nextAiringEpisode?.episode ? Math.max(0, Number(m.nextAiringEpisode.episode) - 1) : tot);
+        if (aired <= 0) continue;
+        const sd = m.startDate || {};
+        tv.push({
+          id: Number(m.id),
+          title: (m.title?.english || m.title?.romaji || "").trim(),
+          aired,
+          tot,
+          status: st,
+          sortKey: [Number(sd.year || m.seasonYear || 9999), Number(sd.month || 12), Number(sd.day || 31), Number(m.id)],
+        });
+      }
+      tv.sort((a, b) => {
+        for (let i = 0; i < 4; i++) if (a.sortKey[i] !== b.sortKey[i]) return a.sortKey[i] - b.sortKey[i];
+        return 0;
+      });
+      const out = tv.map((s, idx) => ({ ...s, season_num: idx + 1 }));
+      for (const s of out) franchiseCache.set(s.id, out);
+      franchiseCache.set(sid, out);
+      return out;
+    }
+
+    function renderPickSeasonsUI() {
+      const box = $("pickSeasonsBox");
+      if (!box) return;
+      if (!pickChain || pickChain.length < 2) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      const curIdx = pickChain.findIndex(s => Number(s.id) === Number(pickTarget?.id || 0));
+      const selSet = new Set(pickMultiIds.map(Number));
+      const selList = pickChain.filter(s => selSet.has(Number(s.id)));
+      const isMulti = selList.length >= 2;
+      const totalAllEps = pickChain.reduce((acc, s) => acc + s.aired, 0);
+      const fromS1List = curIdx >= 1 ? pickChain.slice(0, curIdx + 1) : [];
+      const fromS1Eps = fromS1List.reduce((acc, s) => acc + s.aired, 0);
+
+      const isFromS1 = isMulti && fromS1List.length >= 2 && selList.length === fromS1List.length && fromS1List.every(s => selSet.has(s.id));
+      const isAll = isMulti && selList.length === pickChain.length;
+
+      const presets = [
+        `<button type="button" class="qchip ${!isMulti ? "active" : ""}" onclick="window.setPickSeasonPreset('single')">Chỉ phần này</button>`,
+      ];
+      if (fromS1List.length >= 2 && fromS1Eps <= 60) {
+        presets.push(`<button type="button" class="qchip ${isFromS1 ? "active" : ""}" onclick="window.setPickSeasonPreset('from_s1')">✦ Gộp Phần 1–${curIdx + 1} (${fromS1Eps} tập)</button>`);
+      }
+      if (totalAllEps <= 60 && !(fromS1List.length === pickChain.length)) {
+        presets.push(`<button type="button" class="qchip ${isAll ? "active" : ""}" onclick="window.setPickSeasonPreset('all')">Gộp tất cả ${pickChain.length} phần (${totalAllEps} tập)</button>`);
+      }
+      $("pickSeasonPresets").innerHTML = presets.join("");
+      $("pickSeasonChips").innerHTML = pickChain.map(s => {
+        const on = isMulti ? selSet.has(s.id) : (Number(s.id) === Number(pickTarget?.id || 0));
+        return `<button type="button" class="qchip ${on ? "active" : ""}" onclick="window.togglePickSeason(${s.id})">Phần ${s.season_num} · ${s.aired} tập</button>`;
+      }).join("");
+
+      if (isMulti) {
+        const totSel = selList.reduce((acc, s) => acc + s.aired, 0);
+        const sLbl = _formatSeasonNumsVi(selList.map(s => s.season_num));
+        $("pickSeasonBadge").textContent = `${sLbl} · ${totSel} tập`;
+        const noteEl = $("pickSeasonNote");
+        if (totSel > 60) {
+          noteEl.className = "season-note err";
+          noteEl.textContent = `Tổng ${totSel} tập vượt mốc tối đa 60 tập/video — bỏ bớt 1 phần để máy dựng ổn định.`;
+        } else {
+          noteEl.className = "season-note";
+          noteEl.textContent = `Sẽ dựng liền mạch ${sLbl} rồi ghép chung thành 1 video Full HD 1080p duy nhất (tự lưu mốc từng tập & tự tạo chương Phần X · Tập Y trên YouTube).`;
+        }
+      } else {
+        $("pickSeasonBadge").textContent = `Có ${pickChain.length} phần`;
+        const noteEl = $("pickSeasonNote");
+        noteEl.className = "season-note";
+        noteEl.textContent = curIdx >= 1
+          ? `Mẹo: đây là Phần ${curIdx + 1} — bấm "Gộp Phần 1–${curIdx + 1}" để kể liền mạch từ đầu, người xem hiểu trọn cốt truyện!`
+          : `Bộ này có ${pickChain.length} phần — chạm thêm Phần 2/3 để ghép liền mạch thành 1 video.`;
+      }
+    }
+
+    window.setPickSeasonPreset = function (kind) {
+      if (!pickChain.length) return;
+      if (kind === "single") {
+        pickMultiIds = [];
+      } else if (kind === "all") {
+        pickMultiIds = pickChain.map(s => s.id);
+      } else if (kind === "from_s1") {
+        const curIdx = pickChain.findIndex(s => Number(s.id) === Number(pickTarget?.id || 0));
+        pickMultiIds = pickChain.slice(0, curIdx >= 1 ? curIdx + 1 : pickChain.length).map(s => s.id);
+      }
+      renderPickSeasonsUI();
+      syncPickForm();
+    };
+
+    window.togglePickSeason = function (sid) {
+      const idNum = Number(sid);
+      if (!pickChain.length) return;
+      if (pickMultiIds.length < 2) {
+        const base = Number(pickTarget?.id || 0);
+        pickMultiIds = base && base !== idNum ? [base, idNum] : [idNum];
+      } else if (pickMultiIds.includes(idNum)) {
+        pickMultiIds = pickMultiIds.filter(x => x !== idNum);
+      } else {
+        pickMultiIds = [...pickMultiIds, idNum];
+      }
+      // Keep chronological order from pickChain
+      const set = new Set(pickMultiIds);
+      pickMultiIds = pickChain.filter(s => set.has(s.id)).map(s => s.id);
+      if (pickMultiIds.length < 2) pickMultiIds = [];
+      renderPickSeasonsUI();
+      syncPickForm();
+    };
+
     window.openPickModal = function (title) {
       const m = catalogCache.get(title) || { id: 0, title, cover: "", tot: 0, aired: 0, score: "", gLabel: "", warned: false };
       pickTarget = m;
+      pickChain = [];
+      pickMultiIds = [];
+      if ($("pickSeasonsBox")) $("pickSeasonsBox").classList.add("hidden");
       const cfgEps = Number(studioCfg.ep_count ?? 0);
       const airedCap = m.aired > 0 ? Math.min(24, m.aired) : (m.tot > 0 ? Math.min(24, m.tot) : 8);
       const initEnd = cfgEps <= 0 ? airedCap : Math.min(cfgEps, airedCap);
@@ -4161,6 +4411,19 @@
       ).join("");
       syncPickForm();
       $("pickModal").classList.remove("hidden");
+
+      // Asynchronously load multi-season franchise chain (Phần 1, 2, 3...) without blocking modal open!
+      if (!IS_DEMO && m.id) {
+        const mySeq = ++pickChainSeq;
+        _fetchFranchiseSeasons(m.id).then(chain => {
+          if (mySeq !== pickChainSeq || !pickTarget || pickTarget.title !== m.title || $("pickModal").classList.contains("hidden")) return;
+          if (Array.isArray(chain) && chain.length >= 2) {
+            pickChain = chain;
+            renderPickSeasonsUI();
+            syncPickForm();
+          }
+        }).catch(() => {});
+      }
     };
     window.setPickRange = function (s, e) {
       $("pickStart").value = String(s);
@@ -4407,21 +4670,23 @@
       setCatalogMode(mode);
     };
 
-    async function startJob(anime, epStart, epEnd, urls = "", overrideSrv = null, modeOverride = "manual", publishMode = "", resumeFlag = false) {
+    async function startJob(anime, epStart, epEnd, urls = "", overrideSrv = null, modeOverride = "manual", publishMode = "", resumeFlag = false, seasons = "") {
       if (isSubmittingJob) return;
       const target = pickTargetServer(overrideSrv);
       const srv = target === "live" ? s1 : s2;
       const defAutoPub = studioCfg.auto_upload === false ? "preview" : "private";
       // P0 STRICT: Never dispatch 'public' or 'golden_hour' — only 'private' or 'preview'!
       const effPub = normalizePrivatePubMode(publishMode || defAutoPub);
+      const effSeasons = String(urls || "").trim() ? "" : String(seasons || "").trim();
       if (IS_DEMO) {
         const newJob = {
           run_id: "demo_new", anime: anime || "Phim thử nghiệm", status: "running",
           step: 1, step_name: SEVEN_STEPS[0], percent: 5, current_ep: 1, completed_eps: 0,
           selected_start: Number(epStart), selected_end: Number(epEnd), source_verified: false,
           found_eps: [], missing_eps: [], publish_mode: effPub, updated_at: "Vừa xong",
+          seasons: effSeasons,
           message: `Đã nhận tác vụ thử (${pubModeLabel(effPub)}) — chế độ kiểm thử không chạy dựng thật.`,
-          logs: [`[Demo] Đã khóa chế độ: ${effPub}`],
+          logs: [`[Demo] Đã khóa chế độ: ${effPub}${effSeasons ? ` · seasons=${effSeasons}` : ""}`],
         };
         srv.live = newJob;
         srv.busy = true;
@@ -4431,7 +4696,7 @@
         switchView("home");
         return;
       }
-      const hold = () => waitForKey(srv,anime,epStart,epEnd,urls,modeOverride,effPub,resumeFlag);
+      const hold = () => waitForKey(srv,anime,epStart,epEnd,urls,modeOverride,effPub,resumeFlag,effSeasons);
       if (!getKey()) return hold();
       if (srv.busy || srv.submittedUntil > Date.now()) return toast(`${srv.name} đang bận hoặc vừa nhận lệnh. Hãy kiểm tra tiến độ.`);
       isSubmittingJob = true;
@@ -4448,6 +4713,7 @@
             auto_upload: effPub === "preview" ? "false" : "true",
             publish_mode: effPub,
             resume: resumeFlag ? "true" : "false",
+            seasons: effSeasons,
           }
         });
         pendingJob = null;
@@ -5176,7 +5442,7 @@
         const safePub = normalizePrivatePubMode(st.publish_mode || "private");
         const resumeMode = (safePub === "private" && st.remake_of_marker) ? "remake" : "manual";
         const prevUntil = srv.submittedUntil || 0;
-        await startJob(st.anime, st.selected_start || 1, st.selected_end || 0, links, srv.key, resumeMode, safePub, true);
+        await startJob(st.anime, st.selected_start || 1, st.selected_end || 0, links, srv.key, resumeMode, safePub, true, String(st.seasons || ""));
         if ((srv.submittedUntil || 0) > prevUntil) {
           if (curRunId) {
             try {
@@ -5350,10 +5616,12 @@
     $("mStart").addEventListener("input", syncManualForm);
     $("mEnd").addEventListener("input", syncManualForm);
     $("mAllAired").addEventListener("change", syncManualForm);
+    if ($("mFromS1")) $("mFromS1").addEventListener("change", syncManualForm);
     $("mSrv").addEventListener("change", syncManualForm);
     $("manPubGroup").addEventListener("change", syncManualForm);
     document.querySelectorAll("#manChips .qchip").forEach(btn => btn.addEventListener("click", () => {
       $("mAllAired").checked = false;
+      if ($("mFromS1")) $("mFromS1").checked = false;
       $("mStart").value = btn.dataset.s;
       $("mEnd").value = btn.dataset.e;
       syncManualForm();
@@ -5361,13 +5629,23 @@
 
     $("btnConfirmPick").onclick = () => {
       if (!pickTarget) return;
+      const srv = $("pickSrv").value || "auto";
+      const pub = syncPublishGroup("pickPubGroup", "pickPubNote", "pickPub");
+      const selSeasons = _getSelectedPickSeasons();
+      if (selSeasons.length >= 2) {
+        const totalMultiEps = selSeasons.reduce((acc, s) => acc + Number(s.aired || 0), 0);
+        if (totalMultiEps > 60) { syncPickForm(); return toast("Tổng số tập gộp vượt mốc 60 tập — hãy bỏ bớt 1 phần."); }
+        const franchiseTitle = pickChain[0]?.title || pickTarget.title;
+        const seasonsStr = selSeasons.map(s => s.id).join(",");
+        closePickModal();
+        startJob(franchiseTitle, 1, totalMultiEps, "", srv, "manual", pub, false, seasonsStr);
+        return;
+      }
       const maxAired = Number(pickTarget.aired || 0) || Number(pickTarget.tot || 0);
       const v = validateEpRange($("pickStart").value, $("pickEnd").value, false, maxAired);
       if (!v.ok) { syncPickForm(); return toast(v.error); }
-      const srv = $("pickSrv").value || "auto";
-      const pub = syncPublishGroup("pickPubGroup", "pickPubNote", "pickPub");
       closePickModal();
-      startJob(pickTarget.title, v.s, v.e, "", srv, "manual", pub);
+      startJob(pickTarget.title, v.s, v.e, "", srv, "manual", pub, false, "");
     };
     $("btnClosePick").onclick = closePickModal;
     $("pickModal").onclick = (e) => { if (e.target === $("pickModal")) closePickModal(); };
@@ -5833,12 +6111,14 @@
     $("pMan").onsubmit = (e) => {
       e.preventDefault();
       if (!syncManualForm()) return;
-      const allAired = $("mAllAired").checked;
-      const v = validateEpRange($("mStart").value, $("mEnd").value, allAired);
+      const links = sourceLines();
+      const fromS1 = Boolean($("mFromS1")?.checked && links.length === 0);
+      const allAired = $("mAllAired").checked || fromS1;
+      const v = fromS1 ? { ok: true, s: 1, e: 0, error: "" } : validateEpRange($("mStart").value, $("mEnd").value, allAired);
       if (!v.ok) { syncManualForm(); return toast(v.error); }
       const srv = $("mSrv").value || "auto";
       const pub = syncPublishGroup("manPubGroup", "manPubNote", "manPub");
-      startJob($("mName").value.trim(), v.s, allAired ? 0 : v.e, sourceLines().join("\n"), srv, "manual", pub);
+      startJob($("mName").value.trim(), v.s, allAired ? 0 : v.e, links.join("\n"), srv, "manual", pub, false, fromS1 ? "from_s1" : "");
     };
     $("btnCloseModal").onclick = closeModal;
     $("videoModal").onclick = (e) => { if (e.target === $("videoModal")) closeModal(); };

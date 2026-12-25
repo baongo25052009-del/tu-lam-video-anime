@@ -2064,6 +2064,172 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
         self.assertIn("hết hạn", h.lower())
         self.assertNotIn("máy khác giữ chỗ", h.lower())
 
+    def test_multi_season_franchise_end_to_end(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        import anime_finder as af
+        import checkpoint_utils as cu
+        import job_coordinator as jc
+        import recap_agent as ra
+        import self_heal
+
+        chain = [
+            {
+                "anilist_id": 151807, "title": "Solo Leveling", "romaji": "Ore dake Level Up na Ken",
+                "search_name": "Solo Leveling", "alt_search": "Ore dake Level Up na Ken",
+                "aliases": ["Solo Leveling", "Ore dake Level Up na Ken"],
+                "total_episodes": 12, "aired_episodes": 12, "series_status": "FINISHED",
+                "season_num": 1, "abs_offset": 0, "genres": ["Action"], "synopsis": "S1", "cover": "",
+            },
+            {
+                "anilist_id": 176496, "title": "Solo Leveling Season 2", "romaji": "Ore dake Level Up na Ken Season 2",
+                "search_name": "Solo Leveling Season 2", "alt_search": "Ore dake Level Up na Ken Season 2",
+                "aliases": ["Solo Leveling Season 2"],
+                "total_episodes": 13, "aired_episodes": 13, "series_status": "FINISHED",
+                "season_num": 2, "abs_offset": 12, "genres": ["Action"], "synopsis": "S2", "cover": "",
+            },
+            {
+                "anilist_id": 199001, "title": "Solo Leveling Season 3", "romaji": "Ore dake Level Up na Ken Season 3",
+                "search_name": "Solo Leveling Season 3", "alt_search": "Ore dake Level Up na Ken Season 3",
+                "aliases": ["Solo Leveling Season 3"],
+                "total_episodes": 12, "aired_episodes": 10, "series_status": "RELEASING",
+                "season_num": 3, "abs_offset": 25, "genres": ["Action"], "synopsis": "S3", "cover": "",
+            },
+        ]
+
+        # 1) Planner: empty spec -> {}, from_s1 on S2 -> S1+S2 (25 eps), all -> S1+S2+S3 (35 eps), explicit cap
+        self.assertEqual(af.build_multi_season_plan("Solo Leveling", "", chain_override=chain), {})
+        p12 = af.build_multi_season_plan("Solo Leveling Season 2", "from_s1", anilist_id=176496, chain_override=chain)
+        self.assertEqual(p12["season_range_label"], "Phần 1–2")
+        self.assertEqual(p12["seasons_id_str"], "151807,176496")
+        self.assertEqual(p12["total_eps"], 25)
+        self.assertTrue(p12["all_finished"])
+        self.assertEqual(p12["ep_map"][1]["label"], "Phần 1 · Tập 1")
+        self.assertFalse(p12["ep_map"][1]["is_season_start"])
+        self.assertEqual(p12["ep_map"][13]["label"], "Phần 2 · Tập 1")
+        self.assertEqual(p12["ep_map"][13]["local_ep"], 1)
+        self.assertEqual(p12["ep_map"][13]["abs_ep"], 13)
+        self.assertTrue(p12["ep_map"][13]["is_season_start"])
+
+        p_all = af.build_multi_season_plan("Solo Leveling", "all", chain_override=chain)
+        self.assertEqual(p_all["season_range_label"], "Phần 1–3")
+        self.assertEqual(p_all["total_eps"], 35)
+        self.assertFalse(p_all["all_finished"])
+
+        p_cap = af.build_multi_season_plan("Solo Leveling", "all", max_total_eps=20, chain_override=chain)
+        self.assertEqual(p_cap["total_eps"], 20)
+        self.assertFalse(p_cap["all_finished"])
+
+        # 2) Downloader: local_ep misses on S2 -> falls back to franchise abs_ep=13 and saves ep13.mkv
+        with tempfile.TemporaryDirectory() as td:
+            out_dir = Path(td)
+            seen_queries = []
+
+            def fake_nyaa(q, ep=None, limit=5):
+                seen_queries.append((q, ep))
+                if ep == 13 and "Solo Leveling" in q:
+                    return [{"title": "[SubsPlease] Solo Leveling - 13 (1080p).mkv", "magnet": "magnet:?xt=urn:btih:abc", "torrent_url": "", "size": "1.2 GiB", "seeders": 80}]
+                return []
+
+            def fake_dl(uri, dl_dir, fallback_magnet="", listen_port_base=6881):
+                dl_dir.mkdir(parents=True, exist_ok=True)
+                f = dl_dir / "ep13.mkv"
+                f.write_bytes(b"0" * 1024)
+                return [f]
+
+            with mock.patch.object(af, "find_nyaa", side_effect=fake_nyaa), \
+                 mock.patch.object(af, "find_tokyotosho", return_value=[]), \
+                 mock.patch.object(af, "download_magnet", side_effect=fake_dl):
+                paths = af.download_mapped_episodes(p12["ep_map"], [13], out_dir, max_workers=1)
+            self.assertEqual(len(paths), 1)
+            self.assertEqual(paths[0].name, "ep13.mkv")
+            self.assertTrue(any(ep == 1 for _, ep in seen_queries))
+            self.assertTrue(any(ep == 13 for _, ep in seen_queries))
+
+        # 3) Checkpoint & upload marker isolation + exact single-season backwards compatibility
+        k_single_a = cu.build_cache_keys(server_slot=1, anime="Solo Leveling", ep_start=1, ep_end=12)
+        k_single_b = cu.build_cache_keys(server_slot=1, anime="Solo Leveling", ep_start=1, ep_end=12, seasons="")
+        self.assertEqual(k_single_a, k_single_b)
+        self.assertTrue(k_single_a["legacy_cache_prefix"])
+        k_multi = cu.build_cache_keys(server_slot=1, anime="Solo Leveling", ep_start=1, ep_end=25, seasons="151807,176496")
+        self.assertNotEqual(k_single_a["stable_id"], k_multi["stable_id"])
+        self.assertEqual(k_multi["legacy_cache_prefix"], "")
+        m_single = cu.stable_upload_marker("anilist:151807", [1, 2], seasons="")
+        m_multi = cu.stable_upload_marker("anilist:151807", [1, 2], seasons="151807,176496")
+        self.assertNotEqual(m_single, m_multi)
+
+        # Draft verification rejects single-season vs multi-season mismatch
+        with tempfile.TemporaryDirectory() as td:
+            proj = Path(td) / "proj"
+            ddir = Path(td) / "draft"
+            (proj / "work" / "ep01").mkdir(parents=True)
+            (proj / "work" / "ep01" / "storyboard_draft.json").write_text('{"beats":[]}', encoding="utf-8")
+            cu.sync_draft_to_ckpt(proj, ddir, 1, anime_name="Solo Leveling", anilist_id=151807, series_key="anilist:151807", seasons="151807,176496")
+            self.assertTrue(cu.verify_draft_dir(ddir, series_key="anilist:151807", source_mode="search", edit_version=cu.EDIT_VERSION, seasons="151807,176496")["valid"])
+            self.assertFalse(cu.verify_draft_dir(ddir, series_key="anilist:151807", source_mode="search", edit_version=cu.EDIT_VERSION, seasons="")["valid"])
+
+        # 4) Cross-season lease locking: S1+S2 blocks S2 on other server, allows unrelated S3
+        coord = jc.SharedQueueCoordinator(jc.InMemoryCASStore())
+        r1 = coord.acquire_lease(
+            anime="Solo Leveling", owner_run_id="run1", server_id="s1",
+            ep_start=1, ep_end=25, anilist_id=151807,
+            aliases=p12["all_aliases"], extra_series_keys=p12["extra_series_keys"],
+        )
+        self.assertTrue(r1.acquired)
+        r2_s2 = coord.acquire_lease(
+            anime="Solo Leveling Season 2", owner_run_id="run2", server_id="s2",
+            ep_start=1, ep_end=13, anilist_id=176496,
+        )
+        self.assertFalse(r2_s2.acquired)
+        r3_s3 = coord.acquire_lease(
+            anime="Solo Leveling Season 3", owner_run_id="run3", server_id="s2",
+            ep_start=1, ep_end=10, anilist_id=199001,
+        )
+        self.assertTrue(r3_s3.acquired)
+
+        # 5) YouTube chapter labels & Trọn bộ Phần 1–2 metadata acceptance
+        ch = ra._chapter_lines([
+            {"ep": 1, "duration_sec": 300, "label": "Phần 1 · Tập 1"},
+            {"ep": 2, "duration_sec": 300, "label": "Phần 1 · Tập 2"},
+            {"ep": 13, "duration_sec": 300, "label": "Phần 2 · Tập 1"},
+        ])
+        self.assertIn("00:00 Phần 1 · Tập 1", ch)
+        self.assertIn("10:00 Phần 2 · Tập 1", ch)
+        ttl = ra._story_title(
+            {"titles": ["Trọn bộ Jinwoo sống sót khỏi hầm ngục đôi kỳ dị"]},
+            "Jinwoo sống sót khỏi hầm ngục đôi kỳ dị khi cả đội bỏ chạy.",
+            "Jinwoo sống sót khỏi hầm ngục đôi.",
+            "Bị bỏ lại",
+            "Trọn bộ Phần 1–2 (25 tập)",
+        )
+        self.assertIn("Trọn bộ", ttl)
+        ttl_part = ra._story_title(
+            {"titles": ["Trọn bộ Jinwoo sống sót khỏi hầm ngục đôi kỳ dị"]},
+            "Jinwoo sống sót khỏi hầm ngục đôi kỳ dị khi cả đội bỏ chạy.",
+            "Jinwoo sống sót khỏi hầm ngục đôi.",
+            "Bị bỏ lại",
+            "Phần 1–2 (18 tập)",
+        )
+        self.assertEqual(ttl_part, "")
+
+        # 6) Self-heal schedule resume preserves seasons & respects cross-season active lease
+        st_wait = {
+            "status": "waiting_llm", "anime": "Solo Leveling", "anilist_id": 151807,
+            "selected_start": 1, "selected_end": 25, "publish_mode": "private",
+            "seasons": "151807,176496", "completed_eps": 12, "retry_at_ts": 0,
+        }
+        plan_ok = self_heal.plan_schedule_resume(st_wait, active_queue={"leases": []}, server_id="s2", now_ts=1000.0)
+        self.assertTrue(plan_ok["should_run"])
+        self.assertEqual(plan_ok["seasons"], "151807,176496")
+        plan_blocked = self_heal.plan_schedule_resume(
+            st_wait,
+            active_queue={"leases": [{"server_id": "s1", "series_key": "anilist:176496", "expires_at": 9999.0}]},
+            server_id="s2", now_ts=1000.0,
+        )
+        self.assertFalse(plan_blocked["should_run"])
+
+
 
 
 

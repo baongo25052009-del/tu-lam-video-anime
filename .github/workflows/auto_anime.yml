@@ -39,6 +39,10 @@ on:
         description: "Tiếp tục từ điểm dừng trước (bỏ qua tập đã dựng xong)"
         required: false
         default: "false"
+      seasons:
+        description: "Gộp nhiều phần liền mạch (trống = 1 phần | from_s1 | all | id1,id2,...)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -66,6 +70,7 @@ jobs:
           IN_ANIME: ${{ github.event.inputs.anime }}
           IN_EP_START: ${{ github.event.inputs.ep_start }}
           IN_EP_END: ${{ github.event.inputs.ep_end }}
+          IN_SEASONS: ${{ github.event.inputs.seasons }}
           IN_URLS: ${{ github.event.inputs.urls }}
           IN_UPLOAD: ${{ github.event.inputs.auto_upload }}
           IN_PUB_MODE: ${{ github.event.inputs.publish_mode }}
@@ -81,6 +86,7 @@ jobs:
           urls = (os.environ.get("IN_URLS") or "").strip()
           ep_s = (os.environ.get("IN_EP_START") or "1").strip()
           ep_e = (os.environ.get("IN_EP_END") or "0").strip()
+          seasons = "" if urls else (os.environ.get("IN_SEASONS") or "").strip()
           up = (os.environ.get("IN_UPLOAD") or "true").strip().lower()
           pub_in = (os.environ.get("IN_PUB_MODE") or "").strip().lower()
 
@@ -108,6 +114,7 @@ jobs:
                   "anime": anime,
                   "ep_start": ep_s,
                   "ep_end": ep_e,
+                  "seasons": seasons,
                   "urls": urls,
                   "auto_upload": eff_pub != "preview",
                   "publish_mode": eff_pub,
@@ -150,6 +157,7 @@ jobs:
                   "anime": "",
                   "ep_start": "1",
                   "ep_end": str(ep_cnt),
+                  "seasons": "",
                   "urls": "",
                   "auto_upload": check_pub != "preview",
                   "publish_mode": check_pub,
@@ -229,6 +237,7 @@ jobs:
           eff_resume = (os.environ.get("IN_RESUME") or "").strip().lower() == "true" or bool(out.get("resume"))
           source_mode = "links" if out["urls"] else "search"
           u_sha = urls_digest(out["urls"])
+          eff_seasons = "" if out["urls"] else str(out.get("seasons") or "").strip()
           keys = build_cache_keys(
               server_slot=2,
               anime=out["anime"],
@@ -238,10 +247,12 @@ jobs:
               urls_sha=u_sha,
               edit_version=EDIT_VERSION,
               run_id=os.environ.get("GITHUB_RUN_ID", "0"),
+              seasons=eff_seasons,
           )
           safe_log = {k: v for k, v in out.items() if k != "urls"}
           safe_log["urls_count"] = len([ln for ln in out["urls"].splitlines() if ln.strip()])
           safe_log["resume"] = eff_resume
+          safe_log["seasons"] = eff_seasons
           print("GATE_DECISION:", json.dumps(safe_log, ensure_ascii=False))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"should_run={'true' if out['should_run'] else 'false'}\n")
@@ -249,6 +260,7 @@ jobs:
               fh.write(f"anime={out['anime']}\n")
               fh.write(f"ep_start={out['ep_start']}\n")
               fh.write(f"ep_end={out['ep_end']}\n")
+              fh.write(f"seasons={eff_seasons}\n")
               fh.write(f"auto_upload={'true' if out['auto_upload'] else 'false'}\n")
               fh.write(f"publish_mode={out['publish_mode']}\n")
               fh.write(f"resume={'true' if eff_resume else 'false'}\n")
@@ -388,6 +400,7 @@ jobs:
           IN_ANIME: ${{ steps.gate.outputs.anime }}
           IN_EP_START: ${{ steps.gate.outputs.ep_start }}
           IN_EP_END: ${{ steps.gate.outputs.ep_end }}
+          IN_SEASONS: ${{ steps.gate.outputs.seasons }}
           IN_URLS: ${{ github.event.inputs.urls }}
           IN_UPLOAD: ${{ steps.gate.outputs.auto_upload }}
           IN_PUB_MODE: ${{ steps.preflight.outputs.effective_publish_mode || steps.gate.outputs.publish_mode }}
@@ -407,6 +420,7 @@ jobs:
             --anime "$IN_ANIME" \
             --ep-start "$EP_S" \
             --ep-end "$EP_E" \
+            --seasons "$IN_SEASONS" \
             --urls "$IN_URLS" \
             --workdir /tmp/akame_cloud2_work \
             --ckpt-dir /tmp/akame_cloud2_ckpt \

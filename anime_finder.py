@@ -316,6 +316,293 @@ def get_series_info(anime_name: str, anilist_id: int | None = None) -> dict[str,
     }
 
 
+_FRANCHISE_NODE_Q = """
+query($id: Int) {
+  Media(id: $id, type: ANIME) {
+    id
+    format
+    status
+    episodes
+    seasonYear
+    startDate { year month day }
+    title { english romaji native }
+    synonyms
+    genres
+    description(asHtml: false)
+    nextAiringEpisode { episode airingAt }
+    coverImage { large }
+    relations {
+      edges {
+        relationType(version: 2)
+        node {
+          id
+          type
+          format
+          status
+          episodes
+          seasonYear
+        }
+      }
+    }
+  }
+}
+"""
+
+
+def _format_season_numbers_vi(nums: list[int]) -> str:
+    clean = sorted({int(n) for n in nums if int(n) > 0})
+    if not clean:
+        return ""
+    if len(clean) == 1:
+        return f"Phần {clean[0]}"
+    if clean == list(range(clean[0], clean[-1] + 1)):
+        return f"Phần {clean[0]}–{clean[-1]}"
+    return "Phần " + ", ".join(map(str, clean))
+
+
+def get_franchise_seasons(
+    anime_name: str,
+    anilist_id: int | None = None,
+    *,
+    max_hops: int = 16,
+) -> list[dict[str, Any]]:
+    """Discover chronological aired TV seasons (Phần 1, 2, 3...) of an anime franchise via AniList PREQUEL/SEQUEL."""
+    start_id = int(anilist_id) if anilist_id and str(anilist_id).isdigit() else 0
+    if not start_id and (anime_name or "").strip():
+        hits = search_anime(anime_name.strip(), limit=1)
+        if hits:
+            start_id = int(hits[0].get("id") or 0)
+    if not start_id:
+        return []
+
+    visited: dict[int, dict[str, Any]] = {}
+    queue: list[int] = [start_id]
+    while queue and len(visited) < max_hops:
+        cur_id = queue.pop(0)
+        if cur_id in visited:
+            continue
+        try:
+            m = (_anilist_query(_FRANCHISE_NODE_Q, {"id": cur_id}).get("data") or {}).get("Media")
+        except Exception:
+            continue
+        if not m:
+            continue
+        visited[cur_id] = m
+        for edge in (m.get("relations") or {}).get("edges") or []:
+            rt = str(edge.get("relationType") or "").upper()
+            nd = edge.get("node") or {}
+            nid = int(nd.get("id") or 0)
+            if (
+                rt in ("PREQUEL", "SEQUEL")
+                and nd.get("type") == "ANIME"
+                and nid
+                and nid not in visited
+                and str(nd.get("format") or "").upper() in ("TV", "MOVIE", "OVA", "ONA", "TV_SHORT")
+            ):
+                queue.append(nid)
+
+    tv_rows: list[tuple[tuple[int, int, int, int], dict[str, Any]]] = []
+    for m in visited.values():
+        if str(m.get("format") or "").upper() != "TV":
+            continue
+        status = str(m.get("status") or "").upper()
+        if status not in ("FINISHED", "RELEASING"):
+            continue
+        tot = int(m.get("episodes") or 0)
+        nxt = m.get("nextAiringEpisode") or {}
+        if status == "FINISHED" and tot > 0:
+            aired = tot
+        elif nxt and nxt.get("episode"):
+            aired = max(0, int(nxt["episode"]) - 1)
+        else:
+            aired = tot
+        if aired <= 0:
+            continue
+        t_obj = m.get("title") or {}
+        t_en = str(t_obj.get("english") or "").strip()
+        t_ro = str(t_obj.get("romaji") or "").strip()
+        t_na = str(t_obj.get("native") or "").strip()
+        syns = [str(s).strip() for s in (m.get("synonyms") or []) if str(s).strip()]
+        aliases = list(dict.fromkeys([x for x in (t_en, t_ro, t_na, *syns) if x]))
+        sd = m.get("startDate") or {}
+        sort_k = (
+            int(sd.get("year") or m.get("seasonYear") or 9999),
+            int(sd.get("month") or 12),
+            int(sd.get("day") or 31),
+            int(m.get("id") or 0),
+        )
+        raw_desc = re.sub(r"<[^>]+>", " ", str(m.get("description") or ""))
+        synopsis = re.sub(r"\s+", " ", raw_desc).strip()[:600]
+        tv_rows.append((sort_k, {
+            "anilist_id": int(m["id"]),
+            "title": t_en or t_ro or anime_name,
+            "romaji": t_ro,
+            "search_name": t_en or t_ro or anime_name,
+            "alt_search": t_ro if t_ro and t_ro != t_en else "",
+            "aliases": aliases,
+            "total_episodes": tot,
+            "aired_episodes": aired,
+            "series_status": status,
+            "season_year": int(m.get("seasonYear") or 0),
+            "genres": list(m.get("genres") or []),
+            "synopsis": synopsis,
+            "cover": (m.get("coverImage") or {}).get("large") or "",
+        }))
+
+    tv_rows.sort(key=lambda x: x[0])
+    out: list[dict[str, Any]] = []
+    abs_acc = 0
+    for idx, (_, row) in enumerate(tv_rows, 1):
+        row["season_num"] = idx
+        row["abs_offset"] = abs_acc
+        abs_acc += int(row["aired_episodes"])
+        out.append(row)
+    return out
+
+
+def build_multi_season_plan(
+    anime_name: str,
+    seasons_spec: str,
+    *,
+    anilist_id: int | None = None,
+    max_total_eps: int = 60,
+    chain_override: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Build a chronological multi-season episode mapping (Phần 1 → Phần 2 → Phần 3) for 1 combined recap video.
+
+    Supported `seasons_spec` values:
+      - "" / None: returns {} (normal single-season mode)
+      - "from_s1": selects Phần 1 up to and including the target anime's season
+      - "all": selects all aired TV seasons in the franchise (capped at max_total_eps)
+      - "151807,176496": comma-separated AniList IDs in chronological order
+    """
+    spec = str(seasons_spec or "").strip()
+    if not spec:
+        return {}
+
+    raw_ids: list[int] = [int(tok) for tok in re.findall(r"\d+", spec)] if spec.lower() not in ("all", "from_s1") else []
+    seed_id = anilist_id or (raw_ids[0] if raw_ids else None)
+    chain = list(chain_override) if chain_override is not None else get_franchise_seasons(anime_name, anilist_id=seed_id)
+    if not chain:
+        return {}
+
+    low_spec = spec.lower()
+    if low_spec == "all":
+        selected = list(chain)
+    elif low_spec == "from_s1":
+        target_idx = len(chain) - 1
+        q_low = (anime_name or "").strip().lower()
+        for idx, s in enumerate(chain):
+            if anilist_id and int(s.get("anilist_id") or 0) == int(anilist_id):
+                target_idx = idx
+                break
+            if q_low and any(q_low == str(a).strip().lower() for a in [s.get("title"), s.get("romaji"), *(s.get("aliases") or [])]):
+                target_idx = idx
+                break
+        selected = chain[: target_idx + 1]
+    elif raw_ids:
+        want_set = set(raw_ids)
+        selected = [s for s in chain if int(s.get("anilist_id") or 0) in want_set]
+        # Preserve explicitly requested IDs even if outside hop limit
+        found_ids = {int(s["anilist_id"]) for s in selected}
+        for rid in raw_ids:
+            if rid not in found_ids:
+                info = get_series_info(anime_name, anilist_id=rid)
+                if info.get("anilist_id") and int(info.get("aired_episodes") or 0) > 0:
+                    selected.append({
+                        **info,
+                        "season_num": len(selected) + 1,
+                        "abs_offset": sum(int(x.get("aired_episodes") or 0) for x in selected),
+                        "romaji": info.get("alt_search") or "",
+                    })
+    else:
+        return {}
+
+    if len(selected) < 2:
+        return {}
+
+    franchise_base = str(chain[0].get("title") or anime_name).strip()
+    franchise_romaji = str(chain[0].get("romaji") or "").strip()
+    ep_map: dict[int, dict[str, Any]] = {}
+    planned_seasons: list[dict[str, Any]] = []
+    all_aliases: list[str] = []
+    extra_keys: list[str] = []
+    g_cur = 1
+
+    for s in selected:
+        aired = int(s.get("aired_episodes") or s.get("total_episodes") or 0)
+        if aired <= 0:
+            continue
+        remaining_cap = max_total_eps - (g_cur - 1)
+        if remaining_cap <= 0:
+            break
+        take = min(aired, remaining_cap)
+        sn = int(s.get("season_num") or (len(planned_seasons) + 1))
+        abs_off = int(s.get("abs_offset") or (g_cur - 1))
+        s_alts = list(dict.fromkeys([
+            x for x in [s.get("search_name"), s.get("alt_search"), s.get("romaji"), *(s.get("aliases") or [])]
+            if x and str(x).strip()
+        ]))
+        base_alts = [x for x in (franchise_base, franchise_romaji) if x and x not in s_alts]
+        s_entry = {
+            **s,
+            "season_num": sn,
+            "global_start": g_cur,
+            "global_end": g_cur + take - 1,
+            "local_start": 1,
+            "local_end": take,
+            "ep_count": take,
+        }
+        planned_seasons.append(s_entry)
+        aid = int(s.get("anilist_id") or 0)
+        if aid:
+            extra_keys.append(f"anilist:{aid}")
+        for a in s_alts:
+            if a not in all_aliases:
+                all_aliases.append(a)
+        for lep in range(1, take + 1):
+            gep = g_cur + lep - 1
+            ep_map[gep] = {
+                "global_ep": gep,
+                "season_num": sn,
+                "season_anilist_id": aid,
+                "season_title": str(s.get("title") or franchise_base),
+                "search_name": str(s.get("search_name") or s.get("title") or franchise_base),
+                "alt_names": s_alts,
+                "base_names": base_alts or [franchise_base],
+                "local_ep": lep,
+                "abs_ep": abs_off + lep,
+                "is_season_start": (lep == 1 and sn > 1),
+                "label": f"Phần {sn} · Tập {lep}",
+            }
+        g_cur += take
+
+    if len(planned_seasons) < 2 or not ep_map:
+        return {}
+
+    season_nums = [int(s["season_num"]) for s in planned_seasons]
+    season_ids = [int(s["anilist_id"]) for s in planned_seasons if int(s.get("anilist_id") or 0) > 0]
+    all_finished = all(str(s.get("series_status") or "").upper() == "FINISHED" for s in planned_seasons)
+    full_taken = all(int(s["ep_count"]) >= int(s.get("aired_episodes") or 0) for s in planned_seasons)
+    return {
+        "franchise_title": franchise_base,
+        "display_title": franchise_base,
+        "seasons": planned_seasons,
+        "season_nums": season_nums,
+        "season_range_label": _format_season_numbers_vi(season_nums),
+        "seasons_id_str": ",".join(map(str, season_ids)),
+        "total_eps": len(ep_map),
+        "ep_map": ep_map,
+        "all_aliases": all_aliases,
+        "extra_series_keys": extra_keys,
+        "primary_anilist_id": int(planned_seasons[0].get("anilist_id") or 0),
+        "all_finished": all_finished and full_taken,
+        "genres": planned_seasons[0].get("genres") or [],
+        "synopsis": planned_seasons[0].get("synopsis") or "",
+        "cover": planned_seasons[0].get("cover") or "",
+    }
+
+
 def _episode_downloadable(names: list[str], ep: int) -> str | None:
     """Return the first anime query name that has a downloadable episode `ep` right now."""
     for nm in dict.fromkeys(n.strip() for n in names if n and n.strip()):
@@ -1034,6 +1321,154 @@ def auto_download_episodes(
     if missing_out is not None and errors:
         missing_out.extend(sorted(errors.keys()))
     ordered = [results[ep] for ep in sorted(results)]
+    if ordered:
+        return ordered
+    first_ep = min(errors)
+    raise errors[first_ep]
+
+
+def _download_mapped_single(
+    spec: dict[str, Any],
+    out_dir: Path,
+) -> Path:
+    """Download one episode from a multi-season plan (tries season-local ep first, then absolute ep fallback) -> ep{global_ep:02d}.ext."""
+    gep = int(spec["global_ep"])
+    existing = list(out_dir.glob(f"ep{gep:02d}.*"))
+    if existing and existing[0].stat().st_size > 10_000_000:
+        return existing[0]
+
+    local_ep = int(spec.get("local_ep") or gep)
+    abs_ep = int(spec.get("abs_ep") or gep)
+    s_name = str(spec.get("search_name") or spec.get("season_title") or "").strip()
+    alt_names = [str(x).strip() for x in (spec.get("alt_names") or []) if str(x).strip()]
+    base_names = [str(x).strip() for x in (spec.get("base_names") or []) if str(x).strip()]
+
+    # Build ordered (query_list, ep_num) pairs: season-specific local_ep first, then franchise absolute ep_num!
+    search_plans: list[tuple[list[str], int]] = [
+        (list(dict.fromkeys([s_name, *alt_names])), local_ep),
+    ]
+    if abs_ep != local_ep:
+        search_plans.append((list(dict.fromkeys([*base_names, s_name, *alt_names])), abs_ep))
+
+    hits: list[dict[str, Any]] = []
+    seen_uri: set[str] = set()
+    for q_list, ep_q in search_plans:
+        for q in q_list:
+            if not q:
+                continue
+            for h in find_nyaa(q, ep=ep_q, limit=5):
+                u = str(h.get("torrent_url") or h.get("magnet") or h.get("title") or "")
+                if u and u not in seen_uri:
+                    seen_uri.add(u)
+                    hits.append(h)
+        if len(hits) >= 2:
+            break
+    hits.sort(
+        key=lambda x: (
+            1 if "1080" in str(x.get("title") or "") else 0,
+            int(x.get("seeders") or 0),
+        ),
+        reverse=True,
+    )
+    if len(hits) < 2:
+        for q_list, ep_q in search_plans:
+            for q in q_list[:3]:
+                if not q:
+                    continue
+                for h in find_tokyotosho(q, ep=ep_q, limit=3):
+                    u = str(h.get("torrent_url") or h.get("magnet") or h.get("title") or "")
+                    if u and u not in seen_uri:
+                        seen_uri.add(u)
+                        hits.append(h)
+    if not hits:
+        lbl = spec.get("label") or f"Tập {gep}"
+        raise RuntimeError(f"Không tìm thấy '{s_name}' ({lbl}) trên nguồn tải tự động.")
+
+    last_err = ""
+    port_base = 6881 + (gep % 20) * 4
+    for cand in hits[:5]:
+        dl_dir = out_dir / f"_dl_ep{gep:02d}"
+        if dl_dir.exists():
+            shutil.rmtree(dl_dir, ignore_errors=True)
+        src_uri = cand.get("torrent_url") or cand["magnet"]
+        print(f"[DL ep{gep:02d} ({spec.get('label') or gep})] {cand['title']} ({cand['size']}, {cand['seeders']} seeds)", flush=True)
+        try:
+            files = download_magnet(
+                src_uri,
+                dl_dir,
+                fallback_magnet=str(cand.get("magnet") or ""),
+                listen_port_base=port_base,
+            )
+            if files:
+                src = max(files, key=lambda p: p.stat().st_size)
+                dst = out_dir / f"ep{gep:02d}{src.suffix.lower()}"
+                src.replace(dst)
+                shutil.rmtree(dl_dir, ignore_errors=True)
+                return dst
+        except Exception as exc:
+            last_err = str(exc)
+            shutil.rmtree(dl_dir, ignore_errors=True)
+            continue
+    raise RuntimeError(f"Tải {spec.get('label') or f'tập {gep:02d}'} thất bại sau nhiều nguồn ({last_err[:160]})")
+
+
+def download_mapped_episodes(
+    ep_plan_map: dict[int, dict[str, Any]],
+    eps: list[int],
+    out_dir: Path,
+    max_workers: int = 3,
+    on_ep_done: Any = None,
+    missing_out: list[int] | None = None,
+) -> list[Path]:
+    """Download multi-season mapped global episodes with bounded parallelism + sequential rescue pass."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    if missing_out is not None:
+        missing_out.clear()
+    valid_eps = [int(e) for e in eps if int(e) in ep_plan_map]
+    if not valid_eps:
+        return []
+    if len(valid_eps) <= 1 or max_workers <= 1:
+        saved = []
+        for gep in valid_eps:
+            p = _download_mapped_single(ep_plan_map[gep], out_dir)
+            if on_ep_done:
+                on_ep_done(gep, p)
+            saved.append(p)
+        return saved
+
+    results: dict[int, Path] = {}
+    errors: dict[int, Exception] = {}
+    with ThreadPoolExecutor(max_workers=min(max_workers, len(valid_eps))) as pool:
+        futs = {pool.submit(_download_mapped_single, ep_plan_map[gep], out_dir): gep for gep in valid_eps}
+        for fut in as_completed(futs):
+            gep = futs[fut]
+            try:
+                p = fut.result()
+                results[gep] = p
+                if on_ep_done:
+                    on_ep_done(gep, p)
+            except Exception as exc:
+                errors[gep] = exc
+
+    if errors:
+        retry_eps = sorted(errors.keys())
+        print(f"[DL_RETRY_MULTI] Thử tải lại tuần tự {len(retry_eps)} tập nhiều phần: {retry_eps}", flush=True)
+        time.sleep(3.0)
+        for gep in retry_eps:
+            try:
+                p = _download_mapped_single(ep_plan_map[gep], out_dir)
+                results[gep] = p
+                errors.pop(gep, None)
+                if on_ep_done:
+                    on_ep_done(gep, p)
+            except Exception as exc:
+                errors[gep] = exc
+
+    if missing_out is not None and errors:
+        missing_out.extend(sorted(errors.keys()))
+    ordered = [results[gep] for gep in sorted(results)]
     if ordered:
         return ordered
     first_ep = min(errors)

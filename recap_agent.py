@@ -2324,7 +2324,8 @@ def _chapter_lines(episodes):
         minutes, seconds = divmod(int(total), 60)
         hours, minutes = divmod(minutes, 60)
         timestamp = (f"{hours}:" if hours else "") + f"{minutes:02d}:{seconds:02d}"
-        lines.append(f"{timestamp} Tập {int(ep['ep'])}")
+        ep_lbl = str(ep.get("label") or f"Tập {int(ep['ep'])}").strip()
+        lines.append(f"{timestamp} {ep_lbl}")
         total += duration
     return "\n".join(lines)
 
@@ -2336,6 +2337,7 @@ def _story_title(meta, opening, spoken_line, hook, ep_label):
         return {w for w in re.findall(r"\w+", text.casefold()) if len(w) >= 3 and w not in ignore}
     source, scene = words(opening), words(spoken_line)
     titles = meta.get("titles") if isinstance(meta.get("titles"), list) else []
+    is_full_label = str(ep_label or "").strip().lower().startswith("trọn bộ")
     best, best_score = "", -1
     for entry in [*titles[:3], meta.get("title")]:
         if not isinstance(entry, str):
@@ -2345,7 +2347,7 @@ def _story_title(meta, opening, spoken_line, hook, ep_label):
             continue
         if re.search(r"(?i)\b(bá đạo|cực cháy|cực cuốn|hay nhất|top 1|không ai ngờ|sốc tận óc)\b|[<>]|[!?]{2}", title):
             continue
-        if ep_label != "Trọn bộ" and re.search(r"(?i)\b(trọn bộ|full|toàn bộ)\b", title):
+        if not is_full_label and re.search(r"(?i)\b(trọn bộ|full|toàn bộ)\b", title):
             continue
         if hook and hook.casefold().strip(" .!?") in title.casefold():
             continue
@@ -2395,7 +2397,8 @@ def build_youtube_metadata(
     desc = _soften_sensitive_vi(" ".join(str(meta.get("description") or "").split()))
     if not desc or editorial_reason(desc) or AUDIENCE_BANTER_RE.search(desc) or re.search(r"[<>]|https?://", desc):
         desc = _soften_sensitive_vi(lead)
-    if ep_label != "Trọn bộ" and re.search(r"(?i)\b(trọn bộ|full|toàn bộ)\b", desc):
+    is_full_label = str(ep_label or "").strip().lower().startswith("trọn bộ")
+    if not is_full_label and re.search(r"(?i)\b(trọn bộ|full|toàn bộ)\b", desc):
         desc = _soften_sensitive_vi(lead)
     parts = [desc, label, _chapter_lines(chapters),
              "Thích cách kể này? Đăng ký Akame Review để xem những bộ tiếp theo."]

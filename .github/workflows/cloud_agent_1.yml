@@ -36,6 +36,10 @@ on:
         description: "Tiếp tục từ điểm dừng trước (bỏ qua tập đã dựng xong)"
         required: false
         default: "false"
+      seasons:
+        description: "Gộp nhiều phần liền mạch (trống = 1 phần | from_s1 | all | id1,id2,...)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -60,6 +64,7 @@ jobs:
           IN_ANIME: ${{ github.event.inputs.anime }}
           IN_EP_START: ${{ github.event.inputs.ep_start }}
           IN_EP_END: ${{ github.event.inputs.ep_end }}
+          IN_SEASONS: ${{ github.event.inputs.seasons }}
           IN_URLS: ${{ github.event.inputs.urls }}
           IN_PUB_MODE: ${{ github.event.inputs.publish_mode }}
           IN_UPLOAD: ${{ github.event.inputs.auto_upload }}
@@ -75,6 +80,7 @@ jobs:
           anime = (os.environ.get("IN_ANIME") or "").strip()
           ep_s = (os.environ.get("IN_EP_START") or "1").strip()
           ep_e = (os.environ.get("IN_EP_END") or "0").strip()
+          seasons = (os.environ.get("IN_SEASONS") or "").strip()
           urls = (os.environ.get("IN_URLS") or "").strip()
           pub_in = (os.environ.get("IN_PUB_MODE") or "private").strip().lower()
           up = (os.environ.get("IN_UPLOAD") or "true").strip().lower()
@@ -92,12 +98,14 @@ jobs:
               urls_sha=u_sha,
               edit_version=EDIT_VERSION,
               run_id=os.environ.get("GITHUB_RUN_ID", "0"),
+              seasons="" if urls else seasons,
           )
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"mode={mode}\n")
               fh.write(f"anime={anime}\n")
               fh.write(f"ep_start={ep_s}\n")
               fh.write(f"ep_end={ep_e}\n")
+              fh.write(f"seasons={'' if urls else seasons}\n")
               fh.write(f"publish_mode={eff_pub}\n")
               fh.write(f"cache_prefix={keys['cache_prefix']}\n")
               fh.write(f"cache_range_prefix={keys['cache_range_prefix']}\n")
@@ -205,6 +213,7 @@ jobs:
           IN_ANIME: ${{ steps.prep.outputs.anime }}
           IN_EP_START: ${{ steps.prep.outputs.ep_start }}
           IN_EP_END: ${{ steps.prep.outputs.ep_end }}
+          IN_SEASONS: ${{ steps.prep.outputs.seasons }}
           IN_URLS: ${{ github.event.inputs.urls }}
           IN_PUB_MODE: ${{ steps.preflight.outputs.effective_publish_mode || steps.prep.outputs.publish_mode }}
         run: |
@@ -224,6 +233,7 @@ jobs:
             --anime "$IN_ANIME" \
             --ep-start "${IN_EP_START:-1}" \
             --ep-end "${IN_EP_END:-0}" \
+            --seasons "$IN_SEASONS" \
             --urls "$IN_URLS" \
             --workdir /tmp/akame_cloud1_work \
             --ckpt-dir /tmp/akame_cloud1_ckpt \

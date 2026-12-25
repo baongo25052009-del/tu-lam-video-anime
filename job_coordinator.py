@@ -321,21 +321,36 @@ class SharedQueueCoordinator:
         ep_start: int,
         ep_end: int,
         owner_run_id: str,
+        extra_series_keys: list[str] | None = None,
     ) -> dict[str, Any] | None:
         alias_set = set(alias_keys)
+        my_keys = {str(k).strip() for k in [series_key, *(extra_series_keys or [])] if str(k or "").strip()}
         for lease in active_leases:
             if str(lease.get("owner_run_id") or "") == str(owner_run_id):
                 continue
-            same_series = (
-                str(lease.get("series_key") or "") == series_key
-                or bool(alias_set & set(lease.get("alias_keys") or []))
-            )
-            if not same_series:
+            lease_skey = str(lease.get("series_key") or "").strip()
+            lease_keys = {
+                str(k).strip()
+                for k in [lease_skey, *(lease.get("extra_series_keys") or [])]
+                if str(k or "").strip()
+            }
+            direct_overlap = bool(my_keys & lease_keys)
+            if direct_overlap:
+                # Multi-season runs use global episode numbering while single-season uses local numbering:
+                # any shared season key with a multi-season lease is an immediate cross-machine conflict.
+                if len(my_keys) > 1 or len(lease_keys) > 1:
+                    return lease
+                if ranges_overlap(ep_start, ep_end, int(lease.get("ep_start") or 1), int(lease.get("ep_end") or 0)):
+                    return lease
                 continue
-            # Guard: if BOTH have explicit distinct AniList IDs, they are distinct seasons/entries — never merge!
-            if series_key.startswith("anilist:") and str(lease.get("series_key") or "").startswith("anilist:"):
-                if series_key != str(lease.get("series_key")):
-                    continue
+            same_alias = bool(alias_set & set(lease.get("alias_keys") or []))
+            if not same_alias:
+                continue
+            # Guard: if BOTH have explicit distinct AniList IDs (and no shared multi-season key), never merge!
+            my_has_anilist = any(k.startswith("anilist:") for k in my_keys)
+            lease_has_anilist = any(k.startswith("anilist:") for k in lease_keys)
+            if my_has_anilist and lease_has_anilist:
+                continue
             if ranges_overlap(ep_start, ep_end, int(lease.get("ep_start") or 1), int(lease.get("ep_end") or 0)):
                 return lease
         return None
@@ -350,6 +365,7 @@ class SharedQueueCoordinator:
         ep_end: int = 0,
         anilist_id: int | None = None,
         aliases: list[str] | None = None,
+        extra_series_keys: list[str] | None = None,
         ttl_sec: int = DEFAULT_TTL_SEC,
         source_mode: str = "search",
         max_cas_attempts: int = 12,
@@ -358,6 +374,7 @@ class SharedQueueCoordinator:
         if not owner_run_id:
             raise ValueError("owner_run_id is required to acquire a shared queue lease.")
         alias_keys = _all_alias_keys(anime, aliases)
+        clean_extra_keys = list(dict.fromkeys(str(k).strip() for k in (extra_series_keys or []) if str(k or "").strip()))
 
         for _ in range(max_cas_attempts):
             state, tok = self.store.read()
@@ -374,7 +391,10 @@ class SharedQueueCoordinator:
             if existing_own is not None:
                 return AcquireResult(acquired=True, lease=dict(existing_own), reason="Đã giữ chỗ bởi chính lượt chạy này.")
 
-            conflict = self._find_conflict(active, s_key, alias_keys, ep_start, ep_end, owner_run_id)
+            conflict = self._find_conflict(
+                active, s_key, alias_keys, ep_start, ep_end, owner_run_id,
+                extra_series_keys=clean_extra_keys,
+            )
             if conflict is not None:
                 return AcquireResult(
                     acquired=False,
@@ -387,11 +407,14 @@ class SharedQueueCoordinator:
 
             fencing = int(state.get("next_fencing_token") or 1)
             lease_id = f"{server_id}:{owner_run_id}:{fencing}"
-            for ak in alias_keys:
-                reg[ak] = s_key
+            # Avoid polluting alias_registry with Season 2/3 aliases mapped to Season 1's key on multi-season runs
+            if len(clean_extra_keys) <= 1:
+                for ak in alias_keys:
+                    reg[ak] = s_key
             new_lease = {
                 "lease_id": lease_id,
                 "series_key": s_key,
+                **({"extra_series_keys": clean_extra_keys} if clean_extra_keys else {}),
                 "anilist_id": int(anilist_id) if anilist_id and str(anilist_id).isdigit() else None,
                 "anime": anime,
                 "aliases": list(dict.fromkeys([anime, *(aliases or [])])),

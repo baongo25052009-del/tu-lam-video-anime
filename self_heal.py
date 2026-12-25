@@ -57,10 +57,10 @@ RETRYABLE_CLASSES = {
     "frame_extract", "storyboard_short", "download_stall", "disk_space", "process_killed",
 }
 MAX_RETRIES_12H = 2
-MAX_PAUSED_RESUMES_12H = 12
+MAX_PAUSED_RESUMES_12H = 16
 MAX_STALLED_RESUMES_12H = 4
 MAX_REPAIR_ROUNDS_24H = 5
-MAX_PAUSED_ROUNDS_24H = 20
+MAX_PAUSED_ROUNDS_24H = 30
 MIN_RETRY_BACKOFF_SEC = 20 * 60
 MIN_PAUSED_BACKOFF_SEC = 3 * 60
 GHOST_GRACE_SEC = 300
@@ -793,6 +793,7 @@ def plan_schedule_resume(
     now = now_ts if now_ts is not None else time.time()
     ep_s = str(int(status_data.get("selected_start") or 1))
     ep_e = str(int(status_data.get("selected_end") or 0))
+    seasons_str = str(status_data.get("seasons") or "").strip()
     pub = normalize_private_publish_mode(status_data.get("publish_mode"))
     mode = "remake" if (pub == "private" and status_data.get("remake_of_marker")) else "manual"
     base = {
@@ -801,6 +802,7 @@ def plan_schedule_resume(
         "anime": anime,
         "ep_start": ep_s,
         "ep_end": ep_e,
+        "seasons": seasons_str,
         "urls": "",
         "auto_upload": pub != "preview",
         "publish_mode": pub,
@@ -808,9 +810,10 @@ def plan_schedule_resume(
         "reason": "",
     }
 
-    # Check if another machine currently holds an active lease for this anime
+    # Check if another machine currently holds an active lease for this anime or any of its seasons
     leases = (active_queue or {}).get("leases") if isinstance(active_queue, dict) else []
     s_key = canonical_series_key(anime, anilist_id=status_data.get("anilist_id"))
+    my_keys = {s_key} | {f"anilist:{int(x)}" for x in re.findall(r"\d+", seasons_str)}
     for le in (leases or []):
         if not isinstance(le, dict):
             continue
@@ -818,7 +821,8 @@ def plan_schedule_resume(
         if exp > 0 and exp < now:
             continue
         owner_srv = str(le.get("server_id") or le.get("server") or "").strip().lower()
-        if owner_srv and owner_srv != server_id and str(le.get("series_key") or "") == s_key:
+        le_keys = {str(le.get("series_key") or ""), *(str(k) for k in (le.get("extra_series_keys") or []))}
+        if owner_srv and owner_srv != server_id and (my_keys & le_keys):
             base["reason"] = f"Giữ nguyên tiến độ '{anime}' trên {server_id.upper()} (máy khác đang giữ chỗ)."
             return base
 
@@ -1339,10 +1343,10 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                     and not args.dry_run
                     and (is_llm_blocked or eff_llm_state == "overloaded")
                     and eff_llm_state in ("available", "overloaded")
-                    and 0.0 < (eff_wait_ts - now_ts) <= 240.0
+                    and 0.0 < (eff_wait_ts - now_ts) <= 330.0
                     and src_mode != "links"
                 ):
-                    wait_s = min(245.0, max(1.0, eff_wait_ts - now_ts + 4.0))
+                    wait_s = min(335.0, max(1.0, eff_wait_ts - now_ts + 4.0))
                     print(
                         f"[SELF_HEAL_WAIT] Chờ nhanh {wait_s:.0f}s hết mốc chờ ngắn cho '{anime_nm}' trên {spec['label']} để nối tiếp ngay...",
                         flush=True,
@@ -1387,10 +1391,12 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                     )
 
                 # P0 rule: NEVER auto-retry if another machine already holds an active lease for this series/range!
+                seasons_str = str(st_data.get("seasons") or "").strip()
                 if retryable_now and anime_nm and active_leases:
                     s_key = canonical_series_key(anime_nm, anilist_id=st_data.get("anilist_id"))
+                    my_keys = {s_key} | {f"anilist:{int(x)}" for x in re.findall(r"\d+", seasons_str)}
                     if any(
-                        str(le.get("series_key") or "") == s_key
+                        bool(my_keys & ({str(le.get("series_key") or ""), *(str(k) for k in (le.get("extra_series_keys") or []))}))
                         and str(le.get("server_id") or le.get("server") or "") != sid
                         for le in active_leases
                     ):
@@ -1438,6 +1444,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                                 "publish_mode": pub_m,
                                 "auto_upload": "false" if pub_m == "preview" else "true",
                                 "resume": use_resume,
+                                **({"seasons": seasons_str} if seasons_str else {}),
                             }
                             dispatched = True if args.dry_run else gh.dispatch_workflow(wf, inputs)
                             if dispatched:
