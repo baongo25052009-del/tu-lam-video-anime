@@ -28,11 +28,10 @@
   "avg_ep_sec": 935.3,
   "eta_sec": 10438,
   "render_started_ts": 1798217200.9,
-  "message": "Đã khớp hình với lời 22/22 đoạn của Tập 2.",
+  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 2 (2/12)...",
   "started_at": "23:44 25/12/2026",
   "updated_at": "00:16 26/12/2026",
   "logs": [
-    "[23:46:41] Đang đọc lời thoại & chụp khung hình Tập 1 (1/12)...",
     "[23:47:51] AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/12)...",
     "[23:48:44] Đang đọc giọng Ngọc Huyền cho Tập 1 (1/12)...",
     "[23:49:40] Đã đọc 12/59 cụm lời cho Tập 1.",
@@ -71,7 +70,8 @@
     "[00:13:15] Đã khớp hình với lời 12/22 đoạn của Tập 2.",
     "[00:14:13] Đã khớp hình với lời 16/22 đoạn của Tập 2.",
     "[00:15:26] Đã khớp hình với lời 20/22 đoạn của Tập 2.",
-    "[00:16:01] Đã khớp hình với lời 22/22 đoạn của Tập 2."
+    "[00:16:01] Đã khớp hình với lời 22/22 đoạn của Tập 2.",
+    "[00:16:10] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 2 (2/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -86,7 +86,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798218961.8,
+  "updated_ts": 1798218970.2,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51816431193:73",
