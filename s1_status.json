@@ -4,8 +4,8 @@
   "run_id": "51769142315",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 6,
   "completed_eps": 5,
   "verified_cached_eps": 5,
@@ -31,7 +31,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798194334.9,
-  "message": "Đã đọc 54/54 cụm lời cho tập 6.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 24 đoạn lời.",
   "started_at": "17:18 25/12/2026",
   "updated_at": "17:29 25/12/2026",
   "logs": [
@@ -50,7 +50,8 @@
     "[17:27:11] Đã đọc 24/54 cụm lời cho tập 6.",
     "[17:28:00] Đã đọc 36/54 cụm lời cho tập 6.",
     "[17:28:59] Đã đọc 48/54 cụm lời cho tập 6.",
-    "[17:29:21] Đã đọc 54/54 cụm lời cho tập 6."
+    "[17:29:21] Đã đọc 54/54 cụm lời cho tập 6.",
+    "[17:29:30] Đang dò chuyển cảnh và chia hình cho 24 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
@@ -66,7 +67,7 @@
     4,
     5
   ],
-  "updated_ts": 1798194561.9,
+  "updated_ts": 1798194570.1,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51769142315:62",
