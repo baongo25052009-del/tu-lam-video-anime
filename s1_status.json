@@ -4,8 +4,8 @@
   "run_id": "51816429319",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798217633.3,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/21)...",
+  "message": "Đang đọc giọng Ngọc Huyền cho Tập 1 (1/21)...",
   "started_at": "23:44 25/12/2026",
   "updated_at": "23:55 25/12/2026",
   "logs": [
@@ -40,7 +40,8 @@
     "[23:53:49] Đã tải xong tập 1 (515 MB) — nguồn sẵn sàng 3/21 tập.",
     "[23:53:51] Đã sẵn sàng nguồn 3/21 tập (đã xong 0 tập từ mốc lưu).",
     "[23:53:53] Đang đọc lời thoại & chụp khung hình Tập 1 (1/21)...",
-    "[23:55:21] AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/21)..."
+    "[23:55:21] AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/21)...",
+    "[23:55:45] Đang đọc giọng Ngọc Huyền cho Tập 1 (1/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -53,7 +54,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798217721.7,
+  "updated_ts": 1798217745.3,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51816429319:72",
@@ -64,5 +65,6 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c1-051dfd05737f846b-e1-21-51816429319",
   "legacy_cache_prefix": "akame-c1-e28e8d316efa-",
   "legacy_cache_prefix_all": "akame-c1-d89bf95d2ff8-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "draft_local_ready": true
 }
