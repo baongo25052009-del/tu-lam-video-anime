@@ -4,8 +4,8 @@
   "run_id": "51805486836",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 10,
   "completed_eps": 9,
   "verified_cached_eps": 9,
@@ -35,7 +35,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798212323.3,
-  "message": "Đã đọc 54/54 cụm lời cho Tập 10.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 22 đoạn lời.",
   "started_at": "22:16 25/12/2026",
   "updated_at": "22:29 25/12/2026",
   "logs": [
@@ -58,7 +58,8 @@
     "[22:27:06] Đã đọc 24/54 cụm lời cho Tập 10.",
     "[22:28:10] Đã đọc 36/54 cụm lời cho Tập 10.",
     "[22:29:05] Đã đọc 48/54 cụm lời cho Tập 10.",
-    "[22:29:27] Đã đọc 54/54 cụm lời cho Tập 10."
+    "[22:29:27] Đã đọc 54/54 cụm lời cho Tập 10.",
+    "[22:29:36] Đang dò chuyển cảnh và chia hình cho 22 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
@@ -81,7 +82,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798212567.7,
+  "updated_ts": 1798212576.2,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51805486836:69",
