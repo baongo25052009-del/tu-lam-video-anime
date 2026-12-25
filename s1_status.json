@@ -35,7 +35,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798206539.4,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 8 (8/21)...",
+  "message": "Đã xuất 1/119 cảnh Full HD 1080p của tập 8.",
   "started_at": "20:34 25/12/2026",
   "updated_at": "21:05 25/12/2026",
   "logs": [
@@ -73,7 +73,8 @@
     "[21:02:13] Gemini đang quá tải (503). Chờ 59 giây rồi thử lại một lần trên cùng model.",
     "[21:03:51] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
     "[21:05:09] Đã khớp hình với lời 25/25 đoạn của tập 8.",
-    "[21:05:18] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 8 (8/21)..."
+    "[21:05:18] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 8 (8/21)...",
+    "[21:05:28] Đã xuất 1/119 cảnh Full HD 1080p của tập 8."
   ],
   "error": "",
   "error_summary": "",
@@ -91,7 +92,7 @@
     6,
     7
   ],
-  "updated_ts": 1798207518.6,
+  "updated_ts": 1798207528.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51792953220:66",
