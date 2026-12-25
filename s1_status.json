@@ -25,15 +25,14 @@
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 28,
+  "percent": 29,
   "avg_ep_sec": 1030.2,
   "eta_sec": 19723,
   "render_started_ts": 1798181098.0,
-  "message": "Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
+  "message": "Đã khớp hình với lời 4/19 đoạn của tập 3.",
   "started_at": "13:41 25/12/2026",
-  "updated_at": "14:42 25/12/2026",
+  "updated_at": "14:43 25/12/2026",
   "logs": [
-    "[14:02:33] Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 0 tập từ mốc lưu...",
     "[14:10:39] Đã tải xong tập 2 (458 MB) — nguồn sẵn sàng 2/21 tập.",
     "[14:11:20] Đã tải xong tập 3 (540 MB) — nguồn sẵn sàng 3/21 tập.",
     "[14:12:27] Đã tải xong tập 4 (482 MB) — nguồn sẵn sàng 4/21 tập.",
@@ -72,7 +71,8 @@
     "[14:37:19] Đã đọc 48/53 cụm lời cho tập 3.",
     "[14:37:39] Đã đọc 53/53 cụm lời cho tập 3.",
     "[14:37:48] Đang dò chuyển cảnh và chia hình cho 19 đoạn lời.",
-    "[14:42:40] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model."
+    "[14:42:40] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
+    "[14:43:55] Đã khớp hình với lời 4/19 đoạn của tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -85,7 +85,7 @@
     1,
     2
   ],
-  "updated_ts": 1798184560.4,
+  "updated_ts": 1798184635.8,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
