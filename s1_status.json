@@ -35,11 +35,10 @@
   "avg_ep_sec": 1914.5,
   "eta_sec": 23124,
   "render_started_ts": 1798206539.4,
-  "message": "Đã khớp hình với lời 20/22 đoạn của tập 10.",
+  "message": "Đã khớp hình với lời 22/22 đoạn của tập 10.",
   "started_at": "20:34 25/12/2026",
-  "updated_at": "22:03 25/12/2026",
+  "updated_at": "22:04 25/12/2026",
   "logs": [
-    "[21:21:37] Đã đọc 60/62 cụm lời cho tập 9.",
     "[21:21:48] Đã đọc 62/62 cụm lời cho tập 9.",
     "[21:21:58] Đang dò chuyển cảnh và chia hình cho 22 đoạn lời.",
     "[21:27:13] Đã khớp hình với lời 4/22 đoạn của tập 9.",
@@ -78,7 +77,8 @@
     "[22:00:03] Đã khớp hình với lời 8/22 đoạn của tập 10.",
     "[22:01:32] Đã khớp hình với lời 12/22 đoạn của tập 10.",
     "[22:02:40] Đã khớp hình với lời 16/22 đoạn của tập 10.",
-    "[22:03:51] Đã khớp hình với lời 20/22 đoạn của tập 10."
+    "[22:03:51] Đã khớp hình với lời 20/22 đoạn của tập 10.",
+    "[22:04:29] Đã khớp hình với lời 22/22 đoạn của tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -98,7 +98,7 @@
     8,
     9
   ],
-  "updated_ts": 1798211031.2,
+  "updated_ts": 1798211070.0,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51792953220:66",
