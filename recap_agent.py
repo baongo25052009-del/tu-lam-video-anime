@@ -1818,6 +1818,248 @@ def repair_black_frame_beats(
     return repaired_pids
 
 
+def _detect_blacks_in_span(src: Path, lo: float, hi: float, *, d: float = 0.10) -> list[tuple[float, float]]:
+    """Run fast ffmpeg blackdetect on a short source clip slice [lo, hi]."""
+    dur = hi - lo
+    if dur < max(0.25, d + 0.05):
+        return []
+    r_b = subprocess.run(
+        [
+            "ffmpeg", "-nostdin", "-v", "info",
+            "-ss", f"{lo:.3f}", "-t", f"{dur:.3f}", "-i", str(src),
+            "-an", "-sn", "-vf", f"blackdetect=d={d:.2f}:pix_th=0.06:pic_th=0.96",
+            "-f", "null", "-",
+        ],
+        capture_output=True, text=True, check=False, timeout=45,
+    )
+    return [
+        (max(lo, lo + float(s) - 0.08), min(hi, lo + float(e) + 0.08))
+        for s, e, _ in re.findall(r"black_start:([0-9.]+)\s+black_end:([0-9.]+)\s+black_duration:([0-9.]+)", r_b.stderr or "")
+    ]
+
+
+def _subtract_intervals(base_spans: list[tuple[float, float]], bad_spans: list[tuple[float, float]], *, min_len: float = 0.35) -> list[tuple[float, float]]:
+    """Subtract sorted bad intervals from base intervals, keeping spans >= min_len."""
+    segs = [(float(a), float(b)) for a, b in base_spans if float(b) > float(a)]
+    for ba, bb in sorted((float(x), float(y)) for x, y in bad_spans if float(y) > float(x)):
+        nxt = []
+        for s0, s1 in segs:
+            if bb <= s0 or ba >= s1:
+                nxt.append((s0, s1))
+            else:
+                if s0 < ba:
+                    nxt.append((s0, ba))
+                if bb < s1:
+                    nxt.append((bb, s1))
+        segs = nxt
+    return [(round(a, 3), round(b, 3)) for a, b in segs if b - a >= min_len]
+
+
+def repair_vision_rejected_beats(
+    timed_sb: dict[str, Any],
+    vision_issues: list[dict[str, Any]] | None,
+    source_video: Path,
+    timed_sb_path: Path,
+    *,
+    orig_sb: dict[str, Any] | None = None,
+) -> list[str]:
+    """Surgically excise black/blank/blur/transition frames flagged by Gemini Vision QA (e.g. '03:12 Màn hình tối đen kịt').
+
+    Never bypasses safety/NSFW rejections. Strictly preserves zero-repeat shot plans, non-overlap across
+    neighboring beats, OP/ED blackout boundaries, and >= 0.74x spoken duration coverage.
+    """
+    if not isinstance(timed_sb, dict) or not vision_issues:
+        return []
+    src = Path(source_video)
+    if not src.is_file():
+        return []
+
+    safety_terms = ("khỏa thân", "tình dục", "gợi dục", "nsfw", "18+", "nhạy cảm")
+    bad_secs: list[float] = []
+    for item in vision_issues:
+        if not isinstance(item, dict):
+            continue
+        reason_low = str(item.get("reason") or "").lower()
+        if any(t in reason_low for t in safety_terms):
+            return []
+        m_ts = re.fullmatch(r"\s*([0-9]{1,3}):([0-5][0-9])\s*", str(item.get("ts") or ""))
+        if m_ts:
+            bad_secs.append(int(m_ts.group(1)) * 60.0 + int(m_ts.group(2)))
+    bad_secs = sorted(set(bad_secs))
+    if not bad_secs:
+        return []
+
+    trial_sb = json.loads(json.dumps(timed_sb, ensure_ascii=False))
+    beats = trial_sb.get("beats") or []
+    if not beats:
+        return []
+    try:
+        plan = _build_shot_plan(trial_sb)
+    except Exception:
+        plan = []
+
+    offending_src_ts: dict[int, list[float]] = {}
+    pid_to_idx = {str(b.get("phrase_id") or ""): idx for idx, b in enumerate(beats)}
+    for bt in bad_secs:
+        matched_any = False
+        for sh in plan:
+            sh_lo = float(sh["timeline_start"])
+            sh_hi = sh_lo + float(sh["frames"]) / 30.0
+            if sh_lo - 0.18 <= bt <= sh_hi + 0.18:
+                bi = pid_to_idx.get(str(sh.get("phrase_id") or ""))
+                if bi is not None:
+                    src_t = float(sh["start"]) + max(0.0, min(sh_hi - sh_lo, bt - sh_lo)) * float(sh.get("speed") or 1.0)
+                    offending_src_ts.setdefault(bi, []).append(src_t)
+                    matched_any = True
+        if not matched_any:
+            for idx, b in enumerate(beats):
+                a0 = float(b.get("audio_start") or 0.0)
+                a1 = float(b.get("audio_end") or (a0 + float(b.get("audio_dur") or 0.0)))
+                if a0 - 0.25 <= bt <= a1 + 0.25:
+                    clips_b = b.get("clips") or []
+                    if clips_b:
+                        mid_src = (float(clips_b[0]["start"]) + float(clips_b[-1]["end"])) / 2.0
+                        offending_src_ts.setdefault(idx, []).append(mid_src)
+                    break
+
+    if not offending_src_ts:
+        return []
+
+    src_dur = float(trial_sb.get("source_duration") or 0.0)
+    if src_dur <= 0:
+        try:
+            src_dur = probe_duration(src)
+        except Exception:
+            src_dur = 0.0
+    blackouts = [(float(x), float(y)) for x, y in (trial_sb.get("blackouts") or []) if float(y) > float(x)]
+    orig_beats = (orig_sb or {}).get("beats") or []
+    repaired_pids: list[str] = []
+
+    for bi, src_marks in sorted(offending_src_ts.items()):
+        beat = beats[bi]
+        clips = beat.get("clips") or []
+        if not clips:
+            continue
+        is_fb = bool(beat.get("flashback") or beat.get("is_intro"))
+        audio_dur = float(beat.get("audio_dur") or 0.0)
+        min_needed = (audio_dur + 0.10) * 0.74
+
+        # Build exact exclusion intervals: detected black fades inside beat clips + ±0.70s around Vision-flagged source sec
+        bad_spans: list[tuple[float, float]] = [(max(0.0, t - 0.70), t + 0.70) for t in src_marks]
+        for c in clips:
+            bad_spans.extend(_detect_blacks_in_span(src, float(c["start"]), float(c["end"]), d=0.10))
+
+        # Attempt A: In-place excision of bad spans from current beat's clips
+        trimmed_clips: list[dict[str, Any]] = []
+        for c in clips:
+            c0, c1 = float(c["start"]), float(c["end"])
+            kept = _subtract_intervals([(c0, c1)], bad_spans, min_len=0.35)
+            orig_focus = float(c.get("focus") or ((c0 + c1) / 2.0))
+            for idx_k, (ka, kb) in enumerate(kept):
+                piece = {k: v for k, v in c.items() if k not in ("start", "end", "focus")}
+                piece["start"] = ka
+                piece["end"] = kb
+                piece["focus"] = round(max(ka, min(kb, orig_focus if ka <= orig_focus <= kb else (ka + kb) / 2.0)), 3)
+                if idx_k > 0:
+                    piece.pop("key_shot", None)
+                trimmed_clips.append(piece)
+
+        if trimmed_clips and sum(float(x["end"]) - float(x["start"]) for x in trimmed_clips) >= min_needed:
+            beat["clips"] = trimmed_clips
+            repaired_pids.append(str(beat.get("phrase_id") or bi + 1))
+            continue
+
+        # Attempt B: Expand into unused, non-black, zero-overlap same-event margin strictly between neighbor beats
+        prev_end = 0.0
+        next_start = max(src_dur - 1.0, float(clips[-1]["end"]) + 10.0) if src_dur > 0 else float(clips[-1]["end"]) + 10.0
+        if not is_fb:
+            for pj in range(bi - 1, -1, -1):
+                pb = beats[pj]
+                if not (pb.get("flashback") or pb.get("is_intro")) and pb.get("clips"):
+                    prev_end = max(float(c["end"]) for c in pb["clips"]) + 0.06
+                    break
+            for nj in range(bi + 1, len(beats)):
+                nb = beats[nj]
+                if not (nb.get("flashback") or nb.get("is_intro")) and nb.get("clips"):
+                    next_start = min(float(c["start"]) for c in nb["clips"]) - 0.06
+                    break
+
+        c_lo = min(float(c["start"]) for c in clips)
+        c_hi = max(float(c["end"]) for c in clips)
+        for bx, by in blackouts:
+            if by <= c_lo:
+                prev_end = max(prev_end, by + 0.05)
+            elif bx >= c_hi:
+                next_start = min(next_start, bx - 0.05)
+
+        cand_base: list[tuple[float, float]] = []
+        pid_str = str(beat.get("phrase_id") or "")
+        b_num = int(pid_str.split(".")[0]) if pid_str and pid_str.split(".")[0].isdigit() else 0
+        if 1 <= b_num <= len(orig_beats):
+            for oc in (orig_beats[b_num - 1].get("clips") or []):
+                oa = max(prev_end, float(oc.get("start") or 0.0))
+                ob = min(next_start, float(oc.get("end") or 0.0))
+                if ob - oa >= 0.40:
+                    cand_base.append((oa, ob))
+        # Always include a clean local ±10s window clamped inside [prev_end, next_start]
+        loc_lo = max(prev_end, c_lo - 10.0)
+        loc_hi = min(next_start, c_hi + 10.0)
+        if loc_hi - loc_lo >= 0.40:
+            cand_base.append((loc_lo, loc_hi))
+        # Merge cand_base
+        merged_cand: list[tuple[float, float]] = []
+        for a, b in sorted(cand_base):
+            if merged_cand and a <= merged_cand[-1][1] + 0.05:
+                merged_cand[-1] = (merged_cand[-1][0], max(merged_cand[-1][1], b))
+            else:
+                merged_cand.append((a, b))
+        merged_cand = _subtract_intervals(merged_cand, blackouts, min_len=0.40)
+
+        local_blacks = list(bad_spans)
+        for ma, mb in merged_cand:
+            local_blacks.extend(_detect_blacks_in_span(src, ma, mb, d=0.10))
+        clean_pool = _subtract_intervals(merged_cand, local_blacks, min_len=0.40)
+        if not clean_pool or sum(b - a for a, b in clean_pool) < min_needed:
+            continue
+
+        # Select clean non-black spans nearest to original beat midpoint until covering goal duration
+        mid_anchor = (c_lo + c_hi) / 2.0
+        goal_dur = max(min_needed + 0.45, audio_dur + 0.35)
+        picked_idx: list[int] = []
+        acc = 0.0
+        for idx_s in sorted(range(len(clean_pool)), key=lambda i: abs((clean_pool[i][0] + clean_pool[i][1]) / 2.0 - mid_anchor)):
+            picked_idx.append(idx_s)
+            acc += clean_pool[idx_s][1] - clean_pool[idx_s][0]
+            if acc >= goal_dur:
+                break
+        picked_spans = [clean_pool[i] for i in sorted(picked_idx)]
+        longest_i = max(range(len(picked_spans)), key=lambda i: picked_spans[i][1] - picked_spans[i][0])
+        repl_clips: list[dict[str, Any]] = []
+        for idx_p, (pa, pb) in enumerate(picked_spans):
+            # Trim overly long single span around anchor if way longer than needed
+            if len(picked_spans) == 1 and (pb - pa) > goal_dur + 2.0:
+                left_t = max(pa, min(mid_anchor - goal_dur * 0.5, pb - goal_dur))
+                pa, pb = round(left_t, 3), round(min(pb, left_t + goal_dur), 3)
+            piece = {"start": pa, "end": pb, "focus": round((pa + pb) / 2.0, 3)}
+            if idx_p == longest_i:
+                piece["key_shot"] = True
+            repl_clips.append(piece)
+        if repl_clips and sum(float(x["end"]) - float(x["start"]) for x in repl_clips) >= min_needed:
+            beat["clips"] = repl_clips
+            repaired_pids.append(str(beat.get("phrase_id") or bi + 1))
+
+    if not repaired_pids:
+        return []
+    try:
+        pace_sequence(trial_sb)
+        _build_shot_plan(trial_sb)
+    except Exception:
+        return []
+    timed_sb["beats"] = trial_sb["beats"]
+    _save_storyboard(timed_sb_path, timed_sb)
+    return repaired_pids
+
+
 def render_episode(
     ep_num: int,
     work_dir: Path,

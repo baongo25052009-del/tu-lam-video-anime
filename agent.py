@@ -75,8 +75,10 @@ def _checked_vision(router, video, work, grids_dir, episode, *, cached=False):
             reason = _redact_public(" ".join(str(row.get("reason") or "Thiếu mô tả").split()))[:140]
             reasons.append(f"{ts} {reason}")
             print(f"[VISION_REJECT ep{episode:02d}] {reasons[-1]}", flush=True)
-        raise VisionRejected(f"Tập {episode} không đạt kiểm tra hình ảnh ({len(verdict['issues'])} lỗi). "
+        err = VisionRejected(f"Tập {episode} không đạt kiểm tra hình ảnh ({len(verdict['issues'])} lỗi). "
                              + " | ".join(reasons[:4]))
+        err.issues = list(verdict["issues"])
+        raise err
     return {**verdict, "video_sha256": digest, "model": PRODUCTION_MODEL}
 
 
@@ -789,6 +791,7 @@ def _ai_wait_label(state: str) -> str:
         "overloaded": "dịch vụ AI quá tải (503)",
         "quota_exhausted": "AI chạm hạn mức (429)",
         "unconfigured": "chưa có AI xử lý được ảnh",
+        "vision_rejected": "kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi",
     }.get(state, "chưa xác minh được phản hồi AI")
 
 
@@ -878,7 +881,13 @@ def cmd_auto(args: argparse.Namespace) -> None:
     )
     from job_coordinator import LeaseLostError, build_default_coordinator, canonical_series_key
     from qa_inspector import collect_qa_failure_reasons, run_full_qa
-    from recap_agent import analyze_episode_audio, cleanup_if_full_series, humanize_error_vi, repair_black_frame_beats
+    from recap_agent import (
+        analyze_episode_audio,
+        cleanup_if_full_series,
+        humanize_error_vi,
+        repair_black_frame_beats,
+        repair_vision_rejected_beats,
+    )
     from scene_editor import EDIT_VERSION
 
     run_start_mono = time.monotonic()
@@ -1727,13 +1736,38 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         pass
 
                 rep.update(f"Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập {actual_ep}...", step=6, percent=int(round(ep_lo + ep_span * 0.95)), ep_now=actual_ep, phase="qa")
-                try:
-                    vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids", actual_ep)
-                except VisionRejected as exc:
-                    pause_for_ai(LLMUnavailableError(str(exc), state="unverified", retry_after_sec=300))
-                    break
-                except LLMUnavailableError as exc:
-                    pause_for_ai(exc)
+                vis_aborted = False
+                for vis_try in range(3):
+                    try:
+                        vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids", actual_ep)
+                        break
+                    except VisionRejected as exc:
+                        t_sb_v = ep_work / "storyboard_timed.json"
+                        if vis_try < 2 and vpath.is_file() and t_sb_v.is_file():
+                            try:
+                                cur_tsb = json.loads(t_sb_v.read_text(encoding="utf-8"))
+                                rep_pids = repair_vision_rejected_beats(
+                                    cur_tsb, getattr(exc, "issues", None), vpath, t_sb_v, orig_sb=sb_cached,
+                                )
+                            except Exception:
+                                rep_pids = []
+                            if rep_pids:
+                                print(
+                                    f"[QA_VISION_REPAIR ep{actual_ep:02d} ({vis_try+1}/2)] Tự cắt bỏ khung lỗi ở cụm "
+                                    f"{', '.join(rep_pids[:6])} — dựng lại Full HD 1080p & soi Vision QA lại...",
+                                    flush=True,
+                                )
+                                _sync_active_draft(actual_ep)
+                                render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark)
+                                continue
+                        pause_for_ai(LLMUnavailableError(str(exc), state="vision_rejected", retry_after_sec=300))
+                        vis_aborted = True
+                        break
+                    except LLMUnavailableError as exc:
+                        pause_for_ai(exc)
+                        vis_aborted = True
+                        break
+                if vis_aborted:
                     break
                 ep_durations_wall.append(time.monotonic() - ep_t0)
 

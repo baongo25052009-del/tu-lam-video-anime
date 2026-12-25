@@ -1769,4 +1769,55 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
             self.assertLess(seen_targets[1][2], seen_targets[0][2])
             self.assertEqual(len(out["beats"]), 1)
 
+    def test_repair_vision_rejected_beats_excises_black_frame_and_blocks_safety_bypass(self):
+        import recap_agent as ra
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            src = td / "chojo_ep4.mp4"
+            # 3s bright + 1.5s pure black + 4.5s bright = 9s source
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error",
+                "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=30:duration=3",
+                "-f", "lavfi", "-i", "color=c=black:s=320x180:r=30:d=1.5",
+                "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=30:duration=4.5",
+                "-filter_complex", "[0:v][1:v][2:v]concat=n=3:v=1:a=0[v]",
+                "-map", "[v]", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(src),
+            ], check=True)
+            # Beat 1 uses [2.5 .. 5.5] (contains 3.0..4.5 black fade!), orig_sb had [0.5 .. 8.5]
+            timed_sb = {
+                "source_video": str(src),
+                "source_duration": 9.0,
+                "audio_duration": 3.0,
+                "scene_edit_version": 8,
+                "blackouts": [],
+                "beats": [{
+                    "phrase_id": "1.1",
+                    "text": "Cảnh hành động rõ nét sau khi cắt khung đen.",
+                    "audio_start": 0.0,
+                    "audio_end": 3.0,
+                    "audio_dur": 2.9,
+                    "edit_role": "action",
+                    "clips": [{"start": 2.5, "end": 5.5, "focus": 4.0, "key_shot": True}],
+                }],
+            }
+            orig_sb = {"beats": [{"id": 1, "clips": [{"start": 0.5, "end": 8.5}]}]}
+            out_sb = td / "storyboard_timed.json"
+
+            # 1) Safety rejection MUST NEVER be auto-repaired!
+            nsfw_rep = ra.repair_vision_rejected_beats(
+                timed_sb, [{"ts": "00:01", "reason": "Có hình khỏa thân không phù hợp"}], src, out_sb, orig_sb=orig_sb,
+            )
+            self.assertEqual(nsfw_rep, [])
+
+            # 2) Black-frame Vision rejection at 00:01 (maps to ~3.5s inside black fade) -> repairs cleanly into bright non-black footage!
+            repaired = ra.repair_vision_rejected_beats(
+                timed_sb, [{"ts": "00:01", "reason": "Màn hình tối đen kịt, thiếu hình ảnh nội dung anime."}],
+                src, out_sb, orig_sb=orig_sb,
+            )
+            self.assertEqual(repaired, ["1.1"])
+            self.assertTrue(out_sb.is_file())
+            for c in timed_sb["beats"][0]["clips"]:
+                self.assertFalse(c["start"] < 4.4 and c["end"] > 3.1, timed_sb["beats"][0]["clips"])
+
+
 

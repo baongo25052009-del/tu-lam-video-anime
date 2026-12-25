@@ -216,7 +216,8 @@ def classify_error(raw_err: str) -> dict[str, Any]:
             "summary": "Lỗi khớp cảnh với lời đọc (Editorial/Visual QA)",
         }
     if any(k in low_clean for k in (
-        "chưa đạt kiểm tra chất lượng", "khung hình đen", "lệch hình câu", "giải mã toàn tệp",
+        "chưa đạt kiểm tra chất lượng", "không đạt kiểm tra hình ảnh", "khung hình đen",
+        "màn hình tối đen", "lệch hình câu", "giải mã toàn tệp",
         "độ phân giải", "luồng phụ đề", "visual_state", "khung hình",
     )):
         return {
@@ -1211,8 +1212,10 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                         wait_vn = _vn_str(datetime.fromtimestamp(eff_wait_ts, TZ_VN))
                         srv_state["waiting_until_vn"] = wait_vn
                         srv_state["earliest_retry_at_vn"] = wait_vn
+                        st_llm_kind = str(st_data.get("llm_state") or st_data.get("pause_reason") or "").lower()
+                        wait_kind = "mốc thử lại sau kiểm tra hình ảnh" if st_llm_kind in ("vision_rejected", "unverified") else "hạn mức AI"
                         actions_taken.append(
-                            f"Đang trong thời gian chờ hạn mức AI cho '{anime_nm}' trên {spec['label']} (giờ sớm nhất {wait_vn}, chưa đặt lịch)."
+                            f"Đang trong thời gian chờ {wait_kind} cho '{anime_nm}' trên {spec['label']} (giờ sớm nhất {wait_vn}, chưa đặt lịch)."
                         )
 
                 # P1 rule: NEVER silently convert a manual-links job into a name search on retry!
