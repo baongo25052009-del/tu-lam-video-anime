@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798181098.0,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút tập 1 (1/21)...",
+  "message": "Gemini đang quá tải (503). Chờ 59 giây rồi thử lại một lần trên cùng model.",
   "started_at": "13:41 25/12/2026",
   "updated_at": "13:45 25/12/2026",
   "logs": [
@@ -36,7 +36,8 @@
     "[13:44:54] Đã tải xong tập 1 (1574 MB) — nguồn sẵn sàng 1/21 tập.",
     "[13:44:55] Đã sẵn sàng nguồn 1/21 tập (đã xong 0 tập từ mốc lưu).",
     "[13:44:58] Đang đọc lời thoại & chụp khung hình tập 1 (1/21)...",
-    "[13:45:13] AI đang xem cảnh & viết lời kể 5–6 phút tập 1 (1/21)..."
+    "[13:45:13] AI đang xem cảnh & viết lời kể 5–6 phút tập 1 (1/21)...",
+    "[13:45:30] Gemini đang quá tải (503). Chờ 59 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -46,7 +47,7 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [],
-  "updated_ts": 1798181113.5,
+  "updated_ts": 1798181130.8,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
