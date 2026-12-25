@@ -4,8 +4,8 @@
   "run_id": "51741200895",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 0,
@@ -29,11 +29,10 @@
   "avg_ep_sec": 1001.1,
   "eta_sec": 20171,
   "render_started_ts": 1798181098.0,
-  "message": "Đã đọc 60/60 cụm lời cho tập 2.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 30 đoạn lời.",
   "started_at": "13:41 25/12/2026",
   "updated_at": "14:17 25/12/2026",
   "logs": [
-    "[13:44:54] Đã tải xong tập 1 (1574 MB) — nguồn sẵn sàng 1/21 tập.",
     "[13:44:55] Đã sẵn sàng nguồn 1/21 tập (đã xong 0 tập từ mốc lưu).",
     "[13:44:58] Đang đọc lời thoại & chụp khung hình tập 1 (1/21)...",
     "[13:45:13] AI đang xem cảnh & viết lời kể 5–6 phút tập 1 (1/21)...",
@@ -72,7 +71,8 @@
     "[14:15:32] Đã đọc 24/60 cụm lời cho tập 2.",
     "[14:16:10] Đã đọc 36/60 cụm lời cho tập 2.",
     "[14:16:51] Đã đọc 48/60 cụm lời cho tập 2.",
-    "[14:17:28] Đã đọc 60/60 cụm lời cho tập 2."
+    "[14:17:28] Đã đọc 60/60 cụm lời cho tập 2.",
+    "[14:17:36] Đang dò chuyển cảnh và chia hình cho 30 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
@@ -84,7 +84,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1798183048.1,
+  "updated_ts": 1798183056.7,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
