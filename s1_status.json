@@ -28,11 +28,10 @@
   "avg_ep_sec": 1704.2,
   "eta_sec": 34235,
   "render_started_ts": 1798217633.3,
-  "message": "Đã đọc 24/55 cụm lời cho Tập 2.",
+  "message": "Đã đọc 36/55 cụm lời cho Tập 2.",
   "started_at": "23:44 25/12/2026",
-  "updated_at": "00:27 26/12/2026",
+  "updated_at": "00:28 26/12/2026",
   "logs": [
-    "[23:44:20] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
     "[23:44:24] Đang tải cuốn chiếu 3 tập (Tập 1–3) — đã có 0 tập từ mốc lưu...",
     "[23:49:42] Đã tải xong tập 2 (1509 MB) — nguồn sẵn sàng 1/21 tập.",
     "[23:53:13] Đã tải xong tập 3 (540 MB) — nguồn sẵn sàng 2/21 tập.",
@@ -71,7 +70,8 @@
     "[00:25:05] AI đang xem cảnh & viết lời kể 5–6 phút Tập 2 (2/21)...",
     "[00:25:31] Đang đọc giọng Ngọc Huyền cho Tập 2 (2/21)...",
     "[00:26:24] Đã đọc 12/55 cụm lời cho Tập 2.",
-    "[00:27:29] Đã đọc 24/55 cụm lời cho Tập 2."
+    "[00:27:29] Đã đọc 24/55 cụm lời cho Tập 2.",
+    "[00:28:20] Đã đọc 36/55 cụm lời cho Tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -86,7 +86,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798219649.8,
+  "updated_ts": 1798219700.2,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51816429319:72",
