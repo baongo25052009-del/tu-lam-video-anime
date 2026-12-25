@@ -29,11 +29,10 @@
   "avg_ep_sec": 1030.2,
   "eta_sec": 19723,
   "render_started_ts": 1798181098.0,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút tập 3 (3/21)...",
+  "message": "Gemini đang quá tải (503). Chờ 61 giây rồi thử lại một lần trên cùng model.",
   "started_at": "13:41 25/12/2026",
   "updated_at": "14:32 25/12/2026",
   "logs": [
-    "[13:57:40] Đã khớp hình với lời 21/21 đoạn của tập 1.",
     "[13:57:41] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 1 (1/21)...",
     "[13:57:45] Đã xuất 1/131 cảnh Full HD 1080p của tập 1.",
     "[13:58:25] Đã xuất 31/131 cảnh Full HD 1080p của tập 1.",
@@ -72,7 +71,8 @@
     "[14:28:39] Đã xuất 138 cảnh tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
     "[14:29:30] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
     "[14:30:29] Đang đọc lời thoại & chụp khung hình tập 3 (3/21)...",
-    "[14:32:00] AI đang xem cảnh & viết lời kể 5–6 phút tập 3 (3/21)..."
+    "[14:32:00] AI đang xem cảnh & viết lời kể 5–6 phút tập 3 (3/21)...",
+    "[14:32:08] Gemini đang quá tải (503). Chờ 61 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -85,7 +85,7 @@
     1,
     2
   ],
-  "updated_ts": 1798183920.4,
+  "updated_ts": 1798183928.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
