@@ -31,11 +31,10 @@
   "avg_ep_sec": 1436.6,
   "eta_sec": 24572,
   "render_started_ts": 1798217633.3,
-  "message": "Đang dựng lại tập 5 sau sửa Vision QA (vòng 1/2): 142/142 cảnh.",
+  "message": "Đang tự sửa khung lỗi Vision QA tập 5 (vòng 2/2, cụm 10.1) và dựng lại Full HD 1080p...",
   "started_at": "23:44 25/12/2026",
-  "updated_at": "02:09 26/12/2026",
+  "updated_at": "02:10 26/12/2026",
   "logs": [
-    "[01:29:27] Đã xuất 1/126 cảnh Full HD 1080p của Tập 4.",
     "[01:30:07] Đã xuất 27/126 cảnh Full HD 1080p của Tập 4.",
     "[01:30:49] Đã xuất 46/126 cảnh Full HD 1080p của Tập 4.",
     "[01:31:30] Đã xuất 67/126 cảnh Full HD 1080p của Tập 4.",
@@ -74,7 +73,8 @@
     "[02:05:29] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
     "[02:05:48] Đang tự sửa khung lỗi Vision QA tập 5 (vòng 1/2, cụm 10.1, 12.2) và dựng lại Full HD 1080p...",
     "[02:05:52] Đang dựng lại tập 5 sau sửa Vision QA (vòng 1/2): 1/142 cảnh.",
-    "[02:09:19] Đang dựng lại tập 5 sau sửa Vision QA (vòng 1/2): 142/142 cảnh."
+    "[02:09:19] Đang dựng lại tập 5 sau sửa Vision QA (vòng 1/2): 142/142 cảnh.",
+    "[02:10:18] Đang tự sửa khung lỗi Vision QA tập 5 (vòng 2/2, cụm 10.1) và dựng lại Full HD 1080p..."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +92,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798225759.0,
+  "updated_ts": 1798225818.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51816429319:72",
