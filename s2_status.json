@@ -31,11 +31,10 @@
   "avg_ep_sec": 946.2,
   "eta_sec": 8666,
   "render_started_ts": 1798176736.9,
-  "message": "Đã đọc 36/50 cụm lời cho tập 4.",
+  "message": "Đã đọc 48/50 cụm lời cho tập 4.",
   "started_at": "12:27 25/12/2026",
   "updated_at": "12:55 25/12/2026",
   "logs": [
-    "[12:27:33] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
     "[12:27:37] Đang tải cuốn chiếu 1 tập (Tập 3) — đã có 2 tập từ mốc lưu...",
     "[12:29:35] Đã tải xong tập 3 (1367 MB) — nguồn sẵn sàng 3/12 tập.",
     "[12:29:36] Đã sẵn sàng nguồn 3/12 tập (đã xong 2 tập từ mốc lưu).",
@@ -74,7 +73,8 @@
     "[12:52:58] Đang đọc giọng Ngọc Huyền cho tập 4 (4/12)...",
     "[12:53:37] Đã đọc 12/50 cụm lời cho tập 4.",
     "[12:54:14] Đã đọc 24/50 cụm lời cho tập 4.",
-    "[12:55:06] Đã đọc 36/50 cụm lời cho tập 4."
+    "[12:55:06] Đã đọc 36/50 cụm lời cho tập 4.",
+    "[12:55:42] Đã đọc 48/50 cụm lời cho tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -88,7 +88,7 @@
     2,
     3
   ],
-  "updated_ts": 1798178106.4,
+  "updated_ts": 1798178142.6,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51730302456:54",
