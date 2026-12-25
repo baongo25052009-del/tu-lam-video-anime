@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "51741200895",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 2,
-  "completed_eps": 1,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 3,
+  "completed_eps": 2,
   "verified_cached_eps": 0,
-  "newly_built_eps": 1,
+  "newly_built_eps": 2,
   "total_eps": 21,
   "selected_start": 1,
   "selected_end": 21,
@@ -25,15 +25,14 @@
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 26,
-  "avg_ep_sec": 1001.1,
-  "eta_sec": 20171,
+  "percent": 27,
+  "avg_ep_sec": 1030.2,
+  "eta_sec": 19723,
   "render_started_ts": 1798181098.0,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
+  "message": "Đang đọc lời thoại & chụp khung hình tập 3 (3/21)...",
   "started_at": "13:41 25/12/2026",
-  "updated_at": "14:29 25/12/2026",
+  "updated_at": "14:30 25/12/2026",
   "logs": [
-    "[13:55:28] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
     "[13:56:34] Gemini đang quá tải (503). Chờ 61 giây rồi thử lại một lần trên cùng model.",
     "[13:57:40] Đã khớp hình với lời 21/21 đoạn của tập 1.",
     "[13:57:41] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 1 (1/21)...",
@@ -72,7 +71,8 @@
     "[14:27:21] Đã xuất 77/138 cảnh Full HD 1080p của tập 2.",
     "[14:28:04] Đã xuất 111/138 cảnh Full HD 1080p của tập 2.",
     "[14:28:39] Đã xuất 138 cảnh tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[14:29:30] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2..."
+    "[14:29:30] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
+    "[14:30:29] Đang đọc lời thoại & chụp khung hình tập 3 (3/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -82,9 +82,10 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [
-    1
+    1,
+    2
   ],
-  "updated_ts": 1798183770.9,
+  "updated_ts": 1798183829.1,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
@@ -128,11 +129,21 @@
     }
   ],
   "qa_summary": {
-    "checked_eps": 1,
+    "checked_eps": 2,
     "all_passed": true,
     "per_episode": [
       {
         "ep": 1,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 2,
         "status": "passed_partial",
         "passed": true,
         "audio_state": "passed_no_asr",
