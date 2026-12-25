@@ -20,7 +20,7 @@
     3
   ],
   "missing_eps": [],
-  "downloaded_eps": 3,
+  "downloaded_eps": 4,
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
@@ -28,7 +28,7 @@
   "avg_ep_sec": 946.2,
   "eta_sec": 8666,
   "render_started_ts": 1798176736.9,
-  "message": "Đang tải cuốn chiếu 3 tập (Tập 4–6) — đã có 2 tập từ mốc lưu...",
+  "message": "Đã tải xong tập 4 (1371 MB) — nguồn sẵn sàng 4/12 tập.",
   "started_at": "12:27 25/12/2026",
   "updated_at": "12:49 25/12/2026",
   "logs": [
@@ -63,7 +63,8 @@
     "[12:47:15] Đã xuất 138/139 cảnh Full HD 1080p của tập 3.",
     "[12:47:16] Đã xuất 139 cảnh tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
     "[12:47:52] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
-    "[12:49:04] Đang tải cuốn chiếu 3 tập (Tập 4–6) — đã có 2 tập từ mốc lưu..."
+    "[12:49:04] Đang tải cuốn chiếu 3 tập (Tập 4–6) — đã có 2 tập từ mốc lưu...",
+    "[12:49:54] Đã tải xong tập 4 (1371 MB) — nguồn sẵn sàng 4/12 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -77,7 +78,7 @@
     2,
     3
   ],
-  "updated_ts": 1798177744.5,
+  "updated_ts": 1798177794.2,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51730302456:54",
