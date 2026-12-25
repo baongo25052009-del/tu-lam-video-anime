@@ -1,12 +1,12 @@
 {
   "status": "running",
-  "phase": "verifying_cache",
+  "phase": "rendering",
   "run_id": "51792953220",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
-  "current_ep": 7,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 8,
   "completed_eps": 7,
   "verified_cached_eps": 7,
   "newly_built_eps": 0,
@@ -31,11 +31,11 @@
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 42,
+  "percent": 43,
   "avg_ep_sec": null,
   "eta_sec": null,
-  "render_started_ts": null,
-  "message": "Đang xác minh mốc lưu tập 7 bằng ffprobe (7/21)...",
+  "render_started_ts": 1798206539.4,
+  "message": "Đang đọc lời thoại & chụp khung hình tập 8 (8/21)...",
   "started_at": "20:34 25/12/2026",
   "updated_at": "20:48 25/12/2026",
   "logs": [
@@ -52,7 +52,8 @@
     "[20:45:24] Đang xác minh mốc lưu tập 4 bằng ffprobe (4/21)...",
     "[20:46:12] Đang xác minh mốc lưu tập 5 bằng ffprobe (5/21)...",
     "[20:47:03] Đang xác minh mốc lưu tập 6 bằng ffprobe (6/21)...",
-    "[20:48:02] Đang xác minh mốc lưu tập 7 bằng ffprobe (7/21)..."
+    "[20:48:02] Đang xác minh mốc lưu tập 7 bằng ffprobe (7/21)...",
+    "[20:48:59] Đang đọc lời thoại & chụp khung hình tập 8 (8/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -70,7 +71,7 @@
     6,
     7
   ],
-  "updated_ts": 1798206482.9,
+  "updated_ts": 1798206539.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51792953220:66",
@@ -83,7 +84,7 @@
   "legacy_cache_prefix_all": "akame-c1-d89bf95d2ff8-",
   "restored_draft_eps": [],
   "qa_summary": {
-    "checked_eps": 6,
+    "checked_eps": 7,
     "all_passed": true,
     "per_episode": [
       {
@@ -138,6 +139,16 @@
       },
       {
         "ep": 6,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 7,
         "status": "passed_partial",
         "passed": true,
         "audio_state": "passed_no_asr",
