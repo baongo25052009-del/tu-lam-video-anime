@@ -1,12 +1,12 @@
 {
   "status": "running",
-  "phase": "verifying_cache",
+  "phase": "rendering",
   "run_id": "51810040020",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
-  "current_ep": 11,
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
+  "current_ep": 12,
   "completed_eps": 11,
   "verified_cached_eps": 11,
   "newly_built_eps": 0,
@@ -33,11 +33,11 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 82,
+  "percent": 85,
   "avg_ep_sec": null,
   "eta_sec": null,
-  "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 11 (11/12)...",
+  "render_started_ts": 1798214323.1,
+  "message": "Đang đọc giọng Ngọc Huyền cho Tập 12 (12/12)...",
   "started_at": "22:52 25/12/2026",
   "updated_at": "22:58 25/12/2026",
   "logs": [
@@ -56,7 +56,8 @@
     "[22:57:17] Đang xác minh nhanh mốc lưu Tập 8 (8/12)...",
     "[22:57:39] Đang xác minh nhanh mốc lưu Tập 9 (9/12)...",
     "[22:58:00] Đang xác minh nhanh mốc lưu Tập 10 (10/12)...",
-    "[22:58:21] Đang xác minh nhanh mốc lưu Tập 11 (11/12)..."
+    "[22:58:21] Đang xác minh nhanh mốc lưu Tập 11 (11/12)...",
+    "[22:58:43] Đang đọc giọng Ngọc Huyền cho Tập 12 (12/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -81,7 +82,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798214301.7,
+  "updated_ts": 1798214323.1,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51810040020:70",
@@ -97,7 +98,7 @@
     12
   ],
   "qa_summary": {
-    "checked_eps": 10,
+    "checked_eps": 11,
     "all_passed": true,
     "per_episode": [
       {
@@ -199,6 +200,16 @@
         "vision_state": "passed",
         "asr_status": "not_run",
         "narration_passed": true
+      },
+      {
+        "ep": 11,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "not_run",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed_no_asr",
@@ -212,5 +223,6 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "draft_local_ready": true
 }
