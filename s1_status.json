@@ -31,7 +31,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798192220.7,
-  "message": "Đã khớp hình với lời 20/24 đoạn của tập 6.",
+  "message": "Đã khớp hình với lời 24/24 đoạn của tập 6.",
   "started_at": "16:42 25/12/2026",
   "updated_at": "16:54 25/12/2026",
   "logs": [
@@ -56,7 +56,8 @@
     "[16:54:17] Đã khớp hình với lời 8/24 đoạn của tập 6.",
     "[16:54:18] Đã khớp hình với lời 12/24 đoạn của tập 6.",
     "[16:54:19] Đã khớp hình với lời 16/24 đoạn của tập 6.",
-    "[16:54:20] Đã khớp hình với lời 20/24 đoạn của tập 6."
+    "[16:54:20] Đã khớp hình với lời 20/24 đoạn của tập 6.",
+    "[16:54:21] Đã khớp hình với lời 24/24 đoạn của tập 6."
   ],
   "error": "",
   "error_summary": "",
@@ -72,7 +73,7 @@
     4,
     5
   ],
-  "updated_ts": 1798192460.6,
+  "updated_ts": 1798192461.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51764628754:60",
