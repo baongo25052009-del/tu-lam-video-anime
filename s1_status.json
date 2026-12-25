@@ -4,8 +4,8 @@
   "run_id": "51741200895",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 2,
-  "step_name": "Đọc lời thoại gốc",
+  "step": 3,
+  "step_name": "Xem cảnh & viết lời kể",
   "current_ep": 6,
   "completed_eps": 5,
   "verified_cached_eps": 0,
@@ -32,11 +32,10 @@
   "avg_ep_sec": 1140.3,
   "eta_sec": 18395,
   "render_started_ts": 1798181098.0,
-  "message": "Đang đọc lời thoại & chụp khung hình tập 6 (6/21)...",
+  "message": "AI đang xem cảnh & viết lời kể 5–6 phút tập 6 (6/21)...",
   "started_at": "13:41 25/12/2026",
-  "updated_at": "15:44 25/12/2026",
+  "updated_at": "15:45 25/12/2026",
   "logs": [
-    "[15:08:02] Đã khớp hình với lời 4/22 đoạn của tập 4.",
     "[15:09:33] Đã khớp hình với lời 8/22 đoạn của tập 4.",
     "[15:10:19] Đã khớp hình với lời 12/22 đoạn của tập 4.",
     "[15:11:16] Đã khớp hình với lời 16/22 đoạn của tập 4.",
@@ -75,7 +74,8 @@
     "[15:42:04] Đã xuất 114/127 cảnh Full HD 1080p của tập 5.",
     "[15:42:29] Đã xuất 127 cảnh tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
     "[15:43:23] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
-    "[15:44:22] Đang đọc lời thoại & chụp khung hình tập 6 (6/21)..."
+    "[15:44:22] Đang đọc lời thoại & chụp khung hình tập 6 (6/21)...",
+    "[15:45:34] AI đang xem cảnh & viết lời kể 5–6 phút tập 6 (6/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -91,7 +91,7 @@
     4,
     5
   ],
-  "updated_ts": 1798188262.4,
+  "updated_ts": 1798188334.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
