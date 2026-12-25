@@ -28,15 +28,14 @@
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 38,
+  "percent": 39,
   "avg_ep_sec": 1140.3,
   "eta_sec": 18395,
   "render_started_ts": 1798181098.0,
-  "message": "Đã khớp hình với lời 12/24 đoạn của tập 6.",
+  "message": "Đã khớp hình với lời 16/24 đoạn của tập 6.",
   "started_at": "13:41 25/12/2026",
-  "updated_at": "15:55 25/12/2026",
+  "updated_at": "15:56 25/12/2026",
   "logs": [
-    "[15:16:32] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4...",
     "[15:17:28] Đang tải cuốn chiếu 3 tập (Tập 5–7) — đã có 0 tập từ mốc lưu...",
     "[15:20:24] Đã tải xong tập 6 (1512 MB) — nguồn sẵn sàng 5/21 tập.",
     "[15:24:27] Đã tải xong tập 7 (1402 MB) — nguồn sẵn sàng 6/21 tập.",
@@ -75,7 +74,8 @@
     "[15:53:23] Gemini đang quá tải (503). Chờ 61 giây rồi thử lại một lần trên cùng model.",
     "[15:54:29] Đã khớp hình với lời 4/24 đoạn của tập 6.",
     "[15:55:24] Đã khớp hình với lời 8/24 đoạn của tập 6.",
-    "[15:55:57] Đã khớp hình với lời 12/24 đoạn của tập 6."
+    "[15:55:57] Đã khớp hình với lời 12/24 đoạn của tập 6.",
+    "[15:56:35] Đã khớp hình với lời 16/24 đoạn của tập 6."
   ],
   "error": "",
   "error_summary": "",
@@ -91,7 +91,7 @@
     4,
     5
   ],
-  "updated_ts": 1798188957.1,
+  "updated_ts": 1798188995.1,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
