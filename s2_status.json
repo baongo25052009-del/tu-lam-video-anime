@@ -29,9 +29,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798181103.5,
-  "message": "Đã đọc 36/50 cụm lời cho tập 4.",
+  "message": "Đã đọc 48/50 cụm lời cho tập 4.",
   "started_at": "13:41 25/12/2026",
-  "updated_at": "13:47 25/12/2026",
+  "updated_at": "13:48 25/12/2026",
   "logs": [
     "[13:41:24] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[13:41:26] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -44,7 +44,8 @@
     "[13:45:03] Đang đọc giọng Ngọc Huyền cho tập 4 (4/12)...",
     "[13:45:53] Đã đọc 12/50 cụm lời cho tập 4.",
     "[13:46:40] Đã đọc 24/50 cụm lời cho tập 4.",
-    "[13:47:44] Đã đọc 36/50 cụm lời cho tập 4."
+    "[13:47:44] Đã đọc 36/50 cụm lời cho tập 4.",
+    "[13:48:29] Đã đọc 48/50 cụm lời cho tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -58,7 +59,7 @@
     2,
     3
   ],
-  "updated_ts": 1798181264.7,
+  "updated_ts": 1798181309.3,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51741203115:57",
