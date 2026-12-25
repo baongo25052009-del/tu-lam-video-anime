@@ -29,12 +29,12 @@
   "downloaded_eps": 9,
   "series_total_eps": 21,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 43,
   "avg_ep_sec": 2399.3,
   "eta_sec": 33741,
   "render_started_ts": 1798194334.9,
-  "message": "Đã dừng ở bước Tự kiểm tra lại video vì bộ phim này đang có máy khác giữ chỗ xử lý (chống trùng lặp).",
+  "message": "Đã dừng ở bước Tự kiểm tra lại video vì bộ phim này đang có máy khác giữ chỗ xử lý (chống trùng lặp). • Mốc lưu — Đã xác nhận lưu 7 tập hoàn chỉnh trên máy chủ.",
   "started_at": "17:18 25/12/2026",
   "updated_at": "18:33 25/12/2026",
   "logs": [
@@ -95,7 +95,7 @@
     6,
     7
   ],
-  "updated_ts": 1798198402.9,
+  "updated_ts": 1798198414.5,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51769142315:62",
@@ -195,7 +195,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "draft_local_ready": true,
   "episode_metrics": [
     {
@@ -222,5 +222,8 @@
         "gemini:gemini-3.5-flash-lite#k1": 26
       }
     }
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
