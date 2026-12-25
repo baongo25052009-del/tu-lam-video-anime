@@ -31,11 +31,10 @@
   "avg_ep_sec": 1436.6,
   "eta_sec": 24572,
   "render_started_ts": 1798217633.3,
-  "message": "Đã khớp hình với lời 12/27 đoạn của Tập 5.",
+  "message": "Đã khớp hình với lời 16/27 đoạn của Tập 5.",
   "started_at": "23:44 25/12/2026",
-  "updated_at": "01:55 26/12/2026",
+  "updated_at": "01:56 26/12/2026",
   "logs": [
-    "[01:16:54] AI đang xem cảnh & viết lời kể 5–6 phút Tập 4 (4/21)...",
     "[01:17:10] Đang đọc giọng Ngọc Huyền cho Tập 4 (4/21)...",
     "[01:18:24] Đã đọc 12/65 cụm lời cho Tập 4.",
     "[01:19:28] Đã đọc 24/65 cụm lời cho Tập 4.",
@@ -74,7 +73,8 @@
     "[01:49:04] Đang dò chuyển cảnh và chia hình cho 27 đoạn lời.",
     "[01:53:17] Đã khớp hình với lời 4/27 đoạn của Tập 5.",
     "[01:54:26] Đã khớp hình với lời 8/27 đoạn của Tập 5.",
-    "[01:55:21] Đã khớp hình với lời 12/27 đoạn của Tập 5."
+    "[01:55:21] Đã khớp hình với lời 12/27 đoạn của Tập 5.",
+    "[01:56:28] Đã khớp hình với lời 16/27 đoạn của Tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +92,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798224921.1,
+  "updated_ts": 1798224988.5,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51816429319:72",
