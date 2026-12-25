@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51805486836",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 10,
   "completed_eps": 9,
   "verified_cached_eps": 9,
@@ -35,9 +35,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798212323.3,
-  "message": "Đã xuất 122 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
   "started_at": "22:16 25/12/2026",
-  "updated_at": "22:33 25/12/2026",
+  "updated_at": "22:34 25/12/2026",
   "logs": [
     "[22:16:24] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[22:16:29] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -73,7 +73,8 @@
     "[22:31:54] Đã xuất 70/122 cảnh Full HD 1080p của Tập 10.",
     "[22:32:35] Đã xuất 94/122 cảnh Full HD 1080p của Tập 10.",
     "[22:33:17] Đã xuất 114/122 cảnh Full HD 1080p của Tập 10.",
-    "[22:33:32] Đã xuất 122 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc."
+    "[22:33:32] Đã xuất 122 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[22:34:34] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10..."
   ],
   "error": "",
   "error_summary": "",
@@ -96,7 +97,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798212812.8,
+  "updated_ts": 1798212874.1,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51805486836:69",
@@ -217,5 +218,18 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 10,
+      "api_calls": 0,
+      "api_successes": 0,
+      "api_failures": 0,
+      "prompt_chars": 0,
+      "image_count": 0,
+      "image_bytes": 0,
+      "response_chars": 0,
+      "providers_used": {}
+    }
+  ]
 }
