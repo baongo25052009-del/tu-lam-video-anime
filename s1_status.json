@@ -4,8 +4,8 @@
   "run_id": "51741200895",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 0,
@@ -25,13 +25,13 @@
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 24,
+  "percent": 25,
   "avg_ep_sec": 1001.1,
   "eta_sec": 20171,
   "render_started_ts": 1798181098.0,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút tập 2 (2/21)...",
+  "message": "Đang đọc giọng Ngọc Huyền cho tập 2 (2/21)...",
   "started_at": "13:41 25/12/2026",
-  "updated_at": "14:13 25/12/2026",
+  "updated_at": "14:14 25/12/2026",
   "logs": [
     "[13:41:17] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[13:41:18] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -69,7 +69,8 @@
     "[14:11:20] Đã tải xong tập 3 (540 MB) — nguồn sẵn sàng 3/21 tập.",
     "[14:12:27] Đã tải xong tập 4 (482 MB) — nguồn sẵn sàng 4/21 tập.",
     "[14:12:28] Đang đọc lời thoại & chụp khung hình tập 2 (2/21)...",
-    "[14:13:56] AI đang xem cảnh & viết lời kể 5–6 phút tập 2 (2/21)..."
+    "[14:13:56] AI đang xem cảnh & viết lời kể 5–6 phút tập 2 (2/21)...",
+    "[14:14:11] Đang đọc giọng Ngọc Huyền cho tập 2 (2/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -81,7 +82,7 @@
   "done_eps": [
     1
   ],
-  "updated_ts": 1798182836.3,
+  "updated_ts": 1798182851.3,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
