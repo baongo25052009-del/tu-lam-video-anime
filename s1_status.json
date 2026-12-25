@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51741200895",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 6,
   "completed_eps": 5,
   "verified_cached_eps": 0,
@@ -32,11 +32,10 @@
   "avg_ep_sec": 1140.3,
   "eta_sec": 18395,
   "render_started_ts": 1798181098.0,
-  "message": "Đã xuất 120 cảnh tập 6. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6...",
   "started_at": "13:41 25/12/2026",
-  "updated_at": "16:01 25/12/2026",
+  "updated_at": "16:02 25/12/2026",
   "logs": [
-    "[15:30:17] Đã đọc 36/39 cụm lời cho tập 5.",
     "[15:30:32] Đã đọc 39/39 cụm lời cho tập 5.",
     "[15:30:40] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
     "[15:34:53] Đã khớp hình với lời 4/18 đoạn của tập 5.",
@@ -75,7 +74,8 @@
     "[15:59:40] Đã xuất 53/120 cảnh Full HD 1080p của tập 6.",
     "[16:00:21] Đã xuất 82/120 cảnh Full HD 1080p của tập 6.",
     "[16:01:03] Đã xuất 106/120 cảnh Full HD 1080p của tập 6.",
-    "[16:01:24] Đã xuất 120 cảnh tập 6. Đang ghép tiếng và đối chiếu hình gốc."
+    "[16:01:24] Đã xuất 120 cảnh tập 6. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[16:02:31] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6..."
   ],
   "error": "",
   "error_summary": "",
@@ -91,7 +91,7 @@
     4,
     5
   ],
-  "updated_ts": 1798189284.6,
+  "updated_ts": 1798189351.3,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
@@ -170,6 +170,19 @@
       "response_chars": 49401,
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#k1": 16
+      }
+    },
+    {
+      "ep": 6,
+      "api_calls": 15,
+      "api_successes": 13,
+      "api_failures": 2,
+      "prompt_chars": 113714,
+      "image_count": 38,
+      "image_bytes": 14183782,
+      "response_chars": 31112,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 13
       }
     }
   ],
