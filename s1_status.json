@@ -32,11 +32,10 @@
   "avg_ep_sec": 1320.8,
   "eta_sec": 22603,
   "render_started_ts": 1798181098.0,
-  "message": "Đã khớp hình với lời 12/18 đoạn của tập 5.",
+  "message": "Đã khớp hình với lời 16/18 đoạn của tập 5.",
   "started_at": "13:41 25/12/2026",
-  "updated_at": "15:36 25/12/2026",
+  "updated_at": "15:38 25/12/2026",
   "logs": [
-    "[14:54:52] Gemini đang quá tải (503). Chờ 61 giây rồi thử lại một lần trên cùng model.",
     "[14:56:31] Gemini đang quá tải (503). Chờ 59 giây rồi thử lại một lần trên cùng model.",
     "[14:57:50] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
     "[14:58:55] Đang đọc giọng Ngọc Huyền cho tập 4 (4/21)...",
@@ -75,7 +74,8 @@
     "[15:30:40] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
     "[15:34:53] Đã khớp hình với lời 4/18 đoạn của tập 5.",
     "[15:36:03] Đã khớp hình với lời 8/18 đoạn của tập 5.",
-    "[15:36:59] Đã khớp hình với lời 12/18 đoạn của tập 5."
+    "[15:36:59] Đã khớp hình với lời 12/18 đoạn của tập 5.",
+    "[15:38:08] Đã khớp hình với lời 16/18 đoạn của tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -90,7 +90,7 @@
     3,
     4
   ],
-  "updated_ts": 1798187819.3,
+  "updated_ts": 1798187888.1,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
