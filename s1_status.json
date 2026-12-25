@@ -29,11 +29,10 @@
   "avg_ep_sec": 1030.2,
   "eta_sec": 18693,
   "render_started_ts": 1798181098.0,
-  "message": "Đang dò chuyển cảnh và chia hình cho 22 đoạn lời.",
+  "message": "Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
   "started_at": "13:41 25/12/2026",
-  "updated_at": "15:02 25/12/2026",
+  "updated_at": "15:06 25/12/2026",
   "logs": [
-    "[14:27:21] Đã xuất 77/138 cảnh Full HD 1080p của tập 2.",
     "[14:28:04] Đã xuất 111/138 cảnh Full HD 1080p của tập 2.",
     "[14:28:39] Đã xuất 138 cảnh tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
     "[14:29:30] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
@@ -72,7 +71,8 @@
     "[15:01:36] Đã đọc 36/56 cụm lời cho tập 4.",
     "[15:02:17] Đã đọc 48/56 cụm lời cho tập 4.",
     "[15:02:44] Đã đọc 56/56 cụm lời cho tập 4.",
-    "[15:02:52] Đang dò chuyển cảnh và chia hình cho 22 đoạn lời."
+    "[15:02:52] Đang dò chuyển cảnh và chia hình cho 22 đoạn lời.",
+    "[15:06:44] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -86,7 +86,7 @@
     2,
     3
   ],
-  "updated_ts": 1798185772.8,
+  "updated_ts": 1798186004.9,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
