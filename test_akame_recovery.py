@@ -1888,6 +1888,82 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
         norm = ra._normalize_storyboard({"beats": [{"text": "Nhân vật rút kiếm xông thẳng về phía trước", "clips": [{"start": 5, "end": 15}]}]})
         self.assertTrue(norm["beats"][0]["text"].endswith("."))
 
+    def test_repair_black_frame_beats_full_black_clip_swaps_margin_and_neighbor_excess(self):
+        import recap_agent as ra
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            src = td / "gnosia_ep6_fullblack.mp4"
+            # 7s bright + 3s pure black [7..10] + 7s bright [10..17] = 17s source
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error",
+                "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=30:duration=7",
+                "-f", "lavfi", "-i", "color=c=black:s=320x180:r=30:d=3",
+                "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=30:duration=7",
+                "-filter_complex", "[0:v][1:v][2:v]concat=n=3:v=1:a=0[v]",
+                "-map", "[v]", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(src),
+            ], check=True)
+
+            # Case 1 (Attempt B): Beat 2 uses ONLY pure black [7.2..9.9], unused bright margins exist at [4.0..7.0] and [10.1..13.5]
+            sb_b = {
+                "source_video": str(src),
+                "source_duration": 17.0,
+                "audio_duration": 8.0,
+                "scene_edit_version": 8,
+                "blackouts": [],
+                "beats": [
+                    {"phrase_id": "1.1", "text": "Cảnh trước rõ nét.", "audio_start": 0.0, "audio_end": 2.6, "audio_dur": 2.5, "edit_role": "action", "clips": [{"start": 0.5, "end": 3.5, "focus": 2.0, "key_shot": True}]},
+                    {"phrase_id": "2.1", "text": "Cảnh này bị chọn trúng đoạn đen kịt.", "audio_start": 2.6, "audio_end": 5.3, "audio_dur": 2.6, "edit_role": "action", "clips": [{"start": 7.2, "end": 9.9, "focus": 8.5, "key_shot": True}]},
+                    {"phrase_id": "3.1", "text": "Cảnh sau rõ nét.", "audio_start": 5.3, "audio_end": 8.0, "audio_dur": 2.6, "edit_role": "action", "clips": [{"start": 13.8, "end": 16.8, "focus": 15.0, "key_shot": True}]},
+                ],
+            }
+            qa_b = {"visual_state": "failed", "visual": {"issues": [{"type": "black_frame", "severity": "error", "timestamp": 2.62, "end": 5.29, "duration": 2.67}]}}
+            out_b = td / "sb_b.json"
+            rep_b = ra.repair_black_frame_beats(sb_b, qa_b, src, out_b, orig_sb={"beats": [{"id": 1, "clips": [{"start": 0.5, "end": 6.8}]}, {"id": 2, "clips": [{"start": 4.0, "end": 13.5}]}]})
+            self.assertEqual(rep_b, ["2.1"])
+            for c in sb_b["beats"][1]["clips"]:
+                self.assertFalse(c["start"] < 9.95 and c["end"] > 7.05, sb_b["beats"][1]["clips"])
+            self.assertLess(sb_b["beats"][0]["clips"][-1]["end"], sb_b["beats"][1]["clips"][0]["start"])
+            self.assertLess(sb_b["beats"][1]["clips"][-1]["end"], sb_b["beats"][2]["clips"][0]["start"])
+
+            # Case 2 (Attempt C): Tightly sandwiched full-black beat — neighbors butt right against [7.0..10.0],
+            # so Beat 2 must chronologically borrow excess bright frames from neighbors with zero overlap!
+            sb_c = {
+                "source_video": str(src),
+                "source_duration": 17.0,
+                "audio_duration": 8.0,
+                "scene_edit_version": 8,
+                "blackouts": [],
+                "beats": [
+                    {"phrase_id": "1.1", "text": "Cảnh trước rất dài.", "audio_start": 0.0, "audio_end": 2.6, "audio_dur": 2.5, "edit_role": "action", "clips": [{"start": 0.2, "end": 6.9, "focus": 3.0, "key_shot": True}]},
+                    {"phrase_id": "2.1", "text": "Cảnh kẹt giữa toàn khung đen.", "audio_start": 2.6, "audio_end": 5.3, "audio_dur": 2.6, "edit_role": "action", "clips": [{"start": 7.1, "end": 9.9, "focus": 8.5, "key_shot": True}]},
+                    {"phrase_id": "3.1", "text": "Cảnh sau cũng rất dài.", "audio_start": 5.3, "audio_end": 8.0, "audio_dur": 2.6, "edit_role": "action", "clips": [{"start": 10.1, "end": 16.8, "focus": 13.5, "key_shot": True}]},
+                ],
+            }
+            out_c = td / "sb_c.json"
+            rep_c = ra.repair_black_frame_beats(sb_c, qa_b, src, out_c)
+            self.assertEqual(rep_c, ["2.1"])
+            for c in sb_c["beats"][1]["clips"]:
+                self.assertFalse(c["start"] < 9.95 and c["end"] > 7.05, sb_c["beats"][1]["clips"])
+            self.assertLess(sb_c["beats"][0]["clips"][-1]["end"], sb_c["beats"][1]["clips"][0]["start"])
+            self.assertLess(sb_c["beats"][1]["clips"][-1]["end"], sb_c["beats"][2]["clips"][0]["start"])
+            self.assertGreater(len(ra._build_shot_plan(sb_c)), 0)
+
+            # Case 3: audit_narration_quality evaluates opening/ending word count across full split phrase group (1.1+1.2, 24.1+24.2)
+            split_sb = {
+                "beats": [
+                    {"phrase_id": "1.1", "is_intro": True, "text": "Con tàu mắc kẹt ngoài không gian."},
+                    {"phrase_id": "1.2", "is_intro": True, "text": "Một kẻ giả mạo đang ẩn nấp giữa toàn bộ phi hành đoàn."},
+                    {"phrase_id": "24.1", "text": "Cửa khoang đột ngột khóa chặt lại khiến cả nhóm không kịp trở tay."},
+                    {"phrase_id": "24.2", "text": "Gnosia vẫn còn ở đây."},
+                ]
+            }
+            nar_res = ra.audit_narration_quality(split_sb, is_opening_ep=True)
+            self.assertTrue(nar_res["passed"], nar_res)
+            short_end = {"beats": [{"phrase_id": "1.1", "text": "Hết tập."}]}
+            self.assertFalse(ra.audit_narration_quality(short_end, is_opening_ep=False)["passed"])
+
+
+
 
 
 

@@ -1789,28 +1789,35 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 )
                 if not isinstance(qa_full, dict) or type(qa_full.get("passed")) is not bool:
                     raise ValueError("Thiếu kết quả kiểm tra chất lượng tập.")
-                # Targeted 1-pass pure-black fade excision if ONLY black_frame failed Visual QA
-                if (not already_built and qa_full.get("visual_state") == "failed"
-                        and (qa_full.get("audio") or {}).get("passed") is True
-                        and nar_audit.get("passed") is True
-                        and str(qa_full.get("vision_state") or vision_qa_res.get("status") or "") == "passed"
-                        and vpath.is_file()):
-                    repaired_blk = repair_black_frame_beats(t_sb, qa_full, vpath, t_sb_p)
-                    if repaired_blk:
-                        print(
-                            f"[QA_BLACK_REPAIR ep{actual_ep:02d}] Cắt bỏ đoạn khung đen nguồn ở cụm {', '.join(repaired_blk[:6])} — dựng lại 1 vòng & kiểm tra QA...",
-                            flush=True,
-                        )
-                        render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark)
+                # Targeted up to 2-pass pure-black excision / clean same-event neighbor swap if ONLY black_frame failed Visual QA
+                for blk_try in range(2):
+                    if not (not already_built and qa_full.get("visual_state") == "failed"
+                            and (qa_full.get("audio") or {}).get("passed") is True
+                            and nar_audit.get("passed") is True
+                            and str(qa_full.get("vision_state") or vision_qa_res.get("status") or "") == "passed"
+                            and vpath.is_file()):
+                        break
+                    repaired_blk = repair_black_frame_beats(t_sb, qa_full, vpath, t_sb_p, orig_sb=sb_cached)
+                    if not repaired_blk:
+                        break
+                    print(
+                        f"[QA_BLACK_REPAIR ep{actual_ep:02d} ({blk_try+1}/2)] Cắt bỏ đoạn khung đen nguồn ở cụm {', '.join(repaired_blk[:6])} — dựng lại Full HD 1080p & kiểm tra QA...",
+                        flush=True,
+                    )
+                    _sync_active_draft(actual_ep)
+                    render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark)
+                    try:
                         vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids", actual_ep)
-                        t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else t_sb
-                        nar_audit = audit_narration_quality(t_sb, is_opening_ep=(actual_ep == 1 and pos_idx == 1), video_mp4=ep_mp4)
-                        if not isinstance(nar_audit, dict) or type(nar_audit.get("passed")) is not bool:
-                            raise ValueError("Thiếu kết quả kiểm tra lời kể.")
-                        qa_full = run_full_qa(
-                            ep_mp4, t_sb, ep_work / "frame_alignment.json",
-                            run_asr="auto", narration_qa=nar_audit, vision_qa=vision_qa_res,
-                        )
+                    except VisionRejected as exc:
+                        raise LLMUnavailableError(str(exc), state="vision_rejected", retry_after_sec=300) from exc
+                    t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else t_sb
+                    nar_audit = audit_narration_quality(t_sb, is_opening_ep=(actual_ep == 1 and pos_idx == 1), video_mp4=ep_mp4)
+                    if not isinstance(nar_audit, dict) or type(nar_audit.get("passed")) is not bool:
+                        raise ValueError("Thiếu kết quả kiểm tra lời kể.")
+                    qa_full = run_full_qa(
+                        ep_mp4, t_sb, ep_work / "frame_alignment.json",
+                        run_asr="auto", narration_qa=nar_audit, vision_qa=vision_qa_res,
+                    )
                 # Targeted single-beat voice repair if ASR pinpointed <= 4 defective sentences and not already built from cache
                 defective = qa_full.get("defective_beats") or []
                 if not already_built and defective and len(defective) <= 4 and vpath.is_file():
@@ -1833,7 +1840,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                             run_asr="auto", narration_qa=nar_audit, vision_qa=vision_qa_res,
                         )
                     except VisionRejected as exc:
-                        raise LLMUnavailableError(str(exc), state="unverified", retry_after_sec=300) from exc
+                        raise LLMUnavailableError(str(exc), state="vision_rejected", retry_after_sec=300) from exc
                     except LLMUnavailableError:
                         raise
                     except Exception as rep_exc:
