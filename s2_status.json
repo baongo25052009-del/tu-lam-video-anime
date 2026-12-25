@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "downloading",
   "run_id": "51835536826",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 6,
-  "completed_eps": 5,
+  "step": 1,
+  "step_name": "Tìm & tải phim về",
+  "current_ep": 7,
+  "completed_eps": 6,
   "verified_cached_eps": 2,
-  "newly_built_eps": 3,
+  "newly_built_eps": 4,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -28,14 +28,13 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 54,
-  "avg_ep_sec": 1131.3,
-  "eta_sec": 8069,
+  "avg_ep_sec": 1313.4,
+  "eta_sec": 8031,
   "render_started_ts": 1798226640.0,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6...",
+  "message": "Đang tải cuốn chiếu 3 tập (Tập 7–9) — đã có 2 tập từ mốc lưu...",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "03:53 26/12/2026",
+  "updated_at": "03:56 26/12/2026",
   "logs": [
-    "[03:22:14] Đã khớp hình với lời 4/18 đoạn của Tập 5.",
     "[03:23:18] Đã khớp hình với lời 8/18 đoạn của Tập 5.",
     "[03:24:18] Đã khớp hình với lời 12/18 đoạn của Tập 5.",
     "[03:25:48] Đã khớp hình với lời 16/18 đoạn của Tập 5.",
@@ -74,7 +73,8 @@
     "[03:52:03] Đã xuất 127/164 cảnh Full HD 1080p của Tập 6.",
     "[03:52:43] Đã xuất 151/164 cảnh Full HD 1080p của Tập 6.",
     "[03:53:06] Đã xuất 164 cảnh Tập 6. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[03:53:51] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6..."
+    "[03:53:51] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6...",
+    "[03:56:16] Đang tải cuốn chiếu 3 tập (Tập 7–9) — đã có 2 tập từ mốc lưu..."
   ],
   "error": "",
   "error_summary": "",
@@ -88,12 +88,13 @@
     2,
     3,
     4,
-    5
+    5,
+    6
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798232031.3,
+  "updated_ts": 1798232176.7,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51835536826:76",
@@ -110,7 +111,7 @@
     3
   ],
   "qa_summary": {
-    "checked_eps": 5,
+    "checked_eps": 6,
     "all_passed": true,
     "per_episode": [
       {
@@ -162,13 +163,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 6,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 5,
+    "asr_ran_eps": 6,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
