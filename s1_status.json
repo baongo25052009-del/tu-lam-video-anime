@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51835532941",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 7,
   "completed_eps": 6,
   "verified_cached_eps": 4,
@@ -29,15 +29,14 @@
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 42,
+  "percent": 43,
   "avg_ep_sec": 1246.7,
   "eta_sec": 18850,
   "render_started_ts": 1798227115.5,
-  "message": "Đã xuất 107 cảnh Tập 7. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7...",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "03:50 26/12/2026",
+  "updated_at": "03:51 26/12/2026",
   "logs": [
-    "[03:01:03] Đang dò chuyển cảnh và chia hình cho 23 đoạn lời.",
     "[03:04:16] Đã khớp hình với lời 4/23 đoạn của Tập 6.",
     "[03:04:50] Đã khớp hình với lời 8/23 đoạn của Tập 6.",
     "[03:05:31] Đã khớp hình với lời 12/23 đoạn của Tập 6.",
@@ -76,7 +75,8 @@
     "[03:49:15] Đã xuất 41/107 cảnh Full HD 1080p của Tập 7.",
     "[03:49:56] Đã xuất 73/107 cảnh Full HD 1080p của Tập 7.",
     "[03:50:37] Đã xuất 101/107 cảnh Full HD 1080p của Tập 7.",
-    "[03:50:44] Đã xuất 107 cảnh Tập 7. Đang ghép tiếng và đối chiếu hình gốc."
+    "[03:50:44] Đã xuất 107 cảnh Tập 7. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[03:51:19] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7..."
   ],
   "error": "",
   "error_summary": "",
@@ -96,7 +96,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798231844.3,
+  "updated_ts": 1798231879.4,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51835532941:77",
@@ -216,6 +216,21 @@
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#k1": 16,
         "gemini:gemini-3.5-flash-lite#k2": 4
+      }
+    },
+    {
+      "ep": 7,
+      "api_calls": 33,
+      "api_successes": 31,
+      "api_failures": 2,
+      "prompt_chars": 254918,
+      "image_count": 78,
+      "image_bytes": 22824384,
+      "response_chars": 62152,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 12,
+        "gemini:gemini-3.5-flash-lite#k2": 14,
+        "gemini:gemini-3.5-flash-lite#k3": 5
       }
     }
   ]
