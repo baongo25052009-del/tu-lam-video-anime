@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "17:02 25/12/2026",
+  "updated_at": "17:03 25/12/2026",
   "runs": {
     "50975510344:1": {
       "run_id": "50975510344",
@@ -848,9 +848,10 @@
         5
       ],
       "total_eps": 21,
-      "updated_at_vn": "17:02 25/12/2026",
-      "updated_ts": 1798192974.0,
-      "checkpoint_verified": false
+      "updated_at_vn": "17:03 25/12/2026",
+      "updated_ts": 1798192984.9,
+      "checkpoint_verified": true,
+      "artifact_verified": false
     }
   }
 }
