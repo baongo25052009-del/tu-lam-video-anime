@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51835532941",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 5,
   "completed_eps": 4,
   "verified_cached_eps": 4,
@@ -30,9 +30,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798227115.5,
-  "message": "Đã xuất 145 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "02:41 26/12/2026",
+  "updated_at": "02:42 26/12/2026",
   "logs": [
     "[02:21:31] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[02:21:34] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -63,7 +63,8 @@
     "[02:39:15] Đã xuất 64/145 cảnh Full HD 1080p của Tập 5.",
     "[02:39:56] Đã xuất 94/145 cảnh Full HD 1080p của Tập 5.",
     "[02:40:37] Đã xuất 128/145 cảnh Full HD 1080p của Tập 5.",
-    "[02:41:14] Đã xuất 145 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc."
+    "[02:41:14] Đã xuất 145 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[02:42:00] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5..."
   ],
   "error": "",
   "error_summary": "",
@@ -81,7 +82,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798227674.5,
+  "updated_ts": 1798227720.3,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51835532941:77",
@@ -152,5 +153,22 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 5,
+      "api_calls": 9,
+      "api_successes": 7,
+      "api_failures": 2,
+      "prompt_chars": 25385,
+      "image_count": 9,
+      "image_bytes": 1172320,
+      "response_chars": 5511,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 1,
+        "gemini:gemini-3.5-flash-lite#k2": 1,
+        "gemini:gemini-3.5-flash-lite#k3": 5
+      }
+    }
+  ]
 }
