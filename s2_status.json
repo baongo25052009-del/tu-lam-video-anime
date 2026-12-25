@@ -1,12 +1,12 @@
 {
   "status": "running",
-  "phase": "verifying_cache",
+  "phase": "rendering",
   "run_id": "51776239806",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
-  "current_ep": 6,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 7,
   "completed_eps": 7,
   "verified_cached_eps": 7,
   "newly_built_eps": 0,
@@ -31,11 +31,11 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 54,
+  "percent": 55,
   "avg_ep_sec": null,
   "eta_sec": null,
-  "render_started_ts": null,
-  "message": "Đang xác minh mốc lưu tập 6 bằng ffprobe (6/12)...",
+  "render_started_ts": 1798197839.7,
+  "message": "Đang đọc lời thoại & chụp khung hình tập 7 (7/12)...",
   "started_at": "18:15 25/12/2026",
   "updated_at": "18:23 25/12/2026",
   "logs": [
@@ -51,7 +51,8 @@
     "[18:20:35] Đang xác minh mốc lưu tập 3 bằng ffprobe (3/12)...",
     "[18:21:26] Đang xác minh mốc lưu tập 4 bằng ffprobe (4/12)...",
     "[18:22:16] Đang xác minh mốc lưu tập 5 bằng ffprobe (5/12)...",
-    "[18:23:11] Đang xác minh mốc lưu tập 6 bằng ffprobe (6/12)..."
+    "[18:23:11] Đang xác minh mốc lưu tập 6 bằng ffprobe (6/12)...",
+    "[18:23:59] Đang đọc lời thoại & chụp khung hình tập 7 (7/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -69,7 +70,7 @@
     6,
     8
   ],
-  "updated_ts": 1798197791.9,
+  "updated_ts": 1798197839.9,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51776239806:64",
@@ -85,7 +86,7 @@
     10
   ],
   "qa_summary": {
-    "checked_eps": 5,
+    "checked_eps": 6,
     "all_passed": true,
     "per_episode": [
       {
@@ -130,6 +131,16 @@
       },
       {
         "ep": 5,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 6,
         "status": "passed_partial",
         "passed": true,
         "audio_state": "passed_no_asr",
