@@ -31,15 +31,14 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 64,
+  "percent": 65,
   "avg_ep_sec": 871.7,
   "eta_sec": 5380,
   "render_started_ts": 1798194222.2,
-  "message": "Đã xuất 24/99 cảnh Full HD 1080p của tập 8.",
+  "message": "Đã xuất 52/99 cảnh Full HD 1080p của tập 8.",
   "started_at": "17:18 25/12/2026",
   "updated_at": "18:00 25/12/2026",
   "logs": [
-    "[17:29:18] Đã đọc 45/45 cụm lời cho tập 6.",
     "[17:29:24] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
     "[17:31:27] Đã khớp hình với lời 4/18 đoạn của tập 6.",
     "[17:31:48] Đã khớp hình với lời 8/18 đoạn của tập 6.",
@@ -78,7 +77,8 @@
     "[17:59:21] Đã khớp hình với lời 22/22 đoạn của tập 8.",
     "[17:59:28] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 8 (8/12)...",
     "[17:59:33] Đã xuất 1/99 cảnh Full HD 1080p của tập 8.",
-    "[18:00:13] Đã xuất 24/99 cảnh Full HD 1080p của tập 8."
+    "[18:00:13] Đã xuất 24/99 cảnh Full HD 1080p của tập 8.",
+    "[18:00:55] Đã xuất 52/99 cảnh Full HD 1080p của tập 8."
   ],
   "error": "",
   "error_summary": "",
@@ -95,7 +95,7 @@
     5,
     6
   ],
-  "updated_ts": 1798196413.3,
+  "updated_ts": 1798196455.3,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51769145242:63",
