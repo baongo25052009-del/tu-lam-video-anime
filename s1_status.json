@@ -6,7 +6,7 @@
   "anime": "GNOSIA",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 4,
+  "current_ep": 5,
   "completed_eps": 9,
   "verified_cached_eps": 9,
   "newly_built_eps": 0,
@@ -31,11 +31,11 @@
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 33,
+  "percent": 36,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh mốc lưu tập 4 bằng ffprobe (4/21)...",
+  "message": "Đang xác minh mốc lưu tập 5 bằng ffprobe (5/21)...",
   "started_at": "22:16 25/12/2026",
   "updated_at": "22:20 25/12/2026",
   "logs": [
@@ -47,7 +47,8 @@
     "[22:17:21] Đang xác minh mốc lưu tập 1 bằng ffprobe (1/21)...",
     "[22:18:17] Đang xác minh mốc lưu tập 2 bằng ffprobe (2/21)...",
     "[22:19:08] Đang xác minh mốc lưu tập 3 bằng ffprobe (3/21)...",
-    "[22:20:00] Đang xác minh mốc lưu tập 4 bằng ffprobe (4/21)..."
+    "[22:20:00] Đang xác minh mốc lưu tập 4 bằng ffprobe (4/21)...",
+    "[22:20:47] Đang xác minh mốc lưu tập 5 bằng ffprobe (5/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -70,7 +71,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798212000.0,
+  "updated_ts": 1798212048.0,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51805486836:69",
@@ -85,7 +86,7 @@
     10
   ],
   "qa_summary": {
-    "checked_eps": 3,
+    "checked_eps": 4,
     "all_passed": true,
     "per_episode": [
       {
@@ -110,6 +111,16 @@
       },
       {
         "ep": 3,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 4,
         "status": "passed_partial",
         "passed": true,
         "audio_state": "passed_no_asr",
