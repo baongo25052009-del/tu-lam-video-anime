@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51810040020",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 12,
   "completed_eps": 11,
   "verified_cached_eps": 11,
@@ -37,9 +37,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798214323.1,
-  "message": "Đã xuất 123 cảnh Tập 12. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
   "started_at": "22:52 25/12/2026",
-  "updated_at": "23:08 25/12/2026",
+  "updated_at": "23:09 25/12/2026",
   "logs": [
     "[22:52:59] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[22:53:05] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -76,7 +76,8 @@
     "[23:07:29] Đã xuất 74/123 cảnh Full HD 1080p của Tập 12.",
     "[23:08:11] Đã xuất 96/123 cảnh Full HD 1080p của Tập 12.",
     "[23:08:53] Đã xuất 121/123 cảnh Full HD 1080p của Tập 12.",
-    "[23:08:55] Đã xuất 123 cảnh Tập 12. Đang ghép tiếng và đối chiếu hình gốc."
+    "[23:08:55] Đã xuất 123 cảnh Tập 12. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[23:09:34] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12..."
   ],
   "error": "",
   "error_summary": "",
@@ -101,7 +102,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798214936.0,
+  "updated_ts": 1798214974.4,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51810040020:70",
@@ -243,5 +244,21 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 12,
+      "api_calls": 9,
+      "api_successes": 9,
+      "api_failures": 0,
+      "prompt_chars": 38096,
+      "image_count": 18,
+      "image_bytes": 5372804,
+      "response_chars": 16669,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 9
+      },
+      "remake_of_marker": "bff6b8ba7e43f0508efdb"
+    }
+  ]
 }
