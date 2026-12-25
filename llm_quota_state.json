@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "version": 1659,
+  "version": 1660,
   "updated_at": "21:27:58 25/12/2026",
   "slot_fingerprints": {
     "gemini#k1": "525634a0",
@@ -35,7 +35,7 @@
       "key_fp": "63bbcd42",
       "cooldown_until": 0.0,
       "retry_at_vn": "",
-      "updated_at": "21:25:45 25/12/2026"
+      "updated_at": "21:27:58 25/12/2026"
     }
   }
 }
