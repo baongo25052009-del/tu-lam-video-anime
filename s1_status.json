@@ -33,11 +33,10 @@
   "avg_ep_sec": 1246.7,
   "eta_sec": 18850,
   "render_started_ts": 1798227115.5,
-  "message": "Đã khớp hình với lời 16/21 đoạn của Tập 7.",
+  "message": "Đã khớp hình với lời 20/21 đoạn của Tập 7.",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "03:46 26/12/2026",
+  "updated_at": "03:47 26/12/2026",
   "logs": [
-    "[02:55:46] Đã tải xong tập 7 (1402 MB) — nguồn sẵn sàng 8/21 tập.",
     "[02:55:47] Đang đọc lời thoại & chụp khung hình Tập 6 (6/21)...",
     "[02:56:59] AI đang xem cảnh & viết lời kể 5–6 phút Tập 6 (6/21)...",
     "[02:57:12] Đang đọc giọng Ngọc Huyền cho Tập 6 (6/21)...",
@@ -76,7 +75,8 @@
     "[03:43:30] Đã khớp hình với lời 4/21 đoạn của Tập 7.",
     "[03:44:25] Đã khớp hình với lời 8/21 đoạn của Tập 7.",
     "[03:45:27] Đã khớp hình với lời 12/21 đoạn của Tập 7.",
-    "[03:46:21] Đã khớp hình với lời 16/21 đoạn của Tập 7."
+    "[03:46:21] Đã khớp hình với lời 16/21 đoạn của Tập 7.",
+    "[03:47:07] Đã khớp hình với lời 20/21 đoạn của Tập 7."
   ],
   "error": "",
   "error_summary": "",
@@ -96,7 +96,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798231581.9,
+  "updated_ts": 1798231627.7,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51835532941:77",
