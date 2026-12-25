@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "downloading",
   "run_id": "51835532941",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 8,
-  "completed_eps": 7,
+  "step": 1,
+  "step_name": "Tìm & tải phim về",
+  "current_ep": 9,
+  "completed_eps": 8,
   "verified_cached_eps": 4,
-  "newly_built_eps": 3,
+  "newly_built_eps": 4,
   "total_eps": 21,
   "selected_start": 1,
   "selected_end": 21,
@@ -30,14 +30,13 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 46,
-  "avg_ep_sec": 1246.7,
-  "eta_sec": 17603,
+  "avg_ep_sec": 1288.3,
+  "eta_sec": 16898,
   "render_started_ts": 1798227115.5,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
+  "message": "Đang tải cuốn chiếu 3 tập (Tập 9–11) — đã có 4 tập từ mốc lưu...",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "04:18 26/12/2026",
+  "updated_at": "04:19 26/12/2026",
   "logs": [
-    "[03:45:27] Đã khớp hình với lời 12/21 đoạn của Tập 7.",
     "[03:46:21] Đã khớp hình với lời 16/21 đoạn của Tập 7.",
     "[03:47:07] Đã khớp hình với lời 20/21 đoạn của Tập 7.",
     "[03:47:36] Đã khớp hình với lời 21/21 đoạn của Tập 7.",
@@ -76,7 +75,8 @@
     "[04:15:41] Đã xuất 91/144 cảnh Full HD 1080p của Tập 8.",
     "[04:16:21] Đã xuất 126/144 cảnh Full HD 1080p của Tập 8.",
     "[04:16:50] Đã xuất 144 cảnh Tập 8. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[04:18:03] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8..."
+    "[04:18:03] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
+    "[04:19:44] Đang tải cuốn chiếu 3 tập (Tập 9–11) — đã có 4 tập từ mốc lưu..."
   ],
   "error": "",
   "error_summary": "",
@@ -92,12 +92,13 @@
     4,
     5,
     6,
-    7
+    7,
+    8
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798233483.1,
+  "updated_ts": 1798233584.4,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51835532941:77",
@@ -112,7 +113,7 @@
     5
   ],
   "qa_summary": {
-    "checked_eps": 7,
+    "checked_eps": 8,
     "all_passed": true,
     "per_episode": [
       {
@@ -184,13 +185,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 8,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 7,
+    "asr_ran_eps": 8,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
