@@ -6,7 +6,7 @@
   "anime": "Super Psychic Policeman Chojo",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 7,
+  "current_ep": 8,
   "completed_eps": 11,
   "verified_cached_eps": 11,
   "newly_built_eps": 0,
@@ -37,9 +37,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 7 (7/12)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 8 (8/12)...",
   "started_at": "22:52 25/12/2026",
-  "updated_at": "22:56 25/12/2026",
+  "updated_at": "22:57 25/12/2026",
   "logs": [
     "[22:52:59] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[22:53:05] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -52,7 +52,8 @@
     "[22:55:50] Đang xác minh nhanh mốc lưu Tập 4 (4/12)...",
     "[22:56:13] Đang xác minh nhanh mốc lưu Tập 5 (5/12)...",
     "[22:56:37] Đang xác minh nhanh mốc lưu Tập 6 (6/12)...",
-    "[22:56:59] Đang xác minh nhanh mốc lưu Tập 7 (7/12)..."
+    "[22:56:59] Đang xác minh nhanh mốc lưu Tập 7 (7/12)...",
+    "[22:57:17] Đang xác minh nhanh mốc lưu Tập 8 (8/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -77,7 +78,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798214219.3,
+  "updated_ts": 1798214237.8,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51810040020:70",
@@ -93,7 +94,7 @@
     12
   ],
   "qa_summary": {
-    "checked_eps": 6,
+    "checked_eps": 7,
     "all_passed": true,
     "per_episode": [
       {
@@ -148,6 +149,16 @@
       },
       {
         "ep": 6,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 7,
         "status": "passed_partial",
         "passed": true,
         "audio_state": "passed_no_asr",
