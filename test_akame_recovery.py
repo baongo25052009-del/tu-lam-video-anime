@@ -2487,4 +2487,32 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
         self.assertLessEqual(len(cands[0]["hook_line1"]), 20)
         self.assertLessEqual(len(cands[0]["hook_line2"]), 20)
 
+        # 6) _collect_cast_glossary extracts recurring proper nouns consistently across episodes
+        cast = agent._collect_cast_glossary([], {"beats": [
+            {"text": "Ngày đầu làm việc, cô tân binh Nao gặp đồng nghiệp Chojo ở khu phố Shinjuku."},
+            {"text": "Sau đó, Nao đứng hình khi thấy Chojo đọc suy nghĩ của ông khách ngay giữa Shinjuku."},
+        ]})
+        self.assertIn("Chojo", cast)
+        self.assertIn("Nao", cast)
+        self.assertIn("Shinjuku", cast)
+
+        # 7) _private_remake allocates v2 marker when v1 remake already exists in history, and preserves it on resume
+        orig_m = cu.stable_upload_marker("anilist:200294", [1, 2])
+        h_v0 = {"upload_marker": orig_m, "done_eps": [1, 2], "privacy": "private", "privacy_verified": True, "youtube_id": "YT_V0"}
+        with tempfile.TemporaryDirectory() as tmp:
+            evp = Path(tmp) / "ev.json"
+            met = Path(tmp) / "ep_metrics.json"
+            with patch.dict(os.environ, {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_EVENT_PATH": str(evp)}):
+                evp.write_text('{"inputs":{"mode":"remake","resume":"false"}}')
+                m_v1 = agent._private_remake([h_v0], orig_m, [1, 2], "private")
+                self.assertTrue(m_v1.startswith("b") and m_v1 != orig_m)
+                h_v1 = {**h_v0, "upload_marker": m_v1, "youtube_id": "YT_V1"}
+                m_v2 = agent._private_remake([h_v0, h_v1], orig_m, [1, 2], "private")
+                self.assertTrue(m_v2.startswith("b") and m_v2 != m_v1 and m_v2 != orig_m)
+                # On resume, restores saved m_v2 deterministically!
+                met.write_text(json.dumps({"remake_of_marker": orig_m, "remake_marker": m_v2}))
+                evp.write_text('{"inputs":{"mode":"manual","resume":"true"}}')
+                self.assertEqual(agent._private_remake([h_v0, h_v1], orig_m, [1, 2], "private", [met]), m_v2)
+
+
 

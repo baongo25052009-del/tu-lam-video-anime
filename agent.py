@@ -878,18 +878,42 @@ def _probe_before_download(router, rep):
     return health
 
 
-def _edition_episodes(root, episodes, original):
-    """Only restore work produced for this exact private recut."""
+def _edition_episodes(root, episodes, original, remake_marker: str = ""):
+    """Only restore work produced for this exact private recut edition."""
     matched = set()
     for ep in episodes:
         path = root / "work" / f"ep{ep:02d}" / "ep_metrics.json"
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
             if record.get("ep") == ep and record.get("remake_of_marker") == original:
+                saved_rm = str(record.get("remake_marker") or "").strip()
+                if remake_marker and saved_rm and saved_rm != remake_marker:
+                    continue
                 matched.add(ep)
         except (OSError, ValueError, AttributeError):
             continue
     return matched
+
+
+def _collect_cast_glossary(existing: list[str], sb: dict[str, Any] | None) -> list[str]:
+    """Accumulate recurring character/place proper nouns from episode storyboards so naming stays consistent across episodes."""
+    out = list(existing)
+    seen = {x.casefold() for x in out}
+    counts: dict[str, int] = {}
+    for b in ((sb or {}).get("beats") or []):
+        txt = str(b.get("text") or "")
+        for sent in re.split(r"[.!?…\n]+", txt):
+            toks = [w.strip(".,;:!?\"'()[]{}-—") for w in sent.strip().split()]
+            for tok in toks[1:]:
+                if len(tok) >= 3 and tok[0].isupper() and any(ch.islower() for ch in tok[1:]) and tok.isascii():
+                    counts[tok] = counts.get(tok, 0) + 1
+    for name, cnt in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
+        if cnt >= 2 and name.casefold() not in seen:
+            out.append(name)
+            seen.add(name.casefold())
+        if len(out) >= 16:
+            break
+    return out
 
 
 def _private_remake(history, original, episode_numbers, publish_mode, restored_metrics=()):
@@ -905,13 +929,16 @@ def _private_remake(history, original, episode_numbers, publish_mode, restored_m
         return ""
     inputs = json.loads(Path(event_path).read_text(encoding="utf-8")).get("inputs") or {}
     requested = str(inputs.get("mode", "")).strip().lower() == "remake"
-    if not requested and str(inputs.get("resume", "")).lower() == "true":
+    is_resume = str(inputs.get("resume", "")).lower() == "true"
+    restored_marker = ""
+    if is_resume:
         for path in restored_metrics:
             if path.is_file():
                 try:
                     saved = json.loads(path.read_text(encoding="utf-8"))
                     if saved.get("remake_of_marker") == original:
                         requested = True
+                        restored_marker = str(saved.get("remake_marker") or "").strip()
                         break
                 except (OSError, ValueError, AttributeError):
                     continue
@@ -922,6 +949,17 @@ def _private_remake(history, original, episode_numbers, publish_mode, restored_m
                and h.get("youtube_id") and h.get("done_eps") == episode_numbers]
     if not matches:
         raise ValueError("Không tìm được bản riêng tư gốc đúng bộ và đúng khoảng tập để dựng lại.")
+    if restored_marker:
+        return restored_marker
+    existing_markers = {
+        str(h.get("upload_marker") or "").strip()
+        for h in history
+        if h.get("youtube_id") and h.get("privacy") == "private" and h.get("privacy_verified") is True
+    }
+    for ver in range(1, 20):
+        cand = "b" + hashlib.sha256(f"private-recut-v{ver}|{original}".encode()).hexdigest()[:20]
+        if cand not in existing_markers:
+            return cand
     return "b" + hashlib.sha256(f"private-recut-v1|{original}".encode()).hexdigest()[:20]
 
 
@@ -1444,14 +1482,14 @@ def cmd_auto(args: argparse.Namespace) -> None:
             (root / "work" / f"ep{e:02d}" / "ep_metrics.json"
              for root, numbers in ((ckpt_dir, valid_cached_eps), (draft_dir, draft_numbers))
              for e in numbers))
-        edition_info = {"remake_of_marker": base_marker} if remake_marker else {}
+        edition_info = {"remake_of_marker": base_marker, "remake_marker": remake_marker} if remake_marker else {}
         if remake_marker:
-            checkpoint_numbers = _edition_episodes(ckpt_dir, checkpoint_numbers, base_marker)
-            draft_numbers = _edition_episodes(draft_dir, draft_numbers, base_marker)
+            checkpoint_numbers = _edition_episodes(ckpt_dir, checkpoint_numbers, base_marker, remake_marker)
+            draft_numbers = _edition_episodes(draft_dir, draft_numbers, base_marker, remake_marker)
             valid_cached_eps.intersection_update(checkpoint_numbers)
             previous_verified = previous_verified and bool(valid_cached_eps)
             rep.state.update(edition_info)
-            print("[REMAKE] Bản dựng lại riêng tư, giữ video cũ và nhận diện riêng khi thử lại.", flush=True)
+            print(f"[REMAKE] Bản dựng lại riêng tư ({remake_marker[:10]}), giữ video cũ và nhận diện riêng khi thử lại.", flush=True)
         # The legacy workflow restored files directly into work/ and out/. Keep those
         # files separate on fresh CI runners so unverified old scripts are never reused.
         if is_ci_runner:
@@ -1687,6 +1725,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
         qa_reports_all: list[dict] = []
         ep_metrics_list: list[dict] = []
         prev_summary = ""
+        series_cast_names: list[str] = []
         story_excerpt = ""
         ep_durations_wall: list[float] = []
         checkpoint_paused = False
@@ -1909,6 +1948,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                             pass
                 if sb_cached.get("beats"):
                     prev_summary = " ".join(str(b.get("text") or "") for b in sb_cached["beats"][-3:])[:400]
+                    series_cast_names = _collect_cast_glossary(series_cast_names, sb_cached)
                 try:
                     vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids",
                                                     actual_ep, cached=True)
@@ -1942,9 +1982,11 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     sb_cached = generate_episode_storyboard(
                         router, anime_name, actual_ep, vpath, ep_work,
                         prev_summary=cur_prev_summary, on_stage=_on_stage, anime_info=ep_anime_info,
+                        cast_glossary=", ".join(series_cast_names[:14]),
                     )
                     _sync_active_draft(actual_ep)
                     prev_summary = " ".join(b["text"] for b in sb_cached["beats"][-3:])[:400]
+                    series_cast_names = _collect_cast_glossary(series_cast_names, sb_cached)
 
                     rep.update(f"Đang đọc giọng Ngọc Huyền cho {ep_lbl} ({pos_idx}/{total_eps})...", step=4, percent=int(round(ep_lo + ep_span * 0.40)), ep_now=actual_ep, phase="rendering")
 

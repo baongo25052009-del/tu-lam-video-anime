@@ -172,15 +172,17 @@ def detect_op_ed_blackouts(video_path: Path, duration: float) -> list[tuple[floa
     return _merge_intervals(blackouts)
 
 
-STORY_RULES = """Kể chuyện tự nhiên, cuốn hút như người thật kể cho người chưa xem anime hiểu trọn diễn biến. Không đọc tên phim trong lời kể.
-Mở ngay bằng bối cảnh ngắn gọn và rắc rối tréo ngoe đang xảy ra trước mắt. Đối chiếu kỹ thoại gốc xem AI làm gì, đồ vật của AI — tuyệt đối không nhầm lẫn nhân vật phụ với nhân vật chính.
-Chỉ gọi họ tên đầy đủ 1 lần khi nhân vật mới xuất hiện; các câu sau gọi tên ngắn hoặc vai tự nhiên (ví dụ: Nao, Chojo, cô tân binh, ông anh, anh ta, lão sếp) — CẤM lặp họ tên dài ngoằng ở mọi câu như biên bản.
-100% tiếng Việt mượt mà: dịch tự nhiên mọi chức danh (không để lọt tiếng Anh như Senior Officer, Police Officer), không lặp từ chính tả.
-Mỗi câu phải đẩy mạch truyện đi tiếp bằng hành động, phản ứng thấy được trên mặt nhân vật hoặc câu thoại đắt giá. Đổi nhịp câu dài ngắn linh hoạt, có cảm xúc thật và nét hài duyên bật ra từ tình huống tréo ngoe (không đùa giữa cảnh căng thẳng/bi thương).
-Nối mạch bằng nhân quả rõ ràng; nếu tập có nhiều vụ độc lập thì dẫn thẳng sang tình huống tiếp theo một cách tự nhiên.
-Không viết kiểu văn mẫu hay nhà phê bình: cấm giới thiệu tác phẩm, bình phẩm, rút bài học, tổng kết kiểu "trải qua sóng gió biến cô thành huyền thoại...", kêu gọi like/đăng ký hay đọc nhãn chuyển cảnh. Dừng gọn ở sự việc cuối cùng có thật và hệ quả của nó.
-Ví dụ nhịp kể tự nhiên (tuyệt đối không chép vào phim khác):
-“Ngày đầu nhận việc, Lâm giấu chìa khóa vào trong giày cho chắc ăn. Ai ngờ sáng hôm sau, đôi giày cũng không cánh mà bay.”
+STORY_RULES = """Kể chuyện bằng giọng tiếng Việt đời thường, sống động, cuốn hút như người thật đang kể lại một bộ phim cực hay cho người chưa xem. Không đọc tên phim trong lời kể.
+Mở ngay bằng bối cảnh gọn gàng, nhân vật chính là ai và rắc rối tréo ngoe đang xảy ra trước mắt. Đối chiếu kỹ thoại gốc xem AI làm gì, đồ vật của AI — tuyệt đối không nhầm lẫn nhân vật phụ với nhân vật chính.
+Gọi họ tên đầy đủ tối đa 1 lần khi nhân vật mới xuất hiện; các câu sau gọi thống nhất 1 tên ngắn hoặc vai tự nhiên (cô tân binh, ông anh, gã sếp, cô nàng, hắn...) — CẤM lặp họ tên dài ngoằng ở mọi câu và CẤM đổi cách gọi tên nhân vật giữa các tập.
+100% tiếng Việt tự nhiên, mượt mà: dịch trôi chảy mọi chức danh tiếng Anh (không để lọt Senior Officer, Police Officer), không lặp từ chính tả. Nếu thoại nhận diện tự động có từ lạ/vô nghĩa hoặc tên tiếng Anh khó hiểu (như mã mô hình, tên chi nhánh rác), hãy nhìn HÌNH ẢNH + ngữ cảnh để diễn đạt bằng tiếng Việt dễ hiểu — TUYỆT ĐỐI KHÔNG chép từ rác.
+Mỗi câu phải đẩy câu chuyện đi tiếp bằng hành động, biểu cảm thấy rõ trên hình hoặc cú đáp trả đắt giá. Nhịp câu linh hoạt dài ngắn, giàu cảm xúc, dùng lối dẫn chuyện có duyên ("Cơ mà đời không như mơ...", "Chưa kịp hoàn hồn thì...", "Ngặt một nỗi...", "Đứng hình mất vài giây...") khi đúng tình huống buồn cười/tréo ngoe; TUYỆT ĐỐI KHÔNG đùa cợt cắt ngang cảnh căng thẳng hay bi thương.
+Nối mạch bằng nhân quả rõ ràng; nếu tập có nhiều vụ độc lập thì dẫn thẳng sang vụ tiếp theo tự nhiên.
+KHÔNG viết kiểu văn mẫu nhà phê bình (cấm "khắc họa hành trình", "bài học sâu sắc", "trải qua sóng gió biến cô thành huyền thoại...", "anh em ạ", "nhớ like/đăng ký", "tập phim", "cú twist"). Dừng gọn ở sự việc cuối có thật và hệ quả của nó.
+
+SO SÁNH MẪU (tuyệt đối không chép nội dung ví dụ vào phim khác):
+❌ XẤU (khô như biên bản công an, lặp họ tên): "Minh Anh đi làm ngày đầu với đồng nghiệp Hùng Dũng. Hùng Dũng dùng năng lực đọc suy nghĩ của Minh Anh. Minh Anh thấy rất bất tiện và giật mình."
+✅ HAY (tự nhiên, có nhịp, có cảm xúc, đúng diễn biến): "Ngày đầu đi làm, cô tân binh Minh Anh đã đứng hình khi thấy ông anh đồng nghiệp tên Dũng chỉ liếc mắt một cái là đọc vanh vách suy nghĩ của người đối diện. Vừa thầm chê trong đầu rằng sao năng lực này phiền phức quá, cô đã bị Dũng quay sang bắt bài thẳng mặt khiến mặt mày tái mét."
 """
 
 # Match editorial constructions in a sentence, not isolated plot words such as
@@ -882,6 +884,7 @@ def generate_episode_storyboard(
     language: str | None = None,
     on_stage: Any = None,
     anime_info: dict[str, Any] | None = None,
+    cast_glossary: str = "",
 ) -> dict[str, Any]:
     sb_path = work_dir / "storyboard.json"
     if sb_path.exists():
@@ -989,13 +992,19 @@ def generate_episode_storyboard(
             f"ĐÂY LÀ PHẦN NỐI TIẾP (TUYỆT ĐỐI KHÔNG gắn is_intro=true hay flashback=true, KHÔNG giới thiệu lại bộ anime, KHÔNG nói Tập trước/Phần trước).\n"
             f"Diễn biến ngay trước đó để nối mạch mượt: {prev_summary}\n"
         )
+    glossary_ctx = (
+        f"Bảng tên nhân vật & địa danh thống nhất xuyên suốt bộ phim (GIỮ ĐÚNG 1 cách gọi, không tự đổi họ/tên hay viết sai chính tả): {cast_glossary.strip()}\n"
+        if str(cast_glossary or "").strip()
+        else ""
+    )
 
     prompt = (
         f"Anime: {anime_title} (nội dung đoạn #{ep_num}, tổng thời lượng file gốc: {dur:.1f}s).\n"
         f"{intro_ctx}"
+        f"{glossary_ctx}"
         f"Khoảng cấm OP/ED/Preview đã dò tự động (TUYỆT ĐỐI KHÔNG CHẠM): {bl_str} (và né mọi logo/bảng chữ tên phim Nhật thấy trong ảnh).\n"
         f"Hãy viết 26–32 beat ngắn tiếng Việt (tổng 1,250–1,480 từ để đọc gọn 5–6 phút/tập), giọng kể tự nhiên có hồn như người thật kể chuyện, "
-        f"chỉ gọi họ tên đầy đủ 1 lần rồi dùng tên ngắn hoặc vai tự nhiên (KHÔNG lặp họ tên đầy đủ ở mọi câu, KHÔNG để lọt tiếng Anh thô như Senior Officer), "
+        f"chỉ gọi họ tên đầy đủ 1 lần rồi dùng tên ngắn hoặc vai tự nhiên (KHÔNG lặp họ tên đầy đủ ở mọi câu, KHÔNG để lọt tiếng Anh thô như Senior Officer hay từ rác Whisper), "
         f"nhân quả rõ, cảm xúc tự nhiên, hài từ tình huống, KHÔNG chen câu nói với khán giả ('Vâng… anh em ạ'), KHÔNG đùa cợt cắt ngang đoạn cao trào, "
         f"mỗi beat thân bài cấp khoảng clips rộng >= 22s khớp 1-1 với ảnh khung hình và thoại gốc sau:\n\n{sub_lines}"
     )
@@ -1204,12 +1213,12 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
     """Repair only narration, without regenerating shot ranges, IDs or character metadata."""
     beats = data["beats"]
     total = sum(len(b["text"].split()) for b in beats)
-    if total >= 1000:
+    if total >= 1120:
         return
     # Avoid impossible math (e.g. 15 beats * 85 max words vs 1320 target -> avg 88 > 85!)
     work_beats = _split_wide_beats_layout(beats, target_count=22) if len(beats) < 18 else beats
     rows = [dict(id=i, text=b["text"], clips=b["clips"]) for i, b in enumerate(work_beats, 1)]
-    per_beat = min(76, max(45, round(1300 / max(1, len(rows)))))
+    per_beat = min(76, max(45, round(1320 / max(1, len(rows)))))
     split_note = (
         f"Đã chia thành {len(rows)} khoảng giây liên tiếp để mỗi đoạn gọn và đủ chi tiết. "
         "Mỗi đoạn kể đúng diễn biến trong khoảng clips của chính nó, KHÔNG lặp ý đoạn liền kề. "
@@ -1217,9 +1226,9 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
         else ""
     )
     prompt = (
-        f"Lời kể chỉ có {total} từ. {split_note}Viết lại theo đúng thứ tự, tổng 1220–1480 từ, trung bình "
+        f"Lời kể chỉ có {total} từ. {split_note}Viết lại theo đúng thứ tự, tổng 1250–1480 từ, trung bình "
         f"{per_beat} từ mỗi đoạn, tối đa 85 từ mỗi đoạn. BẮT BUỘC mở rộng rõ rệt từng đoạn ngắn bằng hành động, "
-        "cử chỉ, nguyên nhân, phản ứng và hệ quả có thật trong ảnh hoặc thoại của đúng khoảng clips. "
+        "cử chỉ, nguyên nhân, phản ứng và hệ quả có thật trong ảnh hoặc thoại của đúng khoảng clips, giữ giọng kể tự nhiên có hồn. "
         "Không chép lại nguyên văn câu cũ, không lặp ý, không bình phẩm, không bịa ngoài nguồn. "
         'Mỗi id đúng một lần. Chỉ trả JSON {"edits":[{"id":1,"text":"..."}]}\n'
         + json.dumps(rows, ensure_ascii=False) + "\n" + sub_lines)
@@ -1240,14 +1249,14 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
         max_w = max((len(t.split()) for t in texts), default=0)
         uniq_ok = len(set(texts)) == len(texts)
         v_flags = _voice_flags(dict(data, beats=updated))
-        if 1000 <= new_total <= 1750 and uniq_ok and 1 <= min(len(t.split()) for t in texts) and max_w <= 85 and not v_flags:
+        if 1120 <= new_total <= 1750 and uniq_ok and 1 <= min(len(t.split()) for t in texts) and max_w <= 85 and not v_flags:
             data["beats"] = updated
             if draft_path is not None:
                 _save_storyboard(draft_path, data)
             return
-        # When single-shot Flash-Lite output stays short (e.g. 642 or 940 words across 17–22 beats),
+        # When single-shot Flash-Lite output stays short (e.g. 642 or 1040 words across 17–22 beats),
         # expand short beats in focused 6-beat chunks (~400 words/call) with exact clip-window dialogue!
-        if uniq_ok and max_w <= 85 and not v_flags and new_total < 1000 and len(updated) >= 14:
+        if uniq_ok and max_w <= 85 and not v_flags and new_total < 1120 and len(updated) >= 14:
             patched = list(updated)
             if draft_path is not None and new_total >= total:
                 _save_storyboard(draft_path, dict(data, beats=patched))
