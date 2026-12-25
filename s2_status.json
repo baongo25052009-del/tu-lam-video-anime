@@ -31,7 +31,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798194222.2,
-  "message": "Đã xuất 88/102 cảnh Full HD 1080p của tập 6.",
+  "message": "Đã xuất 102 cảnh tập 6. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "17:18 25/12/2026",
   "updated_at": "17:37 25/12/2026",
   "logs": [
@@ -64,7 +64,8 @@
     "[17:35:12] Đã xuất 1/102 cảnh Full HD 1080p của tập 6.",
     "[17:35:52] Đã xuất 28/102 cảnh Full HD 1080p của tập 6.",
     "[17:36:33] Đã xuất 57/102 cảnh Full HD 1080p của tập 6.",
-    "[17:37:18] Đã xuất 88/102 cảnh Full HD 1080p của tập 6."
+    "[17:37:18] Đã xuất 88/102 cảnh Full HD 1080p của tập 6.",
+    "[17:37:36] Đã xuất 102 cảnh tập 6. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -80,7 +81,7 @@
     4,
     5
   ],
-  "updated_ts": 1798195038.0,
+  "updated_ts": 1798195056.3,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51769145242:63",
