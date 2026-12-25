@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51741200895",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 3,
   "completed_eps": 2,
   "verified_cached_eps": 0,
@@ -29,11 +29,10 @@
   "avg_ep_sec": 1030.2,
   "eta_sec": 19723,
   "render_started_ts": 1798181098.0,
-  "message": "Đã xuất 132 cảnh tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
   "started_at": "13:41 25/12/2026",
-  "updated_at": "14:51 25/12/2026",
+  "updated_at": "14:52 25/12/2026",
   "logs": [
-    "[14:17:36] Đang dò chuyển cảnh và chia hình cho 30 đoạn lời.",
     "[14:21:21] Đã khớp hình với lời 4/30 đoạn của tập 2.",
     "[14:21:57] Đã khớp hình với lời 8/30 đoạn của tập 2.",
     "[14:22:30] Đã khớp hình với lời 12/30 đoạn của tập 2.",
@@ -72,7 +71,8 @@
     "[14:49:21] Đã xuất 52/132 cảnh Full HD 1080p của tập 3.",
     "[14:50:05] Đã xuất 79/132 cảnh Full HD 1080p của tập 3.",
     "[14:50:46] Đã xuất 103/132 cảnh Full HD 1080p của tập 3.",
-    "[14:51:21] Đã xuất 132 cảnh tập 3. Đang ghép tiếng và đối chiếu hình gốc."
+    "[14:51:21] Đã xuất 132 cảnh tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[14:52:16] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3..."
   ],
   "error": "",
   "error_summary": "",
@@ -85,7 +85,7 @@
     1,
     2
   ],
-  "updated_ts": 1798185081.8,
+  "updated_ts": 1798185137.0,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
@@ -125,6 +125,19 @@
       "response_chars": 35207,
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#k1": 12
+      }
+    },
+    {
+      "ep": 3,
+      "api_calls": 26,
+      "api_successes": 23,
+      "api_failures": 3,
+      "prompt_chars": 250079,
+      "image_count": 64,
+      "image_bytes": 14844245,
+      "response_chars": 53168,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 23
       }
     }
   ],
