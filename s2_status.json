@@ -33,11 +33,11 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 87,
+  "percent": 88,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798214323.1,
-  "message": "Đã xuất 96/123 cảnh Full HD 1080p của Tập 12.",
+  "message": "Đã xuất 121/123 cảnh Full HD 1080p của Tập 12.",
   "started_at": "22:52 25/12/2026",
   "updated_at": "23:08 25/12/2026",
   "logs": [
@@ -74,7 +74,8 @@
     "[23:06:07] Đã xuất 26/123 cảnh Full HD 1080p của Tập 12.",
     "[23:06:48] Đã xuất 49/123 cảnh Full HD 1080p của Tập 12.",
     "[23:07:29] Đã xuất 74/123 cảnh Full HD 1080p của Tập 12.",
-    "[23:08:11] Đã xuất 96/123 cảnh Full HD 1080p của Tập 12."
+    "[23:08:11] Đã xuất 96/123 cảnh Full HD 1080p của Tập 12.",
+    "[23:08:53] Đã xuất 121/123 cảnh Full HD 1080p của Tập 12."
   ],
   "error": "",
   "error_summary": "",
@@ -99,7 +100,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798214891.0,
+  "updated_ts": 1798214933.4,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51810040020:70",
