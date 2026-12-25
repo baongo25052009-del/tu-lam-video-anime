@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51835536826",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 4,
   "completed_eps": 3,
   "verified_cached_eps": 2,
@@ -31,11 +31,10 @@
   "avg_ep_sec": 1052.5,
   "eta_sec": 9623,
   "render_started_ts": 1798226640.0,
-  "message": "Đã xuất 201 cảnh Tập 4. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4...",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "03:08 26/12/2026",
+  "updated_at": "03:09 26/12/2026",
   "logs": [
-    "[02:34:25] Đã xuất 150/184 cảnh Full HD 1080p của Tập 3.",
     "[02:35:00] Đã xuất 184 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
     "[02:35:43] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
     "[02:36:01] Đang tự sửa khung lỗi Vision QA tập 3 (vòng 1/2, cụm 18.1) và dựng lại Full HD 1080p...",
@@ -74,7 +73,8 @@
     "[03:06:51] Đã xuất 143/201 cảnh Full HD 1080p của Tập 4.",
     "[03:07:32] Đã xuất 167/201 cảnh Full HD 1080p của Tập 4.",
     "[03:08:12] Đã xuất 189/201 cảnh Full HD 1080p của Tập 4.",
-    "[03:08:39] Đã xuất 201 cảnh Tập 4. Đang ghép tiếng và đối chiếu hình gốc."
+    "[03:08:39] Đã xuất 201 cảnh Tập 4. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[03:09:24] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4..."
   ],
   "error": "",
   "error_summary": "",
@@ -91,7 +91,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798229319.8,
+  "updated_ts": 1798229364.6,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51835536826:76",
@@ -166,6 +166,22 @@
       "image_bytes": 0,
       "response_chars": 0,
       "providers_used": {},
+      "remake_of_marker": "bff6b8ba7e43f0508efdb",
+      "remake_marker": "b43f883d52195f92aaa7b"
+    },
+    {
+      "ep": 4,
+      "api_calls": 35,
+      "api_successes": 33,
+      "api_failures": 2,
+      "prompt_chars": 280261,
+      "image_count": 92,
+      "image_bytes": 23274260,
+      "response_chars": 85056,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 26,
+        "gemini:gemini-3.5-flash-lite#k1": 7
+      },
       "remake_of_marker": "bff6b8ba7e43f0508efdb",
       "remake_marker": "b43f883d52195f92aaa7b"
     }
