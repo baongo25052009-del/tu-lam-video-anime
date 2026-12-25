@@ -1752,13 +1752,17 @@ def cmd_auto(args: argparse.Namespace) -> None:
                             except Exception:
                                 rep_pids = []
                             if rep_pids:
-                                print(
-                                    f"[QA_VISION_REPAIR ep{actual_ep:02d} ({vis_try+1}/2)] Tự cắt bỏ khung lỗi ở cụm "
-                                    f"{', '.join(rep_pids[:6])} — dựng lại Full HD 1080p & soi Vision QA lại...",
-                                    flush=True,
+                                msg_vr = (
+                                    f"Đang tự sửa khung lỗi Vision QA tập {actual_ep} (vòng {vis_try+1}/2, cụm "
+                                    f"{', '.join(rep_pids[:4])}) và dựng lại Full HD 1080p..."
                                 )
+                                print(f"[QA_VISION_REPAIR ep{actual_ep:02d} ({vis_try+1}/2)] {msg_vr}", flush=True)
+                                rep.update(msg_vr, step=6, ep_now=actual_ep, phase="qa")
                                 _sync_active_draft(actual_ep)
-                                render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark)
+                                def _vr_prog(done, total, _ep=actual_ep, _v=vis_try + 1):
+                                    if done == 1 or done == total or done % 25 == 0:
+                                        rep.update(f"Đang dựng lại tập {_ep} sau sửa Vision QA (vòng {_v}/2): {done}/{total} cảnh.", step=6, ep_now=_ep, phase="qa")
+                                render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark, progress=_vr_prog)
                                 continue
                         pause_for_ai(LLMUnavailableError(str(exc), state="vision_rejected", retry_after_sec=300))
                         vis_aborted = True
@@ -1800,12 +1804,17 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     repaired_blk = repair_black_frame_beats(t_sb, qa_full, vpath, t_sb_p, orig_sb=sb_cached)
                     if not repaired_blk:
                         break
-                    print(
-                        f"[QA_BLACK_REPAIR ep{actual_ep:02d} ({blk_try+1}/2)] Cắt bỏ đoạn khung đen nguồn ở cụm {', '.join(repaired_blk[:6])} — dựng lại Full HD 1080p & kiểm tra QA...",
-                        flush=True,
+                    msg_br = (
+                        f"Đang tự cắt bỏ khung đen nguồn tập {actual_ep} (vòng {blk_try+1}/2, cụm "
+                        f"{', '.join(repaired_blk[:4])}) và dựng lại Full HD 1080p..."
                     )
+                    print(f"[QA_BLACK_REPAIR ep{actual_ep:02d} ({blk_try+1}/2)] {msg_br}", flush=True)
+                    rep.update(msg_br, step=6, ep_now=actual_ep, phase="qa")
                     _sync_active_draft(actual_ep)
-                    render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark)
+                    def _br_prog(done, total, _ep=actual_ep, _b=blk_try + 1):
+                        if done == 1 or done == total or done % 25 == 0:
+                            rep.update(f"Đang dựng lại tập {_ep} sau cắt khung đen (vòng {_b}/2): {done}/{total} cảnh.", step=6, ep_now=_ep, phase="qa")
+                    render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark, progress=_br_prog)
                     try:
                         vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids", actual_ep)
                     except VisionRejected as exc:
@@ -2009,6 +2018,23 @@ def cmd_auto(args: argparse.Namespace) -> None:
             raise RuntimeError(
                 f"Không tải hoặc dựng được tập nào hợp lệ cho '{anime_name}' trong khoảng {ep_start}–{ep_end}."
             )
+
+        # P1 integrity guard: NEVER assemble or upload a gapped video missing middle/aired episodes
+        # (e.g. missing Ep 7 & 9 out of 1–12 due to transient Nyaa 429). Preserve all completed episodes
+        # in checkpoint and trigger a clean retryable download_stall so Self-Heal fills ONLY missing eps!
+        if source_mode == "search" and missing_eps:
+            max_built = max(done_eps_actual)
+            aired_lim = int(pre_info.get("aired_episodes") or series_total_eps or 0)
+            gapped_missing = [
+                m for m in missing_eps
+                if m < max_built or (aired_lim > 0 and m <= aired_lim)
+            ]
+            if gapped_missing:
+                _persist_checkpoint()
+                raise RuntimeError(
+                    f"Tải nguồn bị ngắt cho tập {', '.join(map(str, gapped_missing))} trong khoảng {ep_start}–{ep_end} "
+                    f"— đã lưu an toàn {len(done_eps_actual)} tập hoàn chỉnh vào mốc lưu để tự tải bù, không ghép bản bị thiếu tập giữa chừng."
+                )
 
         rep.update("Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...", step=7, percent=91, ep_now=done_eps_actual[-1])
         aio = assemble_all_in_one(

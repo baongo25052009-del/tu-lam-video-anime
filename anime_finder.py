@@ -16,6 +16,9 @@ import json
 import re
 import shutil
 import subprocess
+import threading
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -25,6 +28,47 @@ from typing import Any
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 NYAA_NS = {"nyaa": "https://nyaa.si/xmlns/nyaa"}
 VIDEO_EXTS = {".mp4", ".mkv", ".webm", ".avi", ".mov", ".ts"}
+
+_NYAA_LOCK = threading.Lock()
+_NYAA_LAST_REQ = 0.0
+_NYAA_MIN_INTERVAL_SEC = 1.25
+
+
+def _nyaa_fetch(url: str, *, timeout: int = 15, max_retries: int = 4) -> bytes:
+    """Thread-safe paced HTTP GET for nyaa.si with automatic HTTP 429/5xx retry/backoff."""
+    global _NYAA_LAST_REQ
+    last_exc: Exception | None = None
+    for attempt in range(max_retries):
+        with _NYAA_LOCK:
+            now = time.monotonic()
+            wait_gap = _NYAA_MIN_INTERVAL_SEC - (now - _NYAA_LAST_REQ)
+            if wait_gap > 0:
+                time.sleep(wait_gap)
+            _NYAA_LAST_REQ = time.monotonic()
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            if exc.code in (429, 500, 502, 503, 504) and attempt + 1 < max_retries:
+                ra = exc.headers.get("Retry-After") if exc.headers else None
+                try:
+                    delay = min(20.0, max(1.5, float(ra))) if ra else min(15.0, 2.5 * (2 ** attempt))
+                except Exception:
+                    delay = min(15.0, 2.5 * (2 ** attempt))
+                time.sleep(delay)
+                continue
+            raise
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_exc = exc
+            if attempt + 1 < max_retries:
+                time.sleep(min(10.0, 2.0 * (attempt + 1)))
+                continue
+            raise
+    if last_exc:
+        raise last_exc
+    raise RuntimeError(f"Không tải được URL: {url}")
 
 
 def _anilist_query(query: str, variables: dict[str, Any]) -> dict[str, Any]:
@@ -558,9 +602,11 @@ def find_nyaa(query: str, ep: int | None = None, limit: int = 12) -> list[dict[s
     for q_val, cat in attempts:
         params = urllib.parse.urlencode({"page": "rss", "q": q_val, "c": cat, "f": "0"})
         url = f"https://nyaa.si/?{params}"
-        req = urllib.request.Request(url, headers={"User-Agent": UA})
-        raw = urllib.request.urlopen(req, timeout=15).read()
-        root = ET.fromstring(raw)
+        try:
+            raw = _nyaa_fetch(url, timeout=15)
+            root = ET.fromstring(raw)
+        except Exception:
+            continue
 
         items: list[dict[str, Any]] = []
         for it in root.findall("./channel/item"):
@@ -674,7 +720,14 @@ def download_gofile(url: str, out_dir: Path, filename: str | None = None) -> lis
     return saved
 
 
-def download_magnet(magnet_or_torrent: str, out_dir: Path, max_wait_sec: int = 360) -> list[Path]:
+def download_magnet(
+    magnet_or_torrent: str,
+    out_dir: Path,
+    max_wait_sec: int = 360,
+    *,
+    fallback_magnet: str = "",
+    listen_port_base: int | None = None,
+) -> list[Path]:
     """Download anime from Nyaa .torrent URL or magnet via aria2c (zero seeding, fast stall timeout)."""
     if not shutil.which("aria2c"):
         raise RuntimeError("Thiếu aria2c — cài bằng: sudo apt-get install -y aria2")
@@ -685,26 +738,37 @@ def download_magnet(magnet_or_torrent: str, out_dir: Path, max_wait_sec: int = 3
     tmp_torrent: Path | None = None
     if magnet_or_torrent.startswith(("http://", "https://")) and ".torrent" in magnet_or_torrent:
         tmp_torrent = out_dir / "_src.torrent"
-        req = urllib.request.Request(magnet_or_torrent, headers={"User-Agent": UA})
-        tmp_torrent.write_bytes(urllib.request.urlopen(req, timeout=20).read())
-        target = str(tmp_torrent)
+        try:
+            tmp_torrent.write_bytes(_nyaa_fetch(magnet_or_torrent, timeout=20))
+            target = str(tmp_torrent)
+        except Exception:
+            tmp_torrent.unlink(missing_ok=True)
+            tmp_torrent = None
+            if fallback_magnet:
+                target = fallback_magnet
+            else:
+                raise
 
     ok_dl = False
     try:
+        aria_cmd = [
+            "aria2c",
+            "--dir", str(out_dir),
+            "--seed-time=0",
+            "--bt-stop-timeout=50",
+            "--max-connection-per-server=8",
+            "--bt-max-peers=100",
+            "--enable-dht=true",
+            "--bt-enable-lpd=false",
+            "--file-allocation=none",
+            "--summary-interval=15",
+        ]
+        if listen_port_base is not None:
+            aria_cmd.append(f"--listen-port={listen_port_base}-{listen_port_base + 3}")
+            aria_cmd.append(f"--dht-listen-port={listen_port_base + 200}-{listen_port_base + 203}")
+        aria_cmd.append(target)
         r = subprocess.run(
-            [
-                "aria2c",
-                "--dir", str(out_dir),
-                "--seed-time=0",
-                "--bt-stop-timeout=40",
-                "--max-connection-per-server=8",
-                "--bt-max-peers=100",
-                "--enable-dht=true",
-                "--bt-enable-lpd=false",
-                "--file-allocation=none",
-                "--summary-interval=15",
-                target,
-            ],
+            aria_cmd,
             capture_output=True,
             text=True,
             timeout=max_wait_sec,
@@ -884,6 +948,7 @@ def _download_single_episode(
         raise RuntimeError(f"Không tìm thấy '{anime_name}' tập {ep:02d} — thử gõ tên tiếng Anh/Nhật hoặc dán link web anime trực tiếp.")
 
     last_err = ""
+    port_base = 6881 + (int(ep) % 20) * 4
     for cand in hits[:5]:
         dl_dir = out_dir / f"_dl_ep{ep:02d}"
         if dl_dir.exists():
@@ -891,7 +956,12 @@ def _download_single_episode(
         src_uri = cand.get("torrent_url") or cand["magnet"]
         print(f"[DL ep{ep:02d}] {cand['title']} ({cand['size']}, {cand['seeders']} seeds)", flush=True)
         try:
-            files = download_magnet(src_uri, dl_dir)
+            files = download_magnet(
+                src_uri,
+                dl_dir,
+                fallback_magnet=str(cand.get("magnet") or ""),
+                listen_port_base=port_base,
+            )
             if files:
                 src = max(files, key=lambda p: p.stat().st_size)
                 dst = out_dir / f"ep{ep:02d}{src.suffix.lower()}"
@@ -914,7 +984,7 @@ def auto_download_episodes(
     missing_out: list[int] | None = None,
     alt_names: list[str] | None = None,
 ) -> list[Path]:
-    """Automatically find and download requested episodes in parallel (3 at a time) via .torrent."""
+    """Automatically find and download requested episodes (bounded concurrency + sequential retry on transient misses)."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -941,6 +1011,21 @@ def auto_download_episodes(
             try:
                 p = fut.result()
                 results[ep] = p
+                if on_ep_done:
+                    on_ep_done(ep, p)
+            except Exception as exc:
+                errors[ep] = exc
+
+    # Sequential 1-by-1 rescue pass for any episode dropped by parallel Nyaa/tracker burst
+    if errors:
+        retry_eps = sorted(errors.keys())
+        print(f"[DL_RETRY] Thử tải lại tuần tự {len(retry_eps)} tập bị lỗi tải song song: {retry_eps}", flush=True)
+        time.sleep(3.0)
+        for ep in retry_eps:
+            try:
+                p = _download_single_episode(anime_name, ep, out_dir, alt_names=alt_names)
+                results[ep] = p
+                errors.pop(ep, None)
                 if on_ep_done:
                     on_ep_done(ep, p)
             except Exception as exc:

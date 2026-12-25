@@ -1962,6 +1962,59 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
             short_end = {"beats": [{"phrase_id": "1.1", "text": "Hết tập."}]}
             self.assertFalse(ra.audit_narration_quality(short_end, is_opening_ep=False)["passed"])
 
+    def test_nyaa_429_retry_and_sequential_episode_download_rescue(self):
+        import io
+        import urllib.error
+        from unittest import mock
+        import anime_finder as af
+        import self_heal
+
+        # 1) _nyaa_fetch retries HTTP 429 and returns bytes on subsequent 200
+        calls = {"n": 0}
+        class _FakeResp:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return b"<rss/>"
+
+        def _fake_urlopen(req, timeout=15):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", {"Retry-After": "0.01"}, io.BytesIO(b""))
+            return _FakeResp()
+
+        with mock.patch.object(af.urllib.request, "urlopen", side_effect=_fake_urlopen), \
+             mock.patch.object(af.time, "sleep", return_value=None), \
+             mock.patch.object(af, "_NYAA_MIN_INTERVAL_SEC", 0.0):
+            data = af._nyaa_fetch("https://nyaa.si/?page=rss&q=Chojo+07")
+        self.assertEqual(data, b"<rss/>")
+        self.assertEqual(calls["n"], 2)
+
+        # 2) auto_download_episodes automatically rescues parallel-dropped episodes (e.g. ep 7 & 9) in sequential retry pass!
+        seen: dict[int, int] = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            def _fake_single(name, ep, out_dir, alt_names=None):
+                seen[ep] = seen.get(ep, 0) + 1
+                if ep in (7, 9) and seen[ep] == 1:
+                    raise RuntimeError("HTTP 429 burst")
+                p = out_dir / f"ep{ep:02d}.mkv"
+                p.write_bytes(b"ok")
+                return p
+            missing = []
+            with mock.patch.object(af, "_download_single_episode", side_effect=_fake_single), \
+                 mock.patch.object(af.time, "sleep", return_value=None):
+                got = af.auto_download_episodes("Chojo", [7, 8, 9], td, max_workers=3, missing_out=missing)
+            self.assertEqual([p.name for p in got], ["ep07.mkv", "ep08.mkv", "ep09.mkv"])
+            self.assertEqual(missing, [])
+
+        # 3) Step 7 missing-episode gap guard error classifies as retryable download_stall!
+        c = self_heal.classify_error(
+            "Tải nguồn bị ngắt cho tập 7, 9 trong khoảng 1–12 — đã lưu an toàn 10 tập hoàn chỉnh vào mốc lưu để tự tải bù."
+        )
+        self.assertEqual(c["code"], "download_stall")
+        self.assertTrue(c["retryable"])
+
+
 
 
 
