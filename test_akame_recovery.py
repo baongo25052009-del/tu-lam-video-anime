@@ -2028,6 +2028,43 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
         self.assertEqual(ra._voice_flags(sb_v), {})
         self.assertTrue(sb_v["beats"][1]["text"].endswith("."))
 
+    def test_banned_re_false_positives_forbidden_exact_and_lease_expired(self):
+        from unittest import mock
+        import recap_agent as ra
+        import self_heal
+
+        # 1) Everyday Vietnamese "luyện tập một mình" / "diễn tập một lần" must NOT trigger BANNED_RE,
+        # while actual episode references like "Tập 10" or "khán giả" MUST still trigger!
+        self.assertEqual(ra._voice_problem("Ippongi ở lại võ đường luyện tập một mình đến tận khuya."), "")
+        self.assertEqual(ra._voice_problem("Cả đội công an tổ chức diễn tập một lần trước giờ ra quân."), "")
+        self.assertEqual(ra._voice_problem("Trong Tập 10, cả nhóm bị bao vây."), "lời ngoài truyện")
+        self.assertEqual(ra._voice_problem("Đám đông khán giả vỗ tay vang dội."), "lời ngoài truyện")
+
+        # 2) _rewrite_voice passes exact forbidden_exact matches in prompt so AI knows precisely what to remove!
+        sb = {"beats": [
+            {"text": "Chojo nhảy lên sân khấu trước hàng trăm khán giả đang reo hò.", "clips": [{"start": 50, "end": 70}]},
+        ]}
+        m = mock.MagicMock()
+        m.generate_json.return_value = ({"edits": [
+            {"id": 1, "text": "Chojo nhảy lên sân khấu trước hàng trăm người dân đang reo hò cổ vũ."}
+        ]}, "mock")
+        ra._rewrite_voice(m, sb, [], ["sheet"])
+        sent_prompt = m.generate_json.call_args[0][0]
+        self.assertIn("forbidden_exact", sent_prompt)
+        self.assertIn("khán giả", sent_prompt)
+        self.assertEqual(ra._voice_flags(sb), {})
+
+        # 3) lease_expired classifies as retryable & humanize_error_vi distinguishes expired own lease from conflict
+        msg = "Lease s1:51769142315:62 đã hết hạn hoặc thuộc về lượt chạy khác (owner=51769142315)."
+        c = self_heal.classify_error(msg)
+        self.assertEqual(c["code"], "lease_expired")
+        self.assertTrue(c["retryable"])
+        self.assertIn("lease_expired", self_heal.RETRYABLE_CLASSES)
+        h = ra.humanize_error_vi(msg, "Tự kiểm tra lại video")
+        self.assertIn("hết hạn", h.lower())
+        self.assertNotIn("máy khác giữ chỗ", h.lower())
+
+
 
 
 

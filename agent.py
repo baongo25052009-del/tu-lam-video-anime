@@ -942,6 +942,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
     coord = build_default_coordinator()
     active_lease: dict | None = None
+    lease_hb_stop = threading.Event()
+    lease_hb_lock = threading.Lock()
 
     try:
         if any(ln.strip() and not ln.strip().startswith(("https://", "http://", "magnet:"))
@@ -1099,6 +1101,26 @@ def cmd_auto(args: argparse.Namespace) -> None:
         rep.state["series_key"] = series_key
         rep.state["anilist_id"] = pre_info.get("anilist_id")
         rep.state["lease_id"] = (active_lease or {}).get("lease_id", "")
+
+        if active_lease is not None:
+            def _lease_heartbeat_loop() -> None:
+                nonlocal active_lease
+                while not lease_hb_stop.wait(480.0):
+                    with lease_hb_lock:
+                        cur_le = active_lease
+                    if cur_le is None or lease_hb_stop.is_set():
+                        break
+                    try:
+                        renewed = coord.renew_lease(
+                            cur_le["lease_id"], owner_run_id, cur_le["fencing_token"]
+                        )
+                        with lease_hb_lock:
+                            if active_lease is not None and active_lease.get("lease_id") == cur_le.get("lease_id"):
+                                active_lease = renewed
+                    except Exception as hb_exc:
+                        print(f"[LEASE_HB_WARN] {hb_exc}", flush=True)
+
+            threading.Thread(target=_lease_heartbeat_loop, name="akame-lease-hb", daemon=True).start()
 
         from checkpoint_utils import (
             build_cache_keys,
@@ -1524,10 +1546,14 @@ def cmd_auto(args: argparse.Namespace) -> None:
             ep_work.mkdir(parents=True, exist_ok=True)
             ep_mp4 = out_dir / f"ep{actual_ep:02d}_final.mp4"
 
-            if active_lease is not None:
-                active_lease = coord.renew_lease(
-                    active_lease["lease_id"], owner_run_id, active_lease["fencing_token"]
+            with lease_hb_lock:
+                cur_ep_lease = active_lease
+            if cur_ep_lease is not None:
+                renewed_ep = coord.renew_lease(
+                    cur_ep_lease["lease_id"], owner_run_id, cur_ep_lease["fencing_token"]
                 )
+                with lease_hb_lock:
+                    active_lease = renewed_ep
 
             already_built = (actual_ep in valid_cached_eps) and verify_mp4_integrity(ep_mp4, min_duration_sec=5.0)["ok"]
             if not already_built:
@@ -2327,12 +2353,16 @@ def cmd_auto(args: argparse.Namespace) -> None:
         rep.update(friendly, status="error", phase="error", error=friendly, error_summary=friendly, error_detail=raw_err)
         raise
     finally:
-        if active_lease is not None:
+        lease_hb_stop.set()
+        with lease_hb_lock:
+            fin_lease = active_lease
+            active_lease = None
+        if fin_lease is not None:
             try:
                 coord.release_lease(
-                    active_lease["lease_id"],
+                    fin_lease["lease_id"],
                     owner_run_id,
-                    fencing_token=active_lease["fencing_token"],
+                    fencing_token=fin_lease["fencing_token"],
                 )
             except Exception as rel_exc:
                 print(f"[QUEUE_RELEASE_WARN] {rel_exc}", flush=True)

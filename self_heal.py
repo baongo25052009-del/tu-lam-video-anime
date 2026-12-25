@@ -53,7 +53,7 @@ SERVER_SPECS = [
 ]
 
 RETRYABLE_CLASSES = {
-    "llm_429", "llm_503", "timeout", "transient",
+    "llm_429", "llm_503", "timeout", "transient", "lease_expired",
     "frame_extract", "storyboard_short", "download_stall", "disk_space", "process_killed",
 }
 MAX_RETRIES_12H = 2
@@ -249,6 +249,12 @@ def classify_error(raw_err: str) -> dict[str, Any]:
             "code": "process_killed",
             "retryable": True,
             "summary": "Tiến trình bị ngắt do RAM — tự tiếp tục từ mốc lưu",
+        }
+    if ("lease" in low_clean and any(k in low_clean for k in ("đã hết hạn", "hết hạn", "expired"))) or "leaselosterror" in low_clean:
+        return {
+            "code": "lease_expired",
+            "retryable": True,
+            "summary": "Phiên giữ chỗ hết hạn khi dựng tập dài — tự nối tiếp nếu không trùng máy khác",
         }
     if any(k in low_clean for k in (
         "timeout", "timed out", "connection reset", "connection aborted",
@@ -1327,6 +1333,31 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                     st_retry_ts,
                     llm_retry_at_ts if eff_llm_state in ("quota_exhausted", "overloaded") else 0.0,
                 )
+                if (
+                    retryable_now
+                    and getattr(args, "wait_short_cooldown", False)
+                    and not args.dry_run
+                    and (is_llm_blocked or eff_llm_state == "overloaded")
+                    and eff_llm_state in ("available", "overloaded")
+                    and 0.0 < (eff_wait_ts - now_ts) <= 240.0
+                    and src_mode != "links"
+                ):
+                    wait_s = min(245.0, max(1.0, eff_wait_ts - now_ts + 4.0))
+                    print(
+                        f"[SELF_HEAL_WAIT] Chờ nhanh {wait_s:.0f}s hết mốc chờ ngắn cho '{anime_nm}' trên {spec['label']} để nối tiếp ngay...",
+                        flush=True,
+                    )
+                    time.sleep(wait_s)
+                    now_ts = time.time()
+                    if eff_llm_state == "overloaded":
+                        try:
+                            re_llm = check_llm_health(live_probe=True)
+                            re_sr = (re_llm.get("server_readiness") or {}).get(sid) or {}
+                            eff_llm_state = str(re_sr.get("state") or re_llm.get("state") or eff_llm_state)
+                            eff_llm_retry_vn = str(re_sr.get("retry_at_vn") or "")
+                            srv_state["llm_state"] = eff_llm_state
+                        except Exception:
+                            pass
                 if retryable_now and (is_llm_blocked or eff_llm_state in ("quota_exhausted", "overloaded")):
                     if eff_llm_state != "available":
                         retryable_now = False
@@ -1692,6 +1723,7 @@ def main() -> None:
     p_heal.add_argument("--auto-retry", action="store_true")
     p_heal.add_argument("--dry-run", action="store_true")
     p_heal.add_argument("--publish", action="store_true")
+    p_heal.add_argument("--wait-short-cooldown", action="store_true", help="Chờ nhanh <= 4 phút nếu mốc hồi phục AI sắp tới để nối tiếp ngay")
     p_heal.set_defaults(func=cmd_auto_heal)
 
     args = ap.parse_args()

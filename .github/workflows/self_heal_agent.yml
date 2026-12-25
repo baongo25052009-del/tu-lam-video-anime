@@ -64,7 +64,7 @@ jobs:
           if [ "${AUTO_RETRY:-true}" = "false" ]; then
             RETRY_FLAG=""
           fi
-          python3 self_heal.py auto-heal --publish $RETRY_FLAG
+          python3 self_heal.py auto-heal --publish --wait-short-cooldown $RETRY_FLAG
 
       - name: Đồng bộ tệp dữ liệu đã tự sửa (ID-merge)
         run: |
