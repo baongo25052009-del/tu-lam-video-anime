@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "downloading",
   "run_id": "51816429319",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 3,
-  "completed_eps": 2,
+  "step": 1,
+  "step_name": "Tìm & tải phim về",
+  "current_ep": 4,
+  "completed_eps": 3,
   "verified_cached_eps": 0,
-  "newly_built_eps": 2,
+  "newly_built_eps": 3,
   "total_eps": 21,
   "selected_start": 1,
   "selected_end": 21,
@@ -25,14 +25,13 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 30,
-  "avg_ep_sec": 1704.2,
-  "eta_sec": 32531,
+  "avg_ep_sec": 1436.6,
+  "eta_sec": 26008,
   "render_started_ts": 1798217633.3,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
+  "message": "Đang tải cuốn chiếu 3 tập (Tập 4–6) — đã có 0 tập từ mốc lưu...",
   "started_at": "23:44 25/12/2026",
-  "updated_at": "01:06 26/12/2026",
+  "updated_at": "01:08 26/12/2026",
   "logs": [
-    "[00:30:04] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
     "[00:33:10] Đã khớp hình với lời 4/21 đoạn của Tập 2.",
     "[00:33:54] Đã khớp hình với lời 8/21 đoạn của Tập 2.",
     "[00:34:37] Đã khớp hình với lời 12/21 đoạn của Tập 2.",
@@ -71,7 +70,8 @@
     "[01:04:23] Đã xuất 130/162 cảnh Full HD 1080p của Tập 3.",
     "[01:05:03] Đã xuất 152/162 cảnh Full HD 1080p của Tập 3.",
     "[01:05:20] Đã xuất 162 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[01:06:37] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3..."
+    "[01:06:37] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
+    "[01:08:18] Đang tải cuốn chiếu 3 tập (Tập 4–6) — đã có 0 tập từ mốc lưu..."
   ],
   "error": "",
   "error_summary": "",
@@ -82,12 +82,13 @@
   "private_only_policy": true,
   "done_eps": [
     1,
-    2
+    2,
+    3
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798221997.7,
+  "updated_ts": 1798222098.7,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51816429319:72",
@@ -147,7 +148,7 @@
     }
   ],
   "qa_summary": {
-    "checked_eps": 2,
+    "checked_eps": 3,
     "all_passed": true,
     "per_episode": [
       {
@@ -169,13 +170,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 3,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 2,
+    "asr_ran_eps": 3,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
