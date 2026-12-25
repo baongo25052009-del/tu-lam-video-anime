@@ -30,9 +30,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798227115.5,
-  "message": "Đang dựng lại tập 5 sau sửa Vision QA (vòng 1/2): 1/144 cảnh.",
+  "message": "Đang dựng lại tập 5 sau sửa Vision QA (vòng 1/2): 144/144 cảnh.",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "02:42 26/12/2026",
+  "updated_at": "02:45 26/12/2026",
   "logs": [
     "[02:21:31] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[02:21:34] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -66,7 +66,8 @@
     "[02:41:14] Đã xuất 145 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
     "[02:42:00] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
     "[02:42:10] Đang tự sửa khung lỗi Vision QA tập 5 (vòng 1/2, cụm 9.1) và dựng lại Full HD 1080p...",
-    "[02:42:14] Đang dựng lại tập 5 sau sửa Vision QA (vòng 1/2): 1/144 cảnh."
+    "[02:42:14] Đang dựng lại tập 5 sau sửa Vision QA (vòng 1/2): 1/144 cảnh.",
+    "[02:45:35] Đang dựng lại tập 5 sau sửa Vision QA (vòng 1/2): 144/144 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -84,7 +85,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798227734.6,
+  "updated_ts": 1798227935.9,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51835532941:77",
