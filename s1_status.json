@@ -6,7 +6,7 @@
   "anime": "GNOSIA",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 1,
+  "current_ep": 2,
   "completed_eps": 7,
   "verified_cached_eps": 7,
   "newly_built_eps": 0,
@@ -31,13 +31,13 @@
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 23,
+  "percent": 26,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh mốc lưu tập 1 bằng ffprobe (1/21)...",
+  "message": "Đang xác minh mốc lưu tập 2 bằng ffprobe (2/21)...",
   "started_at": "20:34 25/12/2026",
-  "updated_at": "20:42 25/12/2026",
+  "updated_at": "20:43 25/12/2026",
   "logs": [
     "[20:34:26] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[20:34:29] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -46,7 +46,8 @@
     "[20:38:39] Đã tải xong tập 8 (1393 MB) — nguồn sẵn sàng 9/21 tập.",
     "[20:42:38] Đã tải xong tập 9 (708 MB) — nguồn sẵn sàng 10/21 tập.",
     "[20:42:39] Đã sẵn sàng nguồn 10/21 tập (đã xong 7 tập từ mốc lưu).",
-    "[20:42:42] Đang xác minh mốc lưu tập 1 bằng ffprobe (1/21)..."
+    "[20:42:42] Đang xác minh mốc lưu tập 1 bằng ffprobe (1/21)...",
+    "[20:43:39] Đang xác minh mốc lưu tập 2 bằng ffprobe (2/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -64,7 +65,7 @@
     6,
     7
   ],
-  "updated_ts": 1798206162.2,
+  "updated_ts": 1798206219.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51792953220:66",
@@ -75,5 +76,32 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c1-051dfd05737f846b-e1-21-51792953220",
   "legacy_cache_prefix": "akame-c1-e28e8d316efa-",
   "legacy_cache_prefix_all": "akame-c1-d89bf95d2ff8-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "qa_summary": {
+    "checked_eps": 1,
+    "all_passed": true,
+    "per_episode": [
+      {
+        "ep": 1,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      }
+    ],
+    "audio_state": "passed_no_asr",
+    "visual_state": "passed",
+    "vision_state": "passed",
+    "asr_ran": false,
+    "asr_ran_eps": 0,
+    "asr_status": "not_run",
+    "narration_passed": true,
+    "last_error": ""
+  },
+  "checkpoint_kind": "episodes",
+  "checkpoint_local_ready": true,
+  "checkpoint_verified": false
 }
