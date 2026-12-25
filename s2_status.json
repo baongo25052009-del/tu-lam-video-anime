@@ -6,7 +6,7 @@
   "anime": "Super Psychic Policeman Chojo",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 2,
+  "current_ep": 3,
   "completed_eps": 4,
   "verified_cached_eps": 4,
   "newly_built_eps": 0,
@@ -26,13 +26,13 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 31,
+  "percent": 37,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh mốc lưu tập 2 bằng ffprobe (2/12)...",
+  "message": "Đang xác minh mốc lưu tập 3 bằng ffprobe (3/12)...",
   "started_at": "16:04 25/12/2026",
-  "updated_at": "16:08 25/12/2026",
+  "updated_at": "16:09 25/12/2026",
   "logs": [
     "[16:04:44] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[16:04:46] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -40,7 +40,8 @@
     "[16:07:00] Đã tải xong tập 5 (1370 MB) — nguồn sẵn sàng 5/12 tập.",
     "[16:07:01] Đã sẵn sàng nguồn 5/12 tập (đã xong 4 tập từ mốc lưu).",
     "[16:07:04] Đang xác minh mốc lưu tập 1 bằng ffprobe (1/12)...",
-    "[16:08:31] Đang xác minh mốc lưu tập 2 bằng ffprobe (2/12)..."
+    "[16:08:31] Đang xác minh mốc lưu tập 2 bằng ffprobe (2/12)...",
+    "[16:09:39] Đang xác minh mốc lưu tập 3 bằng ffprobe (3/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -55,7 +56,7 @@
     3,
     4
   ],
-  "updated_ts": 1798189711.5,
+  "updated_ts": 1798189779.4,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51759806516:59",
@@ -71,11 +72,21 @@
     5
   ],
   "qa_summary": {
-    "checked_eps": 1,
+    "checked_eps": 2,
     "all_passed": true,
     "per_episode": [
       {
         "ep": 1,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 2,
         "status": "passed_partial",
         "passed": true,
         "audio_state": "passed_no_asr",
