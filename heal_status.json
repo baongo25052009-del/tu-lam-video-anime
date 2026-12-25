@@ -1,10 +1,10 @@
 {
   "health": "degraded",
-  "health_score": 100,
+  "health_score": 78,
   "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "16:55 25/12/2026",
-  "checked_ts": 1798192503.4,
+  "checked_at": "17:03 25/12/2026",
+  "checked_ts": 1798193000.0,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -15,18 +15,21 @@
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {},
+  "llm_error_breakdown": {
+    "overloaded_503": 1
+  },
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "available",
+      "state": "overloaded",
       "models": {
         "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
-          "source": "live_probe"
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "retry_at_vn": "17:03:40 25/12/2026",
+          "source": "shared_cooldown"
         }
       }
     },
@@ -46,10 +49,11 @@
   },
   "llm_model_states": {
     "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
-      "source": "live_probe"
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "retry_at_vn": "17:03:40 25/12/2026",
+      "source": "shared_cooldown"
     },
     "gemini:gemini-3.5-flash-lite#s2": {
       "state": "available",
@@ -84,10 +88,11 @@
   ],
   "server_llm": {
     "s1": {
-      "available": true,
-      "state": "available",
+      "available": false,
+      "state": "overloaded",
       "slot": "gemini#k1",
       "key_fp": "525634a0",
+      "retry_at_vn": "17:03:40 25/12/2026",
       "dedicated": false
     },
     "s2": {
@@ -102,19 +107,19 @@
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
   "scheduled_retry_at_vn": "",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#s2).",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#s2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#s2).",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "running",
+      "status": "error",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
+      "active_runs": 0,
+      "last_conclusion": "failure",
       "last_run_id": "51764628754",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
+      "error_class": "visual_qa",
+      "error_summary": "Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": true,
@@ -124,7 +129,7 @@
       "retries_used": 1,
       "retries_max": 2,
       "retries_exhausted": false,
-      "llm_state": "available",
+      "llm_state": "overloaded",
       "llm_slot": "gemini#k1",
       "llm_dedicated": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51764628754",
@@ -137,8 +142,8 @@
       "source_mode": "search",
       "publish_mode": "private",
       "qa_summary": {
-        "checked_eps": 5,
-        "all_passed": true,
+        "checked_eps": 6,
+        "all_passed": false,
         "per_episode": [
           {
             "ep": 1,
@@ -189,29 +194,42 @@
             "vision_state": "passed",
             "asr_status": "not_run",
             "narration_passed": true
+          },
+          {
+            "ep": 6,
+            "status": "failed",
+            "passed": false,
+            "audio_state": "passed_no_asr",
+            "visual_state": "failed",
+            "vision_state": "passed",
+            "asr_status": "not_run",
+            "narration_passed": true,
+            "issues": [
+              "Hình: Khung hình đen 2.67s tại 190.40s–193.07s"
+            ]
           }
         ],
         "audio_state": "passed_no_asr",
-        "visual_state": "passed",
+        "visual_state": "failed",
         "vision_state": "passed",
         "asr_ran": false,
         "asr_ran_eps": 0,
         "asr_status": "not_run",
         "narration_passed": true,
-        "last_error": ""
+        "last_error": "Hình: Khung hình đen 2.67s tại 190.40s–193.07s"
       }
     },
     "s2": {
       "label": "Máy chủ 2 (x64)",
       "workflow": "auto_anime.yml",
-      "status": "waiting_llm",
+      "status": "running",
       "api_ok": true,
       "api_error": "",
       "active_runs": 1,
       "last_conclusion": "in_progress",
       "last_run_id": "51766366190",
-      "error_class": "storyboard_short",
-      "error_summary": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
+      "error_class": "none",
+      "error_summary": "Không có lỗi",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": true,
@@ -219,8 +237,8 @@
       "earliest_retry_at_vn": "",
       "scheduled_retry_at_vn": "",
       "retries_used": 2,
-      "retries_max": 12,
-      "retries_exhausted": false,
+      "retries_max": 2,
+      "retries_exhausted": true,
       "llm_state": "available",
       "llm_slot": "gemini#s2",
       "llm_dedicated": true,
@@ -229,7 +247,7 @@
       "percent": 50,
       "completed_eps": 5,
       "checkpoint_kind": "episodes",
-      "run_id": "51759806516",
+      "run_id": "51766366190",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
@@ -299,19 +317,22 @@
       }
     }
   },
-  "recommendations": [],
+  "recommendations": [
+    "Máy chủ 1 (ARM64): khóa AI gemini#k1 đang ở trạng thái overloaded.",
+    "Máy chủ 1 (ARM64) lỗi 'GNOSIA': Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi."
+  ],
   "active_leases": [
     {
-      "lease_id": "s1:51764628754:60",
-      "series_key": "anilist:185116",
-      "anime": "GNOSIA",
-      "server_id": "s1",
-      "server": "s1",
-      "owner_run_id": "51764628754",
-      "run_id": "51764628754",
+      "lease_id": "s2:51766366190:61",
+      "series_key": "anilist:200294",
+      "anime": "Super Psychic Policeman Chojo",
+      "server_id": "s2",
+      "server": "s2",
+      "owner_run_id": "51766366190",
+      "run_id": "51766366190",
       "ep_start": 1,
-      "ep_end": 21,
-      "expires_at": 1798194919.561
+      "ep_end": 12,
+      "expires_at": 1798195615.786
     }
   ],
   "roles": {
@@ -323,8 +344,8 @@
     },
     "editorial_visual_qa": {
       "name": "Biên tập & QA khớp hình",
-      "status": "passed",
-      "summary": "Đã kiểm tra khớp hình đạt",
+      "status": "alert",
+      "summary": "Phát hiện lỗi QA hình ảnh / khớp cảnh",
       "rule": "Khớp từng câu với hình thực · Không lặp hình/OP-ED"
     },
     "audio_asr_qa": {
@@ -341,7 +362,7 @@
     }
   },
   "actions_taken": [
-    "Đã dọn 50 bản lưu mốc cũ đã bị thay thế (giải phóng 5132.9 MB dung lượng cache)."
+    "Đã dọn 45 bản lưu mốc cũ đã bị thay thế (giải phóng 7.1 MB dung lượng cache)."
   ],
   "audit_log": [
     {
@@ -620,12 +641,13 @@
       1798152705.0
     ],
     "gnosia": [
-      1798178442.0
+      1798178442.0,
+      1798192988.0
     ]
   },
   "failure_counts_24h": {
     "chitose is in the ramune bottle": 1,
-    "gnosia": 1
+    "gnosia": 2
   },
   "retry_ledger": [
     {
@@ -741,6 +763,7 @@
     "50834007430",
     "51257954149",
     "51679449168",
-    "51731557272"
+    "51731557272",
+    "51764628754"
   ]
 }
