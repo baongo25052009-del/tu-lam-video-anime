@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "qa",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "51835536826",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
@@ -37,11 +37,10 @@
   "avg_ep_sec": 1131.3,
   "eta_sec": 3544,
   "render_started_ts": 1798226640.0,
-  "message": "Đang dựng lại tập 10 sau sửa Vision QA (vòng 2/2): 100/100 cảnh.",
+  "message": "Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 10 — đã dựng 9/12 tập. Giờ sớm nhất có thể thử lại: 05:41:14 26/12/2026.",
   "started_at": "02:21 26/12/2026",
-  "updated_at": "05:35 26/12/2026",
+  "updated_at": "05:36 26/12/2026",
   "logs": [
-    "[04:58:14] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 9 (9/12)...",
     "[04:58:17] Đã xuất 1/136 cảnh Full HD 1080p của Tập 9.",
     "[04:58:57] Đã xuất 19/136 cảnh Full HD 1080p của Tập 9.",
     "[04:59:38] Đã xuất 50/136 cảnh Full HD 1080p của Tập 9.",
@@ -80,11 +79,12 @@
     "[05:31:21] Đang dựng lại tập 10 sau sửa Vision QA (vòng 1/2): 102/102 cảnh.",
     "[05:32:17] Đang tự sửa khung lỗi Vision QA tập 10 (vòng 2/2, cụm 4.1, 14.3, 15.1, 16.3) và dựng lại Full HD 1080p...",
     "[05:32:22] Đang dựng lại tập 10 sau sửa Vision QA (vòng 2/2): 1/100 cảnh.",
-    "[05:35:27] Đang dựng lại tập 10 sau sửa Vision QA (vòng 2/2): 100/100 cảnh."
+    "[05:35:27] Đang dựng lại tập 10 sau sửa Vision QA (vòng 2/2): 100/100 cảnh.",
+    "[05:36:15] Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 10 — đã dựng 9/12 tập. Giờ sớm nhất có thể thử lại: 05:41:14 26/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) · sớm nhất 05:41:14 26/12/2026",
+  "error_detail": "Tập 10 không đạt kiểm tra hình ảnh (3 lỗi). 00:09 Có logo/chữ kanji/khung credit (chú thích nhân vật) giữa màn hình ở ô 00:09. | 00:39 Có logo/thẻ tiêu đề tiếng Nhật 'カルキ ラジブー...' và khung credit/logo xưởng phim lớn ở giữa màn hình. | 01:31 Có khung chú thích tên nhân vật và CV bằng tiếng Nhật ('悪魔ネビロス CV.杉田智和') ở góc dưới bên trái màn hình.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -103,7 +103,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798238127.4,
+  "updated_ts": 1798238175.9,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51835536826:76",
@@ -357,5 +357,19 @@
       "remake_of_marker": "bff6b8ba7e43f0508efdb",
       "remake_marker": "b43f883d52195f92aaa7b"
     }
+  ],
+  "pause_reason": "vision_rejected",
+  "llm_state": "vision_rejected",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {},
+  "llm_key_states": {},
+  "retry_at_ts": 1798238474.1,
+  "retry_at_vn": "05:41:14 26/12/2026",
+  "earliest_retry_at_vn": "05:41:14 26/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    10,
+    11,
+    12
   ]
 }
