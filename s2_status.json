@@ -30,9 +30,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798189898.8,
-  "message": "Đã đọc 12/54 cụm lời cho tập 5.",
+  "message": "Đã đọc 24/54 cụm lời cho tập 5.",
   "started_at": "16:04 25/12/2026",
-  "updated_at": "16:22 25/12/2026",
+  "updated_at": "16:23 25/12/2026",
   "logs": [
     "[16:04:44] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[16:04:46] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -49,7 +49,8 @@
     "[16:15:28] Gemini đang quá tải (503). Chờ 109 giây rồi thử lại một lần trên cùng model.",
     "[16:18:19] Gemini đang quá tải (503). Chờ 155 giây rồi thử lại một lần trên cùng model.",
     "[16:21:33] Đang đọc giọng Ngọc Huyền cho tập 5 (5/12)...",
-    "[16:22:28] Đã đọc 12/54 cụm lời cho tập 5."
+    "[16:22:28] Đã đọc 12/54 cụm lời cho tập 5.",
+    "[16:23:19] Đã đọc 24/54 cụm lời cho tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -64,7 +65,7 @@
     3,
     4
   ],
-  "updated_ts": 1798190548.7,
+  "updated_ts": 1798190599.2,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51759806516:59",
