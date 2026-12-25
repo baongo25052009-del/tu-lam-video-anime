@@ -26,12 +26,12 @@
   "downloaded_eps": 6,
   "series_total_eps": 12,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 41,
   "avg_ep_sec": 946.2,
   "eta_sec": 8666,
   "render_started_ts": 1798176736.9,
-  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 4 — đã dựng 3/12 tập. Giờ sớm nhất có thể thử lại: 13:03:14 25/12/2026.",
+  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 4 — đã dựng 3/12 tập. Giờ sớm nhất có thể thử lại: 13:03:14 25/12/2026. • Mốc lưu — Đã xác nhận lưu 3 tập hoàn chỉnh trên máy chủ.",
   "started_at": "12:27 25/12/2026",
   "updated_at": "13:03 25/12/2026",
   "logs": [
@@ -88,7 +88,7 @@
     2,
     3
   ],
-  "updated_ts": 1798178596.5,
+  "updated_ts": 1798178607.6,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51730302456:54",
@@ -149,7 +149,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "episode_metrics": [
     {
       "ep": 3,
@@ -188,5 +188,8 @@
     10,
     11,
     12
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
