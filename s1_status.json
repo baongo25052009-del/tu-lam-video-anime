@@ -33,11 +33,10 @@
   "avg_ep_sec": 878.3,
   "eta_sec": 14203,
   "render_started_ts": 1798227115.5,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6...",
+  "message": "Đang tự sửa khung lỗi Vision QA tập 6 (vòng 1/2, cụm 18.1) và dựng lại Full HD 1080p...",
   "started_at": "02:21 26/12/2026",
   "updated_at": "03:12 26/12/2026",
   "logs": [
-    "[02:37:38] Đã khớp hình với lời 24/27 đoạn của Tập 5.",
     "[02:37:39] Đã khớp hình với lời 27/27 đoạn của Tập 5.",
     "[02:37:49] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 5 (5/21)...",
     "[02:37:52] Đã xuất 1/145 cảnh Full HD 1080p của Tập 5.",
@@ -76,7 +75,8 @@
     "[03:10:43] Đã xuất 80/124 cảnh Full HD 1080p của Tập 6.",
     "[03:11:24] Đã xuất 108/124 cảnh Full HD 1080p của Tập 6.",
     "[03:11:46] Đã xuất 124 cảnh Tập 6. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[03:12:23] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6..."
+    "[03:12:23] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6...",
+    "[03:12:38] Đang tự sửa khung lỗi Vision QA tập 6 (vòng 1/2, cụm 18.1) và dựng lại Full HD 1080p..."
   ],
   "error": "",
   "error_summary": "",
@@ -95,7 +95,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798229544.0,
+  "updated_ts": 1798229558.0,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51835532941:77",
