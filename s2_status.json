@@ -30,9 +30,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798189898.8,
-  "message": "Gemini đang quá tải (503). Chờ 37 giây rồi thử lại một lần trên cùng model.",
+  "message": "Gemini đang quá tải (503). Chờ 109 giây rồi thử lại một lần trên cùng model.",
   "started_at": "16:04 25/12/2026",
-  "updated_at": "16:14 25/12/2026",
+  "updated_at": "16:15 25/12/2026",
   "logs": [
     "[16:04:44] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[16:04:46] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -45,7 +45,8 @@
     "[16:10:39] Đang xác minh mốc lưu tập 4 bằng ffprobe (4/12)...",
     "[16:11:38] Đang đọc lời thoại & chụp khung hình tập 5 (5/12)...",
     "[16:12:04] AI đang xem cảnh & viết lời kể 5–6 phút tập 5 (5/12)...",
-    "[16:14:44] Gemini đang quá tải (503). Chờ 37 giây rồi thử lại một lần trên cùng model."
+    "[16:14:44] Gemini đang quá tải (503). Chờ 37 giây rồi thử lại một lần trên cùng model.",
+    "[16:15:28] Gemini đang quá tải (503). Chờ 109 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -60,7 +61,7 @@
     3,
     4
   ],
-  "updated_ts": 1798190084.9,
+  "updated_ts": 1798190128.8,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51759806516:59",
