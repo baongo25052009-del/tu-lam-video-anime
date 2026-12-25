@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "qa",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "51741203115",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
@@ -29,7 +29,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798181103.5,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4...",
+  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 4 — đã dựng 3/12 tập. Giờ sớm nhất có thể thử lại: 13:58:28 25/12/2026.",
   "started_at": "13:41 25/12/2026",
   "updated_at": "13:53 25/12/2026",
   "logs": [
@@ -58,11 +58,12 @@
     "[13:51:43] Đã xuất 69/132 cảnh Full HD 1080p của tập 4.",
     "[13:52:24] Đã xuất 108/132 cảnh Full HD 1080p của tập 4.",
     "[13:52:51] Đã xuất 132 cảnh tập 4. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[13:53:20] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4..."
+    "[13:53:20] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4...",
+    "[13:53:29] Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 4 — đã dựng 3/12 tập. Giờ sớm nhất có thể thử lại: 13:58:28 25/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 13:58:28 25/12/2026",
+  "error_detail": "Tập 4 không đạt kiểm tra hình ảnh (1 lỗi). 03:12 Màn hình tối đen kịt, thiếu hình ảnh nội dung anime.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -72,7 +73,7 @@
     2,
     3
   ],
-  "updated_ts": 1798181600.2,
+  "updated_ts": 1798181609.1,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51741203115:57",
@@ -150,5 +151,25 @@
       },
       "remake_of_marker": "bff6b8ba7e43f0508efdb"
     }
+  ],
+  "pause_reason": "unverified",
+  "llm_state": "unverified",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {},
+  "llm_key_states": {},
+  "retry_at_ts": 1798181908.6,
+  "retry_at_vn": "13:58:28 25/12/2026",
+  "earliest_retry_at_vn": "13:58:28 25/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
   ]
 }
