@@ -191,9 +191,18 @@ def _split_keys_with_hygiene(
                 })
                 continue
             keys.append(cleaned)
-            idx = len(keys)
+            if provider == "gemini" and env_name == "GEMINI_API_KEY_S2":
+                slot_name = "gemini#s2"
+            elif provider == "gemini" and env_name == "GEMINI_API_KEY":
+                slot_name = "gemini#k1"
+            else:
+                used_k = {h["slot"] for h in hygiene if h.get("enabled")}
+                k_idx = 1
+                while f"{provider}#k{k_idx}" in used_k:
+                    k_idx += 1
+                slot_name = f"{provider}#k{k_idx}"
             hygiene.append({
-                "slot": f"{provider}#k{idx}",
+                "slot": slot_name,
                 "source_env": env_name,
                 "key_fp": key_fingerprint(cleaned),
                 "key_kind": key_kind,
@@ -475,6 +484,17 @@ def _probe_response(entry: dict[str, Any], vision: bool) -> bool:
 
     palette = {"đỏ": bytes((255, 0, 0)), "vàng": bytes((255, 255, 0)),
                "trắng": bytes((255, 255, 255)), "đen": bytes((0, 0, 0))}
+    color_aliases = {
+        "đỏ": "đỏ", "do": "đỏ", "red": "đỏ",
+        "vàng": "vàng", "vang": "vàng", "yellow": "vàng",
+        "trắng": "trắng", "trang": "trắng", "white": "trắng",
+        "đen": "đen", "den": "đen", "black": "đen",
+    }
+
+    def norm_colour(val: Any) -> str:
+        s = str(val or "").strip().lower().removeprefix("màu ").strip(" .!,;:\"'")
+        return color_aliases.get(s, s)
+
     left, right = random.sample(list(palette), 2)
     row = bytes([0]) + palette[left] * 64 + palette[right] * 64
     png = (bytes.fromhex("89504e470d0a1a0a")
@@ -489,11 +509,17 @@ def _probe_response(entry: dict[str, Any], vision: bool) -> bool:
     data = _extract_json(out)
     if not isinstance(data, dict):
         return False
+    got_l = norm_colour(data.get("trai") if "trai" in data else data.get("trái", ""))
+    got_r = norm_colour(data.get("phai") if "phai" in data else data.get("phải", ""))
+    if got_l == left and got_r == right:
+        return True
+    print(
+        f"[LLM_PROBE_MISMATCH] {entry.get('name', 'unknown')}: keys={sorted(data.keys())[:4]} "
+        f"got=({got_l!r},{got_r!r}) want=({left!r},{right!r})",
+        flush=True,
+    )
+    return False
 
-    def colour(key: str) -> str:
-        return str(data.get(key, "")).strip().lower().removeprefix("màu ").strip()
-
-    return colour("trai") == left and colour("phai") == right
 
 
 def _key_slot_of(provider_name: str) -> str:
@@ -501,6 +527,47 @@ def _key_slot_of(provider_name: str) -> str:
     fam = provider_name.split(":", 1)[0]
     slot = provider_name.split("#", 1)[1] if "#" in provider_name else "k1"
     return f"{fam}#{slot}"
+
+
+def _compute_server_readiness(key_states: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
+    """Derive independent AI readiness for Máy 1 (s1: #k1 + backups) and Máy 2 (s2: #s2 dedicated, else #k1/backups)."""
+    ks = key_states or {}
+
+    def _eval(preferred_slots: list[str], fallback_slots: list[str]) -> dict[str, Any]:
+        ordered = [s for s in preferred_slots + fallback_slots if s in ks]
+        if not ordered:
+            return {"available": False, "state": "unconfigured", "slot": "", "dedicated": False}
+        for s in ordered:
+            if str((ks[s] or {}).get("state") or "") == "available":
+                return {
+                    "available": True,
+                    "state": "available",
+                    "slot": s,
+                    "key_fp": str((ks[s] or {}).get("key_fp") or ""),
+                    "dedicated": s == "gemini#s2",
+                }
+        primary = ks[ordered[0]] or {}
+        st = str(primary.get("state") or "configured_unverified")
+        # Extract earliest retry timestamp across this server's models if any
+        retry_vn = ""
+        for m in (primary.get("models") or {}).values():
+            if isinstance(m, dict) and m.get("retry_at_vn"):
+                retry_vn = str(m["retry_at_vn"])
+                break
+        return {
+            "available": False,
+            "state": st,
+            "slot": ordered[0],
+            "key_fp": str(primary.get("key_fp") or ""),
+            "retry_at_vn": retry_vn,
+            "dedicated": ordered[0] == "gemini#s2",
+        }
+
+    backups = sorted(s for s in ks if s.startswith("gemini#k") and s != "gemini#k1")
+    return {
+        "s1": _eval(["gemini#k1"], backups),
+        "s2": _eval(["gemini#s2"], backups + ["gemini#k1"]),
+    }
 
 
 class SharedQuotaCoordinator:
@@ -668,6 +735,47 @@ class SharedQuotaCoordinator:
             except Exception:
                 continue
 
+    def prune_stale_slots(self, active_slots: set[str]) -> list[str]:
+        """Remove unconfigured/retired slot entries (e.g. deleted backup keys) from shared quota state."""
+        if not active_slots:
+            return []
+        if self.store is None:
+            provs = self._cache.get("providers") or {}
+            removed = [k for k in list(provs.keys()) if _key_slot_of(k) not in active_slots]
+            for k in removed:
+                provs.pop(k, None)
+            fps = self._cache.get("slot_fingerprints") or {}
+            for sk in [sk for sk in list(fps.keys()) if sk not in active_slots]:
+                fps.pop(sk, None)
+            return removed
+        now = float(self._clock())
+        for _ in range(3):
+            try:
+                cur, tok = self.store.read()
+                cur = cur if isinstance(cur, dict) else {}
+                provs = dict(cur.get("providers") or {})
+                slot_fps = dict(cur.get("slot_fingerprints") or {})
+                removed = [k for k in provs if _key_slot_of(k) not in active_slots]
+                removed_fps = [sk for sk in slot_fps if sk not in active_slots]
+                if not removed and not removed_fps:
+                    return []
+                clean_provs = {k: v for k, v in provs.items() if _key_slot_of(k) in active_slots}
+                clean_fps = {sk: fp for sk, fp in slot_fps.items() if sk in active_slots}
+                nxt = {
+                    "schema_version": 2,
+                    "version": int(cur.get("version") or 0) + 1,
+                    "updated_at": _vn_str(now),
+                    "slot_fingerprints": clean_fps,
+                    "providers": clean_provs,
+                }
+                self.store.cas_write(nxt, tok, message=f"Prune stale LLM slots: {', '.join(removed[:4])}")
+                self._cache = {"providers": clean_provs, "slot_fingerprints": clean_fps, "updated_at": nxt["updated_at"]}
+                self._last_sync = now
+                return removed or removed_fps
+            except Exception:
+                continue
+        return []
+
 
 # Never substitute a different model for production, even on retries or QA.
 PRODUCTION_MODEL = "gemini-3.5-flash-lite"
@@ -676,20 +784,60 @@ PRODUCTION_MODEL = "gemini-3.5-flash-lite"
 class FreeLLMRouter:
     """Zero-cost multi-provider router with stable key order, fingerprint-isolated state, and exact error diagnostics."""
 
-    def __init__(self, quota_store: SharedQuotaCoordinator | None = None, *, sleep_fn=time.sleep, clock=time.time) -> None:
+    def __init__(
+        self,
+        quota_store: SharedQuotaCoordinator | None = None,
+        *,
+        sleep_fn=time.sleep,
+        clock=time.time,
+        server_id: str | None = None,
+    ) -> None:
         _load_dotenv()
-        # Stable ordering: primary GEMINI_API_KEY stays #k1; independent backup slots 1..3 + legacy GEMINI_API_KEYS follow!
+        self.server_id = str(server_id if server_id is not None else os.environ.get("AKAME_SERVER_ID", "")).strip().lower()
+        # Isolated per-server primary keys:
+        # - Máy 1 (s1): GEMINI_API_KEY (#k1) primary, never consumes Máy 2's dedicated key
+        # - Máy 2 (s2): GEMINI_API_KEY_S2 (#s2) primary when set, followed by backups + GEMINI_API_KEY (#k1) fallback
+        # - Self-Heal / general (unset): probes both #k1 and #s2 plus backups cleanly
         self.disabled_gemini_slots = _load_disabled_gemini_slots()
+        if self.server_id == "s2":
+            gem_envs = (
+                "GEMINI_API_KEY_S2",
+                "GEMINI_BACKUP_KEY_1",
+                "GEMINI_BACKUP_KEY_2",
+                "GEMINI_BACKUP_KEY_3",
+                "GEMINI_API_KEYS",
+                "GEMINI_API_KEY",
+                "GOOGLE_API_KEY",
+            )
+        elif self.server_id == "s1":
+            gem_envs = (
+                "GEMINI_API_KEY",
+                "GEMINI_BACKUP_KEY_1",
+                "GEMINI_BACKUP_KEY_2",
+                "GEMINI_BACKUP_KEY_3",
+                "GEMINI_API_KEYS",
+                "GOOGLE_API_KEY",
+            )
+        else:
+            gem_envs = (
+                "GEMINI_API_KEY",
+                "GEMINI_API_KEY_S2",
+                "GEMINI_BACKUP_KEY_1",
+                "GEMINI_BACKUP_KEY_2",
+                "GEMINI_BACKUP_KEY_3",
+                "GEMINI_API_KEYS",
+                "GOOGLE_API_KEY",
+            )
         self.gemini_keys, gem_hyg = _split_keys_with_hygiene(
             "gemini",
-            "GEMINI_API_KEY",
-            "GEMINI_BACKUP_KEY_1",
-            "GEMINI_BACKUP_KEY_2",
-            "GEMINI_BACKUP_KEY_3",
-            "GEMINI_API_KEYS",
-            "GOOGLE_API_KEY",
+            *gem_envs,
             disabled_envs=self.disabled_gemini_slots,
         )
+        enabled_gem_hyg = [h for h in gem_hyg if h.get("enabled")]
+        self.gemini_key_slots: list[tuple[str, str]] = [
+            (str(h["slot"]).split("#", 1)[1] if "#" in str(h.get("slot") or "") else f"k{i+1}", k)
+            for i, (k, h) in enumerate(zip(self.gemini_keys, enabled_gem_hyg))
+        ]
         self.groq_keys, groq_hyg = _split_keys_with_hygiene("groq", "GROQ_API_KEY", "GROQ_API_KEYS")
         self.cerebras_keys, cer_hyg = _split_keys_with_hygiene("cerebras", "CEREBRAS_API_KEY", "CEREBRAS_API_KEYS")
         self.openrouter_keys, or_hyg = _split_keys_with_hygiene("openrouter", "OPENROUTER_API_KEY", "OPENROUTER_API_KEYS")
@@ -831,7 +979,14 @@ class FreeLLMRouter:
         except Exception as exc:
             return {"ok": False, "http_status": 0, "models": [], "error_code": type(exc).__name__}
 
-    def probe_health(self, *, live_probe: bool = True, need_vision: bool = True, diagnostics: bool = False) -> dict[str, Any]:
+    def probe_health(
+        self,
+        *,
+        live_probe: bool = True,
+        need_vision: bool = True,
+        diagnostics: bool = False,
+        probe_all_slots: bool = False,
+    ) -> dict[str, Any]:
         """Truthful per-key & per-model health probe using synthetic image + Vietnamese JSON.
 
         CRITICAL: A live 401/403 authentication/permission failure on a key is NEVER masked
@@ -914,7 +1069,7 @@ class FreeLLMRouter:
                 active_chain.append(entry)
 
         if not active_chain and cooldown_records:
-            return self._summarize_outage(
+            out_cd = self._summarize_outage(
                 st=st,
                 now=now,
                 cooldown_records=cooldown_records,
@@ -924,6 +1079,8 @@ class FreeLLMRouter:
                 key_states=key_states,
                 breakdown=breakdown,
             )
+            out_cd["server_readiness"] = _compute_server_readiness(out_cd.get("key_states") or key_states)
+            return out_cd
 
         if not live_probe:
             return {
@@ -960,37 +1117,47 @@ class FreeLLMRouter:
 
         live_errors: list[str] = []
         live_records: list[dict[str, Any]] = []
+        first_ok: tuple[str, str] | None = None
+        verified_slots: set[str] = set()
         for entry in primary + secondary + remaining:
             name = entry["name"]
             kfp = str(entry.get("key_fp") or "")
             slot = _key_slot_of(name)
+            if probe_all_slots and slot in verified_slots:
+                continue
             try:
                 if _probe_response(entry, need_vision):
-                    if need_vision:
+                    if need_vision and not self._verified_vision:
                         self._verified_vision = name
                     self.quota.record_success(name, key_fp=kfp)
                     model_states[name] = {"state": "available", "error_code": "none", "http_code": 200, "source": "live_probe"}
                     key_states[slot]["models"][name] = model_states[name]
                     key_states[slot]["state"] = "available"
-                    return {
-                        "state": "available",
-                        "configured": True,
-                        "available": True,
-                        "providers": st["providers"],
-                        "verified_provider": name,
-                        "verified_slot": slot,
-                        "key_hygiene": st["key_hygiene"],
-                        "key_states": key_states,
-                        "model_states": model_states,
-                        "error_breakdown": breakdown,
-                        "quota_scope": "",
-                        "retry_at_ts": 0.0,
-                        "retry_at_vn": "",
-                        "detail": (
-                            f"{name} đã đọc đúng ảnh thử và trả JSON tiếng Việt."
-                            if need_vision else f"{name} đã trả đúng JSON chữ."
-                        ),
-                    }
+                    verified_slots.add(slot)
+                    if first_ok is None:
+                        first_ok = (name, slot)
+                    if not probe_all_slots:
+                        return {
+                            "state": "available",
+                            "configured": True,
+                            "available": True,
+                            "providers": st["providers"],
+                            "verified_provider": name,
+                            "verified_slot": slot,
+                            "key_hygiene": st["key_hygiene"],
+                            "key_states": key_states,
+                            "model_states": model_states,
+                            "server_readiness": _compute_server_readiness(key_states),
+                            "error_breakdown": breakdown,
+                            "quota_scope": "",
+                            "retry_at_ts": 0.0,
+                            "retry_at_vn": "",
+                            "detail": (
+                                f"{name} đã đọc đúng ảnh thử và trả JSON tiếng Việt."
+                                if need_vision else f"{name} đã trả đúng JSON chữ."
+                            ),
+                        }
+                    continue
                 live_errors.append(f"{name} trả sai kết quả kiểm tra JSON")
                 breakdown["format_error"] = breakdown.get("format_error", 0) + 1
                 rec = {"name": name, "slot": slot, "key_fp": kfp, "state": "format_error", "error_code": "format_error", "http_code": 200, "reason_code": "WRONG_VISION_JSON", "until": 0.0}
@@ -1048,7 +1215,49 @@ class FreeLLMRouter:
                 model_states[name] = {"state": ec, "error_code": ec, "http_code": 0, "reason_code": err_name, "source": "live_probe"}
                 key_states[slot]["models"][name] = model_states[name]
 
-        return self._summarize_outage(
+        if first_ok is not None:
+            ok_name, ok_slot = first_ok
+            # Update final per-key states for any slots that did NOT succeed
+            for slot_id, ks in key_states.items():
+                if ks.get("state") == "available":
+                    continue
+                mods = list((ks.get("models") or {}).values())
+                if any(m.get("state") == "auth_error" for m in mods):
+                    ks["state"] = "auth_error"
+                elif any(m.get("state") == "permission_error" for m in mods):
+                    ks["state"] = "permission_error"
+                elif any(m.get("state") == "overloaded" for m in mods):
+                    ks["state"] = "overloaded"
+                elif any(m.get("state") == "quota_exhausted" for m in mods):
+                    ks["state"] = "quota_exhausted"
+                elif any(m.get("state") == "format_error" for m in mods):
+                    ks["state"] = "format_error"
+            ok_list = ", ".join(sorted(verified_slots))
+            detail = (
+                f"{ok_name} đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: {ok_list})."
+                if need_vision else f"{ok_name} đã trả đúng JSON chữ (khe sẵn sàng: {ok_list})."
+            )
+            if live_errors:
+                detail += " · Khe khác cần chú ý: " + "; ".join(live_errors[:2])
+            return {
+                "state": "available",
+                "configured": True,
+                "available": True,
+                "providers": st["providers"],
+                "verified_provider": ok_name,
+                "verified_slot": ok_slot,
+                "key_hygiene": st["key_hygiene"],
+                "key_states": key_states,
+                "model_states": model_states,
+                "server_readiness": _compute_server_readiness(key_states),
+                "error_breakdown": breakdown,
+                "quota_scope": "",
+                "retry_at_ts": 0.0,
+                "retry_at_vn": "",
+                "detail": detail,
+            }
+
+        outage = self._summarize_outage(
             st=st,
             now=now,
             cooldown_records=cooldown_records,
@@ -1058,6 +1267,8 @@ class FreeLLMRouter:
             key_states=key_states,
             breakdown=breakdown,
         )
+        outage["server_readiness"] = _compute_server_readiness(outage.get("key_states") or key_states)
+        return outage
 
     def _summarize_outage(
         self,
@@ -1348,9 +1559,12 @@ class FreeLLMRouter:
         )
         if not need_vision:
             gemini_models.extend(["gemma-4-31b-it", "gemma-4-26b-a4b-it"])
+        key_slots = getattr(self, "gemini_key_slots", None)
+        if not key_slots or len(key_slots) != len(self.gemini_keys):
+            key_slots = [(f"k{idx+1}", k) for idx, k in enumerate(self.gemini_keys)]
         for m in gemini_models:
-            for idx, k in enumerate(self.gemini_keys):
-                name = f"gemini:{m}#k{idx+1}"
+            for slot_tag, k in key_slots:
+                name = f"gemini:{m}#{slot_tag}"
                 if name not in self._dead_providers:
                     chain.append({
                         "name": name,
@@ -1683,7 +1897,8 @@ class FreeLLMRouter:
                 prompt, system=system, images=images, want_json=True, high_iq=high_iq, expect_dict=expect_dict
             )
         except LLMUnavailableError as exc:
-            if exc.state != "format_error" or set(exc.error_breakdown) != {"format_error"}:
+            if (exc.state != "format_error"
+                    or not set(exc.error_breakdown).issubset({"format_error", "overloaded_503", "overloaded"})):
                 raise
         # A malformed production reply is not quota exhaustion. Ask once for
         # fresh valid JSON, preserving the model, full prompt and every image.

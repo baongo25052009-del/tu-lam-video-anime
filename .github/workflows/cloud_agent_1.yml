@@ -70,7 +70,7 @@ jobs:
           from checkpoint_utils import EDIT_VERSION, build_cache_keys, urls_digest
 
           mode = (os.environ.get("IN_MODE") or "manual").strip().lower()
-          if mode not in ("manual", "auto_pick", "check_new_eps"):
+          if mode not in ("manual", "auto_pick", "check_new_eps", "remake"):
               mode = "manual"
           anime = (os.environ.get("IN_ANIME") or "").strip()
           ep_s = (os.environ.get("IN_EP_START") or "1").strip()
@@ -185,6 +185,7 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
           HF_HUB_DISABLE_PROGRESS_BARS: "1"
+          AKAME_SERVER_ID: "s1"
           AKAME_RESTORED_KEY: ${{ steps.restore_v2.outputs.cache-matched-key }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

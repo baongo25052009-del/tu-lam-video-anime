@@ -69,6 +69,7 @@ jobs:
           IN_URLS: ${{ github.event.inputs.urls }}
           IN_UPLOAD: ${{ github.event.inputs.auto_upload }}
           IN_PUB_MODE: ${{ github.event.inputs.publish_mode }}
+          IN_RESUME: ${{ github.event.inputs.resume }}
         run: |
           python3 - <<'PY'
           import datetime, json, os, pathlib
@@ -114,9 +115,11 @@ jobs:
               }
           else:
               from anime_finder import find_new_episode_batch
-              from self_heal import _GitHubClient, cron_skip_details
+              from self_heal import _GitHubClient, cron_skip_details, plan_schedule_resume
 
               heal_state = None
+              s2_cur_status = None
+              aq_cur = None
               if ev == "schedule":
                   gh = _GitHubClient(os.environ.get("GITHUB_REPOSITORY", ""), os.environ.get("GITHUB_TOKEN", ""))
                   if gh.enabled:
@@ -124,6 +127,14 @@ jobs:
                           heal_state, _ = gh.read_json("heal_status.json")
                       except Exception:
                           heal_state = None
+                      try:
+                          s2_cur_status, _ = gh.read_json("s2_status.json")
+                      except Exception:
+                          s2_cur_status = None
+                      try:
+                          aq_cur, _ = gh.read_json("active_queue.json")
+                      except Exception:
+                          aq_cur = None
 
               tr_p = pathlib.Path("tracked_series.json")
               tracked = json.loads(tr_p.read_text(encoding="utf-8")) if tr_p.exists() else []
@@ -142,69 +153,80 @@ jobs:
                   "urls": "",
                   "auto_upload": check_pub != "preview",
                   "publish_mode": check_pub,
+                  "resume": False,
                   "reason": "Chưa có tập mới và chế độ tự chọn đang chờ.",
               }
 
-              # Never block tracked series solely due to prior warnings (P0 policy).
-              # Keep 24h anti-loop protection PER ANIME on schedule, and advance to next eligible candidate
-              # so a single cooled-down anime (e.g. Firefly Wedding 4 errors/24h) never stalls the whole queue!
-              should_check_new = (mode == "check_new_eps") or (auto_upload_cfg and cfg.get("auto_follow_new_eps", True))
-              if should_check_new:
-                  for entry in tracked:
-                      if not entry.get("auto_follow", True) or entry.get("series_full"):
-                          continue
-                      if ev == "schedule" and heal_state:
-                          cinfo = cron_skip_details(heal_state, str(entry.get("anime") or ""))
-                          if cinfo["skip"]:
-                              skipped_notes.append(cinfo["reason"])
-                              print(f"[CRON_SKIP_CANDIDATE] {cinfo['reason']} -> chuyển sang ứng viên kế tiếp.", flush=True)
+              # Protect unfinished paused/waiting jobs on Máy 2: NEVER let 6h cron overwrite s2_status.json with another anime!
+              paused_plan = (
+                  plan_schedule_resume(s2_cur_status, active_queue=aq_cur, heal_state=heal_state, server_id="s2")
+                  if ev == "schedule" else None
+              )
+              if paused_plan is not None:
+                  out.update(paused_plan)
+                  print(f"[CRON_PAUSED_GUARD] {paused_plan['reason']}", flush=True)
+              else:
+                  # Never block tracked series solely due to prior warnings (P0 policy).
+                  # Keep 24h anti-loop protection PER ANIME on schedule, and advance to next eligible candidate
+                  # so a single cooled-down anime (e.g. Firefly Wedding 4 errors/24h) never stalls the whole queue!
+                  should_check_new = (mode == "check_new_eps") or (auto_upload_cfg and cfg.get("auto_follow_new_eps", True))
+                  if should_check_new:
+                      for entry in tracked:
+                          if not entry.get("auto_follow", True) or entry.get("series_full"):
                               continue
-                      try:
-                          batch = find_new_episode_batch(entry, max_batch=(ep_cnt if ep_cnt > 0 else 24))
-                      except Exception:
-                          batch = None
-                      if batch:
-                          tr_p.write_text(json.dumps(tracked, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-                          out.update({
-                              "should_run": True,
-                              "anime": batch["anime"],
-                              "ep_start": str(batch["ep_start"]),
-                              "ep_end": str(batch["ep_end"]),
-                              "reason": f"Có tập mới cho {batch['anime']}: tập {batch['ep_start']}–{batch['ep_end']} ({check_pub})",
-                          })
-                          break
-
-              if not out["should_run"] and mode != "check_new_eps" and cfg.get("auto_pick_mode", False):
-                  if not auto_upload_cfg:
-                      out["reason"] = "Đã tắt tự đăng. Bấm Kiểm tra tập mới hoặc Chọn tập để dựng bản xem trước."
-                  elif cadence == 0:
-                      out["reason"] = "Lịch tự chạy theo ngày đang TẮT (cadence_days=0)."
-                  else:
-                      today_vn = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).date()
-                      last_str = str(cfg.get("last_auto_date") or "").strip()
-                      due = True
-                      if last_str:
+                          if ev == "schedule" and heal_state:
+                              cinfo = cron_skip_details(heal_state, str(entry.get("anime") or ""))
+                              if cinfo["skip"]:
+                                  skipped_notes.append(cinfo["reason"])
+                                  print(f"[CRON_SKIP_CANDIDATE] {cinfo['reason']} -> chuyển sang ứng viên kế tiếp.", flush=True)
+                                  continue
                           try:
-                              last_d = datetime.date.fromisoformat(last_str)
-                              diff = (today_vn - last_d).days
-                              if diff < cadence:
-                                  due = False
-                                  out["reason"] = f"Chưa tới lịch {cadence} ngày/lần (mới chạy {last_str}, còn {cadence - diff} ngày)."
+                              batch = find_new_episode_batch(entry, max_batch=(ep_cnt if ep_cnt > 0 else 24))
                           except Exception:
-                              pass
-                      if due:
-                          out.update({
-                              "should_run": True,
-                              "anime": "",
-                              "ep_start": "1",
-                              "ep_end": str(ep_cnt),
-                              "publish_mode": "private",
-                              "auto_upload": True,
-                              "reason": f"Tới lịch tự động ({cadence} ngày/lần) — tự chọn phim & đăng test riêng tư.",
-                          })
-              if not out["should_run"] and skipped_notes:
-                  out["reason"] = " | ".join(skipped_notes[:2])
+                              batch = None
+                          if batch:
+                              tr_p.write_text(json.dumps(tracked, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                              out.update({
+                                  "should_run": True,
+                                  "anime": batch["anime"],
+                                  "ep_start": str(batch["ep_start"]),
+                                  "ep_end": str(batch["ep_end"]),
+                                  "reason": f"Có tập mới cho {batch['anime']}: tập {batch['ep_start']}–{batch['ep_end']} ({check_pub})",
+                              })
+                              break
 
+                  if not out["should_run"] and mode != "check_new_eps" and cfg.get("auto_pick_mode", False):
+                      if not auto_upload_cfg:
+                          out["reason"] = "Đã tắt tự đăng. Bấm Kiểm tra tập mới hoặc Chọn tập để dựng bản xem trước."
+                      elif cadence == 0:
+                          out["reason"] = "Lịch tự chạy theo ngày đang TẮT (cadence_days=0)."
+                      else:
+                          today_vn = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).date()
+                          last_str = str(cfg.get("last_auto_date") or "").strip()
+                          due = True
+                          if last_str:
+                              try:
+                                  last_d = datetime.date.fromisoformat(last_str)
+                                  diff = (today_vn - last_d).days
+                                  if diff < cadence:
+                                      due = False
+                                      out["reason"] = f"Chưa tới lịch {cadence} ngày/lần (mới chạy {last_str}, còn {cadence - diff} ngày)."
+                              except Exception:
+                                  pass
+                          if due:
+                              out.update({
+                                  "should_run": True,
+                                  "anime": "",
+                                  "ep_start": "1",
+                                  "ep_end": str(ep_cnt),
+                                  "publish_mode": "private",
+                                  "auto_upload": True,
+                                  "reason": f"Tới lịch tự động ({cadence} ngày/lần) — tự chọn phim & đăng test riêng tư.",
+                              })
+                  if not out["should_run"] and skipped_notes:
+                      out["reason"] = " | ".join(skipped_notes[:2])
+
+          eff_resume = (os.environ.get("IN_RESUME") or "").strip().lower() == "true" or bool(out.get("resume"))
           source_mode = "links" if out["urls"] else "search"
           u_sha = urls_digest(out["urls"])
           keys = build_cache_keys(
@@ -219,6 +241,7 @@ jobs:
           )
           safe_log = {k: v for k, v in out.items() if k != "urls"}
           safe_log["urls_count"] = len([ln for ln in out["urls"].splitlines() if ln.strip()])
+          safe_log["resume"] = eff_resume
           print("GATE_DECISION:", json.dumps(safe_log, ensure_ascii=False))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"should_run={'true' if out['should_run'] else 'false'}\n")
@@ -228,6 +251,7 @@ jobs:
               fh.write(f"ep_end={out['ep_end']}\n")
               fh.write(f"auto_upload={'true' if out['auto_upload'] else 'false'}\n")
               fh.write(f"publish_mode={out['publish_mode']}\n")
+              fh.write(f"resume={'true' if eff_resume else 'false'}\n")
               fh.write(f"reason={out['reason'].replace(chr(10), ' ')}\n")
               fh.write(f"cache_prefix={keys['cache_prefix']}\n")
               fh.write(f"cache_range_prefix={keys['cache_range_prefix']}\n")
@@ -308,7 +332,7 @@ jobs:
 
       - name: Khôi phục điểm dừng v2 thống nhất (tập hoàn chỉnh, cùng path save/restore)
         id: restore_v2
-        if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && github.event.inputs.resume == 'true' && steps.gate.outputs.cache_prefix != ''
+        if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && steps.gate.outputs.resume == 'true' && steps.gate.outputs.cache_prefix != ''
         uses: actions/cache/restore@v6
         with:
           path: /tmp/akame_cloud2_ckpt
@@ -319,7 +343,7 @@ jobs:
 
       - name: Khôi phục bản nháp cục bộ tách biệt (ASR/phân tích/lời kể, không ghi đè tập hoàn chỉnh)
         id: restore_draft
-        if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && github.event.inputs.resume == 'true' && steps.gate.outputs.draft_cache_prefix != ''
+        if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && steps.gate.outputs.resume == 'true' && steps.gate.outputs.draft_cache_prefix != ''
         uses: actions/cache/restore@v6
         with:
           path: /tmp/akame_cloud2_draft
@@ -330,7 +354,7 @@ jobs:
 
       - name: Khôi phục chỉ đọc cache cũ để chuyển đổi an toàn (nếu chưa có v2)
         id: restore_legacy
-        if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && github.event.inputs.resume == 'true' && steps.restore_v2.outputs.cache-hit != 'true' && steps.gate.outputs.legacy_cache_prefix != ''
+        if: steps.gate.outputs.should_run == 'true' && steps.preflight.outputs.skip_cron != 'true' && steps.gate.outputs.resume == 'true' && steps.restore_v2.outputs.cache-hit != 'true' && steps.gate.outputs.legacy_cache_prefix != ''
         uses: actions/cache/restore@v6
         with:
           path: /tmp/akame_cloud2_work
@@ -344,8 +368,10 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
           HF_HUB_DISABLE_PROGRESS_BARS: "1"
+          AKAME_SERVER_ID: "s2"
           AKAME_RESTORED_KEY: ${{ steps.restore_v2.outputs.cache-matched-key }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY_S2: ${{ secrets.GEMINI_API_KEY_S2 }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_BACKUP_KEY_1: ${{ secrets.GEMINI_BACKUP_KEY_1 }}
           GEMINI_BACKUP_KEY_2: ${{ secrets.GEMINI_BACKUP_KEY_2 }}

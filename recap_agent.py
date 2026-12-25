@@ -359,12 +359,25 @@ def build_accurate_sheet(video_path: Path, out_dir: Path, step_sec: int = 15) ->
     frames: list[tuple[int, Path]] = []
     for s in stamps:
         p = tmp / f"s_{s:05d}.jpg"
-        if not p.exists():
-            subprocess.run(
-                ["ffmpeg", "-y", "-v", "error", "-ss", str(s), "-i", str(video_path), "-frames:v", "1", "-vf", "scale=320:180", "-q:v", "4", str(p)],
-                check=True,
-            )
-        frames.append((s, p))
+        if not (p.is_file() and p.stat().st_size > 0):
+            p.unlink(missing_ok=True)
+            # Fast seek first; on MKV/AV1 tail frames where audio > video, ffmpeg can exit 0 without writing!
+            for seek_t, post_seek in ((s, False), (max(0, s - 2), False), (max(0, s - 5), False), (max(0, s - 1), True)):
+                cmd = (
+                    ["ffmpeg", "-y", "-v", "error", "-i", str(video_path), "-ss", str(seek_t), "-frames:v", "1", "-vf", "scale=320:180", "-q:v", "4", str(p)]
+                    if post_seek
+                    else ["ffmpeg", "-y", "-v", "error", "-ss", str(seek_t), "-i", str(video_path), "-frames:v", "1", "-vf", "scale=320:180", "-q:v", "4", str(p)]
+                )
+                subprocess.run(cmd, check=False)
+                if p.is_file() and p.stat().st_size > 0:
+                    break
+                p.unlink(missing_ok=True)
+        if p.is_file() and p.stat().st_size > 0:
+            frames.append((s, p))
+        else:
+            print(f"[SHEET_WARN] Bỏ qua khung hình cuối không đọc được tại {s}s ({video_path.name}).", flush=True)
+    if not frames:
+        raise RuntimeError(f"Không trích xuất được khung hình nào từ {video_path.name} (tệp video có thể lỗi giải mã).")
 
     font = ImageFont.load_default()
     sheets: list[Path] = []
@@ -926,11 +939,13 @@ def generate_episode_storyboard(
 
     data: dict[str, Any] | None = None
     provider = "draft_resume"
+    loaded_from_draft = False
     if draft_path.is_file():
         try:
             loaded_draft = json.loads(draft_path.read_text(encoding="utf-8"))
             if isinstance(loaded_draft, dict) and len(loaded_draft.get("beats") or []) >= 10:
                 data = _normalize_storyboard(loaded_draft, require_intro=is_opening_ep)
+                loaded_from_draft = True
                 print(f"[LLM_SB ep{ep_num:02d}] Khôi phục bản nháp lời kể đang dở ({len(data['beats'])} beat) từ mốc lưu!", flush=True)
         except Exception:
             data = None
@@ -952,11 +967,19 @@ def generate_episode_storyboard(
         errs = validate_storyboard(data, dur, blackouts, require_intro=is_opening_ep)
         if not errs:
             break
+        cur_beats = len(data.get("beats") or [])
+        cur_words = sum(len((b.get("text") or "").split()) for b in (data.get("beats") or []))
         print(f"[SB_REPAIR ep{ep_num:02d} try {attempt+1}] Fixing {len(errs)} issues: {errs[:3]}", flush=True)
+        split_hint = (
+            f"Hiện chỉ có {cur_beats} đoạn — BẮT BUỘC chia thêm thành 22–28 đoạn ngắn (mỗi đoạn 48–68 từ, "
+            f"tổng 1,220–1,480 từ), tách rõ từng tình huống theo mốc giây trong thoại gốc thay vì gộp nhiều cảnh. "
+            if cur_beats < 18
+            else f"Viết trung bình {min(76, max(45, round(1320 / max(1, cur_beats))))} từ mỗi đoạn (tối đa 85 từ/đoạn). "
+        )
         fix_prompt = (
             f"Storyboard vừa viết vi phạm các lỗi sau:\n- " + "\n- ".join(errs[:20])
-            + f"\n\nKhoảng OP/ED cần loại: {bl_str}. Mục tiêu gọn 5–6 phút (26–32 beat, tổng 1,220–1,480 từ). "
-            + f"Viết trung bình {round(1320 / max(1,len(data['beats'])))} từ mỗi đoạn. Đếm lại trước khi gửi. "
+            + f"\n\nKhoảng OP/ED cần loại: {bl_str}. Mục tiêu gọn 5–6 phút (22–32 beat, tổng 1,220–1,480 từ). "
+            + split_hint + "Đếm lại trước khi gửi. "
             + ("Giữ is_intro=true CHỈ ở Beat 1 và Beat 2. " if is_opening_ep else "XÓA SẠCH mọi is_intro=true trên tất cả các beat. ")
             + "Cấm câu nói với khán giả ('Vâng… anh em ạ') và cấm đùa cắt ngang đoạn cao trào. "
             + f"Thoại gốc để đối chiếu, không thêm sự việc ngoài nguồn.\n{sub_lines}\n"
@@ -965,13 +988,51 @@ def generate_episode_storyboard(
         )
         raw_fixed, provider = router.generate_json(fix_prompt, system=STORYBOARD_SYSTEM, images=img_sample, high_iq=True)
         candidate = _normalize_storyboard(raw_fixed, require_intro=is_opening_ep)
-        if len(candidate.get("beats") or []) >= max(10, len(data.get("beats") or []) - 6):
-            data = candidate
+        cand_beats = len(candidate.get("beats") or [])
+        cand_words = sum(len((b.get("text") or "").split()) for b in (candidate.get("beats") or []))
+        if cand_beats >= max(10, cur_beats - 6):
+            _sanitize_storyboard_clips(candidate, dur, blackouts=blackouts, require_intro=is_opening_ep)
+            cand_errs = validate_storyboard(candidate, dur, blackouts, require_intro=is_opening_ep)
+            improved = (
+                len(cand_errs) <= len(errs)
+                or (cur_beats < 18 and cand_beats > cur_beats and cand_words >= cur_words)
+                or (cur_words < 1000 and cand_words > cur_words and cand_words <= 1750)
+            )
+            if improved:
+                data = candidate
+                _save_storyboard(draft_path, data)
+            else:
+                print(
+                    f"[SB_REPAIR_SKIP ep{ep_num:02d}] cand={cand_beats} beat/{cand_words} từ/{len(cand_errs)} lỗi "
+                    f"không tốt hơn hiện tại={cur_beats} beat/{cur_words} từ/{len(errs)} lỗi.",
+                    flush=True,
+                )
+        else:
+            print(
+                f"[SB_REPAIR_SKIP ep{ep_num:02d}] cand chỉ có {cand_beats} beat (< {max(10, cur_beats - 6)}).",
+                flush=True,
+            )
+
+    # Escape corrupted short restored draft (e.g. 15-beat draft stuck in retry loop across runs)
+    cur_beats = len(data.get("beats") or [])
+    cur_words = sum(len((b.get("text") or "").split()) for b in (data.get("beats") or []))
+    if loaded_from_draft and cur_beats < 18 and cur_words < 950:
+        print(
+            f"[LLM_SB ep{ep_num:02d}] Bản nháp khôi phục quá ngắn ({cur_beats} beat, {cur_words} từ) -> viết lại tươi 1 lần.",
+            flush=True,
+        )
+        raw_fresh, provider = router.generate_json(prompt, system=STORYBOARD_SYSTEM, images=img_sample, high_iq=True)
+        fresh = _normalize_storyboard(raw_fresh, require_intro=is_opening_ep)
+        fresh_beats = len(fresh.get("beats") or [])
+        fresh_words = sum(len((b.get("text") or "").split()) for b in (fresh.get("beats") or []))
+        if fresh_beats > cur_beats or (fresh_beats >= 18 and fresh_words > cur_words):
+            data = fresh
             _save_storyboard(draft_path, data)
+            print(f"[LLM_SB ep{ep_num:02d}] Bản viết mới thay thế nháp ngắn: {fresh_beats} beat, {fresh_words} từ.", flush=True)
 
     _sanitize_storyboard_clips(data, dur, blackouts=blackouts, require_intro=is_opening_ep)
     _require_story(data)
-    _ensure_story_length(router, data, sub_lines, img_sample)
+    _ensure_story_length(router, data, sub_lines, img_sample, draft_path=draft_path)
     final_errs = validate_storyboard(data, dur, blackouts, require_intro=is_opening_ep)
     if final_errs:
         beats_now = data.get("beats") or []
@@ -991,33 +1052,152 @@ def generate_episode_storyboard(
     return data
 
 
-def _ensure_story_length(router, data, sub_lines, images):
+def _strict_edit_id(val: Any) -> int | None:
+    if type(val) is int:
+        return val
+    if isinstance(val, str) and val.strip().isdigit():
+        return int(val.strip())
+    return None
+
+
+def _split_wide_beats_layout(beats: list[dict[str, Any]], target_count: int = 22) -> list[dict[str, Any]]:
+    """Split widest non-intro beats chronologically into two valid clip spans so <18-beat drafts can reach 1220+ words at <=85 words/beat."""
+    out = [dict(b, clips=[dict(c) for c in (b.get("clips") or [])]) for b in beats]
+    while len(out) < target_count:
+        best_idx = -1
+        best_span = 0.0
+        for i, b in enumerate(out):
+            if b.get("is_intro") or b.get("flashback"):
+                continue
+            clips = b.get("clips") or []
+            span = sum(max(0.0, float(c["end"]) - float(c["start"])) for c in clips)
+            if span >= 26.0 and span > best_span:
+                best_span = span
+                best_idx = i
+        if best_idx < 0:
+            break
+        b = out[best_idx]
+        clips = sorted(b.get("clips") or [], key=lambda c: float(c["start"]))
+        if len(clips) >= 2:
+            mid = len(clips) // 2
+            left_clips, right_clips = clips[:mid], clips[mid:]
+        else:
+            cs, ce = float(clips[0]["start"]), float(clips[0]["end"])
+            mid_t = round((cs + ce) / 2.0, 2)
+            left_clips = [{"start": cs, "end": round(mid_t - 0.1, 2)}]
+            right_clips = [{"start": round(mid_t + 0.1, 2), "end": ce}]
+        first = {**b, "clips": left_clips}
+        second = {k: v for k, v in b.items() if k not in ("is_intro", "flashback")}
+        second["clips"] = right_clips
+        second["text"] = b.get("text", "")
+        out[best_idx:best_idx + 1] = [first, second]
+    for idx, b in enumerate(out, 1):
+        b["id"] = idx
+    return out
+
+
+def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | None = None):
     """Repair only narration, without regenerating shot ranges, IDs or character metadata."""
     beats = data["beats"]
     total = sum(len(b["text"].split()) for b in beats)
     if total >= 1000:
         return
-    rows = [dict(id=i, text=b["text"], clips=b["clips"]) for i, b in enumerate(beats, 1)]
+    # Avoid impossible math (e.g. 15 beats * 85 max words vs 1320 target -> avg 88 > 85!)
+    work_beats = _split_wide_beats_layout(beats, target_count=22) if len(beats) < 18 else beats
+    rows = [dict(id=i, text=b["text"], clips=b["clips"]) for i, b in enumerate(work_beats, 1)]
+    per_beat = min(76, max(45, round(1300 / max(1, len(rows)))))
+    split_note = (
+        f"Đã chia thành {len(rows)} khoảng giây liên tiếp để mỗi đoạn gọn và đủ chi tiết. "
+        "Mỗi đoạn kể đúng diễn biến trong khoảng clips của chính nó, KHÔNG lặp ý đoạn liền kề. "
+        if len(work_beats) > len(beats)
+        else ""
+    )
     prompt = (
-        f"Lời kể chỉ có {total} từ. Viết lại theo đúng thứ tự, tổng 1220–1480 từ, trung bình "
-        f"{round(1320/max(1,len(rows)))} từ mỗi đoạn, tối đa 85. Chỉ bổ sung hành động, nguyên nhân, "
+        f"Lời kể chỉ có {total} từ. {split_note}Viết lại theo đúng thứ tự, tổng 1220–1480 từ, trung bình "
+        f"{per_beat} từ mỗi đoạn, tối đa 85 từ mỗi đoạn. Chỉ bổ sung hành động, nguyên nhân, "
         "phản ứng và hệ quả có trong ảnh hoặc thoại của đúng khoảng giây. Không lặp, không bình phẩm, "
         "không bịa. Thiếu căn cứ thì giữ câu cũ. Mỗi id đúng một lần. Chỉ trả JSON "
         '{"edits":[{"id":1,"text":"..."}]}\n' + json.dumps(rows, ensure_ascii=False) + "\n" + sub_lines)
     result, _ = router.generate_json(prompt, system=STORY_RULES, images=images, high_iq=True)
     edits = result.get("edits") if isinstance(result, dict) else None
-    if isinstance(edits, list) and len(edits) == len(rows) and all(
-            isinstance(e, dict) and type(e.get("id")) is int and e["id"] == i
-            and isinstance(e.get("text"), str) for i, e in enumerate(edits, 1)):
+    valid_shape = (
+        isinstance(edits, list)
+        and len(edits) == len(rows)
+        and all(
+            isinstance(e, dict) and _strict_edit_id(e.get("id")) == i and isinstance(e.get("text"), str)
+            for i, e in enumerate(edits, 1)
+        )
+    )
+    if valid_shape:
         texts = [_soften_sensitive_vi(" ".join(e["text"].split())) for e in edits]
-        updated = [dict(b, text=t) for b, t in zip(beats, texts)]
-        if (1000 <= sum(len(t.split()) for t in texts) <= 1750
-                and len(set(texts)) == len(texts) and all(1 <= len(t.split()) <= 85 for t in texts)
-                and not _voice_flags(dict(data, beats=updated))):
+        updated = [dict(b, text=t) for b, t in zip(work_beats, texts)]
+        new_total = sum(len(t.split()) for t in texts)
+        max_w = max((len(t.split()) for t in texts), default=0)
+        uniq_ok = len(set(texts)) == len(texts)
+        v_flags = _voice_flags(dict(data, beats=updated))
+        if 1000 <= new_total <= 1750 and uniq_ok and 1 <= min(len(t.split()) for t in texts) and max_w <= 85 and not v_flags:
             data["beats"] = updated
+            if draft_path is not None:
+                _save_storyboard(draft_path, data)
             return
+        # Save genuine partial progress and run ONE tiny targeted micro-pass if within 160 words of 1000
+        if uniq_ok and max_w <= 85 and not v_flags and total < new_total < 1000:
+            if draft_path is not None:
+                _save_storyboard(draft_path, dict(data, beats=updated))
+            if new_total >= 840 and len(updated) >= 18:
+                need = max(60, 1120 - new_total)
+                short_idxs = sorted(
+                    range(len(updated)),
+                    key=lambda idx: len(updated[idx]["text"].split()),
+                )[:6]
+                short_rows = [
+                    dict(id=idx + 1, text=updated[idx]["text"], clips=updated[idx]["clips"])
+                    for idx in short_idxs
+                ]
+                micro_prompt = (
+                    f"Toàn tập đang có {new_total} từ (cần thêm khoảng {need} từ để đạt 1100–1350 từ). "
+                    f"Chỉ mở rộng {len(short_rows)} đoạn ngắn sau đây (mỗi đoạn lên 60–80 từ, tối đa 85 từ) "
+                    "bằng hành động, biểu cảm và hệ quả thật trong ảnh/thoại của đúng khoảng clips. "
+                    "Không lặp đoạn khác, không bình phẩm, không bịa. Chỉ trả JSON "
+                    '{"edits":[{"id":...,"text":"..."}]}\n'
+                    + json.dumps(short_rows, ensure_ascii=False) + "\n" + sub_lines
+                )
+                m_res, _ = router.generate_json(micro_prompt, system=STORY_RULES, images=images, high_iq=True)
+                m_edits = m_res.get("edits") if isinstance(m_res, dict) else None
+                want_ids = {idx + 1 for idx in short_idxs}
+                if isinstance(m_edits, list):
+                    patched = list(updated)
+                    applied = 0
+                    for me in m_edits:
+                        if not isinstance(me, dict) or not isinstance(me.get("text"), str):
+                            continue
+                        mid = _strict_edit_id(me.get("id"))
+                        if mid in want_ids:
+                            nt = _soften_sensitive_vi(" ".join(me["text"].split()))
+                            if nt and 1 <= len(nt.split()) <= 85:
+                                patched[mid - 1] = dict(patched[mid - 1], text=nt)
+                                applied += 1
+                    p_texts = [b["text"] for b in patched]
+                    p_total = sum(len(t.split()) for t in p_texts)
+                    if (applied > 0 and 1000 <= p_total <= 1750
+                            and len(set(p_texts)) == len(p_texts)
+                            and not _voice_flags(dict(data, beats=patched))):
+                        data["beats"] = patched
+                        if draft_path is not None:
+                            _save_storyboard(draft_path, data)
+                        return
+                    print(f"[SB_LEN_MICRO_REJECT] applied={applied} total={p_total}", flush=True)
+            total = new_total
+        print(
+            f"[SB_LEN_REJECT] total={new_total} max_w={max_w} uniq={uniq_ok} voice_flags={len(v_flags)} beats={len(updated)}",
+            flush=True,
+        )
+    else:
+        got_n = len(edits) if isinstance(edits, list) else type(edits).__name__
+        print(f"[SB_LEN_REJECT] bad_shape got={got_n} want={len(rows)}", flush=True)
     raise LLMUnavailableError(f"Lời kể còn ngắn ({total} từ). Giữ nháp để viết tiếp trước khi dựng.",
                               state="unverified", retry_after_sec=300)
+
 
 
 def _save_storyboard(path, data):

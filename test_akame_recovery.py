@@ -1464,3 +1464,170 @@ class TransientRecoveryTests(unittest.TestCase):
                 d.mkdir(parents=True)
                 (d/"ep_metrics.json").write_text(json.dumps(dict(ep=ep, remake_of_marker=old)))
             self.assertEqual(agent._edition_episodes(root, [1, 2, 3, 4], "ref"), {1})
+
+
+class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
+    def test_dual_server_key_isolation_and_per_server_probe(self):
+        env_both = {
+            "GEMINI_API_KEY": "AQ.Ab8RN6PrimaryServer1Key_00000000000000000001",
+            "GEMINI_API_KEY_S2": "AQ.Ab8RN6DedicatedServer2Key_000000000000000002",
+            "GEMINI_BACKUP_KEY_1": "",
+            "GEMINI_BACKUP_KEY_2": "",
+            "GEMINI_BACKUP_KEY_3": "",
+            "GEMINI_API_KEYS": "",
+            "GOOGLE_API_KEY": "",
+            "GROQ_API_KEY": "",
+            "OPENROUTER_API_KEY": "",
+            "CEREBRAS_API_KEY": "",
+        }
+        with patch.dict(os.environ, env_both, clear=False):
+            r1 = llm.FreeLLMRouter(quota_store=llm.SharedQuotaCoordinator(store=None), server_id="s1")
+            r2 = llm.FreeLLMRouter(quota_store=llm.SharedQuotaCoordinator(store=None), server_id="s2")
+            rh = llm.FreeLLMRouter(quota_store=llm.SharedQuotaCoordinator(store=None), server_id="")
+            self.assertEqual([t for t, _ in r1.gemini_key_slots], ["k1"])
+            self.assertEqual([t for t, _ in r2.gemini_key_slots], ["s2", "k1"])
+            self.assertEqual([t for t, _ in rh.gemini_key_slots], ["k1", "s2"])
+
+            # Simulate Máy 1 (#k1) returning HTTP 503 while Máy 2 (#s2) passes vision JSON cleanly!
+            def fake_call(key, model, system, prompt, imgs, wj, timeout=120):
+                if key == env_both["GEMINI_API_KEY"]:
+                    raise urllib.error.HTTPError("https://api", 503, "Unavailable", {"Retry-After": "60"}, io.BytesIO(b'{"error":{"status":"UNAVAILABLE"}}'))
+                return '{"trái":"đỏ","phải":"đen"}'
+
+            with patch.object(rh, "_call_gemini", side_effect=fake_call), \
+                 patch.object(llm.random, "sample", return_value=["đỏ", "đen"]):
+                res = rh.probe_health(live_probe=True, need_vision=True, probe_all_slots=True)
+            self.assertTrue(res["available"])
+            self.assertFalse(res["server_readiness"]["s1"]["available"])
+            self.assertEqual(res["server_readiness"]["s1"]["state"], "overloaded")
+            self.assertTrue(res["server_readiness"]["s2"]["available"])
+            self.assertTrue(res["server_readiness"]["s2"]["dedicated"])
+            self.assertEqual(res["server_readiness"]["s2"]["slot"], "gemini#s2")
+
+            # Verify stale slot pruning cleans removed #k2 while preserving active #k1 & #s2
+            qc = llm.SharedQuotaCoordinator(store=None)
+            qc._cache["providers"] = {
+                "gemini:gemini-3.5-flash-lite#k1": {"state": "available"},
+                "gemini:gemini-3.5-flash-lite#k2": {"state": "auth_error"},
+                "gemini:gemini-3.5-flash-lite#s2": {"state": "available"},
+            }
+            removed = qc.prune_stale_slots({"gemini#k1", "gemini#s2"})
+            self.assertEqual(removed, ["gemini:gemini-3.5-flash-lite#k2"])
+            self.assertNotIn("gemini:gemini-3.5-flash-lite#k2", qc._cache["providers"])
+
+    def test_probe_response_accented_keys_and_color_normalization(self):
+        with patch.object(llm.random, "sample", return_value=["đỏ", "đen"]):
+            ok = llm._probe_response(
+                {"name": "gemini:test#k1", "fn": lambda s, p, i, j, t=15: '{"trái":"màu đỏ.","phải":"den"}'},
+                vision=True,
+            )
+            bad = llm._probe_response(
+                {"name": "gemini:test#k1", "fn": lambda s, p, i, j, t=15: '{"trai":"vàng","phai":"trắng"}'},
+                vision=True,
+            )
+        self.assertTrue(ok)
+        self.assertFalse(bad)
+
+    def test_ensure_story_length_splits_15_beats_and_runs_micro_pass_near_1000(self):
+        import recap_agent as ra
+        # Case 1: 15-beat 540-word draft (Chojo Ep 3 / Chitose Ep 9 repro) -> auto-splits wide clips to 22 beats
+        beats15 = [dict(text=" ".join(f"w{i}_{j}" for j in range(36)) + ".", clips=[dict(start=i*70+10, end=i*70+60)]) for i in range(15)]
+        data15 = dict(beats=beats15)
+        model1 = unittest.mock.Mock()
+        model1.generate_json.return_value = (
+            {"edits": [dict(id=str(i+1), text=" ".join(f"m{i}_{j}" for j in range(58)) + ".") for i in range(22)]},
+            "fixture",
+        )
+        ra._ensure_story_length(model1, data15, "thoại", [])
+        self.assertEqual(len(data15["beats"]), 22)
+        self.assertGreaterEqual(sum(len(b["text"].split()) for b in data15["beats"]), 1200)
+        self.assertNotIn("trung bình 88", model1.generate_json.call_args.args[0])
+
+        # Case 2: 20-beat draft expanding to 940 words -> micro-pass tops up 6 shortest beats past 1000!
+        beats20 = [dict(text=f"Câu ngắn {i}.", clips=[dict(start=i*50+10, end=i*50+40)]) for i in range(20)]
+        data20 = dict(beats=beats20)
+        first_edits = [dict(id=i+1, text=" ".join(f"a{i}_{j}" for j in range(47)) + ".") for i in range(20)]  # 940 words
+        micro_edits = [dict(id=i+1, text=" ".join(f"b{i}_{j}" for j in range(72)) + ".") for i in range(6)]    # +150 words -> 1090
+        model2 = unittest.mock.Mock()
+        model2.generate_json.side_effect = [({"edits": first_edits}, "fixture"), ({"edits": micro_edits}, "fixture")]
+        ra._ensure_story_length(model2, data20, "thoại", [])
+        self.assertGreaterEqual(sum(len(b["text"].split()) for b in data20["beats"]), 1050)
+        self.assertEqual(model2.generate_json.call_count, 2)
+
+    def test_build_accurate_sheet_skips_unreadable_eof_frame_without_filenotfound(self):
+        import recap_agent as ra
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            vid = td / "ep10.mkv"
+            vid.write_bytes(b"fake")
+            def fake_run(cmd, check=False):
+                out_p = Path(cmd[-1])
+                # Simulate Chitose #51679449168: tail frame at 1432s exits 0 without writing jpg!
+                if "s_01432.jpg" in out_p.name:
+                    return unittest.mock.Mock(returncode=0)
+                Image.new("RGB", (320, 180), (40, 80, 120)).save(out_p, "JPEG")
+                return unittest.mock.Mock(returncode=0)
+            with patch.object(ra, "probe_duration", return_value=1434.0), \
+                 patch.object(ra.subprocess, "run", side_effect=fake_run):
+                sheets = ra.build_accurate_sheet(vid, td / "sheets", step_sec=200)
+            self.assertTrue(len(sheets) >= 1 and all(p.is_file() for p in sheets))
+
+    def test_anime_finder_rejects_wrong_season_s02e10_for_season1(self):
+        import anime_finder as af
+        self.assertEqual(af._extract_expected_season("Chitose Is in the Ramune Bottle"), 1)
+        self.assertEqual(af._extract_expected_season("Black Clover Season 2"), 2)
+        self.assertFalse(af._matches_exact_episode(
+            "[Onalrie] Chitose-kun wa Ramune Bin no Naka - S02E10 [1080p WEBRip AV1].mkv", 10, expected_season=1
+        ))
+        self.assertTrue(af._matches_exact_episode(
+            "[SubsPlease] Chitose-kun wa Ramune Bin no Naka - 10 (1080p) [ABCDEF12].mkv", 10, expected_season=1
+        ))
+        self.assertTrue(af._matches_exact_episode(
+            "[SubsPlease] Black Clover - S02E10 (1080p).mkv", 10, expected_season=2
+        ))
+
+    def test_plan_schedule_resume_protects_paused_remake_and_resumes_normal_paused(self):
+        import self_heal
+        now = 1800000000.0
+        chojo_remake = {
+            "status": "waiting_llm",
+            "anime": "Super Psychic Policeman Chojo",
+            "selected_start": 1,
+            "selected_end": 12,
+            "completed_eps": 2,
+            "done_eps": [1, 2],
+            "publish_mode": "private",
+            "remake_of_marker": "orig_marker_123",
+            "retry_at_ts": now - 60,
+        }
+        p_rem = self_heal.plan_schedule_resume(chojo_remake, server_id="s2", now_ts=now)
+        self.assertIsNotNone(p_rem)
+        self.assertFalse(p_rem["should_run"])
+        self.assertIn("remake", p_rem["reason"].lower())
+
+        normal_paused = {
+            "status": "waiting_llm",
+            "anime": "Chitose Is in the Ramune Bottle",
+            "selected_start": 9,
+            "selected_end": 13,
+            "completed_eps": 1,
+            "done_eps": [9],
+            "publish_mode": "private",
+            "retry_at_ts": now - 60,
+        }
+        p_norm = self_heal.plan_schedule_resume(normal_paused, server_id="s2", now_ts=now)
+        self.assertIsNotNone(p_norm)
+        self.assertTrue(p_norm["should_run"])
+        self.assertTrue(p_norm["resume"])
+        self.assertEqual(p_norm["anime"], "Chitose Is in the Ramune Bottle")
+
+    def test_self_heal_frame_extract_classification_and_aq_redaction(self):
+        import self_heal
+        d = self_heal.classify_error("[Errno 2] No such file or directory: '/tmp/akame_cloud2_work/work/ep10/sheets/_frames/s_01432.jpg'")
+        self.assertEqual(d["code"], "frame_extract")
+        self.assertTrue(d["retryable"])
+        scrubbed = self_heal.redact_public("Key leaked: AQ.Ab8RN6FakeDummyTestKey_0000000000000000000000000")
+        self.assertNotIn("FakeDummy", scrubbed)
+        self.assertIn("[REDACTED]", scrubbed)
+

@@ -52,16 +52,23 @@ SERVER_SPECS = [
     {"id": "s2", "label": "Máy chủ 2 (x64)", "workflow": "auto_anime.yml", "status_file": "s2_status.json"},
 ]
 
-RETRYABLE_CLASSES = {"llm_429", "llm_503", "timeout", "transient"}
+RETRYABLE_CLASSES = {
+    "llm_429", "llm_503", "timeout", "transient",
+    "frame_extract", "storyboard_short", "download_stall", "disk_space", "process_killed",
+}
 MAX_RETRIES_12H = 2
+MAX_PAUSED_RESUMES_12H = 6
 MAX_REPAIR_ROUNDS_24H = 5
+MAX_PAUSED_ROUNDS_24H = 10
 MIN_RETRY_BACKOFF_SEC = 20 * 60
+MIN_PAUSED_BACKOFF_SEC = 3 * 60
 GHOST_GRACE_SEC = 300
 MAX_CRON_FAILS_24H = 3
 
 _SECRET_PATTERNS = [
     re.compile(r"gh[pousr]_[A-Za-z0-9_]{12,}"),
     re.compile(r"AIza[0-9A-Za-z_\-]{20,}"),
+    re.compile(r"AQ\.[0-9A-Za-z_\-]{20,}"),
     re.compile(r"hf_[A-Za-z0-9]{12,}"),
     re.compile(r"ya29\.[0-9A-Za-z_\-]{20,}"),
     re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._\-]{10,}"),
@@ -184,6 +191,24 @@ def classify_error(raw_err: str) -> dict[str, Any]:
             "retryable": False,
             "summary": "YouTube báo từ chối hoặc giới hạn lãnh thổ — kiểm tra trong Studio",
         }
+    if any(k in low_clean for k in ("no space left on device", "enospc", "ổ đĩa đầy")):
+        return {
+            "code": "disk_space",
+            "retryable": True,
+            "summary": "Đầy ổ đĩa tạm — Agent tự dọn /tmp và tiếp tục từ mốc lưu",
+        }
+    if any(k in low_clean for k in ("_frames/", "sheets/_frames", "trích xuất được khung hình", "no such file or directory")):
+        return {
+            "code": "frame_extract",
+            "retryable": True,
+            "summary": "Lỗi tách khung hình từ tệp nguồn (cuối tập hoặc codec) — tự thử lại từ mốc lưu",
+        }
+    if any(k in low_clean for k in ("lời kể còn ngắn", "chưa xác nhận hình cho cụm", "chưa xác minh được phản hồi ai")):
+        return {
+            "code": "storyboard_short",
+            "retryable": True,
+            "summary": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
+        }
     if any(k in low_clean for k in ("ghép lời với hình", "thiếu hình khớp", "scene_editor", "khung hình", "góc quay cùng sự kiện")):
         return {
             "code": "scene_match",
@@ -196,11 +221,23 @@ def classify_error(raw_err: str) -> dict[str, Any]:
             "retryable": False,
             "summary": "Lỗi kiểm tra âm thanh/giọng đọc (Audio QA)",
         }
+    if any(k in low_clean for k in ("aria2c lỗi", "bt-stop-timeout", "download timeout", "tải nguồn bị ngắt")):
+        return {
+            "code": "download_stall",
+            "retryable": True,
+            "summary": "Tải nguồn phim bị nghẽn tạm thời — tự thử lại",
+        }
     if any(k in low_clean for k in ("không tải được", "không tìm thấy", "seeders", "aria2", "thiếu nguồn")):
         return {
             "code": "source_missing",
             "retryable": False,
             "summary": "Chưa tìm hoặc tải đủ nguồn phim",
+        }
+    if any(k in low_clean for k in ("sigkill", "exit code 137", "out of memory", "oom")):
+        return {
+            "code": "process_killed",
+            "retryable": True,
+            "summary": "Tiến trình bị ngắt do RAM — tự tiếp tục từ mốc lưu",
         }
     if any(k in low_clean for k in (
         "timeout", "timed out", "connection reset", "connection aborted",
@@ -285,15 +322,26 @@ def check_youtube_health(timeout_s: int = 25) -> dict[str, Any]:
         return {"ok": False, "channel": "", "error": redact_public(str(exc)[:200])}
 
 
-def check_llm_health(live_probe: bool = True) -> dict[str, Any]:
+def check_llm_health(live_probe: bool = True, *, probe_all_slots: bool = True, prune_stale: bool = False) -> dict[str, Any]:
     """Check real LLM health — separates auth_error (401), permission_error (403), model_not_found (404),
     format_error, quota_exhausted (429 RPM/RPD), overloaded (503), unconfigured, configured_unverified, and available.
+    When probe_all_slots=True, verifies both Máy 1 (#k1) and Máy 2 (#s2) keys independently.
     """
     try:
         from llm_router import FreeLLMRouter
 
-        router = FreeLLMRouter()
-        probe = router.probe_health(live_probe=live_probe)
+        router = FreeLLMRouter(server_id="")
+        pruned_slots: list[str] = []
+        if prune_stale:
+            active_slots = {str(h.get("slot") or "") for h in (router.key_hygiene or []) if h.get("enabled") and h.get("slot")}
+            if active_slots:
+                try:
+                    pruned_slots = router.quota.prune_stale_slots(active_slots)
+                except Exception:
+                    pruned_slots = []
+        probe = router.probe_health(live_probe=live_probe, probe_all_slots=probe_all_slots)
+        if live_probe and str(probe.get("state") or "") == "format_error":
+            probe = router.probe_health(live_probe=live_probe, probe_all_slots=probe_all_slots)
         state = str(probe.get("state") or "configured_unverified")
         is_auth = state in ("auth_error", "permission_error")
         provs: list[str] = []
@@ -312,7 +360,9 @@ def check_llm_health(live_probe: bool = True) -> dict[str, Any]:
             "error_breakdown": dict(probe.get("error_breakdown") or {}),
             "key_states": dict(probe.get("key_states") or {}),
             "model_states": dict(probe.get("model_states") or {}),
+            "server_readiness": dict(probe.get("server_readiness") or {}),
             "key_hygiene": list(probe.get("key_hygiene") or []),
+            "pruned_slots": pruned_slots,
             "retry_at_ts": 0.0 if is_auth else float(probe.get("retry_at_ts") or 0.0),
             "retry_at_vn": "" if is_auth else str(probe.get("retry_at_vn") or ""),
             "detail": redact_public(str(probe.get("detail") or "")[:360]),
@@ -328,7 +378,9 @@ def check_llm_health(live_probe: bool = True) -> dict[str, Any]:
             "error_breakdown": {},
             "key_states": {},
             "model_states": {},
+            "server_readiness": {},
             "key_hygiene": [],
+            "pruned_slots": [],
             "retry_at_ts": 0.0,
             "retry_at_vn": "",
             "detail": redact_public(str(exc)[:160]),
@@ -529,33 +581,138 @@ def can_auto_retry(
     server_id: str,
     anime: str,
     now_ts: float | None = None,
-    min_backoff_sec: int = MIN_RETRY_BACKOFF_SEC,
+    min_backoff_sec: int | None = None,
+    *,
+    is_paused_resume: bool = False,
 ) -> tuple[bool, int]:
-    """Strictly cap auto-retries to MAX_RETRIES_12H per (server, anime) in 12h + backoff spacing + 24h global cap."""
+    """Strictly cap auto-retries per (server, anime) in 12h + backoff spacing + 24h global cap.
+
+    Hard error retries stay capped at MAX_RETRIES_12H (2/12h); healthy checkpoint/AI-wait
+    continuations allow MAX_PAUSED_RESUMES_12H (6/12h) with shorter 3-min backoff.
+    """
     now = now_ts if now_ts is not None else time.time()
     akey = (anime or "").strip().lower()
+    cap_12h = MAX_PAUSED_RESUMES_12H if is_paused_resume else MAX_RETRIES_12H
+    cap_24h = MAX_PAUSED_ROUNDS_24H if is_paused_resume else MAX_REPAIR_ROUNDS_24H
+    eff_backoff = (
+        min_backoff_sec
+        if min_backoff_sec is not None
+        else (MIN_PAUSED_BACKOFF_SEC if is_paused_resume else MIN_RETRY_BACKOFF_SEC)
+    )
     recent_12h = [
         item for item in (ledger or [])
         if str(item.get("server") or "") == server_id
         and str(item.get("anime") or "").strip().lower() == akey
         and (now - float(item.get("ts") or 0.0)) <= 12 * 3600
     ]
-    if len(recent_12h) >= MAX_RETRIES_12H:
+    if len(recent_12h) >= cap_12h:
         return False, len(recent_12h)
-    # Also enforce 24h max repair rounds across all servers for this anime
     recent_24h_all = [
         item for item in (ledger or [])
         if str(item.get("anime") or "").strip().lower() == akey
         and (now - float(item.get("ts") or 0.0)) <= 24 * 3600
     ]
-    if len(recent_24h_all) >= MAX_REPAIR_ROUNDS_24H:
+    if len(recent_24h_all) >= cap_24h:
         return False, len(recent_12h)
-    # Enforce backoff spacing if last retry for this (server, anime) was too recent
-    if recent_12h and min_backoff_sec > 0:
+    if recent_12h and eff_backoff > 0:
         last_ts = max(float(it.get("ts") or 0.0) for it in recent_12h)
-        if 0 <= (now - last_ts) < min_backoff_sec:
+        if 0 <= (now - last_ts) < eff_backoff:
             return False, len(recent_12h)
     return True, len(recent_12h)
+
+
+def plan_schedule_resume(
+    status_data: dict[str, Any] | None,
+    *,
+    active_queue: dict[str, Any] | None = None,
+    heal_state: dict[str, Any] | None = None,
+    server_id: str = "s2",
+    now_ts: float | None = None,
+) -> dict[str, Any] | None:
+    """Protect unfinished paused/waiting jobs from being hijacked by 6h scheduled cron.
+
+    Returns None when the server has no active paused job (so normal cron auto-follow/pick proceeds).
+    Otherwise returns a gate decision dict that either resumes the exact paused job (preserving
+    remake/private/range/resume=True) or skips cron cleanly while keeping progress intact.
+    """
+    if not isinstance(status_data, dict):
+        return None
+    st = str(status_data.get("status") or "idle").strip().lower()
+    if st not in ("waiting_llm", "checkpoint_paused"):
+        return None
+    anime = str(status_data.get("anime") or "").strip()
+    if not anime:
+        return None
+    run_id = str(status_data.get("run_id") or "").strip()
+    dismissed = str(status_data.get("dismissed_run_id") or "").strip()
+    if dismissed and run_id and dismissed == run_id:
+        return None
+    if str(status_data.get("source_mode") or "search").strip().lower() == "links":
+        return None
+
+    now = now_ts if now_ts is not None else time.time()
+    ep_s = str(int(status_data.get("selected_start") or 1))
+    ep_e = str(int(status_data.get("selected_end") or 0))
+    pub = normalize_private_publish_mode(status_data.get("publish_mode"))
+    mode = "remake" if (pub == "private" and status_data.get("remake_of_marker")) else "manual"
+    base = {
+        "should_run": False,
+        "mode": mode,
+        "anime": anime,
+        "ep_start": ep_s,
+        "ep_end": ep_e,
+        "urls": "",
+        "auto_upload": pub != "preview",
+        "publish_mode": pub,
+        "resume": True,
+        "reason": "",
+    }
+
+    # Check if another machine currently holds an active lease for this anime
+    leases = (active_queue or {}).get("leases") if isinstance(active_queue, dict) else []
+    s_key = canonical_series_key(anime, anilist_id=status_data.get("anilist_id"))
+    for le in (leases or []):
+        if not isinstance(le, dict):
+            continue
+        exp = float(le.get("expires_at") or 0.0)
+        if exp > 0 and exp < now:
+            continue
+        owner_srv = str(le.get("server_id") or le.get("server") or "").strip().lower()
+        if owner_srv and owner_srv != server_id and str(le.get("series_key") or "") == s_key:
+            base["reason"] = f"Giữ nguyên tiến độ '{anime}' trên {server_id.upper()} (máy khác đang giữ chỗ)."
+            return base
+
+    # Respect server-specific AI auth/config hard blocks & cooldown timestamp without hijacking!
+    retry_ts = float(status_data.get("retry_at_ts") or 0.0)
+    if retry_ts > now:
+        wait_vn = str(status_data.get("retry_at_vn") or _vn_str(datetime.fromtimestamp(retry_ts, TZ_VN)))
+        base["reason"] = f"Đang tạm chờ AI cho '{anime}' đến {wait_vn} — giữ nguyên tiến độ, không đổi sang phim khác."
+        return base
+
+    if isinstance(heal_state, dict):
+        srv_llm = ((heal_state.get("server_llm") or {}).get(server_id) or {})
+        srv_llm_st = str(srv_llm.get("state") or heal_state.get("llm_state") or "")
+        if srv_llm_st in ("auth_error", "permission_error", "model_not_found", "unconfigured"):
+            base["reason"] = f"Khóa AI của {server_id.upper()} cần kiểm tra ({srv_llm_st}) — giữ nguyên tiến độ '{anime}'."
+            return base
+        cinfo = cron_skip_details(heal_state, anime, now_ts=now)
+        if cinfo["skip"]:
+            base["reason"] = f"{cinfo['reason']} (giữ nguyên mốc lưu '{anime}', không chuyển phim)."
+            return base
+
+    if status_data.get("remake_of_marker"):
+        base["reason"] = (
+            f"Giữ nguyên tiến độ bản dựng lại riêng tư '{anime}' — không ghi đè bằng lịch cron "
+            f"(Agent Tự Sửa Lỗi sẽ nối tiếp qua workflow_dispatch với mode=remake)."
+        )
+        return base
+
+    done_cnt = int(status_data.get("completed_eps") or len(status_data.get("done_eps") or []))
+    base["should_run"] = True
+    base["reason"] = (
+        f"Lịch tự động nối tiếp bộ đang tạm dừng '{anime}' (tập {ep_s}–{ep_e or 'hết'}, đã xong {done_cnt} tập · {mode}/{pub})."
+    )
+    return base
 
 
 def _match_remote_cache(st_data: dict[str, Any], remote_caches: list[dict[str, Any]] | None) -> bool | None:
@@ -802,15 +959,31 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
     llm_error_breakdown = dict(llm_health.get("error_breakdown") or {})
     llm_key_states = dict(llm_health.get("key_states") or {})
     llm_model_states = dict(llm_health.get("model_states") or {})
+    llm_server_readiness = dict(llm_health.get("server_readiness") or {})
     llm_key_hygiene = list(llm_health.get("key_hygiene") or [])
     llm_detail = str(llm_health.get("detail") or "")
     server_qa_summaries: list[dict[str, Any]] = []
     dispatched_any_vn = ""
 
+    # Prune retired/unconfigured slots (e.g. removed backup keys stuck in 401/400) from shared llm_quota_state.json
+    if gh.enabled and not args.dry_run and llm_key_hygiene:
+        active_slots = {str(h.get("slot") or "") for h in llm_key_hygiene if h.get("enabled") and h.get("slot")}
+        if active_slots:
+            try:
+                from llm_router import SharedQuotaCoordinator
+                pruned = SharedQuotaCoordinator.default().prune_stale_slots(active_slots)
+                if pruned:
+                    actions_taken.append(f"Đã dọn {len(pruned)} khe khóa AI cũ không còn cấu hình ({', '.join(pruned[:3])}).")
+            except Exception:
+                pass
+
     for spec in SERVER_SPECS:
         sid = spec["id"]
         wf = spec["workflow"]
         st_file = spec["status_file"]
+        srv_llm_info = llm_server_readiness.get(sid) if isinstance(llm_server_readiness.get(sid), dict) else {}
+        eff_llm_state = str(srv_llm_info.get("state") or llm_state)
+        eff_llm_retry_vn = str(srv_llm_info.get("retry_at_vn") or ("" if eff_llm_state == "available" else llm_retry_at_vn))
         srv_state: dict[str, Any] = {
             "label": spec["label"],
             "workflow": wf,
@@ -831,6 +1004,9 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             "retries_used": 0,
             "retries_max": MAX_RETRIES_12H,
             "retries_exhausted": False,
+            "llm_state": eff_llm_state,
+            "llm_slot": str(srv_llm_info.get("slot") or ""),
+            "llm_dedicated": bool(srv_llm_info.get("dedicated")),
         }
         if not gh.enabled:
             servers_report[sid] = srv_state
@@ -890,10 +1066,15 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
 
             # Report exact retry usage for this server+anime so UI never guesses!
             anime_nm_cur = str(st_data.get("anime") or "").strip()
+            is_paused_cur = cur_status in ("checkpoint_paused", "waiting_llm")
+            cap_cur = MAX_PAUSED_RESUMES_12H if is_paused_cur else MAX_RETRIES_12H
+            srv_state["retries_max"] = cap_cur
             if anime_nm_cur:
-                _allow_check, used_now = can_auto_retry(retry_ledger, sid, anime_nm_cur, now_ts=now_ts, min_backoff_sec=0)
+                _allow_check, used_now = can_auto_retry(
+                    retry_ledger, sid, anime_nm_cur, now_ts=now_ts, min_backoff_sec=0, is_paused_resume=is_paused_cur
+                )
                 srv_state["retries_used"] = used_now
-                srv_state["retries_exhausted"] = used_now >= MAX_RETRIES_12H
+                srv_state["retries_exhausted"] = used_now >= cap_cur
 
             # Verify remote cache existence against GitHub /actions/caches
             cache_exists = _match_remote_cache(st_data, remote_caches)
@@ -904,8 +1085,9 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                 can_unlock, unlock_reason = _verify_ghost_unlock(gh, st_data, runs, active, now_ts)
                 if can_unlock:
                     prev_state_snap = {"status": cur_status, "run_id": st_data.get("run_id"), "percent": st_data.get("percent")}
-                    st_data["status"] = "error"
-                    st_data["resumable"] = _has_verified_checkpoint(st_data, remote_caches=remote_caches)
+                    has_ckpt = _has_verified_checkpoint(st_data, remote_caches=remote_caches)
+                    st_data["status"] = "checkpoint_paused" if has_ckpt else "error"
+                    st_data["resumable"] = has_ckpt
                     msg = f"Phiên chạy trước đã kết thúc bất thường ({unlock_reason}) — Agent đã mở khóa an toàn."
                     st_data["message"] = msg
                     st_data["error"] = msg
@@ -914,8 +1096,8 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                     st_data["updated_ts"] = round(now_ts, 1)
                     if not args.dry_run:
                         gh.write_json(st_file, st_data, f"Self-Heal: mở khóa trạng thái kẹt {sid}", sha=st_sha)
-                    cur_status = "error"
-                    srv_state["status"] = "error"
+                    cur_status = st_data["status"]
+                    srv_state["status"] = cur_status
                     srv_state["ghost_unlocked"] = True
                     srv_state["error_class"] = "timeout"
                     srv_state["error_summary"] = "Phiên chạy trước đã ngắt — đã mở khóa sau khi đối chiếu run_id"
@@ -944,7 +1126,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                 if akey:
                     failure_events.setdefault(akey, []).append(_parse_iso(str(latest.get("updated_at") or "")) or now_ts)
 
-            # 3. Safe auto-retry for transient / checkpoint_paused / waiting_llm (strict P0 private/preview only!)
+            # 3. Autonomous self-healing retry for transient / frame_extract / checkpoint_paused / waiting_llm (P0 private/preview ONLY!)
             # CRITICAL GUARD: NEVER resurrect jobs deleted by the owner (status == 'idle' or dismissed_run_id match)!
             dismissed_id = str(st_data.get("dismissed_run_id") or "").strip()
             st_rid = str(st_data.get("run_id") or "").strip()
@@ -955,7 +1137,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             is_paused_or_wait = cur_status in ("checkpoint_paused", "waiting_llm")
             retry_candidate_status = (
                 not is_dismissed_or_idle
-                and (srv_state["last_conclusion"] in ("failure", "timed_out") or is_paused_or_wait)
+                and (srv_state["last_conclusion"] in ("failure", "timed_out") or is_paused_or_wait or cur_status == "error")
             )
             run_retry_key = f"{sid}:{latest_id}" if latest_id else ""
             if is_dismissed_or_idle and cur_status == "idle" and dismissed_id:
@@ -965,17 +1147,21 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             elif args.auto_retry and len(active) == 0 and latest and retry_candidate_status:
                 upd_ts = _parse_iso(str(latest.get("updated_at") or ""))
                 age_min = (now_ts - upd_ts) / 60.0 if upd_ts > 0 else 9999.0
-                max_age = 360.0 if is_paused_or_wait else 90.0
+                # 48h window for paused/waiting jobs so overnight AI outages never permanently stall a machine!
+                max_age = 2880.0 if is_paused_or_wait else 360.0
                 err_code = srv_state["error_class"]
                 non_retryable_llm = (
-                    llm_state in ("auth_error", "permission_error", "model_not_found", "format_error", "unconfigured")
+                    eff_llm_state in ("auth_error", "permission_error", "model_not_found", "format_error", "unconfigured")
                     or err_code in ("llm_auth", "llm_permission", "llm_404")
                 )
+                # Transient per-episode JSON format error is safe to retry ONLY if this server's LIVE probe passed!
+                transient_format_ok = (err_code == "llm_format" and eff_llm_state == "available")
                 retryable_now = (
                     not non_retryable_llm
                     and (
                         is_paused_or_wait
                         or (err_code in RETRYABLE_CLASSES)
+                        or transient_format_ok
                         or (err_code == "youtube_auth" and yt_health["ok"])
                     )
                 )
@@ -991,22 +1177,25 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
 
                 if non_retryable_llm and anime_nm:
                     actions_taken.append(
-                        f"Không tự chạy lại '{anime_nm}' trên {spec['label']} vì lỗi AI cần can thiệp ({llm_state}/{err_code}) — không chờ sai đến chiều."
+                        f"Không tự chạy lại '{anime_nm}' trên {spec['label']} vì lỗi AI cần can thiệp ({eff_llm_state}/{err_code}) — không chờ sai đến chiều."
                     )
 
-                # Respect LLM cooldown / quota_exhausted / overloaded before retrying AI-blocked or waiting_llm runs!
-                is_llm_blocked = cur_status == "waiting_llm" or err_code in ("llm_429", "llm_503")
+                # Respect THIS server's LLM cooldown / quota_exhausted / overloaded independently!
+                is_llm_blocked = cur_status == "waiting_llm" or err_code in ("llm_429", "llm_503", "storyboard_short")
                 st_retry_ts = float(st_data.get("retry_at_ts") or 0.0)
-                eff_wait_ts = max(st_retry_ts, llm_retry_at_ts if llm_state in ("quota_exhausted", "overloaded") else 0.0)
-                if retryable_now and (is_llm_blocked or llm_state in ("quota_exhausted", "overloaded")):
-                    if llm_state != "available":
+                eff_wait_ts = max(
+                    st_retry_ts,
+                    llm_retry_at_ts if eff_llm_state in ("quota_exhausted", "overloaded") else 0.0,
+                )
+                if retryable_now and (is_llm_blocked or eff_llm_state in ("quota_exhausted", "overloaded")):
+                    if eff_llm_state != "available":
                         retryable_now = False
-                        wait_vn = llm_retry_at_vn or str(st_data.get("retry_at_vn") or "")
+                        wait_vn = eff_llm_retry_vn or str(st_data.get("retry_at_vn") or "")
                         srv_state["waiting_until_vn"] = wait_vn
                         srv_state["earliest_retry_at_vn"] = wait_vn
                         actions_taken.append(
                             f"Tạm chờ AI hồi phục trước khi chạy tiếp '{anime_nm}' trên {spec['label']} "
-                            f"(trạng thái AI: {llm_state}" + (f", sớm nhất {wait_vn}" if wait_vn else "") + ", chưa đặt lịch chạy)."
+                            f"(trạng thái AI: {eff_llm_state}" + (f", sớm nhất {wait_vn}" if wait_vn else "") + ", chưa đặt lịch chạy)."
                         )
                     elif eff_wait_ts > now_ts:
                         retryable_now = False
@@ -1036,12 +1225,16 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                         actions_taken.append(f"Bỏ qua tự thử lại '{anime_nm}' trên {spec['label']} vì máy khác đang giữ chỗ.")
 
                 if age_min <= max_age and retryable_now and anime_nm:
-                    allowed, used = can_auto_retry(retry_ledger, sid, anime_nm, now_ts=now_ts)
+                    cap_eff = MAX_PAUSED_RESUMES_12H if is_paused_or_wait else MAX_RETRIES_12H
+                    allowed, used = can_auto_retry(
+                        retry_ledger, sid, anime_nm, now_ts=now_ts, is_paused_resume=is_paused_or_wait
+                    )
                     srv_state["retries_used"] = used
-                    srv_state["retries_exhausted"] = used >= MAX_RETRIES_12H
+                    srv_state["retries_max"] = cap_eff
+                    srv_state["retries_exhausted"] = used >= cap_eff
                     if not allowed:
                         actions_taken.append(
-                            f"Đã dùng {used}/{MAX_RETRIES_12H} lượt tự thử cho '{anime_nm}' trên {spec['label']} — không tự chạy thêm."
+                            f"Đã dùng {used}/{cap_eff} lượt tự thử cho '{anime_nm}' trên {spec['label']} — không tự chạy thêm."
                         )
                     else:
                         # Fresh re-check right before dispatch to prevent racing against a manual Resume click!
@@ -1075,7 +1268,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                             if dispatched:
                                 srv_state["auto_retried"] = True
                                 srv_state["retries_used"] = used + 1
-                                srv_state["retries_exhausted"] = (used + 1) >= MAX_RETRIES_12H
+                                srv_state["retries_exhausted"] = (used + 1) >= cap_eff
                                 now_label = _vn_str()
                                 srv_state["scheduled_retry_at_vn"] = f"Đã kích hoạt lúc {now_label}"
                                 dispatched_any_vn = srv_state["scheduled_retry_at_vn"]
@@ -1229,8 +1422,39 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
         },
     }
 
+    # Compute objective health score (0–100) and concrete Vietnamese recommendations for the dashboard
+    health_score = 100
+    recommendations: list[str] = []
+    if not all_apis_ok:
+        health_score -= 35
+        recommendations.append("GitHub Actions API đang chập chờn — chờ vài phút rồi bấm Làm mới trạng thái.")
+    if not yt_health["ok"]:
+        health_score -= 30
+        recommendations.append("Kết nối YouTube cần kiểm tra lại token — video mới tạm dựng ở chế độ xem trước MP4.")
+    if llm_state in ("auth_error", "permission_error", "unconfigured", "model_not_found"):
+        health_score -= 40
+        recommendations.append("Cập nhật khóa Gemini hợp lệ trong Cài đặt → Khóa Gemini để khôi phục dựng phim.")
+    elif llm_state in ("quota_exhausted", "overloaded", "format_error"):
+        health_score -= 18
+        recommendations.append(
+            f"AI đang tạm {llm_state}" + (f" (dự kiến hồi phục {llm_retry_at_vn})." if llm_retry_at_vn else " — Agent sẽ tự quét lại mỗi giờ.")
+        )
+    s2_llm = llm_server_readiness.get("s2") if isinstance(llm_server_readiness.get("s2"), dict) else {}
+    if not s2_llm.get("dedicated"):
+        recommendations.append("Gợi ý: cấu hình thêm khóa riêng GEMINI_API_KEY_S2 cho Máy 2 để hai máy không tranh hạn mức.")
+    for sid, sv in servers_report.items():
+        s_llm = llm_server_readiness.get(sid) if isinstance(llm_server_readiness.get(sid), dict) else {}
+        if s_llm and not s_llm.get("available") and s_llm.get("state") not in ("", "configured_unverified"):
+            health_score -= 10
+            recommendations.append(f"{sv.get('label', sid)}: khóa AI {s_llm.get('slot', '')} đang ở trạng thái {s_llm.get('state')}.")
+        if sv.get("status") == "error" and not sv.get("auto_retried"):
+            health_score -= 12
+            recommendations.append(f"{sv.get('label', sid)} lỗi '{sv.get('anime') or 'tác vụ trước'}': {sv.get('error_summary') or 'xem chi tiết kỹ thuật'}.")
+    health_score = max(0, min(100, health_score))
+
     payload: dict[str, Any] = {
         "health": health,
+        "health_score": health_score,
         "headline": redact_public(headline),
         "policy": "private_only_test",
         "checked_at": _vn_str(),
@@ -1247,12 +1471,14 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
         "llm_key_states": llm_key_states,
         "llm_model_states": llm_model_states,
         "llm_key_hygiene": llm_key_hygiene,
+        "server_llm": llm_server_readiness,
         "llm_retry_at_ts": llm_retry_at_ts,
         "llm_retry_at_vn": llm_retry_at_vn,
         "earliest_retry_at_vn": llm_retry_at_vn,
         "scheduled_retry_at_vn": dispatched_any_vn,
         "llm_detail": redact_public(llm_detail),
         "servers": servers_report,
+        "recommendations": [redact_public(r) for r in recommendations[:6]],
         "active_leases": [
             {
                 "lease_id": le.get("lease_id"),

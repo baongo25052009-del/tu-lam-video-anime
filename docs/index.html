@@ -3637,7 +3637,7 @@
       if (!d || typeof d !== "object" || !d.health) {
         badge.className = "pill pill-neutral";
         badge.textContent = "Chưa có lần quét";
-        sum.textContent = "Self-Heal quét định kỳ 6 giờ/lần và sau lượt chạy. Tình trạng thực của 2 máy nằm ở thẻ phía trên.";
+        sum.textContent = "Self-Heal quét định kỳ 1 giờ/lần và ngay sau mỗi lượt chạy. Tình trạng thực của 2 máy nằm ở thẻ phía trên.";
         facts.innerHTML = `<span class="sec-note">4 vai trò: Điều phối · QA hình · QA giọng · Tăng trưởng</span>`;
         if (rolesEl) rolesEl.innerHTML = "";
         logEl.textContent = "";
@@ -3657,11 +3657,12 @@
       });
       const h = String(d.health || "healthy");
       const staleOverLiveErr = h === "healthy" && liveAlerts.length > 0;
+      const scoreTxt = Number.isFinite(Number(d.health_score)) ? ` · ${Math.round(Number(d.health_score))}/100` : "";
       badge.className = "pill " + (staleOverLiveErr ? "pill-warn" : h === "healthy" ? "pill-ok" : (h === "degraded" ? "pill-warn" : h === "unknown" ? "pill-neutral" : "pill-danger"));
-      badge.textContent = staleOverLiveErr
+      badge.textContent = (staleOverLiveErr
         ? "Lần quét cũ · Máy có lỗi mới"
-        : h === "healthy" ? "Ổn định" : (h === "degraded" ? "Có cảnh báo / Chờ hồi phục" : h === "unknown" ? "Chưa rõ (API lỗi)" : "Cần kiểm tra");
-      if (sub && d.checked_at) sub.textContent = `Lần quét gần nhất: ${d.checked_at} (riêng với trạng thái máy hiện tại)`;
+        : h === "healthy" ? "Ổn định" : (h === "degraded" ? "Có cảnh báo / Chờ hồi phục" : h === "unknown" ? "Chưa rõ (API lỗi)" : "Cần kiểm tra")) + scoreTxt;
+      if (sub && d.checked_at) sub.textContent = `Lần quét gần nhất: ${d.checked_at} · Tự quét mỗi 1 giờ & sau mỗi lượt chạy`;
       sum.textContent = staleOverLiveErr
         ? `Ảnh chụp Self-Heal lúc ${d.checked_at || "trước đó"} báo ổn định, nhưng ${liveAlerts.map(sv => `Máy ${sv.slot} (${sv.live.status === "waiting_llm" ? "đang chờ AI" : "bị lỗi"})`).join(" & ")} có lỗi mới hơn — xem thẻ máy phía trên.`
         : (d.headline || "Đã hoàn tất kiểm tra hệ thống.");
@@ -3696,10 +3697,30 @@
       } else {
         chips.push(`<span style="color:var(--danger-ink)">Dịch vụ AI: <strong>Chưa có khóa hợp lệ</strong></span>`);
       }
+      // Independent per-server AI readiness chips (Máy 1 #k1 vs Máy 2 #s2)
+      const srvLlm = d.server_llm && typeof d.server_llm === "object" ? d.server_llm : null;
+      if (srvLlm && (srvLlm.s1 || srvLlm.s2)) {
+        const lblMap = {
+          available: "OK", auth_error: "401 sai khóa", permission_error: "403 thiếu quyền",
+          quota_exhausted: "429 hết quota", overloaded: "503 quá tải",
+          model_not_found: "404 model", format_error: "JSON lỗi", unconfigured: "Chưa cấu hình",
+        };
+        const parts = [];
+        for (const [sid, tag] of [["s1", "Máy 1"], ["s2", "Máy 2"]]) {
+          const info = srvLlm[sid];
+          if (!info) continue;
+          const st = String(info.state || "unknown");
+          const ded = info.dedicated ? " · khóa riêng" : "";
+          parts.push(`${tag} (${info.slot || sid}${ded}): ${lblMap[st] || st}`);
+        }
+        if (parts.length) {
+          chips.push(`<span>AI từng máy: <strong>${esc(parts.join(" | "))}</strong></span>`);
+        }
+      }
       // Compact redacted per-key status chips (never exposes secrets!)
       const kStates = d.llm_key_states && typeof d.llm_key_states === "object" ? Object.entries(d.llm_key_states) : [];
       if (kStates.length) {
-        const ksSummary = kStates.slice(0, 4).map(([slot, info]) => {
+        const ksSummary = kStates.slice(0, 5).map(([slot, info]) => {
           const st = String(info?.state || "unknown");
           const lbl = ({
             available: "OK", auth_error: "401 sai khóa", permission_error: "403 thiếu quyền",
@@ -3738,6 +3759,11 @@
             chips.push(`<span style="color:var(--danger-ink)">${sid === "s1" ? "Máy 1" : "Máy 2"}: <strong>Đã hết lượt tự thử (${Number(sv.retries_used || 0)}/${Number(sv.retries_max || 2)})</strong></span>`);
           }
         }
+      }
+      // Actionable recommendations from upgraded Self-Heal Doctor
+      const recs = Array.isArray(d.recommendations) ? d.recommendations.filter(Boolean) : [];
+      if (recs.length) {
+        chips.push(`<span style="color:var(--warn-ink)">Đề xuất xử lý: <strong>${esc(recs.slice(0, 2).join(" · "))}</strong></span>`);
       }
       facts.innerHTML = chips.join("");
 
@@ -5127,8 +5153,9 @@
           }
         }
         const safePub = normalizePrivatePubMode(st.publish_mode || "private");
+        const resumeMode = (safePub === "private" && st.remake_of_marker) ? "remake" : "manual";
         const prevUntil = srv.submittedUntil || 0;
-        await startJob(st.anime, st.selected_start || 1, st.selected_end || 0, links, srv.key, "manual", safePub, true);
+        await startJob(st.anime, st.selected_start || 1, st.selected_end || 0, links, srv.key, resumeMode, safePub, true);
         if ((srv.submittedUntil || 0) > prevUntil) {
           if (curRunId) {
             try {
@@ -5370,7 +5397,8 @@
 
     // ==================== GEMINI KEY MANAGER (RAM-ONLY SEALED BOX -> GITHUB ACTIONS SECRETS) ====================
     const GEMINI_SLOTS = [
-      { secret: "GEMINI_API_KEY", alias: "Khóa chính (#k1)", role: "primary", healKeys: ["gemini#k1", "GEMINI_API_KEY"] },
+      { secret: "GEMINI_API_KEY", alias: "Khóa Máy 1 (#k1)", role: "primary", healKeys: ["gemini#k1", "GEMINI_API_KEY"] },
+      { secret: "GEMINI_API_KEY_S2", alias: "Khóa riêng Máy 2 (#s2)", role: "server2", healKeys: ["gemini#s2", "GEMINI_API_KEY_S2"] },
       { secret: "GEMINI_BACKUP_KEY_1", alias: "Dự phòng 1 (#b1)", role: "backup", healKeys: ["gemini#b1", "gemini#k2", "GEMINI_BACKUP_KEY_1"] },
       { secret: "GEMINI_BACKUP_KEY_2", alias: "Dự phòng 2 (#b2)", role: "backup", healKeys: ["gemini#b2", "gemini#k3", "GEMINI_BACKUP_KEY_2"] },
       { secret: "GEMINI_BACKUP_KEY_3", alias: "Dự phòng 3 (#b3)", role: "backup", healKeys: ["gemini#b3", "gemini#k4", "GEMINI_BACKUP_KEY_3"] },
@@ -5464,7 +5492,10 @@
       gemSecretsState.readOnly = !IS_DEMO && !tok;
       gemSecretsState.permIssue = "";
       if (IS_DEMO) {
-        gemSecretsState.meta = { GEMINI_API_KEY: { updated_at: "2026-12-22T09:00:00Z" } };
+        gemSecretsState.meta = {
+          GEMINI_API_KEY: { updated_at: "2026-12-22T09:00:00Z" },
+          GEMINI_API_KEY_S2: { updated_at: "2026-12-25T04:43:00Z" },
+        };
         renderGeminiKeyPanel();
         return;
       }
@@ -5505,11 +5536,12 @@
         msg.textContent = gemSecretsState.permIssue;
       } else if (!tok && !IS_DEMO) {
         msg.className = "gem-sec-note";
-        msg.textContent = "Chế độ chỉ xem: hiển thị trạng thái lần kiểm tra gần nhất từ Self-Heal. Kết nối mã GitHub có quyền Actions Secrets (hoặc mở trang Secrets dự phòng) để thêm, thay hoặc gỡ khóa.";
+        msg.textContent = "Chế độ chỉ xem: hiển thị trạng thái lần kiểm tra gần nhất từ Self-Heal cho cả Máy 1 (#k1) và Máy 2 (#s2). Kết nối mã GitHub có quyền Actions Secrets để thêm, thay hoặc gỡ khóa.";
       } else {
         const cfgCnt = GEMINI_SLOTS.filter(s => Boolean(gemSecretsState.meta[s.secret])).length;
+        const dualOk = Boolean(gemSecretsState.meta.GEMINI_API_KEY && gemSecretsState.meta.GEMINI_API_KEY_S2);
         msg.className = "gem-sec-note";
-        msg.textContent = `Đã kết nối quyền đọc/ghi GitHub Actions Secrets · Đã cấu hình ${cfgCnt}/${GEMINI_SLOTS.length} khe khóa${gemSecretsState.legacyListExists ? " (+ danh sách cũ GEMINI_API_KEYS)" : ""}.${_ramSecretsToken ? " (Đang dùng token phiên RAM)" : ""}`;
+        msg.textContent = `Đã kết nối quyền đọc/ghi GitHub Actions Secrets · Đã cấu hình ${cfgCnt}/${GEMINI_SLOTS.length} khe khóa${dualOk ? " (Máy 1 & Máy 2 dùng 2 khóa độc lập)" : ""}${gemSecretsState.legacyListExists ? " (+ danh sách cũ GEMINI_API_KEYS)" : ""}.${_ramSecretsToken ? " (Đang dùng token phiên RAM)" : ""}`;
       }
 
       if ($("gemAdminTokNote")) {
@@ -5542,13 +5574,20 @@
         }
 
         const isOpen = gemSecretsState.openSlot === slot.secret;
-        const editBtnLbl = isConfigured ? (slot.role === "primary" ? "Thay khóa chính" : "Thay khóa") : "Thêm khóa";
+        const editBtnLbl = isConfigured
+          ? (slot.role === "primary" ? "Thay khóa Máy 1" : (slot.role === "server2" ? "Thay khóa Máy 2" : "Thay khóa"))
+          : "Thêm khóa";
         const toggleBtn = slot.role === "backup" && isConfigured
           ? `<button type="button" class="btn btn-secondary btn-sm" data-gem-toggle="${slot.secret}" ${!getKey() && !IS_DEMO ? "disabled" : ""}>${isDisabled ? "Bật lại" : "Tạm tắt"}</button>`
           : "";
-        const delBtn = slot.role === "backup" && isConfigured
+        const delBtn = (slot.role === "backup" || slot.role === "server2") && isConfigured
           ? `<button type="button" class="btn btn-danger btn-sm" data-gem-del="${slot.secret}" ${!canWrite || gemSecretsState.busy ? "disabled" : ""}>Gỡ khóa</button>`
           : "";
+        const slotDesc = slot.role === "primary"
+          ? "Khóa chính ưu tiên #1 cho Máy 1 (ARM64) · Tự dự phòng cho Máy 2 nếu Máy 2 chưa có khóa riêng"
+          : (slot.role === "server2"
+            ? "Khóa riêng độc lập cho Máy 2 (x64) — tách hạn mức hoàn toàn khỏi Máy 1"
+            : "Khóa dự phòng độc lập — không đè lên khóa chính");
 
         const editorHtml = isOpen ? `
           <div class="gem-edit-box" data-gem-editor="${slot.secret}">
@@ -5564,7 +5603,7 @@
           <div class="gem-slot-head">
             <div class="gem-slot-title">
               <strong>${esc(slot.alias)} <code>${esc(slot.secret)}</code></strong>
-              <small>${slot.role === "primary" ? "Khóa ưu tiên #1 dùng chung cho Máy 1 (ARM64) và Máy 2 (x64)" : "Khóa dự phòng độc lập — không đè lên khóa chính"}</small>
+              <small>${slotDesc}</small>
             </div>
             ${pill}
           </div>
@@ -5921,6 +5960,30 @@
         { id: 99001, title: { english: "Re:ZERO -Starting Life in Another World- Season 4", romaji: "Re:Zero kara Hajimeru Isekai Seikatsu 4th Season" }, episodes: 19, status: "RELEASING", nextAiringEpisode: { episode: 20 }, studios: { nodes: [{ name: "White Fox" }] }, averageScore: 86, seasonYear: 2026, genres: ["Drama", "Fantasy"], coverImage: { large: "./akame_kurumi_banner.jpg" } },
       ]);
     }
+
+    // Global non-crashing UI error boundary (keeps mobile controls responsive on transient API/DOM faults)
+    let _lastUiErrTs = 0;
+    window.addEventListener("error", (ev) => {
+      const now = Date.now();
+      if (now - _lastUiErrTs > 8000 && typeof toast === "function") {
+        _lastUiErrTs = now;
+        const msg = String(ev?.message || "Sự cố hiển thị tạm thời");
+        if (!/ResizeObserver|Script error/i.test(msg)) {
+          toast(`Đã tự chặn lỗi giao diện (${msg.slice(0, 70)}) — dữ liệu vẫn an toàn.`);
+        }
+      }
+    });
+    window.addEventListener("unhandledrejection", (ev) => {
+      const reason = String(ev?.reason?.message || ev?.reason || "");
+      if (reason && !/AbortError|cancelled/i.test(reason)) {
+        ev.preventDefault();
+        const now = Date.now();
+        if (now - _lastUiErrTs > 8000 && typeof toast === "function") {
+          _lastUiErrTs = now;
+          toast(`Kết nối tạm gián đoạn (${reason.slice(0, 70)}) — bấm Làm mới để thử lại.`);
+        }
+      }
+    });
 
     // Boot (preserve active view from URL hash across reload!)
     const initialView = getHashView();

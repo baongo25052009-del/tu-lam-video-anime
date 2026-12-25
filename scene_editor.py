@@ -249,11 +249,23 @@ def evidence_sheet(source, windows, beat_no, folder, pool):
 
     def frame(t):
         path = folder / f"frame_{round(t*1000)}.jpg"
-        if not path.is_file():
-            subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-ss", f"{t:.3f}", "-i", str(source),
-                            "-map", "0:v:0", "-an", "-sn", "-frames:v", "1", "-vf",
-                            f"scale={width}:{height}:force_original_aspect_ratio=decrease,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2",
-                            "-threads", "1", str(path)], check=True, timeout=40)
+        if not (path.is_file() and path.stat().st_size > 0):
+            path.unlink(missing_ok=True)
+            vf = f"scale={width}:{height}:force_original_aspect_ratio=decrease,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2"
+            for seek_t, post_seek in ((t, False), (max(0.0, t - 0.5), False), (max(0.0, t - 1.5), False), (max(0.0, t - 0.25), True)):
+                cmd = (
+                    ["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-i", str(source), "-ss", f"{seek_t:.3f}",
+                     "-map", "0:v:0", "-an", "-sn", "-frames:v", "1", "-vf", vf, "-threads", "1", str(path)]
+                    if post_seek
+                    else ["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-ss", f"{seek_t:.3f}", "-i", str(source),
+                          "-map", "0:v:0", "-an", "-sn", "-frames:v", "1", "-vf", vf, "-threads", "1", str(path)]
+                )
+                subprocess.run(cmd, check=False, timeout=40)
+                if path.is_file() and path.stat().st_size > 0:
+                    break
+                path.unlink(missing_ok=True)
+        if not (path.is_file() and path.stat().st_size > 0):
+            raise RuntimeError(f"Không trích xuất được khung hình bằng chứng tại {t:.2f}s từ {Path(source).name}.")
         with Image.open(path) as image:
             return image.convert("RGB")
 
