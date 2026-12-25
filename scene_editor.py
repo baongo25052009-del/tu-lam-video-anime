@@ -1456,11 +1456,11 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                         # Size strictly from ev_sec (the actual visible rows on ev_sheet), NOT raw avail_sec,
                         # so Gemini's directly chosen matching shots easily cover 100% of the rewritten narration!
                         if attempt_rew == 1:
-                            target_sec = min(max(3.2, ev_sec * 0.50), 13.5, max(2.2, ev_sec / 0.86 - 0.20))
-                            max_words = max(10, min(48, int(target_sec * 3.5)))
+                            target_sec = min(max(2.4, ev_sec * 0.45), 10.5, max(2.2, ev_sec / 0.86 - 0.20))
+                            max_words = max(8, min(36, int(target_sec * 3.2)))
                         else:
-                            target_sec = min(max(2.2, ev_sec * 0.30), 6.5, max(1.8, ev_sec / 0.86 - 0.20))
-                            max_words = max(8, min(22, int(target_sec * 3.2)))
+                            target_sec = min(max(2.0, ev_sec * 0.28), 5.5, max(1.8, ev_sec / 0.86 - 0.20))
+                            max_words = max(7, min(18, int(target_sec * 3.0)))
                         try:
                             res = resynth_beat(bad_n, bad_beat, ev_wins, target_sec, max_words, subs, evidence_img=ev_sheet)
                         except TypeError:
