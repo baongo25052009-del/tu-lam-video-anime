@@ -29,7 +29,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798178969.6,
-  "message": "Đã đọc 48/50 cụm lời cho tập 4.",
+  "message": "Đã đọc 50/50 cụm lời cho tập 4.",
   "started_at": "13:05 25/12/2026",
   "updated_at": "13:12 25/12/2026",
   "logs": [
@@ -45,7 +45,8 @@
     "[13:10:17] Đã đọc 12/50 cụm lời cho tập 4.",
     "[13:10:51] Đã đọc 24/50 cụm lời cho tập 4.",
     "[13:11:42] Đã đọc 36/50 cụm lời cho tập 4.",
-    "[13:12:15] Đã đọc 48/50 cụm lời cho tập 4."
+    "[13:12:15] Đã đọc 48/50 cụm lời cho tập 4.",
+    "[13:12:22] Đã đọc 50/50 cụm lời cho tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -59,7 +60,7 @@
     2,
     3
   ],
-  "updated_ts": 1798179135.8,
+  "updated_ts": 1798179142.6,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51736491175:55",
