@@ -35,11 +35,10 @@
   "avg_ep_sec": 1463.0,
   "eta_sec": 19169,
   "render_started_ts": 1798206539.4,
-  "message": "Đã đọc 60/62 cụm lời cho tập 9.",
+  "message": "Đã đọc 62/62 cụm lời cho tập 9.",
   "started_at": "20:34 25/12/2026",
   "updated_at": "21:21 25/12/2026",
   "logs": [
-    "[20:50:10] AI đang xem cảnh & viết lời kể 5–6 phút tập 8 (8/21)...",
     "[20:50:14] Gemini đang quá tải (503). Chờ 61 giây rồi thử lại một lần trên cùng model.",
     "[20:51:26] Đang đọc giọng Ngọc Huyền cho tập 8 (8/21)...",
     "[20:52:21] Đã đọc 12/56 cụm lời cho tập 8.",
@@ -78,7 +77,8 @@
     "[21:19:07] Đã đọc 24/62 cụm lời cho tập 9.",
     "[21:20:00] Đã đọc 36/62 cụm lời cho tập 9.",
     "[21:20:45] Đã đọc 48/62 cụm lời cho tập 9.",
-    "[21:21:37] Đã đọc 60/62 cụm lời cho tập 9."
+    "[21:21:37] Đã đọc 60/62 cụm lời cho tập 9.",
+    "[21:21:48] Đã đọc 62/62 cụm lời cho tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -97,7 +97,7 @@
     7,
     8
   ],
-  "updated_ts": 1798208497.1,
+  "updated_ts": 1798208508.7,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51792953220:66",
