@@ -29,11 +29,10 @@
   "avg_ep_sec": 1030.2,
   "eta_sec": 18693,
   "render_started_ts": 1798181098.0,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 4 (4/21)...",
+  "message": "Đã xuất 1/107 cảnh Full HD 1080p của tập 4.",
   "started_at": "13:41 25/12/2026",
   "updated_at": "15:12 25/12/2026",
   "logs": [
-    "[14:34:53] Đã đọc 12/53 cụm lời cho tập 3.",
     "[14:35:35] Đã đọc 24/53 cụm lời cho tập 3.",
     "[14:36:31] Đã đọc 36/53 cụm lời cho tập 3.",
     "[14:37:19] Đã đọc 48/53 cụm lời cho tập 3.",
@@ -72,7 +71,8 @@
     "[15:11:16] Đã khớp hình với lời 16/22 đoạn của tập 4.",
     "[15:11:52] Đã khớp hình với lời 20/22 đoạn của tập 4.",
     "[15:12:12] Đã khớp hình với lời 22/22 đoạn của tập 4.",
-    "[15:12:20] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 4 (4/21)..."
+    "[15:12:20] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 4 (4/21)...",
+    "[15:12:24] Đã xuất 1/107 cảnh Full HD 1080p của tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -86,7 +86,7 @@
     2,
     3
   ],
-  "updated_ts": 1798186340.3,
+  "updated_ts": 1798186344.9,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51741200895:56",
