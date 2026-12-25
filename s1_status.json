@@ -35,7 +35,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798238638.0,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 10 (10/21)...",
+  "message": "Đã xuất 1/143 cảnh Full HD 1080p của Tập 10.",
   "started_at": "05:38 26/12/2026",
   "updated_at": "05:54 26/12/2026",
   "logs": [
@@ -69,7 +69,8 @@
     "[05:53:51] Đã khớp hình với lời 24/29 đoạn của Tập 10.",
     "[05:54:22] Đã khớp hình với lời 28/29 đoạn của Tập 10.",
     "[05:54:30] Đã khớp hình với lời 29/29 đoạn của Tập 10.",
-    "[05:54:42] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 10 (10/21)..."
+    "[05:54:42] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 10 (10/21)...",
+    "[05:54:49] Đã xuất 1/143 cảnh Full HD 1080p của Tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +93,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798239282.6,
+  "updated_ts": 1798239289.4,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51858511551:78",
