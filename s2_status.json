@@ -31,11 +31,10 @@
   "avg_ep_sec": 1052.5,
   "eta_sec": 9623,
   "render_started_ts": 1798226640.0,
-  "message": "Đã xuất 121/201 cảnh Full HD 1080p của Tập 4.",
+  "message": "Đã xuất 143/201 cảnh Full HD 1080p của Tập 4.",
   "started_at": "02:21 26/12/2026",
   "updated_at": "03:06 26/12/2026",
   "logs": [
-    "[02:31:44] Đã xuất 45/184 cảnh Full HD 1080p của Tập 3.",
     "[02:32:25] Đã xuất 71/184 cảnh Full HD 1080p của Tập 3.",
     "[02:33:05] Đã xuất 98/184 cảnh Full HD 1080p của Tập 3.",
     "[02:33:45] Đã xuất 116/184 cảnh Full HD 1080p của Tập 3.",
@@ -74,7 +73,8 @@
     "[03:04:06] Đã xuất 33/201 cảnh Full HD 1080p của Tập 4.",
     "[03:04:47] Đã xuất 65/201 cảnh Full HD 1080p của Tập 4.",
     "[03:05:27] Đã xuất 93/201 cảnh Full HD 1080p của Tập 4.",
-    "[03:06:08] Đã xuất 121/201 cảnh Full HD 1080p của Tập 4."
+    "[03:06:08] Đã xuất 121/201 cảnh Full HD 1080p của Tập 4.",
+    "[03:06:51] Đã xuất 143/201 cảnh Full HD 1080p của Tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -91,7 +91,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798229168.1,
+  "updated_ts": 1798229211.1,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51835536826:76",
