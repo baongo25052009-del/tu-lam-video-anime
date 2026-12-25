@@ -30,7 +30,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798189898.8,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 5 (5/12)...",
+  "message": "Đã xuất 1/125 cảnh Full HD 1080p của tập 5.",
   "started_at": "16:04 25/12/2026",
   "updated_at": "16:39 25/12/2026",
   "logs": [
@@ -65,7 +65,8 @@
     "[16:38:13] Đã khớp hình với lời 12/19 đoạn của tập 5.",
     "[16:38:45] Đã khớp hình với lời 16/19 đoạn của tập 5.",
     "[16:39:09] Đã khớp hình với lời 19/19 đoạn của tập 5.",
-    "[16:39:10] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 5 (5/12)..."
+    "[16:39:10] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) tập 5 (5/12)...",
+    "[16:39:14] Đã xuất 1/125 cảnh Full HD 1080p của tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -80,7 +81,7 @@
     3,
     4
   ],
-  "updated_ts": 1798191550.9,
+  "updated_ts": 1798191554.6,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51759806516:59",
