@@ -6,7 +6,7 @@
   "anime": "GNOSIA",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 7,
+  "current_ep": 9,
   "completed_eps": 6,
   "verified_cached_eps": 5,
   "newly_built_eps": 1,
@@ -23,7 +23,7 @@
     6
   ],
   "missing_eps": [],
-  "downloaded_eps": 8,
+  "downloaded_eps": 9,
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
@@ -31,9 +31,9 @@
   "avg_ep_sec": 753.9,
   "eta_sec": 11459,
   "render_started_ts": 1798194334.9,
-  "message": "Đã tải xong tập 7 (1402 MB) — nguồn sẵn sàng 8/21 tập.",
+  "message": "Đã tải xong tập 9 (516 MB) — nguồn sẵn sàng 9/21 tập.",
   "started_at": "17:18 25/12/2026",
-  "updated_at": "17:51 25/12/2026",
+  "updated_at": "17:52 25/12/2026",
   "logs": [
     "[17:18:15] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[17:18:18] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -70,7 +70,8 @@
     "[17:42:36] Gemini đang quá tải (503). Chờ 56 giây rồi thử lại một lần trên cùng model.",
     "[17:44:30] Đang tải cuốn chiếu 3 tập (Tập 7–9) — đã có 5 tập từ mốc lưu...",
     "[17:49:04] Đã tải xong tập 8 (1393 MB) — nguồn sẵn sàng 7/21 tập.",
-    "[17:51:18] Đã tải xong tập 7 (1402 MB) — nguồn sẵn sàng 8/21 tập."
+    "[17:51:18] Đã tải xong tập 7 (1402 MB) — nguồn sẵn sàng 8/21 tập.",
+    "[17:52:27] Đã tải xong tập 9 (516 MB) — nguồn sẵn sàng 9/21 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -87,7 +88,7 @@
     5,
     6
   ],
-  "updated_ts": 1798195878.3,
+  "updated_ts": 1798195947.5,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51769142315:62",
