@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "verifying_cache",
   "run_id": "51776239806",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 7,
-  "completed_eps": 7,
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
+  "current_ep": 8,
+  "completed_eps": 8,
   "verified_cached_eps": 7,
-  "newly_built_eps": 0,
+  "newly_built_eps": 1,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -31,11 +31,11 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 59,
-  "avg_ep_sec": null,
-  "eta_sec": null,
+  "percent": 65,
+  "avg_ep_sec": 856.9,
+  "eta_sec": 3578,
   "render_started_ts": 1798197839.7,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7...",
+  "message": "Đang xác minh mốc lưu tập 8 bằng ffprobe (8/12)...",
   "started_at": "18:15 25/12/2026",
   "updated_at": "18:38 25/12/2026",
   "logs": [
@@ -73,7 +73,8 @@
     "[18:36:55] Đã xuất 60/90 cảnh Full HD 1080p của tập 7.",
     "[18:37:37] Đã xuất 88/90 cảnh Full HD 1080p của tập 7.",
     "[18:37:38] Đã xuất 90 cảnh tập 7. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[18:38:08] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7..."
+    "[18:38:08] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7...",
+    "[18:38:57] Đang xác minh mốc lưu tập 8 bằng ffprobe (8/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -89,9 +90,10 @@
     4,
     5,
     6,
+    7,
     8
   ],
-  "updated_ts": 1798198688.1,
+  "updated_ts": 1798198737.4,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51776239806:64",
@@ -107,7 +109,7 @@
     10
   ],
   "qa_summary": {
-    "checked_eps": 6,
+    "checked_eps": 7,
     "all_passed": true,
     "per_episode": [
       {
@@ -162,6 +164,16 @@
       },
       {
         "ep": 6,
+        "status": "passed_partial",
+        "passed": true,
+        "audio_state": "passed_no_asr",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "not_run",
+        "narration_passed": true
+      },
+      {
+        "ep": 7,
         "status": "passed_partial",
         "passed": true,
         "audio_state": "passed_no_asr",
