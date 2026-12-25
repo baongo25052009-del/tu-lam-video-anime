@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "51816431193",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 2,
-  "completed_eps": 1,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 3,
+  "completed_eps": 2,
   "verified_cached_eps": 0,
-  "newly_built_eps": 1,
+  "newly_built_eps": 2,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -24,15 +24,14 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 31,
-  "avg_ep_sec": 935.3,
-  "eta_sec": 10438,
+  "percent": 32,
+  "avg_ep_sec": 995.8,
+  "eta_sec": 10108,
   "render_started_ts": 1798217200.9,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 3 (3/12)...",
   "started_at": "23:44 25/12/2026",
-  "updated_at": "00:19 26/12/2026",
+  "updated_at": "00:21 26/12/2026",
   "logs": [
-    "[23:52:41] Đang dò chuyển cảnh và chia hình cho 30 đoạn lời.",
     "[23:54:41] Đã khớp hình với lời 4/30 đoạn của Tập 1.",
     "[23:55:04] Đã khớp hình với lời 8/30 đoạn của Tập 1.",
     "[23:55:34] Đã khớp hình với lời 12/30 đoạn của Tập 1.",
@@ -71,7 +70,8 @@
     "[00:18:17] Đã xuất 102/151 cảnh Full HD 1080p của Tập 2.",
     "[00:18:58] Đã xuất 132/151 cảnh Full HD 1080p của Tập 2.",
     "[00:19:20] Đã xuất 151 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[00:19:52] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2..."
+    "[00:19:52] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
+    "[00:21:14] Đang đọc lời thoại & chụp khung hình Tập 3 (3/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -81,12 +81,13 @@
   "urls_count": 0,
   "private_only_policy": true,
   "done_eps": [
-    1
+    1,
+    2
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798219192.4,
+  "updated_ts": 1798219274.9,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51816431193:73",
@@ -137,11 +138,21 @@
     }
   ],
   "qa_summary": {
-    "checked_eps": 1,
+    "checked_eps": 2,
     "all_passed": true,
     "per_episode": [
       {
         "ep": 1,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      },
+      {
+        "ep": 2,
         "status": "passed",
         "passed": true,
         "audio_state": "passed",
@@ -155,7 +166,7 @@
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 1,
+    "asr_ran_eps": 2,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
