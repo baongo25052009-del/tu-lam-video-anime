@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "qa",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "51792953220",
   "run_attempt": "1",
   "anime": "GNOSIA",
@@ -35,11 +35,10 @@
   "avg_ep_sec": 1914.5,
   "eta_sec": 23124,
   "render_started_ts": 1798206539.4,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
+  "message": "Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 10 — đã dựng 9/21 tập. Giờ sớm nhất có thể thử lại: 22:14:43 25/12/2026.",
   "started_at": "20:34 25/12/2026",
   "updated_at": "22:09 25/12/2026",
   "logs": [
-    "[21:35:09] Gemini đang quá tải (503). Chờ 61 giây rồi thử lại một lần trên cùng model.",
     "[21:36:16] Đã khớp hình với lời 16/22 đoạn của tập 9.",
     "[21:37:22] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
     "[21:38:53] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
@@ -78,11 +77,12 @@
     "[22:07:22] Đã xuất 90/122 cảnh Full HD 1080p của tập 10.",
     "[22:08:04] Đã xuất 112/122 cảnh Full HD 1080p của tập 10.",
     "[22:08:27] Đã xuất 122 cảnh tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[22:09:31] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10..."
+    "[22:09:31] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
+    "[22:09:44] Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 10 — đã dựng 9/21 tập. Giờ sớm nhất có thể thử lại: 22:14:43 25/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) · sớm nhất 22:14:43 25/12/2026",
+  "error_detail": "Tập 10 không đạt kiểm tra hình ảnh (3 lỗi). 00:02 Cảnh nhân vật nữ khỏa thân phần trên | 01:26 Cảnh nhân vật nữ khỏa thân phần trên | 03:33 Màn hình đen kịt diện rộng",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -98,7 +98,7 @@
     8,
     9
   ],
-  "updated_ts": 1798211371.1,
+  "updated_ts": 1798211385.0,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51792953220:66",
@@ -258,5 +258,28 @@
         "gemini:gemini-3.5-flash-lite#k1": 17
       }
     }
+  ],
+  "pause_reason": "vision_rejected",
+  "llm_state": "vision_rejected",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {},
+  "llm_key_states": {},
+  "retry_at_ts": 1798211683.6,
+  "retry_at_vn": "22:14:43 25/12/2026",
+  "earliest_retry_at_vn": "22:14:43 25/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
   ]
 }
