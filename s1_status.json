@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "downloading",
   "run_id": "51858511551",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 10,
-  "completed_eps": 9,
+  "step": 1,
+  "step_name": "Tìm & tải phim về",
+  "current_ep": 11,
+  "completed_eps": 10,
   "verified_cached_eps": 9,
-  "newly_built_eps": 0,
+  "newly_built_eps": 1,
   "total_eps": 21,
   "selected_start": 1,
   "selected_end": 21,
@@ -32,14 +32,13 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 52,
-  "avg_ep_sec": null,
-  "eta_sec": null,
+  "avg_ep_sec": 995.1,
+  "eta_sec": 11096,
   "render_started_ts": 1798238638.0,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
+  "message": "Đang tải cuốn chiếu 3 tập (Tập 11–13) — đã có 9 tập từ mốc lưu...",
   "started_at": "05:38 26/12/2026",
-  "updated_at": "06:00 26/12/2026",
+  "updated_at": "06:02 26/12/2026",
   "logs": [
-    "[05:38:38] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[05:38:43] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
     "[05:38:48] Đang tải cuốn chiếu 1 tập (Tập 10) — đã có 9 tập từ mốc lưu...",
     "[05:40:30] Đã tải xong tập 10 (489 MB) — nguồn sẵn sàng 10/21 tập.",
@@ -78,7 +77,8 @@
     "[05:58:12] Đã xuất 111/143 cảnh Full HD 1080p của Tập 10.",
     "[05:58:53] Đã xuất 132/143 cảnh Full HD 1080p của Tập 10.",
     "[05:59:18] Đã xuất 143 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[06:00:24] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10..."
+    "[06:00:24] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
+    "[06:02:27] Đang tải cuốn chiếu 3 tập (Tập 11–13) — đã có 9 tập từ mốc lưu..."
   ],
   "error": "",
   "error_summary": "",
@@ -96,12 +96,13 @@
     6,
     7,
     8,
-    9
+    9,
+    10
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798239624.4,
+  "updated_ts": 1798239747.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51858511551:78",
@@ -116,7 +117,7 @@
     10
   ],
   "qa_summary": {
-    "checked_eps": 9,
+    "checked_eps": 10,
     "all_passed": true,
     "per_episode": [
       {
@@ -208,13 +209,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 10,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 9,
+    "asr_ran_eps": 10,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
