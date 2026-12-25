@@ -35,7 +35,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798206524.8,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
+  "message": "Gemini đang quá tải (503). Chờ 58 giây rồi thử lại một lần trên cùng model.",
   "started_at": "20:39 25/12/2026",
   "updated_at": "21:02 25/12/2026",
   "logs": [
@@ -76,7 +76,8 @@
     "[21:00:57] Đã xuất 72/114 cảnh Full HD 1080p của tập 10.",
     "[21:01:38] Đã xuất 104/114 cảnh Full HD 1080p của tập 10.",
     "[21:01:55] Đã xuất 114 cảnh tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[21:02:25] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10..."
+    "[21:02:25] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
+    "[21:02:33] Gemini đang quá tải (503). Chờ 58 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -96,7 +97,7 @@
     8,
     9
   ],
-  "updated_ts": 1798207345.4,
+  "updated_ts": 1798207353.7,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51793632699:67",
