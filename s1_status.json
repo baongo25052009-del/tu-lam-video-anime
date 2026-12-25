@@ -31,15 +31,14 @@
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 50,
+  "percent": 51,
   "avg_ep_sec": 1914.5,
   "eta_sec": 23124,
   "render_started_ts": 1798206539.4,
-  "message": "Đang đọc giọng Ngọc Huyền cho tập 10 (10/21)...",
+  "message": "Đã đọc 12/54 cụm lời cho tập 10.",
   "started_at": "20:34 25/12/2026",
-  "updated_at": "21:50 25/12/2026",
+  "updated_at": "21:51 25/12/2026",
   "logs": [
-    "[21:09:33] Đang dựng lại tập 8 sau sửa Vision QA (vòng 1/2): 1/118 cảnh.",
     "[21:10:17] Đang dựng lại tập 8 sau sửa Vision QA (vòng 1/2): 25/118 cảnh.",
     "[21:12:36] Đang dựng lại tập 8 sau sửa Vision QA (vòng 1/2): 118/118 cảnh.",
     "[21:14:15] Đang đọc lời thoại & chụp khung hình tập 9 (9/21)...",
@@ -78,7 +77,8 @@
     "[21:47:09] Đang đọc lời thoại & chụp khung hình tập 10 (10/21)...",
     "[21:48:37] AI đang xem cảnh & viết lời kể 5–6 phút tập 10 (10/21)...",
     "[21:49:00] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
-    "[21:50:30] Đang đọc giọng Ngọc Huyền cho tập 10 (10/21)..."
+    "[21:50:30] Đang đọc giọng Ngọc Huyền cho tập 10 (10/21)...",
+    "[21:51:21] Đã đọc 12/54 cụm lời cho tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -98,7 +98,7 @@
     8,
     9
   ],
-  "updated_ts": 1798210230.0,
+  "updated_ts": 1798210281.2,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51792953220:66",
