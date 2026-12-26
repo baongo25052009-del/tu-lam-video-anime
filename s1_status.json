@@ -40,11 +40,10 @@
   "avg_ep_sec": 1178.0,
   "eta_sec": 9574,
   "render_started_ts": 1798257883.1,
-  "message": "Đã khớp hình với lời 4/24 đoạn của Tập 14.",
+  "message": "Đã khớp hình với lời 8/24 đoạn của Tập 14.",
   "started_at": "10:56 26/12/2026",
-  "updated_at": "12:01 26/12/2026",
+  "updated_at": "12:02 26/12/2026",
   "logs": [
-    "[11:20:11] Đang tải cuốn chiếu 3 tập (Tập 13–15) — đã có 11 tập từ mốc lưu...",
     "[11:22:54] Đã tải xong tập 15 (1454 MB) — nguồn sẵn sàng 13/21 tập.",
     "[11:25:08] Đã tải xong tập 14 (1456 MB) — nguồn sẵn sàng 14/21 tập.",
     "[11:31:01] Đã tải xong tập 13 (1508 MB) — nguồn sẵn sàng 15/21 tập.",
@@ -83,7 +82,8 @@
     "[11:58:08] Đã đọc 60/64 cụm lời cho Tập 14.",
     "[11:58:32] Đã đọc 64/64 cụm lời cho Tập 14.",
     "[11:58:43] Đang dò chuyển cảnh và chia hình cho 24 đoạn lời.",
-    "[12:01:33] Đã khớp hình với lời 4/24 đoạn của Tập 14."
+    "[12:01:33] Đã khớp hình với lời 4/24 đoạn của Tập 14.",
+    "[12:02:03] Đã khớp hình với lời 8/24 đoạn của Tập 14."
   ],
   "error": "",
   "error_summary": "",
@@ -110,7 +110,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798261293.6,
+  "updated_ts": 1798261323.7,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51893267484:81",
