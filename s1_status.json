@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "51924037090",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 17,
-  "completed_eps": 16,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 18,
+  "completed_eps": 17,
   "verified_cached_eps": 15,
-  "newly_built_eps": 1,
+  "newly_built_eps": 2,
   "total_eps": 21,
   "selected_start": 1,
   "selected_end": 21,
@@ -40,15 +40,14 @@
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 75,
-  "avg_ep_sec": 728.2,
-  "eta_sec": 3791,
+  "percent": 76,
+  "avg_ep_sec": 1442.8,
+  "eta_sec": 5921,
   "render_started_ts": 1798275735.5,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 17...",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 18 (18/21)...",
   "started_at": "15:50 26/12/2026",
-  "updated_at": "17:00 26/12/2026",
+  "updated_at": "17:02 26/12/2026",
   "logs": [
-    "[16:11:31] Đã xuất 78/145 cảnh Full HD 1080p của Tập 16.",
     "[16:12:13] Đã xuất 100/145 cảnh Full HD 1080p của Tập 16.",
     "[16:13:00] Đã xuất 124/145 cảnh Full HD 1080p của Tập 16.",
     "[16:13:31] Đã xuất 145 cảnh Tập 16. Đang ghép tiếng và đối chiếu hình gốc.",
@@ -87,7 +86,8 @@
     "[16:58:40] Đã xuất 77/104 cảnh Full HD 1080p của Tập 17.",
     "[16:59:21] Đã xuất 95/104 cảnh Full HD 1080p của Tập 17.",
     "[16:59:41] Đã xuất 104 cảnh Tập 17. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[17:00:23] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 17..."
+    "[17:00:23] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 17...",
+    "[17:02:08] Đang đọc lời thoại & chụp khung hình Tập 18 (18/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -112,12 +112,13 @@
     13,
     14,
     15,
-    16
+    16,
+    17
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798279223.5,
+  "updated_ts": 1798279329.0,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
@@ -132,7 +133,7 @@
     16
   ],
   "qa_summary": {
-    "checked_eps": 16,
+    "checked_eps": 17,
     "all_passed": true,
     "per_episode": [
       {
@@ -294,13 +295,23 @@
         "vision_state": "passed",
         "asr_status": "issues",
         "narration_passed": true
+      },
+      {
+        "ep": 17,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 16,
+    "asr_ran_eps": 17,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
