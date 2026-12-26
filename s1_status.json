@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51924037090",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 21,
   "completed_eps": 20,
   "verified_cached_eps": 15,
@@ -46,11 +46,10 @@
   "avg_ep_sec": 1370.4,
   "eta_sec": 1520,
   "render_started_ts": 1798275735.5,
-  "message": "Đã xuất 120 cảnh Tập 21. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 21...",
   "started_at": "15:50 26/12/2026",
   "updated_at": "18:41 26/12/2026",
   "logs": [
-    "[18:07:05] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
     "[18:09:36] Đã khớp hình với lời 4/21 đoạn của Tập 20.",
     "[18:10:15] Đã khớp hình với lời 8/21 đoạn của Tập 20.",
     "[18:10:54] Đã khớp hình với lời 12/21 đoạn của Tập 20.",
@@ -89,7 +88,8 @@
     "[18:39:27] Đã xuất 65/120 cảnh Full HD 1080p của Tập 21.",
     "[18:40:11] Đã xuất 88/120 cảnh Full HD 1080p của Tập 21.",
     "[18:40:51] Đã xuất 112/120 cảnh Full HD 1080p của Tập 21.",
-    "[18:41:04] Đã xuất 120 cảnh Tập 21. Đang ghép tiếng và đối chiếu hình gốc."
+    "[18:41:04] Đã xuất 120 cảnh Tập 21. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[18:41:48] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 21..."
   ],
   "error": "",
   "error_summary": "",
@@ -123,7 +123,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798285264.9,
+  "updated_ts": 1798285308.2,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
@@ -426,6 +426,19 @@
       "response_chars": 48756,
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#k1": 14
+      }
+    },
+    {
+      "ep": 21,
+      "api_calls": 12,
+      "api_successes": 12,
+      "api_failures": 0,
+      "prompt_chars": 112469,
+      "image_count": 38,
+      "image_bytes": 12736206,
+      "response_chars": 36777,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 12
       }
     }
   ]
