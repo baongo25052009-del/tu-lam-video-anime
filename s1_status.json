@@ -44,11 +44,10 @@
   "avg_ep_sec": 1442.8,
   "eta_sec": 5921,
   "render_started_ts": 1798275735.5,
-  "message": "Đã xuất 1/140 cảnh Full HD 1080p của Tập 18.",
+  "message": "Đã xuất 24/140 cảnh Full HD 1080p của Tập 18.",
   "started_at": "15:50 26/12/2026",
   "updated_at": "17:20 26/12/2026",
   "logs": [
-    "[16:49:14] Đã khớp hình với lời 4/21 đoạn của Tập 17.",
     "[16:50:06] Đã khớp hình với lời 8/21 đoạn của Tập 17.",
     "[16:51:15] Đã khớp hình với lời 12/21 đoạn của Tập 17.",
     "[16:52:05] Gemini đang quá tải (503). Chờ 55 giây rồi thử lại một lần trên cùng model.",
@@ -87,7 +86,8 @@
     "[17:19:42] Đã khớp hình với lời 24/27 đoạn của Tập 18.",
     "[17:19:58] Đã khớp hình với lời 27/27 đoạn của Tập 18.",
     "[17:20:10] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 18 (18/21)...",
-    "[17:20:13] Đã xuất 1/140 cảnh Full HD 1080p của Tập 18."
+    "[17:20:13] Đã xuất 1/140 cảnh Full HD 1080p của Tập 18.",
+    "[17:20:55] Đã xuất 24/140 cảnh Full HD 1080p của Tập 18."
   ],
   "error": "",
   "error_summary": "",
@@ -118,7 +118,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798280413.8,
+  "updated_ts": 1798280455.2,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
