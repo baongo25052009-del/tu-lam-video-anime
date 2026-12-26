@@ -44,11 +44,10 @@
   "avg_ep_sec": 728.2,
   "eta_sec": 3791,
   "render_started_ts": 1798275735.5,
-  "message": "Đã khớp hình với lời 21/21 đoạn của Tập 17.",
+  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 17 (17/21)...",
   "started_at": "15:50 26/12/2026",
   "updated_at": "16:56 26/12/2026",
   "logs": [
-    "[16:08:29] Đã khớp hình với lời 16/28 đoạn của Tập 16.",
     "[16:08:31] Đã khớp hình với lời 20/28 đoạn của Tập 16.",
     "[16:08:32] Đã khớp hình với lời 24/28 đoạn của Tập 16.",
     "[16:09:06] Đã khớp hình với lời 28/28 đoạn của Tập 16.",
@@ -87,7 +86,8 @@
     "[16:53:10] Gemini đang quá tải (503). Chờ 91 giây rồi thử lại một lần trên cùng model.",
     "[16:54:50] Đã khớp hình với lời 16/21 đoạn của Tập 17.",
     "[16:56:03] Đã khớp hình với lời 20/21 đoạn của Tập 17.",
-    "[16:56:23] Đã khớp hình với lời 21/21 đoạn của Tập 17."
+    "[16:56:23] Đã khớp hình với lời 21/21 đoạn của Tập 17.",
+    "[16:56:33] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 17 (17/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -117,7 +117,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798278983.4,
+  "updated_ts": 1798278993.2,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
