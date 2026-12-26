@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51924037090",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 20,
   "completed_eps": 19,
   "verified_cached_eps": 15,
@@ -46,11 +46,10 @@
   "avg_ep_sec": 1442.8,
   "eta_sec": 3036,
   "render_started_ts": 1798275735.5,
-  "message": "Đã xuất 126 cảnh Tập 20. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 20...",
   "started_at": "15:50 26/12/2026",
   "updated_at": "18:16 26/12/2026",
   "logs": [
-    "[17:50:59] Đã khớp hình với lời 16/26 đoạn của Tập 19.",
     "[17:51:37] Đã khớp hình với lời 20/26 đoạn của Tập 19.",
     "[17:52:02] Đã khớp hình với lời 24/26 đoạn của Tập 19.",
     "[17:52:16] Đã khớp hình với lời 26/26 đoạn của Tập 19.",
@@ -89,7 +88,8 @@
     "[18:14:35] Đã xuất 77/126 cảnh Full HD 1080p của Tập 20.",
     "[18:15:15] Đã xuất 104/126 cảnh Full HD 1080p của Tập 20.",
     "[18:15:56] Đã xuất 123/126 cảnh Full HD 1080p của Tập 20.",
-    "[18:16:05] Đã xuất 126 cảnh Tập 20. Đang ghép tiếng và đối chiếu hình gốc."
+    "[18:16:05] Đã xuất 126 cảnh Tập 20. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[18:16:44] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 20..."
   ],
   "error": "",
   "error_summary": "",
@@ -122,7 +122,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798283765.8,
+  "updated_ts": 1798283804.2,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
@@ -402,6 +402,19 @@
         "gemini:gemini-3.5-flash-lite#k2": 7,
         "gemini:gemini-3.5-flash-lite#k3": 6,
         "gemini:gemini-3.5-flash-lite#k1": 1
+      }
+    },
+    {
+      "ep": 20,
+      "api_calls": 14,
+      "api_successes": 14,
+      "api_failures": 0,
+      "prompt_chars": 168206,
+      "image_count": 44,
+      "image_bytes": 13538538,
+      "response_chars": 48756,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 14
       }
     }
   ]
