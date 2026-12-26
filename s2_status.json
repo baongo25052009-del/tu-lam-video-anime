@@ -6,7 +6,7 @@
   "anime": "Super Psychic Policeman Chojo",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 4,
+  "current_ep": 5,
   "completed_eps": 5,
   "verified_cached_eps": 5,
   "newly_built_eps": 0,
@@ -31,7 +31,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 4 (4/12)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 5 (5/12)...",
   "started_at": "15:50 26/12/2026",
   "updated_at": "15:53 26/12/2026",
   "logs": [
@@ -43,7 +43,8 @@
     "[15:51:57] Đang xác minh nhanh mốc lưu Tập 1 (1/12)...",
     "[15:52:23] Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
     "[15:52:50] Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
-    "[15:53:14] Đang xác minh nhanh mốc lưu Tập 4 (4/12)..."
+    "[15:53:14] Đang xác minh nhanh mốc lưu Tập 4 (4/12)...",
+    "[15:53:35] Đang xác minh nhanh mốc lưu Tập 5 (5/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -62,7 +63,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798275194.0,
+  "updated_ts": 1798275215.2,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51924040774:85",
@@ -79,7 +80,7 @@
     6
   ],
   "qa_summary": {
-    "checked_eps": 3,
+    "checked_eps": 4,
     "all_passed": true,
     "per_episode": [
       {
@@ -111,13 +112,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 4,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "issues",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "issues",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 3,
+    "asr_ran_eps": 4,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
