@@ -984,6 +984,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
     from qa_inspector import collect_qa_failure_reasons, run_full_qa
     from recap_agent import (
         analyze_episode_audio,
+        apply_saved_vision_excisions,
         cleanup_if_full_series,
         humanize_error_vi,
         repair_black_frame_beats,
@@ -2001,6 +2002,15 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         rep.update(msg, step=4 if stage == "voice" else 5, percent=int(round(_lo + _sp * fraction)), ep_now=_ep, phase="rendering")
 
                     synth_voice(actual_ep, sb_cached, ep_work, engine=args.voice, router=router, progress=report_edit)
+                    t_sb_pre = ep_work / "storyboard_timed.json"
+                    if (ep_work / "vision_excised.json").is_file() and t_sb_pre.is_file() and vpath.is_file():
+                        try:
+                            pre_tsb = json.loads(t_sb_pre.read_text(encoding="utf-8"))
+                            pre_rep = apply_saved_vision_excisions(pre_tsb, vpath, t_sb_pre, orig_sb=sb_cached)
+                            if pre_rep:
+                                print(f"[QA_VISION_PRE_EXCISE ep{actual_ep:02d}] Đã tự áp dụng lại mốc cắt khung lỗi lượt trước ({', '.join(pre_rep[:4])}).", flush=True)
+                        except Exception:
+                            pass
                     _sync_active_draft(actual_ep)
 
                     rep.update(f"Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) {ep_lbl} ({pos_idx}/{total_eps})...", step=5, percent=int(round(ep_lo + ep_span * 0.80)), ep_now=actual_ep, phase="rendering")
@@ -2028,13 +2038,13 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
                 rep.update(f"Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập {actual_ep}...", step=6, percent=int(round(ep_lo + ep_span * 0.95)), ep_now=actual_ep, phase="qa")
                 vis_aborted = False
-                for vis_try in range(3):
+                for vis_try in range(4):
                     try:
                         vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids", actual_ep)
                         break
                     except VisionRejected as exc:
                         t_sb_v = ep_work / "storyboard_timed.json"
-                        if vis_try < 2 and vpath.is_file() and t_sb_v.is_file():
+                        if vis_try < 3 and vpath.is_file() and t_sb_v.is_file():
                             try:
                                 cur_tsb = json.loads(t_sb_v.read_text(encoding="utf-8"))
                                 rep_pids = repair_vision_rejected_beats(
@@ -2049,17 +2059,27 @@ def cmd_auto(args: argparse.Namespace) -> None:
                                 rep_pids = []
                             if rep_pids:
                                 msg_vr = (
-                                    f"Đang tự sửa khung lỗi Vision QA tập {actual_ep} (vòng {vis_try+1}/2, cụm "
+                                    f"Đang tự sửa khung lỗi Vision QA tập {actual_ep} (vòng {vis_try+1}/3, cụm "
                                     f"{', '.join(rep_pids[:4])}) và dựng lại Full HD 1080p..."
                                 )
-                                print(f"[QA_VISION_REPAIR ep{actual_ep:02d} ({vis_try+1}/2)] {msg_vr}", flush=True)
+                                print(f"[QA_VISION_REPAIR ep{actual_ep:02d} ({vis_try+1}/3)] {msg_vr}", flush=True)
                                 rep.update(msg_vr, step=6, ep_now=actual_ep, phase="qa")
                                 _sync_active_draft(actual_ep)
                                 def _vr_prog(done, total, _ep=actual_ep, _v=vis_try + 1):
                                     if done == 1 or done == total or done % 25 == 0:
-                                        rep.update(f"Đang dựng lại tập {_ep} sau sửa Vision QA (vòng {_v}/2): {done}/{total} cảnh.", step=6, ep_now=_ep, phase="qa")
+                                        rep.update(f"Đang dựng lại tập {_ep} sau sửa Vision QA (vòng {_v}/3): {done}/{total} cảnh.", step=6, ep_now=_ep, phase="qa")
                                 render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark, progress=_vr_prog)
                                 continue
+                        elif vpath.is_file() and t_sb_v.is_file():
+                            try:
+                                cur_tsb = json.loads(t_sb_v.read_text(encoding="utf-8"))
+                                repair_vision_rejected_beats(
+                                    cur_tsb, getattr(exc, "issues", None), vpath, t_sb_v,
+                                    orig_sb=sb_cached, allow_safety_excise=True,
+                                )
+                                _sync_active_draft(actual_ep)
+                            except Exception:
+                                pass
                         pause_for_ai(LLMUnavailableError(str(exc), state="vision_rejected", retry_after_sec=300))
                         vis_aborted = True
                         break

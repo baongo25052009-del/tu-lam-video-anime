@@ -2603,5 +2603,70 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
         self.assertTrue(picked["frame_path"].name.endswith("_1.jpg"))
         self.assertEqual(c_obj["hook_line1"], "ĐỌC THẤU")
 
+    def test_gnosia_ep12_title_card_full_clip_excise_and_cross_resume_persistence(self):
+        """Exact regression for GNOSIA ep12 #51882385906 (00:27 Japanese title card left behind by ±0.7s trim)."""
+        import recap_agent as ra
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            src = td / "gnosia_ep12.mp4"
+            subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=0x356090:s=320x180:r=30:d=36.0",
+                 "-c:v", "libx264", "-pix_fmt", "yuv420p", str(src)],
+                check=True,
+            )
+            tsb_path = td / "storyboard_timed.json"
+            # Beat 2.3 sits on a 5-second Japanese title-card clip [12.0 .. 17.0]
+            base_sb = {
+                "source_video": str(src),
+                "source_duration": 36.0,
+                "audio_duration": 8.2,
+                "scene_edit_version": ra.EDIT_VERSION,
+                "blackouts": [],
+                "beats": [
+                    {
+                        "phrase_id": "2.2", "edit_role": "setting",
+                        "text": "Con tàu vũ trụ bắt đầu rung chuyển dữ dội.",
+                        "audio_start": 0.0, "audio_dur": 3.8, "audio_end": 3.8,
+                        "clips": [{"start": 1.0, "end": 5.5, "focus": 3.2}],
+                    },
+                    {
+                        "phrase_id": "2.3", "edit_role": "action",
+                        "text": "Nhóm phi hành đoàn vội vàng tập hợp tại phòng họp trung tâm.",
+                        "audio_start": 3.9, "audio_dur": 4.2, "audio_end": 8.1,
+                        "clips": [{"start": 12.0, "end": 17.0, "focus": 14.5}],
+                    },
+                ],
+            }
+            orig_sb = {"beats": [
+                {"id": 1, "clips": [{"start": 1.0, "end": 5.5}]},
+                {"id": 2, "clips": [{"start": 6.0, "end": 33.0}]},
+            ]}
+            tsb = json.loads(json.dumps(base_sb))
+            tsb_path.write_text(json.dumps(tsb, ensure_ascii=False), encoding="utf-8")
+
+            # Pass 1: Japanese title card at 00:06 (~14.1s inside [12..17]) MUST excise the ENTIRE 5s title card clip!
+            card_issue = [{"ts": "00:06", "reason": "Phát hiện tên phim tiếng Nhật / tiếng Hàn xuất hiện giữa màn hình."}]
+            rep = ra.repair_vision_rejected_beats(tsb, card_issue, src, tsb_path, orig_sb=orig_sb)
+            self.assertEqual(rep, ["2.3"])
+            for c in tsb["beats"][1]["clips"]:
+                self.assertTrue(
+                    float(c["end"]) <= 11.6 or float(c["start"]) >= 17.4,
+                    f"5s Japanese title card [12..17] was NOT fully excised: {c}",
+                )
+            sidecar = td / "vision_excised.json"
+            self.assertTrue(sidecar.is_file())
+
+            # Pass 2 (fresh resumed runner): synth_voice rebuilt storyboard_timed.json with original [12..17] clip ->
+            # apply_saved_vision_excisions MUST immediately excise [12..17] before rendering!
+            resumed_sb = json.loads(json.dumps(base_sb))
+            tsb_path.write_text(json.dumps(resumed_sb, ensure_ascii=False), encoding="utf-8")
+            pre_rep = ra.apply_saved_vision_excisions(resumed_sb, src, tsb_path, orig_sb=orig_sb)
+            self.assertEqual(pre_rep, ["2.3"])
+            for c in resumed_sb["beats"][1]["clips"]:
+                self.assertTrue(
+                    float(c["end"]) <= 11.6 or float(c["start"]) >= 17.4,
+                    f"Resumed runner failed to re-excise saved title card [12..17]: {c}",
+                )
+
 
 

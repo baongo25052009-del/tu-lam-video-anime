@@ -1955,7 +1955,12 @@ def repair_vision_rejected_beats(
         return []
 
     safety_terms = ("khỏa thân", "tình dục", "gợi dục", "nsfw", "18+", "nhạy cảm")
-    bad_sec_flags: dict[float, bool] = {}
+    card_terms = (
+        "tên phim", "chữ nhật", "chữ hàn", "logo", "credit", "eyecatch",
+        "giữa màn hình", "phụ đề", "hardsub", "op/ed",
+    )
+    bad_sec_kind: dict[float, str] = {}
+    kind_rank = {"defect": 1, "card": 2, "safety": 3}
     for item in vision_issues:
         if not isinstance(item, dict):
             continue
@@ -1963,6 +1968,14 @@ def repair_vision_rejected_beats(
         is_safety = any(t in reason_low for t in safety_terms)
         if is_safety and not allow_safety_excise:
             return []
+        is_card = (
+            not is_safety
+            and (
+                any(t in reason_low for t in card_terms)
+                or bool(re.search(r"\b(?:op|ed|opening|ending)\b", reason_low))
+            )
+        )
+        kind = "safety" if is_safety else ("card" if is_card else "defect")
         sec_val: float | None = None
         if item.get("sec") is not None:
             try:
@@ -1974,8 +1987,10 @@ def repair_vision_rejected_beats(
             if m_ts:
                 sec_val = int(m_ts.group(1)) * 60.0 + int(m_ts.group(2))
         if sec_val is not None:
-            bad_sec_flags[sec_val] = bool(bad_sec_flags.get(sec_val) or is_safety)
-    bad_secs = sorted(bad_sec_flags.keys())
+            prev_k = bad_sec_kind.get(sec_val)
+            if prev_k is None or kind_rank[kind] > kind_rank[prev_k]:
+                bad_sec_kind[sec_val] = kind
+    bad_secs = sorted(bad_sec_kind.keys())
     if not bad_secs or len(bad_secs) > 10:
         return []
 
@@ -1988,11 +2003,11 @@ def repair_vision_rejected_beats(
     except Exception:
         plan = []
 
-    offending_src_ts: dict[int, list[tuple[float, bool]]] = {}
+    offending_src_ts: dict[int, list[tuple[float, str]]] = {}
     pid_to_idx = {str(b.get("phrase_id") or ""): idx for idx, b in enumerate(beats)}
     match_tol = 0.02 if exact_black_only else 0.18
     for bt in bad_secs:
-        is_saf = bool(bad_sec_flags.get(bt))
+        kind = bad_sec_kind.get(bt, "defect")
         matched_any = False
         for sh in plan:
             sh_lo = float(sh["timeline_start"])
@@ -2001,7 +2016,7 @@ def repair_vision_rejected_beats(
                 bi = pid_to_idx.get(str(sh.get("phrase_id") or ""))
                 if bi is not None:
                     src_t = float(sh["start"]) + max(0.0, min(sh_hi - sh_lo, bt - sh_lo)) * float(sh.get("speed") or 1.0)
-                    offending_src_ts.setdefault(bi, []).append((src_t, is_saf))
+                    offending_src_ts.setdefault(bi, []).append((src_t, kind))
                     matched_any = True
         if not matched_any:
             for idx, b in enumerate(beats):
@@ -2011,7 +2026,7 @@ def repair_vision_rejected_beats(
                     clips_b = b.get("clips") or []
                     if clips_b:
                         mid_src = (float(clips_b[0]["start"]) + float(clips_b[-1]["end"])) / 2.0
-                        offending_src_ts.setdefault(idx, []).append((mid_src, is_saf))
+                        offending_src_ts.setdefault(idx, []).append((mid_src, kind))
                     break
 
     if not offending_src_ts:
@@ -2027,15 +2042,26 @@ def repair_vision_rejected_beats(
     orig_beats = (orig_sb or {}).get("beats") or []
     repaired_pids: list[str] = []
 
+    excised_sidecar = Path(timed_sb_path).parent / "vision_excised.json"
+    saved_sidecar_map: dict[str, list[list[float]]] = {}
+    if not exact_black_only and excised_sidecar.is_file():
+        try:
+            sc_raw = json.loads(excised_sidecar.read_text(encoding="utf-8"))
+            if isinstance(sc_raw, dict) and isinstance(sc_raw.get("by_phrase"), dict):
+                saved_sidecar_map = sc_raw["by_phrase"]
+        except Exception:
+            saved_sidecar_map = {}
+
     for bi, src_marks in sorted(offending_src_ts.items()):
         beat = beats[bi]
         clips = beat.get("clips") or []
         if not clips:
             continue
+        pid_key = str(beat.get("phrase_id") or bi + 1)
         is_fb = bool(beat.get("flashback") or beat.get("is_intro"))
         audio_dur = float(beat.get("audio_dur") or 0.0)
         min_needed = (audio_dur + 0.10) * 0.74
-        has_safety_mark = any(is_saf for _, is_saf in src_marks)
+        has_wide_mark = any(k in ("safety", "card") for _, k in src_marks)
 
         # Build exact exclusion intervals: for exact_black_only require actual detected black frames so bright neighbors are never cut.
         detected_clip_blacks: list[tuple[float, float]] = []
@@ -2043,7 +2069,7 @@ def repair_vision_rejected_beats(
             detected_clip_blacks.extend(_detect_blacks_in_span(src, float(c["start"]), float(c["end"]), d=0.10))
         prior_excised: list[tuple[float, float]] = []
         if not exact_black_only:
-            for pair in (beat.get("_excised_bad_spans") or []):
+            for pair in list(beat.get("_excised_bad_spans") or []) + list(saved_sidecar_map.get(pid_key) or []):
                 if isinstance(pair, (list, tuple)) and len(pair) == 2 and float(pair[1]) > float(pair[0]):
                     prior_excised.append((float(pair[0]), float(pair[1])))
         if exact_black_only:
@@ -2051,10 +2077,19 @@ def repair_vision_rejected_beats(
                 continue
             bad_spans: list[tuple[float, float]] = list(detected_clip_blacks)
         else:
-            mark_spans = [
-                (max(0.0, t - (2.40 if is_saf else 0.70)), t + (2.40 if is_saf else 0.70))
-                for t, is_saf in src_marks
-            ]
+            mark_spans: list[tuple[float, float]] = []
+            for t, kind in src_marks:
+                pad_s = 2.80 if kind in ("safety", "card") else 1.10
+                lo_m, hi_m = max(0.0, t - pad_s), t + pad_s
+                # For title cards / OP-ED logos / safety frames inside a <=6.5s clip, excise the ENTIRE offending clip
+                # so Attempt B replaces the whole card/shot instead of leaving 3s of the same Japanese title card behind!
+                if kind in ("safety", "card"):
+                    for c in clips:
+                        c0, c1 = float(c["start"]), float(c["end"])
+                        if c0 - 0.15 <= t <= c1 + 0.15 and (c1 - c0) <= 6.5:
+                            lo_m = min(lo_m, max(0.0, c0 - 0.50))
+                            hi_m = max(hi_m, c1 + 0.50)
+                mark_spans.append((lo_m, hi_m))
             bad_spans = prior_excised + mark_spans + detected_clip_blacks
 
         # Attempt A: In-place excision of bad spans from current beat's clips
@@ -2075,8 +2110,10 @@ def repair_vision_rejected_beats(
         if trimmed_clips and sum(float(x["end"]) - float(x["start"]) for x in trimmed_clips) >= min_needed:
             beat["clips"] = trimmed_clips
             if not exact_black_only:
-                beat["_excised_bad_spans"] = [[round(a, 3), round(b, 3)] for a, b in bad_spans[:24]]
-            repaired_pids.append(str(beat.get("phrase_id") or bi + 1))
+                dedup_bad = _merge_excised_spans(bad_spans)[:24]
+                beat["_excised_bad_spans"] = dedup_bad
+                saved_sidecar_map[pid_key] = dedup_bad
+            repaired_pids.append(pid_key)
             continue
 
         # Attempt B: Expand into unused, non-black, zero-overlap same-event margin strictly between neighbor beats
@@ -2108,7 +2145,7 @@ def repair_vision_rejected_beats(
             elif bx >= c_hi:
                 next_start = min(next_start, bx - 0.05)
 
-        scan_pad = 22.0 if has_safety_mark else 16.0
+        scan_pad = 26.0 if has_wide_mark else 16.0
 
         def _scan_clean_pool(lo_lim: float, hi_lim: float) -> list[tuple[float, float]]:
             cand_base: list[tuple[float, float]] = []
@@ -2221,8 +2258,10 @@ def repair_vision_rejected_beats(
                     first_nc["focus"] = round(max(float(first_nc["start"]), min(float(first_nc["end"]), float(first_nc.get("focus") or first_nc["start"]))), 3)
             beat["clips"] = repl_clips
             if not exact_black_only:
-                beat["_excised_bad_spans"] = [[round(a, 3), round(b, 3)] for a, b in bad_spans[:24]]
-            repaired_pids.append(str(beat.get("phrase_id") or bi + 1))
+                dedup_bad = _merge_excised_spans(bad_spans)[:24]
+                beat["_excised_bad_spans"] = dedup_bad
+                saved_sidecar_map[pid_key] = dedup_bad
+            repaired_pids.append(pid_key)
 
     if not repaired_pids:
         return []
@@ -2233,7 +2272,93 @@ def repair_vision_rejected_beats(
         return []
     timed_sb["beats"] = trial_sb["beats"]
     _save_storyboard(timed_sb_path, timed_sb)
+    if not exact_black_only and saved_sidecar_map:
+        try:
+            _save_storyboard(excised_sidecar, {"by_phrase": saved_sidecar_map})
+        except Exception:
+            pass
     return repaired_pids
+
+
+def _merge_excised_spans(spans: list[tuple[float, float]]) -> list[list[float]]:
+    merged: list[list[float]] = []
+    for a, b in sorted((float(x), float(y)) for x, y in spans if float(y) > float(x)):
+        if merged and a <= merged[-1][1] + 0.05:
+            merged[-1][1] = round(max(merged[-1][1], b), 3)
+        else:
+            merged.append([round(a, 3), round(b, 3)])
+    return merged
+
+
+def apply_saved_vision_excisions(
+    timed_sb: dict[str, Any],
+    source_video: Path,
+    timed_sb_path: Path,
+    *,
+    orig_sb: dict[str, Any] | None = None,
+) -> list[str]:
+    """Re-apply persisted vision_excised.json bad source spans before rendering on a resumed runner."""
+    excised_sidecar = Path(timed_sb_path).parent / "vision_excised.json"
+    if not excised_sidecar.is_file() or not isinstance(timed_sb, dict):
+        return []
+    try:
+        sc_raw = json.loads(excised_sidecar.read_text(encoding="utf-8"))
+        by_phrase = sc_raw.get("by_phrase") if isinstance(sc_raw, dict) else None
+        if not isinstance(by_phrase, dict) or not by_phrase:
+            return []
+    except Exception:
+        return []
+    try:
+        plan = _build_shot_plan(timed_sb)
+    except Exception:
+        plan = []
+    synth_issues: list[dict[str, Any]] = []
+    beats = timed_sb.get("beats") or []
+    for idx, beat in enumerate(beats):
+        pid = str(beat.get("phrase_id") or idx + 1)
+        bad_raw = by_phrase.get(pid)
+        if not isinstance(bad_raw, list) or not bad_raw:
+            continue
+        clean_bad = [
+            [round(float(p[0]), 3), round(float(p[1]), 3)]
+            for p in bad_raw if isinstance(p, (list, tuple)) and len(p) == 2 and float(p[1]) > float(p[0])
+        ]
+        if not clean_bad:
+            continue
+        clips = beat.get("clips") or []
+        hit_tl: float | None = None
+        for sh in plan:
+            if str(sh.get("phrase_id") or "") != pid:
+                continue
+            s0, s1 = float(sh["start"]), float(sh["src_end"])
+            for ea, eb in clean_bad:
+                ov_lo, ov_hi = max(s0, ea), min(s1, eb)
+                if ov_hi > ov_lo:
+                    mid_src = (ov_lo + ov_hi) / 2.0
+                    spd = max(0.2, float(sh.get("speed") or 1.0))
+                    hit_tl = float(sh["timeline_start"]) + (mid_src - s0) / spd
+                    break
+            if hit_tl is not None:
+                break
+        if hit_tl is None:
+            overlaps = any(
+                float(c["start"]) < eb and float(c["end"]) > ea
+                for c in clips for ea, eb in clean_bad
+            )
+            if not overlaps:
+                continue
+            a0 = float(beat.get("audio_start") or 0.0)
+            a1 = float(beat.get("audio_end") or (a0 + float(beat.get("audio_dur") or 0.0)))
+            hit_tl = (a0 + a1) / 2.0
+        beat["_excised_bad_spans"] = clean_bad
+        mm, ss = divmod(max(0, int(round(hit_tl))), 60)
+        synth_issues.append({"ts": f"{mm:02d}:{ss:02d}", "sec": round(hit_tl, 2), "reason": "Khung lỗi đã bị Vision QA loại ở lượt trước"})
+    if not synth_issues:
+        return []
+    return repair_vision_rejected_beats(
+        timed_sb, synth_issues[:10], source_video, timed_sb_path,
+        orig_sb=orig_sb, allow_safety_excise=True,
+    )
 
 
 def render_episode(

@@ -284,6 +284,7 @@ _DRAFT_SYNC_FILES = (
     "subs.json",
     "segment_analysis.json",
     "camera_cuts.json",
+    "vision_excised.json",
     "ep_metrics.json",
 )
 
