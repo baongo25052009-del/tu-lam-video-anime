@@ -1,7 +1,43 @@
 {
   "version": 1,
-  "updated_at": "16:36 26/12/2026",
+  "updated_at": "18:54 26/12/2026",
   "runs": {
+    "51924037090:1": {
+      "run_id": "51924037090",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "GNOSIA",
+      "publish_mode": "private",
+      "outcome": "completed_published",
+      "summary": "Hoàn thành GNOSIA (Trọn bộ) — đã đăng Riêng tư (ID: HPu8AGK5YSo). Chủ kênh mở YouTube Studio kiểm tra trước khi tự quyết định phát hành. Đã full trọn bộ 21/21 tập — đã xóa 6317 MB cho nhẹ máy.",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "total_eps": 21,
+      "updated_at_vn": "18:54 26/12/2026",
+      "updated_ts": 1798286087.7,
+      "checkpoint_verified": false
+    },
     "51924040774:1": {
       "run_id": "51924040774",
       "run_attempt": "1",
@@ -1508,15 +1544,6 @@
       "outcome": "waiting_llm",
       "detail": "Tạm dừng HTTP 503 ở tập 4 (3/12)",
       "updated_at_vn": "11:50 22/12/2026"
-    },
-    "50995077257:1": {
-      "run_id": "50995077257",
-      "attempt": 1,
-      "server_slot": 1,
-      "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-      "outcome": "waiting_llm",
-      "detail": "Tạm dừng HTTP 429 khi sửa nháp tập 6 (5/12)",
-      "updated_at_vn": "13:56 22/12/2026"
     }
   }
 }
