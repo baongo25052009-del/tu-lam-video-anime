@@ -1,7 +1,20 @@
 {
   "version": 1,
-  "updated_at": "02:48 27/12/2026",
+  "updated_at": "04:32 27/12/2026",
   "runs": {
+    "52011718075:1": {
+      "run_id": "52011718075",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Super Psychic Policeman Chojo",
+      "publish_mode": "private",
+      "outcome": "skipped_cron",
+      "summary": "Giữ nguyên tiến độ bản dựng lại riêng tư 'Super Psychic Policeman Chojo' — không ghi đè bằng lịch cron (Agent Tự Sửa Lỗi sẽ nối tiếp qua workflow_dispatch với mode=remake).",
+      "done_eps": [],
+      "total_eps": 0,
+      "updated_at_vn": "04:32 27/12/2026",
+      "updated_ts": 1798320752.2
+    },
     "51998787570:1": {
       "run_id": "51998787570",
       "run_attempt": "1",
@@ -1541,23 +1554,6 @@
       "updated_ts": 1797970707.5,
       "artifact_verified": true,
       "checkpoint_verified": false
-    },
-    "51121032995:1": {
-      "run_id": "51121032995",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (AI chạm hạn mức (429)) · sớm nhất 01:01:59 23/12/2026",
-      "done_eps": [
-        1
-      ],
-      "total_eps": 12,
-      "updated_at_vn": "01:01 23/12/2026",
-      "updated_ts": 1797962480.0,
-      "checkpoint_verified": true,
-      "artifact_verified": false
     }
   }
 }
