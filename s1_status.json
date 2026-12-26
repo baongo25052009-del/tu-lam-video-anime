@@ -44,11 +44,10 @@
   "avg_ep_sec": 1370.4,
   "eta_sec": 4261,
   "render_started_ts": 1798275735.5,
-  "message": "Đã khớp hình với lời 8/26 đoạn của Tập 19.",
+  "message": "Đã khớp hình với lời 12/26 đoạn của Tập 19.",
   "started_at": "15:50 26/12/2026",
-  "updated_at": "17:48 26/12/2026",
+  "updated_at": "17:49 26/12/2026",
   "logs": [
-    "[17:11:23] Đã đọc 60/65 cụm lời cho Tập 18.",
     "[17:11:42] Đã đọc 65/65 cụm lời cho Tập 18.",
     "[17:11:54] Đang dò chuyển cảnh và chia hình cho 27 đoạn lời.",
     "[17:14:26] Đã khớp hình với lời 4/27 đoạn của Tập 18.",
@@ -87,7 +86,8 @@
     "[17:45:48] Đã đọc 68/68 cụm lời cho Tập 19.",
     "[17:46:00] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
     "[17:48:15] Đã khớp hình với lời 4/26 đoạn của Tập 19.",
-    "[17:48:47] Đã khớp hình với lời 8/26 đoạn của Tập 19."
+    "[17:48:47] Đã khớp hình với lời 8/26 đoạn của Tập 19.",
+    "[17:49:15] Đã khớp hình với lời 12/26 đoạn của Tập 19."
   ],
   "error": "",
   "error_summary": "",
@@ -119,7 +119,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798282127.1,
+  "updated_ts": 1798282155.7,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
