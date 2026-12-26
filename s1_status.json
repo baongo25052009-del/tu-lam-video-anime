@@ -37,9 +37,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798257883.1,
-  "message": "Đã đọc 24/57 cụm lời cho Tập 12.",
+  "message": "Đã đọc 36/57 cụm lời cho Tập 12.",
   "started_at": "10:56 26/12/2026",
-  "updated_at": "11:06 26/12/2026",
+  "updated_at": "11:07 26/12/2026",
   "logs": [
     "[10:56:30] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[10:56:35] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -59,7 +59,8 @@
     "[11:04:09] Đang xác minh nhanh mốc lưu Tập 11 (11/21)...",
     "[11:04:43] Đang đọc giọng Ngọc Huyền cho Tập 12 (12/21)...",
     "[11:05:36] Đã đọc 12/57 cụm lời cho Tập 12.",
-    "[11:06:18] Đã đọc 24/57 cụm lời cho Tập 12."
+    "[11:06:18] Đã đọc 24/57 cụm lời cho Tập 12.",
+    "[11:07:07] Đã đọc 36/57 cụm lời cho Tập 12."
   ],
   "error": "",
   "error_summary": "",
@@ -84,7 +85,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798257978.5,
+  "updated_ts": 1798258027.3,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51893267484:81",
