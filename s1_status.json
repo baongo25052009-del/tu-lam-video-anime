@@ -46,11 +46,10 @@
   "avg_ep_sec": 1442.8,
   "eta_sec": 3036,
   "render_started_ts": 1798275735.5,
-  "message": "Đã xuất 1/126 cảnh Full HD 1080p của Tập 20.",
+  "message": "Đã xuất 28/126 cảnh Full HD 1080p của Tập 20.",
   "started_at": "15:50 26/12/2026",
-  "updated_at": "18:12 26/12/2026",
+  "updated_at": "18:13 26/12/2026",
   "logs": [
-    "[17:45:13] Đã đọc 60/68 cụm lời cho Tập 19.",
     "[17:45:48] Đã đọc 68/68 cụm lời cho Tập 19.",
     "[17:46:00] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
     "[17:48:15] Đã khớp hình với lời 4/26 đoạn của Tập 19.",
@@ -89,7 +88,8 @@
     "[18:12:04] Đã khớp hình với lời 20/21 đoạn của Tập 20.",
     "[18:12:17] Đã khớp hình với lời 21/21 đoạn của Tập 20.",
     "[18:12:28] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 20 (20/21)...",
-    "[18:12:32] Đã xuất 1/126 cảnh Full HD 1080p của Tập 20."
+    "[18:12:32] Đã xuất 1/126 cảnh Full HD 1080p của Tập 20.",
+    "[18:13:13] Đã xuất 28/126 cảnh Full HD 1080p của Tập 20."
   ],
   "error": "",
   "error_summary": "",
@@ -122,7 +122,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798283552.1,
+  "updated_ts": 1798283593.5,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
