@@ -44,11 +44,10 @@
   "avg_ep_sec": 1370.4,
   "eta_sec": 4261,
   "render_started_ts": 1798275735.5,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 19 (19/21)...",
+  "message": "Đã xuất 1/137 cảnh Full HD 1080p của Tập 19.",
   "started_at": "15:50 26/12/2026",
   "updated_at": "17:52 26/12/2026",
   "logs": [
-    "[17:17:09] Đã khớp hình với lời 8/27 đoạn của Tập 18.",
     "[17:17:38] Gemini đang quá tải (503). Chờ 23 giây rồi thử lại một lần trên cùng model.",
     "[17:18:07] Đã khớp hình với lời 12/27 đoạn của Tập 18.",
     "[17:18:39] Đã khớp hình với lời 16/27 đoạn của Tập 18.",
@@ -87,7 +86,8 @@
     "[17:51:37] Đã khớp hình với lời 20/26 đoạn của Tập 19.",
     "[17:52:02] Đã khớp hình với lời 24/26 đoạn của Tập 19.",
     "[17:52:16] Đã khớp hình với lời 26/26 đoạn của Tập 19.",
-    "[17:52:28] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 19 (19/21)..."
+    "[17:52:28] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 19 (19/21)...",
+    "[17:52:33] Đã xuất 1/137 cảnh Full HD 1080p của Tập 19."
   ],
   "error": "",
   "error_summary": "",
@@ -119,7 +119,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798282348.4,
+  "updated_ts": 1798282353.5,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
