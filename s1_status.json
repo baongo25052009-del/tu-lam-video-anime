@@ -40,7 +40,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798264963.5,
-  "message": "Đã đọc 60/64 cụm lời cho Tập 15.",
+  "message": "Đã đọc 64/64 cụm lời cho Tập 15.",
   "started_at": "12:54 26/12/2026",
   "updated_at": "13:06 26/12/2026",
   "logs": [
@@ -68,7 +68,8 @@
     "[13:04:32] Đã đọc 24/64 cụm lời cho Tập 15.",
     "[13:05:12] Đã đọc 36/64 cụm lời cho Tập 15.",
     "[13:05:55] Đã đọc 48/64 cụm lời cho Tập 15.",
-    "[13:06:42] Đã đọc 60/64 cụm lời cho Tập 15."
+    "[13:06:42] Đã đọc 60/64 cụm lời cho Tập 15.",
+    "[13:06:58] Đã đọc 64/64 cụm lời cho Tập 15."
   ],
   "error": "",
   "error_summary": "",
@@ -96,7 +97,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798265202.8,
+  "updated_ts": 1798265218.3,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51905548513:83",
