@@ -31,9 +31,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798275240.6,
-  "message": "Đã xuất 18/144 cảnh Full HD 1080p của Tập 6.",
+  "message": "Đã xuất 36/144 cảnh Full HD 1080p của Tập 6.",
   "started_at": "15:50 26/12/2026",
-  "updated_at": "16:03 26/12/2026",
+  "updated_at": "16:04 26/12/2026",
   "logs": [
     "[15:50:38] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[15:50:41] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -65,7 +65,8 @@
     "[16:02:45] Đã khớp hình với lời 29/29 đoạn của Tập 6.",
     "[16:03:01] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 6 (6/12)...",
     "[16:03:08] Đã xuất 1/144 cảnh Full HD 1080p của Tập 6.",
-    "[16:03:48] Đã xuất 18/144 cảnh Full HD 1080p của Tập 6."
+    "[16:03:48] Đã xuất 18/144 cảnh Full HD 1080p của Tập 6.",
+    "[16:04:29] Đã xuất 36/144 cảnh Full HD 1080p của Tập 6."
   ],
   "error": "",
   "error_summary": "",
@@ -84,7 +85,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798275828.3,
+  "updated_ts": 1798275869.4,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51924040774:85",
