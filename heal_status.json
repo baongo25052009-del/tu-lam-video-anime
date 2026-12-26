@@ -4,7 +4,7 @@
   "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
   "checked_at": "12:57 26/12/2026",
-  "checked_ts": 1798264652.1,
+  "checked_ts": 1798264666.2,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -28,9 +28,8 @@
           "state": "quota_exhausted",
           "error_code": "quota_rpd_429",
           "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
           "retry_at_vn": "14:59:59 26/12/2026",
-          "source": "live_probe"
+          "source": "shared_cooldown"
         }
       }
     },
@@ -76,20 +75,19 @@
     }
   },
   "llm_model_states": {
-    "gemini:gemini-3.5-flash-lite#s2": {
+    "gemini:gemini-3.5-flash-lite#k1": {
       "state": "quota_exhausted",
       "error_code": "quota_rpd_429",
       "http_code": 429,
       "retry_at_vn": "14:59:59 26/12/2026",
       "source": "shared_cooldown"
     },
-    "gemini:gemini-3.5-flash-lite#k1": {
+    "gemini:gemini-3.5-flash-lite#s2": {
       "state": "quota_exhausted",
       "error_code": "quota_rpd_429",
       "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
       "retry_at_vn": "14:59:59 26/12/2026",
-      "source": "live_probe"
+      "source": "shared_cooldown"
     },
     "gemini:gemini-3.5-flash-lite#k2": {
       "state": "available",
@@ -171,43 +169,43 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 12:57 26/12/2026",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#k2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k2, gemini#k3). · Khe khác cần chú ý: gemini:gemini-3.5-flash-lite#k1: HTTP 429 (RESOURCE_EXHAUSTED)",
+  "scheduled_retry_at_vn": "",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k2, gemini#k3).",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "waiting_llm",
+      "status": "running",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 0,
-      "last_conclusion": "success",
-      "last_run_id": "51893267484",
-      "error_class": "llm_429",
-      "error_summary": "Hết hạn mức AI theo ngày (429 RPD)",
+      "active_runs": 1,
+      "last_conclusion": "in_progress",
+      "last_run_id": "51905548513",
+      "error_class": "none",
+      "error_summary": "Không có lỗi",
       "ghost_unlocked": false,
-      "auto_retried": true,
+      "auto_retried": false,
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 12:52 26/12/2026",
+      "scheduled_retry_at_vn": "",
       "retries_used": 4,
-      "retries_max": 16,
-      "retries_exhausted": false,
+      "retries_max": 2,
+      "retries_exhausted": true,
       "llm_state": "available",
       "llm_slot": "gemini#k2",
       "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51893267484",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51905548513",
       "anime": "GNOSIA",
-      "percent": 67,
+      "percent": 65,
       "completed_eps": 14,
       "checkpoint_kind": "episodes",
-      "run_id": "51893267484",
+      "run_id": "51905548513",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
       "qa_summary": {
-        "checked_eps": 14,
+        "checked_eps": 2,
         "all_passed": true,
         "per_episode": [
           {
@@ -229,134 +227,14 @@
             "vision_state": "passed",
             "asr_status": "passed",
             "narration_passed": true
-          },
-          {
-            "ep": 3,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 4,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 5,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 6,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 7,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 8,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 9,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 10,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 11,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
-          },
-          {
-            "ep": 12,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 13,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 14,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
           }
         ],
-        "audio_state": "issues",
+        "audio_state": "passed",
         "visual_state": "passed",
         "vision_state": "passed",
         "asr_ran": true,
-        "asr_ran_eps": 14,
-        "asr_status": "issues",
+        "asr_ran_eps": 2,
+        "asr_status": "passed",
         "narration_passed": true,
         "last_error": ""
       }
@@ -367,24 +245,24 @@
       "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 0,
-      "last_conclusion": "success",
-      "last_run_id": "51901053465",
+      "active_runs": 1,
+      "last_conclusion": "in_progress",
+      "last_run_id": "51906011820",
       "error_class": "storyboard_short",
       "error_summary": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
       "ghost_unlocked": false,
-      "auto_retried": true,
+      "auto_retried": false,
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 12:57 26/12/2026",
+      "scheduled_retry_at_vn": "",
       "retries_used": 4,
       "retries_max": 16,
       "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#k2",
       "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51901053465",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51906011820",
       "anime": "Super Psychic Policeman Chojo",
       "percent": 45,
       "completed_eps": 4,
@@ -463,7 +341,7 @@
       "run_id": "51905548513",
       "ep_start": 1,
       "ep_end": 21,
-      "expires_at": 1798267335.704
+      "expires_at": 1798267360.094
     }
   ],
   "roles": {
@@ -482,7 +360,7 @@
     "audio_asr_qa": {
       "name": "QA giọng đọc & âm thanh độc lập",
       "status": "alert",
-      "asr_ran": false,
+      "asr_ran": true,
       "summary": "Phát hiện lỗi âm thanh / lời đọc",
       "rule": "Kiểm tra im lặng, méo tiếng, mất câu cuối & so ASR thực"
     },
@@ -493,41 +371,9 @@
     }
   },
   "actions_taken": [
-    "Đã tự kích hoạt chạy tiếp 'GNOSIA' (tập 1–21, chế độ private, resume=true) trên Máy chủ 1 (ARM64) (lần 4/16).",
-    "Đã tự kích hoạt chạy tiếp 'Super Psychic Policeman Chojo' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 4/16).",
-    "Đã dọn 2 bản lưu mốc cũ đã bị thay thế (giải phóng 1.0 MB dung lượng cache)."
+    "Đã kiểm tra YouTube, phản hồi AI trực tiếp, hàng đợi chung, cache và 2 máy chủ."
   ],
   "audit_log": [
-    {
-      "ts": 1797968005.1,
-      "at": "02:33 23/12/2026",
-      "role": "coordinator",
-      "server": "s1",
-      "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-      "run_id": "51121024691",
-      "error_class": "waiting_llm",
-      "root_cause": "Hết hạn mức AI theo ngày (429 RPD)",
-      "action": "auto_retry_resume (preview, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
-    {
-      "ts": 1797968005.1,
-      "at": "02:33 23/12/2026",
-      "role": "coordinator",
-      "server": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "run_id": "51121032995",
-      "error_class": "waiting_llm",
-      "root_cause": "Hết hạn mức AI theo ngày (429 RPD)",
-      "action": "auto_retry_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
     {
       "ts": 1797980167.2,
       "at": "05:56 23/12/2026",
