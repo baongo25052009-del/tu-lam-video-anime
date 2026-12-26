@@ -35,12 +35,12 @@
   "downloaded_eps": 15,
   "series_total_eps": 21,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 67,
   "avg_ep_sec": 1178.0,
   "eta_sec": 8396,
   "render_started_ts": 1798257883.1,
-  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 15 — đã dựng 14/21 tập. Giờ sớm nhất có thể thử lại: 12:31:05 26/12/2026.",
+  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 15 — đã dựng 14/21 tập. Giờ sớm nhất có thể thử lại: 12:31:05 26/12/2026. • Mốc lưu — Đã xác nhận lưu 14 tập hoàn chỉnh trên máy chủ.",
   "started_at": "10:56 26/12/2026",
   "updated_at": "12:30 26/12/2026",
   "logs": [
@@ -111,7 +111,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798263023.8,
+  "updated_ts": 1798263043.2,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51893267484:81",
@@ -281,7 +281,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "draft_local_ready": true,
   "episode_metrics": [
     {
@@ -347,5 +347,8 @@
     19,
     20,
     21
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
