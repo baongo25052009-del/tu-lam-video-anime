@@ -6,7 +6,7 @@
   "anime": "Super Psychic Policeman Chojo",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 3,
+  "current_ep": 4,
   "completed_eps": 7,
   "verified_cached_eps": 7,
   "newly_built_eps": 0,
@@ -33,9 +33,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 4 (4/12)...",
   "started_at": "22:36 26/12/2026",
-  "updated_at": "22:39 26/12/2026",
+  "updated_at": "22:40 26/12/2026",
   "logs": [
     "[22:36:57] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[22:37:01] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -44,7 +44,8 @@
     "[22:38:52] Đã sẵn sàng nguồn 8/12 tập (đã xong 7 tập từ mốc lưu).",
     "[22:38:55] Đang xác minh nhanh mốc lưu Tập 1 (1/12)...",
     "[22:39:21] Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
-    "[22:39:48] Đang xác minh nhanh mốc lưu Tập 3 (3/12)..."
+    "[22:39:48] Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
+    "[22:40:11] Đang xác minh nhanh mốc lưu Tập 4 (4/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -65,7 +66,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798299588.5,
+  "updated_ts": 1798299611.6,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51969080152:89",
@@ -82,7 +83,7 @@
     8
   ],
   "qa_summary": {
-    "checked_eps": 2,
+    "checked_eps": 3,
     "all_passed": true,
     "per_episode": [
       {
@@ -104,13 +105,23 @@
         "vision_state": "passed",
         "asr_status": "issues",
         "narration_passed": true
+      },
+      {
+        "ep": 3,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 2,
+    "asr_ran_eps": 3,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
