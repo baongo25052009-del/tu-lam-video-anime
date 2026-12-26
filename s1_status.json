@@ -39,11 +39,10 @@
   "avg_ep_sec": 1422.5,
   "eta_sec": 14375,
   "render_started_ts": 1798251846.4,
-  "message": "Đang dựng lại tập 12 sau sửa Vision QA (vòng 1/2): 112/112 cảnh.",
+  "message": "Đang tự sửa khung lỗi Vision QA tập 12 (vòng 2/2, cụm 6.1) và dựng lại Full HD 1080p...",
   "started_at": "09:14 26/12/2026",
-  "updated_at": "10:27 26/12/2026",
+  "updated_at": "10:28 26/12/2026",
   "logs": [
-    "[09:41:23] Đã xuất 1/217 cảnh Full HD 1080p của Tập 11.",
     "[09:42:03] Đã xuất 22/217 cảnh Full HD 1080p của Tập 11.",
     "[09:42:43] Đã xuất 51/217 cảnh Full HD 1080p của Tập 11.",
     "[09:43:23] Đã xuất 76/217 cảnh Full HD 1080p của Tập 11.",
@@ -82,7 +81,8 @@
     "[10:24:21] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
     "[10:24:38] Đang tự sửa khung lỗi Vision QA tập 12 (vòng 1/2, cụm 2.3, 6.1) và dựng lại Full HD 1080p...",
     "[10:24:42] Đang dựng lại tập 12 sau sửa Vision QA (vòng 1/2): 1/112 cảnh.",
-    "[10:27:59] Đang dựng lại tập 12 sau sửa Vision QA (vòng 1/2): 112/112 cảnh."
+    "[10:27:59] Đang dựng lại tập 12 sau sửa Vision QA (vòng 1/2): 112/112 cảnh.",
+    "[10:28:59] Đang tự sửa khung lỗi Vision QA tập 12 (vòng 2/2, cụm 6.1) và dựng lại Full HD 1080p..."
   ],
   "error": "",
   "error_summary": "",
@@ -107,7 +107,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798255679.9,
+  "updated_ts": 1798255739.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51882385906:80",
