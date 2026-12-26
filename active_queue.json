@@ -1,9 +1,38 @@
 {
   "schema_version": 2,
-  "version": 694,
-  "next_fencing_token": 85,
-  "updated_at": "13:40:19 26/12/2026",
-  "leases": [],
+  "version": 695,
+  "next_fencing_token": 86,
+  "updated_at": "15:50:37 26/12/2026",
+  "leases": [
+    {
+      "lease_id": "s2:51924040774:85",
+      "series_key": "anilist:200294",
+      "anilist_id": 200294,
+      "anime": "Super Psychic Policeman Chojo",
+      "aliases": [
+        "Super Psychic Policeman Chojo",
+        "Choujun! Choujou Senpai",
+        "超巡！超条先輩",
+        "ตำรวจคู่หูพลังจิต",
+        "Патрульный-экстрасенс Тёдзё"
+      ],
+      "alias_keys": [
+        "super_psychic_policeman_chojo::s1p1",
+        "choujun_choujou_senpai::s1p1",
+        "untitled::s1p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 12,
+      "owner_run_id": "51924040774",
+      "server_id": "s2",
+      "source_mode": "search",
+      "fencing_token": 85,
+      "acquired_at": 1798275037.259,
+      "heartbeat_at": 1798275037.259,
+      "expires_at": 1798277737.259,
+      "updated_at": "15:50:37 26/12/2026"
+    }
+  ],
   "alias_registry": {
     "re_zero_starting_life_in_another_world::s4p1": "anilist:189046",
     "re_zero_kara_hajimeru_isekai_seikatsu::s4p1": "anilist:189046",
