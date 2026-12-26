@@ -37,11 +37,11 @@
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 70,
+  "percent": 71,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798275735.5,
-  "message": "Đang dò chuyển cảnh và chia hình cho 28 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/28 đoạn của Tập 16.",
   "started_at": "15:50 26/12/2026",
   "updated_at": "16:08 26/12/2026",
   "logs": [
@@ -72,7 +72,8 @@
     "[16:06:00] Đã đọc 48/72 cụm lời cho Tập 16.",
     "[16:07:08] Đã đọc 60/72 cụm lời cho Tập 16.",
     "[16:08:04] Đã đọc 72/72 cụm lời cho Tập 16.",
-    "[16:08:17] Đang dò chuyển cảnh và chia hình cho 28 đoạn lời."
+    "[16:08:17] Đang dò chuyển cảnh và chia hình cho 28 đoạn lời.",
+    "[16:08:26] Đã khớp hình với lời 4/28 đoạn của Tập 16."
   ],
   "error": "",
   "error_summary": "",
@@ -101,7 +102,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798276097.6,
+  "updated_ts": 1798276106.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
