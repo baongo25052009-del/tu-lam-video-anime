@@ -39,11 +39,10 @@
   "avg_ep_sec": 1422.5,
   "eta_sec": 14375,
   "render_started_ts": 1798251846.4,
-  "message": "Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/21 đoạn của Tập 12.",
   "started_at": "09:14 26/12/2026",
-  "updated_at": "10:13 26/12/2026",
+  "updated_at": "10:16 26/12/2026",
   "logs": [
-    "[09:28:07] Đã đọc 24/98 cụm lời cho Tập 11.",
     "[09:29:05] Đã đọc 36/98 cụm lời cho Tập 11.",
     "[09:29:52] Đã đọc 48/98 cụm lời cho Tập 11.",
     "[09:30:43] Đã đọc 60/98 cụm lời cho Tập 11.",
@@ -82,7 +81,8 @@
     "[10:11:50] Đã đọc 36/57 cụm lời cho Tập 12.",
     "[10:12:41] Đã đọc 48/57 cụm lời cho Tập 12.",
     "[10:13:25] Đã đọc 57/57 cụm lời cho Tập 12.",
-    "[10:13:35] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời."
+    "[10:13:35] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
+    "[10:16:15] Đã khớp hình với lời 4/21 đoạn của Tập 12."
   ],
   "error": "",
   "error_summary": "",
@@ -107,7 +107,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798254815.5,
+  "updated_ts": 1798254975.1,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51882385906:80",
