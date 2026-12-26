@@ -3,8 +3,8 @@
   "health_score": 100,
   "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "19:39 26/12/2026",
-  "checked_ts": 1798288757.0,
+  "checked_at": "19:40 26/12/2026",
+  "checked_ts": 1798288800.3,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -163,7 +163,7 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 19:40 26/12/2026",
   "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3, gemini#s2).",
   "servers": {
     "s1": {
@@ -429,18 +429,18 @@
       "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "queued",
+      "active_runs": 0,
+      "last_conclusion": "success",
       "last_run_id": "51948987138",
       "error_class": "unknown",
       "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
       "ghost_unlocked": false,
-      "auto_retried": false,
+      "auto_retried": true,
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 2,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 19:40 26/12/2026",
+      "retries_used": 3,
       "retries_max": 16,
       "retries_exhausted": false,
       "llm_state": "available",
@@ -570,7 +570,7 @@
     }
   },
   "actions_taken": [
-    "Đã dọn 2 bản lưu mốc cũ đã bị thay thế (giải phóng 580.1 MB dung lượng cache)."
+    "Đã tự kích hoạt chạy tiếp 'Super Psychic Policeman Chojo' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 3/16)."
   ],
   "audit_log": [
     {
@@ -949,6 +949,21 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798288800.3,
+      "at": "19:40 26/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "Super Psychic Policeman Chojo",
+      "run_id": "51948987138",
+      "error_class": "waiting_llm",
+      "root_cause": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {
@@ -1186,6 +1201,17 @@
       "publish_mode": "private",
       "resume": true,
       "at": "15:49 26/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "Super Psychic Policeman Chojo",
+      "run_id": "51948987138",
+      "completed_eps": 7,
+      "ts": 1798288800.3,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "19:40 26/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -1219,7 +1245,8 @@
     "s2:51832477854",
     "s2:51858418925",
     "s2:51901053465",
-    "s2:51906011820"
+    "s2:51906011820",
+    "s2:51948987138"
   ],
   "seen_failed_run_ids": [
     "50092966206",
