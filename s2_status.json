@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "downloading",
   "run_id": "51896327232",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 3,
-  "completed_eps": 2,
+  "step": 1,
+  "step_name": "Tìm & tải phim về",
+  "current_ep": 4,
+  "completed_eps": 3,
   "verified_cached_eps": 0,
-  "newly_built_eps": 2,
+  "newly_built_eps": 3,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -25,14 +25,13 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 37,
-  "avg_ep_sec": 1032.2,
-  "eta_sec": 10472,
+  "avg_ep_sec": 964.7,
+  "eta_sec": 8832,
   "render_started_ts": 1798259256.3,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
+  "message": "Đang tải cuốn chiếu 3 tập (Tập 4–6) — đã có 0 tập từ mốc lưu...",
   "started_at": "11:25 26/12/2026",
-  "updated_at": "12:28 26/12/2026",
+  "updated_at": "12:29 26/12/2026",
   "logs": [
-    "[11:55:09] Đã đọc 36/63 cụm lời cho Tập 2.",
     "[11:55:56] Đã đọc 48/63 cụm lời cho Tập 2.",
     "[11:56:44] Đã đọc 60/63 cụm lời cho Tập 2.",
     "[11:57:02] Đã đọc 63/63 cụm lời cho Tập 2.",
@@ -71,7 +70,8 @@
     "[12:26:47] Đã xuất 49/103 cảnh Full HD 1080p của Tập 3.",
     "[12:27:28] Đã xuất 80/103 cảnh Full HD 1080p của Tập 3.",
     "[12:28:03] Đã xuất 103 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[12:28:30] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3..."
+    "[12:28:30] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
+    "[12:29:50] Đang tải cuốn chiếu 3 tập (Tập 4–6) — đã có 0 tập từ mốc lưu..."
   ],
   "error": "",
   "error_summary": "",
@@ -82,12 +82,13 @@
   "private_only_policy": true,
   "done_eps": [
     1,
-    2
+    2,
+    3
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798262910.7,
+  "updated_ts": 1798262990.1,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51896327232:82",
@@ -152,7 +153,7 @@
     }
   ],
   "qa_summary": {
-    "checked_eps": 2,
+    "checked_eps": 3,
     "all_passed": true,
     "per_episode": [
       {
@@ -174,13 +175,23 @@
         "vision_state": "passed",
         "asr_status": "issues",
         "narration_passed": true
+      },
+      {
+        "ep": 3,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 2,
+    "asr_ran_eps": 3,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
