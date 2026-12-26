@@ -44,11 +44,10 @@
   "avg_ep_sec": 728.2,
   "eta_sec": 3791,
   "render_started_ts": 1798275735.5,
-  "message": "Đã đọc 24/59 cụm lời cho Tập 17.",
+  "message": "Đã đọc 36/59 cụm lời cho Tập 17.",
   "started_at": "15:50 26/12/2026",
-  "updated_at": "16:43 26/12/2026",
+  "updated_at": "16:44 26/12/2026",
   "logs": [
-    "[16:01:51] Đang xác minh nhanh mốc lưu Tập 15 (15/21)...",
     "[16:02:15] Đang đọc giọng Ngọc Huyền cho Tập 16 (16/21)...",
     "[16:03:24] Đã đọc 12/72 cụm lời cho Tập 16.",
     "[16:04:18] Đã đọc 24/72 cụm lời cho Tập 16.",
@@ -87,7 +86,8 @@
     "[16:40:30] Gemini đang quá tải (503). Chờ 47 giây rồi thử lại một lần trên cùng model.",
     "[16:41:31] Đang đọc giọng Ngọc Huyền cho Tập 17 (17/21)...",
     "[16:42:29] Đã đọc 12/59 cụm lời cho Tập 17.",
-    "[16:43:17] Đã đọc 24/59 cụm lời cho Tập 17."
+    "[16:43:17] Đã đọc 24/59 cụm lời cho Tập 17.",
+    "[16:44:21] Đã đọc 36/59 cụm lời cho Tập 17."
   ],
   "error": "",
   "error_summary": "",
@@ -117,7 +117,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798278197.4,
+  "updated_ts": 1798278261.3,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
