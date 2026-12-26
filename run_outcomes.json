@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "12:30 26/12/2026",
+  "updated_at": "12:52 26/12/2026",
   "runs": {
     "50975510344:1": {
       "run_id": "50975510344",
@@ -1418,6 +1418,25 @@
       "updated_ts": 1798263044.7,
       "checkpoint_verified": true,
       "artifact_verified": false
+    },
+    "51896327232:1": {
+      "run_id": "51896327232",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Super Psychic Policeman Chojo",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 12:57:17 26/12/2026",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "total_eps": 12,
+      "updated_at_vn": "12:52 26/12/2026",
+      "updated_ts": 1798264339.1,
+      "checkpoint_verified": false
     }
   }
 }
