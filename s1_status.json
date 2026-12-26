@@ -32,7 +32,7 @@
     15
   ],
   "missing_eps": [],
-  "downloaded_eps": 15,
+  "downloaded_eps": 16,
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
@@ -40,11 +40,10 @@
   "avg_ep_sec": 753.9,
   "eta_sec": 4673,
   "render_started_ts": 1798264963.5,
-  "message": "Đang tải cuốn chiếu 3 tập (Tập 16–18) — đã có 14 tập từ mốc lưu...",
+  "message": "Đã tải xong tập 16 (1395 MB) — nguồn sẵn sàng 16/21 tập.",
   "started_at": "12:54 26/12/2026",
-  "updated_at": "13:17 26/12/2026",
+  "updated_at": "13:20 26/12/2026",
   "logs": [
-    "[12:54:57] Đang tải cuốn chiếu 1 tập (Tập 15) — đã có 14 tập từ mốc lưu...",
     "[12:56:49] Đã tải xong tập 15 (1454 MB) — nguồn sẵn sàng 15/21 tập.",
     "[12:56:50] Đã sẵn sàng nguồn 15/21 tập (đã xong 14 tập từ mốc lưu).",
     "[12:56:54] Đang xác minh nhanh mốc lưu Tập 1 (1/21)...",
@@ -83,7 +82,8 @@
     "[13:14:16] Đã xuất 118/120 cảnh Full HD 1080p của Tập 15.",
     "[13:14:23] Đã xuất 120 cảnh Tập 15. Đang ghép tiếng và đối chiếu hình gốc.",
     "[13:15:04] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 15...",
-    "[13:17:02] Đang tải cuốn chiếu 3 tập (Tập 16–18) — đã có 14 tập từ mốc lưu..."
+    "[13:17:02] Đang tải cuốn chiếu 3 tập (Tập 16–18) — đã có 14 tập từ mốc lưu...",
+    "[13:20:03] Đã tải xong tập 16 (1395 MB) — nguồn sẵn sàng 16/21 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -112,7 +112,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798265822.4,
+  "updated_ts": 1798266003.3,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51905548513:83",
