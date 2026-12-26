@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "51924037090",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 20,
-  "completed_eps": 19,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 21,
+  "completed_eps": 20,
   "verified_cached_eps": 15,
-  "newly_built_eps": 4,
+  "newly_built_eps": 5,
   "total_eps": 21,
   "selected_start": 1,
   "selected_end": 21,
@@ -43,14 +43,13 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 85,
-  "avg_ep_sec": 1442.8,
-  "eta_sec": 3036,
+  "avg_ep_sec": 1370.4,
+  "eta_sec": 1520,
   "render_started_ts": 1798275735.5,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 20...",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 21 (21/21)...",
   "started_at": "15:50 26/12/2026",
-  "updated_at": "18:16 26/12/2026",
+  "updated_at": "18:24 26/12/2026",
   "logs": [
-    "[17:51:37] Đã khớp hình với lời 20/26 đoạn của Tập 19.",
     "[17:52:02] Đã khớp hình với lời 24/26 đoạn của Tập 19.",
     "[17:52:16] Đã khớp hình với lời 26/26 đoạn của Tập 19.",
     "[17:52:28] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 19 (19/21)...",
@@ -89,7 +88,8 @@
     "[18:15:15] Đã xuất 104/126 cảnh Full HD 1080p của Tập 20.",
     "[18:15:56] Đã xuất 123/126 cảnh Full HD 1080p của Tập 20.",
     "[18:16:05] Đã xuất 126 cảnh Tập 20. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[18:16:44] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 20..."
+    "[18:16:44] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 20...",
+    "[18:24:27] Đang đọc lời thoại & chụp khung hình Tập 21 (21/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -117,12 +117,13 @@
     16,
     17,
     18,
-    19
+    19,
+    20
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798283804.2,
+  "updated_ts": 1798284267.8,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
@@ -137,7 +138,7 @@
     16
   ],
   "qa_summary": {
-    "checked_eps": 19,
+    "checked_eps": 20,
     "all_passed": true,
     "per_episode": [
       {
@@ -329,13 +330,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 20,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "issues",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "issues",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 19,
+    "asr_ran_eps": 20,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
