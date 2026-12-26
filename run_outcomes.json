@@ -1438,6 +1438,19 @@
       "updated_ts": 1798264350.4,
       "checkpoint_verified": true,
       "artifact_verified": false
+    },
+    "51901053465:1": {
+      "run_id": "51901053465",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Super Psychic Policeman Chojo",
+      "publish_mode": "private",
+      "outcome": "skipped_cron",
+      "summary": "Đang tạm chờ AI cho 'Super Psychic Policeman Chojo' đến 12:57:17 26/12/2026 — giữ nguyên tiến độ, không đổi sang phim khác.",
+      "done_eps": [],
+      "total_eps": 0,
+      "updated_at_vn": "12:52 26/12/2026",
+      "updated_ts": 1798264361.1
     }
   }
 }
