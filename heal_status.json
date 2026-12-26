@@ -3,8 +3,8 @@
   "health_score": 100,
   "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "04:33 27/12/2026",
-  "checked_ts": 1798320766.2,
+  "checked_at": "06:28 27/12/2026",
+  "checked_ts": 1798327669.7,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -570,8 +570,7 @@
     }
   },
   "actions_taken": [
-    "Đã dùng 4/16 lượt tự thử cho 'Super Psychic Policeman Chojo' trên Máy chủ 2 (x64) (hoặc chạm ngưỡng dừng khi chưa tăng số tập) — không tự chạy thêm.",
-    "Đã dọn 2 bản lưu mốc cũ đã bị thay thế (giải phóng 0.5 MB dung lượng cache)."
+    "Đã dùng 4/16 lượt tự thử cho 'Super Psychic Policeman Chojo' trên Máy chủ 2 (x64) (hoặc chạm ngưỡng dừng khi chưa tăng số tập) — không tự chạy thêm."
   ],
   "audit_log": [
     {
