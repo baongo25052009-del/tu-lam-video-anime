@@ -44,11 +44,10 @@
   "avg_ep_sec": 1442.8,
   "eta_sec": 5921,
   "render_started_ts": 1798275735.5,
-  "message": "Gemini đang quá tải (503). Chờ 44 giây rồi thử lại một lần trên cùng model.",
+  "message": "Gemini đang quá tải (503). Chờ 91 giây rồi thử lại một lần trên cùng model.",
   "started_at": "15:50 26/12/2026",
-  "updated_at": "17:03 26/12/2026",
+  "updated_at": "17:04 26/12/2026",
   "logs": [
-    "[16:13:31] Đã xuất 145 cảnh Tập 16. Đang ghép tiếng và đối chiếu hình gốc.",
     "[16:14:14] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 16...",
     "[16:16:15] Đang tự cắt bỏ khung đen nguồn tập 16 (vòng 1/2, cụm 20.2) và dựng lại Full HD 1080p...",
     "[16:16:22] Đang dựng lại tập 16 sau cắt khung đen (vòng 1/2): 1/144 cảnh.",
@@ -87,7 +86,8 @@
     "[17:00:23] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 17...",
     "[17:02:08] Đang đọc lời thoại & chụp khung hình Tập 18 (18/21)...",
     "[17:03:19] AI đang xem cảnh & viết lời kể 5–6 phút Tập 18 (18/21)...",
-    "[17:03:42] Gemini đang quá tải (503). Chờ 44 giây rồi thử lại một lần trên cùng model."
+    "[17:03:42] Gemini đang quá tải (503). Chờ 44 giây rồi thử lại một lần trên cùng model.",
+    "[17:04:33] Gemini đang quá tải (503). Chờ 91 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -118,7 +118,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798279422.7,
+  "updated_ts": 1798279474.0,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
