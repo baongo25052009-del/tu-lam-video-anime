@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51882385906",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 11,
   "completed_eps": 10,
   "verified_cached_eps": 10,
@@ -36,11 +36,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798251846.4,
-  "message": "Đã xuất 217 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11...",
   "started_at": "09:14 26/12/2026",
-  "updated_at": "09:46 26/12/2026",
+  "updated_at": "09:47 26/12/2026",
   "logs": [
-    "[09:20:14] Đang xác minh nhanh mốc lưu Tập 1 (1/21)...",
     "[09:20:36] Đang xác minh nhanh mốc lưu Tập 2 (2/21)...",
     "[09:21:00] Đang xác minh nhanh mốc lưu Tập 3 (3/21)...",
     "[09:21:22] Đang xác minh nhanh mốc lưu Tập 4 (4/21)...",
@@ -79,7 +78,8 @@
     "[09:44:47] Đã xuất 139/217 cảnh Full HD 1080p của Tập 11.",
     "[09:45:28] Đã xuất 169/217 cảnh Full HD 1080p của Tập 11.",
     "[09:46:09] Đã xuất 196/217 cảnh Full HD 1080p của Tập 11.",
-    "[09:46:51] Đã xuất 217 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc."
+    "[09:46:51] Đã xuất 217 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[09:47:40] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11..."
   ],
   "error": "",
   "error_summary": "",
@@ -103,7 +103,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798253211.9,
+  "updated_ts": 1798253260.1,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51882385906:80",
@@ -234,5 +234,21 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 11,
+      "api_calls": 21,
+      "api_successes": 19,
+      "api_failures": 2,
+      "prompt_chars": 195014,
+      "image_count": 57,
+      "image_bytes": 15639672,
+      "response_chars": 85096,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k2": 11,
+        "gemini:gemini-3.5-flash-lite#k3": 8
+      }
+    }
+  ]
 }
