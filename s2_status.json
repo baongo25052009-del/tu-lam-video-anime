@@ -33,11 +33,10 @@
   "avg_ep_sec": 1119.4,
   "eta_sec": 7986,
   "render_started_ts": 1798264881.9,
-  "message": "Đã đọc 36/85 cụm lời cho Tập 6.",
+  "message": "Đã đọc 48/85 cụm lời cho Tập 6.",
   "started_at": "12:58 26/12/2026",
-  "updated_at": "13:28 26/12/2026",
+  "updated_at": "13:29 26/12/2026",
   "logs": [
-    "[12:59:41] Đã tải xong tập 5 (1370 MB) — nguồn sẵn sàng 5/12 tập.",
     "[12:59:42] Đã sẵn sàng nguồn 5/12 tập (đã xong 4 tập từ mốc lưu).",
     "[12:59:45] Đang xác minh nhanh mốc lưu Tập 1 (1/12)...",
     "[13:00:12] Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
@@ -76,7 +75,8 @@
     "[13:24:50] Đang đọc giọng Ngọc Huyền cho Tập 6 (6/12)...",
     "[13:25:53] Đã đọc 12/85 cụm lời cho Tập 6.",
     "[13:26:59] Đã đọc 24/85 cụm lời cho Tập 6.",
-    "[13:28:03] Đã đọc 36/85 cụm lời cho Tập 6."
+    "[13:28:03] Đã đọc 36/85 cụm lời cho Tập 6.",
+    "[13:29:13] Đã đọc 48/85 cụm lời cho Tập 6."
   ],
   "error": "",
   "error_summary": "",
@@ -95,7 +95,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798266483.9,
+  "updated_ts": 1798266553.8,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51906011820:84",
