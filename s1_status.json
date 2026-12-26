@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51924037090",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 16,
   "completed_eps": 15,
   "verified_cached_eps": 15,
@@ -41,11 +41,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798275735.5,
-  "message": "Đã xuất 145 cảnh Tập 16. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 16...",
   "started_at": "15:50 26/12/2026",
-  "updated_at": "16:13 26/12/2026",
+  "updated_at": "16:14 26/12/2026",
   "logs": [
-    "[15:55:54] Đã tải xong tập 16 (1395 MB) — nguồn sẵn sàng 16/21 tập.",
     "[15:55:55] Đã sẵn sàng nguồn 16/21 tập (đã xong 15 tập từ mốc lưu).",
     "[15:55:58] Đang xác minh nhanh mốc lưu Tập 1 (1/21)...",
     "[15:56:21] Đang xác minh nhanh mốc lưu Tập 2 (2/21)...",
@@ -84,7 +83,8 @@
     "[16:11:31] Đã xuất 78/145 cảnh Full HD 1080p của Tập 16.",
     "[16:12:13] Đã xuất 100/145 cảnh Full HD 1080p của Tập 16.",
     "[16:13:00] Đã xuất 124/145 cảnh Full HD 1080p của Tập 16.",
-    "[16:13:31] Đã xuất 145 cảnh Tập 16. Đang ghép tiếng và đối chiếu hình gốc."
+    "[16:13:31] Đã xuất 145 cảnh Tập 16. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[16:14:14] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 16..."
   ],
   "error": "",
   "error_summary": "",
@@ -113,7 +113,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798276411.4,
+  "updated_ts": 1798276454.4,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
@@ -294,5 +294,21 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 16,
+      "api_calls": 4,
+      "api_successes": 3,
+      "api_failures": 1,
+      "prompt_chars": 22210,
+      "image_count": 10,
+      "image_bytes": 3275172,
+      "response_chars": 5708,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 2,
+        "gemini:gemini-3.5-flash-lite#k2": 1
+      }
+    }
+  ]
 }
