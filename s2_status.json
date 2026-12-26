@@ -28,11 +28,10 @@
   "avg_ep_sec": 1032.2,
   "eta_sec": 11504,
   "render_started_ts": 1798259256.3,
-  "message": "Đã khớp hình với lời 12/23 đoạn của Tập 2.",
+  "message": "Đã khớp hình với lời 16/23 đoạn của Tập 2.",
   "started_at": "11:25 26/12/2026",
-  "updated_at": "12:00 26/12/2026",
+  "updated_at": "12:02 26/12/2026",
   "logs": [
-    "[11:27:32] Đã tải xong tập 2 (1367 MB) — nguồn sẵn sàng 3/12 tập.",
     "[11:27:33] Đã sẵn sàng nguồn 3/12 tập (đã xong 0 tập từ mốc lưu).",
     "[11:27:36] Đang đọc lời thoại & chụp khung hình Tập 1 (1/12)...",
     "[11:28:47] AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/12)...",
@@ -71,7 +70,8 @@
     "[11:57:11] Đang dò chuyển cảnh và chia hình cho 23 đoạn lời.",
     "[11:59:21] Đã khớp hình với lời 4/23 đoạn của Tập 2.",
     "[11:59:51] Đã khớp hình với lời 8/23 đoạn của Tập 2.",
-    "[12:00:48] Đã khớp hình với lời 12/23 đoạn của Tập 2."
+    "[12:00:48] Đã khớp hình với lời 12/23 đoạn của Tập 2.",
+    "[12:02:01] Đã khớp hình với lời 16/23 đoạn của Tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -86,7 +86,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798261248.1,
+  "updated_ts": 1798261321.3,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51896327232:82",
