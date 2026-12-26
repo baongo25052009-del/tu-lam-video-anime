@@ -6,7 +6,7 @@
   "anime": "GNOSIA",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 1,
+  "current_ep": 2,
   "completed_eps": 15,
   "verified_cached_eps": 15,
   "newly_built_eps": 0,
@@ -41,16 +41,17 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 1 (1/21)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 2 (2/21)...",
   "started_at": "15:50 26/12/2026",
-  "updated_at": "15:55 26/12/2026",
+  "updated_at": "15:56 26/12/2026",
   "logs": [
     "[15:50:52] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[15:50:59] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
     "[15:51:03] Đang tải cuốn chiếu 1 tập (Tập 16) — đã có 15 tập từ mốc lưu...",
     "[15:55:54] Đã tải xong tập 16 (1395 MB) — nguồn sẵn sàng 16/21 tập.",
     "[15:55:55] Đã sẵn sàng nguồn 16/21 tập (đã xong 15 tập từ mốc lưu).",
-    "[15:55:58] Đang xác minh nhanh mốc lưu Tập 1 (1/21)..."
+    "[15:55:58] Đang xác minh nhanh mốc lưu Tập 1 (1/21)...",
+    "[15:56:21] Đang xác minh nhanh mốc lưu Tập 2 (2/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -79,7 +80,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798275358.7,
+  "updated_ts": 1798275382.0,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
@@ -92,5 +93,32 @@
   "legacy_cache_prefix_all": "akame-c1-d89bf95d2ff8-",
   "restored_draft_eps": [
     16
-  ]
+  ],
+  "qa_summary": {
+    "checked_eps": 1,
+    "all_passed": true,
+    "per_episode": [
+      {
+        "ep": 1,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      }
+    ],
+    "audio_state": "passed",
+    "visual_state": "passed",
+    "vision_state": "passed",
+    "asr_ran": true,
+    "asr_ran_eps": 1,
+    "asr_status": "passed",
+    "narration_passed": true,
+    "last_error": ""
+  },
+  "checkpoint_kind": "episodes",
+  "checkpoint_local_ready": true,
+  "checkpoint_verified": false
 }
