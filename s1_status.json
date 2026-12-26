@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "downloading",
+  "phase": "rendering",
   "run_id": "51924037090",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 1,
-  "step_name": "Tìm & tải phim về",
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
   "current_ep": 17,
   "completed_eps": 16,
   "verified_cached_eps": 15,
@@ -30,7 +30,10 @@
     13,
     14,
     15,
-    16
+    16,
+    17,
+    18,
+    19
   ],
   "missing_eps": [],
   "downloaded_eps": 19,
@@ -41,11 +44,10 @@
   "avg_ep_sec": 728.2,
   "eta_sec": 3791,
   "render_started_ts": 1798275735.5,
-  "message": "Đã tải xong tập 17 (1390 MB) — nguồn sẵn sàng 19/21 tập.",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 17 (17/21)...",
   "started_at": "15:50 26/12/2026",
   "updated_at": "16:36 26/12/2026",
   "logs": [
-    "[15:58:21] Đang xác minh nhanh mốc lưu Tập 7 (7/21)...",
     "[15:58:43] Đang xác minh nhanh mốc lưu Tập 8 (8/21)...",
     "[15:59:06] Đang xác minh nhanh mốc lưu Tập 9 (9/21)...",
     "[15:59:35] Đang xác minh nhanh mốc lưu Tập 10 (10/21)...",
@@ -84,7 +86,8 @@
     "[16:30:28] Đang tải cuốn chiếu 3 tập (Tập 17–19) — đã có 15 tập từ mốc lưu...",
     "[16:31:16] Đã tải xong tập 19 (1398 MB) — nguồn sẵn sàng 17/21 tập.",
     "[16:33:47] Đã tải xong tập 18 (1555 MB) — nguồn sẵn sàng 18/21 tập.",
-    "[16:36:28] Đã tải xong tập 17 (1390 MB) — nguồn sẵn sàng 19/21 tập."
+    "[16:36:28] Đã tải xong tập 17 (1390 MB) — nguồn sẵn sàng 19/21 tập.",
+    "[16:36:30] Đang đọc lời thoại & chụp khung hình Tập 17 (17/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -114,7 +117,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798277788.8,
+  "updated_ts": 1798277790.0,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
