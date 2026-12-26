@@ -36,7 +36,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798251846.4,
-  "message": "Đã khớp hình với lời 4/28 đoạn của Tập 11.",
+  "message": "Đã khớp hình với lời 8/28 đoạn của Tập 11.",
   "started_at": "09:14 26/12/2026",
   "updated_at": "09:36 26/12/2026",
   "logs": [
@@ -68,7 +68,8 @@
     "[09:33:15] Đã đọc 96/98 cụm lời cho Tập 11.",
     "[09:33:28] Đã đọc 98/98 cụm lời cho Tập 11.",
     "[09:33:45] Đang dò chuyển cảnh và chia hình cho 28 đoạn lời.",
-    "[09:36:07] Đã khớp hình với lời 4/28 đoạn của Tập 11."
+    "[09:36:07] Đã khớp hình với lời 4/28 đoạn của Tập 11.",
+    "[09:36:38] Đã khớp hình với lời 8/28 đoạn của Tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +93,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798252568.0,
+  "updated_ts": 1798252598.2,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51882385906:80",
