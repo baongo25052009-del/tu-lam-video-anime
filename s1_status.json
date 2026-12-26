@@ -1,12 +1,12 @@
 {
   "status": "running",
-  "phase": "verifying_cache",
+  "phase": "rendering",
   "run_id": "51905548513",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
-  "current_ep": 14,
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
+  "current_ep": 15,
   "completed_eps": 14,
   "verified_cached_eps": 14,
   "newly_built_eps": 0,
@@ -36,11 +36,11 @@
   "series_total_eps": 21,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 65,
+  "percent": 67,
   "avg_ep_sec": null,
   "eta_sec": null,
-  "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 14 (14/21)...",
+  "render_started_ts": 1798264963.5,
+  "message": "Đang đọc giọng Ngọc Huyền cho Tập 15 (15/21)...",
   "started_at": "12:54 26/12/2026",
   "updated_at": "13:02 26/12/2026",
   "logs": [
@@ -62,7 +62,8 @@
     "[13:00:54] Đang xác minh nhanh mốc lưu Tập 11 (11/21)...",
     "[13:01:29] Đang xác minh nhanh mốc lưu Tập 12 (12/21)...",
     "[13:01:53] Đang xác minh nhanh mốc lưu Tập 13 (13/21)...",
-    "[13:02:18] Đang xác minh nhanh mốc lưu Tập 14 (14/21)..."
+    "[13:02:18] Đang xác minh nhanh mốc lưu Tập 14 (14/21)...",
+    "[13:02:43] Đang đọc giọng Ngọc Huyền cho Tập 15 (15/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -90,7 +91,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798264938.8,
+  "updated_ts": 1798264963.5,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51905548513:83",
@@ -105,7 +106,7 @@
     15
   ],
   "qa_summary": {
-    "checked_eps": 13,
+    "checked_eps": 14,
     "all_passed": true,
     "per_episode": [
       {
@@ -237,18 +238,29 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 14,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 13,
+    "asr_ran_eps": 14,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "draft_local_ready": true
 }
