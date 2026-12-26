@@ -34,11 +34,10 @@
   "avg_ep_sec": 909.0,
   "eta_sec": 5604,
   "render_started_ts": 1798275240.6,
-  "message": "Đang đọc giọng Ngọc Huyền cho Tập 7 (7/12)...",
+  "message": "Đã đọc 12/59 cụm lời cho Tập 7.",
   "started_at": "15:50 26/12/2026",
-  "updated_at": "16:14 26/12/2026",
+  "updated_at": "16:15 26/12/2026",
   "logs": [
-    "[15:52:23] Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
     "[15:52:50] Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
     "[15:53:14] Đang xác minh nhanh mốc lưu Tập 4 (4/12)...",
     "[15:53:35] Đang xác minh nhanh mốc lưu Tập 5 (5/12)...",
@@ -77,7 +76,8 @@
     "[16:12:36] Đã tải xong tập 8 (1369 MB) — nguồn sẵn sàng 9/12 tập.",
     "[16:12:37] Đang đọc lời thoại & chụp khung hình Tập 7 (7/12)...",
     "[16:13:59] AI đang xem cảnh & viết lời kể 5–6 phút Tập 7 (7/12)...",
-    "[16:14:27] Đang đọc giọng Ngọc Huyền cho Tập 7 (7/12)..."
+    "[16:14:27] Đang đọc giọng Ngọc Huyền cho Tập 7 (7/12)...",
+    "[16:15:18] Đã đọc 12/59 cụm lời cho Tập 7."
   ],
   "error": "",
   "error_summary": "",
@@ -97,7 +97,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798276467.9,
+  "updated_ts": 1798276518.4,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51924040774:85",
