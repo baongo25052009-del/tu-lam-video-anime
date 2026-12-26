@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "12:52 26/12/2026",
+  "updated_at": "13:38 26/12/2026",
   "runs": {
     "50975510344:1": {
       "run_id": "50975510344",
@@ -1451,6 +1451,36 @@
       "total_eps": 0,
       "updated_at_vn": "12:52 26/12/2026",
       "updated_ts": 1798264361.1
+    },
+    "51905548513:1": {
+      "run_id": "51905548513",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "GNOSIA",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (AI chạm hạn mức (429) và quá tải (503)) · sớm nhất 13:39:34 26/12/2026",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "total_eps": 21,
+      "updated_at_vn": "13:38 26/12/2026",
+      "updated_ts": 1798267121.4,
+      "checkpoint_verified": false
     }
   }
 }
