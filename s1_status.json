@@ -46,11 +46,10 @@
   "avg_ep_sec": 1370.4,
   "eta_sec": 1520,
   "render_started_ts": 1798275735.5,
-  "message": "Đã khớp hình với lời 4/27 đoạn của Tập 21.",
+  "message": "Đã khớp hình với lời 8/27 đoạn của Tập 21.",
   "started_at": "15:50 26/12/2026",
   "updated_at": "18:33 26/12/2026",
   "logs": [
-    "[17:56:37] Đã xuất 136/137 cảnh Full HD 1080p của Tập 19.",
     "[17:56:40] Đã xuất 137 cảnh Tập 19. Đang ghép tiếng và đối chiếu hình gốc.",
     "[17:57:22] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 19...",
     "[17:59:35] Đang tải cuốn chiếu 2 tập (Tập 20–21) — đã có 15 tập từ mốc lưu...",
@@ -89,7 +88,8 @@
     "[18:29:49] Đã đọc 48/57 cụm lời cho Tập 21.",
     "[18:30:35] Đã đọc 57/57 cụm lời cho Tập 21.",
     "[18:30:45] Đang dò chuyển cảnh và chia hình cho 27 đoạn lời.",
-    "[18:33:12] Đã khớp hình với lời 4/27 đoạn của Tập 21."
+    "[18:33:12] Đã khớp hình với lời 4/27 đoạn của Tập 21.",
+    "[18:33:48] Đã khớp hình với lời 8/27 đoạn của Tập 21."
   ],
   "error": "",
   "error_summary": "",
@@ -123,7 +123,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798284792.5,
+  "updated_ts": 1798284828.9,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
