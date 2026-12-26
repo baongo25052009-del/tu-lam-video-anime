@@ -40,11 +40,10 @@
   "avg_ep_sec": 1178.0,
   "eta_sec": 8396,
   "render_started_ts": 1798257883.1,
-  "message": "Đã đọc 60/64 cụm lời cho Tập 15.",
+  "message": "Đã đọc 64/64 cụm lời cho Tập 15.",
   "started_at": "10:56 26/12/2026",
   "updated_at": "12:27 26/12/2026",
   "logs": [
-    "[11:52:42] Đang đọc lời thoại & chụp khung hình Tập 14 (14/21)...",
     "[11:53:52] AI đang xem cảnh & viết lời kể 5–6 phút Tập 14 (14/21)...",
     "[11:54:06] Đang đọc giọng Ngọc Huyền cho Tập 14 (14/21)...",
     "[11:54:59] Đã đọc 12/64 cụm lời cho Tập 14.",
@@ -83,7 +82,8 @@
     "[12:25:19] Đã đọc 24/64 cụm lời cho Tập 15.",
     "[12:25:59] Đã đọc 36/64 cụm lời cho Tập 15.",
     "[12:26:41] Đã đọc 48/64 cụm lời cho Tập 15.",
-    "[12:27:27] Đã đọc 60/64 cụm lời cho Tập 15."
+    "[12:27:27] Đã đọc 60/64 cụm lời cho Tập 15.",
+    "[12:27:42] Đã đọc 64/64 cụm lời cho Tập 15."
   ],
   "error": "",
   "error_summary": "",
@@ -111,7 +111,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798262848.0,
+  "updated_ts": 1798262862.8,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51893267484:81",
