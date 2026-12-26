@@ -28,11 +28,10 @@
   "avg_ep_sec": 1032.2,
   "eta_sec": 10472,
   "render_started_ts": 1798259256.3,
-  "message": "Đã xuất 49/103 cảnh Full HD 1080p của Tập 3.",
+  "message": "Đã xuất 80/103 cảnh Full HD 1080p của Tập 3.",
   "started_at": "11:25 26/12/2026",
-  "updated_at": "12:26 26/12/2026",
+  "updated_at": "12:27 26/12/2026",
   "logs": [
-    "[11:52:50] Đang đọc giọng Ngọc Huyền cho Tập 2 (2/12)...",
     "[11:53:39] Đã đọc 12/63 cụm lời cho Tập 2.",
     "[11:54:21] Đã đọc 24/63 cụm lời cho Tập 2.",
     "[11:55:09] Đã đọc 36/63 cụm lời cho Tập 2.",
@@ -71,7 +70,8 @@
     "[12:25:16] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 3 (3/12)...",
     "[12:25:25] Đã xuất 1/103 cảnh Full HD 1080p của Tập 3.",
     "[12:26:06] Đã xuất 26/103 cảnh Full HD 1080p của Tập 3.",
-    "[12:26:47] Đã xuất 49/103 cảnh Full HD 1080p của Tập 3."
+    "[12:26:47] Đã xuất 49/103 cảnh Full HD 1080p của Tập 3.",
+    "[12:27:28] Đã xuất 80/103 cảnh Full HD 1080p của Tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -87,7 +87,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798262807.3,
+  "updated_ts": 1798262848.2,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51896327232:82",
