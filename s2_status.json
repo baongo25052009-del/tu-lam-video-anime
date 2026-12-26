@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "51896327232",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
@@ -31,11 +31,10 @@
   "avg_ep_sec": 964.7,
   "eta_sec": 7868,
   "render_started_ts": 1798259256.3,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 5 (5/12)...",
+  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 5 — đã dựng 4/12 tập. Giờ sớm nhất có thể thử lại: 12:57:17 26/12/2026.",
   "started_at": "11:25 26/12/2026",
-  "updated_at": "12:51 26/12/2026",
+  "updated_at": "12:52 26/12/2026",
   "logs": [
-    "[12:19:48] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
     "[12:22:28] Đã khớp hình với lời 4/18 đoạn của Tập 3.",
     "[12:23:09] Đã khớp hình với lời 8/18 đoạn của Tập 3.",
     "[12:23:54] Đã khớp hình với lời 12/18 đoạn của Tập 3.",
@@ -74,11 +73,12 @@
     "[12:44:52] Đã xuất 99 cảnh Tập 4. Đang ghép tiếng và đối chiếu hình gốc.",
     "[12:45:19] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4...",
     "[12:50:20] Đang đọc lời thoại & chụp khung hình Tập 5 (5/12)...",
-    "[12:51:31] AI đang xem cảnh & viết lời kể 5–6 phút Tập 5 (5/12)..."
+    "[12:51:31] AI đang xem cảnh & viết lời kể 5–6 phút Tập 5 (5/12)...",
+    "[12:52:18] Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 5 — đã dựng 4/12 tập. Giờ sớm nhất có thể thử lại: 12:57:17 26/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 12:57:17 26/12/2026",
+  "error_detail": "Lời kể còn ngắn (746 từ). Giữ nháp để viết tiếp trước khi dựng.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -92,7 +92,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798264291.5,
+  "updated_ts": 1798264338.1,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51896327232:82",
@@ -228,5 +228,24 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "pause_reason": "unverified",
+  "llm_state": "unverified",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {},
+  "llm_key_states": {},
+  "retry_at_ts": 1798264637.5,
+  "retry_at_vn": "12:57:17 26/12/2026",
+  "earliest_retry_at_vn": "12:57:17 26/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ]
 }
