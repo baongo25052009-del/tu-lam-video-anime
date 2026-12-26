@@ -30,9 +30,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798264881.9,
-  "message": "Đã xuất 1/113 cảnh Full HD 1080p của Tập 5.",
+  "message": "Đã xuất 21/113 cảnh Full HD 1080p của Tập 5.",
   "started_at": "12:58 26/12/2026",
-  "updated_at": "13:14 26/12/2026",
+  "updated_at": "13:15 26/12/2026",
   "logs": [
     "[12:58:46] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[12:58:49] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -58,7 +58,8 @@
     "[13:13:26] Đã khớp hình với lời 16/18 đoạn của Tập 5.",
     "[13:14:30] Đã khớp hình với lời 18/18 đoạn của Tập 5.",
     "[13:14:41] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 5 (5/12)...",
-    "[13:14:47] Đã xuất 1/113 cảnh Full HD 1080p của Tập 5."
+    "[13:14:47] Đã xuất 1/113 cảnh Full HD 1080p của Tập 5.",
+    "[13:15:29] Đã xuất 21/113 cảnh Full HD 1080p của Tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -76,7 +77,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798265687.8,
+  "updated_ts": 1798265729.4,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51906011820:84",
