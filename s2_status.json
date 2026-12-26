@@ -33,11 +33,10 @@
   "avg_ep_sec": 1119.4,
   "eta_sec": 7986,
   "render_started_ts": 1798264881.9,
-  "message": "Đã đọc 84/85 cụm lời cho Tập 6.",
+  "message": "Đã đọc 85/85 cụm lời cho Tập 6.",
   "started_at": "12:58 26/12/2026",
-  "updated_at": "13:31 26/12/2026",
+  "updated_at": "13:32 26/12/2026",
   "logs": [
-    "[13:00:38] Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
     "[13:01:01] Đang xác minh nhanh mốc lưu Tập 4 (4/12)...",
     "[13:01:22] Đang đọc lời thoại & chụp khung hình Tập 5 (5/12)...",
     "[13:01:55] AI đang xem cảnh & viết lời kể 5–6 phút Tập 5 (5/12)...",
@@ -76,7 +75,8 @@
     "[13:29:13] Đã đọc 48/85 cụm lời cho Tập 6.",
     "[13:30:19] Đã đọc 60/85 cụm lời cho Tập 6.",
     "[13:31:00] Đã đọc 72/85 cụm lời cho Tập 6.",
-    "[13:31:56] Đã đọc 84/85 cụm lời cho Tập 6."
+    "[13:31:56] Đã đọc 84/85 cụm lời cho Tập 6.",
+    "[13:32:01] Đã đọc 85/85 cụm lời cho Tập 6."
   ],
   "error": "",
   "error_summary": "",
@@ -95,7 +95,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798266716.6,
+  "updated_ts": 1798266721.5,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51906011820:84",
