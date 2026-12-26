@@ -6,7 +6,7 @@
   "anime": "Super Psychic Policeman Chojo",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 1,
+  "current_ep": 2,
   "completed_eps": 5,
   "verified_cached_eps": 5,
   "newly_built_eps": 0,
@@ -31,16 +31,17 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 1 (1/12)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
   "started_at": "15:50 26/12/2026",
-  "updated_at": "15:51 26/12/2026",
+  "updated_at": "15:52 26/12/2026",
   "logs": [
     "[15:50:38] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[15:50:41] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
     "[15:50:45] Đang tải cuốn chiếu 1 tập (Tập 6) — đã có 5 tập từ mốc lưu...",
     "[15:51:53] Đã tải xong tập 6 (1369 MB) — nguồn sẵn sàng 6/12 tập.",
     "[15:51:54] Đã sẵn sàng nguồn 6/12 tập (đã xong 5 tập từ mốc lưu).",
-    "[15:51:57] Đang xác minh nhanh mốc lưu Tập 1 (1/12)..."
+    "[15:51:57] Đang xác minh nhanh mốc lưu Tập 1 (1/12)...",
+    "[15:52:23] Đang xác minh nhanh mốc lưu Tập 2 (2/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -59,7 +60,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798275117.3,
+  "updated_ts": 1798275143.7,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51924040774:85",
@@ -74,5 +75,32 @@
   "remake_marker": "bdd7c5b168ce98da048cb",
   "restored_draft_eps": [
     6
-  ]
+  ],
+  "qa_summary": {
+    "checked_eps": 1,
+    "all_passed": true,
+    "per_episode": [
+      {
+        "ep": 1,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "issues",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "issues",
+        "narration_passed": true
+      }
+    ],
+    "audio_state": "issues",
+    "visual_state": "passed",
+    "vision_state": "passed",
+    "asr_ran": true,
+    "asr_ran_eps": 1,
+    "asr_status": "issues",
+    "narration_passed": true,
+    "last_error": ""
+  },
+  "checkpoint_kind": "episodes",
+  "checkpoint_local_ready": true,
+  "checkpoint_verified": false
 }
