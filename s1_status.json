@@ -41,11 +41,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798275735.5,
-  "message": "Đang tự cắt bỏ khung đen nguồn tập 16 (vòng 1/2, cụm 20.2) và dựng lại Full HD 1080p...",
+  "message": "Đang dựng lại tập 16 sau cắt khung đen (vòng 1/2): 1/144 cảnh.",
   "started_at": "15:50 26/12/2026",
   "updated_at": "16:16 26/12/2026",
   "logs": [
-    "[15:55:58] Đang xác minh nhanh mốc lưu Tập 1 (1/21)...",
     "[15:56:21] Đang xác minh nhanh mốc lưu Tập 2 (2/21)...",
     "[15:56:46] Đang xác minh nhanh mốc lưu Tập 3 (3/21)...",
     "[15:57:09] Đang xác minh nhanh mốc lưu Tập 4 (4/21)...",
@@ -84,7 +83,8 @@
     "[16:13:00] Đã xuất 124/145 cảnh Full HD 1080p của Tập 16.",
     "[16:13:31] Đã xuất 145 cảnh Tập 16. Đang ghép tiếng và đối chiếu hình gốc.",
     "[16:14:14] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 16...",
-    "[16:16:15] Đang tự cắt bỏ khung đen nguồn tập 16 (vòng 1/2, cụm 20.2) và dựng lại Full HD 1080p..."
+    "[16:16:15] Đang tự cắt bỏ khung đen nguồn tập 16 (vòng 1/2, cụm 20.2) và dựng lại Full HD 1080p...",
+    "[16:16:22] Đang dựng lại tập 16 sau cắt khung đen (vòng 1/2): 1/144 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -113,7 +113,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798276575.6,
+  "updated_ts": 1798276582.9,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
