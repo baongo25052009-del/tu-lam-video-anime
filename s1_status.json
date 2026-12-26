@@ -40,7 +40,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798264963.5,
-  "message": "Đã xuất 118/120 cảnh Full HD 1080p của Tập 15.",
+  "message": "Đã xuất 120 cảnh Tập 15. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "12:54 26/12/2026",
   "updated_at": "13:14 26/12/2026",
   "logs": [
@@ -82,7 +82,8 @@
     "[13:12:13] Đã xuất 49/120 cảnh Full HD 1080p của Tập 15.",
     "[13:12:55] Đã xuất 74/120 cảnh Full HD 1080p của Tập 15.",
     "[13:13:35] Đã xuất 94/120 cảnh Full HD 1080p của Tập 15.",
-    "[13:14:16] Đã xuất 118/120 cảnh Full HD 1080p của Tập 15."
+    "[13:14:16] Đã xuất 118/120 cảnh Full HD 1080p của Tập 15.",
+    "[13:14:23] Đã xuất 120 cảnh Tập 15. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -110,7 +111,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798265656.4,
+  "updated_ts": 1798265663.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51905548513:83",
