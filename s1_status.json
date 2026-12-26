@@ -44,11 +44,10 @@
   "avg_ep_sec": 1442.8,
   "eta_sec": 5921,
   "render_started_ts": 1798275735.5,
-  "message": "Đã khớp hình với lời 27/27 đoạn của Tập 18.",
+  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 18 (18/21)...",
   "started_at": "15:50 26/12/2026",
-  "updated_at": "17:19 26/12/2026",
+  "updated_at": "17:20 26/12/2026",
   "logs": [
-    "[16:46:08] Đã đọc 59/59 cụm lời cho Tập 17.",
     "[16:46:18] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
     "[16:49:14] Đã khớp hình với lời 4/21 đoạn của Tập 17.",
     "[16:50:06] Đã khớp hình với lời 8/21 đoạn của Tập 17.",
@@ -87,7 +86,8 @@
     "[17:18:39] Đã khớp hình với lời 16/27 đoạn của Tập 18.",
     "[17:19:10] Đã khớp hình với lời 20/27 đoạn của Tập 18.",
     "[17:19:42] Đã khớp hình với lời 24/27 đoạn của Tập 18.",
-    "[17:19:58] Đã khớp hình với lời 27/27 đoạn của Tập 18."
+    "[17:19:58] Đã khớp hình với lời 27/27 đoạn của Tập 18.",
+    "[17:20:10] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 18 (18/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -118,7 +118,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798280398.8,
+  "updated_ts": 1798280410.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
