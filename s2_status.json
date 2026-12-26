@@ -1,14 +1,14 @@
 {
   "status": "running",
-  "phase": "init",
+  "phase": "preflight",
   "run_id": "51906011820",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
   "step": 1,
   "step_name": "Tìm & tải phim về",
   "current_ep": 0,
-  "completed_eps": 0,
-  "verified_cached_eps": 0,
+  "completed_eps": 4,
+  "verified_cached_eps": 4,
   "newly_built_eps": 0,
   "total_eps": 12,
   "selected_start": 1,
@@ -24,11 +24,12 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
+  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
   "started_at": "12:58 26/12/2026",
   "updated_at": "12:58 26/12/2026",
   "logs": [
-    "[12:58:46] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư."
+    "[12:58:46] Đã giữ chỗ Super Psychic Policeman Chojo (tập 1–12) — chế độ chỉ đăng riêng tư.",
+    "[12:58:49] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
   ],
   "error": "",
   "error_summary": "",
@@ -37,9 +38,29 @@
   "source_mode": "search",
   "urls_count": 0,
   "private_only_policy": true,
-  "done_eps": [],
+  "done_eps": [
+    1,
+    2,
+    3,
+    4
+  ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798264727.0
+  "updated_ts": 1798264729.6,
+  "series_key": "anilist:200294",
+  "anilist_id": 200294,
+  "lease_id": "s2:51906011820:84",
+  "selected_total_eps": 12,
+  "cache_prefix": "akame-ckpt-v2-c2-d16793a460b45d75-",
+  "cache_key": "akame-ckpt-v2-c2-d16793a460b45d75-e1-12-51906011820",
+  "draft_cache_prefix": "akame-ckpt-v2-draft-c2-d16793a460b45d75-",
+  "draft_cache_key": "akame-ckpt-v2-draft-c2-d16793a460b45d75-e1-12-51906011820",
+  "legacy_cache_prefix": "akame-c2-8e5b793d511c-",
+  "legacy_cache_prefix_all": "akame-c2-a4dafdb7035c-",
+  "remake_of_marker": "bff6b8ba7e43f0508efdb",
+  "remake_marker": "bdd7c5b168ce98da048cb",
+  "restored_draft_eps": [
+    5
+  ]
 }
