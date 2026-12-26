@@ -6,7 +6,7 @@
   "anime": "GNOSIA",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 2,
+  "current_ep": 3,
   "completed_eps": 14,
   "verified_cached_eps": 14,
   "newly_built_eps": 0,
@@ -40,7 +40,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 2 (2/21)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 3 (3/21)...",
   "started_at": "12:54 26/12/2026",
   "updated_at": "12:57 26/12/2026",
   "logs": [
@@ -50,7 +50,8 @@
     "[12:56:49] Đã tải xong tập 15 (1454 MB) — nguồn sẵn sàng 15/21 tập.",
     "[12:56:50] Đã sẵn sàng nguồn 15/21 tập (đã xong 14 tập từ mốc lưu).",
     "[12:56:54] Đang xác minh nhanh mốc lưu Tập 1 (1/21)...",
-    "[12:57:17] Đang xác minh nhanh mốc lưu Tập 2 (2/21)..."
+    "[12:57:17] Đang xác minh nhanh mốc lưu Tập 2 (2/21)...",
+    "[12:57:41] Đang xác minh nhanh mốc lưu Tập 3 (3/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -78,7 +79,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798264637.1,
+  "updated_ts": 1798264661.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51905548513:83",
@@ -93,11 +94,21 @@
     15
   ],
   "qa_summary": {
-    "checked_eps": 1,
+    "checked_eps": 2,
     "all_passed": true,
     "per_episode": [
       {
         "ep": 1,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      },
+      {
+        "ep": 2,
         "status": "passed",
         "passed": true,
         "audio_state": "passed",
@@ -111,7 +122,7 @@
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 1,
+    "asr_ran_eps": 2,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
