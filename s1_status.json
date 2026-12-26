@@ -44,11 +44,10 @@
   "avg_ep_sec": 728.2,
   "eta_sec": 3791,
   "render_started_ts": 1798275735.5,
-  "message": "Đã xuất 55/104 cảnh Full HD 1080p của Tập 17.",
+  "message": "Đã xuất 77/104 cảnh Full HD 1080p của Tập 17.",
   "started_at": "15:50 26/12/2026",
   "updated_at": "16:58 26/12/2026",
   "logs": [
-    "[16:09:19] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 16 (16/21)...",
     "[16:09:26] Đã xuất 1/145 cảnh Full HD 1080p của Tập 16.",
     "[16:10:07] Đã xuất 27/145 cảnh Full HD 1080p của Tập 16.",
     "[16:10:49] Đã xuất 49/145 cảnh Full HD 1080p của Tập 16.",
@@ -87,7 +86,8 @@
     "[16:56:33] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 17 (17/21)...",
     "[16:56:37] Đã xuất 1/104 cảnh Full HD 1080p của Tập 17.",
     "[16:57:20] Đã xuất 29/104 cảnh Full HD 1080p của Tập 17.",
-    "[16:58:00] Đã xuất 55/104 cảnh Full HD 1080p của Tập 17."
+    "[16:58:00] Đã xuất 55/104 cảnh Full HD 1080p của Tập 17.",
+    "[16:58:40] Đã xuất 77/104 cảnh Full HD 1080p của Tập 17."
   ],
   "error": "",
   "error_summary": "",
@@ -117,7 +117,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798279080.4,
+  "updated_ts": 1798279120.7,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
