@@ -26,11 +26,11 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 47,
+  "percent": 48,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798264881.9,
-  "message": "Đã xuất 36/113 cảnh Full HD 1080p của Tập 5.",
+  "message": "Đã xuất 54/113 cảnh Full HD 1080p của Tập 5.",
   "started_at": "12:58 26/12/2026",
   "updated_at": "13:16 26/12/2026",
   "logs": [
@@ -60,7 +60,8 @@
     "[13:14:41] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 5 (5/12)...",
     "[13:14:47] Đã xuất 1/113 cảnh Full HD 1080p của Tập 5.",
     "[13:15:29] Đã xuất 21/113 cảnh Full HD 1080p của Tập 5.",
-    "[13:16:11] Đã xuất 36/113 cảnh Full HD 1080p của Tập 5."
+    "[13:16:11] Đã xuất 36/113 cảnh Full HD 1080p của Tập 5.",
+    "[13:16:53] Đã xuất 54/113 cảnh Full HD 1080p của Tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -78,7 +79,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798265771.3,
+  "updated_ts": 1798265813.3,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51906011820:84",
