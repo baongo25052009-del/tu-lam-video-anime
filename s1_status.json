@@ -39,11 +39,10 @@
   "avg_ep_sec": 1422.5,
   "eta_sec": 14375,
   "render_started_ts": 1798251846.4,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
+  "message": "Đang tự sửa khung lỗi Vision QA tập 12 (vòng 1/2, cụm 2.3, 6.1) và dựng lại Full HD 1080p...",
   "started_at": "09:14 26/12/2026",
   "updated_at": "10:24 26/12/2026",
   "logs": [
-    "[09:40:28] Đã khớp hình với lời 24/28 đoạn của Tập 11.",
     "[09:41:03] Đã khớp hình với lời 28/28 đoạn của Tập 11.",
     "[09:41:20] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 11 (11/21)...",
     "[09:41:23] Đã xuất 1/217 cảnh Full HD 1080p của Tập 11.",
@@ -82,7 +81,8 @@
     "[10:22:24] Đã xuất 74/113 cảnh Full HD 1080p của Tập 12.",
     "[10:23:05] Đã xuất 97/113 cảnh Full HD 1080p của Tập 12.",
     "[10:23:35] Đã xuất 113 cảnh Tập 12. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[10:24:21] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12..."
+    "[10:24:21] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
+    "[10:24:38] Đang tự sửa khung lỗi Vision QA tập 12 (vòng 1/2, cụm 2.3, 6.1) và dựng lại Full HD 1080p..."
   ],
   "error": "",
   "error_summary": "",
@@ -107,7 +107,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798255461.6,
+  "updated_ts": 1798255478.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51882385906:80",
