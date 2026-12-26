@@ -383,7 +383,7 @@ def _matched_shots(beat, beat_index, default_source, first_frame, end_frame, fir
     out = []
     cursor = first_frame
     cumulative = 0.0
-    is_flashback = bool(beat.get("is_intro") or beat.get("flashback"))
+    is_flashback = bool(beat.get("flashback"))
     for i, (clip, span) in enumerate(zip(clips, spans)):
         cumulative += span
         stop = max(cursor+1, min(end_frame-(len(clips)-i-1), first_frame+round(frames*cumulative/total)))

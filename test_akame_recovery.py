@@ -2668,5 +2668,96 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
                     f"Resumed runner failed to re-excise saved title card [12..17]: {c}",
                 )
 
+    def test_chojo_intro_chronology_action_coverage_and_no_tail_loop(self):
+        """Regression for 5-CGpNNIwa4 Ep 1 (scrambled 10s intro + 80s missing judo) and Ep 3 (7x tail loop)."""
+        import recap_agent as ra
+        import scene_editor as se
+        from vendor.recap_builder import _build_shot_plan
+
+        def _make_clean_ep1():
+            # Cold-open 6..52s (Beat 1-2), OP blackout 55..145s, then smooth 24 beats across 148..1310s (no >=75s gaps)
+            beats = [
+                {"is_intro": True, "flashback": True, "text": " ".join(f"m{i}" for i in range(52)),
+                 "clips": [{"start": 6.0, "end": 29.0}]},
+                {"is_intro": True, "flashback": True, "text": " ".join(f"n{i}" for i in range(52)),
+                 "clips": [{"start": 29.5, "end": 53.0}]},
+            ]
+            t = 148.0
+            for k in range(24):
+                beats.append({
+                    "flashback": (k == 5),  # should be stripped by normalize
+                    "text": " ".join(f"b{k}_{j}" for j in range(50)),
+                    "clips": [{"start": round(t, 1), "end": round(t + 36.0, 1)}],
+                })
+                t += 48.0
+            return {"title": "Chojo Ep 1", "beats": beats}
+
+        bl = [(0.0, 4.0), (55.0, 145.0), (1320.0, 1420.0)]
+
+        # 1) _normalize_storyboard strips flashback on ALL beats (including Beat 1-2) while preserving is_intro on Beat 1-2
+        clean = ra._normalize_storyboard(_make_clean_ep1(), require_intro=True)
+        self.assertTrue(clean["beats"][0].get("is_intro"))
+        self.assertTrue(clean["beats"][1].get("is_intro"))
+        self.assertTrue(all(not b.get("flashback") for b in clean["beats"]))
+        # 53s -> 148s spans the 90s OP blackout (only 5s real gap) -> MUST PASS cleanly!
+        self.assertEqual(ra.validate_storyboard(clean, duration=1420.0, blackouts=bl, require_intro=True), [])
+
+        # 2) Scrambled 10s intro (Beat 1 at 146..165s after OP, Beat 2 rewinds to 36..53s pre-OP) MUST FAIL BOTH checks!
+        scrambled = ra._normalize_storyboard(_make_clean_ep1(), require_intro=True)
+        scrambled["beats"][0]["clips"] = [{"start": 146.0, "end": 165.0}]
+        scrambled["beats"][1]["clips"] = [{"start": 36.0, "end": 53.0}]
+        errs_scr = ra.validate_storyboard(scrambled, duration=1420.0, blackouts=bl, require_intro=True)
+        self.assertTrue(any("tua ngược" in e for e in errs_scr), f"Expected rewind error on Beat 2, got: {errs_scr}")
+        self.assertTrue(any("bỏ qua đoạn mở màn" in e for e in errs_scr), f"Expected cold-open skip error, got: {errs_scr}")
+
+        # 3) Missing >=75s interior action/judo scene (e.g. 548.9s -> 629.0s) MUST FAIL validation!
+        missing_judo = ra._normalize_storyboard(_make_clean_ep1(), require_intro=True)
+        missing_judo["beats"][9]["clips"] = [{"start": 520.0, "end": 548.9}]
+        missing_judo["beats"][10]["clips"] = [{"start": 629.0, "end": 665.0}]
+        errs_gap = ra.validate_storyboard(missing_judo, duration=1420.0, blackouts=bl, require_intro=True)
+        self.assertTrue(any("nhảy cóc bỏ sót" in e for e in errs_gap), f"Expected >=75s interior gap error, got: {errs_gap}")
+
+        # 4) Tail exhaustion (Ep 3 bug): _sanitize_storyboard_clips MUST NOT fabricate flashback=True or repeat last 16s!
+        tail_exhaust = {
+            "beats": [
+                {"text": " ".join(["a"] * 45), "clips": [{"start": 100.0, "end": 1315.0}]},
+                {"text": " ".join(["b"] * 45), "clips": [{"start": 1315.0, "end": 1319.0}]},
+                {"text": " ".join(["c"] * 45), "clips": [{"start": 1318.0, "end": 1320.0}]},
+            ]
+        }
+        ra._sanitize_storyboard_clips(tail_exhaust, duration=1420.0, blackouts=bl, require_intro=False)
+        self.assertTrue(all(not b.get("flashback") for b in tail_exhaust["beats"]))
+        self.assertEqual(tail_exhaust["beats"][2]["clips"], [], "Exhausted tail beat must stay empty instead of looping last 16s")
+
+        # 5) scene_editor._direct_edit & recap_builder._build_shot_plan enforce strict forward order on is_intro=True beats
+        intro_beat = {"is_intro": True, "text": "Câu một. Câu hai.", "clips": [{"start": 10.0, "end": 50.0}]}
+        entry = (1, intro_beat, ["Câu một.", "Câu hai."], [(10.0, 20.0), (25.0, 40.0)])
+        timed = {
+            "1.1": {"audio_dur": 3.0},
+            "1.2": {"audio_dur": 3.0},
+        }
+        bad_decisions = [
+            {"id": "1.1", "role": "action", "moment": "comedy", "visible": "Chojo liếc Nao",
+             "shots": [{"row": 2, "focus": "middle"}], "key_row": 2},
+            {"id": "1.2", "role": "reaction", "moment": "comedy", "visible": "Nao giật mình",
+             "shots": [{"row": 1, "focus": "middle"}], "key_row": 1},
+        ]
+        with self.assertRaises(ValueError):
+            se._direct_edit(bad_decisions, entry, timed)
+
+        rew_sb = {
+            "source_video": "fixture", "audio_duration": 6.4,
+            "beats": [
+                {"phrase_id": "1.1", "is_intro": True, "edit_role": "action", "moment": "normal",
+                 "audio_start": 0.0, "audio_end": 3.0,
+                 "clips": [{"start": 146.0, "end": 152.0, "focus": 149.0}]},
+                {"phrase_id": "2.1", "is_intro": True, "edit_role": "reaction", "moment": "normal",
+                 "audio_start": 3.1, "audio_end": 6.2,
+                 "clips": [{"start": 40.0, "end": 46.0, "focus": 43.0}]},
+            ],
+        }
+        with self.assertRaises(ValueError):
+            _build_shot_plan(rew_sb)
+
 
 

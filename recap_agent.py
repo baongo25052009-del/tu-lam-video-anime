@@ -366,10 +366,10 @@ def _rewrite_voice(router, sb, subs, images, *, prev_feedback: str = ""):
 STORYBOARD_SYSTEM = STORY_RULES + """Viết kịch bản tóm tắt anime bằng tiếng Việt theo đúng phong cách kênh Akame Review: kể trọn theo mạch phim, nhân quả rõ ràng, cảm xúc tự nhiên, hài hước bật ra từ chính tình huống của nhân vật, gọn gàng trong 5–6 phút mỗi tập.
 
 LUẬT BẮT BUỘC 100% (vi phạm là bị hệ thống từ chối):
-1. HAI NHỊP MỞ ĐẦU CÂU CHUYỆN (CHỈ KHI LÀ TẬP MỞ ĐẦU):
-   - Khi đề bài yêu cầu phần mở đầu, CHỈ 2 beat đầu tiên (Beat 1 và Beat 2, tổng ~85–115 từ, ~18–25 giây) gắn `"is_intro": true, "flashback": true`.
-   - 10–15 giây đầu (Beat 1) PHẢI đi thẳng vào tình huống mở màn đầu tập thật sự: làm rõ nhân vật chính là ai, đang ở đâu và gặp rắc rối bất thường nào trước mắt. Đối chiếu đúng thoại gốc xem việc đó xảy ra với AI (không gán nhầm việc của nhân vật phụ cho nhân vật chính!). Không đọc tên phim hay giới thiệu thể loại.
-   - Hình ảnh 2 beat đầu PHẢI lấy đúng theo thứ tự liền mạch của chính tình huống mở màn đó (tuyệt đối không trộn cảnh xa nhau gây rối mạch truyện). Tránh OP/ED, mỗi beat tổng clips >= 20 giây.
+1. HAI NHỊP MỞ ĐẦU CÂU CHUYỆN THEO ĐÚNG TRÌNH TỰ THỜI GIAN (CHỈ KHI LÀ TẬP MỞ ĐẦU):
+   - Khi đề bài yêu cầu phần mở đầu, CHỈ 2 beat đầu tiên (Beat 1 và Beat 2, tổng ~85–115 từ, ~18–25 giây) gắn `"is_intro": true` (TUYỆT ĐỐI KHÔNG gắn `"flashback": true`!).
+   - Beat 1 (10–15 giây đầu) PHẢI bắt đầu ngay từ cảnh mở màn đầu tiên của tập phim (tính cả đoạn mở màn trước OP nếu có!), đi một chiều tăng dần liên tục sang Beat 2 -> Beat 3 -> hết tập. TUYỆT ĐỐI KHÔNG lấy cảnh sau OP rồi nhảy ngược về cảnh trước OP, KHÔNG trộn cảnh xa nhau gây lệch lời trong 10 giây đầu!
+   - Làm rõ nhân vật chính là ai, đang ở đâu và rắc rối bất thường nào xảy ra ngay trước mắt. Đối chiếu thật kỹ thoại gốc xem việc đó xảy ra với AI (không gán nhầm chuyện của nhân vật phụ cho nhân vật chính!). Không đọc tên phim hay giới thiệu thể loại.
    - Từ Beat 3 trở đi (hoặc toàn bộ các tập nối tiếp): KHÔNG BAO GIỜ gắn `is_intro` hay `flashback`, không lặp lại mở bài, đi thẳng vào diễn biến câu chuyện tăng dần 1 chiều từ đầu đến cuối.
 2. GU KỂ CHUYỆN CHỦ KÊNH (KỂ MẠCH PHIM · CÓ HỒN · TỰ NHIÊN · KHÔNG KHÔ NHƯ BÁO CÁO):
    - Kể liền mạch, có cảm xúc thật khớp đúng sắc thái cảnh phim: nguyên nhân -> lựa chọn/hành động -> phản ứng/hệ quả.
@@ -378,20 +378,20 @@ LUẬT BẮT BUỘC 100% (vi phạm là bị hệ thống từ chối):
    - TUYỆT ĐỐI KHÔNG chen câu nói trực tiếp với khán giả như "Vâng... anh em ạ", "anh em ơi", "các bạn thấy sao", "mọi người ơi", "nhớ like/đăng ký kênh".
    - CẤM nói: "Tập 1/2/3", "phần trước", "tập trước", "mở đầu phần", "người xem", "khán giả", "phân tích anime", "cú twist", "bẻ lái", "khung hình", "tập phim", "đạo diễn", "cực cháy".
    - TUYỆT ĐỐI KHÔNG dịch từng câu thoại gốc và KHÔNG bịa chi tiết ngoài tập. Câu kết thúc cuối tập phải dừng gọn ở sự kiện cuối có thật, không tổng kết đạo lý kiểu "trải qua sóng gió...".
-3. CHỌN CẢNH PHỤC VỤ LỜI KỂ & GIỮ TRỌN CAO TRÀO (CẤM CẮT LƯỚT CẢNH HAY):
+3. CHỌN CẢNH PHỤC VỤ LỜI KỂ & GIỮ TRỌN CAO TRÀO (CẤM NHẢY CÓC CẢNH ĐÁNH NHAU / ĐÒN VÕ / CAO TRÀO):
    - Khi quan hệ thay đổi vì lời tỏ tình, nụ hôn, cái ôm bất ngờ hoặc khoảnh khắc thân mật táo bạo nhưng kín đáo giữa hai người lớn đồng thuận, giữ nguyên nhân, hành động và phản ứng sau đó. Đặt `"romance_pair": ["Tên A", "Tên B"]` đúng theo tên nguồn trong beat liên quan. Không bịa tên, tuổi hoặc quan hệ. Không tả cơ thể, không kéo dài cảnh gợi dục. Với người chưa rõ tuổi hoặc dưới 18, chỉ kể cảm xúc và hành động phù hợp lứa tuổi, chọn góc trung tính.
-   - Ở pha giao đấu đẹp, biến hình/bùng sức mạnh, cao trào, cảnh tình cảm nóng bỏng kín đáo hay cú chốt hài đắt giá: TUYỆT ĐỐI KHÔNG lướt nhanh trong nửa câu! Hãy dành 1–2 beat riêng thật đã mắt với khoảng `clips` rộng >= 26–38 giây phủ đủ lấy đà -> tung đòn/điểm nhấn -> hệ quả & biểu cảm phản ứng, và viết 2–3 câu sinh động để bộ dựng giữ hình đủ lâu cho người xem thưởng thức trọn vẹn. Rút gọn đoạn đi đường, giải thích dài dòng và cảnh đứng nói chuyện lê thê thay vì cắt cảnh cao trào.
+   - CẤM BỎ SÓT CẢNH ĐẮT GIÁ: TUYỆT ĐỐI KHÔNG nhảy cóc quá 65 giây phim thật ngoài OP/ED mà bỏ rơi các pha ra đòn, quật ngã, võ thuật/judo, đập phá, biến hình, cao trào hành động hay bước ngoặt quan trọng! Ở mỗi pha giao đấu đẹp, đòn đánh đặc trưng, cảnh tình cảm nóng bỏng kín đáo hay cú chốt hài đắt giá: dành 1–2 beat riêng với khoảng `clips` rộng >= 26–38 giây phủ trọn lấy đà -> tung đòn/điểm nhấn -> hệ quả & biểu cảm phản ứng. Rút gọn đoạn đi đường và cảnh đứng nói chuyện lê thê thay vì cắt cảnh cao trào.
    - Chọn cảnh thể hiện hành động, phản ứng hoặc bước ngoặt đang kể. Bỏ cảnh đứng nói chuyện lê thê, logo, bảng chữ tên phim và đoạn OP/ED.
    - Đối chiếu mốc giây trên khung hình với lời thoại và diễn biến. Không thêm chi tiết không có trong tập.
 4. NHỊP BEAT GỌN 5–6 PHÚT & CHỐNG LẶP CẢNH TUYỆT ĐỐI:
-   - Chia mỗi tập thành 26–32 beat ngắn (mỗi beat 45–56 từ tiếng Việt, đọc ~10–13 giây).
+   - Chia mỗi tập thành 26–32 beat ngắn phủ đều toàn bộ tập từ đầu đến cuối (mỗi beat 45–56 từ tiếng Việt, đọc ~10–13 giây).
    - Tổng từ mỗi tập: 1,280–1,480 từ (đọc ra đúng 5.0–5.9 phút, nén ~4x so với tập gốc 24 phút).
-   - Mỗi beat thân bài phải cấp khoảng clips rộng >= 22 giây (ưu tiên >= 28 giây ở cảnh đánh nhau/cao trào/tình cảm; có thể gồm 2–3 mảnh cảnh [{"start": s1, "end": e1}, {"start": s2, "end": e2}] để bộ dựng nhảy cóc qua đoạn thừa, KHÔNG bao giờ lặp cảnh), và `start` của beat thân bài sau PHẢI >= `end` của beat thân bài trước.
+   - Mỗi beat phải cấp khoảng clips rộng >= 22 giây (ưu tiên >= 28 giây ở cảnh đánh nhau/cao trào/tình cảm; có thể gồm 2–3 mảnh cảnh [{"start": s1, "end": e1}, {"start": s2, "end": e2}] để bộ dựng nhảy cóc qua đoạn thừa, KHÔNG bao giờ lặp cảnh), và `start` của beat sau PHẢI >= `end` của beat trước xuyên suốt từ Beat 1 đến Beat cuối.
 5. TRẢ VỀ ĐÚNG JSON (thêm `"romance_pair": ["Tên A", "Tên B"]` CHỈ ở beat có khoảnh khắc tình cảm thật giữa hai nhân vật):
 {
   "beats": [
-    {"is_intro": true, "flashback": true, "text": "<Bối cảnh mở màn, nhân vật chính và rắc rối bất ngờ ngay đầu tập>", "clips": [{"start": 100.0, "end": 124.0}]},
-    {"is_intro": true, "flashback": true, "text": "<Phản ứng ngay lập tức dẫn sang diễn biến tiếp theo>", "clips": [{"start": 124.0, "end": 150.0}]}
+    {"is_intro": true, "text": "<Bối cảnh mở màn ngay đầu tập, nhân vật chính và rắc rối bất ngờ đang xảy ra trước mắt>", "clips": [{"start": 10.0, "end": 36.0}]},
+    {"is_intro": true, "text": "<Phản ứng và hệ quả ngay liền sau đó dẫn sang diễn biến tiếp theo>", "clips": [{"start": 36.0, "end": 54.0}]}
   ]
 }"""
 
@@ -483,14 +483,17 @@ def validate_storyboard(
         if not clips:
             errs.append(f"Beat {i} thiếu clips.")
             continue
-        is_fb = bool(b.get("flashback") or b.get("is_intro"))
+        is_fb = bool(b.get("flashback"))
         est_dur = float(b.get("audio_dur", wc / 4.35))
         clip_sum = 0.0
+        beat_first_cs: float | None = None
         for c in clips:
             if not isinstance(c, dict) or "start" not in c or "end" not in c:
                 errs.append(f"Beat {i} có clip sai định dạng.")
                 continue
             cs, ce = float(c["start"]), float(c["end"])
+            if beat_first_cs is None:
+                beat_first_cs = cs
             if ce <= cs + 1.0 or ce > duration + 0.5:
                 errs.append(f"Beat {i} clip lỗi [{cs}, {ce}] (dur={duration:.1f}s).")
             if not is_fb and cs < prev_end - 0.05:
@@ -501,8 +504,33 @@ def validate_storyboard(
             clip_sum += max(0.0, ce - cs)
             if not is_fb:
                 prev_end = max(prev_end, ce)
+        if not is_fb and beat_first_cs is not None and i == 1 and beat_first_cs > 30.0:
+            pre_open = _clip_outside_blackouts(4.0, beat_first_cs, bl)
+            pre_gap = sum(ub - ua for ua, ub in pre_open)
+            if pre_gap >= 30.0:
+                errs.append(
+                    f"Beat 1 bỏ qua đoạn mở màn đầu tập (có {pre_gap:.0f}s phim thật ngoài OP/ED trước mốc {beat_first_cs:.0f}s) "
+                    "— BẮT BUỘC mở đầu đúng từ cảnh đầu tập theo thứ tự thời gian."
+                )
         if clip_sum < est_dur * 0.9:
             errs.append(f"Beat {i} cần ~{est_dur:.1f}s hình nhưng chỉ có {clip_sum:.1f}s.")
+    # Check interior non-blackout coverage gaps (>=75s skipped between consecutive beats, e.g. missing judo/action scenes)
+    chron_ranges: list[tuple[int, float, float]] = []
+    for idx_b, b in enumerate(beats, 1):
+        if b.get("flashback") or not b.get("clips"):
+            continue
+        b_lo = min(float(c["start"]) for c in b["clips"] if isinstance(c, dict) and "start" in c)
+        b_hi = max(float(c["end"]) for c in b["clips"] if isinstance(c, dict) and "end" in c)
+        chron_ranges.append((idx_b, b_lo, b_hi))
+    for (_, _, p_hi), (cur_i, c_lo, _) in zip(chron_ranges, chron_ranges[1:]):
+        if c_lo - p_hi >= 75.0:
+            uncovered = _clip_outside_blackouts(p_hi, c_lo, bl)
+            real_gap = sum(ub - ua for ua, ub in uncovered)
+            if real_gap >= 75.0:
+                errs.append(
+                    f"Beat {cur_i} nhảy cóc bỏ sót {real_gap:.0f}s phim thật tại {p_hi:.0f}s–{c_lo:.0f}s "
+                    "(ngoài OP/ED) — bổ sung diễn biến/cảnh đánh nhau hoặc cao trào ở khoảng này!"
+                )
     if total_words < 1000:
         errs.append(f"Tổng số từ quá ngắn ({total_words} < 1000, cần khoảng 5–6 phút).")
     if total_words > 1750:
@@ -656,14 +684,14 @@ def _normalize_storyboard(raw: Any, require_intro: bool | None = None) -> dict[s
             item.pop("is_intro", None)
             item.pop("flashback", None)
         elif require_intro is True:
+            item.pop("flashback", None)
             if len(clean_beats) < 2:
                 item["is_intro"] = True
-                item["flashback"] = True
             else:
                 item.pop("is_intro", None)
         elif item.get("is_intro") is True:
             item["is_intro"] = True
-            item["flashback"] = True
+            item.pop("flashback", None)
         raw_clips = item.get("clips")
         if isinstance(raw_clips, dict):
             raw_clips = [raw_clips]
@@ -723,9 +751,9 @@ def _sanitize_storyboard_clips(
             b.pop("is_intro", None)
             b.pop("flashback", None)
         elif require_intro is True:
+            b.pop("flashback", None)
             if i < 2:
                 b["is_intro"] = True
-                b["flashback"] = True
             else:
                 b.pop("is_intro", None)
 
@@ -736,7 +764,7 @@ def _sanitize_storyboard_clips(
         wc = len((b.get("text") or "").split())
         est_need = max(11.0, (wc / 4.35) * 1.25)
 
-        is_fb = bool(b.get("flashback") or b.get("is_intro"))
+        is_fb = bool(b.get("flashback"))
         clips = b.get("clips") or []
         fixed_clips: list[dict[str, float]] = []
         for c in clips:
@@ -775,7 +803,7 @@ def _sanitize_storyboard_clips(
                 # Find earliest start of any later non-flashback beat so expansion never steals next beat
                 next_floor = safe_end_max
                 for nb in beats[i + 1 :]:
-                    if nb.get("flashback") or nb.get("is_intro"):
+                    if nb.get("flashback"):
                         continue
                     for nc in nb.get("clips") or []:
                         ns = float(nc.get("start", safe_end_max))
@@ -784,7 +812,7 @@ def _sanitize_storyboard_clips(
                             break
                     if next_floor < safe_end_max:
                         break
-                rem_body = max(1, sum(1 for nb in beats[i:] if not (nb.get("flashback") or nb.get("is_intro"))))
+                rem_body = max(1, sum(1 for nb in beats[i:] if not nb.get("flashback")))
                 cap_end = min(safe_end_max, max(next_floor, prev_end + max(est_need, (safe_end_max - prev_end) / rem_body)))
                 need_more = est_need - span_now
                 cur_s = fixed_clips[-1]["end"] if fixed_clips else prev_end
@@ -801,16 +829,8 @@ def _sanitize_storyboard_clips(
                             fixed_clips.append({"start": sa, "end": sb_e})
                         prev_end = max(prev_end, sb_e)
 
-        # Last-resort guard if earlier beats consumed the entire episode tail: redistribute tail cleanly
-        if not fixed_clips:
-            fallback_s = max(safe_start_min, safe_end_max - max(16.0, est_need))
-            cands = _clip_outside_blackouts(fallback_s, safe_end_max, bl)
-            if cands:
-                fixed_clips = [{"start": a, "end": e} for a, e in cands]
-            else:
-                fixed_clips = [{"start": round(safe_start_min, 2), "end": round(min(safe_end_max, safe_start_min + 18.0), 2)}]
-            b["flashback"] = True
-
+        # NEVER fabricate flashback=True repeating the final 16s when earlier beats exhausted the episode tail:
+        # leaving fixed_clips empty lets validate_storyboard catch & repair hallucinated tail beats instead of looping footage!
         b["clips"] = fixed_clips
 
 
@@ -953,8 +973,8 @@ def generate_episode_storyboard(
             edit_version=EDIT_VERSION,
             blackouts=blackouts,
             subs=subs,
-            step_sec=16,
-            max_kept_frames=72,
+            step_sec=12,
+            max_kept_frames=96,
         )
         sheets = list(seg_info.get("sheet_paths") or [])
         if seg_info.get("pruned_duplicates") or seg_info.get("cache_hit"):
@@ -965,7 +985,7 @@ def generate_episode_storyboard(
                 flush=True,
             )
     except Exception:
-        sheets = build_accurate_sheet(video_path, work_dir / "sheets", step_sec=16)
+        sheets = build_accurate_sheet(video_path, work_dir / "sheets", step_sec=12)
 
     selected_subs = subs
     if len(subs) > 450:
@@ -990,12 +1010,13 @@ def generate_episode_storyboard(
     intro_ctx = ""
     if is_opening_ep:
         intro_ctx = (
-            "Đi thẳng vào đúng tình huống mở màn đầu tập theo trình tự tự nhiên (không trộn cảnh xa nhau gây rối cốt truyện). "
-            "Câu đầu ngắn gọn, cuốn hút, nêu rõ nhân vật chính là ai, bối cảnh và rắc rối bất ngờ đang xảy ra trước mắt. "
+            "BẮT ĐẦU BEAT 1 NGAY TỪ CẢNH MỞ MÀN ĐẦU TIÊN CỦA TẬP (tính cả đoạn trước OP nếu có!) theo trình tự 1 chiều tăng dần tuyệt đối. "
+            "TUYỆT ĐỐI KHÔNG lấy cảnh sau OP cho Beat 1 rồi nhảy ngược về cảnh trước OP ở Beat 2, KHÔNG trộn cảnh xa nhau gây lệch lời 10 giây đầu! "
+            "Câu đầu ngắn gọn, cuốn hút, nêu rõ nhân vật chính là ai, bối cảnh và rắc rối bất ngờ đang xảy ra ngay trên màn hình. "
             "Kiểm tra thật kỹ thoại gốc xem việc đó xảy ra với AI, đồ vật của AI (tuyệt đối không gán nhầm chuyện của nhân vật phụ cho nhân vật chính). "
             "Trong 20–30 giây đầu phải thấy rõ phản ứng và hệ quả đầu tiên, rồi nối liền sang diễn biến tiếp theo. "
             "Đừng kể hai lần cùng sự việc hay nhá trước kết cục. Không câu giờ, không xin lượt thích/đăng ký.\n"
-            "Hai beat đầu gắn is_intro=true và flashback=true để dựng (vẫn là lời kể liền mạch trong truyện, không giới thiệu phim).\n"
+            "Hai beat đầu gắn CHỈ is_intro=true (KHÔNG gắn flashback=true, bắt buộc giữ đúng thứ tự thời gian Beat 1 -> Beat 2 -> Beat 3).\n"
         )
     else:
         intro_ctx = (
@@ -1013,10 +1034,11 @@ def generate_episode_storyboard(
         f"{intro_ctx}"
         f"{glossary_ctx}"
         f"Khoảng cấm OP/ED/Preview đã dò tự động (TUYỆT ĐỐI KHÔNG CHẠM): {bl_str} (và né mọi logo/bảng chữ tên phim Nhật thấy trong ảnh).\n"
-        f"Hãy viết 26–32 beat ngắn tiếng Việt (tổng 1,250–1,480 từ để đọc gọn 5–6 phút/tập), giọng kể tự nhiên có hồn như người thật kể chuyện, "
+        f"Hãy viết 26–32 beat ngắn tiếng Việt phủ đều toàn tập (KHÔNG nhảy cóc bỏ sót >65s phim thật ngoài OP/ED, BẮT BUỘC giữ mọi pha chiến đấu, đòn võ/quật judo, đập phá, cao trào và tình huống đắt giá!), "
+        f"tổng 1,280–1,480 từ để đọc gọn 5–6 phút/tập, giọng kể tự nhiên có hồn như người thật kể chuyện, "
         f"chỉ gọi họ tên đầy đủ 1 lần rồi dùng tên ngắn hoặc vai tự nhiên (KHÔNG lặp họ tên đầy đủ ở mọi câu, KHÔNG để lọt tiếng Anh thô như Senior Officer hay từ rác Whisper), "
         f"nhân quả rõ, cảm xúc tự nhiên, hài từ tình huống, KHÔNG chen câu nói với khán giả ('Vâng… anh em ạ'), KHÔNG đùa cợt cắt ngang đoạn cao trào, "
-        f"mỗi beat thân bài cấp khoảng clips rộng >= 22s khớp 1-1 với ảnh khung hình và thoại gốc sau:\n\n{sub_lines}"
+        f"mỗi beat cấp khoảng clips rộng >= 22s tăng dần 1 chiều từ Beat 1 tới cuối khớp 1-1 với ảnh khung hình và thoại gốc sau:\n\n{sub_lines}"
     )
 
     if on_stage:
@@ -1042,9 +1064,32 @@ def generate_episode_storyboard(
         _save_storyboard(draft_path, data)
         print(f"[LLM_SB ep{ep_num:02d}] Generated by {provider} | beats={len(data.get('beats') or [])} | blackouts={bl_str}", flush=True)
 
+    def _pre_sanitize_rewinds(sb_obj: dict[str, Any]) -> list[str]:
+        rew_errs: list[str] = []
+        p_end = 0.0
+        for bi, b in enumerate(sb_obj.get("beats") or [], 1):
+            if b.get("flashback"):
+                continue
+            for c in b.get("clips") or []:
+                if not isinstance(c, dict) or "start" not in c or "end" not in c:
+                    continue
+                try:
+                    cs, ce = float(c["start"]), float(c["end"])
+                except Exception:
+                    continue
+                if p_end > 0 and cs < p_end - 0.5:
+                    rew_errs.append(
+                        f"Beat {bi} clip [{cs:.1f}, {ce:.1f}] bị tua ngược trước beat trước (prev_end={p_end:.1f}s) "
+                        "— BẮT BUỘC sắp xếp diễn biến và mốc clips tăng dần 1 chiều tuyệt đối!"
+                    )
+                    break
+                p_end = max(p_end, ce)
+        return rew_errs
+
     # Auto-repair loop (max 2 retries) if any validator rule fails
     sb_repaired_in_loop = False
     for attempt in range(2):
+        pre_rewinds = _pre_sanitize_rewinds(data)
         _sanitize_storyboard_clips(data, dur, blackouts=blackouts, require_intro=is_opening_ep)
         if _voice_flags(data) and all(b.get("clips") for b in data["beats"]):
             _rewrite_voice(
@@ -1054,7 +1099,7 @@ def generate_episode_storyboard(
             _save_storyboard(draft_path, data)
             if _voice_flags(data):
                 continue
-        errs = validate_storyboard(data, dur, blackouts, require_intro=is_opening_ep)
+        errs = pre_rewinds + validate_storyboard(data, dur, blackouts, require_intro=is_opening_ep)
         if not errs:
             break
         sb_repaired_in_loop = True
@@ -1071,8 +1116,12 @@ def generate_episode_storyboard(
             f"Storyboard vừa viết vi phạm các lỗi sau:\n- " + "\n- ".join(errs[:20])
             + f"\n\nKhoảng OP/ED cần loại: {bl_str}. Mục tiêu gọn 5–6 phút (22–32 beat, tổng 1,220–1,480 từ). "
             + split_hint + "Đếm lại trước khi gửi. "
-            + ("Giữ is_intro=true CHỈ ở Beat 1 và Beat 2. " if is_opening_ep else "XÓA SẠCH mọi is_intro=true trên tất cả các beat. ")
-            + "Cấm câu nói với khán giả ('Vâng… anh em ạ') và cấm đùa cắt ngang đoạn cao trào. "
+            + (
+                "Giữ is_intro=true CHỈ ở Beat 1 và Beat 2 (KHÔNG gắn flashback=true, bắt buộc tăng dần 1 chiều từ cảnh mở màn đầu tập). "
+                if is_opening_ep
+                else "XÓA SẠCH mọi is_intro=true và flashback=true trên tất cả các beat. "
+            )
+            + "Cấm câu nói với khán giả ('Vâng… anh em ạ'), cấm bịa beat dư cuối tập khi đã hết phim và cấm đùa cắt ngang đoạn cao trào. "
             + f"Thoại gốc để đối chiếu, không thêm sự việc ngoài nguồn.\n{sub_lines}\n"
             + "Trả JSON hoàn chỉnh:\n"
             + json.dumps(data, ensure_ascii=False)
@@ -1082,8 +1131,9 @@ def generate_episode_storyboard(
         cand_beats = len(candidate.get("beats") or [])
         cand_words = sum(len((b.get("text") or "").split()) for b in (candidate.get("beats") or []))
         if cand_beats >= max(10, cur_beats - 6):
+            cand_rewinds = _pre_sanitize_rewinds(candidate)
             _sanitize_storyboard_clips(candidate, dur, blackouts=blackouts, require_intro=is_opening_ep)
-            cand_errs = validate_storyboard(candidate, dur, blackouts, require_intro=is_opening_ep)
+            cand_errs = cand_rewinds + validate_storyboard(candidate, dur, blackouts, require_intro=is_opening_ep)
             improved = (
                 len(cand_errs) <= len(errs)
                 or (cur_beats < 18 and cand_beats > cur_beats and cand_words >= cur_words)
@@ -1125,6 +1175,16 @@ def generate_episode_storyboard(
             print(f"[LLM_SB ep{ep_num:02d}] Bản viết mới thay thế nháp ngắn: {fresh_beats} beat, {fresh_words} từ.", flush=True)
 
     _sanitize_storyboard_clips(data, dur, blackouts=blackouts, require_intro=is_opening_ep)
+    # If earlier beats still consumed the episode tail after repair, drop trailing clip-less hallucination beats
+    # instead of looping the final 16 seconds repeatedly.
+    if data.get("beats") and any(not b.get("clips") for b in data["beats"]):
+        non_empty = [b for b in data["beats"] if b.get("clips")]
+        if len(non_empty) >= 12:
+            dropped_n = len(data["beats"]) - len(non_empty)
+            for idx_n, nb in enumerate(non_empty, 1):
+                nb["id"] = idx_n
+            data["beats"] = non_empty
+            print(f"[SB_TRIM_TAIL ep{ep_num:02d}] Bỏ {dropped_n} beat dư cuối tập thiếu hình nguồn (giữ {len(non_empty)} beat sạch).", flush=True)
     if sb_repaired_in_loop and _voice_flags(data) and all(b.get("clips") for b in data["beats"]):
         _rewrite_voice(
             router, data, subs, img_sample,
@@ -2058,7 +2118,7 @@ def repair_vision_rejected_beats(
         if not clips:
             continue
         pid_key = str(beat.get("phrase_id") or bi + 1)
-        is_fb = bool(beat.get("flashback") or beat.get("is_intro"))
+        is_fb = bool(beat.get("flashback"))
         audio_dur = float(beat.get("audio_dur") or 0.0)
         min_needed = (audio_dur + 0.10) * 0.74
         has_wide_mark = any(k in ("safety", "card") for _, k in src_marks)
@@ -2124,13 +2184,13 @@ def repair_vision_rejected_beats(
         if not is_fb:
             for pj in range(bi - 1, -1, -1):
                 pb = beats[pj]
-                if not (pb.get("flashback") or pb.get("is_intro")) and pb.get("clips"):
+                if not pb.get("flashback") and pb.get("clips"):
                     prev_idx = pj
                     prev_end = max(float(c["end"]) for c in pb["clips"]) + 0.06
                     break
             for nj in range(bi + 1, len(beats)):
                 nb = beats[nj]
-                if not (nb.get("flashback") or nb.get("is_intro")) and nb.get("clips"):
+                if not nb.get("flashback") and nb.get("clips"):
                     next_idx = nj
                     next_start = min(float(c["start"]) for c in nb["clips"]) - 0.06
                     break

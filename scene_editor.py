@@ -639,7 +639,7 @@ def _direct_edit(decisions, entry, timed):
             left = a if k == 0 else a + span*(fractions[k-1] + fraction)/2
             right = b if k == len(fractions)-1 else a + span*(fraction + fractions[k+1])/2
             a, b = left, right
-            if a < used_end - 0.001 and not beat.get("is_intro"):
+            if a < used_end - 0.001 and not beat.get("flashback"):
                 raise ValueError(f"{row['id']}: chọn lại đúng thứ tự, tránh dùng trùng hình.")
             if any(a < c["end"] and b > c["start"] for c in clips):
                 raise ValueError(f"{row['id']}: dùng trùng cảnh.")
@@ -797,15 +797,15 @@ def _merge_spans(clips, blackouts=None):
 def _available_event_spans(sb, n: int, beat: dict, min_lo: float = 0.0) -> list[tuple[float, float]]:
     """Compute all clean, unused, non-blackout footage inside beat n's event boundary."""
     blackouts = sb.get("blackouts", []) if sb else []
-    is_fb = bool(beat.get("flashback") or beat.get("is_intro"))
+    is_fb = bool(beat.get("flashback"))
     floor_lo = 0.0 if is_fb else max(0.0, float(min_lo))
     if sb is not None and 1 <= n <= len(sb.get("beats") or []):
         beats = sb.get("beats") or []
         src_dur = float(sb.get("source_duration") or 0.0)
         lo, hi = floor_lo, max(src_dur - 1.0, 0.0)
         if not is_fb:
-            prev = next((b for b in reversed(beats[:n - 1]) if not b.get("flashback") and not b.get("is_intro") and b.get("clips")), None)
-            nxt = next((b for b in beats[n:] if not b.get("flashback") and not b.get("is_intro") and b.get("clips")), None)
+            prev = next((b for b in reversed(beats[:n - 1]) if not b.get("flashback") and b.get("clips")), None)
+            nxt = next((b for b in beats[n:] if not b.get("flashback") and b.get("clips")), None)
             if prev:
                 lo = max(lo, max(float(c["end"]) for c in prev["clips"]) + 0.05)
             if nxt:
@@ -838,7 +838,7 @@ def _rescue_nearby(sb, entry, timed, min_lo: float = 0.0):
     n, beat, phrases, _ = entry
     rows = [dict(id=k, shots=[], visible="", role="setting") for k in _keys(entry)]
     blackouts = sb.get("blackouts", []) if sb else []
-    is_fb = bool(beat.get("flashback") or beat.get("is_intro"))
+    is_fb = bool(beat.get("flashback"))
     floor_lo = 0.0 if is_fb else max(0.0, float(min_lo))
     # Tier 1: nearby_clips expansion (respects midpoints to prev/next beats and blackouts)
     if sb is not None and 1 <= n <= len(sb.get("beats") or []):
@@ -991,7 +991,7 @@ class _SceneProgress:
         if not isinstance(chosen, list) or len(chosen) != len(keys):
             return False
         used_end = -1.0
-        is_intro = bool(entry[1].get("is_intro"))
+        is_fb = bool(entry[1].get("flashback"))
         for row, k in zip(chosen, keys):
             if not isinstance(row, dict) or row.get("phrase_id") != k or k not in timed:
                 return False
@@ -1001,7 +1001,7 @@ class _SceneProgress:
             total = 0.0
             for c in clips:
                 a, b = float(c.get("start", 0.0)), float(c.get("end", 0.0))
-                if b <= a or (a < used_end - 0.001 and not is_intro):
+                if b <= a or (a < used_end - 0.001 and not is_fb):
                     return False
                 used_end = b
                 total += b - a
@@ -1117,7 +1117,7 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
     running_lo = float(min_lo)
     for entry in entries:
         n, beat, phrases, windows = entry
-        is_fb = bool(beat.get("flashback") or beat.get("is_intro"))
+        is_fb = bool(beat.get("flashback"))
         if n in finished:
             if not is_fb:
                 ends = [float(c["end"]) for b in finished[n] for c in b.get("clips") or []]
@@ -1440,7 +1440,7 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                         for b_item in chosen:
                             b_pid = str(b_item.get("phrase_id") or "")
                             b_num = int(b_pid.split(".")[0]) if b_pid.split(".")[0].isdigit() else 0
-                            if b_num < bad_n and not (b_item.get("flashback") or b_item.get("is_intro")):
+                            if b_num < bad_n and not b_item.get("flashback"):
                                 prev_end = max(prev_end, max((float(c["end"]) for c in b_item.get("clips") or []), default=prev_end) + 0.05)
                         avail_spans = _available_event_spans(sb, bad_n, bad_beat, min_lo=prev_end)
                         if not avail_spans:
@@ -1522,7 +1522,7 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                 tmp.write_text(json.dumps({"chosen":chosen}, ensure_ascii=False))
                 tmp.replace(cache)
             edited.extend(chosen)
-            non_fb_ends = [float(c["end"]) for b in chosen if not (b.get("flashback") or b.get("is_intro")) for c in b.get("clips") or []]
+            non_fb_ends = [float(c["end"]) for b in chosen if not b.get("flashback") for c in b.get("clips") or []]
             if non_fb_ends:
                 committed_end = max(committed_end, max(non_fb_ends) + 0.05)
             if progress:
