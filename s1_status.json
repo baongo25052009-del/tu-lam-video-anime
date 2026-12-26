@@ -6,7 +6,7 @@
   "anime": "GNOSIA",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 1,
+  "current_ep": 2,
   "completed_eps": 11,
   "verified_cached_eps": 11,
   "newly_built_eps": 0,
@@ -37,7 +37,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 1 (1/21)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 2 (2/21)...",
   "started_at": "10:56 26/12/2026",
   "updated_at": "11:00 26/12/2026",
   "logs": [
@@ -46,7 +46,8 @@
     "[10:56:42] Đang tải cuốn chiếu 1 tập (Tập 12) — đã có 11 tập từ mốc lưu...",
     "[11:00:12] Đã tải xong tập 12 (1396 MB) — nguồn sẵn sàng 12/21 tập.",
     "[11:00:13] Đã sẵn sàng nguồn 12/21 tập (đã xong 11 tập từ mốc lưu).",
-    "[11:00:15] Đang xác minh nhanh mốc lưu Tập 1 (1/21)..."
+    "[11:00:15] Đang xác minh nhanh mốc lưu Tập 1 (1/21)...",
+    "[11:00:38] Đang xác minh nhanh mốc lưu Tập 2 (2/21)..."
   ],
   "error": "",
   "error_summary": "",
@@ -71,7 +72,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798257615.8,
+  "updated_ts": 1798257638.2,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51893267484:81",
@@ -84,5 +85,32 @@
   "legacy_cache_prefix_all": "akame-c1-d89bf95d2ff8-",
   "restored_draft_eps": [
     12
-  ]
+  ],
+  "qa_summary": {
+    "checked_eps": 1,
+    "all_passed": true,
+    "per_episode": [
+      {
+        "ep": 1,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      }
+    ],
+    "audio_state": "passed",
+    "visual_state": "passed",
+    "vision_state": "passed",
+    "asr_ran": true,
+    "asr_ran_eps": 1,
+    "asr_status": "passed",
+    "narration_passed": true,
+    "last_error": ""
+  },
+  "checkpoint_kind": "episodes",
+  "checkpoint_local_ready": true,
+  "checkpoint_verified": false
 }
