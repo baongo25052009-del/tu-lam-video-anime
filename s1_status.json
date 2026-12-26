@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "downloading",
   "run_id": "51882385906",
   "run_attempt": "1",
   "anime": "GNOSIA",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 11,
-  "completed_eps": 10,
+  "step": 1,
+  "step_name": "Tìm & tải phim về",
+  "current_ep": 12,
+  "completed_eps": 11,
   "verified_cached_eps": 10,
-  "newly_built_eps": 0,
+  "newly_built_eps": 1,
   "total_eps": 21,
   "selected_start": 1,
   "selected_end": 21,
@@ -33,14 +33,13 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 55,
-  "avg_ep_sec": null,
-  "eta_sec": null,
+  "avg_ep_sec": 1422.5,
+  "eta_sec": 14375,
   "render_started_ts": 1798251846.4,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11...",
+  "message": "Đang tải cuốn chiếu 3 tập (Tập 12–14) — đã có 10 tập từ mốc lưu...",
   "started_at": "09:14 26/12/2026",
-  "updated_at": "09:47 26/12/2026",
+  "updated_at": "09:58 26/12/2026",
   "logs": [
-    "[09:20:36] Đang xác minh nhanh mốc lưu Tập 2 (2/21)...",
     "[09:21:00] Đang xác minh nhanh mốc lưu Tập 3 (3/21)...",
     "[09:21:22] Đang xác minh nhanh mốc lưu Tập 4 (4/21)...",
     "[09:21:47] Đang xác minh nhanh mốc lưu Tập 5 (5/21)...",
@@ -79,7 +78,8 @@
     "[09:45:28] Đã xuất 169/217 cảnh Full HD 1080p của Tập 11.",
     "[09:46:09] Đã xuất 196/217 cảnh Full HD 1080p của Tập 11.",
     "[09:46:51] Đã xuất 217 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[09:47:40] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11..."
+    "[09:47:40] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11...",
+    "[09:58:48] Đang tải cuốn chiếu 3 tập (Tập 12–14) — đã có 10 tập từ mốc lưu..."
   ],
   "error": "",
   "error_summary": "",
@@ -98,12 +98,13 @@
     7,
     8,
     9,
-    10
+    10,
+    11
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798253260.1,
+  "updated_ts": 1798253928.6,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51882385906:80",
@@ -118,7 +119,7 @@
     11
   ],
   "qa_summary": {
-    "checked_eps": 10,
+    "checked_eps": 11,
     "all_passed": true,
     "per_episode": [
       {
@@ -220,14 +221,24 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 11,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "issues",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "issues",
+        "narration_passed": true
       }
     ],
-    "audio_state": "passed",
+    "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 10,
-    "asr_status": "passed",
+    "asr_ran_eps": 11,
+    "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
   },
