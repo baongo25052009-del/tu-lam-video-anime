@@ -40,11 +40,10 @@
   "avg_ep_sec": 1178.0,
   "eta_sec": 9574,
   "render_started_ts": 1798257883.1,
-  "message": "Đã đọc 48/64 cụm lời cho Tập 14.",
+  "message": "Đã đọc 60/64 cụm lời cho Tập 14.",
   "started_at": "10:56 26/12/2026",
-  "updated_at": "11:57 26/12/2026",
+  "updated_at": "11:58 26/12/2026",
   "logs": [
-    "[11:16:20] Đã xuất 75/115 cảnh Full HD 1080p của Tập 12.",
     "[11:17:01] Đã xuất 99/115 cảnh Full HD 1080p của Tập 12.",
     "[11:17:33] Đã xuất 115 cảnh Tập 12. Đang ghép tiếng và đối chiếu hình gốc.",
     "[11:18:14] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
@@ -83,7 +82,8 @@
     "[11:54:59] Đã đọc 12/64 cụm lời cho Tập 14.",
     "[11:55:46] Đã đọc 24/64 cụm lời cho Tập 14.",
     "[11:56:34] Đã đọc 36/64 cụm lời cho Tập 14.",
-    "[11:57:19] Đã đọc 48/64 cụm lời cho Tập 14."
+    "[11:57:19] Đã đọc 48/64 cụm lời cho Tập 14.",
+    "[11:58:08] Đã đọc 60/64 cụm lời cho Tập 14."
   ],
   "error": "",
   "error_summary": "",
@@ -110,7 +110,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798261039.8,
+  "updated_ts": 1798261088.2,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51893267484:81",
