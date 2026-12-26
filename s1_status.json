@@ -46,11 +46,10 @@
   "avg_ep_sec": 1442.8,
   "eta_sec": 3036,
   "render_started_ts": 1798275735.5,
-  "message": "Đang đọc giọng Ngọc Huyền cho Tập 20 (20/21)...",
+  "message": "Đã đọc 12/59 cụm lời cho Tập 20.",
   "started_at": "15:50 26/12/2026",
-  "updated_at": "18:02 26/12/2026",
+  "updated_at": "18:03 26/12/2026",
   "logs": [
-    "[17:24:49] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 18...",
     "[17:26:58] Đang đọc lời thoại & chụp khung hình Tập 19 (19/21)...",
     "[17:28:09] AI đang xem cảnh & viết lời kể 5–6 phút Tập 19 (19/21)...",
     "[17:28:22] Gemini đang quá tải (503). Chờ 53 giây rồi thử lại một lần trên cùng model.",
@@ -89,7 +88,8 @@
     "[18:00:28] Đã tải xong tập 20 (1395 MB) — nguồn sẵn sàng 21/21 tập.",
     "[18:00:29] Đang đọc lời thoại & chụp khung hình Tập 20 (20/21)...",
     "[18:01:40] AI đang xem cảnh & viết lời kể 5–6 phút Tập 20 (20/21)...",
-    "[18:02:12] Đang đọc giọng Ngọc Huyền cho Tập 20 (20/21)..."
+    "[18:02:12] Đang đọc giọng Ngọc Huyền cho Tập 20 (20/21)...",
+    "[18:03:03] Đã đọc 12/59 cụm lời cho Tập 20."
   ],
   "error": "",
   "error_summary": "",
@@ -122,7 +122,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798282932.7,
+  "updated_ts": 1798282983.2,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
