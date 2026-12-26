@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 664,
-  "next_fencing_token": 84,
-  "updated_at": "12:58:29 26/12/2026",
+  "version": 665,
+  "next_fencing_token": 85,
+  "updated_at": "12:58:45 26/12/2026",
   "leases": [
     {
       "lease_id": "s1:51905548513:83",
@@ -28,6 +28,34 @@
       "heartbeat_at": 1798264709.491,
       "expires_at": 1798267409.491,
       "updated_at": "12:58:29 26/12/2026"
+    },
+    {
+      "lease_id": "s2:51906011820:84",
+      "series_key": "anilist:200294",
+      "anilist_id": 200294,
+      "anime": "Super Psychic Policeman Chojo",
+      "aliases": [
+        "Super Psychic Policeman Chojo",
+        "Choujun! Choujou Senpai",
+        "超巡！超条先輩",
+        "ตำรวจคู่หูพลังจิต",
+        "Патрульный-экстрасенс Тёдзё"
+      ],
+      "alias_keys": [
+        "super_psychic_policeman_chojo::s1p1",
+        "choujun_choujou_senpai::s1p1",
+        "untitled::s1p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 12,
+      "owner_run_id": "51906011820",
+      "server_id": "s2",
+      "source_mode": "search",
+      "fencing_token": 84,
+      "acquired_at": 1798264725.917,
+      "heartbeat_at": 1798264725.917,
+      "expires_at": 1798267425.917,
+      "updated_at": "12:58:45 26/12/2026"
     }
   ],
   "alias_registry": {
@@ -37,7 +65,7 @@
     "re_zero_4::s1p1": "anilist:189046",
     "firefly_wedding::s1p1": "anilist:205909",
     "hotaru_no_yomeiri::s1p1": "anilist:205909",
-    "untitled::s1p1": "anilist:185116",
+    "untitled::s1p1": "anilist:200294",
     "les_noces_des_lucioles::s1p1": "anilist:205909",
     "even_the_student_council_has_its_holes::s1p1": "anilist:191656",
     "seitokai_ni_mo_ana_wa_aru::s1p1": "anilist:191656",
