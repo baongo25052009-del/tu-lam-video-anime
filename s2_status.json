@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "51906011820",
   "run_attempt": "1",
   "anime": "Super Psychic Policeman Chojo",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 5,
   "completed_eps": 4,
   "verified_cached_eps": 4,
@@ -30,7 +30,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798264881.9,
-  "message": "Đã xuất 113 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
   "started_at": "12:58 26/12/2026",
   "updated_at": "13:19 26/12/2026",
   "logs": [
@@ -65,7 +65,8 @@
     "[13:17:36] Đã xuất 72/113 cảnh Full HD 1080p của Tập 5.",
     "[13:18:17] Đã xuất 89/113 cảnh Full HD 1080p của Tập 5.",
     "[13:18:58] Đã xuất 106/113 cảnh Full HD 1080p của Tập 5.",
-    "[13:19:07] Đã xuất 113 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc."
+    "[13:19:07] Đã xuất 113 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[13:19:48] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5..."
   ],
   "error": "",
   "error_summary": "",
@@ -83,7 +84,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798265947.8,
+  "updated_ts": 1798265988.4,
   "series_key": "anilist:200294",
   "anilist_id": 200294,
   "lease_id": "s2:51906011820:84",
@@ -156,5 +157,23 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 5,
+      "api_calls": 26,
+      "api_successes": 18,
+      "api_failures": 8,
+      "prompt_chars": 363664,
+      "image_count": 77,
+      "image_bytes": 22311335,
+      "response_chars": 49934,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 14,
+        "gemini:gemini-3.5-flash-lite#k2": 4
+      },
+      "remake_of_marker": "bff6b8ba7e43f0508efdb",
+      "remake_marker": "bdd7c5b168ce98da048cb"
+    }
+  ]
 }
