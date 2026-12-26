@@ -40,9 +40,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798264963.5,
-  "message": "Đã đọc 24/64 cụm lời cho Tập 15.",
+  "message": "Đã đọc 36/64 cụm lời cho Tập 15.",
   "started_at": "12:54 26/12/2026",
-  "updated_at": "13:04 26/12/2026",
+  "updated_at": "13:05 26/12/2026",
   "logs": [
     "[12:54:41] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[12:54:48] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -65,7 +65,8 @@
     "[13:02:18] Đang xác minh nhanh mốc lưu Tập 14 (14/21)...",
     "[13:02:43] Đang đọc giọng Ngọc Huyền cho Tập 15 (15/21)...",
     "[13:03:48] Đã đọc 12/64 cụm lời cho Tập 15.",
-    "[13:04:32] Đã đọc 24/64 cụm lời cho Tập 15."
+    "[13:04:32] Đã đọc 24/64 cụm lời cho Tập 15.",
+    "[13:05:12] Đã đọc 36/64 cụm lời cho Tập 15."
   ],
   "error": "",
   "error_summary": "",
@@ -93,7 +94,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798265072.2,
+  "updated_ts": 1798265112.9,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51905548513:83",
