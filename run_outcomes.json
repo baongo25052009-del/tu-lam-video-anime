@@ -1,7 +1,20 @@
 {
   "version": 1,
-  "updated_at": "18:54 26/12/2026",
+  "updated_at": "19:39 26/12/2026",
   "runs": {
+    "51948987138:1": {
+      "run_id": "51948987138",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Super Psychic Policeman Chojo",
+      "publish_mode": "private",
+      "outcome": "skipped_cron",
+      "summary": "Giữ nguyên tiến độ bản dựng lại riêng tư 'Super Psychic Policeman Chojo' — không ghi đè bằng lịch cron (Agent Tự Sửa Lỗi sẽ nối tiếp qua workflow_dispatch với mode=remake).",
+      "done_eps": [],
+      "total_eps": 0,
+      "updated_at_vn": "19:39 26/12/2026",
+      "updated_ts": 1798288783.3
+    },
     "51924037090:1": {
       "run_id": "51924037090",
       "run_attempt": "1",
@@ -1536,15 +1549,6 @@
       "updated_ts": 1797948325.3,
       "checkpoint_verified": false,
       "artifact_verified": false
-    },
-    "50975510344:1": {
-      "run_id": "50975510344",
-      "attempt": 1,
-      "server_slot": 1,
-      "anime": "I Made Friends with the Second Prettiest Girl in My Class",
-      "outcome": "waiting_llm",
-      "detail": "Tạm dừng HTTP 503 ở tập 4 (3/12)",
-      "updated_at_vn": "11:50 22/12/2026"
     }
   }
 }
