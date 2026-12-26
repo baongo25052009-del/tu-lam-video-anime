@@ -40,9 +40,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798264963.5,
-  "message": "Đã xuất 24/120 cảnh Full HD 1080p của Tập 15.",
+  "message": "Đã xuất 49/120 cảnh Full HD 1080p của Tập 15.",
   "started_at": "12:54 26/12/2026",
-  "updated_at": "13:11 26/12/2026",
+  "updated_at": "13:12 26/12/2026",
   "logs": [
     "[12:54:41] Đã giữ chỗ GNOSIA (tập 1–21) — chế độ chỉ đăng riêng tư.",
     "[12:54:48] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -78,7 +78,8 @@
     "[13:10:35] Đã khớp hình với lời 19/19 đoạn của Tập 15.",
     "[13:10:46] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 15 (15/21)...",
     "[13:10:50] Đã xuất 1/120 cảnh Full HD 1080p của Tập 15.",
-    "[13:11:32] Đã xuất 24/120 cảnh Full HD 1080p của Tập 15."
+    "[13:11:32] Đã xuất 24/120 cảnh Full HD 1080p của Tập 15.",
+    "[13:12:13] Đã xuất 49/120 cảnh Full HD 1080p của Tập 15."
   ],
   "error": "",
   "error_summary": "",
@@ -106,7 +107,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798265492.9,
+  "updated_ts": 1798265533.1,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51905548513:83",
