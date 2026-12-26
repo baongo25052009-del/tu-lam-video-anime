@@ -40,7 +40,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798264963.5,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 15 (15/21)...",
+  "message": "Đã xuất 1/120 cảnh Full HD 1080p của Tập 15.",
   "started_at": "12:54 26/12/2026",
   "updated_at": "13:10 26/12/2026",
   "logs": [
@@ -76,7 +76,8 @@
     "[13:09:08] Đã khớp hình với lời 12/19 đoạn của Tập 15.",
     "[13:09:58] Đã khớp hình với lời 16/19 đoạn của Tập 15.",
     "[13:10:35] Đã khớp hình với lời 19/19 đoạn của Tập 15.",
-    "[13:10:46] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 15 (15/21)..."
+    "[13:10:46] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 15 (15/21)...",
+    "[13:10:50] Đã xuất 1/120 cảnh Full HD 1080p của Tập 15."
   ],
   "error": "",
   "error_summary": "",
@@ -104,7 +105,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798265446.3,
+  "updated_ts": 1798265450.5,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51905548513:83",
