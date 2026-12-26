@@ -40,11 +40,10 @@
   "avg_ep_sec": 1178.0,
   "eta_sec": 9574,
   "render_started_ts": 1798257883.1,
-  "message": "Đang dựng lại tập 14 sau sửa Vision QA (vòng 1/3): 1/123 cảnh.",
+  "message": "Đang dựng lại tập 14 sau sửa Vision QA (vòng 1/3): 123/123 cảnh.",
   "started_at": "10:56 26/12/2026",
-  "updated_at": "12:09 26/12/2026",
+  "updated_at": "12:13 26/12/2026",
   "logs": [
-    "[11:43:05] Đã khớp hình với lời 12/22 đoạn của Tập 13.",
     "[11:44:37] Đã khớp hình với lời 16/22 đoạn của Tập 13.",
     "[11:45:26] Đã khớp hình với lời 20/22 đoạn của Tập 13.",
     "[11:45:44] Đã khớp hình với lời 22/22 đoạn của Tập 13.",
@@ -83,7 +82,8 @@
     "[12:08:36] Đã xuất 124 cảnh Tập 14. Đang ghép tiếng và đối chiếu hình gốc.",
     "[12:09:15] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 14...",
     "[12:09:29] Đang tự sửa khung lỗi Vision QA tập 14 (vòng 1/3, cụm 24.2) và dựng lại Full HD 1080p...",
-    "[12:09:35] Đang dựng lại tập 14 sau sửa Vision QA (vòng 1/3): 1/123 cảnh."
+    "[12:09:35] Đang dựng lại tập 14 sau sửa Vision QA (vòng 1/3): 1/123 cảnh.",
+    "[12:13:11] Đang dựng lại tập 14 sau sửa Vision QA (vòng 1/3): 123/123 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -110,7 +110,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798261775.7,
+  "updated_ts": 1798261991.5,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51893267484:81",
