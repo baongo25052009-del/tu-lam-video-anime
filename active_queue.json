@@ -1,35 +1,9 @@
 {
   "schema_version": 2,
-  "version": 612,
+  "version": 613,
   "next_fencing_token": 81,
-  "updated_at": "10:27:15 26/12/2026",
-  "leases": [
-    {
-      "lease_id": "s1:51882385906:80",
-      "series_key": "anilist:185116",
-      "anilist_id": 185116,
-      "anime": "GNOSIA",
-      "aliases": [
-        "GNOSIA",
-        "Gnosia",
-        "グノーシア"
-      ],
-      "alias_keys": [
-        "gnosia::s1p1",
-        "untitled::s1p1"
-      ],
-      "ep_start": 1,
-      "ep_end": 21,
-      "owner_run_id": "51882385906",
-      "server_id": "s1",
-      "source_mode": "search",
-      "fencing_token": 80,
-      "acquired_at": 1798251301.065,
-      "heartbeat_at": 1798255635.833,
-      "expires_at": 1798258335.833,
-      "updated_at": "10:27:15 26/12/2026"
-    }
-  ],
+  "updated_at": "10:33:22 26/12/2026",
+  "leases": [],
   "alias_registry": {
     "re_zero_starting_life_in_another_world::s4p1": "anilist:189046",
     "re_zero_kara_hajimeru_isekai_seikatsu::s4p1": "anilist:189046",
