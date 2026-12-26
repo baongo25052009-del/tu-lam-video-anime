@@ -3,8 +3,8 @@
   "health_score": 100,
   "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "22:35 26/12/2026",
-  "checked_ts": 1798299312.0,
+  "checked_at": "02:42 27/12/2026",
+  "checked_ts": 1798314120.6,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -163,7 +163,7 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 22:35 26/12/2026",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 02:42 27/12/2026",
   "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3, gemini#s2).",
   "servers": {
     "s1": {
@@ -183,9 +183,9 @@
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
       "scheduled_retry_at_vn": "",
-      "retries_used": 2,
+      "retries_used": 1,
       "retries_max": 2,
-      "retries_exhausted": true,
+      "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#k1",
       "llm_dedicated": false,
@@ -431,7 +431,7 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "51954418352",
+      "last_run_id": "51969080152",
       "error_class": "unknown",
       "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
       "ghost_unlocked": false,
@@ -439,19 +439,19 @@
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 22:35 26/12/2026",
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 02:42 27/12/2026",
       "retries_used": 5,
       "retries_max": 16,
       "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#s2",
       "llm_dedicated": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51954418352",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51969080152",
       "anime": "Super Psychic Policeman Chojo",
       "percent": 62,
       "completed_eps": 7,
       "checkpoint_kind": "episodes",
-      "run_id": "51954418352",
+      "run_id": "51969080152",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
@@ -571,24 +571,9 @@
   },
   "actions_taken": [
     "Đã tự kích hoạt chạy tiếp 'Super Psychic Policeman Chojo' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 5/16).",
-    "Đã dọn 2 bản lưu mốc cũ đã bị thay thế (giải phóng 856.3 MB dung lượng cache)."
+    "Đã dọn 3 bản lưu mốc cũ đã bị thay thế (giải phóng 1712.4 MB dung lượng cache)."
   ],
   "audit_log": [
-    {
-      "ts": 1798094079.8,
-      "at": "13:34 24/12/2026",
-      "role": "coordinator",
-      "server": "s2",
-      "anime": "Chitose Is in the Ramune Bottle",
-      "run_id": "51517864848",
-      "error_class": "waiting_llm",
-      "root_cause": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
-      "action": "auto_retry_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
     {
       "ts": 1798139189.7,
       "at": "02:06 25/12/2026",
@@ -965,21 +950,26 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798314120.6,
+      "at": "02:42 27/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "Super Psychic Policeman Chojo",
+      "run_id": "51969080152",
+      "error_class": "waiting_llm",
+      "root_cause": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {},
   "failure_counts_24h": {},
   "retry_ledger": [
-    {
-      "server": "s2",
-      "anime": "Chitose Is in the Ramune Bottle",
-      "run_id": "51595043273",
-      "ts": 1798139189.7,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "02:06 25/12/2026"
-    },
     {
       "server": "s1",
       "anime": "GNOSIA",
@@ -1229,6 +1219,17 @@
       "publish_mode": "private",
       "resume": true,
       "at": "22:35 26/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "Super Psychic Policeman Chojo",
+      "run_id": "51969080152",
+      "completed_eps": 7,
+      "ts": 1798314120.6,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "02:42 27/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -1265,7 +1266,8 @@
     "s2:51906011820",
     "s2:51948987138",
     "s2:51949082953",
-    "s2:51954418352"
+    "s2:51954418352",
+    "s2:51969080152"
   ],
   "seen_failed_run_ids": [
     "50092966206",
