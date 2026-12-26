@@ -124,7 +124,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798286086.6,
+  "updated_ts": 1798286098.2,
   "series_key": "anilist:185116",
   "anilist_id": 185116,
   "lease_id": "s1:51924037090:86",
@@ -452,5 +452,7 @@
         "gemini:gemini-3.5-flash-lite#k1": 12
       }
     }
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false
 }
