@@ -48,11 +48,10 @@
   "avg_ep_sec": 907.5,
   "eta_sec": 3780,
   "render_started_ts": 1798407149.6,
-  "message": "Đã xuất 65/105 cảnh Full HD 1080p của Tập 21.",
+  "message": "Đã xuất 89/105 cảnh Full HD 1080p của Tập 21.",
   "started_at": "04:20 28/12/2026",
   "updated_at": "05:06 28/12/2026",
   "logs": [
-    "[04:37:23] Đã đọc 48/49 cụm lời cho Tập 20.",
     "[04:37:28] Đã đọc 49/49 cụm lời cho Tập 20.",
     "[04:37:38] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
     "[04:40:01] Đã khớp hình với lời 4/18 đoạn của Tập 20.",
@@ -91,7 +90,8 @@
     "[05:04:01] Đã xuất 1/105 cảnh Full HD 1080p của Tập 21.",
     "[05:04:41] Đã xuất 28/105 cảnh Full HD 1080p của Tập 21.",
     "[05:05:23] Đã xuất 43/105 cảnh Full HD 1080p của Tập 21.",
-    "[05:06:04] Đã xuất 65/105 cảnh Full HD 1080p của Tập 21."
+    "[05:06:04] Đã xuất 65/105 cảnh Full HD 1080p của Tập 21.",
+    "[05:06:46] Đã xuất 89/105 cảnh Full HD 1080p của Tập 21."
   ],
   "error": "",
   "error_summary": "",
@@ -126,7 +126,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798409164.3,
+  "updated_ts": 1798409206.1,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52173009000:110",
