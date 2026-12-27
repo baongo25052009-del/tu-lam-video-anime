@@ -4,8 +4,8 @@
   "run_id": "52059600963",
   "run_attempt": "1",
   "anime": "Firefly Wedding",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 12,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -22,13 +22,13 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 44,
+  "percent": 47,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798348663.7,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 12 (1/1)...",
+  "message": "Đang đọc giọng Ngọc Huyền cho Tập 12 (1/1)...",
   "started_at": "12:17 27/12/2026",
-  "updated_at": "12:18 27/12/2026",
+  "updated_at": "12:20 27/12/2026",
   "logs": [
     "[12:17:06] Đã giữ chỗ Firefly Wedding (tập 12–12) — chế độ chỉ đăng riêng tư.",
     "[12:17:07] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -36,7 +36,8 @@
     "[12:17:40] Đã tải xong tập 12 (838 MB) — nguồn sẵn sàng 1/1 tập.",
     "[12:17:41] Đã sẵn sàng nguồn 1/1 tập (đã xong 0 tập từ mốc lưu).",
     "[12:17:43] Đang đọc lời thoại & chụp khung hình Tập 12 (1/1)...",
-    "[12:18:49] AI đang xem cảnh & viết lời kể 5–6 phút Tập 12 (1/1)..."
+    "[12:18:49] AI đang xem cảnh & viết lời kể 5–6 phút Tập 12 (1/1)...",
+    "[12:20:08] Đang đọc giọng Ngọc Huyền cho Tập 12 (1/1)..."
   ],
   "error": "",
   "error_summary": "",
@@ -50,7 +51,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798348729.9,
+  "updated_ts": 1798348808.2,
   "series_key": "anilist:205909",
   "anilist_id": 205909,
   "lease_id": "s2:52059600963:101",
@@ -61,5 +62,6 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c2-9648937ec01f1ebd-e12-12-52059600963",
   "legacy_cache_prefix": "akame-c2-b2b4cadaace5-",
   "legacy_cache_prefix_all": "akame-c2-98489ab700ef-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "draft_local_ready": true
 }
