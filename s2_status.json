@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "52037664868",
   "run_attempt": "1",
   "anime": "Fool Night",
@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798334813.7,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/12)...",
+  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 1 — đã dựng 0/12 tập. Giờ sớm nhất có thể thử lại: 08:31:26 27/12/2026.",
   "started_at": "08:25 27/12/2026",
-  "updated_at": "08:28 27/12/2026",
+  "updated_at": "08:29 27/12/2026",
   "logs": [
     "[08:25:21] Đã giữ chỗ Fool Night (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[08:25:22] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -40,11 +40,12 @@
     "[08:26:50] Đã tải xong tập 2 (1053 MB) — nguồn sẵn sàng 3/12 tập.",
     "[08:26:51] Đã sẵn sàng nguồn 3/12 tập (đã xong 0 tập từ mốc lưu).",
     "[08:26:53] Đang đọc lời thoại & chụp khung hình Tập 1 (1/12)...",
-    "[08:28:13] AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/12)..."
+    "[08:28:13] AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/12)...",
+    "[08:29:00] Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 1 — đã dựng 0/12 tập. Giờ sớm nhất có thể thử lại: 08:31:26 27/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (AI chạm hạn mức (429)) · sớm nhất 08:31:26 27/12/2026",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (quota_exhausted, thử lại sau 08:31:26 27/12/2026):\ngemini:gemini-3.5-flash-lite#s2: đang tạm nghỉ (quota_rpm_429) đến 08:31:26 27/12/2026\ngemini:gemini-3.5-flash-lite#k1: HTTP 429 (RESOURCE_EXHAUSTED)\ngemini:gemini-3.5-flash-lite#k2: đang tạm nghỉ (quota_rpm_429) đến 08:31:46 27/12/2026\ngemini:gemini-3.5-flash-lite#k1: HTTP 429 (RESOURCE_EXHAUSTED)",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -54,7 +55,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798334893.1,
+  "updated_ts": 1798334940.8,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52037664868:92",
@@ -65,5 +66,34 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c2-8aa4bd88f6e11ed2-e1-12-52037664868",
   "legacy_cache_prefix": "akame-c2-670f08d062cb-",
   "legacy_cache_prefix_all": "akame-c2-af86cdb73e4a-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "checkpoint_kind": "draft_only",
+  "checkpoint_local_ready": false,
+  "draft_local_ready": true,
+  "checkpoint_verified": false,
+  "pause_reason": "quota_exhausted",
+  "llm_state": "quota_exhausted",
+  "llm_quota_scope": "rpm",
+  "llm_error_breakdown": {
+    "quota_rpm_429": 4
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 1798335086.5,
+  "retry_at_vn": "08:31:26 27/12/2026",
+  "earliest_retry_at_vn": "08:31:26 27/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ]
 }
