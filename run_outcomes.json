@@ -1,7 +1,46 @@
 {
   "version": 1,
-  "updated_at": "00:13 28/12/2026",
+  "updated_at": "06:37 28/12/2026",
   "runs": {
+    "52173009000:1": {
+      "run_id": "52173009000",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "The Exiled Heavy Knight Knows How to Game the System",
+      "publish_mode": "private",
+      "outcome": "completed_published",
+      "summary": "Hoàn thành The Exiled Heavy Knight Knows How to Game the System (Tập 1–24) — đã đăng Riêng tư (ID: NcqH3D2NJsE). Chủ kênh mở YouTube Studio kiểm tra trước khi tự quyết định phát hành.",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "total_eps": 24,
+      "updated_at_vn": "06:37 28/12/2026",
+      "updated_ts": 1798414670.1,
+      "checkpoint_verified": false
+    },
     "52140794910:1": {
       "run_id": "52140794910",
       "run_attempt": "1",
@@ -1599,24 +1638,6 @@
       "updated_at_vn": "19:36 23/12/2026",
       "updated_ts": 1798029380.1,
       "checkpoint_verified": false,
-      "artifact_verified": false
-    },
-    "51330362275:1": {
-      "run_id": "51330362275",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 19:33:06 23/12/2026",
-      "done_eps": [
-        1,
-        2
-      ],
-      "total_eps": 12,
-      "updated_at_vn": "19:28 23/12/2026",
-      "updated_ts": 1798028897.9,
-      "checkpoint_verified": true,
       "artifact_verified": false
     }
   }
