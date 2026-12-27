@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "52053273689",
   "run_attempt": "1",
   "anime": "Fool Night",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 3,
-  "completed_eps": 2,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 4,
+  "completed_eps": 3,
   "verified_cached_eps": 1,
-  "newly_built_eps": 1,
+  "newly_built_eps": 2,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -26,15 +26,14 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 37,
-  "avg_ep_sec": 693.5,
-  "eta_sec": 7085,
+  "percent": 38,
+  "avg_ep_sec": 879.7,
+  "eta_sec": 8067,
   "render_started_ts": 1798343765.5,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 4 (4/12)...",
   "started_at": "10:55 27/12/2026",
-  "updated_at": "11:27 27/12/2026",
+  "updated_at": "11:32 27/12/2026",
   "logs": [
-    "[11:00:51] Đã khớp hình với lời 12/32 đoạn của Tập 2.",
     "[11:01:48] Đã khớp hình với lời 16/32 đoạn của Tập 2.",
     "[11:02:40] Đã khớp hình với lời 20/32 đoạn của Tập 2.",
     "[11:03:04] Đã khớp hình với lời 24/32 đoạn của Tập 2.",
@@ -73,7 +72,8 @@
     "[11:26:11] Đã xuất 35/104 cảnh Full HD 1080p của Tập 3.",
     "[11:26:51] Đã xuất 70/104 cảnh Full HD 1080p của Tập 3.",
     "[11:27:31] Đã xuất 104 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[11:27:59] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3..."
+    "[11:27:59] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
+    "[11:32:31] Đang đọc lời thoại & chụp khung hình Tập 4 (4/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -85,12 +85,13 @@
   "golden_hour_slot": "",
   "done_eps": [
     1,
-    2
+    2,
+    3
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798345679.7,
+  "updated_ts": 1798345951.2,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52053273689:100",
@@ -105,7 +106,7 @@
     2
   ],
   "qa_summary": {
-    "checked_eps": 2,
+    "checked_eps": 3,
     "all_passed": true,
     "per_episode": [
       {
@@ -127,14 +128,24 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 3,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "issues",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "issues",
+        "narration_passed": true
       }
     ],
-    "audio_state": "passed",
+    "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 2,
-    "asr_status": "passed",
+    "asr_ran_eps": 3,
+    "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
   },
