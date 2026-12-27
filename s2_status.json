@@ -25,12 +25,12 @@
   "downloaded_eps": 5,
   "series_total_eps": 12,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 48,
   "avg_ep_sec": 919.9,
   "eta_sec": 6589,
   "render_started_ts": 1798343765.5,
-  "message": "Đã dừng ở bước Tìm & tải phim về vì chưa tải đủ nguồn phim cho khoảng tập đã chọn.",
+  "message": "Đã dừng ở bước Tìm & tải phim về vì chưa tải đủ nguồn phim cho khoảng tập đã chọn. • Mốc lưu — Đã xác nhận lưu 5 tập hoàn chỉnh trên máy chủ.",
   "started_at": "10:55 27/12/2026",
   "updated_at": "12:15 27/12/2026",
   "logs": [
@@ -93,7 +93,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798348544.9,
+  "updated_ts": 1798348552.7,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52053273689:100",
@@ -173,7 +173,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "draft_local_ready": true,
   "episode_metrics": [
     {
@@ -234,5 +234,8 @@
         "gemini:gemini-3.5-flash-lite#k2": 13
       }
     }
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
