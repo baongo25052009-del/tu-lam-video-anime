@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52053273689",
   "run_attempt": "1",
   "anime": "Fool Night",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 1,
@@ -27,7 +27,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798343765.5,
-  "message": "Đã xuất 95 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
   "started_at": "10:55 27/12/2026",
   "updated_at": "11:07 27/12/2026",
   "logs": [
@@ -58,7 +58,8 @@
     "[11:05:24] Đã xuất 24/95 cảnh Full HD 1080p của Tập 2.",
     "[11:06:04] Đã xuất 53/95 cảnh Full HD 1080p của Tập 2.",
     "[11:06:44] Đã xuất 82/95 cảnh Full HD 1080p của Tập 2.",
-    "[11:07:01] Đã xuất 95 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc."
+    "[11:07:01] Đã xuất 95 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[11:07:30] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2..."
   ],
   "error": "",
   "error_summary": "",
@@ -74,7 +75,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798344422.0,
+  "updated_ts": 1798344450.4,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52053273689:100",
@@ -115,5 +116,21 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 2,
+      "api_calls": 35,
+      "api_successes": 34,
+      "api_failures": 1,
+      "prompt_chars": 126332,
+      "image_count": 69,
+      "image_bytes": 9304560,
+      "response_chars": 36592,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 11,
+        "gemini:gemini-3.5-flash-lite#s2": 23
+      }
+    }
+  ]
 }
