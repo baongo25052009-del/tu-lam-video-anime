@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updated_at": "18:39 27/12/2026",
+  "updated_at": "20:49 27/12/2026",
   "runs": {
+    "52111326759:1": {
+      "run_id": "52111326759",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Chitose Is in the Ramune Bottle",
+      "publish_mode": "private",
+      "outcome": "error",
+      "summary": "Đã dừng ở bước Cắt ghép dựng video do kết nối quá thời gian chờ.",
+      "done_eps": [
+        9
+      ],
+      "total_eps": 5,
+      "updated_at_vn": "20:49 27/12/2026",
+      "updated_ts": 1798379376.5,
+      "checkpoint_verified": false
+    },
     "52091355960:1": {
       "run_id": "52091355960",
       "run_attempt": "1",
@@ -1560,21 +1576,6 @@
       "total_eps": 21,
       "updated_at_vn": "18:15 23/12/2026",
       "updated_ts": 1798024546.7,
-      "checkpoint_verified": false,
-      "artifact_verified": false
-    },
-    "51315648389:1": {
-      "run_id": "51315648389",
-      "run_attempt": "1",
-      "server_id": "s1",
-      "anime": "GNOSIA",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm dừng trước khi tải phim vì phản hồi JSON/ảnh từ AI sai định dạng.",
-      "done_eps": [],
-      "total_eps": 21,
-      "updated_at_vn": "18:01 23/12/2026",
-      "updated_ts": 1798023717.3,
       "checkpoint_verified": false,
       "artifact_verified": false
     }
