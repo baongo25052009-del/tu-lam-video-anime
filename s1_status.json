@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52091355960",
   "run_attempt": "1",
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 14,
   "completed_eps": 13,
   "verified_cached_eps": 12,
@@ -37,15 +37,14 @@
   "series_total_eps": 26,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 59,
+  "percent": 60,
   "avg_ep_sec": 1094.6,
   "eta_sec": 12190,
   "render_started_ts": 1798365969.9,
-  "message": "Đã xuất 138 cảnh Tập 14. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 14...",
   "started_at": "16:58 27/12/2026",
-  "updated_at": "17:43 27/12/2026",
+  "updated_at": "17:44 27/12/2026",
   "logs": [
-    "[17:19:02] Đã khớp hình với lời 24/25 đoạn của Tập 13.",
     "[17:19:16] Đã khớp hình với lời 25/25 đoạn của Tập 13.",
     "[17:19:26] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 13 (13/24)...",
     "[17:19:39] Đã xuất 1/114 cảnh Full HD 1080p của Tập 13.",
@@ -84,7 +83,8 @@
     "[17:42:21] Đã xuất 92/138 cảnh Full HD 1080p của Tập 14.",
     "[17:43:03] Đã xuất 112/138 cảnh Full HD 1080p của Tập 14.",
     "[17:43:44] Đã xuất 131/138 cảnh Full HD 1080p của Tập 14.",
-    "[17:43:57] Đã xuất 138 cảnh Tập 14. Đang ghép tiếng và đối chiếu hình gốc."
+    "[17:43:57] Đã xuất 138 cảnh Tập 14. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[17:44:36] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 14..."
   ],
   "error": "",
   "error_summary": "",
@@ -112,7 +112,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798368237.4,
+  "updated_ts": 1798368276.3,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52091355960:104",
@@ -286,6 +286,19 @@
       "response_chars": 58407,
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#k1": 26
+      }
+    },
+    {
+      "ep": 14,
+      "api_calls": 17,
+      "api_successes": 17,
+      "api_failures": 0,
+      "prompt_chars": 145980,
+      "image_count": 48,
+      "image_bytes": 16192181,
+      "response_chars": 58113,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 17
       }
     }
   ]
