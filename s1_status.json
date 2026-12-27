@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52173009000",
   "run_attempt": "1",
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 22,
   "completed_eps": 21,
   "verified_cached_eps": 19,
@@ -48,11 +48,10 @@
   "avg_ep_sec": 1036.1,
   "eta_sec": 3258,
   "render_started_ts": 1798407149.6,
-  "message": "Đã xuất 126 cảnh Tập 22. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 22...",
   "started_at": "04:20 28/12/2026",
-  "updated_at": "05:25 28/12/2026",
+  "updated_at": "05:26 28/12/2026",
   "logs": [
-    "[04:57:39] Đang dò chuyển cảnh và chia hình cho 19 đoạn lời.",
     "[05:00:36] Đã khớp hình với lời 4/19 đoạn của Tập 21.",
     "[05:01:32] Đã khớp hình với lời 8/19 đoạn của Tập 21.",
     "[05:02:25] Đã khớp hình với lời 12/19 đoạn của Tập 21.",
@@ -91,7 +90,8 @@
     "[05:24:03] Đã xuất 69/126 cảnh Full HD 1080p của Tập 22.",
     "[05:24:44] Đã xuất 93/126 cảnh Full HD 1080p của Tập 22.",
     "[05:25:26] Đã xuất 114/126 cảnh Full HD 1080p của Tập 22.",
-    "[05:25:44] Đã xuất 126 cảnh Tập 22. Đang ghép tiếng và đối chiếu hình gốc."
+    "[05:25:44] Đã xuất 126 cảnh Tập 22. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[05:26:25] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 22..."
   ],
   "error": "",
   "error_summary": "",
@@ -127,7 +127,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798410344.6,
+  "updated_ts": 1798410385.9,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52173009000:110",
@@ -396,6 +396,19 @@
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#k1": 17,
         "gemini:gemini-3.5-flash-lite#k2": 10
+      }
+    },
+    {
+      "ep": 22,
+      "api_calls": 18,
+      "api_successes": 18,
+      "api_failures": 0,
+      "prompt_chars": 133789,
+      "image_count": 48,
+      "image_bytes": 12882266,
+      "response_chars": 48625,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 18
       }
     }
   ]
