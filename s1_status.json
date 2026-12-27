@@ -6,7 +6,7 @@
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 4,
+  "current_ep": 5,
   "completed_eps": 16,
   "verified_cached_eps": 16,
   "newly_built_eps": 0,
@@ -42,7 +42,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 4 (4/24)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 5 (5/24)...",
   "started_at": "20:52 27/12/2026",
   "updated_at": "20:55 27/12/2026",
   "logs": [
@@ -54,7 +54,8 @@
     "[20:53:27] Đang xác minh nhanh mốc lưu Tập 1 (1/24)...",
     "[20:54:04] Đang xác minh nhanh mốc lưu Tập 2 (2/24)...",
     "[20:54:33] Đang xác minh nhanh mốc lưu Tập 3 (3/24)...",
-    "[20:55:02] Đang xác minh nhanh mốc lưu Tập 4 (4/24)..."
+    "[20:55:02] Đang xác minh nhanh mốc lưu Tập 4 (4/24)...",
+    "[20:55:33] Đang xác minh nhanh mốc lưu Tập 5 (5/24)..."
   ],
   "error": "",
   "error_summary": "",
@@ -85,7 +86,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798379702.2,
+  "updated_ts": 1798379733.3,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52118210229:107",
@@ -100,7 +101,7 @@
     17
   ],
   "qa_summary": {
-    "checked_eps": 3,
+    "checked_eps": 4,
     "all_passed": true,
     "per_episode": [
       {
@@ -132,13 +133,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 4,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 3,
+    "asr_ran_eps": 4,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
