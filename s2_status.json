@@ -4,8 +4,8 @@
   "run_id": "52046837416",
   "run_attempt": "1",
   "anime": "Fool Night",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798339993.5,
-  "message": "Đã đọc 39/39 cụm lời cho Tập 1.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 26 đoạn lời.",
   "started_at": "09:52 27/12/2026",
   "updated_at": "09:57 27/12/2026",
   "logs": [
@@ -39,7 +39,8 @@
     "[09:54:21] Đã đọc 12/39 cụm lời cho Tập 1.",
     "[09:55:30] Đã đọc 24/39 cụm lời cho Tập 1.",
     "[09:57:02] Đã đọc 36/39 cụm lời cho Tập 1.",
-    "[09:57:15] Đã đọc 39/39 cụm lời cho Tập 1."
+    "[09:57:15] Đã đọc 39/39 cụm lời cho Tập 1.",
+    "[09:57:23] Đang dò chuyển cảnh và chia hình cho 26 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
@@ -53,7 +54,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798340235.7,
+  "updated_ts": 1798340243.8,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52046837416:98",
