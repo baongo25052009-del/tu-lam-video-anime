@@ -19,7 +19,7 @@
     2
   ],
   "missing_eps": [],
-  "downloaded_eps": 2,
+  "downloaded_eps": 3,
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
@@ -27,9 +27,9 @@
   "avg_ep_sec": 693.5,
   "eta_sec": 7085,
   "render_started_ts": 1798343765.5,
-  "message": "Đang tải cuốn chiếu 3 tập (Tập 3–5) — đã có 1 tập từ mốc lưu...",
+  "message": "Đã tải xong tập 3 (1022 MB) — nguồn sẵn sàng 3/12 tập.",
   "started_at": "10:55 27/12/2026",
-  "updated_at": "11:12 27/12/2026",
+  "updated_at": "11:13 27/12/2026",
   "logs": [
     "[10:55:05] Đã giữ chỗ Fool Night (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[10:55:07] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -60,7 +60,8 @@
     "[11:06:44] Đã xuất 82/95 cảnh Full HD 1080p của Tập 2.",
     "[11:07:01] Đã xuất 95 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
     "[11:07:30] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
-    "[11:12:46] Đang tải cuốn chiếu 3 tập (Tập 3–5) — đã có 1 tập từ mốc lưu..."
+    "[11:12:46] Đang tải cuốn chiếu 3 tập (Tập 3–5) — đã có 1 tập từ mốc lưu...",
+    "[11:13:19] Đã tải xong tập 3 (1022 MB) — nguồn sẵn sàng 3/12 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -77,7 +78,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798344766.3,
+  "updated_ts": 1798344799.7,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52053273689:100",
