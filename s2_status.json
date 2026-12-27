@@ -27,9 +27,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798390969.4,
-  "message": "Đã đọc 12/61 cụm lời cho Tập 10.",
+  "message": "Đã đọc 24/61 cụm lời cho Tập 10.",
   "started_at": "23:54 27/12/2026",
-  "updated_at": "00:03 28/12/2026",
+  "updated_at": "00:04 28/12/2026",
   "logs": [
     "[23:54:34] Đã giữ chỗ Chitose Is in the Ramune Bottle (tập 9–13) — chế độ chỉ đăng riêng tư.",
     "[23:54:36] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -38,7 +38,8 @@
     "[00:02:31] Đã sẵn sàng nguồn 2/5 tập (đã xong 1 tập từ mốc lưu).",
     "[00:02:34] Đang xác minh nhanh mốc lưu Tập 9 (1/5)...",
     "[00:02:49] Đang đọc giọng Ngọc Huyền cho Tập 10 (2/5)...",
-    "[00:03:33] Đã đọc 12/61 cụm lời cho Tập 10."
+    "[00:03:33] Đã đọc 12/61 cụm lời cho Tập 10.",
+    "[00:04:01] Đã đọc 24/61 cụm lời cho Tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -54,7 +55,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798391013.5,
+  "updated_ts": 1798391041.8,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:52140794910:108",
