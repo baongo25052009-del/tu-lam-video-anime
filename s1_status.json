@@ -1,6 +1,6 @@
 {
   "status": "running",
-  "phase": "init",
+  "phase": "preflight",
   "run_id": "52068124513",
   "run_attempt": "1",
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
@@ -24,11 +24,12 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đã giữ chỗ The Exiled Heavy Knight Knows How to Game the System (tập 1–24) — chế độ chỉ đăng riêng tư.",
+  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
   "started_at": "13:21 27/12/2026",
   "updated_at": "13:22 27/12/2026",
   "logs": [
-    "[13:22:02] Đã giữ chỗ The Exiled Heavy Knight Knows How to Game the System (tập 1–24) — chế độ chỉ đăng riêng tư."
+    "[13:22:02] Đã giữ chỗ The Exiled Heavy Knight Knows How to Game the System (tập 1–24) — chế độ chỉ đăng riêng tư.",
+    "[13:22:03] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
   ],
   "error": "",
   "error_summary": "",
@@ -42,5 +43,16 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798352522.7
+  "updated_ts": 1798352523.7,
+  "series_key": "anilist:180136",
+  "anilist_id": 180136,
+  "lease_id": "s1:52068124513:102",
+  "selected_total_eps": 24,
+  "cache_prefix": "akame-ckpt-v2-c1-6b88cc245f04f33b-",
+  "cache_key": "akame-ckpt-v2-c1-6b88cc245f04f33b-e1-24-52068124513",
+  "draft_cache_prefix": "akame-ckpt-v2-draft-c1-6b88cc245f04f33b-",
+  "draft_cache_key": "akame-ckpt-v2-draft-c1-6b88cc245f04f33b-e1-24-52068124513",
+  "legacy_cache_prefix": "akame-c1-a5e4d4250bda-",
+  "legacy_cache_prefix_all": "akame-c1-9204925e79dc-",
+  "restored_draft_eps": []
 }
