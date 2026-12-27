@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798339993.5,
-  "message": "Đã xuất 66/94 cảnh Full HD 1080p của Tập 1.",
+  "message": "Đã xuất 87/94 cảnh Full HD 1080p của Tập 1.",
   "started_at": "09:52 27/12/2026",
   "updated_at": "10:08 27/12/2026",
   "logs": [
@@ -52,7 +52,8 @@
     "[10:06:04] Đã xuất 1/94 cảnh Full HD 1080p của Tập 1.",
     "[10:06:46] Đã xuất 19/94 cảnh Full HD 1080p của Tập 1.",
     "[10:07:28] Đã xuất 45/94 cảnh Full HD 1080p của Tập 1.",
-    "[10:08:09] Đã xuất 66/94 cảnh Full HD 1080p của Tập 1."
+    "[10:08:09] Đã xuất 66/94 cảnh Full HD 1080p của Tập 1.",
+    "[10:08:49] Đã xuất 87/94 cảnh Full HD 1080p của Tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -66,7 +67,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798340889.6,
+  "updated_ts": 1798340929.8,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52046837416:98",
