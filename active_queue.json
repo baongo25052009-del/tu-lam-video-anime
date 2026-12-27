@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 842,
-  "next_fencing_token": 100,
-  "updated_at": "10:53:53 27/12/2026",
+  "version": 843,
+  "next_fencing_token": 101,
+  "updated_at": "10:55:05 27/12/2026",
   "leases": [
     {
       "lease_id": "s1:52046833680:99",
@@ -37,6 +37,33 @@
       "heartbeat_at": 1798343633.953,
       "expires_at": 1798346333.953,
       "updated_at": "10:53:53 27/12/2026"
+    },
+    {
+      "lease_id": "s2:52053273689:100",
+      "series_key": "anilist:213457",
+      "anilist_id": 213457,
+      "anime": "Fool Night",
+      "aliases": [
+        "Fool Night",
+        "フールナイト",
+        "Ночь дурака",
+        "Ніч дурнів",
+        "คืนพฤกษาสิ้นแสง"
+      ],
+      "alias_keys": [
+        "fool_night::s1p1",
+        "untitled::s1p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 12,
+      "owner_run_id": "52053273689",
+      "server_id": "s2",
+      "source_mode": "search",
+      "fencing_token": 100,
+      "acquired_at": 1798343705.003,
+      "heartbeat_at": 1798343705.003,
+      "expires_at": 1798346405.003,
+      "updated_at": "10:55:05 27/12/2026"
     }
   ],
   "alias_registry": {
@@ -46,7 +73,7 @@
     "re_zero_4::s1p1": "anilist:189046",
     "firefly_wedding::s1p1": "anilist:205909",
     "hotaru_no_yomeiri::s1p1": "anilist:205909",
-    "untitled::s1p1": "anilist:180136",
+    "untitled::s1p1": "anilist:213457",
     "les_noces_des_lucioles::s1p1": "anilist:205909",
     "even_the_student_council_has_its_holes::s1p1": "anilist:191656",
     "seitokai_ni_mo_ana_wa_aru::s1p1": "anilist:191656",
