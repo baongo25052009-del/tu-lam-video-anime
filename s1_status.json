@@ -34,7 +34,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798353410.5,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 9 (9/24)...",
+  "message": "Đã xuất 1/132 cảnh Full HD 1080p của Tập 9.",
   "started_at": "13:32 27/12/2026",
   "updated_at": "13:42 27/12/2026",
   "logs": [
@@ -67,7 +67,8 @@
     "[13:41:55] Đã khớp hình với lời 24/31 đoạn của Tập 9.",
     "[13:41:56] Đã khớp hình với lời 28/31 đoạn của Tập 9.",
     "[13:42:34] Đã khớp hình với lời 31/31 đoạn của Tập 9.",
-    "[13:42:45] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 9 (9/24)..."
+    "[13:42:45] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 9 (9/24)...",
+    "[13:42:53] Đã xuất 1/132 cảnh Full HD 1080p của Tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -90,7 +91,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798353765.1,
+  "updated_ts": 1798353773.7,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52069124271:103",
