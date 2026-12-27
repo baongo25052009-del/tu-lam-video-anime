@@ -4,8 +4,8 @@
   "run_id": "52190460435",
   "run_attempt": "1",
   "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798415616.8,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/12)...",
+  "message": "Đang đọc giọng Ngọc Huyền cho Tập 1 (1/12)...",
   "started_at": "06:50 28/12/2026",
-  "updated_at": "06:54 28/12/2026",
+  "updated_at": "06:55 28/12/2026",
   "logs": [
     "[06:50:04] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[06:51:59] Đã giữ chỗ độc quyền: Full Clearing Another World under a Goddess with Zero Believers (tập 1–12).",
@@ -41,7 +41,8 @@
     "[06:53:33] Đã tải xong tập 1 (1378 MB) — nguồn sẵn sàng 3/12 tập.",
     "[06:53:34] Đã sẵn sàng nguồn 3/12 tập (đã xong 0 tập từ mốc lưu).",
     "[06:53:36] Đang đọc lời thoại & chụp khung hình Tập 1 (1/12)...",
-    "[06:54:43] AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/12)..."
+    "[06:54:43] AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/12)...",
+    "[06:55:00] Đang đọc giọng Ngọc Huyền cho Tập 1 (1/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -55,7 +56,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798415683.1,
+  "updated_ts": 1798415700.9,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52190460435:112",
@@ -66,5 +67,6 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c1-8e6a3a4ab5ef1f38-e1-12-52190460435",
   "legacy_cache_prefix": "akame-c1-f79811f62454-",
   "legacy_cache_prefix_all": "akame-c1-72f1e6d6d1ad-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "draft_local_ready": true
 }
