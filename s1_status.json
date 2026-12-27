@@ -30,11 +30,10 @@
   "avg_ep_sec": 944.2,
   "eta_sec": 19034,
   "render_started_ts": 1798340031.4,
-  "message": "Đã đọc 60/71 cụm lời cho Tập 5.",
+  "message": "Đã đọc 71/71 cụm lời cho Tập 5.",
   "started_at": "09:52 27/12/2026",
   "updated_at": "11:00 27/12/2026",
   "logs": [
-    "[10:30:02] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 3 (3/24)...",
     "[10:30:06] Đã xuất 1/118 cảnh Full HD 1080p của Tập 3.",
     "[10:30:49] Đã xuất 20/118 cảnh Full HD 1080p của Tập 3.",
     "[10:31:30] Đã xuất 43/118 cảnh Full HD 1080p của Tập 3.",
@@ -73,7 +72,8 @@
     "[10:57:29] Đã đọc 24/71 cụm lời cho Tập 5.",
     "[10:58:26] Đã đọc 36/71 cụm lời cho Tập 5.",
     "[10:59:12] Đã đọc 48/71 cụm lời cho Tập 5.",
-    "[11:00:17] Đã đọc 60/71 cụm lời cho Tập 5."
+    "[11:00:17] Đã đọc 60/71 cụm lời cho Tập 5.",
+    "[11:00:55] Đã đọc 71/71 cụm lời cho Tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +92,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798344017.1,
+  "updated_ts": 1798344055.7,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52046833680:99",
