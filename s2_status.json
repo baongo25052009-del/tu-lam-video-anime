@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52177628295",
   "run_attempt": "1",
   "anime": "Blue Box Season 2",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798409146.3,
-  "message": "Đã xuất 153 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
   "started_at": "04:59 28/12/2026",
   "updated_at": "05:22 28/12/2026",
   "logs": [
@@ -63,7 +63,8 @@
     "[05:20:41] Đã xuất 87/153 cảnh Full HD 1080p của Tập 1.",
     "[05:21:21] Đã xuất 113/153 cảnh Full HD 1080p của Tập 1.",
     "[05:22:02] Đã xuất 139/153 cảnh Full HD 1080p của Tập 1.",
-    "[05:22:21] Đã xuất 153 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc."
+    "[05:22:21] Đã xuất 153 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[05:22:56] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1..."
   ],
   "error": "",
   "error_summary": "",
@@ -77,7 +78,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798410141.9,
+  "updated_ts": 1798410176.7,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
@@ -89,5 +90,20 @@
   "legacy_cache_prefix": "akame-c2-51aa8431b4f0-",
   "legacy_cache_prefix_all": "akame-c2-36e328965912-",
   "restored_draft_eps": [],
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 1,
+      "api_calls": 21,
+      "api_successes": 21,
+      "api_failures": 0,
+      "prompt_chars": 137337,
+      "image_count": 51,
+      "image_bytes": 16767969,
+      "response_chars": 57894,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 21
+      }
+    }
+  ]
 }
