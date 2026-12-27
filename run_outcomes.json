@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updated_at": "12:15 27/12/2026",
+  "updated_at": "12:39 27/12/2026",
   "runs": {
+    "52059600963:1": {
+      "run_id": "52059600963",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Firefly Wedding",
+      "publish_mode": "private",
+      "outcome": "completed_published",
+      "summary": "Hoàn thành Firefly Wedding (Tập 12) — đã đăng Riêng tư (ID: d7x3IvoYywY). Chủ kênh mở YouTube Studio kiểm tra trước khi tự quyết định phát hành. Đã full trọn bộ 12/12 tập — đã xóa 220 MB cho nhẹ máy.",
+      "done_eps": [
+        12
+      ],
+      "total_eps": 1,
+      "updated_at_vn": "12:39 27/12/2026",
+      "updated_ts": 1798349983.0,
+      "checkpoint_verified": false
+    },
     "52053273689:1": {
       "run_id": "52053273689",
       "run_attempt": "1",
@@ -1525,21 +1541,6 @@
       "updated_ts": 1798006140.1,
       "artifact_verified": false,
       "checkpoint_verified": false
-    },
-    "51259066998:1": {
-      "run_id": "51259066998",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 13:02:19 23/12/2026",
-      "done_eps": [],
-      "total_eps": 12,
-      "updated_at_vn": "13:01 23/12/2026",
-      "updated_ts": 1798005689.8,
-      "checkpoint_verified": false,
-      "artifact_verified": false
     }
   }
 }
