@@ -30,11 +30,10 @@
   "avg_ep_sec": 879.7,
   "eta_sec": 8067,
   "render_started_ts": 1798343765.5,
-  "message": "Đã khớp hình với lời 16/21 đoạn của Tập 4.",
+  "message": "Đã khớp hình với lời 20/21 đoạn của Tập 4.",
   "started_at": "10:55 27/12/2026",
-  "updated_at": "11:43 27/12/2026",
+  "updated_at": "11:44 27/12/2026",
   "logs": [
-    "[11:12:46] Đang tải cuốn chiếu 3 tập (Tập 3–5) — đã có 1 tập từ mốc lưu...",
     "[11:13:19] Đã tải xong tập 3 (1022 MB) — nguồn sẵn sàng 3/12 tập.",
     "[11:13:22] Đã tải xong tập 4 (997 MB) — nguồn sẵn sàng 4/12 tập.",
     "[11:13:26] Đã tải xong tập 5 (1009 MB) — nguồn sẵn sàng 5/12 tập.",
@@ -73,7 +72,8 @@
     "[11:41:00] Đã khớp hình với lời 4/21 đoạn của Tập 4.",
     "[11:42:11] Đã khớp hình với lời 8/21 đoạn của Tập 4.",
     "[11:42:52] Đã khớp hình với lời 12/21 đoạn của Tập 4.",
-    "[11:43:37] Đã khớp hình với lời 16/21 đoạn của Tập 4."
+    "[11:43:37] Đã khớp hình với lời 16/21 đoạn của Tập 4.",
+    "[11:44:21] Đã khớp hình với lời 20/21 đoạn của Tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -91,7 +91,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798346617.7,
+  "updated_ts": 1798346661.7,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52053273689:100",
