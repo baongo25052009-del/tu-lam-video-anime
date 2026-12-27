@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 865,
+  "version": 866,
   "next_fencing_token": 101,
-  "updated_at": "11:52:55 27/12/2026",
+  "updated_at": "11:57:38 27/12/2026",
   "leases": [
     {
       "lease_id": "s1:52046833680:99",
@@ -34,9 +34,9 @@
       "source_mode": "search",
       "fencing_token": 99,
       "acquired_at": 1798339953.901,
-      "heartbeat_at": 1798347175.794,
-      "expires_at": 1798349875.794,
-      "updated_at": "11:52:55 27/12/2026"
+      "heartbeat_at": 1798347458.336,
+      "expires_at": 1798350158.336,
+      "updated_at": "11:57:38 27/12/2026"
     },
     {
       "lease_id": "s2:52053273689:100",
