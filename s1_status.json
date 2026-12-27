@@ -37,11 +37,10 @@
   "avg_ep_sec": 1269.6,
   "eta_sec": 17925,
   "render_started_ts": 1798353410.5,
-  "message": "Đã khớp hình với lời 48/52 đoạn của Tập 11.",
+  "message": "Đã khớp hình với lời 52/52 đoạn của Tập 11.",
   "started_at": "13:32 27/12/2026",
-  "updated_at": "14:43 27/12/2026",
+  "updated_at": "14:46 27/12/2026",
   "logs": [
-    "[14:10:47] Đã khớp hình với lời 12/20 đoạn của Tập 10.",
     "[14:11:32] Đã khớp hình với lời 16/20 đoạn của Tập 10.",
     "[14:12:22] Đã khớp hình với lời 20/20 đoạn của Tập 10.",
     "[14:12:32] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 10 (10/24)...",
@@ -80,7 +79,8 @@
     "[14:40:25] Đã khớp hình với lời 36/52 đoạn của Tập 11.",
     "[14:41:02] Đã khớp hình với lời 40/52 đoạn của Tập 11.",
     "[14:42:20] Đã khớp hình với lời 44/52 đoạn của Tập 11.",
-    "[14:43:02] Đã khớp hình với lời 48/52 đoạn của Tập 11."
+    "[14:43:02] Đã khớp hình với lời 48/52 đoạn của Tập 11.",
+    "[14:46:00] Đã khớp hình với lời 52/52 đoạn của Tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -105,7 +105,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798357382.8,
+  "updated_ts": 1798357560.2,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52069124271:103",
