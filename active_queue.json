@@ -1,9 +1,44 @@
 {
   "schema_version": 2,
-  "version": 888,
-  "next_fencing_token": 103,
-  "updated_at": "13:25:02 27/12/2026",
-  "leases": [],
+  "version": 889,
+  "next_fencing_token": 104,
+  "updated_at": "13:32:05 27/12/2026",
+  "leases": [
+    {
+      "lease_id": "s1:52069124271:103",
+      "series_key": "anilist:180136",
+      "anilist_id": 180136,
+      "anime": "The Exiled Heavy Knight Knows How to Game the System",
+      "aliases": [
+        "The Exiled Heavy Knight Knows How to Game the System",
+        "Tsuihou Sareta Tensei Juukishi wa Game Chishiki de Musou Suru",
+        "追放された転生重騎士はゲーム知識で無双する",
+        "The Exiled Reincarnated Heavy Knight Is Unrivaled in Game Knowledge",
+        "Juukishi",
+        "Kesatria Kelas Berat Tereinkarnasi yang Diasingkan Jadi Tanpa Tanding Dengan Pengetahuan Gimnya",
+        "เกิดใหม่เป็นอัศวินเกราะหนักผู้ถูกขับไล่แต่ใช้ความรู้จากเกมจนไร้เทียมทาน",
+        "Изгнанный реинкарнированный тяжёлый рыцарь не имеет себе равных в знаниях игры"
+      ],
+      "alias_keys": [
+        "the_exiled_heavy_knight_knows_how_to_game_the_system::s1p1",
+        "tsuihou_sareta_tensei_juukishi_wa_game_chishiki_de_musou_suru::s1p1",
+        "untitled::s1p1",
+        "the_exiled_reincarnated_heavy_knight_is_unrivaled_in_game_knowledge::s1p1",
+        "juukishi::s1p1",
+        "kesatria_kelas_berat_tereinkarnasi_yang_diasingkan_jadi_tanpa_tanding_dengan_pengetahuan_gimnya::s1p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 24,
+      "owner_run_id": "52069124271",
+      "server_id": "s1",
+      "source_mode": "search",
+      "fencing_token": 103,
+      "acquired_at": 1798353125.844,
+      "heartbeat_at": 1798353125.844,
+      "expires_at": 1798355825.844,
+      "updated_at": "13:32:05 27/12/2026"
+    }
+  ],
   "alias_registry": {
     "re_zero_starting_life_in_another_world::s4p1": "anilist:189046",
     "re_zero_kara_hajimeru_isekai_seikatsu::s4p1": "anilist:189046",
