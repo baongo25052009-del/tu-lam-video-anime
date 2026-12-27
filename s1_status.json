@@ -48,11 +48,10 @@
   "avg_ep_sec": 1036.1,
   "eta_sec": 3258,
   "render_started_ts": 1798407149.6,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 22 (22/24)...",
+  "message": "Đã xuất 1/126 cảnh Full HD 1080p của Tập 22.",
   "started_at": "04:20 28/12/2026",
   "updated_at": "05:21 28/12/2026",
   "logs": [
-    "[04:51:57] AI đang xem cảnh & viết lời kể 5–6 phút Tập 21 (21/24)...",
     "[04:52:36] Đang đọc giọng Ngọc Huyền cho Tập 21 (21/24)...",
     "[04:53:34] Đã đọc 12/55 cụm lời cho Tập 21.",
     "[04:54:40] Đã đọc 24/55 cụm lời cho Tập 21.",
@@ -91,7 +90,8 @@
     "[05:20:54] Đã khớp hình với lời 24/29 đoạn của Tập 22.",
     "[05:21:23] Đã khớp hình với lời 28/29 đoạn của Tập 22.",
     "[05:21:41] Đã khớp hình với lời 29/29 đoạn của Tập 22.",
-    "[05:21:53] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 22 (22/24)..."
+    "[05:21:53] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 22 (22/24)...",
+    "[05:21:57] Đã xuất 1/126 cảnh Full HD 1080p của Tập 22."
   ],
   "error": "",
   "error_summary": "",
@@ -127,7 +127,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798410113.0,
+  "updated_ts": 1798410117.5,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52173009000:110",
