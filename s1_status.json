@@ -51,7 +51,7 @@
   "render_started_ts": 1798407149.6,
   "message": "Hoàn thành The Exiled Heavy Knight Knows How to Game the System (Tập 1–24) — đã đăng Riêng tư (ID: NcqH3D2NJsE). Chủ kênh mở YouTube Studio kiểm tra trước khi tự quyết định phát hành.",
   "started_at": "04:20 28/12/2026",
-  "updated_at": "06:37 28/12/2026",
+  "updated_at": "06:38 28/12/2026",
   "logs": [
     "[05:45:37] Đã xuất 1/146 cảnh Full HD 1080p của Tập 23.",
     "[05:46:18] Đã xuất 28/146 cảnh Full HD 1080p của Tập 23.",
@@ -131,7 +131,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798414668.8,
+  "updated_ts": 1798414686.7,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52173009000:110",
@@ -472,5 +472,7 @@
         "gemini:gemini-3.5-flash-lite#k2": 4
       }
     }
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false
 }
