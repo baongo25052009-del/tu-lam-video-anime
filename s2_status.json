@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52053273689",
   "run_attempt": "1",
   "anime": "Fool Night",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 5,
   "completed_eps": 4,
   "verified_cached_eps": 1,
@@ -30,11 +30,10 @@
   "avg_ep_sec": 879.7,
   "eta_sec": 7188,
   "render_started_ts": 1798343765.5,
-  "message": "Đã xuất 127 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
   "started_at": "10:55 27/12/2026",
   "updated_at": "12:08 27/12/2026",
   "logs": [
-    "[11:37:32] Đã đọc 48/54 cụm lời cho Tập 4.",
     "[11:37:52] Đã đọc 54/54 cụm lời cho Tập 4.",
     "[11:38:00] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
     "[11:41:00] Đã khớp hình với lời 4/21 đoạn của Tập 4.",
@@ -73,7 +72,8 @@
     "[12:06:10] Đã xuất 28/127 cảnh Full HD 1080p của Tập 5.",
     "[12:06:51] Đã xuất 58/127 cảnh Full HD 1080p của Tập 5.",
     "[12:07:31] Đã xuất 101/127 cảnh Full HD 1080p của Tập 5.",
-    "[12:08:03] Đã xuất 127 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc."
+    "[12:08:03] Đã xuất 127 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[12:08:31] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5..."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +92,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798348083.6,
+  "updated_ts": 1798348111.9,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52053273689:100",
@@ -206,6 +206,21 @@
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#k1": 12,
         "gemini:gemini-3.5-flash-lite#s2": 13
+      }
+    },
+    {
+      "ep": 5,
+      "api_calls": 40,
+      "api_successes": 36,
+      "api_failures": 4,
+      "prompt_chars": 338123,
+      "image_count": 85,
+      "image_bytes": 22103917,
+      "response_chars": 51972,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 20,
+        "gemini:gemini-3.5-flash-lite#k1": 3,
+        "gemini:gemini-3.5-flash-lite#k2": 13
       }
     }
   ]
