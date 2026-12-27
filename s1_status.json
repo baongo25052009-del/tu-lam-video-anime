@@ -38,7 +38,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798365969.9,
-  "message": "Đã khớp hình với lời 25/25 đoạn của Tập 13.",
+  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 13 (13/24)...",
   "started_at": "16:58 27/12/2026",
   "updated_at": "17:19 27/12/2026",
   "logs": [
@@ -75,7 +75,8 @@
     "[17:17:34] Đã khớp hình với lời 16/25 đoạn của Tập 13.",
     "[17:18:04] Đã khớp hình với lời 20/25 đoạn của Tập 13.",
     "[17:19:02] Đã khớp hình với lời 24/25 đoạn của Tập 13.",
-    "[17:19:16] Đã khớp hình với lời 25/25 đoạn của Tập 13."
+    "[17:19:16] Đã khớp hình với lời 25/25 đoạn của Tập 13.",
+    "[17:19:26] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 13 (13/24)..."
   ],
   "error": "",
   "error_summary": "",
@@ -102,7 +103,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798366756.0,
+  "updated_ts": 1798366766.6,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52091355960:104",
