@@ -40,14 +40,14 @@
   "downloaded_eps": 20,
   "series_total_eps": 26,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 75,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798391186.7,
-  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 20 — đã dựng 19/24 tập. Giờ sớm nhất có thể thử lại: 00:12:18 28/12/2026.",
+  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 20 — đã dựng 19/24 tập. Giờ sớm nhất có thể thử lại: 00:12:18 28/12/2026. • Mốc lưu — Đã xác nhận lưu 19 tập hoàn chỉnh trên máy chủ.",
   "started_at": "23:55 27/12/2026",
-  "updated_at": "00:07 28/12/2026",
+  "updated_at": "00:08 28/12/2026",
   "logs": [
     "[23:55:12] Đã giữ chỗ The Exiled Heavy Knight Knows How to Game the System (tập 1–24) — chế độ chỉ đăng riêng tư.",
     "[23:55:31] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -109,7 +109,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798391244.8,
+  "updated_ts": 1798391292.5,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52140791324:109",
@@ -329,7 +329,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "draft_local_ready": true,
   "pause_reason": "unverified",
   "llm_state": "unverified",
@@ -346,5 +346,8 @@
     22,
     23,
     24
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
