@@ -37,11 +37,10 @@
   "avg_ep_sec": 1269.6,
   "eta_sec": 17925,
   "render_started_ts": 1798353410.5,
-  "message": "Đã đọc 72/141 cụm lời cho Tập 11.",
+  "message": "Đã đọc 84/141 cụm lời cho Tập 11.",
   "started_at": "13:32 27/12/2026",
-  "updated_at": "14:27 27/12/2026",
+  "updated_at": "14:28 27/12/2026",
   "logs": [
-    "[13:47:34] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9...",
     "[13:47:50] Đang tự sửa khung lỗi Vision QA tập 9 (vòng 1/3, cụm 12.2) và dựng lại Full HD 1080p...",
     "[13:47:59] Đang dựng lại tập 9 sau sửa Vision QA (vòng 1/3): 1/131 cảnh.",
     "[13:52:00] Đang dựng lại tập 9 sau sửa Vision QA (vòng 1/3): 131/131 cảnh.",
@@ -80,7 +79,8 @@
     "[14:24:13] Đã đọc 36/141 cụm lời cho Tập 11.",
     "[14:25:12] Đã đọc 48/141 cụm lời cho Tập 11.",
     "[14:26:06] Đã đọc 60/141 cụm lời cho Tập 11.",
-    "[14:27:16] Đã đọc 72/141 cụm lời cho Tập 11."
+    "[14:27:16] Đã đọc 72/141 cụm lời cho Tập 11.",
+    "[14:28:32] Đã đọc 84/141 cụm lời cho Tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -105,7 +105,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798356436.5,
+  "updated_ts": 1798356512.2,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52069124271:103",
