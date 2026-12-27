@@ -3,8 +3,8 @@
   "health_score": 100,
   "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "08:31 27/12/2026",
-  "checked_ts": 1798335103.5,
+  "checked_at": "08:38 27/12/2026",
+  "checked_ts": 1798335511.6,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -16,7 +16,7 @@
   ],
   "llm_quota_scope": "",
   "llm_error_breakdown": {
-    "quota_rpm_429": 2
+    "quota_rpm_429": 3
   },
   "llm_key_states": {
     "gemini#k1": {
@@ -28,7 +28,7 @@
           "state": "quota_exhausted",
           "error_code": "quota_rpm_429",
           "http_code": 429,
-          "retry_at_vn": "08:31:59 27/12/2026",
+          "retry_at_vn": "08:38:23 27/12/2026",
           "source": "shared_cooldown"
         }
       }
@@ -42,7 +42,7 @@
           "state": "quota_exhausted",
           "error_code": "quota_rpm_429",
           "http_code": 429,
-          "retry_at_vn": "08:31:26 27/12/2026",
+          "retry_at_vn": "08:37:55 27/12/2026",
           "source": "shared_cooldown"
         }
       }
@@ -63,13 +63,14 @@
     "gemini#k3": {
       "slot": "gemini#k3",
       "key_fp": "e651411e",
-      "state": "available",
+      "state": "quota_exhausted",
       "models": {
         "gemini:gemini-3.5-flash-lite#k3": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
-          "source": "live_probe"
+          "state": "quota_exhausted",
+          "error_code": "quota_rpm_429",
+          "http_code": 429,
+          "retry_at_vn": "08:38:29 27/12/2026",
+          "source": "shared_cooldown"
         }
       }
     }
@@ -79,23 +80,24 @@
       "state": "quota_exhausted",
       "error_code": "quota_rpm_429",
       "http_code": 429,
-      "retry_at_vn": "08:31:59 27/12/2026",
+      "retry_at_vn": "08:38:23 27/12/2026",
       "source": "shared_cooldown"
     },
     "gemini:gemini-3.5-flash-lite#s2": {
       "state": "quota_exhausted",
       "error_code": "quota_rpm_429",
       "http_code": 429,
-      "retry_at_vn": "08:31:26 27/12/2026",
+      "retry_at_vn": "08:37:55 27/12/2026",
+      "source": "shared_cooldown"
+    },
+    "gemini:gemini-3.5-flash-lite#k3": {
+      "state": "quota_exhausted",
+      "error_code": "quota_rpm_429",
+      "http_code": 429,
+      "retry_at_vn": "08:38:29 27/12/2026",
       "source": "shared_cooldown"
     },
     "gemini:gemini-3.5-flash-lite#k2": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
-      "source": "live_probe"
-    },
-    "gemini:gemini-3.5-flash-lite#k3": {
       "state": "available",
       "error_code": "none",
       "http_code": 200,
@@ -169,37 +171,37 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 08:31 27/12/2026",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#k2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k2, gemini#k3).",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 08:38 27/12/2026",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k2).",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "running",
+      "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
+      "active_runs": 0,
+      "last_conclusion": "success",
       "last_run_id": "52037540930",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
+      "error_class": "llm_429",
+      "error_summary": "Hết hạn mức AI tạm thời (429)",
       "ghost_unlocked": false,
-      "auto_retried": false,
+      "auto_retried": true,
       "cache_verified": false,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 0,
-      "retries_max": 2,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 08:38 27/12/2026",
+      "retries_used": 1,
+      "retries_max": 16,
       "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#k2",
       "llm_dedicated": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52037540930",
       "anime": "The Exiled Heavy Knight Knows How to Game the System",
-      "percent": 21,
+      "percent": 22,
       "completed_eps": 0,
-      "checkpoint_kind": "none",
+      "checkpoint_kind": "draft_only",
       "run_id": "52037540930",
       "dismissed_run_id": "",
       "source_mode": "search",
@@ -213,7 +215,7 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "52037664868",
+      "last_run_id": "52038467418",
       "error_class": "llm_429",
       "error_summary": "Hết hạn mức AI tạm thời (429)",
       "ghost_unlocked": false,
@@ -221,19 +223,19 @@
       "cache_verified": false,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 08:31 27/12/2026",
-      "retries_used": 1,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 08:38 27/12/2026",
+      "retries_used": 2,
       "retries_max": 16,
       "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#k2",
       "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52037664868",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52038467418",
       "anime": "Fool Night",
       "percent": 22,
       "completed_eps": 0,
       "checkpoint_kind": "draft_only",
-      "run_id": "52037664868",
+      "run_id": "52038467418",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private"
@@ -242,25 +244,12 @@
   "recommendations": [
     "Khóa riêng Máy 2 (gemini#s2) đang tạm quota_exhausted — đang dùng dự phòng gemini#k2 và tự hồi phục."
   ],
-  "active_leases": [
-    {
-      "lease_id": "s1:52037540930:91",
-      "series_key": "anilist:180136",
-      "anime": "The Exiled Heavy Knight Knows How to Game the System",
-      "server_id": "s1",
-      "server": "s1",
-      "owner_run_id": "52037540930",
-      "run_id": "52037540930",
-      "ep_start": 1,
-      "ep_end": 24,
-      "expires_at": 1798337447.979
-    }
-  ],
+  "active_leases": [],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 1,
+      "active_leases": 0,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
@@ -283,24 +272,11 @@
     }
   },
   "actions_taken": [
-    "Đã tự kích hoạt chạy tiếp 'Fool Night' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 1/16)."
+    "Đã tự kích hoạt chạy tiếp 'The Exiled Heavy Knight Knows How to Game the System' (tập 1–24, chế độ private, resume=true) trên Máy chủ 1 (ARM64) (lần 1/16).",
+    "Đã tự kích hoạt chạy tiếp 'Fool Night' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 2/16).",
+    "Đã dọn 1 bản lưu mốc cũ đã bị thay thế (giải phóng 0.2 MB dung lượng cache)."
   ],
   "audit_log": [
-    {
-      "ts": 1798174814.9,
-      "at": "12:00 25/12/2026",
-      "role": "coordinator",
-      "server": "s1",
-      "anime": "GNOSIA",
-      "run_id": "51364387197",
-      "error_class": "waiting_llm",
-      "root_cause": "Dịch vụ AI đang quá tải tạm thời (503)",
-      "action": "auto_retry_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
     {
       "ts": 1798178627.4,
       "at": "13:03 25/12/2026",
@@ -677,6 +653,36 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798335511.6,
+      "at": "08:38 27/12/2026",
+      "role": "coordinator",
+      "server": "s1",
+      "anime": "The Exiled Heavy Knight Knows How to Game the System",
+      "run_id": "52037540930",
+      "error_class": "waiting_llm",
+      "root_cause": "Hết hạn mức AI tạm thời (429)",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
+    },
+    {
+      "ts": 1798335511.6,
+      "at": "08:38 27/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "Fool Night",
+      "run_id": "52038467418",
+      "error_class": "waiting_llm",
+      "root_cause": "Hết hạn mức AI tạm thời (429)",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {},
@@ -953,6 +959,28 @@
       "publish_mode": "private",
       "resume": true,
       "at": "08:31 27/12/2026"
+    },
+    {
+      "server": "s1",
+      "anime": "The Exiled Heavy Knight Knows How to Game the System",
+      "run_id": "52037540930",
+      "completed_eps": 0,
+      "ts": 1798335511.6,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "08:38 27/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "Fool Night",
+      "run_id": "52038467418",
+      "completed_eps": 0,
+      "ts": 1798335511.6,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "08:38 27/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -970,6 +998,7 @@
     "s1:51858511551",
     "s1:51893267484",
     "s1:51905548513",
+    "s1:52037540930",
     "s2:51109464039",
     "s2:51121032995",
     "s2:51190812755",
@@ -991,7 +1020,8 @@
     "s2:51949082953",
     "s2:51954418352",
     "s2:51969080152",
-    "s2:52037664868"
+    "s2:52037664868",
+    "s2:52038467418"
   ],
   "seen_failed_run_ids": [
     "50092966206",
