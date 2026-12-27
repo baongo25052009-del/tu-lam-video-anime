@@ -30,9 +30,9 @@
   "avg_ep_sec": 693.5,
   "eta_sec": 7085,
   "render_started_ts": 1798343765.5,
-  "message": "Đã đọc 12/55 cụm lời cho Tập 3.",
+  "message": "Đã đọc 24/55 cụm lời cho Tập 3.",
   "started_at": "10:55 27/12/2026",
-  "updated_at": "11:16 27/12/2026",
+  "updated_at": "11:17 27/12/2026",
   "logs": [
     "[10:55:05] Đã giữ chỗ Fool Night (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[10:55:07] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -70,7 +70,8 @@
     "[11:13:28] Đang đọc lời thoại & chụp khung hình Tập 3 (3/12)...",
     "[11:14:41] AI đang xem cảnh & viết lời kể 5–6 phút Tập 3 (3/12)...",
     "[11:15:53] Đang đọc giọng Ngọc Huyền cho Tập 3 (3/12)...",
-    "[11:16:41] Đã đọc 12/55 cụm lời cho Tập 3."
+    "[11:16:41] Đã đọc 12/55 cụm lời cho Tập 3.",
+    "[11:17:25] Đã đọc 24/55 cụm lời cho Tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -87,7 +88,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798345001.6,
+  "updated_ts": 1798345045.8,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52053273689:100",
