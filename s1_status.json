@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "52118210229",
   "run_attempt": "1",
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 19,
-  "completed_eps": 18,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 20,
+  "completed_eps": 19,
   "verified_cached_eps": 16,
-  "newly_built_eps": 2,
+  "newly_built_eps": 3,
   "total_eps": 24,
   "selected_start": 1,
   "selected_end": 24,
@@ -42,14 +42,13 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 74,
-  "avg_ep_sec": 1071.5,
-  "eta_sec": 6579,
+  "avg_ep_sec": 1018.5,
+  "eta_sec": 5242,
   "render_started_ts": 1798380121.1,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 19...",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 20 (20/24)...",
   "started_at": "20:52 27/12/2026",
-  "updated_at": "22:03 27/12/2026",
+  "updated_at": "22:05 27/12/2026",
   "logs": [
-    "[21:29:02] Đã khớp hình với lời 8/30 đoạn của Tập 18.",
     "[21:29:41] Đã khớp hình với lời 12/30 đoạn của Tập 18.",
     "[21:30:10] Đã khớp hình với lời 16/30 đoạn của Tập 18.",
     "[21:30:40] Đã khớp hình với lời 20/30 đoạn của Tập 18.",
@@ -88,7 +87,8 @@
     "[22:01:17] Đã xuất 73/118 cảnh Full HD 1080p của Tập 19.",
     "[22:01:58] Đã xuất 95/118 cảnh Full HD 1080p của Tập 19.",
     "[22:02:34] Đã xuất 118 cảnh Tập 19. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[22:03:15] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 19..."
+    "[22:03:15] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 19...",
+    "[22:05:20] Đang đọc lời thoại & chụp khung hình Tập 20 (20/24)..."
   ],
   "error": "",
   "error_summary": "",
@@ -116,12 +116,13 @@
     15,
     16,
     17,
-    18
+    18,
+    19
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798383795.6,
+  "updated_ts": 1798383920.5,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52118210229:107",
@@ -136,7 +137,7 @@
     17
   ],
   "qa_summary": {
-    "checked_eps": 18,
+    "checked_eps": 19,
     "all_passed": true,
     "per_episode": [
       {
@@ -318,13 +319,23 @@
         "vision_state": "passed",
         "asr_status": "issues",
         "narration_passed": true
+      },
+      {
+        "ep": 19,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 18,
+    "asr_ran_eps": 19,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
