@@ -41,11 +41,10 @@
   "avg_ep_sec": 1094.6,
   "eta_sec": 10001,
   "render_started_ts": 1798365969.9,
-  "message": "Đã xuất 47/121 cảnh Full HD 1080p của Tập 16.",
+  "message": "Đã xuất 65/121 cảnh Full HD 1080p của Tập 16.",
   "started_at": "16:58 27/12/2026",
   "updated_at": "18:31 27/12/2026",
   "logs": [
-    "[18:01:35] Đã đọc 12/53 cụm lời cho Tập 15.",
     "[18:02:27] Đã đọc 24/53 cụm lời cho Tập 15.",
     "[18:03:26] Đã đọc 36/53 cụm lời cho Tập 15.",
     "[18:04:45] Đã đọc 48/53 cụm lời cho Tập 15.",
@@ -84,7 +83,8 @@
     "[18:29:47] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 16 (16/24)...",
     "[18:29:53] Đã xuất 1/121 cảnh Full HD 1080p của Tập 16.",
     "[18:30:34] Đã xuất 25/121 cảnh Full HD 1080p của Tập 16.",
-    "[18:31:18] Đã xuất 47/121 cảnh Full HD 1080p của Tập 16."
+    "[18:31:18] Đã xuất 47/121 cảnh Full HD 1080p của Tập 16.",
+    "[18:31:59] Đã xuất 65/121 cảnh Full HD 1080p của Tập 16."
   ],
   "error": "",
   "error_summary": "",
@@ -114,7 +114,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798371078.0,
+  "updated_ts": 1798371119.7,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52091355960:104",
