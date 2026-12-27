@@ -42,7 +42,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798380121.1,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 17 (17/24)...",
+  "message": "Đã xuất 1/103 cảnh Full HD 1080p của Tập 17.",
   "started_at": "20:52 27/12/2026",
   "updated_at": "21:12 27/12/2026",
   "logs": [
@@ -80,7 +80,8 @@
     "[21:10:56] Đã khớp hình với lời 16/23 đoạn của Tập 17.",
     "[21:11:26] Đã khớp hình với lời 20/23 đoạn của Tập 17.",
     "[21:11:54] Đã khớp hình với lời 23/23 đoạn của Tập 17.",
-    "[21:12:04] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 17 (17/24)..."
+    "[21:12:04] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 17 (17/24)...",
+    "[21:12:10] Đã xuất 1/103 cảnh Full HD 1080p của Tập 17."
   ],
   "error": "",
   "error_summary": "",
@@ -111,7 +112,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798380724.4,
+  "updated_ts": 1798380730.8,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52118210229:107",
