@@ -26,9 +26,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798339993.5,
-  "message": "Đã xuất 87/94 cảnh Full HD 1080p của Tập 1.",
+  "message": "Đã xuất 94 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "09:52 27/12/2026",
-  "updated_at": "10:08 27/12/2026",
+  "updated_at": "10:09 27/12/2026",
   "logs": [
     "[09:52:25] Đã giữ chỗ Fool Night (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[09:52:26] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -53,7 +53,8 @@
     "[10:06:46] Đã xuất 19/94 cảnh Full HD 1080p của Tập 1.",
     "[10:07:28] Đã xuất 45/94 cảnh Full HD 1080p của Tập 1.",
     "[10:08:09] Đã xuất 66/94 cảnh Full HD 1080p của Tập 1.",
-    "[10:08:49] Đã xuất 87/94 cảnh Full HD 1080p của Tập 1."
+    "[10:08:49] Đã xuất 87/94 cảnh Full HD 1080p của Tập 1.",
+    "[10:09:05] Đã xuất 94 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -67,7 +68,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798340929.8,
+  "updated_ts": 1798340945.6,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52046837416:98",
