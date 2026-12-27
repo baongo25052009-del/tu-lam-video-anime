@@ -41,11 +41,10 @@
   "avg_ep_sec": 1094.6,
   "eta_sec": 12190,
   "render_started_ts": 1798365969.9,
-  "message": "Đã đọc 12/60 cụm lời cho Tập 14.",
+  "message": "Đã đọc 24/60 cụm lời cho Tập 14.",
   "started_at": "16:58 27/12/2026",
-  "updated_at": "17:29 27/12/2026",
+  "updated_at": "17:30 27/12/2026",
   "logs": [
-    "[17:02:53] Đang xác minh nhanh mốc lưu Tập 7 (7/24)...",
     "[17:03:20] Đang xác minh nhanh mốc lưu Tập 8 (8/24)...",
     "[17:03:46] Đang xác minh nhanh mốc lưu Tập 9 (9/24)...",
     "[17:04:16] Đang xác minh nhanh mốc lưu Tập 10 (10/24)...",
@@ -84,7 +83,8 @@
     "[17:27:09] Đang đọc lời thoại & chụp khung hình Tập 14 (14/24)...",
     "[17:28:17] AI đang xem cảnh & viết lời kể 5–6 phút Tập 14 (14/24)...",
     "[17:28:51] Đang đọc giọng Ngọc Huyền cho Tập 14 (14/24)...",
-    "[17:29:33] Đã đọc 12/60 cụm lời cho Tập 14."
+    "[17:29:33] Đã đọc 12/60 cụm lời cho Tập 14.",
+    "[17:30:20] Đã đọc 24/60 cụm lời cho Tập 14."
   ],
   "error": "",
   "error_summary": "",
@@ -112,7 +112,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798367373.7,
+  "updated_ts": 1798367420.6,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52091355960:104",
