@@ -23,12 +23,12 @@
   "downloaded_eps": 3,
   "series_total_eps": 13,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 44,
   "avg_ep_sec": 1068.0,
   "eta_sec": 4422,
   "render_started_ts": 1798376537.5,
-  "message": "Đã dừng ở bước Cắt ghép dựng video do kết nối quá thời gian chờ.",
+  "message": "Đã dừng ở bước Cắt ghép dựng video do kết nối quá thời gian chờ. • Mốc lưu — Đã xác nhận lưu 1 tập hoàn chỉnh trên máy chủ.",
   "started_at": "19:53 27/12/2026",
   "updated_at": "20:49 27/12/2026",
   "logs": [
@@ -87,7 +87,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798379375.2,
+  "updated_ts": 1798379382.8,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:52111326759:105",
@@ -143,5 +143,8 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": true,
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
