@@ -20,7 +20,7 @@
     3
   ],
   "missing_eps": [],
-  "downloaded_eps": 3,
+  "downloaded_eps": 4,
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
@@ -28,11 +28,10 @@
   "avg_ep_sec": 973.1,
   "eta_sec": 8908,
   "render_started_ts": 1798409146.3,
-  "message": "Đang tải cuốn chiếu 3 tập (Tập 4–6) — đã có 0 tập từ mốc lưu...",
+  "message": "Đã tải xong tập 4 (212 MB) — nguồn sẵn sàng 4/12 tập.",
   "started_at": "04:59 28/12/2026",
   "updated_at": "05:59 28/12/2026",
   "logs": [
-    "[05:33:45] Đã khớp hình với lời 8/20 đoạn của Tập 2.",
     "[05:34:24] Đã khớp hình với lời 12/20 đoạn của Tập 2.",
     "[05:35:03] Đã khớp hình với lời 16/20 đoạn của Tập 2.",
     "[05:35:37] Đã khớp hình với lời 20/20 đoạn của Tập 2.",
@@ -71,7 +70,8 @@
     "[05:56:40] Đã xuất 132/140 cảnh Full HD 1080p của Tập 3.",
     "[05:56:55] Đã xuất 140 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
     "[05:57:26] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
-    "[05:59:13] Đang tải cuốn chiếu 3 tập (Tập 4–6) — đã có 0 tập từ mốc lưu..."
+    "[05:59:13] Đang tải cuốn chiếu 3 tập (Tập 4–6) — đã có 0 tập từ mốc lưu...",
+    "[05:59:47] Đã tải xong tập 4 (212 MB) — nguồn sẵn sàng 4/12 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -89,7 +89,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798412353.5,
+  "updated_ts": 1798412387.6,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
