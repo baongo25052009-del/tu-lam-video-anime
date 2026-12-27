@@ -39,12 +39,12 @@
   "downloaded_eps": 19,
   "series_total_eps": 26,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 66,
   "avg_ep_sec": 1094.6,
   "eta_sec": 8907,
   "render_started_ts": 1798365969.9,
-  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 17 — đã dựng 16/24 tập. Giờ sớm nhất có thể thử lại: 18:44:04 27/12/2026.",
+  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 17 — đã dựng 16/24 tập. Giờ sớm nhất có thể thử lại: 18:44:04 27/12/2026. • Mốc lưu — Đã xác nhận lưu 16 tập hoàn chỉnh trên máy chủ.",
   "started_at": "16:58 27/12/2026",
   "updated_at": "18:39 27/12/2026",
   "logs": [
@@ -118,7 +118,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798371551.5,
+  "updated_ts": 1798371587.9,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52091355960:104",
@@ -308,7 +308,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "draft_local_ready": true,
   "episode_metrics": [
     {
@@ -382,5 +382,8 @@
     22,
     23,
     24
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
