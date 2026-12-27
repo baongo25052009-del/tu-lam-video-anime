@@ -45,11 +45,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798407149.6,
-  "message": "Đã xuất 24/104 cảnh Full HD 1080p của Tập 20.",
+  "message": "Đã xuất 46/104 cảnh Full HD 1080p của Tập 20.",
   "started_at": "04:20 28/12/2026",
-  "updated_at": "04:43 28/12/2026",
+  "updated_at": "04:44 28/12/2026",
   "logs": [
-    "[04:21:18] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
     "[04:21:25] Đang tải cuốn chiếu 1 tập (Tập 20) — đã có 19 tập từ mốc lưu...",
     "[04:22:08] Đã tải xong tập 20 (1379 MB) — nguồn sẵn sàng 20/24 tập.",
     "[04:22:09] Đã sẵn sàng nguồn 20/24 tập (đã xong 19 tập từ mốc lưu).",
@@ -88,7 +87,8 @@
     "[04:42:55] Đã khớp hình với lời 18/18 đoạn của Tập 20.",
     "[04:43:06] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 20 (20/24)...",
     "[04:43:12] Đã xuất 1/104 cảnh Full HD 1080p của Tập 20.",
-    "[04:43:56] Đã xuất 24/104 cảnh Full HD 1080p của Tập 20."
+    "[04:43:56] Đã xuất 24/104 cảnh Full HD 1080p của Tập 20.",
+    "[04:44:37] Đã xuất 46/104 cảnh Full HD 1080p của Tập 20."
   ],
   "error": "",
   "error_summary": "",
@@ -122,7 +122,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798407836.7,
+  "updated_ts": 1798407877.8,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52173009000:110",
