@@ -45,9 +45,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798407149.6,
-  "message": "Đã khớp hình với lời 18/18 đoạn của Tập 20.",
+  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 20 (20/24)...",
   "started_at": "04:20 28/12/2026",
-  "updated_at": "04:42 28/12/2026",
+  "updated_at": "04:43 28/12/2026",
   "logs": [
     "[04:20:58] Đã giữ chỗ The Exiled Heavy Knight Knows How to Game the System (tập 1–24) — chế độ chỉ đăng riêng tư.",
     "[04:21:18] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -86,7 +86,8 @@
     "[04:40:51] Đã khớp hình với lời 8/18 đoạn của Tập 20.",
     "[04:41:45] Đã khớp hình với lời 12/18 đoạn của Tập 20.",
     "[04:42:32] Đã khớp hình với lời 16/18 đoạn của Tập 20.",
-    "[04:42:55] Đã khớp hình với lời 18/18 đoạn của Tập 20."
+    "[04:42:55] Đã khớp hình với lời 18/18 đoạn của Tập 20.",
+    "[04:43:06] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 20 (20/24)..."
   ],
   "error": "",
   "error_summary": "",
@@ -120,7 +121,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798407776.0,
+  "updated_ts": 1798407786.1,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52173009000:110",
