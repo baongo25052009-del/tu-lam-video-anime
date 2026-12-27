@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "downloading",
   "run_id": "52046833680",
   "run_attempt": "1",
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 8,
-  "completed_eps": 7,
+  "step": 1,
+  "step_name": "Tìm & tải phim về",
+  "current_ep": 9,
+  "completed_eps": 8,
   "verified_cached_eps": 1,
-  "newly_built_eps": 6,
+  "newly_built_eps": 7,
   "total_eps": 24,
   "selected_start": 1,
   "selected_end": 24,
@@ -30,14 +30,13 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 43,
-  "avg_ep_sec": 1128.4,
-  "eta_sec": 19334,
+  "avg_ep_sec": 1096.4,
+  "eta_sec": 17692,
   "render_started_ts": 1798340031.4,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
+  "message": "Đang tải cuốn chiếu 3 tập (Tập 9–11) — đã có 1 tập từ mốc lưu...",
   "started_at": "09:52 27/12/2026",
-  "updated_at": "12:14 27/12/2026",
+  "updated_at": "12:16 27/12/2026",
   "logs": [
-    "[11:48:09] Đã khớp hình với lời 4/21 đoạn của Tập 7.",
     "[11:49:02] Đã khớp hình với lời 8/21 đoạn của Tập 7.",
     "[11:49:39] Đã khớp hình với lời 12/21 đoạn của Tập 7.",
     "[11:50:18] Đã khớp hình với lời 16/21 đoạn của Tập 7.",
@@ -76,7 +75,8 @@
     "[12:13:19] Đã xuất 94/123 cảnh Full HD 1080p của Tập 8.",
     "[12:13:59] Đã xuất 120/123 cảnh Full HD 1080p của Tập 8.",
     "[12:14:06] Đã xuất 123 cảnh Tập 8. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[12:14:44] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8..."
+    "[12:14:44] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
+    "[12:16:42] Đang tải cuốn chiếu 3 tập (Tập 9–11) — đã có 1 tập từ mốc lưu..."
   ],
   "error": "",
   "error_summary": "",
@@ -93,12 +93,13 @@
     4,
     5,
     6,
-    7
+    7,
+    8
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798348484.9,
+  "updated_ts": 1798348602.8,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52046833680:99",
@@ -113,7 +114,7 @@
     2
   ],
   "qa_summary": {
-    "checked_eps": 7,
+    "checked_eps": 8,
     "all_passed": true,
     "per_episode": [
       {
@@ -185,13 +186,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 8,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 7,
+    "asr_ran_eps": 8,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
