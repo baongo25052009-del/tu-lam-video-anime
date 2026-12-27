@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798335666.2,
-  "message": "Đã đọc 60/66 cụm lời cho Tập 1.",
+  "message": "Đã đọc 66/66 cụm lời cho Tập 1.",
   "started_at": "08:39 27/12/2026",
   "updated_at": "08:45 27/12/2026",
   "logs": [
@@ -40,7 +40,8 @@
     "[08:42:51] Đã đọc 24/66 cụm lời cho Tập 1.",
     "[08:43:42] Đã đọc 36/66 cụm lời cho Tập 1.",
     "[08:44:39] Đã đọc 48/66 cụm lời cho Tập 1.",
-    "[08:45:11] Đã đọc 60/66 cụm lời cho Tập 1."
+    "[08:45:11] Đã đọc 60/66 cụm lời cho Tập 1.",
+    "[08:45:39] Đã đọc 66/66 cụm lời cho Tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -54,7 +55,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798335911.0,
+  "updated_ts": 1798335939.8,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52039183061:94",
