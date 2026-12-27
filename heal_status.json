@@ -3,8 +3,8 @@
   "health_score": 100,
   "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "20:50 27/12/2026",
-  "checked_ts": 1798379398.5,
+  "checked_at": "23:53 27/12/2026",
+  "checked_ts": 1798390391.5,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -15,9 +15,7 @@
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {
-    "overloaded_503": 1
-  },
+  "llm_error_breakdown": {},
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
@@ -35,14 +33,12 @@
     "gemini#s2": {
       "slot": "gemini#s2",
       "key_fp": "63bbcd42",
-      "state": "overloaded",
+      "state": "available",
       "models": {
         "gemini:gemini-3.5-flash-lite#s2": {
-          "state": "overloaded",
-          "error_code": "overloaded_503",
-          "http_code": 503,
-          "reason_code": "UNAVAILABLE",
-          "retry_at_vn": "20:51:02 27/12/2026",
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
           "source": "live_probe"
         }
       }
@@ -82,11 +78,9 @@
       "source": "live_probe"
     },
     "gemini:gemini-3.5-flash-lite#s2": {
-      "state": "overloaded",
-      "error_code": "overloaded_503",
-      "http_code": 503,
-      "reason_code": "UNAVAILABLE",
-      "retry_at_vn": "20:51:02 27/12/2026",
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
       "source": "live_probe"
     },
     "gemini:gemini-3.5-flash-lite#k2": {
@@ -160,17 +154,17 @@
     "s2": {
       "available": true,
       "state": "available",
-      "slot": "gemini#k2",
-      "key_fp": "691e6efa",
-      "dedicated": false,
+      "slot": "gemini#s2",
+      "key_fp": "63bbcd42",
+      "dedicated": true,
       "dedicated_configured": true
     }
   },
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 20:50 27/12/2026",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3). · Khe khác cần chú ý: gemini:gemini-3.5-flash-lite#s2: HTTP 503 (UNAVAILABLE)",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 23:53 27/12/2026",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3, gemini#s2).",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -180,7 +174,7 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "52091355960",
+      "last_run_id": "52118210229",
       "error_class": "storyboard_short",
       "error_summary": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
       "ghost_unlocked": false,
@@ -188,24 +182,24 @@
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 20:50 27/12/2026",
-      "retries_used": 5,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 23:53 27/12/2026",
+      "retries_used": 4,
       "retries_max": 16,
       "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#k1",
       "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52091355960",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52118210229",
       "anime": "The Exiled Heavy Knight Knows How to Game the System",
-      "percent": 66,
-      "completed_eps": 16,
+      "percent": 75,
+      "completed_eps": 19,
       "checkpoint_kind": "episodes",
-      "run_id": "52091355960",
+      "run_id": "52118210229",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
       "qa_summary": {
-        "checked_eps": 16,
+        "checked_eps": 19,
         "all_passed": true,
         "per_episode": [
           {
@@ -367,13 +361,43 @@
             "vision_state": "passed",
             "asr_status": "passed",
             "narration_passed": true
+          },
+          {
+            "ep": 17,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
+          },
+          {
+            "ep": 18,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "issues",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "issues",
+            "narration_passed": true
+          },
+          {
+            "ep": 19,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
           }
         ],
         "audio_state": "issues",
         "visual_state": "passed",
         "vision_state": "passed",
         "asr_ran": true,
-        "asr_ran_eps": 16,
+        "asr_ran_eps": 19,
         "asr_status": "issues",
         "narration_passed": true,
         "last_error": ""
@@ -387,7 +411,7 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "failure",
-      "last_run_id": "52111326759",
+      "last_run_id": "52118214819",
       "error_class": "timeout",
       "error_summary": "Chạm ngưỡng thời gian hoặc lỗi mạng tạm thời",
       "ghost_unlocked": false,
@@ -395,19 +419,19 @@
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 20:50 27/12/2026",
-      "retries_used": 1,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 23:53 27/12/2026",
+      "retries_used": 2,
       "retries_max": 2,
-      "retries_exhausted": false,
+      "retries_exhausted": true,
       "llm_state": "available",
-      "llm_slot": "gemini#k2",
-      "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52111326759",
+      "llm_slot": "gemini#s2",
+      "llm_dedicated": true,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52118214819",
       "anime": "Chitose Is in the Ramune Bottle",
       "percent": 44,
       "completed_eps": 1,
       "checkpoint_kind": "episodes",
-      "run_id": "52111326759",
+      "run_id": "52118214819",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
@@ -437,9 +461,7 @@
       }
     }
   },
-  "recommendations": [
-    "Khóa riêng Máy 2 (gemini#s2) đang tạm overloaded — đang dùng dự phòng gemini#k2 và tự hồi phục."
-  ],
+  "recommendations": [],
   "active_leases": [],
   "roles": {
     "coordinator": {
@@ -468,41 +490,11 @@
     }
   },
   "actions_taken": [
-    "Đã tự kích hoạt chạy tiếp 'The Exiled Heavy Knight Knows How to Game the System' (tập 1–24, chế độ private, resume=true) trên Máy chủ 1 (ARM64) (lần 5/16).",
-    "Đã tự kích hoạt chạy tiếp 'Chitose Is in the Ramune Bottle' (tập 9–13, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 1/2).",
-    "Đã dọn 3 bản lưu mốc cũ đã bị thay thế (giải phóng 3375.5 MB dung lượng cache)."
+    "Đã tự kích hoạt chạy tiếp 'The Exiled Heavy Knight Knows How to Game the System' (tập 1–24, chế độ private, resume=true) trên Máy chủ 1 (ARM64) (lần 4/16).",
+    "Đã tự kích hoạt chạy tiếp 'Chitose Is in the Ramune Bottle' (tập 9–13, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 2/2).",
+    "Đã dọn 3 bản lưu mốc cũ đã bị thay thế (giải phóng 4348.6 MB dung lượng cache)."
   ],
   "audit_log": [
-    {
-      "ts": 1798219698.9,
-      "at": "00:28 26/12/2026",
-      "role": "coordinator",
-      "server": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "run_id": "51816431193",
-      "error_class": "waiting_llm",
-      "root_cause": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
-      "action": "auto_retry_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
-    {
-      "ts": 1798224884.7,
-      "at": "01:54 26/12/2026",
-      "role": "coordinator",
-      "server": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "run_id": "51821945750",
-      "error_class": "waiting_llm",
-      "root_cause": "Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi",
-      "action": "auto_retry_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
     {
       "ts": 1798226409.0,
       "at": "02:20 26/12/2026",
@@ -877,50 +869,48 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798390391.5,
+      "at": "23:53 27/12/2026",
+      "role": "coordinator",
+      "server": "s1",
+      "anime": "The Exiled Heavy Knight Knows How to Game the System",
+      "run_id": "52118210229",
+      "error_class": "waiting_llm",
+      "root_cause": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
+    },
+    {
+      "ts": 1798390391.5,
+      "at": "23:53 27/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "Chitose Is in the Ramune Bottle",
+      "run_id": "52118214819",
+      "error_class": "timeout",
+      "root_cause": "Chạm ngưỡng thời gian hoặc lỗi mạng tạm thời",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {
     "chitose is in the ramune bottle": [
-      1798379388.0
+      1798379388.0,
+      1798380407.0
     ]
   },
   "failure_counts_24h": {
-    "chitose is in the ramune bottle": 1
+    "chitose is in the ramune bottle": 2
   },
   "retry_ledger": [
-    {
-      "server": "s1",
-      "anime": "GNOSIA",
-      "run_id": "51792953220",
-      "completed_eps": 9,
-      "ts": 1798211696.8,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "22:14 25/12/2026"
-    },
-    {
-      "server": "s1",
-      "anime": "GNOSIA",
-      "run_id": "51805486836",
-      "completed_eps": 9,
-      "ts": 1798213888.3,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "22:51 25/12/2026"
-    },
-    {
-      "server": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "run_id": "51804837504",
-      "completed_eps": 11,
-      "ts": 1798213888.3,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "22:51 25/12/2026"
-    },
     {
       "server": "s2",
       "anime": "Super Psychic Policeman Chojo",
@@ -1217,6 +1207,28 @@
       "publish_mode": "private",
       "resume": true,
       "at": "20:50 27/12/2026"
+    },
+    {
+      "server": "s1",
+      "anime": "The Exiled Heavy Knight Knows How to Game the System",
+      "run_id": "52118210229",
+      "completed_eps": 19,
+      "ts": 1798390391.5,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "23:53 27/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "Chitose Is in the Ramune Bottle",
+      "run_id": "52118214819",
+      "completed_eps": 1,
+      "ts": 1798390391.5,
+      "reason": "timeout",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "23:53 27/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -1240,6 +1252,7 @@
     "s1:52068124513",
     "s1:52069124271",
     "s1:52091355960",
+    "s1:52118210229",
     "s2:51109464039",
     "s2:51121032995",
     "s2:51190812755",
@@ -1266,7 +1279,8 @@
     "s2:52039186023",
     "s2:52043027037",
     "s2:52046837416",
-    "s2:52111326759"
+    "s2:52111326759",
+    "s2:52118214819"
   ],
   "seen_failed_run_ids": [
     "50092966206",
@@ -1288,6 +1302,7 @@
     "51764628754",
     "51769142315",
     "51792500510",
-    "52111326759"
+    "52111326759",
+    "52118214819"
   ]
 }
