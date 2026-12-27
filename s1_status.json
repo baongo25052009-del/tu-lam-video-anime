@@ -41,11 +41,10 @@
   "avg_ep_sec": 1094.6,
   "eta_sec": 12190,
   "render_started_ts": 1798365969.9,
-  "message": "Đang tự sửa khung lỗi Vision QA tập 14 (vòng 1/3, cụm 17.2) và dựng lại Full HD 1080p...",
+  "message": "Đang dựng lại tập 14 sau sửa Vision QA (vòng 1/3): 1/136 cảnh.",
   "started_at": "16:58 27/12/2026",
   "updated_at": "17:44 27/12/2026",
   "logs": [
-    "[17:19:26] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 13 (13/24)...",
     "[17:19:39] Đã xuất 1/114 cảnh Full HD 1080p của Tập 13.",
     "[17:20:20] Đã xuất 19/114 cảnh Full HD 1080p của Tập 13.",
     "[17:21:01] Đã xuất 39/114 cảnh Full HD 1080p của Tập 13.",
@@ -84,7 +83,8 @@
     "[17:43:44] Đã xuất 131/138 cảnh Full HD 1080p của Tập 14.",
     "[17:43:57] Đã xuất 138 cảnh Tập 14. Đang ghép tiếng và đối chiếu hình gốc.",
     "[17:44:36] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 14...",
-    "[17:44:49] Đang tự sửa khung lỗi Vision QA tập 14 (vòng 1/3, cụm 17.2) và dựng lại Full HD 1080p..."
+    "[17:44:49] Đang tự sửa khung lỗi Vision QA tập 14 (vòng 1/3, cụm 17.2) và dựng lại Full HD 1080p...",
+    "[17:44:57] Đang dựng lại tập 14 sau sửa Vision QA (vòng 1/3): 1/136 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -112,7 +112,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798368289.4,
+  "updated_ts": 1798368297.8,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52091355960:104",
