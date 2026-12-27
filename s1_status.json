@@ -33,11 +33,10 @@
   "avg_ep_sec": 1128.4,
   "eta_sec": 19334,
   "render_started_ts": 1798340031.4,
-  "message": "Đã khớp hình với lời 12/24 đoạn của Tập 8.",
+  "message": "Đã khớp hình với lời 16/24 đoạn của Tập 8.",
   "started_at": "09:52 27/12/2026",
   "updated_at": "12:08 27/12/2026",
   "logs": [
-    "[11:34:18] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6...",
     "[11:36:43] Đang đọc lời thoại & chụp khung hình Tập 7 (7/24)...",
     "[11:37:53] AI đang xem cảnh & viết lời kể 5–6 phút Tập 7 (7/24)...",
     "[11:38:22] Gemini đang quá tải (503). Chờ 47 giây rồi thử lại một lần trên cùng model.",
@@ -76,7 +75,8 @@
     "[12:03:51] Đang dò chuyển cảnh và chia hình cho 24 đoạn lời.",
     "[12:07:00] Đã khớp hình với lời 4/24 đoạn của Tập 8.",
     "[12:07:38] Đã khớp hình với lời 8/24 đoạn của Tập 8.",
-    "[12:08:25] Đã khớp hình với lời 12/24 đoạn của Tập 8."
+    "[12:08:25] Đã khớp hình với lời 12/24 đoạn của Tập 8.",
+    "[12:08:58] Đã khớp hình với lời 16/24 đoạn của Tập 8."
   ],
   "error": "",
   "error_summary": "",
@@ -98,7 +98,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798348105.4,
+  "updated_ts": 1798348138.6,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52046833680:99",
