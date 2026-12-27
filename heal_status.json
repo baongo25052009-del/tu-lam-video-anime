@@ -1,10 +1,10 @@
 {
-  "health": "degraded",
+  "health": "healthy",
   "health_score": 100,
-  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
+  "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "06:28 27/12/2026",
-  "checked_ts": 1798327669.7,
+  "checked_at": "08:31 27/12/2026",
+  "checked_ts": 1798335103.5,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -15,31 +15,35 @@
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {},
+  "llm_error_breakdown": {
+    "quota_rpm_429": 2
+  },
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "available",
+      "state": "quota_exhausted",
       "models": {
         "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
-          "source": "live_probe"
+          "state": "quota_exhausted",
+          "error_code": "quota_rpm_429",
+          "http_code": 429,
+          "retry_at_vn": "08:31:59 27/12/2026",
+          "source": "shared_cooldown"
         }
       }
     },
     "gemini#s2": {
       "slot": "gemini#s2",
       "key_fp": "63bbcd42",
-      "state": "available",
+      "state": "quota_exhausted",
       "models": {
         "gemini:gemini-3.5-flash-lite#s2": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
-          "source": "live_probe"
+          "state": "quota_exhausted",
+          "error_code": "quota_rpm_429",
+          "http_code": 429,
+          "retry_at_vn": "08:31:26 27/12/2026",
+          "source": "shared_cooldown"
         }
       }
     },
@@ -72,16 +76,18 @@
   },
   "llm_model_states": {
     "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
-      "source": "live_probe"
+      "state": "quota_exhausted",
+      "error_code": "quota_rpm_429",
+      "http_code": 429,
+      "retry_at_vn": "08:31:59 27/12/2026",
+      "source": "shared_cooldown"
     },
     "gemini:gemini-3.5-flash-lite#s2": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
-      "source": "live_probe"
+      "state": "quota_exhausted",
+      "error_code": "quota_rpm_429",
+      "http_code": 429,
+      "retry_at_vn": "08:31:26 27/12/2026",
+      "source": "shared_cooldown"
     },
     "gemini:gemini-3.5-flash-lite#k2": {
       "state": "available",
@@ -146,40 +152,40 @@
     "s1": {
       "available": true,
       "state": "available",
-      "slot": "gemini#k1",
-      "key_fp": "525634a0",
+      "slot": "gemini#k2",
+      "key_fp": "691e6efa",
       "dedicated": false,
       "dedicated_configured": false
     },
     "s2": {
       "available": true,
       "state": "available",
-      "slot": "gemini#s2",
-      "key_fp": "63bbcd42",
-      "dedicated": true,
+      "slot": "gemini#k2",
+      "key_fp": "691e6efa",
+      "dedicated": false,
       "dedicated_configured": true
     }
   },
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3, gemini#s2).",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 08:31 27/12/2026",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k2, gemini#k3).",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "done",
+      "status": "running",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 0,
-      "last_conclusion": "success",
-      "last_run_id": "51924037090",
+      "active_runs": 1,
+      "last_conclusion": "in_progress",
+      "last_run_id": "52037540930",
       "error_class": "none",
       "error_summary": "Không có lỗi",
       "ghost_unlocked": false,
       "auto_retried": false,
-      "cache_verified": true,
+      "cache_verified": false,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
       "scheduled_retry_at_vn": "",
@@ -187,241 +193,17 @@
       "retries_max": 2,
       "retries_exhausted": false,
       "llm_state": "available",
-      "llm_slot": "gemini#k1",
+      "llm_slot": "gemini#k2",
       "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/51924037090",
-      "anime": "GNOSIA",
-      "percent": 100,
-      "completed_eps": 21,
-      "checkpoint_kind": "episodes",
-      "run_id": "51924037090",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52037540930",
+      "anime": "The Exiled Heavy Knight Knows How to Game the System",
+      "percent": 21,
+      "completed_eps": 0,
+      "checkpoint_kind": "none",
+      "run_id": "52037540930",
       "dismissed_run_id": "",
       "source_mode": "search",
-      "publish_mode": "private",
-      "qa_summary": {
-        "checked_eps": 21,
-        "all_passed": true,
-        "per_episode": [
-          {
-            "ep": 1,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 2,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 3,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 4,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 5,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 6,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 7,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 8,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 9,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 10,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 11,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
-          },
-          {
-            "ep": 12,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 13,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 14,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 15,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 16,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
-          },
-          {
-            "ep": 17,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 18,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 19,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 20,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
-          },
-          {
-            "ep": 21,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          }
-        ],
-        "audio_state": "issues",
-        "visual_state": "passed",
-        "vision_state": "passed",
-        "asr_ran": true,
-        "asr_ran_eps": 21,
-        "asr_status": "issues",
-        "narration_passed": true,
-        "last_error": ""
-      }
+      "publish_mode": "private"
     },
     "s2": {
       "label": "Máy chủ 2 (x64)",
@@ -431,136 +213,67 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "52011718075",
-      "error_class": "unknown",
-      "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
+      "last_run_id": "52037664868",
+      "error_class": "llm_429",
+      "error_summary": "Hết hạn mức AI tạm thời (429)",
       "ghost_unlocked": false,
-      "auto_retried": false,
-      "cache_verified": true,
+      "auto_retried": true,
+      "cache_verified": false,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 4,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 08:31 27/12/2026",
+      "retries_used": 1,
       "retries_max": 16,
-      "retries_exhausted": true,
+      "retries_exhausted": false,
       "llm_state": "available",
-      "llm_slot": "gemini#s2",
-      "llm_dedicated": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52011718075",
-      "anime": "Super Psychic Policeman Chojo",
-      "percent": 62,
-      "completed_eps": 7,
-      "checkpoint_kind": "episodes",
-      "run_id": "51998787570",
+      "llm_slot": "gemini#k2",
+      "llm_dedicated": false,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52037664868",
+      "anime": "Fool Night",
+      "percent": 22,
+      "completed_eps": 0,
+      "checkpoint_kind": "draft_only",
+      "run_id": "52037664868",
       "dismissed_run_id": "",
       "source_mode": "search",
-      "publish_mode": "private",
-      "qa_summary": {
-        "checked_eps": 7,
-        "all_passed": true,
-        "per_episode": [
-          {
-            "ep": 1,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
-          },
-          {
-            "ep": 2,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
-          },
-          {
-            "ep": 3,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 4,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
-          },
-          {
-            "ep": 5,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 6,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 7,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          }
-        ],
-        "audio_state": "issues",
-        "visual_state": "passed",
-        "vision_state": "passed",
-        "asr_ran": true,
-        "asr_ran_eps": 7,
-        "asr_status": "issues",
-        "narration_passed": true,
-        "last_error": ""
-      }
+      "publish_mode": "private"
     }
   },
-  "recommendations": [],
-  "active_leases": [],
+  "recommendations": [
+    "Khóa riêng Máy 2 (gemini#s2) đang tạm quota_exhausted — đang dùng dự phòng gemini#k2 và tự hồi phục."
+  ],
+  "active_leases": [
+    {
+      "lease_id": "s1:52037540930:91",
+      "series_key": "anilist:180136",
+      "anime": "The Exiled Heavy Knight Knows How to Game the System",
+      "server_id": "s1",
+      "server": "s1",
+      "owner_run_id": "52037540930",
+      "run_id": "52037540930",
+      "ep_start": 1,
+      "ep_end": 24,
+      "expires_at": 1798337447.979
+    }
+  ],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 0,
+      "active_leases": 1,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
       "name": "Biên tập & QA khớp hình",
-      "status": "passed",
-      "summary": "Đã kiểm tra khớp hình đạt",
+      "status": "not_run",
+      "summary": "Chưa chạy QA hình ở lượt gần nhất",
       "rule": "Khớp từng câu với hình thực · Không lặp hình/OP-ED"
     },
     "audio_asr_qa": {
       "name": "QA giọng đọc & âm thanh độc lập",
-      "status": "alert",
+      "status": "not_run",
       "asr_ran": false,
-      "summary": "Phát hiện lỗi âm thanh / lời đọc",
+      "summary": "Chưa chạy QA âm thanh / ASR ở lượt gần nhất",
       "rule": "Kiểm tra im lặng, méo tiếng, mất câu cuối & so ASR thực"
     },
     "growth_analyst": {
@@ -570,7 +283,7 @@
     }
   },
   "actions_taken": [
-    "Đã dùng 4/16 lượt tự thử cho 'Super Psychic Policeman Chojo' trên Máy chủ 2 (x64) (hoặc chạm ngưỡng dừng khi chưa tăng số tập) — không tự chạy thêm."
+    "Đã tự kích hoạt chạy tiếp 'Fool Night' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 1/16)."
   ],
   "audit_log": [
     {
@@ -949,6 +662,21 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798335103.5,
+      "at": "08:31 27/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "Fool Night",
+      "run_id": "52037664868",
+      "error_class": "waiting_llm",
+      "root_cause": "Hết hạn mức AI tạm thời (429)",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {},
@@ -1214,6 +942,17 @@
       "publish_mode": "private",
       "resume": true,
       "at": "02:42 27/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "Fool Night",
+      "run_id": "52037664868",
+      "completed_eps": 0,
+      "ts": 1798335103.5,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "08:31 27/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -1251,7 +990,8 @@
     "s2:51948987138",
     "s2:51949082953",
     "s2:51954418352",
-    "s2:51969080152"
+    "s2:51969080152",
+    "s2:52037664868"
   ],
   "seen_failed_run_ids": [
     "50092966206",
