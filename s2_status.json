@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52177628295",
   "run_attempt": "1",
   "anime": "Blue Box Season 2",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 5,
   "completed_eps": 4,
   "verified_cached_eps": 0,
@@ -31,11 +31,10 @@
   "avg_ep_sec": 973.1,
   "eta_sec": 7935,
   "render_started_ts": 1798409146.3,
-  "message": "Đã xuất 107 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
   "started_at": "04:59 28/12/2026",
-  "updated_at": "06:31 28/12/2026",
+  "updated_at": "06:32 28/12/2026",
   "logs": [
-    "[06:05:01] Đã đọc 48/53 cụm lời cho Tập 4.",
     "[06:05:15] Đã đọc 53/53 cụm lời cho Tập 4.",
     "[06:05:25] Đang dò chuyển cảnh và chia hình cho 27 đoạn lời.",
     "[06:07:34] Đã khớp hình với lời 4/27 đoạn của Tập 4.",
@@ -74,7 +73,8 @@
     "[06:29:38] Đã xuất 39/107 cảnh Full HD 1080p của Tập 5.",
     "[06:30:19] Đã xuất 62/107 cảnh Full HD 1080p của Tập 5.",
     "[06:31:01] Đã xuất 87/107 cảnh Full HD 1080p của Tập 5.",
-    "[06:31:33] Đã xuất 107 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc."
+    "[06:31:33] Đã xuất 107 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[06:32:01] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5..."
   ],
   "error": "",
   "error_summary": "",
@@ -93,7 +93,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798414293.6,
+  "updated_ts": 1798414322.0,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
@@ -159,6 +159,20 @@
         "gemini:gemini-3.5-flash-lite#s2": 16,
         "gemini:gemini-3.5-flash-lite#k1": 6,
         "gemini:gemini-3.5-flash-lite#k2": 1
+      }
+    },
+    {
+      "ep": 5,
+      "api_calls": 32,
+      "api_successes": 30,
+      "api_failures": 2,
+      "prompt_chars": 250085,
+      "image_count": 82,
+      "image_bytes": 19800857,
+      "response_chars": 69264,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 25,
+        "gemini:gemini-3.5-flash-lite#k1": 5
       }
     }
   ],
