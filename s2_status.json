@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52053273689",
   "run_attempt": "1",
   "anime": "Fool Night",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 3,
   "completed_eps": 2,
   "verified_cached_eps": 1,
@@ -30,11 +30,10 @@
   "avg_ep_sec": 693.5,
   "eta_sec": 7085,
   "render_started_ts": 1798343765.5,
-  "message": "Đã xuất 104 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
   "started_at": "10:55 27/12/2026",
   "updated_at": "11:27 27/12/2026",
   "logs": [
-    "[11:00:20] Đã khớp hình với lời 8/32 đoạn của Tập 2.",
     "[11:00:51] Đã khớp hình với lời 12/32 đoạn của Tập 2.",
     "[11:01:48] Đã khớp hình với lời 16/32 đoạn của Tập 2.",
     "[11:02:40] Đã khớp hình với lời 20/32 đoạn của Tập 2.",
@@ -73,7 +72,8 @@
     "[11:25:30] Đã xuất 1/104 cảnh Full HD 1080p của Tập 3.",
     "[11:26:11] Đã xuất 35/104 cảnh Full HD 1080p của Tập 3.",
     "[11:26:51] Đã xuất 70/104 cảnh Full HD 1080p của Tập 3.",
-    "[11:27:31] Đã xuất 104 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc."
+    "[11:27:31] Đã xuất 104 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[11:27:59] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3..."
   ],
   "error": "",
   "error_summary": "",
@@ -90,7 +90,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798345651.1,
+  "updated_ts": 1798345679.7,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52053273689:100",
@@ -155,6 +155,21 @@
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#k1": 11,
         "gemini:gemini-3.5-flash-lite#s2": 23
+      }
+    },
+    {
+      "ep": 3,
+      "api_calls": 32,
+      "api_successes": 29,
+      "api_failures": 3,
+      "prompt_chars": 954693,
+      "image_count": 81,
+      "image_bytes": 16414890,
+      "response_chars": 61585,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 24,
+        "gemini:gemini-3.5-flash-lite#k1": 4,
+        "gemini:gemini-3.5-flash-lite#k2": 1
       }
     }
   ]
