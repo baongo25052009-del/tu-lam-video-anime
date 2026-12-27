@@ -40,7 +40,7 @@
     23
   ],
   "missing_eps": [],
-  "downloaded_eps": 23,
+  "downloaded_eps": 24,
   "series_total_eps": 26,
   "publish_mode": "private",
   "resumable": false,
@@ -48,11 +48,10 @@
   "avg_ep_sec": 1063.9,
   "eta_sec": 1214,
   "render_started_ts": 1798407149.6,
-  "message": "Đang tải cuốn chiếu 1 tập (Tập 24) — đã có 19 tập từ mốc lưu...",
+  "message": "Đã tải xong tập 24 (1379 MB) — nguồn sẵn sàng 24/24 tập.",
   "started_at": "04:20 28/12/2026",
-  "updated_at": "06:00 28/12/2026",
+  "updated_at": "06:01 28/12/2026",
   "logs": [
-    "[05:21:41] Đã khớp hình với lời 29/29 đoạn của Tập 22.",
     "[05:21:53] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 22 (22/24)...",
     "[05:21:57] Đã xuất 1/126 cảnh Full HD 1080p của Tập 22.",
     "[05:22:40] Đã xuất 20/126 cảnh Full HD 1080p của Tập 22.",
@@ -91,7 +90,8 @@
     "[05:49:43] Đã xuất 131/146 cảnh Full HD 1080p của Tập 23.",
     "[05:50:15] Đã xuất 146 cảnh Tập 23. Đang ghép tiếng và đối chiếu hình gốc.",
     "[05:50:55] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 23...",
-    "[06:00:28] Đang tải cuốn chiếu 1 tập (Tập 24) — đã có 19 tập từ mốc lưu..."
+    "[06:00:28] Đang tải cuốn chiếu 1 tập (Tập 24) — đã có 19 tập từ mốc lưu...",
+    "[06:01:53] Đã tải xong tập 24 (1379 MB) — nguồn sẵn sàng 24/24 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -129,7 +129,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798412428.4,
+  "updated_ts": 1798412513.2,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52173009000:110",
