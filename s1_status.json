@@ -48,11 +48,10 @@
   "avg_ep_sec": 907.5,
   "eta_sec": 3780,
   "render_started_ts": 1798407149.6,
-  "message": "Đã khớp hình với lời 12/19 đoạn của Tập 21.",
+  "message": "Đã khớp hình với lời 16/19 đoạn của Tập 21.",
   "started_at": "04:20 28/12/2026",
-  "updated_at": "05:02 28/12/2026",
+  "updated_at": "05:03 28/12/2026",
   "logs": [
-    "[04:32:00] Đang xác minh nhanh mốc lưu Tập 19 (19/24)...",
     "[04:32:29] Đang đọc lời thoại & chụp khung hình Tập 20 (20/24)...",
     "[04:32:53] AI đang xem cảnh & viết lời kể 5–6 phút Tập 20 (20/24)...",
     "[04:33:25] Đang đọc giọng Ngọc Huyền cho Tập 20 (20/24)...",
@@ -91,7 +90,8 @@
     "[04:57:39] Đang dò chuyển cảnh và chia hình cho 19 đoạn lời.",
     "[05:00:36] Đã khớp hình với lời 4/19 đoạn của Tập 21.",
     "[05:01:32] Đã khớp hình với lời 8/19 đoạn của Tập 21.",
-    "[05:02:25] Đã khớp hình với lời 12/19 đoạn của Tập 21."
+    "[05:02:25] Đã khớp hình với lời 12/19 đoạn của Tập 21.",
+    "[05:03:20] Đã khớp hình với lời 16/19 đoạn của Tập 21."
   ],
   "error": "",
   "error_summary": "",
@@ -126,7 +126,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798408945.1,
+  "updated_ts": 1798409000.4,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52173009000:110",
