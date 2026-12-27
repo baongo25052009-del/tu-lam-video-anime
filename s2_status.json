@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52177628295",
   "run_attempt": "1",
   "anime": "Blue Box Season 2",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 0,
@@ -28,11 +28,10 @@
   "avg_ep_sec": 1046.0,
   "eta_sec": 11656,
   "render_started_ts": 1798409146.3,
-  "message": "Đã xuất 101 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
   "started_at": "04:59 28/12/2026",
   "updated_at": "05:39 28/12/2026",
   "logs": [
-    "[05:10:58] Đã đọc 60/69 cụm lời cho Tập 1.",
     "[05:11:25] Đã đọc 69/69 cụm lời cho Tập 1.",
     "[05:11:37] Đang dò chuyển cảnh và chia hình cho 24 đoạn lời.",
     "[05:14:02] Đã khớp hình với lời 4/24 đoạn của Tập 1.",
@@ -71,7 +70,8 @@
     "[05:37:58] Đã xuất 60/101 cảnh Full HD 1080p của Tập 2.",
     "[05:38:39] Đã xuất 82/101 cảnh Full HD 1080p của Tập 2.",
     "[05:39:21] Đã xuất 99/101 cảnh Full HD 1080p của Tập 2.",
-    "[05:39:24] Đã xuất 101 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc."
+    "[05:39:24] Đã xuất 101 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[05:39:54] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2..."
   ],
   "error": "",
   "error_summary": "",
@@ -87,7 +87,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798411164.4,
+  "updated_ts": 1798411194.9,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
@@ -112,6 +112,19 @@
       "response_chars": 57894,
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#s2": 21
+      }
+    },
+    {
+      "ep": 2,
+      "api_calls": 22,
+      "api_successes": 22,
+      "api_failures": 0,
+      "prompt_chars": 224406,
+      "image_count": 70,
+      "image_bytes": 18015861,
+      "response_chars": 60527,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 22
       }
     }
   ],
