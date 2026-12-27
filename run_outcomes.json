@@ -1,7 +1,30 @@
 {
   "version": 1,
-  "updated_at": "12:39 27/12/2026",
+  "updated_at": "12:53 27/12/2026",
   "runs": {
+    "52046833680:1": {
+      "run_id": "52046833680",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "The Exiled Heavy Knight Knows How to Game the System",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) · sớm nhất 12:58:08 27/12/2026",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "total_eps": 24,
+      "updated_at_vn": "12:53 27/12/2026",
+      "updated_ts": 1798350793.8,
+      "checkpoint_verified": false
+    },
     "52059600963:1": {
       "run_id": "52059600963",
       "run_attempt": "1",
@@ -1527,21 +1550,6 @@
       "updated_ts": 1798007917.1,
       "checkpoint_verified": true,
       "artifact_verified": false
-    },
-    "51257954149:1": {
-      "run_id": "51257954149",
-      "run_attempt": "1",
-      "server_id": "s1",
-      "anime": "GNOSIA",
-      "publish_mode": "private",
-      "outcome": "error",
-      "summary": "Đã dừng ở bước Tự kiểm tra lại video do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
-      "done_eps": [],
-      "total_eps": 21,
-      "updated_at_vn": "13:09 23/12/2026",
-      "updated_ts": 1798006140.1,
-      "artifact_verified": false,
-      "checkpoint_verified": false
     }
   }
 }
