@@ -37,11 +37,10 @@
   "avg_ep_sec": 1269.6,
   "eta_sec": 17925,
   "render_started_ts": 1798353410.5,
-  "message": "Đã đọc 132/141 cụm lời cho Tập 11.",
+  "message": "Đã đọc 141/141 cụm lời cho Tập 11.",
   "started_at": "13:32 27/12/2026",
-  "updated_at": "14:32 27/12/2026",
+  "updated_at": "14:33 27/12/2026",
   "logs": [
-    "[13:55:31] Đã tải xong tập 10 (1339 MB) — nguồn sẵn sàng 10/24 tập.",
     "[13:55:48] Đã tải xong tập 11 (1377 MB) — nguồn sẵn sàng 11/24 tập.",
     "[13:56:06] Đã tải xong tập 12 (1376 MB) — nguồn sẵn sàng 12/24 tập.",
     "[13:56:07] Đang đọc lời thoại & chụp khung hình Tập 10 (10/24)...",
@@ -80,7 +79,8 @@
     "[14:29:35] Đã đọc 96/141 cụm lời cho Tập 11.",
     "[14:30:54] Đã đọc 108/141 cụm lời cho Tập 11.",
     "[14:31:47] Đã đọc 120/141 cụm lời cho Tập 11.",
-    "[14:32:41] Đã đọc 132/141 cụm lời cho Tập 11."
+    "[14:32:41] Đã đọc 132/141 cụm lời cho Tập 11.",
+    "[14:33:26] Đã đọc 141/141 cụm lời cho Tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -105,7 +105,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798356761.6,
+  "updated_ts": 1798356806.6,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52069124271:103",
