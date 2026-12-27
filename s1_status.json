@@ -41,11 +41,10 @@
   "avg_ep_sec": 1378.2,
   "eta_sec": 13932,
   "render_started_ts": 1798365969.9,
-  "message": "Đã đọc 24/53 cụm lời cho Tập 15.",
+  "message": "Đã đọc 36/53 cụm lời cho Tập 15.",
   "started_at": "16:58 27/12/2026",
-  "updated_at": "18:02 27/12/2026",
+  "updated_at": "18:03 27/12/2026",
   "logs": [
-    "[17:26:18] Đang tải cuốn chiếu 3 tập (Tập 14–16) — đã có 12 tập từ mốc lưu...",
     "[17:26:51] Đã tải xong tập 14 (1380 MB) — nguồn sẵn sàng 14/24 tập.",
     "[17:27:04] Đã tải xong tập 16 (1381 MB) — nguồn sẵn sàng 15/24 tập.",
     "[17:27:08] Đã tải xong tập 15 (1378 MB) — nguồn sẵn sàng 16/24 tập.",
@@ -84,7 +83,8 @@
     "[18:00:00] AI đang xem cảnh & viết lời kể 5–6 phút Tập 15 (15/24)...",
     "[18:00:45] Đang đọc giọng Ngọc Huyền cho Tập 15 (15/24)...",
     "[18:01:35] Đã đọc 12/53 cụm lời cho Tập 15.",
-    "[18:02:27] Đã đọc 24/53 cụm lời cho Tập 15."
+    "[18:02:27] Đã đọc 24/53 cụm lời cho Tập 15.",
+    "[18:03:26] Đã đọc 36/53 cụm lời cho Tập 15."
   ],
   "error": "",
   "error_summary": "",
@@ -113,7 +113,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798369347.8,
+  "updated_ts": 1798369406.0,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52091355960:104",
