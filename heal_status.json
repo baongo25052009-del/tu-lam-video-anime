@@ -3,8 +3,8 @@
   "health_score": 100,
   "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "12:40 27/12/2026",
-  "checked_ts": 1798350002.3,
+  "checked_at": "13:30 27/12/2026",
+  "checked_ts": 1798353014.1,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -163,140 +163,46 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 13:30 27/12/2026",
   "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3, gemini#s2).",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "running",
+      "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
-      "last_run_id": "52046833680",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
+      "active_runs": 0,
+      "last_conclusion": "success",
+      "last_run_id": "52068124513",
+      "error_class": "storyboard_short",
+      "error_summary": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
       "ghost_unlocked": false,
-      "auto_retried": false,
+      "auto_retried": true,
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 3,
-      "retries_max": 2,
-      "retries_exhausted": true,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 13:30 27/12/2026",
+      "retries_used": 4,
+      "retries_max": 16,
+      "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#k1",
       "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52046833680",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52068124513",
       "anime": "The Exiled Heavy Knight Knows How to Game the System",
-      "percent": 45,
-      "completed_eps": 8,
-      "checkpoint_kind": "episodes",
-      "run_id": "52046833680",
+      "percent": 21,
+      "completed_eps": 0,
+      "checkpoint_kind": "draft_only",
+      "run_id": "52068124513",
       "dismissed_run_id": "",
       "source_mode": "search",
-      "publish_mode": "private",
-      "qa_summary": {
-        "checked_eps": 8,
-        "all_passed": true,
-        "per_episode": [
-          {
-            "ep": 1,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
-          },
-          {
-            "ep": 2,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 3,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 4,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 5,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 6,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 7,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 8,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          }
-        ],
-        "audio_state": "issues",
-        "visual_state": "passed",
-        "vision_state": "passed",
-        "asr_ran": true,
-        "asr_ran_eps": 8,
-        "asr_status": "issues",
-        "narration_passed": true,
-        "last_error": ""
-      }
+      "publish_mode": "private"
     },
     "s2": {
       "label": "Máy chủ 2 (x64)",
       "workflow": "auto_anime.yml",
-      "status": "done",
+      "status": "idle",
       "api_ok": true,
       "api_error": "",
       "active_runs": 0,
@@ -317,73 +223,36 @@
       "llm_slot": "gemini#s2",
       "llm_dedicated": true,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52059600963",
-      "anime": "Firefly Wedding",
-      "percent": 100,
-      "completed_eps": 1,
-      "checkpoint_kind": "episodes",
-      "run_id": "52059600963",
-      "dismissed_run_id": "",
+      "anime": "",
+      "percent": 0,
+      "completed_eps": 0,
+      "checkpoint_kind": "none",
+      "run_id": "",
+      "dismissed_run_id": "52059600963",
       "source_mode": "search",
-      "publish_mode": "private",
-      "qa_summary": {
-        "checked_eps": 1,
-        "all_passed": true,
-        "per_episode": [
-          {
-            "ep": 12,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          }
-        ],
-        "audio_state": "passed",
-        "visual_state": "passed",
-        "vision_state": "passed",
-        "asr_ran": true,
-        "asr_ran_eps": 1,
-        "asr_status": "passed",
-        "narration_passed": true,
-        "last_error": ""
-      }
+      "publish_mode": ""
     }
   },
   "recommendations": [],
-  "active_leases": [
-    {
-      "lease_id": "s1:52046833680:99",
-      "series_key": "anilist:180136",
-      "anime": "The Exiled Heavy Knight Knows How to Game the System",
-      "server_id": "s1",
-      "server": "s1",
-      "owner_run_id": "52046833680",
-      "run_id": "52046833680",
-      "ep_start": 1,
-      "ep_end": 24,
-      "expires_at": 1798352283.758
-    }
-  ],
+  "active_leases": [],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 1,
+      "active_leases": 0,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
       "name": "Biên tập & QA khớp hình",
-      "status": "passed",
-      "summary": "Đã kiểm tra khớp hình đạt",
+      "status": "not_run",
+      "summary": "Chưa chạy QA hình ở lượt gần nhất",
       "rule": "Khớp từng câu với hình thực · Không lặp hình/OP-ED"
     },
     "audio_asr_qa": {
       "name": "QA giọng đọc & âm thanh độc lập",
-      "status": "alert",
-      "asr_ran": true,
-      "summary": "Phát hiện lỗi âm thanh / lời đọc",
+      "status": "not_run",
+      "asr_ran": false,
+      "summary": "Chưa chạy QA âm thanh / ASR ở lượt gần nhất",
       "rule": "Kiểm tra im lặng, méo tiếng, mất câu cuối & so ASR thực"
     },
     "growth_analyst": {
@@ -393,7 +262,9 @@
     }
   },
   "actions_taken": [
-    "Đã dọn 2 bản lưu mốc cũ đã bị thay thế (giải phóng 107.3 MB dung lượng cache)."
+    "Đã tự kích hoạt chạy tiếp 'The Exiled Heavy Knight Knows How to Game the System' (tập 1–24, chế độ private, resume=true) trên Máy chủ 1 (ARM64) (lần 4/16).",
+    "Giữ nguyên trạng thái rảnh trên Máy chủ 2 (x64) (bộ dở cũ #52059600963 đã được chủ kênh xóa — không tự hồi sinh).",
+    "Đã dọn 4 bản lưu mốc cũ đã bị thay thế (giải phóng 770.5 MB dung lượng cache)."
   ],
   "audit_log": [
     {
@@ -770,21 +641,26 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798353014.1,
+      "at": "13:30 27/12/2026",
+      "role": "coordinator",
+      "server": "s1",
+      "anime": "The Exiled Heavy Knight Knows How to Game the System",
+      "run_id": "52068124513",
+      "error_class": "waiting_llm",
+      "root_cause": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {},
   "failure_counts_24h": {},
   "retry_ledger": [
-    {
-      "server": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "run_id": "51747361477",
-      "ts": 1798189397.0,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "16:03 25/12/2026"
-    },
     {
       "server": "s2",
       "anime": "Super Psychic Policeman Chojo",
@@ -1103,6 +979,17 @@
       "publish_mode": "private",
       "resume": true,
       "at": "10:53 27/12/2026"
+    },
+    {
+      "server": "s1",
+      "anime": "The Exiled Heavy Knight Knows How to Game the System",
+      "run_id": "52068124513",
+      "completed_eps": 0,
+      "ts": 1798353014.1,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "13:30 27/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -1123,6 +1010,7 @@
     "s1:52037540930",
     "s1:52039183061",
     "s1:52043023558",
+    "s1:52068124513",
     "s2:51109464039",
     "s2:51121032995",
     "s2:51190812755",
