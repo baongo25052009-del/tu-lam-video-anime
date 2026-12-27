@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798334749.0,
-  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 1 — đã dựng 0/24 tập. Giờ sớm nhất có thể thử lại: 08:38:22 27/12/2026.",
+  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 1 — đã dựng 0/24 tập. Giờ sớm nhất có thể thử lại: 08:38:22 27/12/2026. • Mốc lưu — Chỉ lưu bản nháp (0 tập hoàn chỉnh) trên máy chủ.",
   "started_at": "08:24 27/12/2026",
   "updated_at": "08:35 27/12/2026",
   "logs": [
@@ -63,7 +63,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798335330.9,
+  "updated_ts": 1798335338.5,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52037540930:91",
@@ -115,5 +115,8 @@
     22,
     23,
     24
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
