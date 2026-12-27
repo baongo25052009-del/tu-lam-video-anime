@@ -35,12 +35,12 @@
   "downloaded_eps": 15,
   "series_total_eps": 26,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 55,
   "avg_ep_sec": 1269.6,
   "eta_sec": 15385,
   "render_started_ts": 1798353410.5,
-  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 13 — đã dựng 12/24 tập. Giờ sớm nhất có thể thử lại: 15:43:13 27/12/2026.",
+  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 13 — đã dựng 12/24 tập. Giờ sớm nhất có thể thử lại: 15:43:13 27/12/2026. • Mốc lưu — Đã xác nhận lưu 12 tập hoàn chỉnh trên máy chủ.",
   "started_at": "13:32 27/12/2026",
   "updated_at": "15:38 27/12/2026",
   "logs": [
@@ -110,7 +110,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798360698.8,
+  "updated_ts": 1798360724.9,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52069124271:103",
@@ -260,7 +260,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "draft_local_ready": true,
   "episode_metrics": [
     {
@@ -342,5 +342,8 @@
     22,
     23,
     24
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
