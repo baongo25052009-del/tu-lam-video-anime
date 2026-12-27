@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 1051,
-  "next_fencing_token": 111,
-  "updated_at": "05:01:05 28/12/2026",
+  "version": 1052,
+  "next_fencing_token": 112,
+  "updated_at": "05:02:31 28/12/2026",
   "leases": [
     {
       "lease_id": "s1:52173009000:110",
@@ -37,6 +37,35 @@
       "heartbeat_at": 1798408865.812,
       "expires_at": 1798411565.812,
       "updated_at": "05:01:05 28/12/2026"
+    },
+    {
+      "lease_id": "s2:52177628295:111",
+      "series_key": "anilist:189123",
+      "anilist_id": 189123,
+      "anime": "Blue Box Season 2",
+      "aliases": [
+        "Blue Box Season 2",
+        "Ao no Hako Season 2",
+        "アオのハコ Season２",
+        "Ao no Hako 2nd Season",
+        "アオのハコ 第2期"
+      ],
+      "alias_keys": [
+        "blue_box::s2p1",
+        "ao_no_hako::s2p1",
+        "untitled::s2p1",
+        "2::s1p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 12,
+      "owner_run_id": "52177628295",
+      "server_id": "s2",
+      "source_mode": "search",
+      "fencing_token": 111,
+      "acquired_at": 1798408951.822,
+      "heartbeat_at": 1798408951.822,
+      "expires_at": 1798411651.822,
+      "updated_at": "05:02:31 28/12/2026"
     }
   ],
   "alias_registry": {
@@ -73,6 +102,10 @@
     "juukishi::s1p1": "anilist:180136",
     "kesatria_kelas_berat_tereinkarnasi_yang_diasingkan_jadi_tanpa_tanding_dengan_pengetahuan_gimnya::s1p1": "anilist:180136",
     "fool_night::s1p1": "anilist:213457",
-    "hotayome::s1p1": "anilist:205909"
+    "hotayome::s1p1": "anilist:205909",
+    "blue_box::s2p1": "anilist:189123",
+    "ao_no_hako::s2p1": "anilist:189123",
+    "untitled::s2p1": "anilist:189123",
+    "2::s1p1": "anilist:189123"
   }
 }
