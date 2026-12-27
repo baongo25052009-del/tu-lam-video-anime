@@ -24,11 +24,11 @@
   "series_total_eps": 13,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 30,
+  "percent": 31,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798376537.5,
-  "message": "Đã khớp hình với lời 20/22 đoạn của Tập 9.",
+  "message": "Đã khớp hình với lời 22/22 đoạn của Tập 9.",
   "started_at": "19:53 27/12/2026",
   "updated_at": "20:15 27/12/2026",
   "logs": [
@@ -52,7 +52,8 @@
     "[20:13:04] Đã khớp hình với lời 8/22 đoạn của Tập 9.",
     "[20:13:35] Đã khớp hình với lời 12/22 đoạn của Tập 9.",
     "[20:14:16] Đã khớp hình với lời 16/22 đoạn của Tập 9.",
-    "[20:15:13] Đã khớp hình với lời 20/22 đoạn của Tập 9."
+    "[20:15:13] Đã khớp hình với lời 20/22 đoạn của Tập 9.",
+    "[20:15:43] Đã khớp hình với lời 22/22 đoạn của Tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -66,7 +67,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798377314.0,
+  "updated_ts": 1798377343.1,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:52111326759:105",
