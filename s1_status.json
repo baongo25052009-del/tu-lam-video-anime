@@ -34,9 +34,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798353410.5,
-  "message": "Đã xuất 18/132 cảnh Full HD 1080p của Tập 9.",
+  "message": "Đã xuất 44/132 cảnh Full HD 1080p của Tập 9.",
   "started_at": "13:32 27/12/2026",
-  "updated_at": "13:43 27/12/2026",
+  "updated_at": "13:44 27/12/2026",
   "logs": [
     "[13:32:06] Đã giữ chỗ The Exiled Heavy Knight Knows How to Game the System (tập 1–24) — chế độ chỉ đăng riêng tư.",
     "[13:32:12] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -69,7 +69,8 @@
     "[13:42:34] Đã khớp hình với lời 31/31 đoạn của Tập 9.",
     "[13:42:45] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 9 (9/24)...",
     "[13:42:53] Đã xuất 1/132 cảnh Full HD 1080p của Tập 9.",
-    "[13:43:37] Đã xuất 18/132 cảnh Full HD 1080p của Tập 9."
+    "[13:43:37] Đã xuất 18/132 cảnh Full HD 1080p của Tập 9.",
+    "[13:44:18] Đã xuất 44/132 cảnh Full HD 1080p của Tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +93,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798353817.7,
+  "updated_ts": 1798353858.3,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52069124271:103",
