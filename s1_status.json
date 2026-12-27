@@ -36,11 +36,10 @@
   "avg_ep_sec": 1096.4,
   "eta_sec": 17692,
   "render_started_ts": 1798340031.4,
-  "message": "Đang dựng lại tập 9 sau sửa Vision QA (vòng 1/3): 1/131 cảnh.",
+  "message": "Đang dựng lại tập 9 sau sửa Vision QA (vòng 1/3): 131/131 cảnh.",
   "started_at": "09:52 27/12/2026",
-  "updated_at": "12:38 27/12/2026",
+  "updated_at": "12:42 27/12/2026",
   "logs": [
-    "[12:11:53] Đã xuất 48/123 cảnh Full HD 1080p của Tập 8.",
     "[12:12:35] Đã xuất 75/123 cảnh Full HD 1080p của Tập 8.",
     "[12:13:19] Đã xuất 94/123 cảnh Full HD 1080p của Tập 8.",
     "[12:13:59] Đã xuất 120/123 cảnh Full HD 1080p của Tập 8.",
@@ -79,7 +78,8 @@
     "[12:37:09] Đã xuất 132 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
     "[12:37:51] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9...",
     "[12:38:03] Đang tự sửa khung lỗi Vision QA tập 9 (vòng 1/3, cụm 12.1) và dựng lại Full HD 1080p...",
-    "[12:38:12] Đang dựng lại tập 9 sau sửa Vision QA (vòng 1/3): 1/131 cảnh."
+    "[12:38:12] Đang dựng lại tập 9 sau sửa Vision QA (vòng 1/3): 1/131 cảnh.",
+    "[12:42:13] Đang dựng lại tập 9 sau sửa Vision QA (vòng 1/3): 131/131 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -102,7 +102,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798349892.7,
+  "updated_ts": 1798350133.9,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52046833680:99",
