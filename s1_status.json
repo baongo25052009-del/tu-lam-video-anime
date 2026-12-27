@@ -36,11 +36,10 @@
   "avg_ep_sec": 1096.4,
   "eta_sec": 17692,
   "render_started_ts": 1798340031.4,
-  "message": "Đang tự sửa khung lỗi Vision QA tập 9 (vòng 3/3, cụm 12.1) và dựng lại Full HD 1080p...",
+  "message": "Đang dựng lại tập 9 sau sửa Vision QA (vòng 3/3): 1/132 cảnh.",
   "started_at": "09:52 27/12/2026",
   "updated_at": "12:48 27/12/2026",
   "logs": [
-    "[12:14:44] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
     "[12:16:42] Đang tải cuốn chiếu 3 tập (Tập 9–11) — đã có 1 tập từ mốc lưu...",
     "[12:17:20] Đã tải xong tập 10 (1339 MB) — nguồn sẵn sàng 9/24 tập.",
     "[12:17:35] Đã tải xong tập 9 (1378 MB) — nguồn sẵn sàng 10/24 tập.",
@@ -79,7 +78,8 @@
     "[12:43:06] Đang tự sửa khung lỗi Vision QA tập 9 (vòng 2/3, cụm 12.1) và dựng lại Full HD 1080p...",
     "[12:43:14] Đang dựng lại tập 9 sau sửa Vision QA (vòng 2/3): 1/131 cảnh.",
     "[12:47:14] Đang dựng lại tập 9 sau sửa Vision QA (vòng 2/3): 131/131 cảnh.",
-    "[12:48:07] Đang tự sửa khung lỗi Vision QA tập 9 (vòng 3/3, cụm 12.1) và dựng lại Full HD 1080p..."
+    "[12:48:07] Đang tự sửa khung lỗi Vision QA tập 9 (vòng 3/3, cụm 12.1) và dựng lại Full HD 1080p...",
+    "[12:48:16] Đang dựng lại tập 9 sau sửa Vision QA (vòng 3/3): 1/132 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -102,7 +102,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798350487.3,
+  "updated_ts": 1798350496.2,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52046833680:99",
