@@ -48,11 +48,10 @@
   "avg_ep_sec": 1036.1,
   "eta_sec": 3258,
   "render_started_ts": 1798407149.6,
-  "message": "Đã khớp hình với lời 8/29 đoạn của Tập 22.",
+  "message": "Đã khớp hình với lời 12/29 đoạn của Tập 22.",
   "started_at": "04:20 28/12/2026",
   "updated_at": "05:19 28/12/2026",
   "logs": [
-    "[04:46:48] Đã xuất 104 cảnh Tập 20. Đang ghép tiếng và đối chiếu hình gốc.",
     "[04:47:26] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 20...",
     "[04:49:29] Đang tải cuốn chiếu 3 tập (Tập 21–23) — đã có 19 tập từ mốc lưu...",
     "[04:50:23] Đã tải xong tập 21 (1376 MB) — nguồn sẵn sàng 21/24 tập.",
@@ -91,7 +90,8 @@
     "[05:15:53] Đã đọc 67/67 cụm lời cho Tập 22.",
     "[05:16:04] Đang dò chuyển cảnh và chia hình cho 29 đoạn lời.",
     "[05:18:22] Đã khớp hình với lời 4/29 đoạn của Tập 22.",
-    "[05:19:02] Đã khớp hình với lời 8/29 đoạn của Tập 22."
+    "[05:19:02] Đã khớp hình với lời 8/29 đoạn của Tập 22.",
+    "[05:19:31] Đã khớp hình với lời 12/29 đoạn của Tập 22."
   ],
   "error": "",
   "error_summary": "",
@@ -127,7 +127,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798409942.4,
+  "updated_ts": 1798409971.3,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52173009000:110",
