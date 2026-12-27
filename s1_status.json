@@ -30,11 +30,10 @@
   "avg_ep_sec": 944.2,
   "eta_sec": 19034,
   "render_started_ts": 1798340031.4,
-  "message": "Đã xuất 61/144 cảnh Full HD 1080p của Tập 5.",
+  "message": "Đã xuất 83/144 cảnh Full HD 1080p của Tập 5.",
   "started_at": "09:52 27/12/2026",
-  "updated_at": "11:08 27/12/2026",
+  "updated_at": "11:09 27/12/2026",
   "logs": [
-    "[10:39:52] Đã đọc 24/54 cụm lời cho Tập 4.",
     "[10:40:39] Đã đọc 36/54 cụm lời cho Tập 4.",
     "[10:41:34] Đã đọc 48/54 cụm lời cho Tập 4.",
     "[10:41:59] Đã đọc 54/54 cụm lời cho Tập 4.",
@@ -73,7 +72,8 @@
     "[11:06:49] Đã xuất 1/144 cảnh Full HD 1080p của Tập 5.",
     "[11:07:29] Đã xuất 20/144 cảnh Full HD 1080p của Tập 5.",
     "[11:08:11] Đã xuất 42/144 cảnh Full HD 1080p của Tập 5.",
-    "[11:08:53] Đã xuất 61/144 cảnh Full HD 1080p của Tập 5."
+    "[11:08:53] Đã xuất 61/144 cảnh Full HD 1080p của Tập 5.",
+    "[11:09:33] Đã xuất 83/144 cảnh Full HD 1080p của Tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +92,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798344533.3,
+  "updated_ts": 1798344574.0,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52046833680:99",
