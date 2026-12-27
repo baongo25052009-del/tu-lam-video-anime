@@ -41,11 +41,10 @@
   "avg_ep_sec": 1094.6,
   "eta_sec": 10001,
   "render_started_ts": 1798365969.9,
-  "message": "Đã khớp hình với lời 26/26 đoạn của Tập 16.",
+  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 16 (16/24)...",
   "started_at": "16:58 27/12/2026",
   "updated_at": "18:29 27/12/2026",
   "logs": [
-    "[17:49:20] Đang dựng lại tập 14 sau sửa Vision QA (vòng 1/3): 136/136 cảnh.",
     "[17:58:49] Đang đọc lời thoại & chụp khung hình Tập 15 (15/24)...",
     "[18:00:00] AI đang xem cảnh & viết lời kể 5–6 phút Tập 15 (15/24)...",
     "[18:00:45] Đang đọc giọng Ngọc Huyền cho Tập 15 (15/24)...",
@@ -84,7 +83,8 @@
     "[18:28:02] Đã khớp hình với lời 16/26 đoạn của Tập 16.",
     "[18:28:39] Đã khớp hình với lời 20/26 đoạn của Tập 16.",
     "[18:29:18] Đã khớp hình với lời 24/26 đoạn của Tập 16.",
-    "[18:29:38] Đã khớp hình với lời 26/26 đoạn của Tập 16."
+    "[18:29:38] Đã khớp hình với lời 26/26 đoạn của Tập 16.",
+    "[18:29:47] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 16 (16/24)..."
   ],
   "error": "",
   "error_summary": "",
@@ -114,7 +114,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798370978.1,
+  "updated_ts": 1798370987.8,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52091355960:104",
