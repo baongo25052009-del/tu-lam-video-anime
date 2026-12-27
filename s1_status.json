@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52039183061",
   "run_attempt": "1",
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798335666.2,
-  "message": "Đã xuất 155 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
   "started_at": "08:39 27/12/2026",
   "updated_at": "08:53 27/12/2026",
   "logs": [
@@ -56,7 +56,8 @@
     "[08:51:14] Đã xuất 80/155 cảnh Full HD 1080p của Tập 1.",
     "[08:51:57] Đã xuất 110/155 cảnh Full HD 1080p của Tập 1.",
     "[08:52:38] Đã xuất 139/155 cảnh Full HD 1080p của Tập 1.",
-    "[08:53:05] Đã xuất 155 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc."
+    "[08:53:05] Đã xuất 155 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[08:53:40] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1..."
   ],
   "error": "",
   "error_summary": "",
@@ -70,7 +71,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798336385.1,
+  "updated_ts": 1798336420.5,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52039183061:94",
@@ -84,5 +85,20 @@
   "restored_draft_eps": [
     1
   ],
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 1,
+      "api_calls": 12,
+      "api_successes": 12,
+      "api_failures": 0,
+      "prompt_chars": 66683,
+      "image_count": 31,
+      "image_bytes": 13720024,
+      "response_chars": 29153,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 12
+      }
+    }
+  ]
 }
