@@ -42,9 +42,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798380121.1,
-  "message": "Đã xuất 57/103 cảnh Full HD 1080p của Tập 17.",
+  "message": "Đã xuất 79/103 cảnh Full HD 1080p của Tập 17.",
   "started_at": "20:52 27/12/2026",
-  "updated_at": "21:14 27/12/2026",
+  "updated_at": "21:15 27/12/2026",
   "logs": [
     "[20:52:07] Đã giữ chỗ The Exiled Heavy Knight Knows How to Game the System (tập 1–24) — chế độ chỉ đăng riêng tư.",
     "[20:52:23] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -84,7 +84,8 @@
     "[21:12:10] Đã xuất 1/103 cảnh Full HD 1080p của Tập 17.",
     "[21:12:53] Đã xuất 15/103 cảnh Full HD 1080p của Tập 17.",
     "[21:13:41] Đã xuất 36/103 cảnh Full HD 1080p của Tập 17.",
-    "[21:14:21] Đã xuất 57/103 cảnh Full HD 1080p của Tập 17."
+    "[21:14:21] Đã xuất 57/103 cảnh Full HD 1080p của Tập 17.",
+    "[21:15:02] Đã xuất 79/103 cảnh Full HD 1080p của Tập 17."
   ],
   "error": "",
   "error_summary": "",
@@ -115,7 +116,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798380861.8,
+  "updated_ts": 1798380902.1,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52118210229:107",
