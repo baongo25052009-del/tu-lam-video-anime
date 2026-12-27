@@ -1,5 +1,5 @@
 {
-  "auto_pick_mode": false,
+  "auto_pick_mode": true,
   "auto_follow_new_eps": true,
   "auto_clean_full": true,
   "auto_upload": true,
