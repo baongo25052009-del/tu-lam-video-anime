@@ -36,11 +36,10 @@
   "avg_ep_sec": 1096.4,
   "eta_sec": 17692,
   "render_started_ts": 1798340031.4,
-  "message": "Đã khớp hình với lời 16/31 đoạn của Tập 9.",
+  "message": "Đã khớp hình với lời 20/31 đoạn của Tập 9.",
   "started_at": "09:52 27/12/2026",
   "updated_at": "12:29 27/12/2026",
   "logs": [
-    "[12:00:16] Đã đọc 12/61 cụm lời cho Tập 8.",
     "[12:00:51] Đã đọc 24/61 cụm lời cho Tập 8.",
     "[12:01:36] Đã đọc 36/61 cụm lời cho Tập 8.",
     "[12:02:37] Đã đọc 48/61 cụm lời cho Tập 8.",
@@ -79,7 +78,8 @@
     "[12:27:12] Đã khớp hình với lời 4/31 đoạn của Tập 9.",
     "[12:27:46] Đã khớp hình với lời 8/31 đoạn của Tập 9.",
     "[12:28:33] Đã khớp hình với lời 12/31 đoạn của Tập 9.",
-    "[12:29:09] Đã khớp hình với lời 16/31 đoạn của Tập 9."
+    "[12:29:09] Đã khớp hình với lời 16/31 đoạn của Tập 9.",
+    "[12:29:54] Đã khớp hình với lời 20/31 đoạn của Tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -102,7 +102,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798349349.8,
+  "updated_ts": 1798349394.5,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52046833680:99",
