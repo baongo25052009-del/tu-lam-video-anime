@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52173009000",
   "run_attempt": "1",
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 20,
   "completed_eps": 19,
   "verified_cached_eps": 19,
@@ -41,15 +41,14 @@
   "series_total_eps": 26,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 76,
+  "percent": 77,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798407149.6,
-  "message": "Đã xuất 104 cảnh Tập 20. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 20...",
   "started_at": "04:20 28/12/2026",
-  "updated_at": "04:46 28/12/2026",
+  "updated_at": "04:47 28/12/2026",
   "logs": [
-    "[04:22:50] Đang xác minh nhanh mốc lưu Tập 2 (2/24)...",
     "[04:23:20] Đang xác minh nhanh mốc lưu Tập 3 (3/24)...",
     "[04:23:50] Đang xác minh nhanh mốc lưu Tập 4 (4/24)...",
     "[04:24:21] Đang xác minh nhanh mốc lưu Tập 5 (5/24)...",
@@ -88,7 +87,8 @@
     "[04:45:23] Đã xuất 58/104 cảnh Full HD 1080p của Tập 20.",
     "[04:46:03] Đã xuất 81/104 cảnh Full HD 1080p của Tập 20.",
     "[04:46:43] Đã xuất 102/104 cảnh Full HD 1080p của Tập 20.",
-    "[04:46:48] Đã xuất 104 cảnh Tập 20. Đang ghép tiếng và đối chiếu hình gốc."
+    "[04:46:48] Đã xuất 104 cảnh Tập 20. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[04:47:26] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 20..."
   ],
   "error": "",
   "error_summary": "",
@@ -122,7 +122,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798408008.2,
+  "updated_ts": 1798408046.9,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52173009000:110",
@@ -343,5 +343,21 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 20,
+      "api_calls": 18,
+      "api_successes": 16,
+      "api_failures": 2,
+      "prompt_chars": 160644,
+      "image_count": 48,
+      "image_bytes": 20209052,
+      "response_chars": 44259,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 9,
+        "gemini:gemini-3.5-flash-lite#k2": 7
+      }
+    }
+  ]
 }
