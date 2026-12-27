@@ -6,7 +6,7 @@
   "anime": "Fool Night",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 4,
+  "current_ep": 5,
   "completed_eps": 2,
   "verified_cached_eps": 1,
   "newly_built_eps": 1,
@@ -19,7 +19,7 @@
     2
   ],
   "missing_eps": [],
-  "downloaded_eps": 4,
+  "downloaded_eps": 5,
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
@@ -27,7 +27,7 @@
   "avg_ep_sec": 693.5,
   "eta_sec": 7085,
   "render_started_ts": 1798343765.5,
-  "message": "Đã tải xong tập 4 (997 MB) — nguồn sẵn sàng 4/12 tập.",
+  "message": "Đã tải xong tập 5 (1009 MB) — nguồn sẵn sàng 5/12 tập.",
   "started_at": "10:55 27/12/2026",
   "updated_at": "11:13 27/12/2026",
   "logs": [
@@ -62,7 +62,8 @@
     "[11:07:30] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
     "[11:12:46] Đang tải cuốn chiếu 3 tập (Tập 3–5) — đã có 1 tập từ mốc lưu...",
     "[11:13:19] Đã tải xong tập 3 (1022 MB) — nguồn sẵn sàng 3/12 tập.",
-    "[11:13:22] Đã tải xong tập 4 (997 MB) — nguồn sẵn sàng 4/12 tập."
+    "[11:13:22] Đã tải xong tập 4 (997 MB) — nguồn sẵn sàng 4/12 tập.",
+    "[11:13:26] Đã tải xong tập 5 (1009 MB) — nguồn sẵn sàng 5/12 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -79,7 +80,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798344802.4,
+  "updated_ts": 1798344807.0,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52053273689:100",
