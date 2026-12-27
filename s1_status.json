@@ -4,8 +4,8 @@
   "run_id": "52046833680",
   "run_attempt": "1",
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 1,
@@ -27,7 +27,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798340031.4,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 2 (2/24)...",
+  "message": "Đang đọc giọng Ngọc Huyền cho Tập 2 (2/24)...",
   "started_at": "09:52 27/12/2026",
   "updated_at": "09:54 27/12/2026",
   "logs": [
@@ -38,7 +38,8 @@
     "[09:53:17] Đã sẵn sàng nguồn 2/24 tập (đã xong 1 tập từ mốc lưu).",
     "[09:53:19] Đang xác minh nhanh mốc lưu Tập 1 (1/24)...",
     "[09:53:51] Đang đọc lời thoại & chụp khung hình Tập 2 (2/24)...",
-    "[09:54:15] AI đang xem cảnh & viết lời kể 5–6 phút Tập 2 (2/24)..."
+    "[09:54:15] AI đang xem cảnh & viết lời kể 5–6 phút Tập 2 (2/24)...",
+    "[09:54:41] Đang đọc giọng Ngọc Huyền cho Tập 2 (2/24)..."
   ],
   "error": "",
   "error_summary": "",
@@ -54,7 +55,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798340055.2,
+  "updated_ts": 1798340081.2,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52046833680:99",
@@ -94,5 +95,6 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "draft_local_ready": true
 }
