@@ -37,11 +37,10 @@
   "avg_ep_sec": 963.5,
   "eta_sec": 14603,
   "render_started_ts": 1798353410.5,
-  "message": "Đang dò chuyển cảnh và chia hình cho 20 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/20 đoạn của Tập 10.",
   "started_at": "13:32 27/12/2026",
-  "updated_at": "14:06 27/12/2026",
+  "updated_at": "14:09 27/12/2026",
   "logs": [
-    "[13:37:49] Đã đọc 12/65 cụm lời cho Tập 9.",
     "[13:38:35] Đã đọc 24/65 cụm lời cho Tập 9.",
     "[13:39:17] Đã đọc 36/65 cụm lời cho Tập 9.",
     "[13:40:22] Đã đọc 48/65 cụm lời cho Tập 9.",
@@ -80,7 +79,8 @@
     "[14:04:55] Đã đọc 36/53 cụm lời cho Tập 10.",
     "[14:05:46] Đã đọc 48/53 cụm lời cho Tập 10.",
     "[14:06:11] Đã đọc 53/53 cụm lời cho Tập 10.",
-    "[14:06:21] Đang dò chuyển cảnh và chia hình cho 20 đoạn lời."
+    "[14:06:21] Đang dò chuyển cảnh và chia hình cho 20 đoạn lời.",
+    "[14:09:19] Đã khớp hình với lời 4/20 đoạn của Tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -104,7 +104,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798355181.7,
+  "updated_ts": 1798355359.4,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52069124271:103",
