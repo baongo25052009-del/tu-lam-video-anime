@@ -1,6 +1,6 @@
 {
   "status": "running",
-  "phase": "init",
+  "phase": "preflight",
   "run_id": "52177628295",
   "run_attempt": "1",
   "anime": "Blue Box Season 2",
@@ -24,12 +24,13 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đã giữ chỗ độc quyền: Blue Box Season 2 (tập 1–12).",
+  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
   "started_at": "04:59 28/12/2026",
   "updated_at": "05:02 28/12/2026",
   "logs": [
     "[04:59:29] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
-    "[05:02:33] Đã giữ chỗ độc quyền: Blue Box Season 2 (tập 1–12)."
+    "[05:02:33] Đã giữ chỗ độc quyền: Blue Box Season 2 (tập 1–12).",
+    "[05:02:34] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
   ],
   "error": "",
   "error_summary": "",
@@ -43,5 +44,16 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798408953.2
+  "updated_ts": 1798408954.3,
+  "series_key": "anilist:189123",
+  "anilist_id": 189123,
+  "lease_id": "s2:52177628295:111",
+  "selected_total_eps": 12,
+  "cache_prefix": "akame-ckpt-v2-c2-d3fab6e12395f901-",
+  "cache_key": "akame-ckpt-v2-c2-d3fab6e12395f901-e1-12-52177628295",
+  "draft_cache_prefix": "akame-ckpt-v2-draft-c2-d3fab6e12395f901-",
+  "draft_cache_key": "akame-ckpt-v2-draft-c2-d3fab6e12395f901-e1-12-52177628295",
+  "legacy_cache_prefix": "akame-c2-51aa8431b4f0-",
+  "legacy_cache_prefix_all": "akame-c2-36e328965912-",
+  "restored_draft_eps": []
 }
