@@ -1,7 +1,34 @@
 {
   "version": 1,
-  "updated_at": "13:25 27/12/2026",
+  "updated_at": "15:38 27/12/2026",
   "runs": {
+    "52069124271:1": {
+      "run_id": "52069124271",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "The Exiled Heavy Knight Knows How to Game the System",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 15:43:13 27/12/2026",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "total_eps": 24,
+      "updated_at_vn": "15:38 27/12/2026",
+      "updated_ts": 1798360699.9,
+      "checkpoint_verified": false
+    },
     "52068124513:1": {
       "run_id": "52068124513",
       "run_attempt": "1",
@@ -1531,23 +1558,6 @@
       "updated_at_vn": "17:55 23/12/2026",
       "updated_ts": 1798023351.7,
       "checkpoint_verified": false,
-      "artifact_verified": false
-    },
-    "51311586480:1": {
-      "run_id": "51311586480",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 17:55:05 23/12/2026",
-      "done_eps": [
-        1
-      ],
-      "total_eps": 12,
-      "updated_at_vn": "17:54 23/12/2026",
-      "updated_ts": 1798023280.9,
-      "checkpoint_verified": true,
       "artifact_verified": false
     }
   }
