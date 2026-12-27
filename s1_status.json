@@ -4,8 +4,8 @@
   "run_id": "52039183061",
   "run_attempt": "1",
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798335666.2,
-  "message": "Đã đọc 66/66 cụm lời cho Tập 1.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 24 đoạn lời.",
   "started_at": "08:39 27/12/2026",
   "updated_at": "08:45 27/12/2026",
   "logs": [
@@ -41,7 +41,8 @@
     "[08:43:42] Đã đọc 36/66 cụm lời cho Tập 1.",
     "[08:44:39] Đã đọc 48/66 cụm lời cho Tập 1.",
     "[08:45:11] Đã đọc 60/66 cụm lời cho Tập 1.",
-    "[08:45:39] Đã đọc 66/66 cụm lời cho Tập 1."
+    "[08:45:39] Đã đọc 66/66 cụm lời cho Tập 1.",
+    "[08:45:50] Đang dò chuyển cảnh và chia hình cho 24 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
@@ -55,7 +56,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798335939.8,
+  "updated_ts": 1798335950.5,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52039183061:94",
