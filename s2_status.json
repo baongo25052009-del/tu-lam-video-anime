@@ -31,11 +31,10 @@
   "avg_ep_sec": 973.1,
   "eta_sec": 8908,
   "render_started_ts": 1798409146.3,
-  "message": "Đã đọc 36/53 cụm lời cho Tập 4.",
+  "message": "Đã đọc 48/53 cụm lời cho Tập 4.",
   "started_at": "04:59 28/12/2026",
-  "updated_at": "06:04 28/12/2026",
+  "updated_at": "06:05 28/12/2026",
   "logs": [
-    "[05:38:39] Đã xuất 82/101 cảnh Full HD 1080p của Tập 2.",
     "[05:39:21] Đã xuất 99/101 cảnh Full HD 1080p của Tập 2.",
     "[05:39:24] Đã xuất 101 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
     "[05:39:54] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
@@ -74,7 +73,8 @@
     "[06:02:25] Đang đọc giọng Ngọc Huyền cho Tập 4 (4/12)...",
     "[06:03:03] Đã đọc 12/53 cụm lời cho Tập 4.",
     "[06:03:41] Đã đọc 24/53 cụm lời cho Tập 4.",
-    "[06:04:15] Đã đọc 36/53 cụm lời cho Tập 4."
+    "[06:04:15] Đã đọc 36/53 cụm lời cho Tập 4.",
+    "[06:05:01] Đã đọc 48/53 cụm lời cho Tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +92,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798412655.3,
+  "updated_ts": 1798412701.8,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
