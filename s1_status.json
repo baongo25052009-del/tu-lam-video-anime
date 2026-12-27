@@ -6,7 +6,7 @@
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 2,
+  "current_ep": 3,
   "completed_eps": 16,
   "verified_cached_eps": 16,
   "newly_built_eps": 0,
@@ -42,7 +42,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 2 (2/24)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 3 (3/24)...",
   "started_at": "20:52 27/12/2026",
   "updated_at": "20:54 27/12/2026",
   "logs": [
@@ -52,7 +52,8 @@
     "[20:53:23] Đã tải xong tập 17 (1379 MB) — nguồn sẵn sàng 17/24 tập.",
     "[20:53:24] Đã sẵn sàng nguồn 17/24 tập (đã xong 16 tập từ mốc lưu).",
     "[20:53:27] Đang xác minh nhanh mốc lưu Tập 1 (1/24)...",
-    "[20:54:04] Đang xác minh nhanh mốc lưu Tập 2 (2/24)..."
+    "[20:54:04] Đang xác minh nhanh mốc lưu Tập 2 (2/24)...",
+    "[20:54:33] Đang xác minh nhanh mốc lưu Tập 3 (3/24)..."
   ],
   "error": "",
   "error_summary": "",
@@ -83,7 +84,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798379644.3,
+  "updated_ts": 1798379673.1,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52118210229:107",
@@ -98,7 +99,7 @@
     17
   ],
   "qa_summary": {
-    "checked_eps": 1,
+    "checked_eps": 2,
     "all_passed": true,
     "per_episode": [
       {
@@ -110,13 +111,23 @@
         "vision_state": "passed",
         "asr_status": "issues",
         "narration_passed": true
+      },
+      {
+        "ep": 2,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 1,
+    "asr_ran_eps": 2,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
