@@ -22,11 +22,11 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 72,
+  "percent": 74,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798348663.7,
-  "message": "Đã khớp hình với lời 20/23 đoạn của Tập 12.",
+  "message": "Đã khớp hình với lời 23/23 đoạn của Tập 12.",
   "started_at": "12:17 27/12/2026",
   "updated_at": "12:30 27/12/2026",
   "logs": [
@@ -49,7 +49,8 @@
     "[12:28:16] Đã khớp hình với lời 8/23 đoạn của Tập 12.",
     "[12:28:52] Đã khớp hình với lời 12/23 đoạn của Tập 12.",
     "[12:29:33] Đã khớp hình với lời 16/23 đoạn của Tập 12.",
-    "[12:30:16] Đã khớp hình với lời 20/23 đoạn của Tập 12."
+    "[12:30:16] Đã khớp hình với lời 20/23 đoạn của Tập 12.",
+    "[12:30:48] Đã khớp hình với lời 23/23 đoạn của Tập 12."
   ],
   "error": "",
   "error_summary": "",
@@ -63,7 +64,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798349416.8,
+  "updated_ts": 1798349448.6,
   "series_key": "anilist:205909",
   "anilist_id": 205909,
   "lease_id": "s2:52059600963:101",
