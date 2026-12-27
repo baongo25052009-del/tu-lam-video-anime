@@ -26,7 +26,7 @@
   "avg_ep_sec": 1091.9,
   "eta_sec": 120,
   "render_started_ts": 1798348663.7,
-  "message": "Đang đối soát & đăng 1 bản Riêng tư duy nhất lên YouTube để test (tắt thông báo, không tự công khai)...",
+  "message": "Đang đọc lại đúng kênh, chế độ riêng tư & giới hạn lãnh thổ từ YouTube...",
   "started_at": "12:17 27/12/2026",
   "updated_at": "12:38 27/12/2026",
   "logs": [
@@ -62,7 +62,8 @@
     "[12:35:46] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
     "[12:37:38] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
     "[12:38:25] Đang viết tiêu đề & mô tả YouTube trung thực, cuốn hút...",
-    "[12:38:29] Đang đối soát & đăng 1 bản Riêng tư duy nhất lên YouTube để test (tắt thông báo, không tự công khai)..."
+    "[12:38:29] Đang đối soát & đăng 1 bản Riêng tư duy nhất lên YouTube để test (tắt thông báo, không tự công khai)...",
+    "[12:38:38] Đang đọc lại đúng kênh, chế độ riêng tư & giới hạn lãnh thổ từ YouTube..."
   ],
   "error": "",
   "error_summary": "",
@@ -78,7 +79,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798349909.5,
+  "updated_ts": 1798349919.0,
   "series_key": "anilist:205909",
   "anilist_id": 205909,
   "lease_id": "s2:52059600963:101",
