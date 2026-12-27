@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "52118210229",
   "run_attempt": "1",
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
@@ -45,11 +45,10 @@
   "avg_ep_sec": 1018.5,
   "eta_sec": 5242,
   "render_started_ts": 1798380121.1,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 20 (20/24)...",
+  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 20 — đã dựng 19/24 tập. Giờ sớm nhất có thể thử lại: 22:12:14 27/12/2026.",
   "started_at": "20:52 27/12/2026",
-  "updated_at": "22:06 27/12/2026",
+  "updated_at": "22:07 27/12/2026",
   "logs": [
-    "[21:30:10] Đã khớp hình với lời 16/30 đoạn của Tập 18.",
     "[21:30:40] Đã khớp hình với lời 20/30 đoạn của Tập 18.",
     "[21:31:11] Đã khớp hình với lời 24/30 đoạn của Tập 18.",
     "[21:31:37] Đã khớp hình với lời 28/30 đoạn của Tập 18.",
@@ -88,11 +87,12 @@
     "[22:02:34] Đã xuất 118 cảnh Tập 19. Đang ghép tiếng và đối chiếu hình gốc.",
     "[22:03:15] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 19...",
     "[22:05:20] Đang đọc lời thoại & chụp khung hình Tập 20 (20/24)...",
-    "[22:06:32] AI đang xem cảnh & viết lời kể 5–6 phút Tập 20 (20/24)..."
+    "[22:06:32] AI đang xem cảnh & viết lời kể 5–6 phút Tập 20 (20/24)...",
+    "[22:07:19] Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 20 — đã dựng 19/24 tập. Giờ sớm nhất có thể thử lại: 22:12:14 27/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 22:12:14 27/12/2026",
+  "error_detail": "Lời kể còn ngắn (957 từ). Giữ nháp để viết tiếp trước khi dựng.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -122,7 +122,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798383992.6,
+  "updated_ts": 1798384040.0,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52118210229:107",
@@ -388,5 +388,21 @@
         "gemini:gemini-3.5-flash-lite#k1": 8
       }
     }
+  ],
+  "pause_reason": "unverified",
+  "llm_state": "unverified",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {},
+  "llm_key_states": {},
+  "retry_at_ts": 1798384334.1,
+  "retry_at_vn": "22:12:14 27/12/2026",
+  "earliest_retry_at_vn": "22:12:14 27/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    20,
+    21,
+    22,
+    23,
+    24
   ]
 }
