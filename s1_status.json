@@ -1,6 +1,6 @@
 {
   "status": "running",
-  "phase": "init",
+  "phase": "preflight",
   "run_id": "52190460435",
   "run_attempt": "1",
   "anime": "Full Clearing Another World under a Goddess with Zero Believers",
@@ -24,12 +24,13 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đã giữ chỗ độc quyền: Full Clearing Another World under a Goddess with Zero Believers (tập 1–12).",
+  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
   "started_at": "06:50 28/12/2026",
-  "updated_at": "06:51 28/12/2026",
+  "updated_at": "06:52 28/12/2026",
   "logs": [
     "[06:50:04] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
-    "[06:51:59] Đã giữ chỗ độc quyền: Full Clearing Another World under a Goddess with Zero Believers (tập 1–12)."
+    "[06:51:59] Đã giữ chỗ độc quyền: Full Clearing Another World under a Goddess with Zero Believers (tập 1–12).",
+    "[06:52:00] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
   ],
   "error": "",
   "error_summary": "",
@@ -43,5 +44,16 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798415519.8
+  "updated_ts": 1798415520.7,
+  "series_key": "anilist:205896",
+  "anilist_id": 205896,
+  "lease_id": "s1:52190460435:112",
+  "selected_total_eps": 12,
+  "cache_prefix": "akame-ckpt-v2-c1-8e6a3a4ab5ef1f38-",
+  "cache_key": "akame-ckpt-v2-c1-8e6a3a4ab5ef1f38-e1-12-52190460435",
+  "draft_cache_prefix": "akame-ckpt-v2-draft-c1-8e6a3a4ab5ef1f38-",
+  "draft_cache_key": "akame-ckpt-v2-draft-c1-8e6a3a4ab5ef1f38-e1-12-52190460435",
+  "legacy_cache_prefix": "akame-c1-f79811f62454-",
+  "legacy_cache_prefix_all": "akame-c1-72f1e6d6d1ad-",
+  "restored_draft_eps": []
 }
