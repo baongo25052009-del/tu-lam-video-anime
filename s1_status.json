@@ -48,11 +48,10 @@
   "avg_ep_sec": 1036.1,
   "eta_sec": 2222,
   "render_started_ts": 1798407149.6,
-  "message": "Đã xuất 50/146 cảnh Full HD 1080p của Tập 23.",
+  "message": "Đã xuất 73/146 cảnh Full HD 1080p của Tập 23.",
   "started_at": "04:20 28/12/2026",
   "updated_at": "05:47 28/12/2026",
   "logs": [
-    "[05:18:22] Đã khớp hình với lời 4/29 đoạn của Tập 22.",
     "[05:19:02] Đã khớp hình với lời 8/29 đoạn của Tập 22.",
     "[05:19:31] Đã khớp hình với lời 12/29 đoạn của Tập 22.",
     "[05:20:00] Đã khớp hình với lời 16/29 đoạn của Tập 22.",
@@ -91,7 +90,8 @@
     "[05:45:29] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 23 (23/24)...",
     "[05:45:37] Đã xuất 1/146 cảnh Full HD 1080p của Tập 23.",
     "[05:46:18] Đã xuất 28/146 cảnh Full HD 1080p của Tập 23.",
-    "[05:47:00] Đã xuất 50/146 cảnh Full HD 1080p của Tập 23."
+    "[05:47:00] Đã xuất 50/146 cảnh Full HD 1080p của Tập 23.",
+    "[05:47:42] Đã xuất 73/146 cảnh Full HD 1080p của Tập 23."
   ],
   "error": "",
   "error_summary": "",
@@ -128,7 +128,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798411620.7,
+  "updated_ts": 1798411662.0,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52173009000:110",
