@@ -6,7 +6,7 @@
   "anime": "Fool Night",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 2,
+  "current_ep": 3,
   "completed_eps": 1,
   "verified_cached_eps": 0,
   "newly_built_eps": 1,
@@ -18,7 +18,7 @@
     1
   ],
   "missing_eps": [],
-  "downloaded_eps": 1,
+  "downloaded_eps": 2,
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
@@ -26,9 +26,9 @@
   "avg_ep_sec": 1002.0,
   "eta_sec": 11172,
   "render_started_ts": 1798339993.5,
-  "message": "Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 0 tập từ mốc lưu...",
+  "message": "Đã tải xong tập 3 (1022 MB) — nguồn sẵn sàng 2/12 tập.",
   "started_at": "09:52 27/12/2026",
-  "updated_at": "10:11 27/12/2026",
+  "updated_at": "10:12 27/12/2026",
   "logs": [
     "[09:52:25] Đã giữ chỗ Fool Night (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[09:52:26] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -56,7 +56,8 @@
     "[10:08:49] Đã xuất 87/94 cảnh Full HD 1080p của Tập 1.",
     "[10:09:05] Đã xuất 94 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
     "[10:09:45] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
-    "[10:11:25] Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 0 tập từ mốc lưu..."
+    "[10:11:25] Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 0 tập từ mốc lưu...",
+    "[10:12:02] Đã tải xong tập 3 (1022 MB) — nguồn sẵn sàng 2/12 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -72,7 +73,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798341085.2,
+  "updated_ts": 1798341122.7,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52046837416:98",
