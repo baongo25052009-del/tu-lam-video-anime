@@ -30,7 +30,7 @@
     13
   ],
   "missing_eps": [],
-  "downloaded_eps": 13,
+  "downloaded_eps": 14,
   "series_total_eps": 26,
   "publish_mode": "private",
   "resumable": false,
@@ -38,11 +38,10 @@
   "avg_ep_sec": 1094.6,
   "eta_sec": 12190,
   "render_started_ts": 1798365969.9,
-  "message": "Đang tải cuốn chiếu 3 tập (Tập 14–16) — đã có 12 tập từ mốc lưu...",
+  "message": "Đã tải xong tập 14 (1380 MB) — nguồn sẵn sàng 14/24 tập.",
   "started_at": "16:58 27/12/2026",
   "updated_at": "17:26 27/12/2026",
   "logs": [
-    "[16:59:43] Đã sẵn sàng nguồn 13/24 tập (đã xong 12 tập từ mốc lưu).",
     "[16:59:45] Đang xác minh nhanh mốc lưu Tập 1 (1/24)...",
     "[17:00:21] Đang xác minh nhanh mốc lưu Tập 2 (2/24)...",
     "[17:00:49] Đang xác minh nhanh mốc lưu Tập 3 (3/24)...",
@@ -81,7 +80,8 @@
     "[17:23:06] Đã xuất 102/114 cảnh Full HD 1080p của Tập 13.",
     "[17:23:34] Đã xuất 114 cảnh Tập 13. Đang ghép tiếng và đối chiếu hình gốc.",
     "[17:24:14] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 13...",
-    "[17:26:18] Đang tải cuốn chiếu 3 tập (Tập 14–16) — đã có 12 tập từ mốc lưu..."
+    "[17:26:18] Đang tải cuốn chiếu 3 tập (Tập 14–16) — đã có 12 tập từ mốc lưu...",
+    "[17:26:51] Đã tải xong tập 14 (1380 MB) — nguồn sẵn sàng 14/24 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -109,7 +109,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798367178.4,
+  "updated_ts": 1798367211.7,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52091355960:104",
