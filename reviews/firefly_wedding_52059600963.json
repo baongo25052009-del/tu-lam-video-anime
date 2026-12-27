@@ -1,0 +1,1863 @@
+{
+  "job_id": "firefly_wedding_52059600963",
+  "anime": "Firefly Wedding",
+  "title": "Trốn chạy thất bại, Kotaro rút kiếm nghênh chiến truy binh bảo vệ Satoko",
+  "ep_range": "Tập 12",
+  "done_eps": [
+    12
+  ],
+  "missing_eps": [],
+  "youtube_url": "https://youtu.be/d7x3IvoYywY",
+  "youtube_id": "d7x3IvoYywY",
+  "studio_url": "https://studio.youtube.com/video/d7x3IvoYywY/edit",
+  "privacy": "private",
+  "privacy_verified": true,
+  "publish_at": "",
+  "scheduled_vn": "",
+  "qa_summary": {
+    "checked_eps": 1,
+    "all_passed": true,
+    "per_episode": [
+      {
+        "ep": 12,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      }
+    ],
+    "audio_state": "passed",
+    "visual_state": "passed",
+    "vision_state": "passed",
+    "asr_ran": true,
+    "asr_ran_eps": 1,
+    "asr_status": "passed",
+    "narration_passed": true,
+    "last_error": ""
+  },
+  "episodes": [
+    {
+      "frame_alignment": {
+        "checked": 36,
+        "total_shots": 132,
+        "total_phrases": 65,
+        "passed": true,
+        "mismatches": [],
+        "samples": [
+          {
+            "phrase_id": "1.1",
+            "output_sec": 1.433,
+            "source_sec": 13.248,
+            "mean_pixel_error": 0.26,
+            "local_pixel_error": 0.33,
+            "matched": true
+          },
+          {
+            "phrase_id": "2.1",
+            "output_sec": 10.067,
+            "source_sec": 63.622,
+            "mean_pixel_error": 0.18,
+            "local_pixel_error": 0.22,
+            "matched": true
+          },
+          {
+            "phrase_id": "3.1",
+            "output_sec": 17.267,
+            "source_sec": 130.035,
+            "mean_pixel_error": 0.26,
+            "local_pixel_error": 0.32,
+            "matched": true
+          },
+          {
+            "phrase_id": "3.2",
+            "output_sec": 21.867,
+            "source_sec": 133.815,
+            "mean_pixel_error": 0.19,
+            "local_pixel_error": 0.3,
+            "matched": true
+          },
+          {
+            "phrase_id": "4.2",
+            "output_sec": 30.6,
+            "source_sec": 183.851,
+            "mean_pixel_error": 0.24,
+            "local_pixel_error": 0.3,
+            "matched": true
+          },
+          {
+            "phrase_id": "5.2",
+            "output_sec": 40.067,
+            "source_sec": 217.549,
+            "mean_pixel_error": 0.23,
+            "local_pixel_error": 0.26,
+            "matched": true
+          },
+          {
+            "phrase_id": "6.2",
+            "output_sec": 50.9,
+            "source_sec": 238.587,
+            "mean_pixel_error": 0.24,
+            "local_pixel_error": 0.33,
+            "matched": true
+          },
+          {
+            "phrase_id": "6.4",
+            "output_sec": 55.567,
+            "source_sec": 252.544,
+            "mean_pixel_error": 0.2,
+            "local_pixel_error": 0.23,
+            "matched": true
+          },
+          {
+            "phrase_id": "7.2",
+            "output_sec": 67.767,
+            "source_sec": 284.482,
+            "mean_pixel_error": 0.23,
+            "local_pixel_error": 0.27,
+            "matched": true
+          },
+          {
+            "phrase_id": "7.3",
+            "output_sec": 70.567,
+            "source_sec": 290.461,
+            "mean_pixel_error": 0.3,
+            "local_pixel_error": 0.38,
+            "matched": true
+          },
+          {
+            "phrase_id": "8.1",
+            "output_sec": 78.4,
+            "source_sec": 319.809,
+            "mean_pixel_error": 0.11,
+            "local_pixel_error": 0.16,
+            "matched": true
+          },
+          {
+            "phrase_id": "9.1",
+            "output_sec": 88.567,
+            "source_sec": 362.631,
+            "mean_pixel_error": 0.29,
+            "local_pixel_error": 0.35,
+            "matched": true
+          },
+          {
+            "phrase_id": "10.1",
+            "output_sec": 98.833,
+            "source_sec": 415.88,
+            "mean_pixel_error": 0.28,
+            "local_pixel_error": 0.36,
+            "matched": true
+          },
+          {
+            "phrase_id": "11.1",
+            "output_sec": 108.833,
+            "source_sec": 457.478,
+            "mean_pixel_error": 0.19,
+            "local_pixel_error": 0.21,
+            "matched": true
+          },
+          {
+            "phrase_id": "12.1",
+            "output_sec": 119.2,
+            "source_sec": 535.291,
+            "mean_pixel_error": 0.25,
+            "local_pixel_error": 0.29,
+            "matched": true
+          },
+          {
+            "phrase_id": "12.2",
+            "output_sec": 121.933,
+            "source_sec": 562.069,
+            "mean_pixel_error": 0.29,
+            "local_pixel_error": 0.34,
+            "matched": true
+          },
+          {
+            "phrase_id": "13.1",
+            "output_sec": 129.4,
+            "source_sec": 572.85,
+            "mean_pixel_error": 0.18,
+            "local_pixel_error": 0.21,
+            "matched": true
+          },
+          {
+            "phrase_id": "13.3",
+            "output_sec": 140.733,
+            "source_sec": 590.177,
+            "mean_pixel_error": 0.16,
+            "local_pixel_error": 0.24,
+            "matched": true
+          },
+          {
+            "phrase_id": "14.1",
+            "output_sec": 149.433,
+            "source_sec": 634.551,
+            "mean_pixel_error": 0.24,
+            "local_pixel_error": 0.28,
+            "matched": true
+          },
+          {
+            "phrase_id": "15.1",
+            "output_sec": 160.633,
+            "source_sec": 693.193,
+            "mean_pixel_error": 0.27,
+            "local_pixel_error": 0.3,
+            "matched": true
+          },
+          {
+            "phrase_id": "15.3",
+            "output_sec": 168.333,
+            "source_sec": 699.403,
+            "mean_pixel_error": 0.21,
+            "local_pixel_error": 0.26,
+            "matched": true
+          },
+          {
+            "phrase_id": "15.4",
+            "output_sec": 172.6,
+            "source_sec": 703.275,
+            "mean_pixel_error": 0.22,
+            "local_pixel_error": 0.29,
+            "matched": true
+          },
+          {
+            "phrase_id": "16.2",
+            "output_sec": 183.0,
+            "source_sec": 760.591,
+            "mean_pixel_error": 0.17,
+            "local_pixel_error": 0.21,
+            "matched": true
+          },
+          {
+            "phrase_id": "17.1",
+            "output_sec": 195.933,
+            "source_sec": 808.571,
+            "mean_pixel_error": 0.19,
+            "local_pixel_error": 0.26,
+            "matched": true
+          },
+          {
+            "phrase_id": "18.1",
+            "output_sec": 202.567,
+            "source_sec": 869.019,
+            "mean_pixel_error": 0.2,
+            "local_pixel_error": 0.22,
+            "matched": true
+          },
+          {
+            "phrase_id": "18.3",
+            "output_sec": 213.667,
+            "source_sec": 892.228,
+            "mean_pixel_error": 0.21,
+            "local_pixel_error": 0.23,
+            "matched": true
+          },
+          {
+            "phrase_id": "19.2",
+            "output_sec": 223.4,
+            "source_sec": 944.611,
+            "mean_pixel_error": 0.26,
+            "local_pixel_error": 0.3,
+            "matched": true
+          },
+          {
+            "phrase_id": "19.3",
+            "output_sec": 229.9,
+            "source_sec": 981.258,
+            "mean_pixel_error": 0.17,
+            "local_pixel_error": 0.19,
+            "matched": true
+          },
+          {
+            "phrase_id": "20.1",
+            "output_sec": 239.3,
+            "source_sec": 1005.405,
+            "mean_pixel_error": 0.25,
+            "local_pixel_error": 0.35,
+            "matched": true
+          },
+          {
+            "phrase_id": "21.1",
+            "output_sec": 250.133,
+            "source_sec": 1099.113,
+            "mean_pixel_error": 0.21,
+            "local_pixel_error": 0.26,
+            "matched": true
+          },
+          {
+            "phrase_id": "21.3",
+            "output_sec": 259.067,
+            "source_sec": 1136.162,
+            "mean_pixel_error": 0.18,
+            "local_pixel_error": 0.23,
+            "matched": true
+          },
+          {
+            "phrase_id": "22.1",
+            "output_sec": 264.933,
+            "source_sec": 1150.633,
+            "mean_pixel_error": 0.18,
+            "local_pixel_error": 0.25,
+            "matched": true
+          },
+          {
+            "phrase_id": "22.3",
+            "output_sec": 274.9,
+            "source_sec": 1183.055,
+            "mean_pixel_error": 0.15,
+            "local_pixel_error": 0.18,
+            "matched": true
+          },
+          {
+            "phrase_id": "22.4",
+            "output_sec": 278.667,
+            "source_sec": 1196.969,
+            "mean_pixel_error": 0.16,
+            "local_pixel_error": 0.19,
+            "matched": true
+          },
+          {
+            "phrase_id": "23.2",
+            "output_sec": 288.3,
+            "source_sec": 1228.337,
+            "mean_pixel_error": 0.19,
+            "local_pixel_error": 0.24,
+            "matched": true
+          },
+          {
+            "phrase_id": "23.4",
+            "output_sec": 295.133,
+            "source_sec": 1283.117,
+            "mean_pixel_error": 0.26,
+            "local_pixel_error": 0.32,
+            "matched": true
+          }
+        ]
+      },
+      "ep": 12,
+      "label": "Tập 12",
+      "duration_sec": 297.46666666666664,
+      "has_video": false,
+      "audio_analyzed": true,
+      "audio_note": "Đã phân tích: không thấy đoạn dừng quá lâu và không lẫn tiếng phim gốc.",
+      "asr_ran": true,
+      "asr_status": "passed",
+      "vision_state": "passed",
+      "qa_status": "passed",
+      "qa_passed": true,
+      "warnings": [],
+      "beats": [
+        {
+          "idx": 1,
+          "text": "Chưa kịp hoàn hồn sau pha trốn chạy bạt mạng, cô nàng Satoko đã bị ông anh bảo vệ Kotaro giữ chặt tay lại,",
+          "start": 0.0,
+          "end": 5.88,
+          "shots": [
+            {
+              "source_start": 11.815,
+              "source_end": 14.715,
+              "cut_at": 0.0,
+              "focus": 13.264
+            },
+            {
+              "source_start": 14.821,
+              "source_end": 17.885,
+              "cut_at": 2.9,
+              "focus": 17.394
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kotaro giữ chặt tay Satoko và nhìn cô với vẻ mặt quyết tâm bảo vệ",
+          "moment": "emotion"
+        },
+        {
+          "idx": 2,
+          "text": "kiên quyết bắt dừng chân nghỉ ngơi và tìm ngay một quán trọ gần đó để tính tiếp.",
+          "start": 5.96,
+          "end": 9.67,
+          "shots": [
+            {
+              "source_start": 24.575,
+              "source_end": 27.95,
+              "cut_at": 5.967,
+              "focus": 26.262
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kotaro và Satoko đứng cùng nhau trong khu rừng vắng để tìm quán trọ",
+          "moment": "normal"
+        },
+        {
+          "idx": 3,
+          "text": "Cô gái ngã đau ở chân rừng khóc nghẹn xin lỗi vì sự bồng bột của mình,",
+          "start": 9.75,
+          "end": 13.31,
+          "shots": [
+            {
+              "source_start": 63.328,
+              "source_end": 63.917,
+              "cut_at": 9.767,
+              "focus": 63.563
+            },
+            {
+              "source_start": 67.614,
+              "source_end": 68.477,
+              "cut_at": 10.367,
+              "focus": 67.964
+            },
+            {
+              "source_start": 71.83,
+              "source_end": 73.997,
+              "cut_at": 11.233,
+              "focus": 72.254
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Cô gái ngã đau ở chân rừng khóc nghẹn xin lỗi vì sự bồng bột của mình",
+          "moment": "emotion"
+        },
+        {
+          "idx": 4,
+          "text": "khiến gã trai lo lắng dìu cô đi.",
+          "start": 13.39,
+          "end": 15.17,
+          "shots": [
+            {
+              "source_start": 81.706,
+              "source_end": 82.695,
+              "cut_at": 13.4,
+              "focus": 81.71
+            },
+            {
+              "source_start": 85.323,
+              "source_end": 86.356,
+              "cut_at": 14.4,
+              "focus": 86.356
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Gã trai lo lắng dìu cô đi và an ủi",
+          "moment": "romance"
+        },
+        {
+          "idx": 5,
+          "text": "Bất chấp tiếng nhạc dạo đầu vang lên, sóng gió thật sự bùng nổ khi nhóm truy binh bám đuổi gắt gao từng ngóc ngách,",
+          "start": 15.45,
+          "end": 20.88,
+          "shots": [
+            {
+              "source_start": 128.679,
+              "source_end": 131.415,
+              "cut_at": 15.433,
+              "focus": 130.047
+            },
+            {
+              "source_start": 131.515,
+              "source_end": 132.87,
+              "cut_at": 19.133,
+              "focus": 132.039
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Truy binh bám đuổi gắt gao giao đấu gay cấn trong đêm",
+          "moment": "impact"
+        },
+        {
+          "idx": 6,
+          "text": "ép Kotaro phải vào thế chuẩn bị rút kiếm nghênh chiến bảo vệ người thương.",
+          "start": 20.96,
+          "end": 24.67,
+          "shots": [
+            {
+              "source_start": 132.915,
+              "source_end": 134.715,
+              "cut_at": 20.967,
+              "focus": 133.154
+            },
+            {
+              "source_start": 134.946,
+              "source_end": 136.169,
+              "cut_at": 22.767,
+              "focus": 135.965
+            },
+            {
+              "source_start": 137.897,
+              "source_end": 138.63,
+              "cut_at": 24.0,
+              "focus": 138.242
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Kotaro rút kiếm nghênh chiến bảo vệ người thương",
+          "moment": "impact"
+        },
+        {
+          "idx": 7,
+          "text": "Giữa khung cảnh đối đầu căng thẳng nghẹt thở, gã đối thủ lao vào tấn công dồn dập với những đường kiếm sắc lẹm,",
+          "start": 24.75,
+          "end": 29.9,
+          "shots": [
+            {
+              "source_start": 178.353,
+              "source_end": 179.421,
+              "cut_at": 24.733,
+              "focus": 178.887
+            },
+            {
+              "source_start": 179.521,
+              "source_end": 182.716,
+              "cut_at": 26.067,
+              "focus": 181.118
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Đối thủ lao vào tấn công dồn dập với đường kiếm sắc lẹm",
+          "moment": "impact"
+        },
+        {
+          "idx": 8,
+          "text": "nhưng Kotaro vẫn kiên cường đỡ đòn để không một ai chạm được vào Satoko.",
+          "start": 29.98,
+          "end": 33.99,
+          "shots": [
+            {
+              "source_start": 183.275,
+              "source_end": 184.426,
+              "cut_at": 30.0,
+              "focus": 183.851
+            },
+            {
+              "source_start": 185.235,
+              "source_end": 187.95,
+              "cut_at": 31.2,
+              "focus": 186.593
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Kotaro kiên cường chiến đấu để bảo vệ an toàn cho Satoko",
+          "moment": "emotion"
+        },
+        {
+          "idx": 9,
+          "text": "Vừa qua đoạn nhạc dạo đầu, không khí chùng xuống khi Satoko cảm thấy dằn vặt khôn nguôi,",
+          "start": 34.07,
+          "end": 38.8,
+          "shots": [
+            {
+              "source_start": 208.383,
+              "source_end": 210.535,
+              "cut_at": 34.067,
+              "focus": 208.727
+            },
+            {
+              "source_start": 210.655,
+              "source_end": 213.288,
+              "cut_at": 36.233,
+              "focus": 211.962
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Satoko ngồi trong hang động, nét mặt đượm buồn và suy tư",
+          "moment": "emotion"
+        },
+        {
+          "idx": 10,
+          "text": "tự hỏi bản thân liệu quyết định rời bỏ nhà có phải là một bước đi sai lầm ngay từ đầu.",
+          "start": 38.88,
+          "end": 43.11,
+          "shots": [
+            {
+              "source_start": 216.349,
+              "source_end": 218.749,
+              "cut_at": 38.867,
+              "focus": 216.733
+            },
+            {
+              "source_start": 219.041,
+              "source_end": 221.171,
+              "cut_at": 41.267,
+              "focus": 220.8
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kotaro nhìn Satoko với ánh mắt lo lắng và đầy trăn trở",
+          "moment": "emotion"
+        },
+        {
+          "idx": 11,
+          "text": "Bầu không khí căng thẳng nhanh chóng được xoa dịu khi Kotaro ân cần hướng dẫn cô cách chơi trò gấp giấy thủ công,",
+          "start": 43.39,
+          "end": 49.03,
+          "shots": [
+            {
+              "source_start": 230.03,
+              "source_end": 234.062,
+              "cut_at": 43.4,
+              "focus": 230.681
+            },
+            {
+              "source_start": 234.202,
+              "source_end": 235.869,
+              "cut_at": 47.433,
+              "focus": 235.444
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Kotaro hướng dẫn Satoko gấp giấy, cả hai ngồi sát nhau trong phòng",
+          "moment": "romance"
+        },
+        {
+          "idx": 12,
+          "text": "mang lại nụ cười hiếm hoi trên khuôn mặt xinh đẹp của Satoko.",
+          "start": 49.11,
+          "end": 52.22,
+          "shots": [
+            {
+              "source_start": 236.787,
+              "source_end": 240.387,
+              "cut_at": 49.1,
+              "focus": 237.525
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Satoko nở nụ cười rạng rỡ khoe món đồ chơi giấy",
+          "moment": "romance"
+        },
+        {
+          "idx": 13,
+          "text": "Cả hai chìm đắm trong khoảnh khắc bình yên hiếm hoi,",
+          "start": 52.7,
+          "end": 55.12,
+          "shots": [
+            {
+              "source_start": 241.709,
+              "source_end": 242.776,
+              "cut_at": 52.7,
+              "focus": 242.138
+            },
+            {
+              "source_start": 243.02,
+              "source_end": 243.777,
+              "cut_at": 53.767,
+              "focus": 243.633
+            },
+            {
+              "source_start": 244.008,
+              "source_end": 244.675,
+              "cut_at": 54.533,
+              "focus": 244.675
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Hai người trò chuyện vui vẻ và tận hưởng khoảnh khắc bình yên",
+          "moment": "romance"
+        },
+        {
+          "idx": 14,
+          "text": "quên hết mọi lo toan và áp lực bủa vây từ gia tộc quyền quý phía sau.",
+          "start": 55.2,
+          "end": 58.84,
+          "shots": [
+            {
+              "source_start": 252.177,
+              "source_end": 252.944,
+              "cut_at": 55.2,
+              "focus": 252.301
+            },
+            {
+              "source_start": 253.334,
+              "source_end": 255.33,
+              "cut_at": 55.967,
+              "focus": 254.192
+            },
+            {
+              "source_start": 261.311,
+              "source_end": 262.672,
+              "cut_at": 57.967,
+              "focus": 262.672
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Satoko cầm thuốc uống với vẻ mặt thoáng buồn khi nghĩ đến gia tộc",
+          "moment": "emotion"
+        },
+        {
+          "idx": 15,
+          "text": "Nhưng niềm vui ngắn chẳng tày gang, cô nàng bất ngờ ngước nhìn trời đêm đầy sao và bần thần nhận ra ngày mai mình phải quay về tham dự buổi tiệc đính ước ép buộc.",
+          "start": 59.32,
+          "end": 67.19,
+          "shots": [
+            {
+              "source_start": 277.828,
+              "source_end": 281.106,
+              "cut_at": 59.333,
+              "focus": 278.352
+            },
+            {
+              "source_start": 281.206,
+              "source_end": 282.482,
+              "cut_at": 63.733,
+              "focus": 281.844
+            },
+            {
+              "source_start": 282.582,
+              "source_end": 283.927,
+              "cut_at": 65.467,
+              "focus": 283.784
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Satoko ngước nhìn bầu trời đầy sao và tỏ ra đăm chiêu",
+          "moment": "emotion"
+        },
+        {
+          "idx": 16,
+          "text": "Nghe nhắc đến cuộc hôn nhân sắp đặt với gia đình bác sĩ,",
+          "start": 67.27,
+          "end": 70.0,
+          "shots": [
+            {
+              "source_start": 283.982,
+              "source_end": 284.982,
+              "cut_at": 67.267,
+              "focus": 283.982
+            },
+            {
+              "source_start": 285.109,
+              "source_end": 286.906,
+              "cut_at": 68.267,
+              "focus": 286.036
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Satoko đỏ mặt khi nhắc đến chuyện đính ước",
+          "moment": "emotion"
+        },
+        {
+          "idx": 17,
+          "text": "chàng cận vệ liền đanh mặt lại ghen tị ra mặt,",
+          "start": 70.08,
+          "end": 72.42,
+          "shots": [
+            {
+              "source_start": 289.965,
+              "source_end": 290.991,
+              "cut_at": 70.067,
+              "focus": 290.129
+            },
+            {
+              "source_start": 291.549,
+              "source_end": 292.949,
+              "cut_at": 71.1,
+              "focus": 292.292
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Kotaro đứng dậy với vẻ mặt ghen tuông, không mấy thoải mái",
+          "moment": "emotion"
+        },
+        {
+          "idx": 18,
+          "text": "khiến khoảng cách giữa họ bỗng chốc trở nên nặng nề đến lạ thường.",
+          "start": 72.5,
+          "end": 75.53,
+          "shots": [
+            {
+              "source_start": 299.683,
+              "source_end": 303.183,
+              "cut_at": 72.5,
+              "focus": 300.314
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Kotaro cúi đầu buồn bã bước đi trong hành lang",
+          "moment": "emotion"
+        },
+        {
+          "idx": 19,
+          "text": "Tránh né những lời lẽ lắt léo từ cô em gái Miwako đang nằng nặc đòi chơi trò nối vòng tay,",
+          "start": 76.01,
+          "end": 80.76,
+          "shots": [
+            {
+              "source_start": 317.409,
+              "source_end": 322.242,
+              "cut_at": 76.0,
+              "focus": 318.668
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Miwako kéo tay áo Kotaro nằng nặc đòi chơi cùng",
+          "moment": "comedy"
+        },
+        {
+          "idx": 20,
+          "text": "chàng cận vệ Kotaro lập tức từ chối thẳng thừng để nhanh chóng quay trở lại với ca trực gác vô cùng quan trọng của mình.",
+          "start": 80.84,
+          "end": 87.06,
+          "shots": [
+            {
+              "source_start": 325.378,
+              "source_end": 327.611,
+              "cut_at": 80.833,
+              "focus": 326.493
+            },
+            {
+              "source_start": 328.701,
+              "source_end": 330.864,
+              "cut_at": 83.067,
+              "focus": 330.36
+            },
+            {
+              "source_start": 331.137,
+              "source_end": 333.037,
+              "cut_at": 85.233,
+              "focus": 332.04
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Kotaro từ chối thẳng thừng rồi quay lưng bước đi để làm nhiệm vụ",
+          "moment": "comedy"
+        },
+        {
+          "idx": 21,
+          "text": "Sáng hôm sau, gã gia chủ gọi anh vào phòng làm việc và giáng ngay một đấm sấm sét:",
+          "start": 87.14,
+          "end": 91.29,
+          "shots": [
+            {
+              "source_start": 361.197,
+              "source_end": 364.064,
+              "cut_at": 87.133,
+              "focus": 362.404
+            },
+            {
+              "source_start": 364.952,
+              "source_end": 366.316,
+              "cut_at": 90.0,
+              "focus": 365.972
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Gia chủ giáng đấm mạnh vào gạt tàn trên bàn làm việc trong phòng",
+          "moment": "impact"
+        },
+        {
+          "idx": 22,
+          "text": "Kotaro bị điều chuyển công tác đến đồn cảnh sát suốt hai năm trời, tuyệt đối cấm bén mảng về nhà.",
+          "start": 91.37,
+          "end": 96.36,
+          "shots": [
+            {
+              "source_start": 368.149,
+              "source_end": 371.738,
+              "cut_at": 91.367,
+              "focus": 369.369
+            },
+            {
+              "source_start": 404.656,
+              "source_end": 406.523,
+              "cut_at": 94.967,
+              "focus": 406.199
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kotaro sững sờ nghe lệnh điều chuyển và cấm bén mảng về nhà từ gia chủ",
+          "moment": "emotion"
+        },
+        {
+          "idx": 23,
+          "text": "Nghe tin hôn sự danh giá tan thành mây khói, gã sếp tức giận đùng đùng mắng mỏ anh tội dám trèo cao tơ tưởng đến tiểu thư,",
+          "start": 96.83,
+          "end": 102.97,
+          "shots": [
+            {
+              "source_start": 413.88,
+              "source_end": 417.913,
+              "cut_at": 96.833,
+              "focus": 414.745
+            },
+            {
+              "source_start": 432.706,
+              "source_end": 434.904,
+              "cut_at": 100.867,
+              "focus": 433.454
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Gia chủ tức giận mắng mỏ Kotaro trong phòng làm việc",
+          "moment": "emotion"
+        },
+        {
+          "idx": 24,
+          "text": "đẩy cả gia tộc Kirigaya vào tình cảnh bị người đời đàm tiếu cay nghiệt.",
+          "start": 103.05,
+          "end": 106.79,
+          "shots": [
+            {
+              "source_start": 443.952,
+              "source_end": 446.785,
+              "cut_at": 103.067,
+              "focus": 444.456
+            },
+            {
+              "source_start": 450.51,
+              "source_end": 451.86,
+              "cut_at": 105.9,
+              "focus": 451.115
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kotaro và Satoko đau khổ dằn vặt vì hoàn cảnh trớ trêu",
+          "moment": "emotion"
+        },
+        {
+          "idx": 25,
+          "text": "Bị điều đến đồn cảnh sát xa xôi để chịu án phạt cách ly,",
+          "start": 107.27,
+          "end": 110.31,
+          "shots": [
+            {
+              "source_start": 455.911,
+              "source_end": 459.044,
+              "cut_at": 107.267,
+              "focus": 457.415
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Cảnh bên ngoài đồn cảnh sát nơi Kotaro bị điều động tới",
+          "moment": "normal"
+        },
+        {
+          "idx": 26,
+          "text": "chàng cận vệ ngày đêm bứt rứt không yên, liên tục dằn vặt bản thân vì chính sự yếu mềm của mình đã hại Satoko phải chịu cảnh khốn khổ ở nhà.",
+          "start": 110.39,
+          "end": 117.69,
+          "shots": [
+            {
+              "source_start": 471.479,
+              "source_end": 476.134,
+              "cut_at": 110.4,
+              "focus": 473.807
+            },
+            {
+              "source_start": 482.693,
+              "source_end": 485.393,
+              "cut_at": 115.067,
+              "focus": 484.735
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kotaro một mình bứt rứt không yên và tự dằn vặt vì lo cho Satoko",
+          "moment": "emotion"
+        },
+        {
+          "idx": 27,
+          "text": "Quay trở lại thực tại hiểm trở trên vách đá cao dựng đứng,",
+          "start": 117.77,
+          "end": 120.54,
+          "shots": [
+            {
+              "source_start": 533.857,
+              "source_end": 536.724,
+              "cut_at": 117.767,
+              "focus": 535.243
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Khung cảnh hiểm trở trong hang động trên vách núi",
+          "moment": "normal"
+        },
+        {
+          "idx": 28,
+          "text": "Satoko kiên quyết bám trụ đến cùng để bảo vệ tình cảm mãnh liệt của mình,",
+          "start": 120.62,
+          "end": 124.54,
+          "shots": [
+            {
+              "source_start": 560.775,
+              "source_end": 563.396,
+              "cut_at": 120.633,
+              "focus": 561.561
+            },
+            {
+              "source_start": 564.257,
+              "source_end": 565.623,
+              "cut_at": 123.267,
+              "focus": 565.623
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Satoko kiên quyết bám trụ và Kotaro tiến đến động viên, bảo vệ cô",
+          "moment": "romance"
+        },
+        {
+          "idx": 29,
+          "text": "mặc cho những lời cảnh cáo sắc lạnh và đầy thách thức từ phía đối diện.",
+          "start": 124.62,
+          "end": 128.12,
+          "shots": [
+            {
+              "source_start": 567.247,
+              "source_end": 570.447,
+              "cut_at": 124.633,
+              "focus": 567.338
+            },
+            {
+              "source_start": 570.829,
+              "source_end": 571.594,
+              "cut_at": 127.833,
+              "focus": 571.594
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Kotaro kiên quyết gánh vác mọi trách nhiệm trước ánh mắt kiên định của Satoko",
+          "moment": "emotion"
+        },
+        {
+          "idx": 30,
+          "text": "Đứng trước ngã ba đường đầy nghiệt ngã, trung vệ Kotaro kiên quyết khẳng định bản thân sẽ chịu hoàn toàn trách nhiệm rồi đưa tiểu thư quay về gia tộc chịu tội,",
+          "start": 128.6,
+          "end": 136.29,
+          "shots": [
+            {
+              "source_start": 572.05,
+              "source_end": 573.683,
+              "cut_at": 128.6,
+              "focus": 572.312
+            },
+            {
+              "source_start": 573.793,
+              "source_end": 576.693,
+              "cut_at": 130.233,
+              "focus": 575.241
+            },
+            {
+              "source_start": 578.317,
+              "source_end": 581.541,
+              "cut_at": 133.133,
+              "focus": 580.434
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Kotaro kiên quyết nhìn Satoko và khẳng định trách nhiệm đưa cô về gia tộc",
+          "moment": "emotion"
+        },
+        {
+          "idx": 31,
+          "text": "dù trong lòng đau như cắt.",
+          "start": 136.37,
+          "end": 137.77,
+          "shots": [
+            {
+              "source_start": 582.924,
+              "source_end": 584.391,
+              "cut_at": 136.367,
+              "focus": 583.188
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Kotaro đau đớn kìm nén cảm xúc khi phải đối mặt với lựa chọn nghiệt ngã",
+          "moment": "emotion"
+        },
+        {
+          "idx": 32,
+          "text": "Ngặt một nỗi, tiểu thư Satoko vẫn một mực từ chối vì đã trót đem lòng say đắm sự chân thành của Shinpei,",
+          "start": 137.85,
+          "end": 143.6,
+          "shots": [
+            {
+              "source_start": 587.277,
+              "source_end": 593.11,
+              "cut_at": 137.833,
+              "focus": 587.322
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Satoko kiên quyết từ chối và bày tỏ tình cảm sâu sắc dành cho Shinpei",
+          "moment": "romance"
+        },
+        {
+          "idx": 33,
+          "text": "người đã mang đến cho cô một thế giới hoàn toàn mới lạ đầy tự do giữa chốn bồng lai tiên cảnh.",
+          "start": 143.68,
+          "end": 148.43,
+          "shots": [
+            {
+              "source_start": 600.441,
+              "source_end": 605.874,
+              "cut_at": 143.667,
+              "focus": 601.706
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Satoko nhắc về Shinpei với ánh mắt rạng ngời và đầy niềm tin",
+          "moment": "romance"
+        },
+        {
+          "idx": 34,
+          "text": "Gã đối thủ Shinpei tiến đến sát nút rồi lạnh lùng đưa ra tối hậu thư tàn nhẫn,",
+          "start": 149.11,
+          "end": 153.11,
+          "shots": [
+            {
+              "source_start": 634.225,
+              "source_end": 634.876,
+              "cut_at": 149.1,
+              "focus": 634.329
+            },
+            {
+              "source_start": 644.206,
+              "source_end": 647.639,
+              "cut_at": 149.767,
+              "focus": 646.507
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kotaro đặt tay lên chuôi kiếm chuẩn bị tình huống quyết định",
+          "moment": "impact"
+        },
+        {
+          "idx": 35,
+          "text": "bắt anh phải lựa chọn giữa việc buông tay từ bỏ Satoko hoặc chấp nhận đứng yên chịu đòn chém gục ngay tại chỗ.",
+          "start": 153.19,
+          "end": 159.03,
+          "shots": [
+            {
+              "source_start": 647.739,
+              "source_end": 650.639,
+              "cut_at": 153.2,
+              "focus": 648.203
+            },
+            {
+              "source_start": 659.382,
+              "source_end": 662.779,
+              "cut_at": 156.1,
+              "focus": 662.034
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kotaro khẳng định quyết tâm và chấp nhận hy sinh trước mặt Satoko",
+          "moment": "impact"
+        },
+        {
+          "idx": 36,
+          "text": "Ngước nhìn người bảo vệ trung thành đã hy sinh vì mình suốt bao năm qua,",
+          "start": 159.51,
+          "end": 162.88,
+          "shots": [
+            {
+              "source_start": 692.35,
+              "source_end": 694.06,
+              "cut_at": 159.5,
+              "focus": 692.372
+            },
+            {
+              "source_start": 694.16,
+              "source_end": 695.021,
+              "cut_at": 161.8,
+              "focus": 694.986
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Kotaro nhìn Satoko với ánh mắt đầy thương cảm và xót xa",
+          "moment": "emotion"
+        },
+        {
+          "idx": 37,
+          "text": "Satoko òa khóc nức nở thừa nhận cô chỉ muốn mang lại hạnh phúc cho tất cả mọi người.",
+          "start": 162.96,
+          "end": 167.39,
+          "shots": [
+            {
+              "source_start": 695.16,
+              "source_end": 695.812,
+              "cut_at": 162.967,
+              "focus": 695.16
+            },
+            {
+              "source_start": 695.912,
+              "source_end": 698.064,
+              "cut_at": 163.833,
+              "focus": 696.988
+            },
+            {
+              "source_start": 698.164,
+              "source_end": 698.711,
+              "cut_at": 166.733,
+              "focus": 698.711
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Satoko cúi đầu ôm mặt òa khóc nức nở trong sự bất lực",
+          "moment": "emotion"
+        },
+        {
+          "idx": 38,
+          "text": "Nỗi uất hận dồn nén bấy lâu nay vỡ oà thành từng tiếng nấc nghẹn ngào,",
+          "start": 167.47,
+          "end": 170.85,
+          "shots": [
+            {
+              "source_start": 698.764,
+              "source_end": 700.066,
+              "cut_at": 167.467,
+              "focus": 699.115
+            },
+            {
+              "source_start": 700.166,
+              "source_end": 700.817,
+              "cut_at": 169.233,
+              "focus": 700.27
+            },
+            {
+              "source_start": 700.917,
+              "source_end": 701.538,
+              "cut_at": 170.1,
+              "focus": 701.538
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Satoko bộc lộ nỗi uất hận và sự tủi thân dồn nén bấy lâu",
+          "moment": "emotion"
+        },
+        {
+          "idx": 39,
+          "text": "khi cô nhận ra bản thân quá nhỏ bé trước những định kiến khắc nghiệt của xã hội lúc bấy giờ.",
+          "start": 170.93,
+          "end": 175.47,
+          "shots": [
+            {
+              "source_start": 701.617,
+              "source_end": 704.934,
+              "cut_at": 170.933,
+              "focus": 701.622
+            },
+            {
+              "source_start": 705.522,
+              "source_end": 707.189,
+              "cut_at": 174.267,
+              "focus": 707.189
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Satoko khóc nghẹn ngào khi nhận ra sự nhỏ bé và bất lực của bản thân",
+          "moment": "emotion"
+        },
+        {
+          "idx": 40,
+          "text": "Không màng hiểm nguy đang rình rập, anh vội vã xốc cô lên vai rồi lao vút qua vách đá hiểm trở với tốc độ chóng mặt,",
+          "start": 175.95,
+          "end": 181.72,
+          "shots": [
+            {
+              "source_start": 747.613,
+              "source_end": 749.912,
+              "cut_at": 175.933,
+              "focus": 747.677
+            },
+            {
+              "source_start": 750.648,
+              "source_end": 751.842,
+              "cut_at": 178.233,
+              "focus": 751.125
+            },
+            {
+              "source_start": 752.403,
+              "source_end": 753.536,
+              "cut_at": 179.433,
+              "focus": 752.919
+            },
+            {
+              "source_start": 753.772,
+              "source_end": 755.005,
+              "cut_at": 180.567,
+              "focus": 755.005
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Kotaro xốc Satoko leo vút qua vách đá hiểm trở",
+          "moment": "impact"
+        },
+        {
+          "idx": 41,
+          "text": "quyết tâm kéo bằng được người con gái mình yêu thoát khỏi cạm bẫy tử thần.",
+          "start": 181.8,
+          "end": 185.37,
+          "shots": [
+            {
+              "source_start": 759.392,
+              "source_end": 761.789,
+              "cut_at": 181.8,
+              "focus": 759.776
+            },
+            {
+              "source_start": 761.899,
+              "source_end": 763.166,
+              "cut_at": 184.2,
+              "focus": 762.803
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Kotaro kiên cường leo vách đá để đưa Satoko thoát hiểm",
+          "moment": "emotion"
+        },
+        {
+          "idx": 42,
+          "text": "Satoko ngơ ngác bám chặt lấy lưng anh, đôi mắt rưng rưng xúc động khi cảm nhận được hơi ấm và tình cảm mãnh liệt mà chàng vệ sĩ trung thành dành cho mình sau bao năm tháng lặng thầm hy sinh.",
+          "start": 185.45,
+          "end": 195.14,
+          "shots": [
+            {
+              "source_start": 793.676,
+              "source_end": 795.609,
+              "cut_at": 185.467,
+              "focus": 793.987
+            },
+            {
+              "source_start": 796.064,
+              "source_end": 799.082,
+              "cut_at": 187.4,
+              "focus": 797.401
+            },
+            {
+              "source_start": 802.438,
+              "source_end": 805.338,
+              "cut_at": 190.433,
+              "focus": 803.886
+            },
+            {
+              "source_start": 805.44,
+              "source_end": 807.34,
+              "cut_at": 193.333,
+              "focus": 807.036
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Satoko rưng rưng bám chặt lấy lưng Kotaro cảm nhận sự hy sinh",
+          "moment": "romance"
+        },
+        {
+          "idx": 43,
+          "text": "Đúng lúc dầu sôi lửa bỏng, Shinpei bất ngờ xuất hiện chắn ngang đường đi,",
+          "start": 195.22,
+          "end": 198.72,
+          "shots": [
+            {
+              "source_start": 808.05,
+              "source_end": 809.092,
+              "cut_at": 195.233,
+              "focus": 808.217
+            },
+            {
+              "source_start": 809.192,
+              "source_end": 809.842,
+              "cut_at": 196.633,
+              "focus": 809.517
+            },
+            {
+              "source_start": 809.942,
+              "source_end": 810.919,
+              "cut_at": 197.5,
+              "focus": 810.768
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Shinpei bất ngờ rút kiếm xuất hiện",
+          "moment": "impact"
+        },
+        {
+          "idx": 44,
+          "text": "đe dọa sẽ buông tay nếu anh dám tiến thêm một bước nữa.",
+          "start": 198.8,
+          "end": 201.53,
+          "shots": [
+            {
+              "source_start": 810.942,
+              "source_end": 811.594,
+              "cut_at": 198.8,
+              "focus": 810.942
+            },
+            {
+              "source_start": 812.243,
+              "source_end": 814.377,
+              "cut_at": 199.467,
+              "focus": 814.377
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Shinpei đe dọa và cảnh cáo đối phương",
+          "moment": "emotion"
+        },
+        {
+          "idx": 45,
+          "text": "Vượt qua ranh giới mong manh giữa sự sống và cái chết, Kotaro bỗng thay đổi hoàn toàn ánh mắt kiên định,",
+          "start": 201.61,
+          "end": 206.78,
+          "shots": [
+            {
+              "source_start": 868.053,
+              "source_end": 869.986,
+              "cut_at": 201.6,
+              "focus": 869.018
+            },
+            {
+              "source_start": 870.659,
+              "source_end": 873.99,
+              "cut_at": 203.533,
+              "focus": 873.365
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kotaro nhìn kiên định với ánh mắt quyết tâm",
+          "moment": "emotion"
+        },
+        {
+          "idx": 46,
+          "text": "dõng dạc tuyên bố sẽ tự tay sống sót để mang lại tự do cho người thương.",
+          "start": 206.86,
+          "end": 210.57,
+          "shots": [
+            {
+              "source_start": 879.019,
+              "source_end": 881.586,
+              "cut_at": 206.867,
+              "focus": 880.046
+            },
+            {
+              "source_start": 883.53,
+              "source_end": 884.751,
+              "cut_at": 209.433,
+              "focus": 884.287
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kotaro tuyên bố quyết sống sót",
+          "moment": "emotion"
+        },
+        {
+          "idx": 47,
+          "text": "Thay vì chọn cái chết trong vô vọng như trước, anh nhận ra mình không thể nhắm mắt xuôi tay khi thấy Satoko vẫn đang mòn mỏi chờ đợi ánh sáng cuộc đời ở phía bên kia vách đá.",
+          "start": 210.66,
+          "end": 219.46,
+          "shots": [
+            {
+              "source_start": 889.228,
+              "source_end": 895.261,
+              "cut_at": 210.667,
+              "focus": 891.808
+            },
+            {
+              "source_start": 895.361,
+              "source_end": 898.181,
+              "cut_at": 216.7,
+              "focus": 897.73
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kotaro nhìn về phía vách đá và vươn tay cứu người thương",
+          "moment": "emotion"
+        },
+        {
+          "idx": 48,
+          "text": "Bằng một cú với tay đầy ngoạn mục đến thót tim,",
+          "start": 219.54,
+          "end": 221.97,
+          "shots": [
+            {
+              "source_start": 932.05,
+              "source_end": 932.95,
+              "cut_at": 219.533,
+              "focus": 932.317
+            },
+            {
+              "source_start": 937.113,
+              "source_end": 937.922,
+              "cut_at": 220.433,
+              "focus": 937.437
+            },
+            {
+              "source_start": 942.384,
+              "source_end": 943.184,
+              "cut_at": 221.267,
+              "focus": 943.0
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Nhân vật kiên cường với tay bám trụ vách đá cheo leo",
+          "moment": "impact"
+        },
+        {
+          "idx": 49,
+          "text": "anh đã kiệt sức tột cùng nhưng vẫn kịp thời kéo được Satoko lên bờ an toàn trước ánh mắt kinh ngạc lẫn tâm phục khẩu phục của Shinpei.",
+          "start": 222.05,
+          "end": 228.91,
+          "shots": [
+            {
+              "source_start": 943.284,
+              "source_end": 945.937,
+              "cut_at": 222.067,
+              "focus": 943.708
+            },
+            {
+              "source_start": 948.566,
+              "source_end": 949.399,
+              "cut_at": 224.733,
+              "focus": 948.969
+            },
+            {
+              "source_start": 949.607,
+              "source_end": 953.027,
+              "cut_at": 225.567,
+              "focus": 952.463
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Nam thanh niên kiệt sức kéo được người thương lên an toàn trong ánh nhìn xúc động",
+          "moment": "emotion"
+        },
+        {
+          "idx": 50,
+          "text": "Nhìn cảnh tượng đôi tình nhân ôm chầm lấy nhau trong nước mắt,",
+          "start": 228.99,
+          "end": 231.67,
+          "shots": [
+            {
+              "source_start": 980.363,
+              "source_end": 982.154,
+              "cut_at": 229.0,
+              "focus": 980.854
+            },
+            {
+              "source_start": 984.458,
+              "source_end": 985.391,
+              "cut_at": 230.8,
+              "focus": 984.775
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Đôi tình nhân ôm lấy nhau đầy tình cảm trước sự chứng kiến của người khác",
+          "moment": "romance"
+        },
+        {
+          "idx": 51,
+          "text": "chàng kiếm sĩ đành ngậm ngùi buông xuôi vũ khí, thừa nhận sự thật rằng chính sự kiên định của đối thủ đã chiến thắng tất cả.",
+          "start": 231.75,
+          "end": 237.72,
+          "shots": [
+            {
+              "source_start": 988.371,
+              "source_end": 991.469,
+              "cut_at": 231.733,
+              "focus": 989.169
+            },
+            {
+              "source_start": 994.131,
+              "source_end": 995.564,
+              "cut_at": 234.833,
+              "focus": 994.619
+            },
+            {
+              "source_start": 1002.423,
+              "source_end": 1003.95,
+              "cut_at": 236.267,
+              "focus": 1003.459
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kiếm sĩ ngậm ngùi buông vũ khí chấp nhận sự thật và nữ nhân nghẹn ngào tâm sự",
+          "moment": "emotion"
+        },
+        {
+          "idx": 52,
+          "text": "Đứng trước mặt đồng đội cũ với ánh mắt kiên định, Kotaro dõng dạc tuyên bố ước mơ cưới Satoko làm vợ,",
+          "start": 237.8,
+          "end": 243.15,
+          "shots": [
+            {
+              "source_start": 1004.05,
+              "source_end": 1006.79,
+              "cut_at": 237.8,
+              "focus": 1005.42
+            },
+            {
+              "source_start": 1006.89,
+              "source_end": 1009.04,
+              "cut_at": 240.833,
+              "focus": 1008.696
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kotaro đứng trước Shinpei tuyên bố ý định",
+          "moment": "emotion"
+        },
+        {
+          "idx": 53,
+          "text": "khiến đối phương phải bất ngờ và suy ngẫm sâu sắc về lòng quyết tâm hiếm có ở chàng trai trẻ.",
+          "start": 243.22,
+          "end": 247.69,
+          "shots": [
+            {
+              "source_start": 1010.35,
+              "source_end": 1012.3,
+              "cut_at": 243.233,
+              "focus": 1011.325
+            },
+            {
+              "source_start": 1012.4,
+              "source_end": 1014.17,
+              "cut_at": 245.6,
+              "focus": 1013.887
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Shinpei bất ngờ suy ngẫm trước lời tuyên bố",
+          "moment": "reveal"
+        },
+        {
+          "idx": 54,
+          "text": "Nhận được sự chấp thuận đầy bất ngờ từ bề trên, Kotaro nhẹ nhàng ôm chầm lấy Satoko,",
+          "start": 247.77,
+          "end": 252.44,
+          "shots": [
+            {
+              "source_start": 1096.747,
+              "source_end": 1101.48,
+              "cut_at": 247.767,
+              "focus": 1098.64
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kotaro và Satoko ôm nhau dưới ánh trăng trên bờ biển",
+          "moment": "romance"
+        },
+        {
+          "idx": 55,
+          "text": "thề nguyện sẽ mãi mãi ở bên che chở cho nụ cười của cô suốt phần đời còn lại.",
+          "start": 252.52,
+          "end": 256.44,
+          "shots": [
+            {
+              "source_start": 1127.55,
+              "source_end": 1130.55,
+              "cut_at": 252.5,
+              "focus": 1128.75
+            },
+            {
+              "source_start": 1132.962,
+              "source_end": 1134.58,
+              "cut_at": 255.5,
+              "focus": 1134.156
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kotaro và Satoko nắm tay nhau đi giữa khung cảnh thiên nhiên",
+          "moment": "romance"
+        },
+        {
+          "idx": 56,
+          "text": "Mọi giông bão và ngăn cấm dường như tan biến trước ánh mắt kiên định của đôi trẻ,",
+          "start": 257.12,
+          "end": 260.96,
+          "shots": [
+            {
+              "source_start": 1134.68,
+              "source_end": 1137.67,
+              "cut_at": 257.133,
+              "focus": 1136.175
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Khuôn mặt Satoko đỏ bừng xúc động khi lắng nghe lời tỏ tình",
+          "moment": "emotion"
+        },
+        {
+          "idx": 57,
+          "text": "mở ra một chương mới tràn ngập hy vọng cho tương lai phía trước.",
+          "start": 261.04,
+          "end": 263.92,
+          "shots": [
+            {
+              "source_start": 1142.435,
+              "source_end": 1144.768,
+              "cut_at": 261.033,
+              "focus": 1143.181
+            },
+            {
+              "source_start": 1147.328,
+              "source_end": 1147.946,
+              "cut_at": 263.367,
+              "focus": 1147.575
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Satoko mỉm cười dịu dàng trong trang phục truyền thống giữa khung cảnh mùa thu",
+          "moment": "emotion"
+        },
+        {
+          "idx": 58,
+          "text": "Khoảnh khắc ngọt ngào bất ngờ lắng đọng trong không gian tĩnh lặng của buổi sớm mai,",
+          "start": 264.0,
+          "end": 267.69,
+          "shots": [
+            {
+              "source_start": 1149.7,
+              "source_end": 1151.6,
+              "cut_at": 264.0,
+              "focus": 1150.65
+            },
+            {
+              "source_start": 1155.493,
+              "source_end": 1157.36,
+              "cut_at": 265.9,
+              "focus": 1156.454
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kotaro đeo ba lô bước đi với vẻ mặt kiên định",
+          "moment": "romance"
+        },
+        {
+          "idx": 59,
+          "text": "khi cả hai thấu hiểu trọn vẹn nỗi lòng của đối phương sau bao nhiêu giông bão cuộc đời.",
+          "start": 267.77,
+          "end": 272.02,
+          "shots": [
+            {
+              "source_start": 1164.067,
+              "source_end": 1169.0,
+              "cut_at": 267.767,
+              "focus": 1166.04
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kotaro và Satoko sánh bước bên nhau trong khung cảnh ngập hoa",
+          "moment": "romance"
+        },
+        {
+          "idx": 60,
+          "text": "Đứng trước khung cửa sổ nhìn ngắm đất trời rộng mở, tiểu thư nở nụ cười rạng rỡ hạnh phúc,",
+          "start": 272.7,
+          "end": 277.03,
+          "shots": [
+            {
+              "source_start": 1181.23,
+              "source_end": 1184.88,
+              "cut_at": 272.7,
+              "focus": 1183.055
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Satoko ngồi bên cửa sổ ngắm nhìn khung cảnh bên ngoài",
+          "moment": "romance"
+        },
+        {
+          "idx": 61,
+          "text": "trút bỏ hoàn toàn gánh nặng gia tộc để tự tin bước đi trên con đường ngập tràn ánh nắng.",
+          "start": 277.11,
+          "end": 281.3,
+          "shots": [
+            {
+              "source_start": 1195.41,
+              "source_end": 1198.561,
+              "cut_at": 277.1,
+              "focus": 1196.516
+            },
+            {
+              "source_start": 1203.19,
+              "source_end": 1204.89,
+              "cut_at": 280.267,
+              "focus": 1203.87
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Satoko mỉm cười hạnh phúc ngồi trên giường trong phòng",
+          "moment": "romance"
+        },
+        {
+          "idx": 62,
+          "text": "Trở về căn phòng quen thuộc, ông anh bảo vệ lại quay về với bài ca cằn nhằn quen thuộc,",
+          "start": 281.98,
+          "end": 286.47,
+          "shots": [
+            {
+              "source_start": 1222.06,
+              "source_end": 1223.21,
+              "cut_at": 281.967,
+              "focus": 1222.244
+            },
+            {
+              "source_start": 1223.31,
+              "source_end": 1226.47,
+              "cut_at": 283.2,
+              "focus": 1224.89
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kotaro và nhân vật nam cãi nhau và trêu chọc trong phòng",
+          "moment": "comedy"
+        },
+        {
+          "idx": 63,
+          "text": "bắt tay chuẩn bị thuốc men và điểm tâm sáng cho cô tiểu thư cứng đầu.",
+          "start": 286.55,
+          "end": 290.0,
+          "shots": [
+            {
+              "source_start": 1226.57,
+              "source_end": 1230.103,
+              "cut_at": 286.533,
+              "focus": 1227.234
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kotaro chuẩn bị đồ đạc và nói chuyện với Satoko đang ngồi",
+          "moment": "normal"
+        },
+        {
+          "idx": 64,
+          "text": "Nhìn cách họ trêu chọc nhau qua từng cử chỉ nhỏ nhặt,",
+          "start": 290.08,
+          "end": 292.74,
+          "shots": [
+            {
+              "source_start": 1261.555,
+              "source_end": 1263.346,
+              "cut_at": 290.067,
+              "focus": 1262.268
+            },
+            {
+              "source_start": 1268.502,
+              "source_end": 1269.435,
+              "cut_at": 291.867,
+              "focus": 1268.875
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kotaro đứng trò chuyện với Satoko với vẻ mặt nghiêm túc nhưng dịuanh",
+          "moment": "romance"
+        },
+        {
+          "idx": 65,
+          "text": "ai nấy đều nhận ra tình cảm chân thành đã thực sự nảy nở sau bao nhiêu biến cố thăng trầm.",
+          "start": 292.81,
+          "end": 297.37,
+          "shots": [
+            {
+              "source_start": 1280.783,
+              "source_end": 1285.45,
+              "cut_at": 292.8,
+              "focus": 1282.72
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Nhân vật nữ quyền quý ngồi nhìn ra khung cảnh bên ngoài với ánh mắt sâu lắng",
+          "moment": "emotion"
+        }
+      ]
+    }
+  ]
+}
