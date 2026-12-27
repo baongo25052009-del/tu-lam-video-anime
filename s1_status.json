@@ -41,11 +41,10 @@
   "avg_ep_sec": 1094.6,
   "eta_sec": 12190,
   "render_started_ts": 1798365969.9,
-  "message": "Đã xuất 25/138 cảnh Full HD 1080p của Tập 14.",
+  "message": "Đã xuất 50/138 cảnh Full HD 1080p của Tập 14.",
   "started_at": "16:58 27/12/2026",
   "updated_at": "17:40 27/12/2026",
   "logs": [
-    "[17:12:09] Đang dò chuyển cảnh và chia hình cho 25 đoạn lời.",
     "[17:15:50] Đã khớp hình với lời 4/25 đoạn của Tập 13.",
     "[17:16:32] Đã khớp hình với lời 8/25 đoạn của Tập 13.",
     "[17:17:05] Đã khớp hình với lời 12/25 đoạn của Tập 13.",
@@ -84,7 +83,8 @@
     "[17:39:14] Đã khớp hình với lời 26/26 đoạn của Tập 14.",
     "[17:39:25] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 14 (14/24)...",
     "[17:39:34] Đã xuất 1/138 cảnh Full HD 1080p của Tập 14.",
-    "[17:40:17] Đã xuất 25/138 cảnh Full HD 1080p của Tập 14."
+    "[17:40:17] Đã xuất 25/138 cảnh Full HD 1080p của Tập 14.",
+    "[17:40:58] Đã xuất 50/138 cảnh Full HD 1080p của Tập 14."
   ],
   "error": "",
   "error_summary": "",
@@ -112,7 +112,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798368017.5,
+  "updated_ts": 1798368058.3,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52091355960:104",
