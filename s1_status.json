@@ -1,12 +1,12 @@
 {
   "status": "running",
-  "phase": "downloading",
+  "phase": "rendering",
   "run_id": "52039183061",
   "run_attempt": "1",
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
-  "step": 1,
-  "step_name": "Tìm & tải phim về",
-  "current_ep": 3,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 0,
   "newly_built_eps": 1,
@@ -15,7 +15,10 @@
   "selected_end": 24,
   "source_verified": true,
   "found_eps": [
-    1
+    1,
+    2,
+    3,
+    4
   ],
   "missing_eps": [],
   "downloaded_eps": 4,
@@ -26,9 +29,9 @@
   "avg_ep_sec": 1046.2,
   "eta_sec": 24213,
   "render_started_ts": 1798335666.2,
-  "message": "Đã tải xong tập 3 (1379 MB) — nguồn sẵn sàng 4/24 tập.",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 2 (2/24)...",
   "started_at": "08:39 27/12/2026",
-  "updated_at": "09:07 27/12/2026",
+  "updated_at": "09:08 27/12/2026",
   "logs": [
     "[08:39:38] Đã giữ chỗ The Exiled Heavy Knight Knows How to Game the System (tập 1–24) — chế độ chỉ đăng riêng tư.",
     "[08:39:39] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -65,7 +68,8 @@
     "[09:06:45] Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 0 tập từ mốc lưu...",
     "[09:07:23] Đã tải xong tập 2 (1379 MB) — nguồn sẵn sàng 2/24 tập.",
     "[09:07:48] Đã tải xong tập 4 (1381 MB) — nguồn sẵn sàng 3/24 tập.",
-    "[09:07:59] Đã tải xong tập 3 (1379 MB) — nguồn sẵn sàng 4/24 tập."
+    "[09:07:59] Đã tải xong tập 3 (1379 MB) — nguồn sẵn sàng 4/24 tập.",
+    "[09:08:00] Đang đọc lời thoại & chụp khung hình Tập 2 (2/24)..."
   ],
   "error": "",
   "error_summary": "",
@@ -81,7 +85,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798337279.0,
+  "updated_ts": 1798337280.1,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52039183061:94",
