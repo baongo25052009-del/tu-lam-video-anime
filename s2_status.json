@@ -4,8 +4,8 @@
   "run_id": "52177628295",
   "run_attempt": "1",
   "anime": "Blue Box Season 2",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798409146.3,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/12)...",
+  "message": "Đang đọc giọng Ngọc Huyền cho Tập 1 (1/12)...",
   "started_at": "04:59 28/12/2026",
-  "updated_at": "05:06 28/12/2026",
+  "updated_at": "05:07 28/12/2026",
   "logs": [
     "[04:59:29] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[05:02:33] Đã giữ chỗ độc quyền: Blue Box Season 2 (tập 1–12).",
@@ -41,7 +41,8 @@
     "[05:05:43] Đã tải xong tập 3 (2762 MB) — nguồn sẵn sàng 3/12 tập.",
     "[05:05:44] Đã sẵn sàng nguồn 3/12 tập (đã xong 0 tập từ mốc lưu).",
     "[05:05:46] Đang đọc lời thoại & chụp khung hình Tập 1 (1/12)...",
-    "[05:06:52] AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/12)..."
+    "[05:06:52] AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/12)...",
+    "[05:07:18] Đang đọc giọng Ngọc Huyền cho Tập 1 (1/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -55,7 +56,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798409212.5,
+  "updated_ts": 1798409238.0,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
@@ -66,5 +67,6 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c2-d3fab6e12395f901-e1-12-52177628295",
   "legacy_cache_prefix": "akame-c2-51aa8431b4f0-",
   "legacy_cache_prefix_all": "akame-c2-36e328965912-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "draft_local_ready": true
 }
