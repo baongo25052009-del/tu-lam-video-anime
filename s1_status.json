@@ -45,11 +45,10 @@
   "avg_ep_sec": 1071.5,
   "eta_sec": 6579,
   "render_started_ts": 1798380121.1,
-  "message": "Đã khớp hình với lời 18/18 đoạn của Tập 19.",
+  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 19 (19/24)...",
   "started_at": "20:52 27/12/2026",
   "updated_at": "21:58 27/12/2026",
   "logs": [
-    "[21:22:01] Đã đọc 12/69 cụm lời cho Tập 18.",
     "[21:22:50] Đã đọc 24/69 cụm lời cho Tập 18.",
     "[21:23:29] Đã đọc 36/69 cụm lời cho Tập 18.",
     "[21:24:14] Đã đọc 48/69 cụm lời cho Tập 18.",
@@ -88,7 +87,8 @@
     "[21:56:57] Đã khớp hình với lời 8/18 đoạn của Tập 19.",
     "[21:57:51] Đã khớp hình với lời 12/18 đoạn của Tập 19.",
     "[21:58:24] Đã khớp hình với lời 16/18 đoạn của Tập 19.",
-    "[21:58:45] Đã khớp hình với lời 18/18 đoạn của Tập 19."
+    "[21:58:45] Đã khớp hình với lời 18/18 đoạn của Tập 19.",
+    "[21:58:55] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 19 (19/24)..."
   ],
   "error": "",
   "error_summary": "",
@@ -121,7 +121,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798383525.6,
+  "updated_ts": 1798383535.5,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52118210229:107",
