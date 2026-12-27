@@ -45,11 +45,10 @@
   "avg_ep_sec": 1071.5,
   "eta_sec": 6579,
   "render_started_ts": 1798380121.1,
-  "message": "Đã khớp hình với lời 12/18 đoạn của Tập 19.",
+  "message": "Đã khớp hình với lời 16/18 đoạn của Tập 19.",
   "started_at": "20:52 27/12/2026",
-  "updated_at": "21:57 27/12/2026",
+  "updated_at": "21:58 27/12/2026",
   "logs": [
-    "[21:20:49] AI đang xem cảnh & viết lời kể 5–6 phút Tập 18 (18/24)...",
     "[21:21:13] Đang đọc giọng Ngọc Huyền cho Tập 18 (18/24)...",
     "[21:22:01] Đã đọc 12/69 cụm lời cho Tập 18.",
     "[21:22:50] Đã đọc 24/69 cụm lời cho Tập 18.",
@@ -88,7 +87,8 @@
     "[21:53:48] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
     "[21:56:12] Đã khớp hình với lời 4/18 đoạn của Tập 19.",
     "[21:56:57] Đã khớp hình với lời 8/18 đoạn của Tập 19.",
-    "[21:57:51] Đã khớp hình với lời 12/18 đoạn của Tập 19."
+    "[21:57:51] Đã khớp hình với lời 12/18 đoạn của Tập 19.",
+    "[21:58:24] Đã khớp hình với lời 16/18 đoạn của Tập 19."
   ],
   "error": "",
   "error_summary": "",
@@ -121,7 +121,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798383471.1,
+  "updated_ts": 1798383504.7,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52118210229:107",
