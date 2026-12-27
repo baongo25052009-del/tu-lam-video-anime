@@ -6,7 +6,7 @@
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 3,
+  "current_ep": 4,
   "completed_eps": 19,
   "verified_cached_eps": 19,
   "newly_built_eps": 0,
@@ -45,7 +45,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 3 (3/24)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 4 (4/24)...",
   "started_at": "04:20 28/12/2026",
   "updated_at": "04:23 28/12/2026",
   "logs": [
@@ -56,7 +56,8 @@
     "[04:22:09] Đã sẵn sàng nguồn 20/24 tập (đã xong 19 tập từ mốc lưu).",
     "[04:22:12] Đang xác minh nhanh mốc lưu Tập 1 (1/24)...",
     "[04:22:50] Đang xác minh nhanh mốc lưu Tập 2 (2/24)...",
-    "[04:23:20] Đang xác minh nhanh mốc lưu Tập 3 (3/24)..."
+    "[04:23:20] Đang xác minh nhanh mốc lưu Tập 3 (3/24)...",
+    "[04:23:50] Đang xác minh nhanh mốc lưu Tập 4 (4/24)..."
   ],
   "error": "",
   "error_summary": "",
@@ -90,7 +91,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798406600.4,
+  "updated_ts": 1798406630.1,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52173009000:110",
@@ -105,7 +106,7 @@
     20
   ],
   "qa_summary": {
-    "checked_eps": 2,
+    "checked_eps": 3,
     "all_passed": true,
     "per_episode": [
       {
@@ -127,13 +128,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 3,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 2,
+    "asr_ran_eps": 3,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
