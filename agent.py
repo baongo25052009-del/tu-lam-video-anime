@@ -922,7 +922,7 @@ def _private_remake(history, original, episode_numbers, publish_mode, restored_m
     """
     import hashlib
     import os
-    if publish_mode != "private" or os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch":
+    if publish_mode not in ("private", "golden_hour") or os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch":
         return ""
     event_path = os.environ.get("GITHUB_EVENT_PATH")
     if not event_path:
@@ -945,7 +945,7 @@ def _private_remake(history, original, episode_numbers, publish_mode, restored_m
     if not requested:
         return ""
     matches = [h for h in history if h.get("upload_marker") == original
-               and h.get("privacy") == "private" and h.get("privacy_verified") is True
+               and h.get("privacy") in ("private", "scheduled") and h.get("privacy_verified") is True
                and h.get("youtube_id") and h.get("done_eps") == episode_numbers]
     if not matches:
         raise ValueError("Không tìm được bản riêng tư gốc đúng bộ và đúng khoảng tập để dựng lại.")
@@ -954,7 +954,7 @@ def _private_remake(history, original, episode_numbers, publish_mode, restored_m
     existing_markers = {
         str(h.get("upload_marker") or "").strip()
         for h in history
-        if h.get("youtube_id") and h.get("privacy") == "private" and h.get("privacy_verified") is True
+        if h.get("youtube_id") and h.get("privacy") in ("private", "scheduled") and h.get("privacy_verified") is True
     }
     for ver in range(1, 20):
         cand = "b" + hashlib.sha256(f"private-recut-v{ver}|{original}".encode()).hexdigest()[:20]
@@ -1014,15 +1014,27 @@ def cmd_auto(args: argparse.Namespace) -> None:
     if raw_urls:
         ep_end = ep_start + len(raw_urls) - 1
     urls_sha = hashlib.sha256("\n".join(raw_urls).encode("utf-8")).hexdigest()[:16] if raw_urls else ""
+    was_auto_pick = (not anime_name and not raw_urls and not getattr(args, "check_new_eps", False))
 
-    # P0 PRIVATE-ONLY POLICY: automated uploads are strictly 'private' (or 'preview' without upload).
+    # Supported publish modes: 'golden_hour' (private test -> VN golden hour), 'private' (test only), 'preview' (MP4 only).
     req_pub = str(getattr(args, "publish_mode", "") or "").strip().lower()
     if (not args.upload) or req_pub == "preview":
         pub_mode = "preview"
+    elif req_pub == "golden_hour":
+        pub_mode = "golden_hour"
     else:
         if req_pub and req_pub != "private":
-            print(f"[POLICY_PRIVATE_ONLY] Tự động chuyển '{req_pub}' -> 'private' (chỉ đăng riêng tư để test trước).", flush=True)
+            print(f"[POLICY_PRIVATE_ONLY] Tự động chuyển '{req_pub}' -> 'private' (chỉ đăng riêng tư hoặc test riêng tư -> giờ vàng).", flush=True)
         pub_mode = "private"
+
+    golden_slot = str(getattr(args, "golden_slot", "") or "").strip()
+    if not golden_slot and config_file.exists():
+        try:
+            golden_slot = str((json.loads(config_file.read_text(encoding="utf-8")) or {}).get("golden_hour_slot") or "auto").strip()
+        except Exception:
+            golden_slot = "auto"
+    if not golden_slot:
+        golden_slot = "auto"
 
     status_file_name = str(getattr(args, "status_file", "s2_status.json") or "s2_status.json")
     server_id = "s1" if "s1" in status_file_name else "s2"
@@ -1038,7 +1050,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
     )
     rep.state["source_mode"] = "links" if raw_urls else "search"
     rep.state["urls_count"] = len(raw_urls)
-    rep.state["private_only_policy"] = True
+    rep.state["private_only_policy"] = (pub_mode == "private")
+    rep.state["golden_hour_slot"] = golden_slot if pub_mode == "golden_hour" else ""
     rep.state["eta_sec"] = None
     rep.state["avg_ep_sec"] = None
     rep.state["done_eps"] = []
@@ -1314,7 +1327,10 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 rep.update(f"Trùng hàng chờ: {acq.reason}", step=1, percent=0, status="error", error=acq.reason, error_summary=acq.reason)
                 raise RuntimeError(acq.reason)
             active_lease = acq.lease
-            mode_note = "chế độ xem trước MP4 (không upload)" if pub_mode == "preview" else "chế độ chỉ đăng riêng tư"
+            mode_note = (
+                "chế độ xem trước MP4 (không upload)" if pub_mode == "preview"
+                else ("chế độ test riêng tư → hẹn giờ vàng VN" if pub_mode == "golden_hour" else "chế độ chỉ đăng riêng tư")
+            )
             ms_note = f" ({season_range_label} · {ep_end} tập)" if season_range_label else f" (tập {ep_start}–{ep_end or 'hết'})"
             rep.update(
                 f"Đã giữ chỗ {anime_name}{ms_note} — {mode_note}.",
@@ -2469,7 +2485,9 @@ def cmd_auto(args: argparse.Namespace) -> None:
             upload_marker = remake_marker
         upload_state_file = ckpt_dir / f"upload_state_{upload_marker}.json"
 
-        if args.upload and pub_mode == "private":
+        golden_scheduled = False
+        scheduled_vn = ""
+        if args.upload and pub_mode in ("private", "golden_hour"):
             try:
                 up = upload_youtube_clean(
                     Path(aio["video"]), Path(aio["thumbnail"]),
@@ -2477,7 +2495,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     yt_meta.get("description") or "",
                     yt_meta.get("tags") or f"tóm tắt anime,{anime_name}",
                     on_progress=lambda m: rep.update(m, step=7, percent=96),
-                    privacy="private",
+                    privacy=pub_mode,
+                    golden_slot=golden_slot,
                     stage_dir=stage_dir,
                     upload_marker=upload_marker,
                     state_file=upload_state_file,
@@ -2500,7 +2519,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                             "upload_marker": upload_marker,
                             "title": yt_meta.get("title") or f"Tóm Tắt {anime_name} {ep_label}",
                             "duration_sec": aio.get("duration_sec", 0),
-                            "publish_mode": "private",
+                            "publish_mode": pub_mode,
                             "upload_error": _redact_public(str(up_exc)[:600]),
                             "saved_at": datetime.now(timezone(timedelta(hours=7))).strftime("%H:%M %d/%m/%Y"),
                         }
@@ -2520,6 +2539,10 @@ def cmd_auto(args: argparse.Namespace) -> None:
             channel_verified = bool(up.get("channel_verified"))
             verified_privacy = str(up.get("privacyStatus") or "").lower() if privacy_verified else "unverified"
             verified_publish_at = str(up.get("publishAt") or "") if privacy_verified else ""
+            golden_scheduled = bool(up.get("golden_hour_scheduled") and verified_publish_at)
+            scheduled_vn = str(up.get("scheduled_vn") or "")
+            if golden_scheduled:
+                verified_privacy = "scheduled"
             copyright_res = up.get("copyright") or {}
             verdict = str(copyright_res.get("verdict") or "")
             was_rejected = bool(up.get("rejected") or verdict == "rejected")
@@ -2531,11 +2554,20 @@ def cmd_auto(args: argparse.Namespace) -> None:
             elif verdict in ("region_blocked_all", "region_blocked_vn", "region_restricted"):
                 add_copyright_blacklist(blacklist_file, anime_name, str(copyright_res.get("label") or verdict))
                 if privacy_verified:
-                    status_text = f"Đã đăng Riêng tư ({copyright_res.get('label') or 'có cảnh báo YouTube'}) — xem Studio"
+                    status_text = (
+                        f"Đã giữ Riêng tư (không hẹn giờ vàng vì {copyright_res.get('label') or 'giới hạn vùng'}) — xem Studio"
+                        if pub_mode == "golden_hour"
+                        else f"Đã đăng Riêng tư ({copyright_res.get('label') or 'có cảnh báo YouTube'}) — xem Studio"
+                    )
                 else:
                     status_text = f"Đã tải lên (chưa xác minh lại chế độ hiển thị · {copyright_res.get('label') or verdict}) — xem Studio"
+            elif golden_scheduled:
+                status_text = f"Đã test Riêng tư sạch vùng → Hẹn giờ vàng {scheduled_vn or verified_publish_at} giờ VN"
             elif not privacy_verified:
                 status_text = "Đã gửi video lên YouTube nhưng chưa đọc lại được chế độ Riêng tư — mở Studio xác minh"
+            elif pub_mode == "golden_hour":
+                skip_r = str(up.get("golden_hour_skip_reason") or "").strip()
+                status_text = f"Đã đăng Riêng tư (chưa hẹn giờ vàng: {skip_r[:120]}) — xem Studio" if skip_r else "Đã đăng Riêng tư để test · Mở Studio để kiểm tra"
             else:
                 status_text = "Đã đăng Riêng tư để test · Cần xem mục Kiểm tra trong Studio"
 
@@ -2636,6 +2668,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 "privacy": verified_privacy,
                 "privacy_verified": privacy_verified,
                 "publish_at": verified_publish_at,
+                "scheduled_vn": scheduled_vn,
                 "qa_summary": rep.state.get("qa_summary"),
                 "episodes": review_eps,
             })
@@ -2659,11 +2692,13 @@ def cmd_auto(args: argparse.Namespace) -> None:
             "duration_sec": aio.get("duration_sec", 0),
             "duration_text": dur_text,
             "copyright": copyright_res or None,
-            "publish_mode": "private",
+            "publish_mode": pub_mode,
             "privacy": verified_privacy,
             "privacy_verified": privacy_verified,
             "channel_verified": channel_verified,
             "publish_at": verified_publish_at,
+            "scheduled_vn": scheduled_vn,
+            "golden_hour_scheduled": golden_scheduled,
             "channel_title": verified_channel,
             "upload_marker": upload_marker,
             **edition_info,
@@ -2675,12 +2710,14 @@ def cmd_auto(args: argparse.Namespace) -> None:
         })
         history_file.write_text(json.dumps(history, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-        try:
-            cfg_obj = json.loads(config_file.read_text(encoding="utf-8")) if config_file.exists() else {}
-            cfg_obj["last_auto_date"] = vn_now.strftime("%Y-%m-%d")
-            config_file.write_text(json.dumps(cfg_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        except Exception:
-            pass
+        # Only stamp last_auto_date on actual auto_pick runs so manual/remake jobs never block scheduled auto-pick!
+        if was_auto_pick:
+            try:
+                cfg_obj = json.loads(config_file.read_text(encoding="utf-8")) if config_file.exists() else {}
+                cfg_obj["last_auto_date"] = vn_now.strftime("%Y-%m-%d")
+                config_file.write_text(json.dumps(cfg_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            except Exception:
+                pass
 
         if was_rejected:
             rep.state["rescue_staged_local"] = bool(stage_dir and (stage_dir / "rescue_meta.json").is_file())
@@ -2692,18 +2729,24 @@ def cmd_auto(args: argparse.Namespace) -> None:
             print(json.dumps({"status": "rejected", "anime": anime_name, "youtube_id": yt_id, "studio_url": studio_url}, ensure_ascii=False))
             return
 
-        done_note = (
-            f"Hoàn thành {anime_name} ({ep_label}) — đã đăng Riêng tư (ID: {yt_id}). Chủ kênh mở YouTube Studio kiểm tra trước khi tự quyết định phát hành."
-            if privacy_verified
-            else f"Hoàn thành dựng {anime_name} ({ep_label}) — đã gửi video (ID: {yt_id}) nhưng chưa đọc lại được trạng thái Riêng tư; mở YouTube Studio kiểm tra ngay."
-        )
+        if golden_scheduled:
+            done_note = f"Hoàn thành {anime_name} ({ep_label}) — đã test Riêng tư & hẹn giờ vàng {scheduled_vn or verified_publish_at} giờ VN (ID: {yt_id})."
+        elif privacy_verified:
+            done_note = (
+                f"Hoàn thành {anime_name} ({ep_label}) — {status_text} (ID: {yt_id})."
+                if pub_mode == "golden_hour"
+                else f"Hoàn thành {anime_name} ({ep_label}) — đã đăng Riêng tư (ID: {yt_id}). Chủ kênh mở YouTube Studio kiểm tra trước khi tự quyết định phát hành."
+            )
+        else:
+            done_note = f"Hoàn thành dựng {anime_name} ({ep_label}) — đã gửi video (ID: {yt_id}) nhưng chưa đọc lại được trạng thái Riêng tư; mở YouTube Studio kiểm tra ngay."
         if clean_res["cleaned"]:
             done_note += f" {clean_res['reason']}"
         rep.update(done_note, step=7, percent=100, status="done", youtube_url=yt_url)
         print(json.dumps({
             "anime": anime_name, "done_eps": done_eps_actual, "missing_eps": missing_eps,
             "youtube_id": yt_id, "youtube_url": yt_url, "studio_url": studio_url,
-            "privacy": verified_privacy, "privacy_verified": privacy_verified, "channel": verified_channel,
+            "publish_mode": pub_mode, "privacy": verified_privacy, "privacy_verified": privacy_verified,
+            "publish_at": verified_publish_at, "scheduled_vn": scheduled_vn, "channel": verified_channel,
         }, indent=2, ensure_ascii=False))
         return
     except Exception as exc:

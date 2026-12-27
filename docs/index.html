@@ -1110,8 +1110,8 @@
         <div class="top-cta-id">
           <img class="top-cta-avatar" src="./akame_avatar.jpg" alt="Akame Review" />
           <div class="top-cta-text">
-            <strong>Akame Review Studio <span class="pill pill-policy" style="vertical-align:middle;margin-left:4px">Chỉ riêng tư</span></strong>
-            <span>5–6 phút/tập · Full HD 1080p không phụ đề · Chủ kênh tự duyệt trước khi công khai</span>
+            <strong>Akame Review Studio <span id="topPolicyPill" class="pill pill-policy" style="vertical-align:middle;margin-left:4px">Test riêng tư · Giờ vàng</span></strong>
+            <span>5–6 phút/tập · Full HD 1080p không phụ đề · Test riêng tư trước khi hẹn giờ vàng</span>
           </div>
         </div>
         <div class="top-cta-btns">
@@ -1126,14 +1126,14 @@
         <div class="banner-scrim" aria-hidden="true"></div>
         <div class="banner-content">
           <h1>Akame Studio</h1>
-          <p class="banner-sub">Tóm tắt 5–6 phút/tập · Giọng Ngọc Huyền · Full HD 1080p không phụ đề · Chỉ đăng bản test Riêng tư.</p>
+          <p class="banner-sub">Tóm tắt 5–6 phút/tập · Giọng Ngọc Huyền · Full HD 1080p không phụ đề · Test riêng tư &amp; hẹn giờ vàng VN.</p>
           <div class="banner-acts">
             <button id="btnRunNow" class="btn btn-primary" type="button">Tạo video</button>
             <button id="btnHeroSec" class="btn btn-secondary" type="button">Nhập tên / dán link</button>
           </div>
           <details class="more-info">
-            <summary>Xem quy trình &amp; chính sách riêng tư</summary>
-            <p>Hai máy Cloud giữ chỗ nguyên tử chống trùng phim, dựng Full HD 1080p (1920×1080) nét đẹp hoàn toàn không phụ đề, tự kiểm tra khớp hình từng câu &amp; chất lượng giọng đọc, rồi chỉ đăng 1 bản Riêng tư lên kênh akame review (hoặc lưu MP4 xem trước). Hệ thống không bao giờ tự xóa bản thử, tự đổi phim hay tự công khai.</p>
+            <summary>Xem quy trình &amp; chế độ đăng an toàn</summary>
+            <p>Hai máy Cloud giữ chỗ nguyên tử chống trùng phim, dựng Full HD 1080p (1920×1080) nét đẹp hoàn toàn không phụ đề, tự kiểm tra khớp hình từng câu &amp; chất lượng giọng đọc, rồi đăng 1 bản Riêng tư lên kênh akame review. Nếu bật chế độ Test riêng tư → Giờ vàng, máy chỉ hẹn giờ vàng VN (11:30 / 18:30 / 20:00) khi YouTube xử lý xong không bị chặn vùng; nếu có cảnh báo sẽ giữ nguyên bản Riêng tư, không bao giờ tự xóa.</p>
           </details>
         </div>
       </section>
@@ -1144,8 +1144,11 @@
           <!-- CÔNG VIỆC ĐANG CHẠY -->
           <div id="jobsZone" class="jobs-stack">
             <div id="idleBanner" class="idle-strip">
-              <span>Cả 2 máy đang rảnh. Chọn phim trong kho hoặc bấm Tạo video để bắt đầu.</span>
-              <button class="btn btn-primary btn-sm" type="button" onclick="switchView('catalog')">Tạo video</button>
+              <span id="idleBannerText">Cả 2 máy đang rảnh. Chọn phim trong kho hoặc bấm Tự chọn phim để bắt đầu.</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button id="btnIdleAutoPick" class="btn btn-primary btn-sm hidden" type="button" data-needs-key="1">✦ Tự chọn phim ngay</button>
+                <button class="btn btn-secondary btn-sm" type="button" onclick="switchView('catalog')">Chọn trong kho</button>
+              </div>
             </div>
 
             <!-- Máy chủ 1 (Cloud ARM64 24/7) Progress Card -->
@@ -1315,7 +1318,7 @@
 
             <div class="switch-row" style="margin-top:6px">
               <div class="switch-text">
-                <strong>Tự động chọn phim hot (Chỉ riêng tư)</strong>
+                <strong>Tự động chọn phim hot</strong>
                 <small id="modeNote">Đang tắt — chỉ làm đúng phim được chọn &amp; canh tập mới.</small>
               </div>
               <div class="switch-ctl">
@@ -1325,6 +1328,9 @@
                   <span class="slider"></span>
                 </label>
               </div>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+              <button id="btnSideAutoPick" class="btn btn-primary btn-sm" type="button" style="flex:1" data-needs-key="1">✦ Tự chọn phim &amp; chạy ngay</button>
             </div>
           </section>
 
@@ -1444,7 +1450,7 @@
         <div class="sec-head">
           <div>
             <h2>Nguồn tải &amp; Nhập phim thủ công</h2>
-            <div class="sec-note">Xuất Full HD 1080p hoàn toàn không phụ đề · Chỉ đăng bản test Riêng tư hoặc dựng MP4 xem trước</div>
+            <div class="sec-note">Xuất Full HD 1080p hoàn toàn không phụ đề · Hỗ trợ Test riêng tư → Đăng giờ vàng VN, Chỉ riêng tư hoặc MP4 xem trước</div>
           </div>
         </div>
 
@@ -1498,11 +1504,15 @@
           </div>
 
           <div class="field">
-            <label>Chế độ sau khi dựng xong (chính sách chỉ đăng riêng tư)</label>
+            <label>Chế độ sau khi dựng xong</label>
             <div id="manPubGroup" class="pub-opts" role="radiogroup">
+              <label class="pub-opt" data-pub="golden_hour">
+                <input type="radio" name="manPub" value="golden_hour" />
+                <span><strong>Test riêng tư → Đăng giờ vàng VN</strong><small>Đăng 1 bản Riêng tư test trước; chỉ tự hẹn giờ vàng VN (11:30 / 18:30 / 20:00) khi YouTube xử lý sạch không bị chặn vùng. Nếu có cảnh báo giữ nguyên Riêng tư, không tự xóa.</small></span>
+              </label>
               <label class="pub-opt" data-pub="private">
                 <input type="radio" name="manPub" value="private" />
-                <span><strong>Đăng riêng tư để test (kênh akame review)</strong><small>Đăng 1 bản Riêng tư duy nhất lên kênh akame review, không tự xóa, không tự công khai. Chủ kênh tự kiểm tra trong YouTube Studio trước khi quyết định phát hành.</small></span>
+                <span><strong>Chỉ đăng riêng tư để test (kênh akame review)</strong><small>Đăng 1 bản Riêng tư duy nhất lên kênh akame review, không tự xóa, không tự hẹn giờ. Chủ kênh tự kiểm tra trong YouTube Studio trước khi phát hành.</small></span>
               </label>
               <label class="pub-opt selected" data-pub="preview">
                 <input type="radio" name="manPub" value="preview" checked />
@@ -1596,15 +1606,15 @@
         </div>
 
         <div class="policy-callout">
-          <strong>Chính sách P0 đang khóa cứng: Chỉ đăng Riêng tư để test trước.</strong><br />
-          Hệ thống không tự công khai, không tự hẹn giờ vàng, không tự xóa bản test và không tự đổi phim khác dù có cảnh báo. Chỉ chủ kênh tự xem mục Kiểm tra trong YouTube Studio và quyết định phát hành ở bước riêng.
+          <strong>Quy trình phát hành an toàn: Luôn đăng Riêng tư để test trước (không bao giờ đăng Công khai ngay lập tức).</strong><br />
+          Chủ kênh có thể chọn <strong>Test riêng tư → Đăng giờ vàng VN</strong> (chỉ tự hẹn giờ 11:30 / 18:30 / 20:00 giờ VN trên YouTube khi xử lý sạch không bị chặn vùng; nếu có cảnh báo giữ nguyên Riêng tư, không tự xóa), <strong>Chỉ đăng Riêng tư để test</strong> hoặc <strong>Chỉ dựng MP4 xem trước</strong>.
         </div>
 
         <div>
           <div class="switch-row">
             <div class="switch-text">
-              <strong>Tự động chọn phim hot (Chỉ đăng Riêng tư)</strong>
-              <small>Bật khi muốn máy tự giữ chỗ nguyên tử chống trùng phim giữa 2 máy và dựng bản test Riêng tư theo lịch.</small>
+              <strong>Tự động chọn phim hot theo lịch</strong>
+              <small>Bật khi muốn máy tự giữ chỗ nguyên tử chống trùng phim giữa 2 máy và tự chạy theo lịch đã chọn.</small>
             </div>
             <label class="switch"><input id="swAutoPick" type="checkbox" role="switch" /><span class="slider"></span></label>
           </div>
@@ -1627,14 +1637,33 @@
 
           <div class="switch-row">
             <div class="switch-text">
-              <strong>Đăng bản test Riêng tư tự động lên YouTube (kênh akame review)</strong>
-              <small>Bật = tự đăng 1 bản Riêng tư (tắt thông báo). Tắt = chỉ dựng gói MP4 xem trước, không đưa lên YouTube.</small>
+              <strong>Tự đăng lên YouTube (kênh akame review)</strong>
+              <small>Bật = đăng bản test Riêng tư (và tự hẹn giờ vàng VN nếu chọn bên dưới). Tắt = chỉ dựng gói MP4 xem trước.</small>
             </div>
             <label class="switch"><input id="swUpload" type="checkbox" role="switch" checked /><span class="slider"></span></label>
           </div>
 
           <div class="select-row">
-            <label for="selCadence">Lịch tự làm bản test Riêng tư theo ngày</label>
+            <label for="selDefaultPub">Chế độ đăng mặc định (tự chọn phim &amp; kho)</label>
+            <select id="selDefaultPub">
+              <option value="golden_hour">Test riêng tư → Đăng giờ vàng VN</option>
+              <option value="private" selected>Chỉ đăng riêng tư để test</option>
+              <option value="preview">Chỉ dựng MP4 xem trước (không đăng)</option>
+            </select>
+          </div>
+
+          <div class="select-row" id="goldenSlotRow">
+            <label for="selGoldenSlot">Khung giờ vàng VN (khi chọn Test → Giờ vàng)</label>
+            <select id="selGoldenSlot">
+              <option value="auto" selected>Tự chọn khung gần nhất (11:30 · 18:30 · 20:00 VN)</option>
+              <option value="11:30">11:30 trưa (giờ VN)</option>
+              <option value="18:30">18:30 tối (giờ VN)</option>
+              <option value="20:00">20:00 tối (giờ VN)</option>
+            </select>
+          </div>
+
+          <div class="select-row">
+            <label for="selCadence">Lịch tự chọn phim hot theo ngày</label>
             <select id="selCadence">
               <option value="0">Tắt (chỉ làm khi bấm / có tập mới)</option>
               <option value="1">Mỗi ngày (1 ngày 1 lần)</option>
@@ -1801,11 +1830,15 @@
           </select>
         </div>
         <div class="field">
-          <label>Chế độ sau khi dựng xong (chính sách chỉ đăng riêng tư)</label>
+          <label>Chế độ sau khi dựng xong</label>
           <div id="pickPubGroup" class="pub-opts" role="radiogroup">
+            <label class="pub-opt" data-pub="golden_hour">
+              <input type="radio" name="pickPub" value="golden_hour" />
+              <span><strong>Test riêng tư → Đăng giờ vàng VN</strong><small>Đăng 1 bản Riêng tư test trước; chỉ tự hẹn giờ vàng VN (11:30 / 18:30 / 20:00) khi YouTube xử lý sạch không bị chặn vùng. Nếu có cảnh báo giữ nguyên Riêng tư, không tự xóa.</small></span>
+            </label>
             <label class="pub-opt selected" data-pub="private">
               <input type="radio" name="pickPub" value="private" checked />
-              <span><strong>Đăng riêng tư để test (Mặc định)</strong><small>Đăng 1 bản Riêng tư lên kênh akame review. Chủ kênh xem mục Kiểm tra trong Studio rồi tự quyết định phát hành.</small></span>
+              <span><strong>Chỉ đăng riêng tư để test (kênh akame review)</strong><small>Đăng 1 bản Riêng tư lên kênh akame review. Chủ kênh xem mục Kiểm tra trong Studio rồi tự quyết định phát hành.</small></span>
             </label>
             <label class="pub-opt" data-pub="preview">
               <input type="radio" name="pickPub" value="preview" />
@@ -1847,9 +1880,13 @@
         <div class="field">
           <label>Chế độ sau khi dựng xong</label>
           <div id="repPubGroup" class="pub-opts" role="radiogroup">
+            <label class="pub-opt" data-pub="golden_hour">
+              <input type="radio" name="repPub" value="golden_hour" />
+              <span><strong>Test riêng tư → Đăng giờ vàng VN</strong><small>Đăng 1 bản Riêng tư test trước; tự hẹn giờ vàng VN nếu sạch vùng, có cảnh báo giữ Riêng tư.</small></span>
+            </label>
             <label class="pub-opt selected" data-pub="private">
               <input type="radio" name="repPub" value="private" checked />
-              <span><strong>Đăng riêng tư để test (Mặc định)</strong><small>Đăng 1 bản Riêng tư lên kênh akame review, không tự công khai hay xóa.</small></span>
+              <span><strong>Chỉ đăng riêng tư để test</strong><small>Đăng 1 bản Riêng tư lên kênh akame review, không tự công khai hay xóa.</small></span>
             </label>
             <label class="pub-opt" data-pub="preview">
               <input type="radio" name="repPub" value="preview" />
@@ -1975,13 +2012,13 @@
       try {
         return {
           auto_pick_mode: false, auto_follow_new_eps: true, auto_clean_full: false, auto_upload: true,
-          publish_mode: "private", cadence_days: 2, ep_count: 0,
+          publish_mode: "private", golden_hour_slot: "auto", cadence_days: 2, ep_count: 0,
           ...JSON.parse(prefs.getItem(CFG_STORE) || "{}")
         };
       } catch (_) {
         return {
           auto_pick_mode: false, auto_follow_new_eps: true, auto_clean_full: false, auto_upload: true,
-          publish_mode: "private", cadence_days: 2, ep_count: 0
+          publish_mode: "private", golden_hour_slot: "auto", cadence_days: 2, ep_count: 0
         };
       }
     })();
@@ -2273,14 +2310,36 @@
       return s || `Đã dừng${where} do gặp sự cố.`;
     }
 
-    // P0 STRICT: Only 'private' or 'preview' can ever be dispatched.
+    // Allowed publish modes: 'golden_hour' (private test -> VN golden hour), 'private' (test only), or 'preview' (MP4 only). Never blind 'public'.
     function normalizePrivatePubMode(mode) {
-      return String(mode || "private").trim().toLowerCase() === "preview" ? "preview" : "private";
+      const m = String(mode || "private").trim().toLowerCase();
+      if (m === "preview") return "preview";
+      if (m === "golden_hour") return "golden_hour";
+      return "private";
+    }
+
+    function _defaultConfiguredPubMode() {
+      if (studioCfg.auto_upload === false) return "preview";
+      return normalizePrivatePubMode(studioCfg.publish_mode || "private");
+    }
+
+    function _pubModeShort(mode) {
+      const m = normalizePrivatePubMode(mode);
+      if (m === "preview") return "Xem trước MP4";
+      if (m === "golden_hour") return "Test → Giờ vàng";
+      return "Riêng tư";
     }
 
     function pubModeLabel(mode) {
-      if (String(mode || "").toLowerCase() === "preview") return "Chỉ dựng MP4 xem trước";
-      return "Đăng riêng tư để test (kênh akame review)";
+      const m = normalizePrivatePubMode(mode);
+      if (m === "preview") return "Chỉ dựng MP4 xem trước";
+      if (m === "golden_hour") {
+        const slot = String(studioCfg.golden_hour_slot || "auto");
+        return slot && slot !== "auto"
+          ? `Test riêng tư → Hẹn giờ vàng ${slot} VN`
+          : "Test riêng tư → Đăng giờ vàng VN (11:30 / 18:30 / 20:00)";
+      }
+      return "Chỉ đăng riêng tư để test (kênh akame review)";
     }
 
     function validateEpRange(sRaw, eRaw, skipEnd = false, maxEp = 0) {
@@ -2317,12 +2376,16 @@
       });
     }
 
+    function _srvEffectivelyBusy(srv) {
+      return Boolean(srv && (srv.busy || Number(srv.submittedUntil || 0) > Date.now()));
+    }
+
     function resolveEffectiveServer(choice) {
       const pref = choice || selectedSrv;
       if (pref === "live") return "live";
       if (pref === "cloud") return "cloud";
-      if (s1.unlocked && !s1.busy) return "live";
-      if (s2.unlocked && !s2.busy) return "cloud";
+      if (s1.unlocked && !_srvEffectivelyBusy(s1)) return "live";
+      if (s2.unlocked && !_srvEffectivelyBusy(s2)) return "cloud";
       return s1.unlocked ? "live" : "cloud";
     }
 
@@ -2339,7 +2402,9 @@
       if (note) {
         note.textContent = chosen === "preview"
           ? "Sau khi chạy xong, tải gói MP4 Full HD 1080p trong mục Thư viện (Gói tải MP4), không tải lên YouTube."
-          : "Đăng đúng 1 bản Riêng tư Full HD 1080p lên kênh akame review. Không tự xóa, không tự công khai — chủ kênh xem mục Kiểm tra trong Studio.";
+          : chosen === "golden_hour"
+            ? "Đăng đúng 1 bản Riêng tư Full HD 1080p để YouTube xử lý & kiểm tra vùng; chỉ tự hẹn giờ vàng VN (11:30 / 18:30 / 20:00) khi không bị chặn vùng. Nếu có cảnh báo giữ nguyên Riêng tư, không tự xóa."
+            : "Đăng đúng 1 bản Riêng tư Full HD 1080p lên kênh akame review. Không tự xóa, không tự hẹn giờ — chủ kênh xem mục Kiểm tra trong Studio.";
       }
       return chosen;
     }
@@ -2647,15 +2712,28 @@
       const isAuto = !!studioCfg.auto_pick_mode;
       const cad = Number(studioCfg.cadence_days ?? 2);
       const epsVal = Number(studioCfg.ep_count ?? 0);
+      const defPub = _defaultConfiguredPubMode();
+      const gSlot = String(studioCfg.golden_hour_slot || "auto");
       $("swAutoPickHome").checked = isAuto;
       $("swAutoPick").checked = isAuto;
       $("swFollowNew").checked = !!studioCfg.auto_follow_new_eps;
       $("swCleanFull").checked = !!studioCfg.auto_clean_full;
-      $("swUpload").checked = !!studioCfg.auto_upload;
-      const cadTxt = cad > 0 ? `${cad} ngày 1 lần` : "đang tắt lịch tự động";
+      $("swUpload").checked = defPub !== "preview";
+      if ($("selDefaultPub") && document.activeElement !== $("selDefaultPub")) $("selDefaultPub").value = defPub;
+      if ($("selGoldenSlot") && document.activeElement !== $("selGoldenSlot")) $("selGoldenSlot").value = gSlot;
+      if ($("goldenSlotRow")) $("goldenSlotRow").classList.toggle("hidden", defPub !== "golden_hour");
+      if ($("topPolicyPill")) {
+        $("topPolicyPill").textContent = defPub === "golden_hour"
+          ? `Test riêng tư → Giờ vàng${gSlot !== "auto" ? ` ${gSlot}` : ""}`
+          : defPub === "preview"
+            ? "Xem trước MP4"
+            : "Chỉ riêng tư";
+      }
+      const cadTxt = cad > 0 ? `${cad} ngày 1 lần` : "đang tắt lịch định kỳ";
+      const pubShort = _pubModeShort(defPub);
       $("modeNote").textContent = isAuto
-        ? `Đang bật (${cadTxt}) — tự giữ chỗ chống trùng & chỉ đăng bản test Riêng tư.`
-        : "Đang tắt — chỉ làm đúng phim được chọn & tự canh tập mới.";
+        ? `Đang bật (${cadTxt}) — tự giữ chỗ chống trùng · chế độ: ${pubShort}.`
+        : `Đang tắt lịch tự chạy — vẫn có thể bấm nút bên dưới để máy tự chọn phim ngay (${pubShort}).`;
       if (document.activeElement !== $("selCadence")) $("selCadence").value = String(cad);
       if (document.activeElement !== $("selEps")) $("selEps").value = String(epsVal);
       if (typeof renderGeminiKeyPanel === "function") renderGeminiKeyPanel();
@@ -2715,14 +2793,24 @@
     }
 
     async function loadSharedConfigFromGitHub() {
-      try {
-        const r = await fetchTimed(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/studio_config.json?t=${Date.now()}`);
-        if (r.ok) {
-          studioCfg = { ...studioCfg, ...(await r.json()) };
-          prefs.setItem(CFG_STORE, JSON.stringify(studioCfg));
-          renderModeUI();
-        }
-      } catch (_) {}
+      let loadedCfg = null;
+      if (getKey()) {
+        try {
+          const f = await ghApi(`/contents/studio_config.json?ref=main&t=${Date.now()}`);
+          if (f?.content) loadedCfg = JSON.parse(_decodeGhBase64(f.content));
+        } catch (_) {}
+      }
+      if (!loadedCfg) {
+        try {
+          const r = await fetchTimed(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/studio_config.json?t=${Date.now()}`);
+          if (r.ok) loadedCfg = await r.json();
+        } catch (_) {}
+      }
+      if (loadedCfg && typeof loadedCfg === "object") {
+        studioCfg = { ...studioCfg, ...loadedCfg };
+        prefs.setItem(CFG_STORE, JSON.stringify(studioCfg));
+        renderModeUI();
+      }
       try {
         const br = await fetchTimed(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/copyright_blacklist.json?t=${Date.now()}`);
         if (br.ok) {
@@ -2751,9 +2839,9 @@
     function _describeRecordPubMode(rawMode) {
       const pm = String(rawMode || "").trim().toLowerCase();
       if (pm === "preview") return { pill: "Xem trước MP4", cls: "pill-neutral", fact: "Chỉ xem trước MP4" };
+      if (pm === "golden_hour") return { pill: "Test → Giờ vàng", cls: "pill-ok", fact: "Test riêng tư → Đăng giờ vàng VN" };
       if (pm === "private") return { pill: "Chỉ riêng tư", cls: "pill-policy", fact: "Chỉ riêng tư (test)" };
-      if (pm === "golden_hour") return { pill: "Bản cũ: Giờ vàng", cls: "pill-warn", fact: "Bản ghi cũ: Hẹn giờ (chính sách mới ép Riêng tư)" };
-      if (pm === "public") return { pill: "Bản cũ: Công khai", cls: "pill-warn", fact: "Bản ghi cũ: Công khai (chính sách mới ép Riêng tư)" };
+      if (pm === "public") return { pill: "Bản cũ: Công khai", cls: "pill-warn", fact: "Bản ghi cũ: Công khai (chính sách mới test Riêng tư trước)" };
       return { pill: "Chưa rõ chế độ", cls: "pill-neutral", fact: "Chưa rõ chế độ bản ghi" };
     }
 
@@ -2909,7 +2997,7 @@
         const st = String(srvLive.status || "");
         if (st === "waiting_llm") return { outcome: "waiting_llm", label: "Tạm chờ AI", detail: srvLive.llm_state || "" };
         if (st === "checkpoint_paused") return { outcome: "checkpoint_paused", label: "Đã lưu mốc (tạm dừng)" };
-        if (st === "done") return { outcome: srvLive.publish_mode === "preview" ? "done_preview" : "done_private", preview_artifact_verified: srvLive.preview_artifact_verified };
+        if (st === "done") return { outcome: srvLive.publish_mode === "preview" ? "done_preview" : "done_private", publish_mode: srvLive.publish_mode, preview_artifact_verified: srvLive.preview_artifact_verified };
         if (st === "error") return { outcome: "error" };
       }
       return null;
@@ -2921,16 +3009,20 @@
       const rec = _lookupRunOutcome(r, srvLive);
       if (rec && rec.outcome) {
         const o = String(rec.outcome);
-        if (o === "done_private") return `<span class="pill pill-ok">Đã đăng Riêng tư</span>`;
-        if (o === "done_preview") {
-          return rec.preview_artifact_verified === false
+        if (o === "done_private" || o === "completed_published") {
+          return String(rec.publish_mode || "").toLowerCase() === "golden_hour"
+            ? `<span class="pill pill-ok">Đã test → Giờ vàng</span>`
+            : `<span class="pill pill-ok">Đã đăng Riêng tư</span>`;
+        }
+        if (o === "done_preview" || o === "completed_preview") {
+          return (rec.preview_artifact_verified === false || rec.artifact_verified === false)
             ? `<span class="pill pill-warn">Xem trước · Chưa xác minh gói</span>`
             : `<span class="pill pill-ok">Xem trước · Đã đóng gói MP4</span>`;
         }
         if (o === "waiting_llm") return `<span class="pill pill-warn">Tạm chờ AI</span>`;
         if (o === "checkpoint_paused") return `<span class="pill pill-warn">Đã lưu mốc (tạm dừng)</span>`;
         if (o === "skipped_cron") return `<span class="pill pill-neutral">Bỏ qua (chống lặp / lịch)</span>`;
-        if (o === "youtube_rejected") return `<span class="pill pill-danger">YouTube từ chối</span>`;
+        if (o === "youtube_rejected" || o === "rejected") return `<span class="pill pill-danger">YouTube từ chối</span>`;
         if (o === "error") return `<span class="pill pill-danger">Thất bại</span>`;
       }
       if (r.conclusion === "success") return `<span class="pill pill-neutral">Đã kết thúc (xem chi tiết)</span>`;
@@ -3179,13 +3271,15 @@
           $(`p${n}StepsDrawer`).classList.add("hidden");
         } else if (focusRun.conclusion === "success") {
           const rec = _lookupRunOutcome(focusRun, liveSt);
-          const isRealDone = rec && (rec.outcome === "done_private" || rec.outcome === "done_preview");
+          const isRealDone = rec && ["done_private", "done_preview", "completed_published", "completed_preview"].includes(String(rec.outcome || ""));
+          const isPrevDone = rec && ["done_preview", "completed_preview"].includes(String(rec.outcome || ""));
+          const isGoldDone = rec && String(rec.publish_mode || "").toLowerCase() === "golden_hour";
           const isSkip = rec && rec.outcome === "skipped_cron";
           const isWait = rec && (rec.outcome === "waiting_llm" || rec.outcome === "checkpoint_paused");
           card.className = "job-card " + (isRealDone ? "is-done" : "is-idle");
           $(`p${n}StatePill`).className = "pill " + (isRealDone ? "pill-ok" : isWait ? "pill-warn" : "pill-neutral");
           $(`p${n}StatePill`).textContent = isRealDone
-            ? (rec.outcome === "done_preview" ? "Xem trước xong" : "Đã đăng Riêng tư")
+            ? (isPrevDone ? "Xem trước xong" : isGoldDone ? "Đã test → Giờ vàng" : "Đã đăng Riêng tư")
             : isSkip ? "Bỏ qua (lịch)"
             : isWait ? (rec.outcome === "waiting_llm" ? "Tạm chờ AI" : "Đã lưu mốc")
             : "Đã kết thúc";
@@ -3290,10 +3384,7 @@
         const activeRuns = allRuns.filter(r => ACTIVE_SET.has(r.status));
         const runningNow = activeRuns.find(r => r.status === "in_progress") || activeRuns[0] || null;
         const queuedCnt = activeRuns.filter(r => r.id !== runningNow?.id).length;
-        const focusRun = runningNow || allRuns[0] || null;
 
-        if (focusRun && srv.lastRunAtSubmit !== focusRun.id) srv.submittedUntil = 0;
-        srv.run = focusRun;
         srv.activeIds = activeRuns.map(r => r.id);
         srv.busy = activeRuns.length > 0;
         if (!srv.busy) srv.stopping = false;
@@ -3307,6 +3398,48 @@
             if (stFile?.content) liveSt = JSON.parse(_decodeGhBase64(stFile.content));
           } catch { try { liveSt = await readPublicStatus(srv); } catch {} }
         }
+
+        // Prevent 6-hour skipped_cron no-op runs from hiding a real paused/waiting/done job or creating bogus cards!
+        const isSkippedCronRun = (r) => {
+          if (!r || ACTIVE_SET.has(r.status)) return false;
+          const rec = _lookupRunOutcome(r, null);
+          if (rec?.outcome === "skipped_cron") return true;
+          if (r.event === "schedule" && r.status === "completed" && r.conclusion === "success"
+              && liveSt && liveSt.status !== "idle" && liveSt.run_id
+              && String(liveSt.run_id) !== String(r.id) && Number(r.id) > Number(liveSt.run_id)) {
+            return true;
+          }
+          return false;
+        };
+
+        let focusRun = runningNow || null;
+        if (!focusRun) {
+          const latestRealRun = allRuns.find(r => !isSkippedCronRun(r)) || null;
+          if (liveSt && liveSt.status !== "idle" && liveSt.run_id) {
+            const matchedRun = allRuns.find(r => String(r.id) === String(liveSt.run_id)) || null;
+            if (latestRealRun && Number(latestRealRun.id) > Number(liveSt.run_id)) {
+              focusRun = latestRealRun;
+            } else if (matchedRun) {
+              focusRun = matchedRun;
+            } else {
+              focusRun = {
+                id: liveSt.run_id,
+                status: "completed",
+                conclusion: liveSt.status === "error" ? "failure" : "success",
+                display_title: liveSt.anime || srv.name,
+                html_url: `https://github.com/${GH_OWNER}/${GH_REPO}/actions/runs/${liveSt.run_id}`,
+                updated_at: "",
+              };
+            }
+          } else {
+            focusRun = latestRealRun;
+          }
+        }
+
+        const newestRunId = runningNow?.id || allRuns[0]?.id || null;
+        if (newestRunId && srv.lastRunAtSubmit && srv.lastRunAtSubmit !== newestRunId) srv.submittedUntil = 0;
+        srv.run = focusRun;
+
         if (focusRun && String(srv.live?.run_id) === String(focusRun.id) && srv.live && !srv.issue) {
           const sameRun = String(liveSt?.run_id) === String(focusRun.id);
           const behind = sameRun && liveSt.status==="running" && (srv.live.status!=="running" ||
@@ -3360,7 +3493,7 @@
         $(`txtS${n}`).textContent = "Chưa xác nhận trạng thái";
         try {
           const st = await readPublicStatus(srv);
-          if (st && /^\d+$/.test(String(st.run_id)) && ["running","done","error","checkpoint_paused"].includes(st.status)) {
+          if (st && /^\d+$/.test(String(st.run_id)) && ["running","done","error","checkpoint_paused","waiting_llm"].includes(st.status)) {
             srv.busy = st.status==="running";
             srv.live = st;
             srv.issue += " Đang hiển thị bản cập nhật gần nhất.";
@@ -3400,8 +3533,8 @@
       const pref = overrideSrv || selectedSrv;
       if (pref === "live") return "live";
       if (pref === "cloud") return "cloud";
-      if (s1.unlocked && !s1.busy) return "live";
-      if (s2.unlocked && !s2.busy) return "cloud";
+      if (s1.unlocked && !_srvEffectivelyBusy(s1)) return "live";
+      if (s2.unlocked && !_srvEffectivelyBusy(s2)) return "cloud";
       if (s1.unlocked) return "live";
       return "cloud";
     }
@@ -3434,15 +3567,15 @@
 
       let summary = "";
       if (selectedSrv === "live") {
-        summary = s1.unlocked ? (s1.busy ? "Máy 1 (ARM64) đang chạy" : "Đã chọn Máy 1 · Sẵn sàng") : "Chờ kết nối Máy 1";
+        summary = s1.unlocked ? (_srvEffectivelyBusy(s1) ? "Máy 1 (ARM64) đang chạy" : "Đã chọn Máy 1 · Sẵn sàng") : "Chờ kết nối Máy 1";
       } else if (selectedSrv === "cloud") {
-        summary = s2.unlocked ? (s2.busy ? "Máy 2 (x64) đang chạy" : "Đã chọn Máy 2 · Sẵn sàng") : "Chờ kết nối Máy 2";
+        summary = s2.unlocked ? (_srvEffectivelyBusy(s2) ? "Máy 2 (x64) đang chạy" : "Đã chọn Máy 2 · Sẵn sàng") : "Chờ kết nối Máy 2";
       } else {
-        if (s1.busy && s2.busy) summary = "Cả 2 máy đang dựng song song (chống trùng)";
-        else if (s1.unlocked && !s1.busy) summary = "Tự động · Ưu tiên Máy 1 (ARM64)";
-        else if (s1.busy && s2.unlocked && !s2.busy) summary = "Máy 1 bận · Sẽ dùng Máy 2 (x64)";
-        else if (s2.unlocked && !s2.busy) summary = "Tự động · Sẽ dùng Máy 2 (x64)";
-        else if (s2.busy) summary = "Máy 2 đang chạy · Chờ Máy 1";
+        if (_srvEffectivelyBusy(s1) && _srvEffectivelyBusy(s2)) summary = "Cả 2 máy đang dựng song song (chống trùng)";
+        else if (s1.unlocked && !_srvEffectivelyBusy(s1)) summary = "Tự động · Ưu tiên Máy 1 (ARM64)";
+        else if (_srvEffectivelyBusy(s1) && s2.unlocked && !_srvEffectivelyBusy(s2)) summary = "Máy 1 bận · Sẽ dùng Máy 2 (x64)";
+        else if (s2.unlocked && !_srvEffectivelyBusy(s2)) summary = "Tự động · Sẽ dùng Máy 2 (x64)";
+        else if (_srvEffectivelyBusy(s2)) summary = "Máy 2 đang chạy · Chờ Máy 1";
         else summary = "Đang kiểm tra 2 máy...";
       }
       $("srvSummaryNote").textContent = summary;
@@ -3453,10 +3586,26 @@
       $("idleBanner").classList.toggle("hidden", anyCardShown);
       $("view-home").classList.toggle("jobs-first", Boolean(anyCardShown));
 
-      const targetBusy = (target === "live" && s1.busy) || (target === "cloud" && s2.busy);
+      const targetBusy = (target === "live" && _srvEffectivelyBusy(s1)) || (target === "cloud" && _srvEffectivelyBusy(s2));
       const isAuto = !!studioCfg.auto_pick_mode;
+      const defPub = _defaultConfiguredPubMode();
+      const pubShort = _pubModeShort(defPub);
+      const targetName = target === "live" ? "Máy 1" : "Máy 2";
       if (!$("pickModal").classList.contains("hidden")) syncPickForm();
       syncManualForm();
+      if ($("btnSideAutoPick")) {
+        $("btnSideAutoPick").disabled = targetBusy || isSubmittingJob;
+        $("btnSideAutoPick").textContent = targetBusy
+          ? "Cả 2 máy đang bận"
+          : `✦ Tự chọn phim (${targetName} · ${pubShort})`;
+      }
+      if ($("btnIdleAutoPick")) {
+        $("btnIdleAutoPick").classList.remove("hidden");
+        $("btnIdleAutoPick").disabled = targetBusy || isSubmittingJob;
+        $("btnIdleAutoPick").textContent = targetBusy
+          ? "Máy mục tiêu đang bận"
+          : `✦ Tự chọn phim (${targetName} · ${pubShort})`;
+      }
       if (!isAuto) {
         $("btnRunNow").disabled = false;
         $("btnRunNow").textContent = "Tạo video";
@@ -3465,7 +3614,7 @@
         $("btnRunNow").disabled = targetBusy || isSubmittingJob;
         $("btnRunNow").textContent = targetBusy
           ? "Máy mục tiêu đang bận"
-          : (target === "live" ? "Tự chọn phim (Máy 1 · Riêng tư)" : "Tự chọn phim (Máy 2 · Riêng tư)");
+          : `Tự chọn phim (${targetName} · ${pubShort})`;
         $("btnHeroSec").textContent = "Chọn trong kho";
       }
       if (healState.data) renderHealCard(healState.data);
@@ -3548,7 +3697,7 @@
       if (priv === "removed" || priv === "deleted" || priv === "archived") return "removed";
       if (priv === "rejected") return "preview_rescue";
       if (ytId && priv === "public") return "public";
-      if (ytId && (priv === "private" || priv === "unlisted" || priv === "unverified")) return "private";
+      if (ytId && (priv === "private" || priv === "scheduled" || priv === "unlisted" || priv === "unverified")) return "private";
       return "preview_rescue";
     }
 
@@ -3670,6 +3819,7 @@
              </div>`
           : "";
 
+        const schedTxt = String(item.scheduled_vn || item.publish_at || "").trim();
         const ytStatus = priv === "rejected"
           ? `<span class="pill pill-danger">YouTube từ chối · Đã giữ MP4 cứu hộ</span>`
           : priv === "unverified"
@@ -3678,9 +3828,11 @@
               ? `<span class="pill pill-danger">Đã gỡ / Lưu trữ</span>`
               : item._bucket === "public"
                 ? `<span class="pill pill-ok">Công khai</span>`
-                : item._bucket === "private"
-                  ? `<span class="pill pill-policy">Riêng tư (chờ chủ kênh duyệt)</span>`
-                  : `<span class="pill pill-warn">Bản xem trước / Chưa đăng</span>`;
+                : (priv === "scheduled" || item.golden_hour_scheduled)
+                  ? `<span class="pill pill-ok">Hẹn giờ vàng${schedTxt ? ` · ${esc(schedTxt)}` : ""}</span>`
+                  : item._bucket === "private"
+                    ? `<span class="pill pill-policy">Riêng tư (chờ chủ kênh duyệt)</span>`
+                    : `<span class="pill pill-warn">Bản xem trước / Chưa đăng</span>`;
 
         const cr = item.copyright || null;
         const crHtml = _truthfulYtBadge(cr, ytUrl);
@@ -3971,6 +4123,7 @@
     }
 
     async function tick() {
+      if (!runOutcomes.lastCheck) await pollRunOutcomes(false);
       await Promise.all([pollRunOutcomes(false), pollServer1(), pollServer2(false), pollHealAgent(false), pollActiveQueue(false)]);
       renderTrackedList();
       renderMergedCompleted();
@@ -4395,12 +4548,14 @@
       $("pickEnd").value = String(initEnd);
       $("pickSrv").value = selectedSrv;
 
-      const defPub = studioCfg.auto_upload === false ? "preview" : "private";
-      const rPub = $("pickPubGroup").querySelector(`input[name="pickPub"][value="${defPub}"]`) || $("pickPubGroup").querySelector(`input[name="pickPub"][value="private"]`);
+      const defPub = _defaultConfiguredPubMode();
+      const rPub = $("pickPubGroup").querySelector(`input[name="pickPub"][value="${defPub}"]`) || $("pickPubGroup").querySelector('input[name="pickPub"][value="private"]');
       if (rPub) rPub.checked = true;
+      const goldTitle = $("pickPubGroup").querySelector('[data-pub="golden_hour"] strong');
       const privTitle = $("pickPubGroup").querySelector('[data-pub="private"] strong');
       const prevTitle = $("pickPubGroup").querySelector('[data-pub="preview"] strong');
-      if (privTitle) privTitle.textContent = defPub === "private" ? "Đăng riêng tư để test (Mặc định theo cài đặt)" : "Đăng riêng tư để test (kênh akame review)";
+      if (goldTitle) goldTitle.textContent = defPub === "golden_hour" ? "Test riêng tư → Đăng giờ vàng VN (Mặc định theo cài đặt)" : "Test riêng tư → Đăng giờ vàng VN";
+      if (privTitle) privTitle.textContent = defPub === "private" ? "Chỉ đăng riêng tư để test (Mặc định theo cài đặt)" : "Chỉ đăng riêng tư để test (kênh akame review)";
       if (prevTitle) prevTitle.textContent = defPub === "preview" ? "Chỉ dựng MP4 để xem trước (Mặc định theo cài đặt)" : "Chỉ dựng MP4 để xem trước";
 
       const chips = [];
@@ -4677,8 +4832,8 @@
       if (isSubmittingJob) return;
       const target = pickTargetServer(overrideSrv);
       const srv = target === "live" ? s1 : s2;
-      const defAutoPub = studioCfg.auto_upload === false ? "preview" : "private";
-      // P0 STRICT: Never dispatch 'public' or 'golden_hour' — only 'private' or 'preview'!
+      const defAutoPub = _defaultConfiguredPubMode();
+      // Allowed modes: 'golden_hour' (private test -> VN golden hour), 'private' (test only), or 'preview' (MP4 only). Never blind 'public'.
       const effPub = normalizePrivatePubMode(publishMode || defAutoPub);
       const effSeasons = String(urls || "").trim() ? "" : String(seasons || "").trim();
       if (IS_DEMO) {
@@ -4869,10 +5024,16 @@
         } catch (_) {}
 
         try {
-          const cachePrefix = `akame-c${n}-`;
-          const cData = await ghApi(`/actions/caches?per_page=30&key=${encodeURIComponent(cachePrefix)}`);
-          for (const c of (cData.actions_caches || [])) {
-            if (c.id) await ghApi(`/actions/caches/${c.id}`, "DELETE").catch(() => {});
+          const cachePrefixes = [`akame-ckpt-v2-c${n}-`, `akame-ckpt-v2-draft-c${n}-`, `akame-c${n}-`];
+          const seenIds = new Set();
+          for (const cachePrefix of cachePrefixes) {
+            const cData = await ghApi(`/actions/caches?per_page=30&key=${encodeURIComponent(cachePrefix)}`).catch(() => ({}));
+            for (const c of (cData.actions_caches || [])) {
+              if (c.id && !seenIds.has(c.id)) {
+                seenIds.add(c.id);
+                await ghApi(`/actions/caches/${c.id}`, "DELETE").catch(() => {});
+              }
+            }
           }
         } catch (_) {}
 
@@ -4935,13 +5096,13 @@
       const n = srv.slot;
       const curAnime = srv.live?.anime || $(`p${n}Title`)?.textContent || "bộ đang chạy";
       $("replaceTitle").textContent = `Đổi bộ khác trên ${srv.name}`;
-      $("replaceInfo").innerHTML = `Bộ hiện tại: <strong>${esc(curAnime)}</strong>. Khi xác nhận, hệ thống sẽ dừng &amp; dọn tệp dở bộ cũ rồi chạy ngay bộ mới (chỉ đăng riêng tư / xem trước).`;
+      $("replaceInfo").innerHTML = `Bộ hiện tại: <strong>${esc(curAnime)}</strong>. Khi xác nhận, hệ thống sẽ dừng &amp; dọn tệp dở bộ cũ rồi chạy ngay bộ mới.`;
       $("repName").value = "";
       $("repAllAired").checked = true;
       $("repStart").value = "1";
       $("repEnd").value = "8";
 
-      const defPub = studioCfg.auto_upload === false ? "preview" : "private";
+      const defPub = _defaultConfiguredPubMode();
       const rPub = $("repPubGroup").querySelector(`input[name="repPub"][value="${defPub}"]`) || $("repPubGroup").querySelector('input[name="repPub"][value="private"]');
       if (rPub) rPub.checked = true;
 
@@ -5443,7 +5604,7 @@
           }
         }
         const safePub = normalizePrivatePubMode(st.publish_mode || "private");
-        const resumeMode = (safePub === "private" && st.remake_of_marker) ? "remake" : "manual";
+        const resumeMode = (safePub !== "preview" && st.remake_of_marker) ? "remake" : "manual";
         const prevUntil = srv.submittedUntil || 0;
         await startJob(st.anime, st.selected_start || 1, st.selected_end || 0, links, srv.key, resumeMode, safePub, true, String(st.seasons || ""));
         if ((srv.submittedUntil || 0) > prevUntil) {
@@ -5475,8 +5636,8 @@
         ytFrame.src = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&rel=0`;
         ytFrame.classList.remove("hidden");
         const directUrl = ytUrl || `https://youtu.be/${ytId}`;
-        const note = String(priv || "").toLowerCase() === "private"
-          ? `<span class="sec-note">Video đang ở chế độ Riêng tư — nếu không hiện hình trong khung, bấm <strong>Mở trên YouTube ↗</strong> để xem bằng tài khoản kênh.</span>`
+        const note = String(priv || "").toLowerCase() === "private" || String(priv || "").toLowerCase() === "scheduled"
+          ? `<span class="sec-note">Video đang ở chế độ Riêng tư / Hẹn giờ — nếu không hiện hình trong khung, bấm <strong>Mở trên YouTube ↗</strong> để xem bằng tài khoản kênh.</span>`
           : `<span class="sec-note">Đang phát trực tiếp từ YouTube</span>`;
         foot.innerHTML = `${note}<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="${escA(directUrl)}" target="_blank" rel="noopener">Mở trên YouTube ↗</a><a class="btn btn-secondary btn-sm" href="https://studio.youtube.com/video/${encodeURIComponent(ytId)}/edit" target="_blank" rel="noopener">YouTube Studio ↗</a></div>`;
         foot.classList.remove("hidden");
@@ -5559,9 +5720,15 @@
       };
     }
 
+    function launchAutoPickNow() {
+      const pub = _defaultConfiguredPubMode();
+      return startJob("", 1, Number(studioCfg.ep_count ?? 0), "", null, "auto_pick", pub);
+    }
+    if ($("btnSideAutoPick")) $("btnSideAutoPick").onclick = launchAutoPickNow;
+    if ($("btnIdleAutoPick")) $("btnIdleAutoPick").onclick = launchAutoPickNow;
     $("btnRunNow").onclick = () => {
       if (!studioCfg.auto_pick_mode) return switchView("catalog");
-      startJob("", 1, Number(studioCfg.ep_count ?? 0), "", null, "auto_pick", studioCfg.auto_upload === false ? "preview" : "private");
+      return launchAutoPickNow();
     };
     $("btnHeroSec").onclick = () => switchView(studioCfg.auto_pick_mode ? "catalog" : "sources");
     $("btnStop1").onclick = () => stopCloudServer(s1, false);
@@ -5605,7 +5772,7 @@
     };
 
     $("btnCheckNewEps").onclick = async () => {
-      const pub = studioCfg.auto_upload === false ? "preview" : "private";
+      const pub = _defaultConfiguredPubMode();
       return startJob("", 1, Number(studioCfg.ep_count ?? 0), "", null, "check_new_eps", pub);
     };
 
@@ -5653,15 +5820,50 @@
     $("btnClosePick").onclick = closePickModal;
     $("pickModal").onclick = (e) => { if (e.target === $("pickModal")) closePickModal(); };
 
-    const onAutoPickChange = (e) => saveSharedConfig({ auto_pick_mode: e.target.checked }, e.target.checked ? "Đã bật tự chọn phim (chỉ đăng bản test Riêng tư)." : "Đã tắt — chuyển sang tự chọn phim.");
+    const onAutoPickChange = (e) => saveSharedConfig(
+      { auto_pick_mode: e.target.checked },
+      e.target.checked
+        ? `Đã bật tự chọn phim hot (${_pubModeShort(_defaultConfiguredPubMode())}).`
+        : "Đã tắt lịch tự chọn — chuyển sang tự chọn thủ công trong kho."
+    );
     $("swAutoPickHome").onchange = onAutoPickChange;
     $("swAutoPick").onchange = onAutoPickChange;
     $("swFollowNew").onchange = (e) => saveSharedConfig({ auto_follow_new_eps: e.target.checked }, e.target.checked ? "Đã bật tự tải tập mới." : "Đã tắt tự tải tập mới.");
     $("swCleanFull").onchange = (e) => saveSharedConfig({ auto_clean_full: e.target.checked }, e.target.checked ? "Đã bật xóa tệp gốc khi đủ 100% tập liên tục." : "Đã tắt tự xóa tệp.");
-    $("swUpload").onchange = (e) => saveSharedConfig({ auto_upload: e.target.checked, publish_mode: e.target.checked ? "private" : "preview" }, e.target.checked ? "Đã bật đăng bản test Riêng tư tự động (kênh akame review)." : "Đã tắt tự đăng — chỉ dựng gói MP4 xem trước.");
+    $("swUpload").onchange = (e) => {
+      const nextPub = e.target.checked
+        ? (studioCfg.publish_mode === "golden_hour" ? "golden_hour" : "private")
+        : "preview";
+      saveSharedConfig(
+        { auto_upload: e.target.checked, publish_mode: nextPub },
+        e.target.checked
+          ? `Đã bật tự đăng YouTube (${_pubModeShort(nextPub)}).`
+          : "Đã tắt tự đăng — chỉ dựng gói MP4 xem trước."
+      );
+    };
+    if ($("selDefaultPub")) {
+      $("selDefaultPub").onchange = (e) => {
+        const pub = normalizePrivatePubMode(e.target.value);
+        saveSharedConfig(
+          { publish_mode: pub, auto_upload: pub !== "preview" },
+          `Đã đổi chế độ đăng mặc định: ${pubModeLabel(pub)}.`
+        );
+      };
+    }
+    if ($("selGoldenSlot")) {
+      $("selGoldenSlot").onchange = (e) => {
+        const slot = String(e.target.value || "auto");
+        saveSharedConfig(
+          { golden_hour_slot: slot },
+          slot === "auto"
+            ? "Đã đặt khung giờ vàng VN: Tự chọn khung gần nhất (11:30 · 18:30 · 20:00)."
+            : `Đã đặt khung giờ vàng VN: ${slot} giờ Việt Nam.`
+        );
+      };
+    }
     $("selCadence").onchange = (e) => {
       const d = Number(e.target.value);
-      saveSharedConfig({ cadence_days: d }, d === 0 ? "Đã tắt lịch tự làm theo ngày." : `Đã đặt lịch tự làm bản test Riêng tư: ${d} ngày 1 lần.`);
+      saveSharedConfig({ cadence_days: d }, d === 0 ? "Đã tắt lịch tự làm theo ngày." : `Đã đặt lịch tự chọn phim hot: ${d} ngày 1 lần.`);
     };
     $("selEps").onchange = (e) => {
       const n = Number(e.target.value);
@@ -5684,7 +5886,7 @@
         $("btnSaveKey").disabled=false;
         syncAllStatuses();
         toast(temporaryKey ? "Trình duyệt chặn lưu. Mã chỉ dùng trong thẻ này." : "Đã kết nối GitHub thành công.");
-        Promise.all([pollRunOutcomes(true), pollServer1(true), pollServer2(true), pollActiveQueue(true), pollGeminiSecrets(true)]).then(syncAllStatuses);
+        Promise.all([loadSharedConfigFromGitHub(), pollRunOutcomes(true), pollServer1(true), pollServer2(true), pollActiveQueue(true), pollGeminiSecrets(true)]).then(syncAllStatuses);
       } catch(err) {
         $("keyNote").textContent = "Chưa lưu mã. "+err.message;
         toast($("keyNote").textContent);

@@ -338,8 +338,8 @@ def exercise_full(browser, width, shot_path=None):
     fill("mUrls", LINK + "\n" + LINK)
     assert p.is_disabled("#btnRunMan")
 
-    # P0 strict: ONLY private and preview options exist (NO golden_hour, NO public!)
-    assert p.locator('#manPubGroup [data-pub="golden_hour"]').count() == 0
+    # Safe publish modes: golden_hour (private test -> VN golden hour), private, and preview exist (NO blind public!)
+    assert p.locator('#manPubGroup [data-pub="golden_hour"]').count() == 1
     assert p.locator('#manPubGroup [data-pub="public"]').count() == 0
     assert p.locator('#manPubGroup [data-pub="private"]').count() == 1
     assert p.locator('#manPubGroup [data-pub="preview"]').count() == 1
@@ -376,7 +376,7 @@ def exercise_full(browser, width, shot_path=None):
     p.wait_for_selector("#pickModal:not(.hidden)")
     assert p.locator("#pickActiveWarn").is_visible()
     assert "Máy 2" in p.inner_text("#pickActiveText")
-    assert p.locator('#pickPubGroup [data-pub="golden_hour"]').count() == 0
+    assert p.locator('#pickPubGroup [data-pub="golden_hour"]').count() == 1
     assert p.locator('#pickPubGroup [data-pub="public"]').count() == 0
 
     # Test 9->2 inside Picker modal
@@ -388,8 +388,8 @@ def exercise_full(browser, width, shot_path=None):
     p.locator("#btnOpenActiveProg").click()
     p.wait_for_selector("#view-home")
 
-    # 5. Dispatch P0 variants: private & preview on both manual and catalog picker
-    for mode in ("private", "preview"):
+    # 5. Dispatch all 3 safe publish variants: golden_hour, private & preview on both manual and catalog picker
+    for mode in ("golden_hour", "private", "preview"):
         for group in ("man", "pick"):
             go("home")
             p.wait_for_selector("#btnRetry1")
@@ -515,9 +515,9 @@ def exercise_truthfulness_dec21(browser, width=390):
     p.wait_for_function("document.querySelector('#p1StatePill')?.textContent.includes('Chờ hạn mức AI')")
     p.wait_for_function("document.querySelector('#healFacts')?.textContent.includes('429')")
 
-    # 1) Historical golden_hour shown truthfully on Máy 2 (NOT mislabeled 'Chỉ riêng tư'!)
-    assert "Bản cũ: Giờ vàng" in p.inner_text("#p2PolicyPill"), p.inner_text("#p2PolicyPill")
-    assert "Bản ghi cũ: Hẹn giờ" in p.inner_text("#p2Facts"), p.inner_text("#p2Facts")
+    # 1) golden_hour mode shown truthfully on Máy 2 (NOT mislabeled 'Chỉ riêng tư'!)
+    assert "Test → Giờ vàng" in p.inner_text("#p2PolicyPill"), p.inner_text("#p2PolicyPill")
+    assert "Test riêng tư → Đăng giờ vàng VN" in p.inner_text("#p2Facts"), p.inner_text("#p2Facts")
     # 2) waiting_llm shown truthfully on Máy 1 with retry_at_vn
     assert "Chờ hạn mức AI" in p.inner_text("#p1StatePill"), p.inner_text("#p1StatePill")
     assert "22:30 21/12/2026" in p.inner_text("#p1StepNow"), p.inner_text("#p1StepNow")
@@ -975,6 +975,174 @@ def exercise_dec22_fhd_gemini_keys_and_truthful_ui(browser, width=390):
     ctx.close()
 
 
+def exercise_golden_hour_and_autopick_dec27(browser, width=390):
+    """Verify Dec 27 fixes: golden_hour Settings/Modal/Library, skipped_cron never hides paused job, 2x instant auto-pick routes S1->S2, OFF toast fixed."""
+    ctx = browser.new_context(viewport={"width": width, "height": 844}, has_touch=True, is_mobile=True)
+    p = ctx.new_page()
+    p.set_default_timeout(4500)
+    errors, sends, cfg_puts, requested_urls = [], [], [], []
+    p.on("pageerror", lambda err: errors.append(str(err)))
+    base_responder = _make_responder(sends)
+
+    cfg_state = {
+        "auto_pick_mode": True,
+        "auto_follow_new_eps": True,
+        "auto_clean_full": False,
+        "auto_upload": True,
+        "publish_mode": "golden_hour",
+        "golden_hour_slot": "18:30",
+        "cadence_days": 2,
+        "ep_count": 0,
+    }
+
+    def dec27_responder(route):
+        req = route.request
+        requested_urls.append(req.url)
+        path = urlsplit(req.url).path
+        headers = {
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS",
+            "Access-Control-Allow-Headers": "*,Authorization,Content-Type,Cache-Control,Pragma",
+        }
+        if req.method == "OPTIONS":
+            return route.fulfill(status=200, headers=headers, json={})
+
+        def _wrap(obj, sha="sha_dec27"):
+            if "/contents/" in path:
+                return route.fulfill(status=200, headers=headers, json={
+                    "sha": sha,
+                    "content": base64.b64encode(json.dumps(obj).encode()).decode(),
+                })
+            return route.fulfill(status=200, headers=headers, json=obj)
+
+        if path.endswith("studio_config.json"):
+            if req.method == "PUT":
+                body = req.post_data_json or {}
+                updated = json.loads(base64.b64decode(body["content"]).decode("utf-8"))
+                cfg_state.clear()
+                cfg_state.update(updated)
+                cfg_puts.append(dict(updated))
+                return route.fulfill(status=200, headers=headers, json={"content": {"sha": "sha_new"}})
+            # Raw CDN deliberately returns stale auto_pick_mode=False; authenticated Contents API returns fresh cfg_state!
+            if "raw.githubusercontent.com" in req.url:
+                return route.fulfill(status=200, headers=headers, json={"auto_pick_mode": False, "publish_mode": "private"})
+            return _wrap(cfg_state)
+
+        if path.endswith("run_outcomes.json"):
+            return _wrap({
+                "runs": {
+                    "52011718075:1": {"outcome": "skipped_cron", "detail": "Chưa tới lịch 2 ngày/lần"},
+                    "51998787570:1": {"outcome": "waiting_llm", "anime": "Super Psychic Policeman Chojo"},
+                }
+            })
+
+        if path.endswith("/actions/workflows/auto_anime.yml/runs"):
+            return route.fulfill(status=200, headers=headers, json={
+                "workflow_runs": [
+                    {
+                        "id": 52011718075, "run_attempt": 1, "event": "schedule",
+                        "status": "completed", "conclusion": "success",
+                        "display_title": "Máy 2 · Tự động canh tập mới / chọn phim",
+                        "html_url": "https://github.com/example/runs/52011718075",
+                        "created_at": "2026-12-26T21:32:00Z", "updated_at": "2026-12-26T21:32:30Z",
+                    },
+                    {
+                        "id": 51998787570, "run_attempt": 1, "event": "workflow_dispatch",
+                        "status": "completed", "conclusion": "success",
+                        "display_title": "Máy 2 · Super Psychic Policeman Chojo (Tập 1-12)",
+                        "html_url": "https://github.com/example/runs/51998787570",
+                        "created_at": "2026-12-26T18:00:00Z", "updated_at": "2026-12-26T19:00:00Z",
+                    },
+                ]
+            })
+
+        if path.endswith("s2_status.json"):
+            return _wrap({
+                "run_id": "51998787570", "status": "waiting_llm",
+                "anime": "Super Psychic Policeman Chojo",
+                "step": 5, "percent": 62, "current_ep": 8, "completed_eps": 7, "total_eps": 12,
+                "selected_start": 1, "selected_end": 12, "source_verified": True, "downloaded_eps": 12,
+                "found_eps": list(range(1, 13)), "publish_mode": "golden_hour", "source_mode": "search",
+                "llm_state": "overloaded", "retry_at_vn": "06:00 27/12/2026", "resumable": True,
+                "checkpoint_verified": True, "updated_at": "02:15 27/12/2026",
+            })
+
+        if path.endswith("s1_status.json"):
+            return _wrap({"run_id": "", "status": "idle", "anime": ""})
+
+        if path.endswith("/actions/workflows/cloud_agent_1.yml/runs"):
+            return route.fulfill(status=200, headers=headers, json={"workflow_runs": []})
+
+        if path.endswith("done_history.json"):
+            return _wrap([
+                {
+                    "id": "sched_01", "anime": "GNOSIA", "title": "Tóm Tắt GNOSIA Full 21 Tập",
+                    "ep_range": "Tập 1–21", "episodes": 21, "duration_text": "1 giờ 45 phút",
+                    "youtube_id": "YT_SCHED_GH1", "youtube_url": "https://youtu.be/YT_SCHED_GH1",
+                    "publish_mode": "golden_hour", "privacy": "scheduled",
+                    "golden_hour_scheduled": True, "scheduled_vn": "18:30 27/12/2026",
+                    "publish_at": "2026-12-27T11:30:00Z",
+                    "copyright": {"verdict": "needs_studio_check", "privacy": "private", "checked_text": "06:10 27/12/2026"},
+                }
+            ])
+
+        return base_responder(route)
+
+    p.route("**/*", dec27_responder)
+    p.add_init_script("localStorage.setItem('anime_auto_key_v2', 'tok_dec27');")
+    p.goto(APP, wait_until="domcontentloaded")
+
+    # 1) skipped_cron (#52011718075) MUST NOT hide paused Chojo (#51998787570) on Máy 2!
+    p.wait_for_function("document.querySelector('#p2Title')?.textContent.includes('Super Psychic Policeman Chojo')")
+    assert "Tự động canh tập mới" not in p.inner_text("#p2Title"), p.inner_text("#p2Title")
+    assert p.locator("#btnResume2").is_visible(), "Paused Chojo Resume button MUST stay visible after skipped_cron!"
+    assert "Test → Giờ vàng" in p.inner_text("#p2PolicyPill"), p.inner_text("#p2PolicyPill")
+
+    # 2) Authenticated Contents API loaded fresh golden_hour + auto_pick_mode=True (NOT stale Raw CDN!)
+    p.wait_for_function("document.querySelector('#topPolicyPill')?.textContent.includes('Giờ vàng')")
+    assert p.is_checked("#swAutoPickHome"), "Fresh Contents API auto_pick_mode=True must not be overwritten by stale Raw CDN"
+
+    # 3) Instant auto-pick button dispatches mode="auto_pick" + publish_mode="golden_hour" to Máy 1, then 2nd click routes to Máy 2!
+    p.locator("#btnSideAutoPick").click()
+    p.wait_for_function("true")
+    time.sleep(0.15)
+    assert len(sends) == 1
+    assert "cloud_agent_1.yml" in sends[0][0]
+    assert sends[0][1]["mode"] == "auto_pick" and sends[0][1]["publish_mode"] == "golden_hour" and sends[0][1]["auto_upload"] == "true"
+
+    p.locator("#btnSideAutoPick").click()
+    time.sleep(0.15)
+    assert len(sends) == 2
+    assert "auto_anime.yml" in sends[1][0], f"2nd instant auto-pick click must route to idle Máy 2, got: {sends[1][0]}"
+    assert sends[1][1]["mode"] == "auto_pick" and sends[1][1]["publish_mode"] == "golden_hour"
+
+    # 4) Toggle auto-pick OFF -> accurate OFF toast (NOT 'chuyển sang tự chọn phim'!)
+    p.locator("#swAutoPickHome").locator("..").click()
+    p.wait_for_function("document.querySelector('#toast')?.textContent.includes('thủ công')")
+    assert cfg_puts and cfg_puts[-1]["auto_pick_mode"] is False
+
+    # 5) Settings: #selDefaultPub & #selGoldenSlot save cleanly
+    p.locator('[data-view="settings"]:visible').first.click()
+    p.wait_for_selector("#selDefaultPub")
+    assert p.input_value("#selDefaultPub") == "golden_hour"
+    p.select_option("#selGoldenSlot", "20:00")
+    p.wait_for_function("document.querySelector('#topPolicyPill')?.textContent.includes('20:00')")
+    p.wait_for_function("document.querySelector('#saveStateSet')?.textContent.includes('Đã lưu')")
+    assert cfg_puts[-1]["golden_hour_slot"] == "20:00", cfg_puts
+
+    # 6) Library: scheduled golden_hour video shows 'Hẹn giờ vàng · 18:30 27/12/2026' & 0 i.ytimg.com 404 requests!
+    p.locator('[data-view="videos"]:visible').first.click()
+    p.wait_for_selector("#doneList .vrow")
+    done_txt = p.inner_text("#doneList")
+    assert "Hẹn giờ vàng · 18:30 27/12/2026" in done_txt, done_txt
+    assert not [u for u in requested_urls if "i.ytimg.com" in u and "YT_SCHED_GH1" in u]
+
+    assert p.evaluate("document.body.scrollWidth<=innerWidth+1"), f"Overflow at {width}px"
+    assert not errors, errors
+    print(f"{width} PASS Dec27 golden_hour & auto_pick suite (skipped_cron guard, fresh Contents config, S1->S2 auto-pick, scheduled badge)")
+    ctx.close()
+
+
 if __name__ == "__main__":
     shots_dir = Path(os.environ["AKAME_UI_SHOTS_DIR"]) if os.environ.get("AKAME_UI_SHOTS_DIR") else None
     with sync_playwright() as pw:
@@ -989,6 +1157,7 @@ if __name__ == "__main__":
         exercise_dec22_auth_draft_and_spaced_resume(browser, 390)
         exercise_dec22_fhd_gemini_keys_and_truthful_ui(browser, 360)
         exercise_dec22_fhd_gemini_keys_and_truthful_ui(browser, 390)
+        exercise_golden_hour_and_autopick_dec27(browser, 390)
         # Responsive full suites across ALL 5 required viewports: 360, 390, 412, 768, 1366
         for w in (360, 390, 412, 768, 1366):
             shot = None

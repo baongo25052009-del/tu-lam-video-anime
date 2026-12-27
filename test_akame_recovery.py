@@ -2760,4 +2760,175 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
             _build_shot_plan(rew_sb)
 
 
+class TestGoldenHourAndAutoPickDec27(unittest.TestCase):
+    """Regression tests for restored golden_hour (private test -> VN golden hour schedule) and auto_pick fixes."""
+
+    def test_upload_youtube_clean_golden_hour_schedules_only_when_clean(self):
+        import recap_agent as ra
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            video = tdp / "recap.mp4"
+            video.write_bytes(b"fake_mp4")
+            thumb = tdp / "thumb.jpg"
+            thumb.write_bytes(b"fake_jpg")
+            raw_up = {
+                "video_id": "YT_GOLD_01",
+                "url": "https://youtu.be/YT_GOLD_01",
+                "studio_url": "https://studio.youtube.com/video/YT_GOLD_01/edit",
+                "privacyStatus": "private",
+                "privacy_verified": True,
+                "channel_verified": True,
+                "channel_title": "akame review",
+                "verified": True,
+            }
+            clean_cr = {
+                "verdict": "needs_studio_check",
+                "processing_state": "succeeded",
+                "region_state": "unrestricted",
+                "privacy": "private",
+                "label": "Đã xử lý xong · Cần xem mục Kiểm tra trong Studio",
+            }
+            sched_ok = {
+                "scheduled": True,
+                "verified": True,
+                "video_id": "YT_GOLD_01",
+                "privacyStatus": "private",
+                "publishAt": "2026-12-27T11:30:00Z",
+            }
+            with patch.object(ra, "_yt_upload_raw", return_value=dict(raw_up)) as m_up, \
+                 patch.object(ra, "check_copyright_youtube", return_value=dict(clean_cr)) as m_chk, \
+                 patch.object(ra, "schedule_youtube_golden_hour", return_value=dict(sched_ok)) as m_sched, \
+                 patch.object(ra, "delete_youtube_video") as m_del:
+                res = ra.upload_youtube_clean(
+                    video,
+                    thumb,
+                    title="Test Anime Full",
+                    description="desc",
+                    tags="anime",
+                    privacy="golden_hour",
+                    golden_slot="18:30",
+                    state_file=tdp / "up_state.json",
+                )
+                self.assertEqual(m_up.call_count, 1)
+                self.assertEqual(m_up.call_args.kwargs["privacy"], "private", "Must ALWAYS upload private first!")
+                self.assertEqual(m_chk.call_count, 1)
+                self.assertEqual(m_sched.call_count, 1)
+                self.assertEqual(m_del.call_count, 0, "Must NEVER auto-delete!")
+                self.assertTrue(res["golden_hour_scheduled"])
+                self.assertEqual(res["publishAt"], "2026-12-27T11:30:00Z")
+                self.assertEqual(res["publish_mode"], "golden_hour")
+
+    def test_upload_youtube_clean_golden_hour_holds_private_on_region_block(self):
+        import recap_agent as ra
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            video = tdp / "recap.mp4"
+            video.write_bytes(b"fake_mp4")
+            thumb = tdp / "thumb.jpg"
+            thumb.write_bytes(b"fake_jpg")
+            raw_up = {
+                "video_id": "YT_BLK_02",
+                "url": "https://youtu.be/YT_BLK_02",
+                "studio_url": "https://studio.youtube.com/video/YT_BLK_02/edit",
+                "privacyStatus": "private",
+                "privacy_verified": True,
+                "channel_verified": True,
+                "verified": True,
+            }
+            blocked_cr = {
+                "verdict": "region_blocked_vn",
+                "processing_state": "succeeded",
+                "region_state": "blocked_vn",
+                "privacy": "private",
+                "label": "Giới hạn lãnh thổ: bị chặn xem tại Việt Nam",
+            }
+            with patch.object(ra, "_yt_upload_raw", return_value=dict(raw_up)), \
+                 patch.object(ra, "check_copyright_youtube", return_value=dict(blocked_cr)), \
+                 patch.object(ra, "schedule_youtube_golden_hour") as m_sched, \
+                 patch.object(ra, "delete_youtube_video") as m_del:
+                res = ra.upload_youtube_clean(
+                    video,
+                    thumb,
+                    title="Blocked Anime Full",
+                    description="desc",
+                    tags="anime",
+                    privacy="golden_hour",
+                    state_file=tdp / "up_state.json",
+                )
+                self.assertEqual(m_sched.call_count, 0, "MUST NOT schedule golden hour when region blocked!")
+                self.assertEqual(m_del.call_count, 0, "MUST NOT auto-delete on region block!")
+                self.assertFalse(res.get("golden_hour_scheduled"))
+                self.assertTrue(res.get("golden_hour_skip_reason"))
+
+    def test_yt_uploader_cmd_schedule_puts_publish_at_and_verifies(self):
+        import argparse
+        import vendor.yt_uploader as ytu
+
+        captured = {}
+
+        class FakeResp:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self):
+                return json.dumps({
+                    "id": "YT_SCHED_99",
+                    "status": {"privacyStatus": "private", "publishAt": "2026-12-27T11:30:00Z"},
+                }).encode("utf-8")
+
+        def fake_urlopen(req, timeout=30):
+            captured["url"] = req.full_url
+            captured["method"] = req.get_method()
+            captured["body"] = json.loads(req.data.decode("utf-8"))
+            return FakeResp()
+
+        with patch.object(ytu, "_bootstrap_env_files"), \
+             patch.object(ytu, "_get_valid_access_token", return_value="fake_tok"), \
+             patch.object(ytu.urllib.request, "urlopen", side_effect=fake_urlopen), \
+             patch.object(ytu, "_verify_uploaded_video", return_value={
+                 "id": "YT_SCHED_99",
+                 "status": {"privacyStatus": "private", "publishAt": "2026-12-27T11:30:00Z"},
+             }), \
+             patch("builtins.print") as m_print:
+            ytu.cmd_schedule(argparse.Namespace(
+                video_id="YT_SCHED_99",
+                publish_at="2026-12-27T11:30:00Z",
+                made_for_kids=False,
+            ))
+            out = json.loads(m_print.call_args[0][0])
+            self.assertEqual(captured["method"], "PUT")
+            self.assertIn("videos?part=status", captured["url"])
+            self.assertEqual(captured["body"]["status"]["privacyStatus"], "private")
+            self.assertEqual(captured["body"]["status"]["publishAt"], "2026-12-27T11:30:00Z")
+            self.assertTrue(out["scheduled"] and out["verified"])
+            self.assertEqual(out["publishAt"], "2026-12-27T11:30:00Z")
+
+    def test_anime_finder_page2_and_relaxed_seeders_fallback(self):
+        import anime_finder as af
+
+        p1_done = [{"id": 1, "title": {"english": "Already Done Show"}, "episodes": 12, "status": "FINISHED", "popularity": 99999}]
+        p2_new = [{"id": 2, "title": {"english": "Fresh Hidden Gem"}, "episodes": 12, "status": "FINISHED", "popularity": 80000}]
+
+        def fake_trending(limit=40, *, page=1):
+            return p1_done if page == 1 else p2_new
+
+        def fake_find_nyaa(title, ep=1, limit=3):
+            # Seeders=3 fails strict min_seeders=5, succeeds on relaxed min_seeders=2 fallback!
+            return [{"title": f"{title} - {ep:02d}", "seeders": 3, "magnet": "magnet:?xt=urn:btih:abc"}]
+
+        with patch.object(af, "trending_anime", side_effect=fake_trending) as m_tr, \
+             patch.object(af, "find_nyaa", side_effect=fake_find_nyaa), \
+             patch.object(af, "_episode_downloadable", return_value=True):
+            cands = af.list_hot_anime_candidates(
+                skip_titles={"Already Done Show"},
+                target_eps=0,
+                warning_history=set(),
+                max_candidates=4,
+            )
+            self.assertEqual(m_tr.call_count, 2, "Should scan page 2 when page 1 yields < 4 candidates")
+            self.assertEqual(len(cands), 1)
+            self.assertEqual(cands[0]["title"], "Fresh Hidden Gem")
+            self.assertEqual(cands[0]["ep_end"], 12)
+
+
+
 

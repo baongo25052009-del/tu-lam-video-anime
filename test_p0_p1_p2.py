@@ -604,9 +604,10 @@ class TestP1Firefly264AndOperationalReliability(unittest.TestCase):
         self.assertNotIn("secretpass", clean)
         self.assertNotIn("my_secret_tok", clean)
 
-        # Publish mode normalization enforces private-only
+        # Publish mode normalization allows private/golden_hour/preview, NEVER blind public
         self.assertEqual(self_heal.normalize_private_publish_mode("public"), "private")
-        self.assertEqual(self_heal.normalize_private_publish_mode("golden_hour"), "private")
+        self.assertEqual(self_heal.normalize_private_publish_mode("golden_hour"), "golden_hour")
+        self.assertEqual(self_heal.normalize_private_publish_mode("private"), "private")
         self.assertEqual(self_heal.normalize_private_publish_mode("preview"), "preview")
 
 
@@ -693,7 +694,8 @@ class TestP2QAInspectorGrowthAndWorkflows(unittest.TestCase):
             on_block = parsed.get("on") or parsed.get(True) or {}
             inputs = on_block["workflow_dispatch"]["inputs"]
             self.assertEqual(inputs["publish_mode"]["default"], "private")
-            self.assertNotIn("golden_hour", inputs["publish_mode"]["description"].lower())
+            self.assertIn("golden_hour", inputs["publish_mode"]["description"].lower())
+            self.assertNotIn("public", inputs["publish_mode"]["description"].lower())
             self.assertIn("check_new_eps", inputs["mode"]["description"])
             steps = next(iter(parsed["jobs"].values()))["steps"]
             restore_v2 = next(s for s in steps if s.get("id") == "restore_v2")
@@ -912,7 +914,7 @@ class TestPostDeployFixesDec21(unittest.TestCase):
             wf, inp = dispatches[0]
             self.assertEqual(wf, "cloud_agent_1.yml")
             self.assertEqual(inp["resume"], "true")
-            self.assertEqual(inp["publish_mode"], "private", "Old golden_hour MUST resume strictly as private!")
+            self.assertEqual(inp["publish_mode"], "golden_hour", "Paused golden_hour job MUST preserve golden_hour on resume!")
             out_b = json.loads(m_print.call_args[0][0])
             self.assertEqual(out_b["roles"]["editorial_visual_qa"]["status"], "passed")
             self.assertEqual(out_b["roles"]["audio_asr_qa"]["status"], "passed_no_asr")

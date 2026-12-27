@@ -29,7 +29,7 @@ on:
         required: false
         default: "true"
       publish_mode:
-        description: "Chế độ video: private (mặc định test riêng tư) | preview (chỉ dựng MP4)"
+        description: "Chế độ video: golden_hour (test riêng tư -> giờ vàng VN) | private (chỉ riêng tư) | preview (chỉ dựng MP4)"
         required: false
         default: "private"
       resume:
@@ -57,7 +57,7 @@ jobs:
       - name: Tải mã nguồn mới nhất
         uses: actions/checkout@v7
 
-      - name: Chuẩn bị khóa lưu điểm dừng thống nhất & chế độ riêng tư
+      - name: Chuẩn bị khóa lưu điểm dừng thống nhất & chế độ đăng
         id: prep
         env:
           IN_MODE: ${{ github.event.inputs.mode }}
@@ -85,8 +85,13 @@ jobs:
           pub_in = (os.environ.get("IN_PUB_MODE") or "private").strip().lower()
           up = (os.environ.get("IN_UPLOAD") or "true").strip().lower()
 
-          # P0 Policy: ONLY 'private' (test upload) or 'preview' (MP4 only). Never auto-public/golden_hour.
-          eff_pub = "preview" if (up == "false" or pub_in == "preview") else "private"
+          # Allowed modes: 'golden_hour' (private test -> VN golden hour), 'private' (test only), 'preview' (MP4 only).
+          if up == "false" or pub_in == "preview":
+              eff_pub = "preview"
+          elif pub_in == "golden_hour":
+              eff_pub = "golden_hour"
+          else:
+              eff_pub = "private"
           source_mode = "links" if urls else "search"
           u_sha = urls_digest(urls)
           keys = build_cache_keys(
@@ -222,6 +227,8 @@ jobs:
           PUB_M="${IN_PUB_MODE:-private}"
           if [ "$PUB_M" = "preview" ]; then
             UP_FLAG=""
+          elif [ "$PUB_M" = "golden_hour" ]; then
+            PUB_M="golden_hour"
           else
             PUB_M="private"
           fi

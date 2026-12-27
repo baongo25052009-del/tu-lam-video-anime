@@ -3259,6 +3259,29 @@ def _stage_rescue_copy(video_mp4: Path, thumb_jpg: Path | None, stage_dir: Path 
         return False
 
 
+def schedule_youtube_golden_hour(video_id: str, publish_at_iso: str) -> dict[str, Any]:
+    """Schedule an already-uploaded private test video for Vietnam golden-hour release via YouTube Data API."""
+    yt_script = Path(__file__).resolve().parent / "vendor" / "yt_uploader.py"
+    p = subprocess.run(
+        [sys.executable, str(yt_script), "schedule", f"--video-id={video_id}", f"--publish-at={publish_at_iso}"],
+        capture_output=True, text=True, check=False, timeout=90,
+    )
+    for ln in reversed((p.stdout or "").splitlines()):
+        if ln.strip().startswith("{"):
+            try:
+                data = json.loads(ln.strip())
+                if isinstance(data, dict):
+                    return data
+            except Exception:
+                pass
+    return {
+        "scheduled": False,
+        "verified": False,
+        "video_id": video_id,
+        "error": (p.stderr or p.stdout or f"rc={p.returncode}").strip()[:240],
+    }
+
+
 def upload_youtube_clean(
     video_mp4: Path,
     thumb_jpg: Path,
@@ -3276,19 +3299,30 @@ def upload_youtube_clean(
     state_file: Path | None = None,
 ) -> dict[str, Any]:
     """
-    P0 PRIVATE-ONLY TEST POLICY (Akame Review 21/12/2026):
+    Safe Single-Upload YouTube Policy (Akame Review):
       - ALWAYS uploads AT MOST ONCE with `--privacy private --no-notify` using durable build marker.
       - NEVER deletes the private test video (zero calls to delete_youtube_video).
       - NEVER raises CopyrightBlockedError or switches series.
-      - NEVER defaults privacyStatus='private' as verified if YouTube API read-back failed!
+      - Supports:
+          * privacy == 'private': uploads Private, verifies status/territories, stays Private.
+          * privacy == 'golden_hour': uploads Private first, waits for YouTube processing & region check;
+            if processed with zero region restrictions and no rejection, schedules native `publishAt`
+            at the next Vietnam golden hour (11:30 / 18:30 / 20:00 VN) on the SAME video (zero re-upload!).
+            If blocked/restricted/rejected/unprocessed, keeps safely as Private without deleting.
+          * privacy == 'public': downgraded to 'private' (never blind immediate public without test).
       - Preserves rendered MP4 in stage_dir on upload failure, uncertainty, OR rejection.
     """
     req_mode = str(privacy or "private").strip().lower()
-    if req_mode != "private":
-        print(f"[POLICY_PRIVATE_ONLY] Chuyển chế độ '{req_mode}' -> 'private' (chỉ đăng riêng tư để chủ kênh tự duyệt trong YouTube Studio).", flush=True)
+    if req_mode not in ("private", "golden_hour"):
+        print(f"[POLICY_PRIVATE_ONLY] Chuyển chế độ '{req_mode}' -> 'private' (chỉ đăng riêng tư hoặc test riêng tư -> giờ vàng).", flush=True)
+        req_mode = "private"
 
     if on_progress:
-        on_progress("Đang đối soát & đăng 1 bản Riêng tư duy nhất lên YouTube để test (tắt thông báo, không tự công khai)...")
+        on_progress(
+            "Đang đối soát & đăng bản Riêng tư để test trước khi hẹn giờ vàng YouTube (tắt thông báo)..."
+            if req_mode == "golden_hour"
+            else "Đang đối soát & đăng 1 bản Riêng tư duy nhất lên YouTube để test (tắt thông báo, không tự công khai)..."
+        )
 
     eff_state_file = state_file or (stage_dir / "upload_state.json" if stage_dir is not None else None)
     try:
@@ -3325,11 +3359,21 @@ def upload_youtube_clean(
     res["channel_verified"] = channel_verified
     res["studio_url"] = res.get("studio_url") or (f"https://studio.youtube.com/video/{vid}/edit" if vid else "")
     res["url"] = res.get("url") or (f"https://youtu.be/{vid}" if vid else "")
+    res["requested_publish_mode"] = req_mode
+    res["golden_hour_scheduled"] = False
 
     if vid:
         if on_progress:
-            on_progress("Đang đọc lại đúng kênh, chế độ riêng tư & giới hạn lãnh thổ từ YouTube...")
-        cr = check_copyright_youtube(vid, wait_s=300, min_wait_s=60)
+            on_progress(
+                "Đang chờ YouTube xử lý & kiểm tra giới hạn lãnh thổ bản Riêng tư trước khi hẹn giờ vàng..."
+                if req_mode == "golden_hour"
+                else "Đang đọc lại đúng kênh, chế độ riêng tư & giới hạn lãnh thổ từ YouTube..."
+            )
+        cr = check_copyright_youtube(
+            vid,
+            wait_s=(420 if req_mode == "golden_hour" else 300),
+            min_wait_s=(120 if req_mode == "golden_hour" else 60),
+        )
         res["copyright"] = cr
         if cr.get("privacy"):
             res["privacyStatus"] = str(cr["privacy"])
@@ -3342,16 +3386,56 @@ def upload_youtube_clean(
             res["channel_verified"] = True
         if cr.get("channel_title") and not res.get("channel_title"):
             res["channel_title"] = str(cr["channel_title"])
-        if str(cr.get("verdict") or "") == "rejected":
+        verdict = str(cr.get("verdict") or "")
+        if verdict == "rejected":
             res["rejected"] = True
             _stage_rescue_copy(video_mp4, thumb_jpg, stage_dir, {
                 "title": title[:100],
                 "video_id": vid,
                 "studio_url": res["studio_url"],
-                "verdict": cr.get("verdict"),
+                "verdict": verdict,
                 "reason": cr.get("label") or cr.get("reason") or "YouTube từ chối video",
                 "saved_at": datetime.now(timezone(timedelta(hours=7))).strftime("%H:%M %d/%m/%Y"),
             })
+        elif req_mode == "golden_hour":
+            # Only schedule golden hour when YouTube finished processing cleanly with ZERO region restrictions!
+            can_schedule = (
+                verdict == "needs_studio_check"
+                and str(cr.get("processing_state") or "") == "succeeded"
+                and str(cr.get("region_state") or "") == "unrestricted"
+                and not cr.get("auth_error")
+            )
+            if can_schedule:
+                tz_vn = timezone(timedelta(hours=7))
+                if schedule_vn:
+                    try:
+                        dt_vn = datetime.strptime(schedule_vn.strip(), "%Y-%m-%d %H:%M").replace(tzinfo=tz_vn)
+                        sched_vn = dt_vn.strftime("%Y-%m-%d %H:%M")
+                        sched_ts = int(dt_vn.timestamp())
+                    except Exception:
+                        sched_vn, sched_ts, _ = next_golden_hour_vn(golden_slot, min_lead_minutes=20)
+                else:
+                    sched_vn, sched_ts, _ = next_golden_hour_vn(golden_slot, min_lead_minutes=20)
+                publish_at_iso = datetime.fromtimestamp(sched_ts, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                if on_progress:
+                    on_progress(f"Bản test riêng tư đã xử lý sạch vùng — đang hẹn giờ vàng {sched_vn} giờ VN trên YouTube...")
+                sched_res = schedule_youtube_golden_hour(vid, publish_at_iso)
+                if sched_res.get("scheduled") and sched_res.get("publishAt"):
+                    res["golden_hour_scheduled"] = True
+                    res["scheduled_vn"] = sched_vn
+                    res["scheduled_ts"] = sched_ts
+                    res["publishAt"] = str(sched_res.get("publishAt") or publish_at_iso)
+                    if sched_res.get("privacyStatus"):
+                        res["privacyStatus"] = str(sched_res["privacyStatus"])
+                        res["privacy_verified"] = True
+                    print(f"[GOLDEN_HOUR_SCHEDULED] vid={vid} -> {sched_vn} VN ({res['publishAt']})", flush=True)
+                else:
+                    res["golden_hour_skip_reason"] = str(sched_res.get("error") or "Không hẹn giờ được qua API YouTube — đã giữ Riêng tư an toàn.")
+                    print(f"[GOLDEN_HOUR_FALLBACK_PRIVATE] vid={vid}: {res['golden_hour_skip_reason']}", flush=True)
+            else:
+                res["golden_hour_skip_reason"] = str(cr.get("label") or f"Chưa đạt điều kiện hẹn giờ vàng ({verdict}) — đã giữ Riêng tư an toàn.")
+                print(f"[GOLDEN_HOUR_HELD_PRIVATE] vid={vid}: {res['golden_hour_skip_reason']}", flush=True)
+    res["publish_mode"] = req_mode
     return res
 
 

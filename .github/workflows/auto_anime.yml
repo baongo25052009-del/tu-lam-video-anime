@@ -32,7 +32,7 @@ on:
         required: false
         default: "true"
       publish_mode:
-        description: "Chế độ video: private (mặc định test riêng tư) | preview (chỉ dựng MP4)"
+        description: "Chế độ video: golden_hour (test riêng tư -> giờ vàng VN) | private (chỉ riêng tư) | preview (chỉ dựng MP4)"
         required: false
         default: "private"
       resume:
@@ -102,9 +102,19 @@ jobs:
               except Exception:
                   pass
           auto_upload_cfg = bool(cfg.get("auto_upload", True))
-          # P0 Policy: ONLY 'private' (test upload) or 'preview' (MP4 only). Never auto-public/golden_hour.
-          default_auto_pub = "private" if auto_upload_cfg else "preview"
-          eff_pub = "preview" if (up == "false" or pub_in == "preview") else ("private" if pub_in else default_auto_pub)
+          cfg_pub = str(cfg.get("publish_mode") or "").strip().lower()
+          default_auto_pub = (
+              "preview" if not auto_upload_cfg
+              else ("golden_hour" if cfg_pub == "golden_hour" else "private")
+          )
+          if up == "false" or pub_in == "preview":
+              eff_pub = "preview"
+          elif pub_in == "golden_hour":
+              eff_pub = "golden_hour"
+          elif pub_in:
+              eff_pub = "private"
+          else:
+              eff_pub = default_auto_pub
           skipped_notes = []
 
           if ev == "workflow_dispatch" and mode != "check_new_eps":
@@ -149,8 +159,8 @@ jobs:
               ep_cnt = 0 if raw_ep_cnt <= 0 else max(2, min(24, raw_ep_cnt))
               cadence = max(0, int(cfg.get("cadence_days") if cfg.get("cadence_days") is not None else 2))
 
-              # P1 fix: allow manual 'check_new_eps' even when auto_upload is false (renders preview MP4!)
-              check_pub = "preview" if (not auto_upload_cfg or eff_pub == "preview") else "private"
+              # Allow manual 'check_new_eps' even when auto_upload is false (renders preview MP4!), otherwise honor default_auto_pub
+              check_pub = "preview" if (not auto_upload_cfg or eff_pub == "preview") else default_auto_pub
               out = {
                   "should_run": False,
                   "mode": "check_new_eps" if mode == "check_new_eps" else "auto_pick",
@@ -174,9 +184,6 @@ jobs:
                   out.update(paused_plan)
                   print(f"[CRON_PAUSED_GUARD] {paused_plan['reason']}", flush=True)
               else:
-                  # Never block tracked series solely due to prior warnings (P0 policy).
-                  # Keep 24h anti-loop protection PER ANIME on schedule, and advance to next eligible candidate
-                  # so a single cooled-down anime (e.g. Firefly Wedding 4 errors/24h) never stalls the whole queue!
                   should_check_new = (mode == "check_new_eps") or (auto_upload_cfg and cfg.get("auto_follow_new_eps", True))
                   if should_check_new:
                       for entry in tracked:
@@ -227,9 +234,9 @@ jobs:
                                   "anime": "",
                                   "ep_start": "1",
                                   "ep_end": str(ep_cnt),
-                                  "publish_mode": "private",
-                                  "auto_upload": True,
-                                  "reason": f"Tới lịch tự động ({cadence} ngày/lần) — tự chọn phim & đăng test riêng tư.",
+                                  "publish_mode": default_auto_pub,
+                                  "auto_upload": default_auto_pub != "preview",
+                                  "reason": f"Tới lịch tự động ({cadence} ngày/lần) — tự chọn phim ({default_auto_pub}).",
                               })
                   if not out["should_run"] and skipped_notes:
                       out["reason"] = " | ".join(skipped_notes[:2])
@@ -413,6 +420,8 @@ jobs:
           if [ "${IN_UPLOAD:-true}" = "false" ] || [ "$PUB_M" = "preview" ]; then
             UP_FLAG=""
             PUB_M="preview"
+          elif [ "$PUB_M" = "golden_hour" ]; then
+            PUB_M="golden_hour"
           else
             PUB_M="private"
           fi

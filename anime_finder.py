@@ -174,10 +174,10 @@ def resolve_aired_episodes(anime_name: str, ep_start: int = 1, max_cap: int = 24
     return found_end, info
 
 
-def trending_anime(limit: int = 10) -> list[dict[str, Any]]:
+def trending_anime(limit: int = 10, *, page: int = 1) -> list[dict[str, Any]]:
     q = """
-    query($perPage: Int) {
-      Page(perPage: $perPage) {
+    query($page: Int, $perPage: Int) {
+      Page(page: $page, perPage: $perPage) {
         media(type: ANIME, sort: TRENDING_DESC, isAdult: false) {
           id
           title { romaji english native }
@@ -195,7 +195,7 @@ def trending_anime(limit: int = 10) -> list[dict[str, Any]]:
       }
     }
     """
-    data = _anilist_query(q, {"perPage": limit})
+    data = _anilist_query(q, {"page": max(1, int(page)), "perPage": limit})
     return data["data"]["Page"]["media"]
 
 
@@ -723,74 +723,93 @@ def list_hot_anime_candidates(
     skip_keys = set(skip_series_keys or set())
     warn_low = {s.strip().lower() for s in (warning_history or set()) if s and s.strip()}
 
-    candidates = trending_anime(limit=40)
-    ready: list[dict[str, Any]] = []
-    for m in candidates:
-        t_obj = m.get("title") or {}
-        t_en = t_obj.get("english") or ""
-        t_ro = t_obj.get("romaji") or ""
-        t_na = t_obj.get("native") or ""
-        syns = [str(s).strip() for s in (m.get("synonyms") or []) if str(s).strip()]
-        title = t_en or t_ro
-        if not title:
-            continue
-        aliases = list(dict.fromkeys([x for x in (t_en, t_ro, t_na, *syns) if x]))
-        aid = m.get("id")
-        s_key = canonical_series_key(title, anilist_id=aid, aliases=aliases)
-        if s_key in skip_keys:
-            continue
-        if any(a.lower() in skip_low or normalize_alias_key(a) in skip_norm for a in aliases):
-            continue
+    candidates = list(trending_anime(limit=40) or [])
+    seen_ids: set[int] = {int(m["id"]) for m in candidates if isinstance(m, dict) and m.get("id")}
 
-        status = str(m.get("status") or "").upper()
-        total_eps = int(m.get("episodes") or 0)
-        nxt = m.get("nextAiringEpisode") or {}
-        if status == "FINISHED" and total_eps > 0:
-            aired = total_eps
-        elif nxt and nxt.get("episode"):
-            aired = max(0, int(nxt["episode"]) - 1)
-        else:
-            aired = total_eps
-        if aired < 2:
-            continue
-
-        studios = [n.get("name", "") for n in ((m.get("studios") or {}).get("nodes") or [])]
-        warned = any(a.lower() in warn_low for a in aliases) or is_high_risk_copyright(t_en, t_ro, studios)
-
-        for q_name in dict.fromkeys([t_en, t_ro]):
-            if not q_name:
+    def _scan_pool(pool: list[dict[str, Any]], min_seeders: int, out_list: list[dict[str, Any]], used_keys: set[str]) -> None:
+        for m in pool:
+            t_obj = m.get("title") or {}
+            t_en = t_obj.get("english") or ""
+            t_ro = t_obj.get("romaji") or ""
+            t_na = t_obj.get("native") or ""
+            syns = [str(s).strip() for s in (m.get("synonyms") or []) if str(s).strip()]
+            title = t_en or t_ro
+            if not title:
                 continue
-            try:
-                hits = find_nyaa(q_name, ep=1, limit=3)
-            except Exception:
-                hits = []
-            if hits and hits[0]["seeders"] >= 5:
-                want_end = min(max_cap, aired) if target_eps <= 0 else min(target_eps, aired)
-                while want_end > 1 and not _episode_downloadable([q_name, t_en, t_ro], want_end):
-                    want_end -= 1
-                if want_end < 2:
+            aliases = list(dict.fromkeys([x for x in (t_en, t_ro, t_na, *syns) if x]))
+            aid = m.get("id")
+            s_key = canonical_series_key(title, anilist_id=aid, aliases=aliases)
+            if s_key in skip_keys or s_key in used_keys:
+                continue
+            if any(a.lower() in skip_low or normalize_alias_key(a) in skip_norm for a in aliases):
+                continue
+
+            status = str(m.get("status") or "").upper()
+            total_eps = int(m.get("episodes") or 0)
+            nxt = m.get("nextAiringEpisode") or {}
+            if status == "FINISHED" and total_eps > 0:
+                aired = total_eps
+            elif nxt and nxt.get("episode"):
+                aired = max(0, int(nxt["episode"]) - 1)
+            else:
+                aired = total_eps
+            if aired < 2:
+                continue
+
+            studios = [n.get("name", "") for n in ((m.get("studios") or {}).get("nodes") or [])]
+            warned = any(a.lower() in warn_low for a in aliases) or is_high_risk_copyright(t_en, t_ro, studios)
+
+            for q_name in dict.fromkeys([t_en, t_ro]):
+                if not q_name:
                     continue
-                ready.append({
-                    "anilist_id": aid,
-                    "series_key": s_key,
-                    "title": title,
-                    "search_name": q_name,
-                    "alt_search": t_ro if t_ro and t_ro != q_name else "",
-                    "aliases": aliases,
-                    "ep_start": 1,
-                    "ep_end": want_end,
-                    "episodes": want_end,
-                    "aired_episodes": aired,
-                    "total_episodes": total_eps,
-                    "series_status": status,
-                    "cover": (m.get("coverImage") or {}).get("large") or "",
-                    "score": m.get("averageScore"),
-                    "year": m.get("seasonYear"),
-                    "has_warning": warned,
-                })
+                try:
+                    hits = find_nyaa(q_name, ep=1, limit=3)
+                except Exception:
+                    hits = []
+                if hits and hits[0]["seeders"] >= min_seeders:
+                    want_end = min(max_cap, aired) if target_eps <= 0 else min(target_eps, aired)
+                    while want_end > 1 and not _episode_downloadable([q_name, t_en, t_ro], want_end):
+                        want_end -= 1
+                    if want_end < 2:
+                        continue
+                    used_keys.add(s_key)
+                    out_list.append({
+                        "anilist_id": aid,
+                        "series_key": s_key,
+                        "title": title,
+                        "search_name": q_name,
+                        "alt_search": t_ro if t_ro and t_ro != q_name else "",
+                        "aliases": aliases,
+                        "ep_start": 1,
+                        "ep_end": want_end,
+                        "episodes": want_end,
+                        "aired_episodes": aired,
+                        "total_episodes": total_eps,
+                        "series_status": status,
+                        "cover": (m.get("coverImage") or {}).get("large") or "",
+                        "score": m.get("averageScore"),
+                        "year": m.get("seasonYear"),
+                        "has_warning": warned,
+                    })
+                    break
+            if len(out_list) >= max_candidates:
                 break
-        if len(ready) >= max_candidates:
-            break
+
+    ready: list[dict[str, Any]] = []
+    used_keys: set[str] = set()
+    _scan_pool(candidates, 5, ready, used_keys)
+    # If page 1 trending yielded few unmade candidates, expand to page 2 so auto-pick never runs dry
+    if len(ready) < min(4, max_candidates):
+        try:
+            page2 = [m for m in (trending_anime(limit=40, page=2) or []) if isinstance(m, dict) and int(m.get("id") or 0) not in seen_ids]
+            if page2:
+                candidates.extend(page2)
+                _scan_pool(page2, 5, ready, used_keys)
+        except Exception:
+            pass
+    # Secondary low-seeder fallback (seeders >= 2) if Nyaa seeders temporarily dip
+    if not ready:
+        _scan_pool(candidates, 2, ready, used_keys)
     # Prefer unwarned candidates first, while NEVER blocking warned titles from private testing!
     ready.sort(key=lambda x: (1 if x.get("has_warning") else 0))
     return ready

@@ -789,11 +789,69 @@ def build_parser() -> argparse.ArgumentParser:
     p_check.add_argument("--min-wait", dest="min_wait", type=int, default=0, help="Min seconds to poll status")
     p_check.set_defaults(func=cmd_check)
 
+    p_sched = sub.add_parser("schedule", help="Schedule an already-uploaded private video for future golden-hour publication")
+    p_sched.add_argument("--video-id", required=True)
+    p_sched.add_argument("--publish-at", dest="publish_at", required=True, help="ISO-8601 UTC publishAt time, e.g. 2026-12-27T11:30:00Z")
+    p_sched.add_argument("--made-for-kids", action="store_true", help="Mark video as made for kids")
+    p_sched.set_defaults(func=cmd_schedule)
+
     p_del = sub.add_parser("delete", help="Delete a YouTube video (manual owner tool only)")
     p_del.add_argument("--video-id", required=True)
     p_del.set_defaults(func=cmd_delete)
 
     return parser
+
+
+def cmd_schedule(args: argparse.Namespace) -> None:
+    """Schedule a private test video for automatic public release at golden hour via videos.update (zero re-upload)."""
+    _bootstrap_env_files()
+    token = _get_valid_access_token()
+    url = "https://www.googleapis.com/youtube/v3/videos?part=status"
+    body = json.dumps({
+        "id": args.video_id,
+        "status": {
+            "privacyStatus": "private",
+            "publishAt": args.publish_at,
+            "selfDeclaredMadeForKids": bool(args.made_for_kids),
+        },
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json; charset=UTF-8",
+        },
+        method="PUT",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode("utf-8", errors="replace")[:400]
+        sys.stderr.write(f"Schedule failed (HTTP {exc.code}): {raw}\n")
+        print(json.dumps({
+            "scheduled": False,
+            "video_id": args.video_id,
+            "status_code": exc.code,
+            "error": raw,
+        }, ensure_ascii=False))
+        sys.exit(1)
+
+    verified = _verify_uploaded_video(token, args.video_id)
+    v_stat = (verified.get("status") or {}) if isinstance(verified, dict) else {}
+    p_stat = (payload.get("status") or {}) if isinstance(payload, dict) else {}
+    read_privacy = str(v_stat.get("privacyStatus") or p_stat.get("privacyStatus") or "")
+    read_publish_at = str(v_stat.get("publishAt") or p_stat.get("publishAt") or "")
+    is_verified = bool(verified and verified.get("id") == args.video_id and read_publish_at)
+    print(json.dumps({
+        "scheduled": bool(read_publish_at),
+        "verified": is_verified,
+        "video_id": args.video_id,
+        "privacyStatus": read_privacy,
+        "publishAt": read_publish_at,
+        "requestedPublishAt": args.publish_at,
+    }, ensure_ascii=False))
 
 
 def cmd_delete(args: argparse.Namespace) -> None:

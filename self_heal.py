@@ -88,10 +88,12 @@ def redact_public(text: str) -> str:
 
 
 def normalize_private_publish_mode(raw: str | None) -> str:
-    """P0 policy: only 'private' (default test upload) or 'preview' (MP4 only). Never auto-public/golden_hour."""
+    """Allowed publish modes: 'golden_hour' (private test -> VN golden hour schedule), 'private' (test only), or 'preview' (MP4 only). Never blind 'public'."""
     m = str(raw or "private").strip().lower()
     if m == "preview":
         return "preview"
+    if m == "golden_hour":
+        return "golden_hour"
     return "private"
 
 
@@ -795,7 +797,7 @@ def plan_schedule_resume(
     ep_e = str(int(status_data.get("selected_end") or 0))
     seasons_str = str(status_data.get("seasons") or "").strip()
     pub = normalize_private_publish_mode(status_data.get("publish_mode"))
-    mode = "remake" if (pub == "private" and status_data.get("remake_of_marker")) else "manual"
+    mode = "remake" if (pub in ("private", "golden_hour") and status_data.get("remake_of_marker")) else "manual"
     base = {
         "should_run": False,
         "mode": mode,
@@ -980,9 +982,9 @@ def cmd_preflight(args: argparse.Namespace) -> None:
     warnings: list[str] = []
 
     raw_req = str(args.publish_mode or "").strip().lower()
-    if raw_req in ("golden_hour", "public"):
+    if raw_req == "public":
         warnings.append(
-            f"Chính sách P0 chỉ đăng riêng tư để test: đã chuyển '{raw_req}' sang 'private' (không tự công khai/hẹn giờ)."
+            "Không hỗ trợ đăng công khai trực tiếp không qua test: đã chuyển 'public' sang 'private' (hãy chọn 'golden_hour' để test riêng tư -> hẹn giờ vàng)."
         )
 
     if args.require_youtube or req_pub != "preview":
@@ -1431,13 +1433,13 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                         else:
                             ep_s = str(int(st_data.get("selected_start") or 1))
                             ep_e = str(int(st_data.get("selected_end") or 0))
-                            # P0 STRICT: auto-retry ONLY uses 'private' or 'preview' (NEVER golden_hour/public)
+                            # Preserve private / golden_hour / preview (never blind public without test)
                             pub_m = normalize_private_publish_mode(st_data.get("publish_mode"))
                             if not yt_health["ok"]:
                                 pub_m = "preview"
                             use_resume = "true" if _resume_inputs(st_data, remote_caches) else "false"
                             inputs = {
-                                "mode": "remake" if pub_m == "private" and st_data.get("remake_of_marker") else "manual",
+                                "mode": "remake" if pub_m in ("private", "golden_hour") and st_data.get("remake_of_marker") else "manual",
                                 "anime": anime_nm,
                                 "ep_start": ep_s,
                                 "ep_end": ep_e,
