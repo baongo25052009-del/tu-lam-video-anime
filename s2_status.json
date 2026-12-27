@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "downloading",
   "run_id": "52053273689",
   "run_attempt": "1",
   "anime": "Fool Night",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 5,
-  "completed_eps": 4,
+  "step": 1,
+  "step_name": "Tìm & tải phim về",
+  "current_ep": 6,
+  "completed_eps": 5,
   "verified_cached_eps": 1,
-  "newly_built_eps": 3,
+  "newly_built_eps": 4,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -27,14 +27,13 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 48,
-  "avg_ep_sec": 879.7,
-  "eta_sec": 7188,
+  "avg_ep_sec": 919.9,
+  "eta_sec": 6589,
   "render_started_ts": 1798343765.5,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
+  "message": "Đang tải cuốn chiếu 3 tập (Tập 6–8) — đã có 1 tập từ mốc lưu...",
   "started_at": "10:55 27/12/2026",
-  "updated_at": "12:08 27/12/2026",
+  "updated_at": "12:13 27/12/2026",
   "logs": [
-    "[11:37:52] Đã đọc 54/54 cụm lời cho Tập 4.",
     "[11:38:00] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
     "[11:41:00] Đã khớp hình với lời 4/21 đoạn của Tập 4.",
     "[11:42:11] Đã khớp hình với lời 8/21 đoạn của Tập 4.",
@@ -73,7 +72,8 @@
     "[12:06:51] Đã xuất 58/127 cảnh Full HD 1080p của Tập 5.",
     "[12:07:31] Đã xuất 101/127 cảnh Full HD 1080p của Tập 5.",
     "[12:08:03] Đã xuất 127 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[12:08:31] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5..."
+    "[12:08:31] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
+    "[12:13:57] Đang tải cuốn chiếu 3 tập (Tập 6–8) — đã có 1 tập từ mốc lưu..."
   ],
   "error": "",
   "error_summary": "",
@@ -87,12 +87,13 @@
     1,
     2,
     3,
-    4
+    4,
+    5
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798348111.9,
+  "updated_ts": 1798348437.2,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52053273689:100",
@@ -107,7 +108,7 @@
     2
   ],
   "qa_summary": {
-    "checked_eps": 4,
+    "checked_eps": 5,
     "all_passed": true,
     "per_episode": [
       {
@@ -149,13 +150,23 @@
         "vision_state": "passed",
         "asr_status": "issues",
         "narration_passed": true
+      },
+      {
+        "ep": 5,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "issues",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "issues",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 4,
+    "asr_ran_eps": 5,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
