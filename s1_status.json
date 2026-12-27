@@ -48,11 +48,10 @@
   "avg_ep_sec": 1036.1,
   "eta_sec": 3258,
   "render_started_ts": 1798407149.6,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 22...",
+  "message": "Đang tự sửa khung lỗi Vision QA tập 22 (vòng 1/3, cụm 28.2) và dựng lại Full HD 1080p...",
   "started_at": "04:20 28/12/2026",
   "updated_at": "05:26 28/12/2026",
   "logs": [
-    "[05:00:36] Đã khớp hình với lời 4/19 đoạn của Tập 21.",
     "[05:01:32] Đã khớp hình với lời 8/19 đoạn của Tập 21.",
     "[05:02:25] Đã khớp hình với lời 12/19 đoạn của Tập 21.",
     "[05:03:20] Đã khớp hình với lời 16/19 đoạn của Tập 21.",
@@ -91,7 +90,8 @@
     "[05:24:44] Đã xuất 93/126 cảnh Full HD 1080p của Tập 22.",
     "[05:25:26] Đã xuất 114/126 cảnh Full HD 1080p của Tập 22.",
     "[05:25:44] Đã xuất 126 cảnh Tập 22. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[05:26:25] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 22..."
+    "[05:26:25] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 22...",
+    "[05:26:40] Đang tự sửa khung lỗi Vision QA tập 22 (vòng 1/3, cụm 28.2) và dựng lại Full HD 1080p..."
   ],
   "error": "",
   "error_summary": "",
@@ -127,7 +127,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798410385.9,
+  "updated_ts": 1798410400.3,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52173009000:110",
