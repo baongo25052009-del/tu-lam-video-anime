@@ -6,7 +6,7 @@
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 11,
+  "current_ep": 12,
   "completed_eps": 16,
   "verified_cached_eps": 16,
   "newly_built_eps": 0,
@@ -42,9 +42,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 11 (11/24)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 12 (12/24)...",
   "started_at": "20:52 27/12/2026",
-  "updated_at": "20:58 27/12/2026",
+  "updated_at": "20:59 27/12/2026",
   "logs": [
     "[20:52:07] Đã giữ chỗ The Exiled Heavy Knight Knows How to Game the System (tập 1–24) — chế độ chỉ đăng riêng tư.",
     "[20:52:23] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -61,7 +61,8 @@
     "[20:57:09] Đang xác minh nhanh mốc lưu Tập 8 (8/24)...",
     "[20:57:36] Đang xác minh nhanh mốc lưu Tập 9 (9/24)...",
     "[20:58:06] Đang xác minh nhanh mốc lưu Tập 10 (10/24)...",
-    "[20:58:34] Đang xác minh nhanh mốc lưu Tập 11 (11/24)..."
+    "[20:58:34] Đang xác minh nhanh mốc lưu Tập 11 (11/24)...",
+    "[20:59:31] Đang xác minh nhanh mốc lưu Tập 12 (12/24)..."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +93,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798379914.1,
+  "updated_ts": 1798379971.6,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52118210229:107",
@@ -107,7 +108,7 @@
     17
   ],
   "qa_summary": {
-    "checked_eps": 10,
+    "checked_eps": 11,
     "all_passed": true,
     "per_episode": [
       {
@@ -209,13 +210,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 11,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "issues",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "issues",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 10,
+    "asr_ran_eps": 11,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
