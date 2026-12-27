@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52111326759",
   "run_attempt": "1",
   "anime": "Chitose Is in the Ramune Bottle",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 9,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798376537.5,
-  "message": "Đã xuất 104 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9...",
   "started_at": "19:53 27/12/2026",
   "updated_at": "20:19 27/12/2026",
   "logs": [
@@ -60,7 +60,8 @@
     "[20:17:21] Đã xuất 45/104 cảnh Full HD 1080p của Tập 9.",
     "[20:18:02] Đã xuất 66/104 cảnh Full HD 1080p của Tập 9.",
     "[20:18:45] Đã xuất 89/104 cảnh Full HD 1080p của Tập 9.",
-    "[20:19:18] Đã xuất 104 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc."
+    "[20:19:18] Đã xuất 104 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[20:19:55] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9..."
   ],
   "error": "",
   "error_summary": "",
@@ -74,7 +75,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798377558.8,
+  "updated_ts": 1798377595.9,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:52111326759:105",
@@ -86,5 +87,22 @@
   "legacy_cache_prefix": "akame-c2-1c3b80fda5c5-",
   "legacy_cache_prefix_all": "akame-c2-82f4a7196ac5-",
   "restored_draft_eps": [],
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 9,
+      "api_calls": 16,
+      "api_successes": 13,
+      "api_failures": 3,
+      "prompt_chars": 170506,
+      "image_count": 53,
+      "image_bytes": 13029505,
+      "response_chars": 50318,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 7,
+        "gemini:gemini-3.5-flash-lite#k1": 5,
+        "gemini:gemini-3.5-flash-lite#k2": 1
+      }
+    }
+  ]
 }
