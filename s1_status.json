@@ -27,9 +27,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798340031.4,
-  "message": "Đã xuất 1/97 cảnh Full HD 1080p của Tập 2.",
+  "message": "Đã xuất 21/97 cảnh Full HD 1080p của Tập 2.",
   "started_at": "09:52 27/12/2026",
-  "updated_at": "10:06 27/12/2026",
+  "updated_at": "10:07 27/12/2026",
   "logs": [
     "[09:52:34] Đã giữ chỗ The Exiled Heavy Knight Knows How to Game the System (tập 1–24) — chế độ chỉ đăng riêng tư.",
     "[09:52:36] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -51,7 +51,8 @@
     "[10:05:53] Đã khớp hình với lời 16/18 đoạn của Tập 2.",
     "[10:06:39] Đã khớp hình với lời 18/18 đoạn của Tập 2.",
     "[10:06:47] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 2 (2/24)...",
-    "[10:06:56] Đã xuất 1/97 cảnh Full HD 1080p của Tập 2."
+    "[10:06:56] Đã xuất 1/97 cảnh Full HD 1080p của Tập 2.",
+    "[10:07:37] Đã xuất 21/97 cảnh Full HD 1080p của Tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -67,7 +68,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798340816.6,
+  "updated_ts": 1798340857.5,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52046833680:99",
