@@ -34,7 +34,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798353410.5,
-  "message": "Đã xuất 67/132 cảnh Full HD 1080p của Tập 9.",
+  "message": "Đã xuất 94/132 cảnh Full HD 1080p của Tập 9.",
   "started_at": "13:32 27/12/2026",
   "updated_at": "13:45 27/12/2026",
   "logs": [
@@ -71,7 +71,8 @@
     "[13:42:53] Đã xuất 1/132 cảnh Full HD 1080p của Tập 9.",
     "[13:43:37] Đã xuất 18/132 cảnh Full HD 1080p của Tập 9.",
     "[13:44:18] Đã xuất 44/132 cảnh Full HD 1080p của Tập 9.",
-    "[13:45:03] Đã xuất 67/132 cảnh Full HD 1080p của Tập 9."
+    "[13:45:03] Đã xuất 67/132 cảnh Full HD 1080p của Tập 9.",
+    "[13:45:43] Đã xuất 94/132 cảnh Full HD 1080p của Tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -94,7 +95,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798353903.2,
+  "updated_ts": 1798353943.3,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52069124271:103",
