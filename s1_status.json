@@ -38,11 +38,11 @@
   "series_total_eps": 26,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 67,
+  "percent": 68,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798380121.1,
-  "message": "Đã khớp hình với lời 20/23 đoạn của Tập 17.",
+  "message": "Đã khớp hình với lời 23/23 đoạn của Tập 17.",
   "started_at": "20:52 27/12/2026",
   "updated_at": "21:11 27/12/2026",
   "logs": [
@@ -78,7 +78,8 @@
     "[21:09:38] Đã khớp hình với lời 8/23 đoạn của Tập 17.",
     "[21:10:24] Đã khớp hình với lời 12/23 đoạn của Tập 17.",
     "[21:10:56] Đã khớp hình với lời 16/23 đoạn của Tập 17.",
-    "[21:11:26] Đã khớp hình với lời 20/23 đoạn của Tập 17."
+    "[21:11:26] Đã khớp hình với lời 20/23 đoạn của Tập 17.",
+    "[21:11:54] Đã khớp hình với lời 23/23 đoạn của Tập 17."
   ],
   "error": "",
   "error_summary": "",
@@ -109,7 +110,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798380686.2,
+  "updated_ts": 1798380714.8,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52118210229:107",
