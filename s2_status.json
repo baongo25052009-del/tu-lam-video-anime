@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798409146.3,
-  "message": "Đã đọc 60/69 cụm lời cho Tập 1.",
+  "message": "Đã đọc 69/69 cụm lời cho Tập 1.",
   "started_at": "04:59 28/12/2026",
-  "updated_at": "05:10 28/12/2026",
+  "updated_at": "05:11 28/12/2026",
   "logs": [
     "[04:59:29] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[05:02:33] Đã giữ chỗ độc quyền: Blue Box Season 2 (tập 1–12).",
@@ -47,7 +47,8 @@
     "[05:08:42] Đã đọc 24/69 cụm lời cho Tập 1.",
     "[05:09:25] Đã đọc 36/69 cụm lời cho Tập 1.",
     "[05:10:09] Đã đọc 48/69 cụm lời cho Tập 1.",
-    "[05:10:58] Đã đọc 60/69 cụm lời cho Tập 1."
+    "[05:10:58] Đã đọc 60/69 cụm lời cho Tập 1.",
+    "[05:11:25] Đã đọc 69/69 cụm lời cho Tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -61,7 +62,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798409458.9,
+  "updated_ts": 1798409485.6,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
