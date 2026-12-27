@@ -49,11 +49,10 @@
   "avg_ep_sec": 1063.9,
   "eta_sec": 1214,
   "render_started_ts": 1798407149.6,
-  "message": "Đã xuất 93/116 cảnh Full HD 1080p của Tập 24.",
+  "message": "Đã xuất 114/116 cảnh Full HD 1080p của Tập 24.",
   "started_at": "04:20 28/12/2026",
   "updated_at": "06:16 28/12/2026",
   "logs": [
-    "[05:39:57] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
     "[05:42:22] Đã khớp hình với lời 4/21 đoạn của Tập 23.",
     "[05:43:09] Đã khớp hình với lời 8/21 đoạn của Tập 23.",
     "[05:43:46] Đã khớp hình với lời 12/21 đoạn của Tập 23.",
@@ -92,7 +91,8 @@
     "[06:14:01] Đã xuất 25/116 cảnh Full HD 1080p của Tập 24.",
     "[06:14:44] Đã xuất 45/116 cảnh Full HD 1080p của Tập 24.",
     "[06:15:26] Đã xuất 68/116 cảnh Full HD 1080p của Tập 24.",
-    "[06:16:08] Đã xuất 93/116 cảnh Full HD 1080p của Tập 24."
+    "[06:16:08] Đã xuất 93/116 cảnh Full HD 1080p của Tập 24.",
+    "[06:16:48] Đã xuất 114/116 cảnh Full HD 1080p của Tập 24."
   ],
   "error": "",
   "error_summary": "",
@@ -130,7 +130,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798413368.8,
+  "updated_ts": 1798413408.9,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52173009000:110",
