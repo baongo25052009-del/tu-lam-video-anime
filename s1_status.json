@@ -45,11 +45,10 @@
   "avg_ep_sec": 879.6,
   "eta_sec": 6307,
   "render_started_ts": 1798380121.1,
-  "message": "Đã xuất 105/132 cảnh Full HD 1080p của Tập 18.",
+  "message": "Đã xuất 126/132 cảnh Full HD 1080p của Tập 18.",
   "started_at": "20:52 27/12/2026",
-  "updated_at": "21:35 27/12/2026",
+  "updated_at": "21:36 27/12/2026",
   "logs": [
-    "[21:11:26] Đã khớp hình với lời 20/23 đoạn của Tập 17.",
     "[21:11:54] Đã khớp hình với lời 23/23 đoạn của Tập 17.",
     "[21:12:04] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 17 (17/24)...",
     "[21:12:10] Đã xuất 1/103 cảnh Full HD 1080p của Tập 17.",
@@ -88,7 +87,8 @@
     "[21:33:35] Đã xuất 37/132 cảnh Full HD 1080p của Tập 18.",
     "[21:34:16] Đã xuất 57/132 cảnh Full HD 1080p của Tập 18.",
     "[21:34:57] Đã xuất 79/132 cảnh Full HD 1080p của Tập 18.",
-    "[21:35:38] Đã xuất 105/132 cảnh Full HD 1080p của Tập 18."
+    "[21:35:38] Đã xuất 105/132 cảnh Full HD 1080p của Tập 18.",
+    "[21:36:20] Đã xuất 126/132 cảnh Full HD 1080p của Tập 18."
   ],
   "error": "",
   "error_summary": "",
@@ -120,7 +120,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798382138.8,
+  "updated_ts": 1798382180.8,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52118210229:107",
