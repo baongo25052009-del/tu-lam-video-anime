@@ -41,11 +41,10 @@
   "avg_ep_sec": 1094.6,
   "eta_sec": 12190,
   "render_started_ts": 1798365969.9,
-  "message": "Đã khớp hình với lời 16/26 đoạn của Tập 14.",
+  "message": "Đã khớp hình với lời 20/26 đoạn của Tập 14.",
   "started_at": "16:58 27/12/2026",
-  "updated_at": "17:37 27/12/2026",
+  "updated_at": "17:38 27/12/2026",
   "logs": [
-    "[17:08:16] Đã đọc 12/63 cụm lời cho Tập 13.",
     "[17:09:00] Đã đọc 24/63 cụm lời cho Tập 13.",
     "[17:09:56] Đã đọc 36/63 cụm lời cho Tập 13.",
     "[17:10:39] Đã đọc 48/63 cụm lời cho Tập 13.",
@@ -84,7 +83,8 @@
     "[17:35:33] Đã khớp hình với lời 4/26 đoạn của Tập 14.",
     "[17:36:10] Đã khớp hình với lời 8/26 đoạn của Tập 14.",
     "[17:36:45] Đã khớp hình với lời 12/26 đoạn của Tập 14.",
-    "[17:37:24] Đã khớp hình với lời 16/26 đoạn của Tập 14."
+    "[17:37:24] Đã khớp hình với lời 16/26 đoạn của Tập 14.",
+    "[17:38:03] Đã khớp hình với lời 20/26 đoạn của Tập 14."
   ],
   "error": "",
   "error_summary": "",
@@ -112,7 +112,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798367844.7,
+  "updated_ts": 1798367883.6,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52091355960:104",
