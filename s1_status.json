@@ -48,11 +48,10 @@
   "avg_ep_sec": 1036.1,
   "eta_sec": 2222,
   "render_started_ts": 1798407149.6,
-  "message": "Đã đọc 12/66 cụm lời cho Tập 23.",
+  "message": "Đã đọc 24/66 cụm lời cho Tập 23.",
   "started_at": "04:20 28/12/2026",
-  "updated_at": "05:35 28/12/2026",
+  "updated_at": "05:36 28/12/2026",
   "logs": [
-    "[05:04:41] Đã xuất 28/105 cảnh Full HD 1080p của Tập 21.",
     "[05:05:23] Đã xuất 43/105 cảnh Full HD 1080p của Tập 21.",
     "[05:06:04] Đã xuất 65/105 cảnh Full HD 1080p của Tập 21.",
     "[05:06:46] Đã xuất 89/105 cảnh Full HD 1080p của Tập 21.",
@@ -91,7 +90,8 @@
     "[05:33:21] Đang đọc lời thoại & chụp khung hình Tập 23 (23/24)...",
     "[05:34:33] AI đang xem cảnh & viết lời kể 5–6 phút Tập 23 (23/24)...",
     "[05:35:12] Đang đọc giọng Ngọc Huyền cho Tập 23 (23/24)...",
-    "[05:35:57] Đã đọc 12/66 cụm lời cho Tập 23."
+    "[05:35:57] Đã đọc 12/66 cụm lời cho Tập 23.",
+    "[05:36:40] Đã đọc 24/66 cụm lời cho Tập 23."
   ],
   "error": "",
   "error_summary": "",
@@ -128,7 +128,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798410957.8,
+  "updated_ts": 1798411000.7,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52173009000:110",
