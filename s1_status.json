@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "52069124271",
   "run_attempt": "1",
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 11,
-  "completed_eps": 10,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 12,
+  "completed_eps": 11,
   "verified_cached_eps": 8,
-  "newly_built_eps": 2,
+  "newly_built_eps": 3,
   "total_eps": 24,
   "selected_start": 1,
   "selected_end": 24,
@@ -33,15 +33,14 @@
   "series_total_eps": 26,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 51,
+  "percent": 52,
   "avg_ep_sec": 1269.6,
-  "eta_sec": 17925,
+  "eta_sec": 16655,
   "render_started_ts": 1798353410.5,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11...",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 12 (12/24)...",
   "started_at": "13:32 27/12/2026",
-  "updated_at": "14:55 27/12/2026",
+  "updated_at": "15:13 27/12/2026",
   "logs": [
-    "[14:24:13] Đã đọc 36/141 cụm lời cho Tập 11.",
     "[14:25:12] Đã đọc 48/141 cụm lời cho Tập 11.",
     "[14:26:06] Đã đọc 60/141 cụm lời cho Tập 11.",
     "[14:27:16] Đã đọc 72/141 cụm lời cho Tập 11.",
@@ -80,7 +79,8 @@
     "[14:54:04] Đã xuất 252/277 cảnh Full HD 1080p của Tập 11.",
     "[14:54:44] Đã xuất 273/277 cảnh Full HD 1080p của Tập 11.",
     "[14:54:52] Đã xuất 277 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[14:55:53] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11..."
+    "[14:55:53] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11...",
+    "[15:13:45] Đang đọc lời thoại & chụp khung hình Tập 12 (12/24)..."
   ],
   "error": "",
   "error_summary": "",
@@ -100,12 +100,13 @@
     7,
     8,
     9,
-    10
+    10,
+    11
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798358153.8,
+  "updated_ts": 1798359225.7,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52069124271:103",
@@ -120,7 +121,7 @@
     9
   ],
   "qa_summary": {
-    "checked_eps": 10,
+    "checked_eps": 11,
     "all_passed": true,
     "per_episode": [
       {
@@ -222,13 +223,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 11,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "issues",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "issues",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 10,
+    "asr_ran_eps": 11,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
