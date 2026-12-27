@@ -37,11 +37,10 @@
   "avg_ep_sec": 963.5,
   "eta_sec": 14603,
   "render_started_ts": 1798353410.5,
-  "message": "Đã đọc 12/53 cụm lời cho Tập 10.",
+  "message": "Đã đọc 24/53 cụm lời cho Tập 10.",
   "started_at": "13:32 27/12/2026",
   "updated_at": "14:03 27/12/2026",
   "logs": [
-    "[13:34:58] Đang xác minh nhanh mốc lưu Tập 5 (5/24)...",
     "[13:35:28] Đang xác minh nhanh mốc lưu Tập 6 (6/24)...",
     "[13:36:01] Đang xác minh nhanh mốc lưu Tập 7 (7/24)...",
     "[13:36:26] Đang xác minh nhanh mốc lưu Tập 8 (8/24)...",
@@ -80,7 +79,8 @@
     "[13:56:07] Đang đọc lời thoại & chụp khung hình Tập 10 (10/24)...",
     "[14:01:25] AI đang xem cảnh & viết lời kể 5–6 phút Tập 10 (10/24)...",
     "[14:02:13] Đang đọc giọng Ngọc Huyền cho Tập 10 (10/24)...",
-    "[14:03:08] Đã đọc 12/53 cụm lời cho Tập 10."
+    "[14:03:08] Đã đọc 12/53 cụm lời cho Tập 10.",
+    "[14:03:55] Đã đọc 24/53 cụm lời cho Tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -104,7 +104,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798354988.5,
+  "updated_ts": 1798355035.1,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52069124271:103",
