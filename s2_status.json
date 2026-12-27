@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "52177628295",
   "run_attempt": "1",
   "anime": "Blue Box Season 2",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 1,
-  "completed_eps": 0,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 2,
+  "completed_eps": 1,
   "verified_cached_eps": 0,
-  "newly_built_eps": 0,
+  "newly_built_eps": 1,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -24,13 +24,13 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 25,
-  "avg_ep_sec": null,
-  "eta_sec": null,
+  "percent": 27,
+  "avg_ep_sec": 1046.0,
+  "eta_sec": 11656,
   "render_started_ts": 1798409146.3,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 2 (2/12)...",
   "started_at": "04:59 28/12/2026",
-  "updated_at": "05:22 28/12/2026",
+  "updated_at": "05:24 28/12/2026",
   "logs": [
     "[04:59:29] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[05:02:33] Đã giữ chỗ độc quyền: Blue Box Season 2 (tập 1–12).",
@@ -64,7 +64,8 @@
     "[05:21:21] Đã xuất 113/153 cảnh Full HD 1080p của Tập 1.",
     "[05:22:02] Đã xuất 139/153 cảnh Full HD 1080p của Tập 1.",
     "[05:22:21] Đã xuất 153 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[05:22:56] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1..."
+    "[05:22:56] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
+    "[05:24:47] Đang đọc lời thoại & chụp khung hình Tập 2 (2/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -74,11 +75,13 @@
   "urls_count": 0,
   "private_only_policy": true,
   "golden_hour_slot": "",
-  "done_eps": [],
+  "done_eps": [
+    1
+  ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798410176.7,
+  "updated_ts": 1798410287.1,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
@@ -105,5 +108,32 @@
         "gemini:gemini-3.5-flash-lite#s2": 21
       }
     }
-  ]
+  ],
+  "qa_summary": {
+    "checked_eps": 1,
+    "all_passed": true,
+    "per_episode": [
+      {
+        "ep": 1,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      }
+    ],
+    "audio_state": "passed",
+    "visual_state": "passed",
+    "vision_state": "passed",
+    "asr_ran": true,
+    "asr_ran_eps": 1,
+    "asr_status": "passed",
+    "narration_passed": true,
+    "last_error": ""
+  },
+  "checkpoint_kind": "episodes",
+  "checkpoint_local_ready": true,
+  "checkpoint_verified": false
 }
