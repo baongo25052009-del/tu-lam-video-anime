@@ -34,7 +34,7 @@
     17
   ],
   "missing_eps": [],
-  "downloaded_eps": 17,
+  "downloaded_eps": 18,
   "series_total_eps": 26,
   "publish_mode": "private",
   "resumable": false,
@@ -42,11 +42,10 @@
   "avg_ep_sec": 879.6,
   "eta_sec": 6307,
   "render_started_ts": 1798380121.1,
-  "message": "Đang tải cuốn chiếu 3 tập (Tập 18–20) — đã có 16 tập từ mốc lưu...",
+  "message": "Đã tải xong tập 18 (1380 MB) — nguồn sẵn sàng 18/24 tập.",
   "started_at": "20:52 27/12/2026",
-  "updated_at": "21:18 27/12/2026",
+  "updated_at": "21:19 27/12/2026",
   "logs": [
-    "[20:53:24] Đã sẵn sàng nguồn 17/24 tập (đã xong 16 tập từ mốc lưu).",
     "[20:53:27] Đang xác minh nhanh mốc lưu Tập 1 (1/24)...",
     "[20:54:04] Đang xác minh nhanh mốc lưu Tập 2 (2/24)...",
     "[20:54:33] Đang xác minh nhanh mốc lưu Tập 3 (3/24)...",
@@ -85,7 +84,8 @@
     "[21:15:43] Đã xuất 97/103 cảnh Full HD 1080p của Tập 17.",
     "[21:15:51] Đã xuất 103 cảnh Tập 17. Đang ghép tiếng và đối chiếu hình gốc.",
     "[21:16:30] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 17...",
-    "[21:18:28] Đang tải cuốn chiếu 3 tập (Tập 18–20) — đã có 16 tập từ mốc lưu..."
+    "[21:18:28] Đang tải cuốn chiếu 3 tập (Tập 18–20) — đã có 16 tập từ mốc lưu...",
+    "[21:19:03] Đã tải xong tập 18 (1380 MB) — nguồn sẵn sàng 18/24 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -117,7 +117,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798381109.0,
+  "updated_ts": 1798381143.3,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52118210229:107",
