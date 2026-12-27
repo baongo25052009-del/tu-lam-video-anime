@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "52140791324",
   "run_attempt": "1",
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
@@ -45,9 +45,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798391186.7,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 20 (20/24)...",
+  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 20 — đã dựng 19/24 tập. Giờ sớm nhất có thể thử lại: 00:12:18 28/12/2026.",
   "started_at": "23:55 27/12/2026",
-  "updated_at": "00:06 28/12/2026",
+  "updated_at": "00:07 28/12/2026",
   "logs": [
     "[23:55:12] Đã giữ chỗ The Exiled Heavy Knight Knows How to Game the System (tập 1–24) — chế độ chỉ đăng riêng tư.",
     "[23:55:31] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -74,11 +74,12 @@
     "[00:05:24] Đang xác minh nhanh mốc lưu Tập 18 (18/24)...",
     "[00:05:58] Đang xác minh nhanh mốc lưu Tập 19 (19/24)...",
     "[00:06:26] Đang đọc lời thoại & chụp khung hình Tập 20 (20/24)...",
-    "[00:06:50] AI đang xem cảnh & viết lời kể 5–6 phút Tập 20 (20/24)..."
+    "[00:06:50] AI đang xem cảnh & viết lời kể 5–6 phút Tập 20 (20/24)...",
+    "[00:07:24] Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 20 — đã dựng 19/24 tập. Giờ sớm nhất có thể thử lại: 00:12:18 28/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 00:12:18 28/12/2026",
+  "error_detail": "Lời kể còn ngắn (957 từ). Giữ nháp để viết tiếp trước khi dựng.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -108,7 +109,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798391210.3,
+  "updated_ts": 1798391244.8,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s1:52140791324:109",
@@ -328,5 +329,22 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "draft_local_ready": true,
+  "pause_reason": "unverified",
+  "llm_state": "unverified",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {},
+  "llm_key_states": {},
+  "retry_at_ts": 1798391538.9,
+  "retry_at_vn": "00:12:18 28/12/2026",
+  "earliest_retry_at_vn": "00:12:18 28/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    20,
+    21,
+    22,
+    23,
+    24
+  ]
 }
