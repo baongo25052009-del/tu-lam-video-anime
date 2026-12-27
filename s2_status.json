@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "downloading",
   "run_id": "52053273689",
   "run_attempt": "1",
   "anime": "Fool Night",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 2,
-  "completed_eps": 1,
+  "step": 1,
+  "step_name": "Tìm & tải phim về",
+  "current_ep": 3,
+  "completed_eps": 2,
   "verified_cached_eps": 1,
-  "newly_built_eps": 0,
+  "newly_built_eps": 1,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -24,12 +24,12 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 31,
-  "avg_ep_sec": null,
-  "eta_sec": null,
+  "avg_ep_sec": 693.5,
+  "eta_sec": 7085,
   "render_started_ts": 1798343765.5,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
+  "message": "Đang tải cuốn chiếu 3 tập (Tập 3–5) — đã có 1 tập từ mốc lưu...",
   "started_at": "10:55 27/12/2026",
-  "updated_at": "11:07 27/12/2026",
+  "updated_at": "11:12 27/12/2026",
   "logs": [
     "[10:55:05] Đã giữ chỗ Fool Night (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[10:55:07] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -59,7 +59,8 @@
     "[11:06:04] Đã xuất 53/95 cảnh Full HD 1080p của Tập 2.",
     "[11:06:44] Đã xuất 82/95 cảnh Full HD 1080p của Tập 2.",
     "[11:07:01] Đã xuất 95 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[11:07:30] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2..."
+    "[11:07:30] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
+    "[11:12:46] Đang tải cuốn chiếu 3 tập (Tập 3–5) — đã có 1 tập từ mốc lưu..."
   ],
   "error": "",
   "error_summary": "",
@@ -70,12 +71,13 @@
   "private_only_policy": true,
   "golden_hour_slot": "",
   "done_eps": [
-    1
+    1,
+    2
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798344450.4,
+  "updated_ts": 1798344766.3,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52053273689:100",
@@ -90,11 +92,21 @@
     2
   ],
   "qa_summary": {
-    "checked_eps": 1,
+    "checked_eps": 2,
     "all_passed": true,
     "per_episode": [
       {
         "ep": 1,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      },
+      {
+        "ep": 2,
         "status": "passed",
         "passed": true,
         "audio_state": "passed",
@@ -108,7 +120,7 @@
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 1,
+    "asr_ran_eps": 2,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
