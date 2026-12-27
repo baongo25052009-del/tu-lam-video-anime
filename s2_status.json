@@ -4,12 +4,12 @@
   "run_id": "52059600963",
   "run_attempt": "1",
   "anime": "Firefly Wedding",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
+  "step": 7,
+  "step_name": "Ghép đầy đủ & đăng YouTube",
   "current_ep": 12,
-  "completed_eps": 0,
+  "completed_eps": 1,
   "verified_cached_eps": 0,
-  "newly_built_eps": 0,
+  "newly_built_eps": 1,
   "total_eps": 1,
   "selected_start": 12,
   "selected_end": 12,
@@ -22,13 +22,13 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 85,
-  "avg_ep_sec": null,
-  "eta_sec": null,
+  "percent": 91,
+  "avg_ep_sec": 1091.9,
+  "eta_sec": 120,
   "render_started_ts": 1798348663.7,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
+  "message": "Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
   "started_at": "12:17 27/12/2026",
-  "updated_at": "12:35 27/12/2026",
+  "updated_at": "12:37 27/12/2026",
   "logs": [
     "[12:17:06] Đã giữ chỗ Firefly Wedding (tập 12–12) — chế độ chỉ đăng riêng tư.",
     "[12:17:07] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -59,7 +59,8 @@
     "[12:33:47] Đã xuất 95/132 cảnh Full HD 1080p của Tập 12.",
     "[12:34:27] Đã xuất 115/132 cảnh Full HD 1080p của Tập 12.",
     "[12:35:11] Đã xuất 132 cảnh Tập 12. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[12:35:46] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12..."
+    "[12:35:46] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
+    "[12:37:38] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)..."
   ],
   "error": "",
   "error_summary": "",
@@ -69,11 +70,13 @@
   "urls_count": 0,
   "private_only_policy": true,
   "golden_hour_slot": "",
-  "done_eps": [],
+  "done_eps": [
+    12
+  ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798349746.1,
+  "updated_ts": 1798349858.6,
   "series_key": "anilist:205909",
   "anilist_id": 205909,
   "lease_id": "s2:52059600963:101",
@@ -101,5 +104,32 @@
         "gemini:gemini-3.5-flash-lite#s2": 14
       }
     }
-  ]
+  ],
+  "qa_summary": {
+    "checked_eps": 1,
+    "all_passed": true,
+    "per_episode": [
+      {
+        "ep": 12,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      }
+    ],
+    "audio_state": "passed",
+    "visual_state": "passed",
+    "vision_state": "passed",
+    "asr_ran": true,
+    "asr_ran_eps": 1,
+    "asr_status": "passed",
+    "narration_passed": true,
+    "last_error": ""
+  },
+  "checkpoint_kind": "episodes",
+  "checkpoint_local_ready": true,
+  "checkpoint_verified": false
 }
