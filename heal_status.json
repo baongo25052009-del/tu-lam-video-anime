@@ -1,10 +1,10 @@
 {
-  "health": "degraded",
-  "health_score": 88,
-  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
+  "health": "healthy",
+  "health_score": 100,
+  "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "15:51 28/12/2026",
-  "checked_ts": 1798447852.0,
+  "checked_at": "19:11 28/12/2026",
+  "checked_ts": 1798459911.0,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -163,20 +163,20 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 19:11 28/12/2026",
   "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3, gemini#s2).",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "error",
+      "status": "running",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 0,
-      "last_conclusion": "failure",
-      "last_run_id": "52202048123",
-      "error_class": "timeout",
-      "error_summary": "Chạm ngưỡng thời gian hoặc lỗi mạng tạm thời",
+      "active_runs": 1,
+      "last_conclusion": "in_progress",
+      "last_run_id": "52285407994",
+      "error_class": "none",
+      "error_summary": "Không có lỗi",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": true,
@@ -189,17 +189,17 @@
       "llm_state": "available",
       "llm_slot": "gemini#k1",
       "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52202048123",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52285407994",
       "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-      "percent": 30,
-      "completed_eps": 1,
+      "percent": 40,
+      "completed_eps": 3,
       "checkpoint_kind": "episodes",
-      "run_id": "52202048123",
+      "run_id": "52285407994",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
       "qa_summary": {
-        "checked_eps": 1,
+        "checked_eps": 3,
         "all_passed": true,
         "per_episode": [
           {
@@ -211,56 +211,9 @@
             "vision_state": "passed",
             "asr_status": "passed",
             "narration_passed": true
-          }
-        ],
-        "audio_state": "passed",
-        "visual_state": "passed",
-        "vision_state": "passed",
-        "asr_ran": true,
-        "asr_ran_eps": 1,
-        "asr_status": "passed",
-        "narration_passed": true,
-        "last_error": ""
-      }
-    },
-    "s2": {
-      "label": "Máy chủ 2 (x64)",
-      "workflow": "auto_anime.yml",
-      "status": "done",
-      "api_ok": true,
-      "api_error": "",
-      "active_runs": 0,
-      "last_conclusion": "success",
-      "last_run_id": "52231592123",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
-      "ghost_unlocked": false,
-      "auto_retried": false,
-      "cache_verified": false,
-      "waiting_until_vn": "",
-      "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 0,
-      "retries_max": 2,
-      "retries_exhausted": false,
-      "llm_state": "available",
-      "llm_slot": "gemini#s2",
-      "llm_dedicated": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52231592123",
-      "anime": "The Exiled Heavy Knight Knows How to Game the System",
-      "percent": 100,
-      "completed_eps": 2,
-      "checkpoint_kind": "episodes",
-      "run_id": "52231592123",
-      "dismissed_run_id": "",
-      "source_mode": "search",
-      "publish_mode": "private",
-      "qa_summary": {
-        "checked_eps": 2,
-        "all_passed": true,
-        "per_episode": [
+          },
           {
-            "ep": 25,
+            "ep": 2,
             "status": "passed",
             "passed": true,
             "audio_state": "passed",
@@ -270,7 +223,7 @@
             "narration_passed": true
           },
           {
-            "ep": 26,
+            "ep": 3,
             "status": "passed",
             "passed": true,
             "audio_state": "passed",
@@ -284,22 +237,66 @@
         "visual_state": "passed",
         "vision_state": "passed",
         "asr_ran": true,
-        "asr_ran_eps": 2,
+        "asr_ran_eps": 3,
         "asr_status": "passed",
         "narration_passed": true,
         "last_error": ""
       }
+    },
+    "s2": {
+      "label": "Máy chủ 2 (x64)",
+      "workflow": "auto_anime.yml",
+      "status": "waiting_llm",
+      "api_ok": true,
+      "api_error": "",
+      "active_runs": 0,
+      "last_conclusion": "success",
+      "last_run_id": "52290120618",
+      "error_class": "storyboard_short",
+      "error_summary": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
+      "ghost_unlocked": false,
+      "auto_retried": true,
+      "cache_verified": false,
+      "waiting_until_vn": "",
+      "earliest_retry_at_vn": "",
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 19:11 28/12/2026",
+      "retries_used": 1,
+      "retries_max": 16,
+      "retries_exhausted": false,
+      "llm_state": "available",
+      "llm_slot": "gemini#s2",
+      "llm_dedicated": true,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52290120618",
+      "anime": "Spirit Circle",
+      "percent": 23,
+      "completed_eps": 0,
+      "checkpoint_kind": "draft_only",
+      "run_id": "52290120618",
+      "dismissed_run_id": "",
+      "source_mode": "search",
+      "publish_mode": "private"
     }
   },
-  "recommendations": [
-    "Máy chủ 1 (ARM64) lỗi 'Full Clearing Another World under a Goddess with Zero Believers': Chạm ngưỡng thời gian hoặc lỗi mạng tạm thời."
+  "recommendations": [],
+  "active_leases": [
+    {
+      "lease_id": "s1:52285407994:116",
+      "series_key": "anilist:205896",
+      "anime": "Full Clearing Another World under a Goddess with Zero Believers",
+      "server_id": "s1",
+      "server": "s1",
+      "owner_run_id": "52285407994",
+      "run_id": "52285407994",
+      "ep_start": 1,
+      "ep_end": 12,
+      "expires_at": 1798462448.317
+    }
   ],
-  "active_leases": [],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 0,
+      "active_leases": 1,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
@@ -322,7 +319,7 @@
     }
   },
   "actions_taken": [
-    "Đã kiểm tra YouTube, phản hồi AI trực tiếp, hàng đợi chung, cache và 2 máy chủ."
+    "Đã tự kích hoạt chạy tiếp 'Spirit Circle' (tập 1–7, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 1/16)."
   ],
   "audit_log": [
     {
@@ -699,6 +696,21 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798459911.0,
+      "at": "19:11 28/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "Spirit Circle",
+      "run_id": "52290120618",
+      "error_class": "waiting_llm",
+      "root_cause": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {
@@ -947,6 +959,17 @@
       "publish_mode": "private",
       "resume": true,
       "at": "08:24 28/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "Spirit Circle",
+      "run_id": "52290120618",
+      "completed_eps": 0,
+      "ts": 1798459911.0,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "19:11 28/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -1001,7 +1024,8 @@
     "s2:52043027037",
     "s2:52046837416",
     "s2:52111326759",
-    "s2:52118214819"
+    "s2:52118214819",
+    "s2:52290120618"
   ],
   "seen_failed_run_ids": [
     "50092966206",
