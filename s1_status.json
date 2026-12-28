@@ -26,9 +26,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798417126.3,
-  "message": "Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 1/155 cảnh.",
+  "message": "Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 155/155 cảnh.",
   "started_at": "07:17 28/12/2026",
-  "updated_at": "07:30 28/12/2026",
+  "updated_at": "07:34 28/12/2026",
   "logs": [
     "[07:17:37] Đã giữ chỗ Full Clearing Another World under a Goddess with Zero Believers (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[07:17:39] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -61,7 +61,8 @@
     "[07:29:00] Đã xuất 155 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
     "[07:29:42] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
     "[07:29:56] Đang tự sửa khung lỗi Vision QA tập 1 (vòng 1/3, cụm 2.1) và dựng lại Full HD 1080p...",
-    "[07:30:08] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 1/155 cảnh."
+    "[07:30:08] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 1/155 cảnh.",
+    "[07:34:07] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 155/155 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -75,7 +76,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798417808.4,
+  "updated_ts": 1798418047.6,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52193643776:113",
