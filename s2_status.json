@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52307054938",
   "run_attempt": "1",
   "anime": "Spirit Circle",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 0,
@@ -29,11 +29,10 @@
   "avg_ep_sec": 1304.1,
   "eta_sec": 7975,
   "render_started_ts": 1798465388.1,
-  "message": "Đã xuất 122 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
   "started_at": "20:42 28/12/2026",
-  "updated_at": "21:30 28/12/2026",
+  "updated_at": "21:31 28/12/2026",
   "logs": [
-    "[20:55:59] Đã xuất 1/101 cảnh Full HD 1080p của Tập 1.",
     "[20:56:41] Đã xuất 16/101 cảnh Full HD 1080p của Tập 1.",
     "[20:57:21] Đã xuất 34/101 cảnh Full HD 1080p của Tập 1.",
     "[20:58:02] Đã xuất 56/101 cảnh Full HD 1080p của Tập 1.",
@@ -72,7 +71,8 @@
     "[21:28:20] Đã xuất 56/122 cảnh Full HD 1080p của Tập 2.",
     "[21:29:00] Đã xuất 80/122 cảnh Full HD 1080p của Tập 2.",
     "[21:29:43] Đã xuất 102/122 cảnh Full HD 1080p của Tập 2.",
-    "[21:30:19] Đã xuất 122 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc."
+    "[21:30:19] Đã xuất 122 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[21:31:04] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2..."
   ],
   "error": "",
   "error_summary": "",
@@ -88,7 +88,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798468219.2,
+  "updated_ts": 1798468264.3,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52307054938:121",
@@ -116,6 +116,21 @@
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#k1": 15,
         "gemini:gemini-3.5-flash-lite#s2": 12
+      }
+    },
+    {
+      "ep": 2,
+      "api_calls": 35,
+      "api_successes": 24,
+      "api_failures": 11,
+      "prompt_chars": 369340,
+      "image_count": 100,
+      "image_bytes": 24106782,
+      "response_chars": 59133,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 14,
+        "gemini:gemini-3.5-flash-lite#s2": 7,
+        "gemini:gemini-3.5-flash-lite#k2": 3
       }
     }
   ],
