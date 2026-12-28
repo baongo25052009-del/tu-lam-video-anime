@@ -4,8 +4,8 @@
   "run_id": "52307054938",
   "run_attempt": "1",
   "anime": "Spirit Circle",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798465388.1,
-  "message": "Đã đọc 57/57 cụm lời cho Tập 1.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 20 đoạn lời.",
   "started_at": "20:42 28/12/2026",
   "updated_at": "20:47 28/12/2026",
   "logs": [
@@ -40,7 +40,8 @@
     "[20:45:16] Đã đọc 24/57 cụm lời cho Tập 1.",
     "[20:46:12] Đã đọc 36/57 cụm lời cho Tập 1.",
     "[20:47:00] Đã đọc 48/57 cụm lời cho Tập 1.",
-    "[20:47:35] Đã đọc 57/57 cụm lời cho Tập 1."
+    "[20:47:35] Đã đọc 57/57 cụm lời cho Tập 1.",
+    "[20:47:47] Đang dò chuyển cảnh và chia hình cho 20 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
@@ -54,7 +55,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798465655.5,
+  "updated_ts": 1798465667.9,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52307054938:121",
