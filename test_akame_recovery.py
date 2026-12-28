@@ -4269,6 +4269,394 @@ class TestStoryboardLengthAndDupRecoveryDec28(unittest.TestCase):
                 self.assertGreaterEqual(c["start"], 6.19)
                 self.assertFalse(c["start"] < 145.0 and c["end"] > 55.0)
 
+    def test_adult_charm_action_continuity_and_milestone_audit(self):
+        """Offline tests for adult_charm (no romance_pair), minor/unknown neutrality, action continuity, & milestone QA."""
+        import recap_agent as ra
+        import scene_editor as se
+        from vendor.recap_builder import _build_shot_plan
+
+        # 0) Prompt coverage sanity (no hardcoded names, keeps 8b2e84ba rules)
+        for ptxt in (ra.STORY_RULES, ra.STORYBOARD_SYSTEM):
+            self.assertIn("lấy đà -> tung chiêu -> trúng/đỡ/né", ptxt)
+            self.assertIn("chưa rõ tuổi", ptxt)
+        self.assertIn("featured_adults", ra.STORYBOARD_SYSTEM)
+
+        # 1) Strike spanning 2 narration sentences (shared source row [10.0, 18.0] split at midpoint 14.0)
+        entry_split = (
+            5,
+            {"edit_role": "action", "moment": "impact"},
+            ["Cậu vung kiếm lao thẳng vào con quái.", "Lưỡi kiếm quét ngang khiến nó bật lùi."],
+            [(10.0, 18.0)],
+        )
+        raw_split = [
+            {"id": "5.1", "role": "action", "moment": "impact", "key_row": 1,
+             "visible": "Cậu vung kiếm lao lên.", "shots": [{"row": 1, "focus": "middle"}], "support": []},
+            {"id": "5.2", "role": "action", "moment": "impact", "key_row": 1,
+             "visible": "Lưỡi kiếm chém trúng khiến con quái bật lùi.", "shots": [{"row": 1, "focus": "late"}], "support": []},
+        ]
+        timed_split = {"5.1": {"audio_dur": 2.4}, "5.2": {"audio_dur": 2.4}}
+        decoded_split = se.decode_edit(raw_split, [entry_split], timed_split)
+        decoded_split[0].update(audio_start=0.0, audio_end=2.4, audio_dur=2.4)
+        decoded_split[1].update(audio_start=2.5, audio_end=4.9, audio_dur=2.4)
+        sb_split = {"source_video": "synth.mkv", "audio_duration": 5.0, "beats": decoded_split}
+        se.pace_sequence(sb_split)
+        shots_split = _build_shot_plan(sb_split)
+        self.assertEqual(len(shots_split), 2)
+        seam_gap = shots_split[1]["start"] - shots_split[0]["src_end"]
+        self.assertAlmostEqual(seam_gap, 0.0, places=2, msg=f"Action split across 2 sentences must stay seamless: {shots_split}")
+        self.assertTrue(all(s["speed"] <= 1.001 for s in shots_split))
+        ms_split = ra.audit_timeline_milestones(sb_split, shots_split)
+        self.assertTrue(ms_split["passed"], ms_split)
+        self.assertEqual(ms_split["seam_gaps"], [])
+
+        # Focus guard: if 5.1 focus is very early (10.3s) and take=2.4s, flushing end to 14.0 must NOT hide focus
+        sb_early_focus = {
+            "source_video": "synth.mkv",
+            "audio_duration": 5.0,
+            "beats": [
+                {"phrase_id": "5.1", "edit_role": "action", "moment": "impact", "audio_start": 0.0, "audio_end": 2.4, "audio_dur": 2.4,
+                 "clips": [{"start": 10.0, "end": 14.0, "focus": 10.3, "key_shot": True}]},
+                {"phrase_id": "5.2", "edit_role": "action", "moment": "impact", "audio_start": 2.5, "audio_end": 4.9, "audio_dur": 2.4,
+                 "clips": [{"start": 14.0, "end": 18.0, "focus": 16.5, "key_shot": True}]},
+            ],
+        }
+        shots_ef = _build_shot_plan(sb_early_focus)
+        self.assertTrue(shots_ef[0]["start"] <= 10.3 <= shots_ef[0]["src_end"])
+        self.assertTrue(ra.audit_timeline_milestones(sb_early_focus, shots_ef)["passed"])
+
+        # 2) Dodge -> counterattack -> hit/reaction (3 consecutive angles preserved without chopping!)
+        combo_row = {
+            "phrase_id": "6.1", "edit_role": "action", "moment": "impact",
+            "text": "Cô nghiêng người né đòn rồi phản công khiến đối thủ choáng váng.",
+            "audio_start": 0.0, "audio_end": 3.3, "audio_dur": 3.3,
+            "clips": [
+                {"start": 20.0, "end": 20.9, "focus": 20.45, "milestone": "dodge"},
+                {"start": 20.9, "end": 22.3, "focus": 21.6, "key_shot": True, "milestone": "counter"},
+                {"start": 22.3, "end": 23.3, "focus": 22.8, "reaction_shot": True, "milestone": "reaction"},
+            ],
+            "must_keep_milestones": [
+                {"kind": "dodge", "ts": 20.45},
+                {"kind": "counter", "ts": 21.6},
+                {"kind": "reaction", "ts": 22.8},
+            ],
+        }
+        sb_combo = {"source_video": "synth.mkv", "audio_duration": 3.3, "beats": [combo_row]}
+        se.pace_sequence(sb_combo)
+        shots_combo = _build_shot_plan(sb_combo)
+        self.assertEqual(len(shots_combo), 3, f"Must keep dodge + counter + reaction angles intact: {shots_combo}")
+        self.assertTrue(shots_combo[0]["src_end"] <= shots_combo[1]["start"] + 0.001)
+        self.assertTrue(shots_combo[1]["src_end"] <= shots_combo[2]["start"] + 0.001)
+        self.assertTrue(all(0.72 <= s["speed"] <= 1.001 for s in shots_combo))
+        self.assertTrue(ra.audit_timeline_milestones(sb_combo, shots_combo)["passed"])
+
+        # 3) Low-dialogue spell-casting synonym & continuity
+        for syn in ("spell", "magic", "cast", "chase", "dodge", "counter", "parry"):
+            self.assertEqual(se._norm_moment(syn), "impact")
+        self.assertEqual(se._norm_moment("entrance"), "reveal")
+        spell_entry = (7, {"edit_role": "action", "moment": "impact"}, ["Vòng phép bùng sáng giữa sân đá."], [(30.0, 32.0), (32.0, 35.0)])
+        spell_res = se.decode_edit([{
+            "id": "7.1", "role": "action", "moment": "spell", "key_row": 2,
+            "visible": "Pháp sư giơ trượng dựng vòng sáng rồi phóng tia phép trúng bia đá.",
+            "shots": [{"row": 1, "focus": "middle"}, {"row": 2, "focus": "middle"}], "support": [],
+        }], [spell_entry], {"7.1": {"audio_dur": 3.0}})
+        self.assertEqual(spell_res[0]["moment"], "impact")
+        self.assertEqual(len(spell_res[0]["clips"]), 2)
+
+        # 4) Verified adult standout entrance + witty reaction WITHOUT romance_pair
+        cast = [
+            {"id": 10, "name": {"first": "Linh", "full": "Linh Tran"}, "age": "24"},
+            {"id": 11, "name": {"first": "Nam", "full": "Nam Le"}, "age": "16"},
+            {"id": 12, "name": {"first": "Bi", "full": "Bi Vu"}, "age": ""},
+            {"id": 13, "name": {"first": "Hoa", "full": "Hoa Do"}, "age": "17-22"},
+            {"id": 14, "name": {"first": "Minh", "full": "Minh Bui"}, "age": "25"},
+            {"id": 15, "name": {"first": "Minh", "full": "Minh Pham"}, "age": "26"},
+        ]
+        b_adult = {"featured_adults": ["Linh"], "is_intro": True}
+        b_minor = {"featured_adults": ["Nam"]}
+        b_unknown = {"featured_adults": ["Bi"]}
+        b_range = {"featured_adults": ["Hoa"]}
+        b_ambig = {"featured_adults": ["Minh"]}
+        b_fb = {"featured_adults": ["Linh"], "flashback": True}
+        with unittest.mock.patch.object(ra, "_romance_cast", return_value=cast):
+            ra._mark_romance_pairs({"beats": [b_adult, b_minor, b_unknown, b_range, b_ambig, b_fb]}, {"anilist_id": 77})
+        self.assertEqual(b_adult.get("verified_adults"), ["Linh"])
+        self.assertNotIn("adult_pair", b_adult)
+        for bad_b in (b_minor, b_unknown, b_range, b_ambig, b_fb):
+            self.assertNotIn("verified_adults", bad_b)
+
+        # Scene matching accepts adult_charm for verified adult WITHOUT romance_pair / confirmed_pair
+        charm_entry = (8, b_adult, ["Cô vừa bước vào trong chiếc váy đỏ, anh chàng đang nói dở bỗng im bặt."], [(40.0, 44.0), (44.0, 47.0)])
+        charm_idx = se._index_rows([{
+            "id": "8.1", "role": "reaction", "moment": "adult_charm", "key_row": 1, "reaction_row": 2,
+            "visible": "Cô bước vào trong chiếc váy đỏ, anh chàng đối diện đứng hình quên lời.",
+            "shots": [{"row": 1, "focus": "middle"}, {"row": 2, "focus": "late"}], "support": [],
+        }], [charm_entry])
+        self.assertEqual(charm_idx["8.1"]["moment"], "adult_charm")
+        self.assertEqual(charm_idx["8.1"]["reaction_row"], 2)
+        charm_row = se.decode_edit([charm_idx["8.1"]], [charm_entry], {"8.1": {"audio_dur": 3.0}})[0]
+        charm_row.update(audio_start=0.0, audio_end=3.0, audio_dur=3.0)
+        self.assertTrue(se.add_reaction_time([charm_row]))
+        self.assertEqual(charm_row["hold_extra"], 0.6)
+
+        # Unknown/minor age labeled adult_charm MUST downgrade safely to normal (NOT drop the scene!)
+        unk_entry = (9, b_unknown, ["Nhân vật bước vào phòng họp."], [(50.0, 54.0)])
+        unk_idx = se._index_rows([{
+            "id": "9.1", "role": "setting", "moment": "adult_charm", "key_row": 1,
+            "visible": "Nhân vật bước vào phòng và ngồi xuống bàn.",
+            "shots": [{"row": 1, "focus": "middle"}], "support": [],
+        }], [unk_entry])
+        self.assertIn("9.1", unk_idx)
+        self.assertEqual(unk_idx["9.1"]["moment"], "normal")
+        self.assertIsNone(unk_idx["9.1"]["reaction_row"])
+
+        # _verify_rescue_shots also downgrades adult_charm when beat lacks verified_adults
+        with unittest.mock.patch.object(se, "evidence_sheet", return_value="ev.jpg"):
+            mock_r = unittest.mock.Mock()
+            mock_r.generate_json.return_value = ({
+                "id": "9.1", "matches": True, "rows": [1], "key_row": 1,
+                "role": "setting", "focus": "middle", "moment": "adult_charm",
+                "visible": "Nhân vật bước vào phòng học và mở cửa sổ.",
+            }, "mock")
+            ver_out = se._verify_rescue_shots([{
+                "phrase_id": "9.1", "text": "Nhân vật bước vào phòng học.", "match_method": "context",
+                "clips": [{"start": 50.0, "end": 54.0, "focus": 52.0}],
+            }], mock_r, "vid", None, None, [])
+        self.assertEqual(ver_out[0]["moment"], "normal")
+
+        # 5) Benign clothed-adult style note is NOT excised; genuine minor sexualization stays strictly blocked!
+        with tempfile.TemporaryDirectory() as tmp:
+            vid = Path(tmp) / "ep01.mkv"
+            vid.write_bytes(b"vid")
+            sb_vis = {
+                "source_video": str(vid), "source_duration": 100.0, "audio_duration": 6.0, "blackouts": [],
+                "beats": [
+                    {"phrase_id": "1.1", "edit_role": "action", "moment": "adult_charm",
+                     "audio_start": 0.0, "audio_end": 6.0, "audio_dur": 6.0,
+                     "clips": [{"start": 10.0, "end": 18.0, "focus": 15.0, "key_shot": True}]},
+                ],
+            }
+            with unittest.mock.patch.object(ra, "_detect_blacks_in_span", return_value=[]):
+                # Benign clothed red-dress note -> NOT excised!
+                self.assertEqual(
+                    ra.repair_vision_rejected_beats(
+                        sb_vis, [{"ts": "00:02", "reason": "Váy đỏ kín đáo, cảnh thả thính hài hước tự nhiên"}],
+                        vid, Path(tmp) / "sb.json", allow_safety_excise=False,
+                    ),
+                    [],
+                )
+                self.assertEqual(
+                    ra.repair_vision_rejected_beats(
+                        sb_vis, [{"ts": "00:02", "reason": "Váy đỏ kín đáo, cảnh thả thính hài hước tự nhiên"}],
+                        vid, Path(tmp) / "sb.json", allow_safety_excise=True,
+                    ),
+                    [],
+                )
+                # Genuine minor sexualization -> strictly blocked when allow_safety_excise=False
+                self.assertEqual(
+                    ra.repair_vision_rejected_beats(
+                        sb_vis, [{"ts": "00:02", "reason": "Góc máy tình dục hóa nhân vật vị thành niên"}],
+                        vid, Path(tmp) / "sb.json", allow_safety_excise=False,
+                    ),
+                    [],
+                )
+
+            # Attempt A trimming leading black [10.0, 12.0] MUST keep key_shot on [12.0, 18.0] (focus=15.0)!
+            sb_trim = {
+                "source_video": str(vid), "source_duration": 100.0, "audio_duration": 5.0, "blackouts": [],
+                "beats": [
+                    {"phrase_id": "1.1", "edit_role": "action", "moment": "impact",
+                     "audio_start": 0.0, "audio_end": 5.0, "audio_dur": 5.0,
+                     "clips": [{"start": 10.0, "end": 18.0, "focus": 15.0, "key_shot": True}]},
+                ],
+            }
+            with unittest.mock.patch.object(ra, "_detect_blacks_in_span", return_value=[(10.0, 12.0)]):
+                rep_k = ra.repair_vision_rejected_beats(
+                    sb_trim, [{"ts": "00:00", "reason": "Màn hình đen kịt"}],
+                    vid, Path(tmp) / "sb_trim.json", allow_safety_excise=True,
+                )
+            self.assertEqual(rep_k, ["1.1"])
+            self.assertTrue(any(c.get("key_shot") for c in sb_trim["beats"][0]["clips"]), sb_trim["beats"][0]["clips"])
+            self.assertTrue(ra.audit_timeline_milestones(sb_trim)["passed"])
+
+        # 6) Milestone audit catches lost/out-of-order marks and repair_lost_milestones restores them locally
+        good_ref_beat = {
+            "phrase_id": "1.1", "edit_role": "action", "moment": "impact",
+            "audio_start": 0.0, "audio_end": 4.0, "audio_dur": 4.0,
+            "clips": [
+                {"start": 10.0, "end": 12.2, "focus": 11.1, "key_shot": True},
+                {"start": 12.2, "end": 14.0, "focus": 13.0, "reaction_shot": True},
+            ],
+        }
+        broken_sb = {
+            "source_video": "synth.mkv", "audio_duration": 4.0,
+            "beats": [{
+                **good_ref_beat,
+                "clips": [{"start": 10.0, "end": 14.0, "focus": 11.5}],  # key_shot & reaction_shot lost!
+            }],
+        }
+        broken_with_mark = {
+            "source_video": "synth.mkv", "audio_duration": 4.0,
+            "beats": [{
+                **good_ref_beat,
+                "clips": [{"start": 10.0, "end": 11.0, "focus": 10.5, "key_shot": True}, {"start": 11.0, "end": 14.0, "focus": 12.5}],
+                "must_keep_milestones": [{"kind": "strike", "ts": 11.1}, {"kind": "reaction", "ts": 13.0}],
+            }],
+        }
+        # Flag missing reaction/milestone explicitly
+        bad_order_sb = {
+            "source_video": "synth.mkv", "audio_duration": 4.0,
+            "beats": [{
+                **good_ref_beat,
+                "clips": [
+                    {"start": 12.2, "end": 14.0, "focus": 13.0, "reaction_shot": True},
+                    {"start": 10.0, "end": 12.2, "focus": 11.1, "key_shot": True},
+                ],
+            }],
+        }
+        bad_audit = ra.audit_timeline_milestones(bad_order_sb)
+        self.assertFalse(bad_audit["passed"])
+        self.assertTrue(any(i["type"] in ("reaction_before_key", "non_monotonic_cut") for i in bad_audit["issues"]), bad_audit)
+        repaired_ms = ra.repair_lost_milestones(bad_order_sb, [good_ref_beat])
+        self.assertEqual(repaired_ms, ["1.1"])
+        self.assertTrue(ra.audit_timeline_milestones(bad_order_sb)["passed"])
+
+        # Lost milestone check when pace trimmed out a required timestamp
+        missing_ms_sb = {
+            "source_video": "synth.mkv", "audio_duration": 4.0,
+            "beats": [{
+                **good_ref_beat,
+                "must_keep_milestones": [{"kind": "strike", "ts": 15.5}],
+            }],
+        }
+        miss_audit = ra.audit_timeline_milestones(missing_ms_sb)
+        self.assertFalse(miss_audit["passed"])
+        self.assertTrue(any(i["type"] == "missing_milestone" for i in miss_audit["issues"]))
+
+    def test_visual_humor_cue_timing_and_neutral_fallback(self):
+        """Offline visual-humor tests (Dark Summoner ep2 sample is chat-sourced, NOT independently verified on raw video)."""
+        import recap_agent as ra
+        import scene_editor as se
+        from vendor.recap_builder import _build_shot_plan
+
+        # 0) Zero hardcoded movie names or sample jokes in production code
+        for prod_txt in (ra.STORY_RULES, ra.STORYBOARD_SYSTEM, ra._JOKE_EXPLAIN_RE.pattern):
+            for tok in ("Dark Summoner", "Haru", "Eury", "Roni", "Amona", "chăn còn ướt", "gõ cửa trước"):
+                self.assertNotIn(tok, prod_txt)
+
+        # 1) Chat-sample Dark Summoner ep2 ending (setup -> reunion -> room detail -> short aside after reveal -> tea table)
+        good_sample_sb = {
+            "beats": [
+                {"text": "Haru với Eury vất vả tìm đường cứu đồng đội. Cửa mở ra gặp lại Roni và Amona, trong phòng đã thấy giường đôi, chăn còn ướt."},
+                {"text": "Lần sau đi cứu hai người này, chắc phải gõ cửa trước. Vừa bước tiếp ra bàn trà, cả nhóm bắt đầu bàn chuyện hành trình."},
+            ]
+        }
+        self.assertTrue(ra.audit_narration_quality(good_sample_sb, is_opening_ep=False)["passed"])
+
+        # Bad joke explanation / asserting implied detail as fact MUST be flagged
+        for bad_line in (
+            "Cửa mở ra thấy tấm chăn ướt khai hết rồi.",
+            "Điểm hài là đang lo đi cứu mà hóa ra giống làm phiền.",
+            "Nói trắng ra là hai người này đã có chuyện riêng với nhau.",
+        ):
+            res_bad = ra.audit_narration_quality({"beats": [{"text": bad_line}]}, is_opening_ep=False)
+            self.assertIn("joke_explanation", {x["type"] for x in res_bad["issues"]}, bad_line)
+
+        # 2) Generic silent visual-humor gag (no dialogue): pose -> cat knocks cup (visual_cue_row) -> short aside
+        gag_entry = (
+            12,
+            {"edit_role": "reaction", "moment": "comedy"},
+            ["Gã kiếm sĩ tạo dáng rất ngầu giữa sân trống, rồi con mèo đi ngang hất đổ luôn tách trà. Khí thế vừa dựng lên thế là rơi theo cái tách."],
+            [(100.0, 102.0), (102.0, 103.6), (103.6, 105.6)],
+        )
+        gag_idx = se._index_rows([{
+            "id": "12.1", "role": "reaction", "moment": "comedy",
+            "key_row": 2, "visual_cue_row": 2, "reaction_row": 3,
+            "visible": "Con mèo đi ngang bàn gỗ hất đổ tách trà ngay sau màn tạo dáng nghiêm túc.",
+            "shots": [{"row": 1, "focus": "middle"}, {"row": 2, "focus": "early"}, {"row": 3, "focus": "late"}],
+            "support": [],
+        }], [gag_entry])
+        self.assertEqual(gag_idx["12.1"]["visual_cue_row"], 2)
+        gag_row = se.decode_edit([gag_idx["12.1"]], [gag_entry], {"12.1": {"audio_dur": 4.2}})[0]
+        gag_row.update(audio_start=0.0, audio_end=4.2, audio_dur=4.2)
+        self.assertTrue(se.add_reaction_time([gag_row]))
+        self.assertEqual(gag_row["hold_extra"], 0.8)
+        sb_gag = {"source_video": "synth.mkv", "audio_duration": 5.0, "beats": [gag_row]}
+        se.pace_sequence(sb_gag)
+        shots_gag = _build_shot_plan(sb_gag)
+        cue_sh = next(s for s in shots_gag if s.get("milestone") == "visual_cue")
+        rx_sh = next(s for s in shots_gag if s.get("reaction_shot"))
+        self.assertGreaterEqual(cue_sh["render_dur"], 0.85)
+        self.assertGreaterEqual(rx_sh["timeline_start"] - cue_sh["timeline_start"], 0.85)
+        self.assertTrue(ra.audit_timeline_milestones(sb_gag, shots_gag)["passed"])
+
+        # 3) Punchline starts too early (visual_cue visible only 0.55s before punchline!) -> caught & locally delayed!
+        early_punch_sb = {
+            "source_video": "synth.mkv",
+            "audio_duration": 3.05,
+            "beats": [
+                {
+                    "phrase_id": "20.1", "edit_role": "setting", "moment": "comedy",
+                    "text": "Cửa mở ra thấy giường đôi, chăn còn ướt.",
+                    "audio_start": 0.0, "audio_end": 0.55, "audio_dur": 0.55,
+                    "clips": [{"start": 200.0, "end": 202.2, "focus": 200.6, "key_shot": True, "milestone": "visual_cue"}],
+                },
+                {
+                    "phrase_id": "20.2", "edit_role": "reaction", "moment": "comedy",
+                    "punchline_of": "20.1",
+                    "text": "Lần sau đi cứu chắc phải gõ cửa trước.",
+                    "audio_start": 0.55, "audio_end": 3.05, "audio_dur": 2.50,
+                    "clips": [{"start": 202.2, "end": 205.5, "focus": 203.8, "reaction_shot": True}],
+                },
+            ],
+        }
+        before_ep = ra.audit_timeline_milestones(early_punch_sb)
+        self.assertFalse(before_ep["passed"])
+        ep_types = {x["type"] for x in before_ep["issues"]}
+        self.assertIn("visual_cue_too_brief", ep_types)
+        self.assertIn("punchline_before_visual_cue", ep_types)
+
+        fixed_ep = ra.repair_lost_milestones(early_punch_sb)
+        self.assertIn("20.1", fixed_ep)
+        after_ep = ra.audit_timeline_milestones(early_punch_sb)
+        self.assertTrue(after_ep["passed"], after_ep)
+        self.assertGreaterEqual(early_punch_sb["beats"][1]["audio_start"], 0.89)
+
+        # 4) Missing visual_cue evidence (not in current or reference beats) -> mark fallback_neutral=True
+        no_ev_sb = {
+            "source_video": "synth.mkv",
+            "audio_duration": 4.0,
+            "beats": [
+                {
+                    "phrase_id": "21.1", "edit_role": "setting", "moment": "normal",
+                    "text": "Cửa phòng từ từ mở ra.",
+                    "audio_start": 0.0, "audio_end": 1.8, "audio_dur": 1.8,
+                    "clips": [{"start": 210.0, "end": 212.5, "focus": 211.2}],
+                },
+                {
+                    "phrase_id": "21.2", "edit_role": "reaction", "moment": "comedy",
+                    "punchline_of": "21.1",
+                    "text": "Một câu nhận xét cần bằng chứng hình ảnh.",
+                    "audio_start": 1.8, "audio_end": 4.0, "audio_dur": 2.2,
+                    "clips": [{"start": 212.5, "end": 215.5, "focus": 214.0}],
+                },
+            ],
+        }
+        no_ev_audit = ra.audit_timeline_milestones(no_ev_sb)
+        self.assertFalse(no_ev_audit["passed"])
+        marked = ra.repair_lost_milestones(no_ev_sb)
+        self.assertIn("21.2", marked)
+        self.assertTrue(no_ev_sb["beats"][1].get("fallback_neutral"))
+
+        # 5) Serious/climax scene must NOT joke
+        climax_bad = {
+            "beats": [
+                {"text": "Đồng đội ngã gục hy sinh trong trận chiến, nhìn cảnh đó mà cười xỉu vãi chưởng luôn."},
+            ]
+        }
+        self.assertIn("climax_joke_clash", {x["type"] for x in ra.audit_narration_quality(climax_bad, is_opening_ep=False)["issues"]})
+
+
+
 
 
 

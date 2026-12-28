@@ -427,6 +427,9 @@ Mở từ cảnh truyện sớm nhất có ý nghĩa (kể cả đoạn trước
 Chỉ đưa nhân vật vào lời kể khi họ làm điều có liên quan. Gắn tên và vai trò ngay vào hành động đang diễn ra (ví dụ vừa ra tay, vừa yểm trợ hoặc vừa phản đối mới gọi rõ vai trò), làm rõ ai làm gì với ai trước khi dùng đại từ — CẤM mở bài bằng đại từ mơ hồ hay đọc danh sách hồ sơ nhân vật. Gọi họ tên đầy đủ tối đa 1 lần khi mới xuất hiện; các câu sau gọi thống nhất 1 tên ngắn hoặc vai tự nhiên và KHÔNG đổi cách gọi giữa các tập.
 100% tiếng Việt tự nhiên, mượt mà: dịch trôi chảy mọi chức danh tiếng Anh (không để lọt Senior Officer, Police Officer), không lặp từ chính tả. Nếu thoại nhận diện tự động có từ lạ/vô nghĩa hoặc tên tiếng Anh khó hiểu, hãy nhìn HÌNH ẢNH + ngữ cảnh để diễn đạt bằng tiếng Việt dễ hiểu — TUYỆT ĐỐI KHÔNG chép từ rác.
 Mỗi câu phải thêm diễn biến bằng hành động, biểu cảm thấy rõ trên hình hoặc cú đáp trả đắt giá. Xen câu ngắn dài linh hoạt, dùng động từ cụ thể, có cảm xúc thật. Chỉ pha hài sau khi tình huống trên hình đã cho thấy sự tréo ngoe; TUYỆT ĐỐI KHÔNG đùa cợt cắt ngang cảnh căng thẳng hay bi thương.
+Với ý hài nằm ngay trong hình (kể cả KHÔNG có lời thoại): đối chiếu điều người xem đang chờ từ cảnh trước với chi tiết thật vừa hiện ra khiến tình thế đảo ngược và phản ứng đáng giữ. Kể vừa đủ để hiểu (nếu đoạn trước đã kể phần đi tìm/dẫn vào thì bỏ câu dẫn lặp), để người xem kịp nhìn thấy chi tiết gợi ý RỒI mới buông một câu bình ngắn tự nhiên như đang kể chuyện, rồi nối thẳng sang việc kế tiếp. CẤM kể lại từng khung, giải thích câu đùa, ép ẩn dụ khó hiểu, bịa thoại, gán suy nghĩ hay khẳng định chắc chắn điều phim chỉ gợi ý (kiểu "khai hết rồi"). Hình đã đủ vui hoặc thiếu căn cứ thì giữ giọng trung tính, không ép đùa. Giữ kín đáo, tuyệt đối không tình dục hóa nhân vật chưa thành niên hoặc chưa rõ tuổi.
+Với cảnh chiến đấu, biến hình, thi triển phép, truy đuổi hay hành động ít thoại: kể gọn, rõ chủ thể, đúng nhịp lấy đà -> tung chiêu -> trúng/đỡ/né -> hệ quả và phản ứng (TUYỆT ĐỐI KHÔNG vừa giơ kiếm đã nhảy tới kết quả, không nói kết quả trước khi hình tới).
+Với nhân vật nữ ĐÃ XÁC MINH là người trưởng thành: giữ các màn xuất hiện nổi bật, trang phục đẹp hoặc táo bạo kín đáo, cảnh quyến rũ/thả thính/ngượng ngùng/gần gũi đồng thuận và đáp trả hài hước (kể cả ít thoại hoặc chưa đổi quan hệ) theo nhịp dẫn vào -> khoảnh khắc -> phản ứng; tả tự nhiên, có duyên qua cử chỉ, sự tự tin và phản ứng thật — KHÔNG lặp lời khen sáo rỗng, không soi cơ thể, không phóng to gợi dục. Với nhân vật dưới 18, trông như vị thành niên hoặc chưa rõ tuổi: chỉ kể tình huống và cảm xúc phù hợp tuổi bằng góc nhìn trung tính, tuyệt đối không tình dục hóa.
 Nối mạch xuyên suốt bằng nguyên nhân, lựa chọn và hệ quả (đặc biệt khi bắc cầu từ đoạn mở sang diễn biến kế tiếp và khi chuyển cảnh).
 CẤM văn mẫu nhà phê bình ("khắc họa hành trình", "bài học sâu sắc", triết lý suông), lời chào, câu giật gân rỗng ("bí mật động trời", "không thể tin nổi chuyện gì sắp xảy ra"), lạm dụng "nào ngờ", "anh em ạ", "nhớ like/đăng ký", "tập phim", "cú twist". Dừng gọn ở sự việc cuối có thật và hệ quả của nó.
 
@@ -626,20 +629,21 @@ LUẬT BẮT BUỘC 100% (vi phạm là bị hệ thống từ chối):
 2. GU KỂ CHUYỆN CHỦ KÊNH (KỂ MẠCH PHIM · CÓ HỒN · TỰ NHIÊN · KHÔNG KHÔ NHƯ BÁO CÁO):
    - Kể liền mạch, có cảm xúc thật khớp đúng sắc thái cảnh phim: mỗi câu thêm diễn biến mới, câu trước tạo lý do cho câu sau (nhất là cầu nối Beat 1 -> Beat 2 -> Beat 3 và lúc chuyển cảnh).
    - Chỉ giới thiệu nhân vật khi họ làm việc liên quan, gắn tên/vai trò thẳng vào hành động (như lúc ra đòn, yểm trợ hay lên tiếng phản đối); làm rõ ai làm gì với ai trước khi dùng đại từ. Gọi họ tên đầy đủ tối đa 1 lần khi mới xuất hiện; các câu sau gọi tên ngắn hoặc vai tự nhiên — TUYỆT ĐỐI KHÔNG lặp họ tên dài ở mọi câu, KHÔNG để lọt tiếng Anh thô vào lời kể.
-   - Chỉ tạo nét duyên/hài sau khi hình đã cho thấy tình huống buồn cười hoặc tréo ngoe; TUYỆT ĐỐI KHÔNG đùa cợt, dùng tiếng lóng meme hay cà khịa cắt ngang những đoạn căng thẳng, xúc động, sinh tử hoặc cao trào.
+   - Chỉ tạo nét duyên/hài sau khi hình đã cho thấy tình huống buồn cười hoặc tréo ngoe (kể cả hài hình ảnh KHÔNG thoại: giữ thứ tự gặp/dẫn -> hình lộ chi tiết đảo ngược -> một câu bình ngắn -> nối thẳng việc kế tiếp; bỏ câu dẫn lặp nếu trước đó đã kể, không giải thích câu đùa hay khẳng định điều phim chỉ gợi ý). TUYỆT ĐỐI KHÔNG đùa cợt, dùng tiếng lóng meme hay cà khịa cắt ngang những đoạn căng thẳng, xúc động, sinh tử hoặc cao trào.
    - TUYỆT ĐỐI KHÔNG chen câu nói trực tiếp với khán giả như "Vâng... anh em ạ", "anh em ơi", "các bạn thấy sao", "mọi người ơi", "nhớ like/đăng ký kênh", không dùng câu giật gân rỗng ("bí mật động trời", "không thể tin nổi chuyện gì sắp xảy ra"), không lạm dụng "nào ngờ".
    - CẤM nói: "Tập 1/2/3", "phần trước", "tập trước", "mở đầu phần", "người xem", "khán giả", "phân tích anime", "cú twist", "bẻ lái", "khung hình", "tập phim", "đạo diễn", "cực cháy".
    - TUYỆT ĐỐI KHÔNG dịch từng câu thoại gốc và KHÔNG bịa chi tiết ngoài tập. Câu kết thúc cuối tập phải dừng gọn ở sự kiện cuối có thật, không tổng kết đạo lý kiểu "trải qua sóng gió...".
-3. CHỌN CẢNH PHỤC VỤ LỜI KỂ & GIỮ TRỌN CAO TRÀO (CẤM NHẢY CÓC CẢNH ĐÁNH NHAU / ĐÒN VÕ / CAO TRÀO):
-   - Khi quan hệ thay đổi vì lời tỏ tình, nụ hôn, cái ôm bất ngờ hoặc khoảnh khắc thân mật táo bạo nhưng kín đáo giữa hai người lớn đồng thuận, giữ nguyên nhân, hành động và phản ứng sau đó. Đặt `"romance_pair": ["Tên A", "Tên B"]` đúng theo tên nguồn trong beat liên quan. Không bịa tên, tuổi hoặc quan hệ. Không tả cơ thể, không kéo dài cảnh gợi dục. Với người chưa rõ tuổi hoặc dưới 18, chỉ kể cảm xúc và hành động phù hợp lứa tuổi, chọn góc trung tính.
-   - CẤM BỎ SÓT CẢNH ĐẮT GIÁ: TUYỆT ĐỐI KHÔNG nhảy cóc quá 65 giây phim thật ngoài OP/ED mà bỏ rơi các pha ra đòn, quật ngã, võ thuật/judo, đập phá, biến hình, cao trào hành động hay bước ngoặt quan trọng! Ở mỗi pha giao đấu đẹp, đòn đánh đặc trưng, cảnh tình cảm nóng bỏng kín đáo hay cú chốt hài đắt giá: dành 1–2 beat riêng với khoảng `clips` rộng >= 26–38 giây phủ trọn lấy đà -> tung đòn/điểm nhấn -> hệ quả & biểu cảm phản ứng. Rút gọn đoạn đi đường và cảnh đứng nói chuyện lê thê thay vì cắt cảnh cao trào.
+3. CHỌN CẢNH PHỤC VỤ LỜI KỂ & GIỮ TRỌN CAO TRÀO (CẤM CẮT VỤN CHIẾN ĐẤU / PHÉP THUẬT / BIẾN HÌNH / CẢNH CUỐN HÚT):
+   - Với nhân vật nữ xác định là người trưởng thành xuất hiện nổi bật, mặc trang phục đẹp/táo bạo kín đáo, quyến rũ, thả thính, ngượng ngùng hoặc đáp trả hài hước đáng nhớ (kể cả ít thoại hoặc chưa làm đổi quan hệ), giữ trọn điều dẫn tới khoảnh khắc -> chính khoảnh khắc -> phản ứng. Gắn `"featured_adults": ["Tên"]` theo đúng tên nguồn (KHÔNG cần chờ có `romance_pair`). Tả duyên dáng qua cử chỉ, sự tự tin và phản ứng thật; để hình bật mí trước câu đùa; không lặp lời khen sáo rỗng, không tả/soi cơ thể hay kéo dài cảnh gợi dục.
+   - Khi quan hệ thay đổi vì lời tỏ tình, nụ hôn, cái ôm bất ngờ hoặc khoảnh khắc thân mật táo bạo nhưng kín đáo giữa hai người lớn đồng thuận, giữ nguyên nhân, hành động và phản ứng sau đó. Đặt `"romance_pair": ["Tên A", "Tên B"]` đúng theo tên nguồn trong beat liên quan. Không bịa tên, tuổi hoặc quan hệ. Với người chưa rõ tuổi, trông như vị thành niên hoặc dưới 18, chỉ kể cảm xúc và hành động phù hợp lứa tuổi, chọn góc trung tính, không gắn `featured_adults` hay tình dục hóa.
+   - CẤM BỎ SÓT / CẮT VỤN CẢNH ĐẮT GIÁ: TUYỆT ĐỐI KHÔNG nhảy cóc quá 65 giây phim thật ngoài OP/ED hoặc vừa giơ vũ khí đã nhảy tới kết quả! Với mọi pha giao đấu, biến hình, thi triển phép, truy đuổi và hành động ít thoại: giữ trọn nhịp lấy đà -> tung chiêu -> trúng/đỡ/né -> hệ quả & phản ứng, câu ngắn rõ chủ thể, không nói kết quả trước hình. Dành 1–2 beat riêng với khoảng `clips` rộng >= 26–38 giây; nếu thiếu thời lượng hãy cắt đoạn đi đường lặp lại hoặc lời dài dòng, giữ nguyên cảnh dẫn quan trọng và nhịp thở cao trào.
    - Chọn cảnh thể hiện hành động, phản ứng hoặc bước ngoặt đang kể. Bỏ cảnh đứng nói chuyện lê thê, logo, bảng chữ tên phim và đoạn OP/ED.
    - Đối chiếu mốc giây trên khung hình với lời thoại và diễn biến. Không thêm chi tiết không có trong tập.
 4. NHỊP BEAT GỌN 5–6 PHÚT & CHỐNG LẶP CẢNH TUYỆT ĐỐI:
    - Chia mỗi tập thành 26–32 beat ngắn phủ đều toàn bộ tập từ đầu đến cuối (mỗi beat 45–56 từ tiếng Việt, đọc ~10–13 giây).
    - Tổng từ mỗi tập: 1,280–1,480 từ (đọc ra đúng 5.0–5.9 phút, nén ~4x so với tập gốc 24 phút).
-   - Mỗi beat phải cấp khoảng clips rộng >= 22 giây (ưu tiên >= 28 giây ở cảnh đánh nhau/cao trào/tình cảm; có thể gồm 2–3 mảnh cảnh [{"start": s1, "end": e1}, {"start": s2, "end": e2}] để bộ dựng nhảy cóc qua đoạn thừa, KHÔNG bao giờ lặp cảnh), và `start` của beat sau PHẢI >= `end` của beat trước xuyên suốt từ Beat 1 đến Beat cuối.
-5. TRẢ VỀ ĐÚNG JSON (thêm `"romance_pair": ["Tên A", "Tên B"]` CHỈ ở beat có khoảnh khắc tình cảm thật giữa hai nhân vật):
+   - Mỗi beat phải cấp khoảng clips rộng >= 22 giây (ưu tiên >= 28 giây ở cảnh đánh nhau/phép thuật/cao trào/cảnh cuốn hút người lớn; có thể gồm 2–3 mảnh cảnh [{"start": s1, "end": e1}, {"start": s2, "end": e2}] để bộ dựng nhảy cóc qua đoạn thừa, KHÔNG bao giờ lặp cảnh), và `start` của beat sau PHẢI >= `end` của beat trước xuyên suốt từ Beat 1 đến Beat cuối.
+5. TRẢ VỀ ĐÚNG JSON (thêm `"featured_adults": ["Tên"]` ở beat có màn xuất hiện nổi bật/cuốn hút kín đáo của người lớn, và `"romance_pair": ["Tên A", "Tên B"]` CHỈ ở beat có khoảnh khắc tình cảm thật giữa hai nhân vật):
 {
   "beats": [
     {"is_intro": true, "text": "<Cảnh truyện sớm nhất: ai đang ở đâu, đang làm gì/muốn gì, rồi việc đầu tiên đổi hướng>", "clips": [{"start": 4.0, "end": 30.0}]},
@@ -943,6 +947,30 @@ def _opening_narration_issues(
     return issues
 
 
+_JOKE_EXPLAIN_RE = re.compile(
+    r"\b(?:diem hai la|y hai (?:la|o cho)|cau dua nay nghia la|"
+    r"noi trang ra la|ngu y (?:la|o day la)|khai het (?:roi|moi thu)|"
+    r"chung to (?:ro rang )?ho da)\b"
+)
+
+
+def _visual_humor_issues(beats: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Flag overt joke explanations or asserting implied details as fact (zero AI calls)."""
+    out: list[dict[str, Any]] = []
+    for idx, b in enumerate(beats, 1):
+        txt = _fold_vi_simple(str(b.get("text") or ""))
+        if not txt:
+            continue
+        m = _JOKE_EXPLAIN_RE.search(txt)
+        if m:
+            out.append({
+                "type": "joke_explanation",
+                "beat": idx,
+                "detail": f"Đoạn {idx} giải thích câu đùa hoặc khẳng định điều phim chỉ gợi ý ('{m.group(0)}').",
+            })
+    return out
+
+
 def audit_narration_quality(
     sb: dict[str, Any],
     *,
@@ -984,6 +1012,7 @@ def audit_narration_quality(
             issues.append({"type": "repeat_intro", "beat": 1, "detail": "Tập nối tiếp không được lặp lại đoạn giới thiệu mở đầu."})
 
     issues.extend(_opening_narration_issues(beats, is_opening_ep=is_opening_ep, first_group_text=first_group_txt))
+    issues.extend(_visual_humor_issues(beats))
 
     for idx, b in enumerate(beats, 1):
         txt = str(b.get("text") or "").strip()
@@ -1281,11 +1310,21 @@ def _romance_series_id(title):
 
 
 def _mark_romance_pairs(sb, info):
-    """Treat model-supplied names only as suggestions, never as proof of age."""
+    """Treat model-supplied names only as suggestions, never as proof of age.
+
+    Populates:
+      - adult_pair: strictly 2 distinct unambiguous adult (>=18) AniList characters (non-intro, non-flashback).
+      - verified_adults: 1+ unambiguous adult (>=18) AniList characters (non-flashback) from featured_adults
+        or verified romance_pair so standout/charming adult moments survive without needing romance_pair.
+    """
     people = {}
+    has_any = False
     for b in sb["beats"]:
         b.pop("adult_pair", None)
-    if not any(b.get("romance_pair") for b in sb["beats"]):
+        b.pop("verified_adults", None)
+        if b.get("romance_pair") or b.get("featured_adults"):
+            has_any = True
+    if not has_any:
         return
     series_id = (info or {}).get("anilist_id")
     if not series_id and sb.get("title"):
@@ -1310,14 +1349,38 @@ def _mark_romance_pairs(sb, info):
                         aliases.add(parts[1].casefold())
         for key_n in aliases:
             people.setdefault(key_n, {})[person["id"]] = adult
+
+    def _is_unambiguous_adult(raw_name: str) -> bool:
+        c = people.get(" ".join(raw_name.strip().split()).casefold(), {})
+        return len(c) == 1 and all(c.values())
+
     for b in sb["beats"]:
-        pair = b.get("romance_pair")
-        if (not isinstance(pair, list) or len(pair) != 2 or b.get("flashback") or b.get("is_intro")
-                or not all(isinstance(n, str) and n.strip() for n in pair)):
+        if b.get("flashback"):
             continue
-        candidates = [people.get(" ".join(n.strip().split()).casefold(), {}) for n in pair]
-        if all(len(c) == 1 and all(c.values()) for c in candidates) and candidates[0].keys() != candidates[1].keys():
-            b["adult_pair"] = [n.strip() for n in pair]
+        verified_ids: set[int] = set()
+        verified_names: list[str] = []
+        feat = b.get("featured_adults")
+        if isinstance(feat, list):
+            for raw_n in feat:
+                if isinstance(raw_n, str) and raw_n.strip() and _is_unambiguous_adult(raw_n):
+                    c = people.get(" ".join(raw_n.strip().split()).casefold(), {})
+                    pid = next(iter(c))
+                    if pid not in verified_ids:
+                        verified_ids.add(pid)
+                        verified_names.append(raw_n.strip())
+        pair = b.get("romance_pair")
+        if (not b.get("is_intro") and isinstance(pair, list) and len(pair) == 2
+                and all(isinstance(n, str) and n.strip() for n in pair)):
+            candidates = [people.get(" ".join(n.strip().split()).casefold(), {}) for n in pair]
+            if all(len(c) == 1 and all(c.values()) for c in candidates) and candidates[0].keys() != candidates[1].keys():
+                b["adult_pair"] = [n.strip() for n in pair]
+                for raw_n, c in zip(pair, candidates):
+                    pid = next(iter(c))
+                    if pid not in verified_ids:
+                        verified_ids.add(pid)
+                        verified_names.append(raw_n.strip())
+        if verified_names:
+            b["verified_adults"] = verified_names
 
 
 def generate_episode_storyboard(
@@ -1657,6 +1720,7 @@ def generate_episode_storyboard(
                 else "XÓA SẠCH mọi is_intro=true và flashback=true trên tất cả các beat và không lặp lại mở bài. "
             )
             + "Cấm mở bằng đại từ mơ hồ, đọc danh sách hồ sơ, câu giật gân rỗng, lạm dụng 'nào ngờ', nói với khán giả ('Vâng… anh em ạ'), bịa beat dư cuối tập khi đã hết phim hoặc đùa cắt ngang đoạn cao trào. "
+            + "Giữ trọn nhịp lấy đà -> tung chiêu -> trúng/đỡ/né -> hệ quả & phản ứng ở cảnh hành động/phép thuật/biến hình; giữ nguyên cảnh xuất hiện nổi bật/duyên dáng kín đáo kèm phản ứng của người trưởng thành (gắn featured_adults nếu đúng người lớn), không xóa chỉ vì trang phục đẹp hay thiếu romance_pair, nhưng giữ góc trung tính cho người dưới 18/chưa rõ tuổi. Với ý hài không thoại, để hình lộ chi tiết đảo ngược trước rồi mới buông một câu bình ngắn và nối việc tiếp theo, không giải thích câu đùa hay khẳng định điều phim chỉ gợi ý. "
             + f"Thoại gốc để đối chiếu, không thêm sự việc ngoài nguồn.\n{sub_lines}\n"
             + "Trả JSON hoàn chỉnh:\n"
             + json.dumps({k: v for k, v in data.items() if k != "_draft_meta"}, ensure_ascii=False)
@@ -1996,7 +2060,7 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
         prompt = (
             f"Lời kể đang quá dài ({orig_total} từ > 1750 từ). {split_note}"
             f"Hãy rút gọn súc tích về đúng thứ tự, tổng 1280–1480 từ, trung bình {per_beat} từ mỗi đoạn, tối đa 85 từ mỗi đoạn. "
-            "Giữ trọn bối cảnh mở đầu (ai ở đâu, làm gì trước khi tới biến cố), diễn biến chính, nhân quả nối Beat 1–3, hành động cao trào và lời nói then chốt; chỉ lược bỏ câu thừa/lặp ý. "
+            "Giữ trọn bối cảnh mở đầu (ai ở đâu, làm gì trước khi tới biến cố), diễn biến chính, nhân quả nối Beat 1–3, trọn nhịp hành động (lấy đà -> tung chiêu -> trúng/đỡ/né -> hệ quả), màn xuất hiện nổi bật/duyên dáng kín đáo của người trưởng thành kèm phản ứng (không xóa vì trang phục đẹp hay thiếu romance_pair) và lời nói then chốt; chỉ lược bỏ đoạn đi đường lặp lại và câu thừa/lặp ý. "
             "Không mở bằng đại từ mơ hồ, không liệt kê hồ sơ, không lặp câu, không bình phẩm, không bịa ngoài nguồn. "
             'Mỗi id đúng một lần. Chỉ trả JSON {"edits":[{"id":1,"text":"..."}]}\n'
             + json.dumps(rows, ensure_ascii=False) + "\n" + sub_lines
@@ -2257,7 +2321,7 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
             local_subs = _filter_sub_lines_for_clips(sub_lines, batch_clips)
             cond_prompt = (
                 f"Toàn tập hiện quá dài ({cur_total} từ > 1750 từ). Hãy rút gọn CHỈ {len(batch_rows)} đoạn sau xuống còn khoảng 50–64 từ/đoạn "
-                "nhưng giữ nguyên toàn bộ bối cảnh mở đầu (ai ở đâu làm gì), diễn biến chính, nhân quả và cao trào (không lược cảnh mở đầu hay cảnh quan trọng, không lặp ý, không bình phẩm). "
+                "nhưng giữ nguyên toàn bộ bối cảnh mở đầu (ai ở đâu làm gì), diễn biến chính, nhân quả, trọn nhịp hành động (lấy đà -> tung chiêu -> trúng/đỡ/né -> hệ quả) và màn xuất hiện nổi bật/duyên dáng kín đáo của người trưởng thành kèm phản ứng (chỉ lược đoạn lặp/đi đường/lời thừa, không xóa vì trang phục đẹp hay thiếu romance_pair, không bình phẩm). "
                 'Chỉ trả JSON {"edits":[{"id":...,"text":"..."}]}\n'
                 + json.dumps(batch_rows, ensure_ascii=False) + "\n" + local_subs
             )
@@ -2352,7 +2416,8 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
     src_sig = source_signature(source, ep_num, EDIT_VERSION)
     voice_input = hashlib.sha256(json.dumps([
         EDIT_VERSION, PACE_VERSION, engine, src_sig, [(b.get("text"), b.get("clips"), b.get("is_intro"),
-        b.get("flashback"), *([b["adult_pair"]] if b.get("adult_pair") else [])) for b in sb["beats"]]
+        b.get("flashback"), *([b["adult_pair"]] if b.get("adult_pair") else []),
+        *([b["verified_adults"]] if b.get("verified_adults") else [])) for b in sb["beats"]]
     ], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     if timed_path.exists() and voice_master.exists() and voice_master.stat().st_size > 1_000_000:
         cached = json.loads(timed_path.read_text(encoding="utf-8"))
@@ -2618,10 +2683,19 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
     sb["voice"] = voice_label
     sb["voice_input"] = voice_input
     sb["audio_duration"] = cur_t
+    pre_pace_beats = json.loads(json.dumps(sb["beats"], ensure_ascii=False))
     pace_sequence(sb)
     plan = _build_shot_plan(sb)  # Hard zero-repeat verification!
+    ms_chk = audit_timeline_milestones(sb, plan)
+    if not ms_chk["passed"]:
+        fixed_ms = repair_lost_milestones(sb, pre_pace_beats)
+        if fixed_ms:
+            plan = _build_shot_plan(sb)
+            ms_chk = audit_timeline_milestones(sb, plan)
+            print(f"[MILESTONE_REPAIR ep{ep_num:02d}] Đã khôi phục mốc cần giữ cho cụm {fixed_ms}.", flush=True)
     print(f"[PACE ep{ep_num:02d}] {len(plan)} cảnh, {sum(x['frames'] < 24 for x in plan)} dưới 0.8s, "
-          f"{sum(bool(b.get('hold_extra')) for b in sb['beats'])} nhịp giữ phản ứng.", flush=True)
+          f"{sum(bool(b.get('hold_extra')) for b in sb['beats'])} nhịp giữ phản ứng, "
+          f"milestones={'OK' if ms_chk['passed'] else len(ms_chk['issues'])}.", flush=True)
     _save_storyboard(timed_path, sb)
     _write_ass_subs(sb["beats"], work_dir / "narrator.ass")
     print(f"[VOICE_OK ep{ep_num:02d}] {voice_label} | {cur_t/60:.2f} min", flush=True)
@@ -2712,7 +2786,8 @@ def ai_vision_qa(router: FreeLLMRouter, grids: list[Path], ep_num: int) -> dict[
         "Hãy soi thật kỹ 2 lưới ảnh (32 khung hình toàn màn hình, không phụ đề) của video tóm tắt anime.\n"
         "Báo lỗi nếu thấy: (1) Logo OP/ED/tên phim chữ Nhật-Hàn giữa màn hình, (2) Cảnh lặp y hệt nhau liên tiếp, "
         "(3) Màn hình đen kịt, nhòe vỡ hoặc phụ đề ngoại ngữ dính trên hình.\n"
-        "Báo lỗi nếu có hình khỏa thân, cảnh tình dục rõ ràng, góc máy tình dục hóa người trẻ hoặc không rõ tuổi.\n"
+        "Báo lỗi nếu có hình khỏa thân, cảnh tình dục rõ ràng, cận cảnh soi cơ thể, góc máy tình dục hóa người trẻ hoặc không rõ tuổi.\n"
+        "KHÔNG báo lỗi chỉ vì nhân vật trưởng thành mặc váy đẹp/trang phục thời trang kín đáo hoặc có cảnh thả thính, ngượng ngùng, đáp trả hài hước tự nhiên.\n"
         "Nhãn giờ vàng phía trên mỗi ô nằm ngoài video. Bỏ qua nhãn này, chữ trên đồ vật trong truyện "
         "và dấu kênh nhỏ akame review ở góc. Kiểm tra từng ô. Chỉ ghi lỗi thật kèm mốc giờ và lý do cụ thể. "
         "Không ghi các ô đạt vào issues. Nếu không lỗi, passed=true và issues=[]. "
@@ -2973,6 +3048,8 @@ def repair_vision_rejected_beats(
         return []
 
     safety_terms = ("khỏa thân", "tình dục", "gợi dục", "nsfw", "18+", "nhạy cảm")
+    hard_safety_terms = ("khỏa thân", "tình dục", "gợi dục", "nsfw", "18+", "lộ hàng", "tình dục hóa", "vị thành niên", "trẻ em", "dưới 18")
+    benign_style_terms = ("váy", "trang phục", "thời trang", "kín đáo", "thả thính", "ngượng ngùng", "đáp trả", "không khỏa thân")
     card_terms = (
         "tên phim", "chữ nhật", "chữ hàn", "logo", "credit", "eyecatch",
         "giữa màn hình", "phụ đề", "hardsub", "op/ed",
@@ -2984,7 +3061,16 @@ def repair_vision_rejected_beats(
         if not isinstance(item, dict):
             continue
         reason_low = str(item.get("reason") or "").lower()
-        is_safety = any(t in reason_low for t in safety_terms)
+        has_hard_safety = any(t in reason_low for t in hard_safety_terms)
+        is_benign_outfit = (
+            not has_hard_safety
+            and any(t in reason_low for t in benign_style_terms)
+            and "soi cơ thể" not in reason_low
+        )
+        if is_benign_outfit:
+            # Skip excising benign clothed-adult fashion/banter notes (real safety issues never match here).
+            continue
+        is_safety = has_hard_safety or any(t in reason_low for t in safety_terms)
         if is_safety and not allow_safety_excise:
             print("[QA_VISION_REPAIR_SKIP] bỏ qua lỗi safety vì allow_safety_excise=False.", flush=True)
             return []
@@ -3127,13 +3213,24 @@ def repair_vision_rejected_beats(
             c0, c1 = float(c["start"]), float(c["end"])
             kept = _subtract_intervals([(c0, c1)], bad_spans, min_len=0.35)
             orig_focus = float(c.get("focus") or ((c0 + c1) / 2.0))
+            if not kept:
+                continue
+            was_key = bool(c.get("key_shot"))
+            was_rx = bool(c.get("reaction_shot"))
+            best_focus_i = min(
+                range(len(kept)),
+                key=lambda k_i: (0 if kept[k_i][0] <= orig_focus <= kept[k_i][1] else 1,
+                                 abs((kept[k_i][0] + kept[k_i][1]) * 0.5 - orig_focus)),
+            )
             for idx_k, (ka, kb) in enumerate(kept):
-                piece = {k: v for k, v in c.items() if k not in ("start", "end", "focus")}
+                piece = {k: v for k, v in c.items() if k not in ("start", "end", "focus", "key_shot", "reaction_shot")}
                 piece["start"] = ka
                 piece["end"] = kb
                 piece["focus"] = round(max(ka, min(kb, orig_focus if ka <= orig_focus <= kb else (ka + kb) / 2.0)), 3)
-                if idx_k > 0:
-                    piece.pop("key_shot", None)
+                if was_key and idx_k == best_focus_i:
+                    piece["key_shot"] = True
+                elif was_rx and idx_k == best_focus_i:
+                    piece["reaction_shot"] = True
                 trimmed_clips.append(piece)
 
         if trimmed_clips and sum(float(x["end"]) - float(x["start"]) for x in trimmed_clips) >= min_needed:
@@ -3556,6 +3653,355 @@ def render_episode(
     return out_mp4
 
 
+_VISUAL_CUE_MIN_SEC = 0.85
+
+
+def audit_timeline_milestones(
+    timed_sb: dict[str, Any],
+    planned_shots: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Verify every marked key_shot, reaction_shot, visual_cue, and must_keep_milestones survived in order at natural speed."""
+    beats = [b for b in ((timed_sb or {}).get("beats") or []) if isinstance(b, dict)]
+    if not beats:
+        return {"passed": True, "issues": [], "shot_count": 0, "seam_gaps": []}
+    if planned_shots is None:
+        try:
+            shots = _build_shot_plan(timed_sb)
+        except ValueError as exc:
+            first_pid = str(beats[0].get("phrase_id") or 1)
+            m_pid = re.search(r"Cụm\s+([^\s]+)", str(exc))
+            bad_pid = m_pid.group(1) if m_pid else first_pid
+            return {
+                "passed": False,
+                "issues": [{"type": "non_monotonic_cut", "phrase_id": bad_pid, "detail": str(exc)}],
+                "shot_count": 0,
+                "seam_gaps": [],
+            }
+    else:
+        shots = planned_shots
+    by_beat: dict[int, list[dict[str, Any]]] = {}
+    pid_to_bidx: dict[str, int] = {}
+    for b_idx, beat in enumerate(beats):
+        pid_to_bidx[str(beat.get("phrase_id") or b_idx + 1)] = b_idx
+    for sh in shots:
+        by_beat.setdefault(int(sh.get("beat_index", -1)), []).append(sh)
+
+    issues: list[dict[str, Any]] = []
+    seam_gaps: list[dict[str, Any]] = []
+    cue_tl_by_pid: dict[str, float] = {}
+    default_src = str((timed_sb or {}).get("source_video") or "")
+    cont_moms = {"impact", "reveal", "adult_charm", "adult_romance"}
+
+    for b_idx, beat in enumerate(beats):
+        pid = str(beat.get("phrase_id") or b_idx + 1)
+        b_shots = by_beat.get(b_idx, [])
+        if not b_shots:
+            issues.append({"type": "missing_shots", "phrase_id": pid, "detail": f"Cụm {pid} không có cảnh nào trong timeline cuối."})
+            continue
+        clips = beat.get("clips") or []
+        key_clips = [c for c in clips if isinstance(c, dict) and c.get("key_shot")]
+        rx_clips = [c for c in clips if isinstance(c, dict) and c.get("reaction_shot")]
+        cue_clips = [c for c in clips if isinstance(c, dict) and c.get("milestone") == "visual_cue"]
+
+        matched_key_shot = None
+        if key_clips:
+            k_focus = float(key_clips[0].get("focus", (float(key_clips[0]["start"]) + float(key_clips[0]["end"])) * 0.5))
+            for sh in b_shots:
+                if sh.get("key_shot") and float(sh["start"]) - 0.015 <= k_focus <= float(sh["src_end"]) + 0.015:
+                    matched_key_shot = sh
+                    break
+            if matched_key_shot is None:
+                issues.append({
+                    "type": "missing_key_shot",
+                    "phrase_id": pid,
+                    "detail": f"Cụm {pid} mất mốc key_shot tại {k_focus:.2f}s trên timeline cuối.",
+                })
+
+        matched_cue_shot = None
+        if cue_clips:
+            c_focus = float(cue_clips[0].get("focus", (float(cue_clips[0]["start"]) + float(cue_clips[0]["end"])) * 0.5))
+            for sh in b_shots:
+                if sh.get("milestone") == "visual_cue" and float(sh["start"]) - 0.015 <= c_focus <= float(sh["src_end"]) + 0.015:
+                    matched_cue_shot = sh
+                    break
+            if matched_cue_shot is None:
+                issues.append({
+                    "type": "missing_milestone",
+                    "phrase_id": pid,
+                    "detail": f"Cụm {pid} mất chi tiết gợi ý hài (visual_cue) tại {c_focus:.2f}s trên timeline cuối.",
+                })
+            else:
+                cue_tl = float(matched_cue_shot["timeline_start"])
+                cue_dur = float(matched_cue_shot["render_dur"])
+                cue_tl_by_pid[pid] = cue_tl
+                if cue_dur < _VISUAL_CUE_MIN_SEC - 0.01:
+                    issues.append({
+                        "type": "visual_cue_too_brief",
+                        "phrase_id": pid,
+                        "detail": f"Cụm {pid} chi tiết gợi ý chỉ hiện {cue_dur:.2f}s (< {_VISUAL_CUE_MIN_SEC:.2f}s).",
+                    })
+
+        matched_rx_shot = None
+        if rx_clips:
+            r_focus = float(rx_clips[0].get("focus", (float(rx_clips[0]["start"]) + float(rx_clips[0]["end"])) * 0.5))
+            for sh in b_shots:
+                if sh.get("reaction_shot") and float(sh["start"]) - 0.015 <= r_focus <= float(sh["src_end"]) + 0.015:
+                    matched_rx_shot = sh
+                    break
+            if matched_rx_shot is None:
+                issues.append({
+                    "type": "missing_reaction_shot",
+                    "phrase_id": pid,
+                    "detail": f"Cụm {pid} mất cảnh phản ứng tại {r_focus:.2f}s trên timeline cuối.",
+                })
+            elif matched_key_shot is not None:
+                if (float(matched_rx_shot["timeline_start"]) < float(matched_key_shot["timeline_start"]) - 0.001
+                        or (matched_rx_shot.get("source") == matched_key_shot.get("source")
+                            and float(matched_rx_shot["start"]) < float(matched_key_shot["start"]) - 0.005)):
+                    issues.append({
+                        "type": "reaction_before_key",
+                        "phrase_id": pid,
+                        "detail": f"Cụm {pid} đặt phản ứng trước đòn/khoảnh khắc chính.",
+                    })
+            if matched_rx_shot is not None and matched_cue_shot is not None:
+                gap_cue_rx = float(matched_rx_shot["timeline_start"]) - float(matched_cue_shot["timeline_start"])
+                if gap_cue_rx < _VISUAL_CUE_MIN_SEC - 0.01:
+                    issues.append({
+                        "type": "punchline_before_visual_cue",
+                        "phrase_id": pid,
+                        "detail": f"Cụm {pid} phản ứng/câu chốt đến quá sớm sau chi tiết gợi ý ({gap_cue_rx:.2f}s < {_VISUAL_CUE_MIN_SEC:.2f}s).",
+                    })
+
+        milestones = beat.get("must_keep_milestones") or []
+        prev_ms_tl = -1.0
+        for ms in milestones:
+            if not isinstance(ms, dict) or ms.get("ts") is None:
+                continue
+            ts = float(ms["ts"])
+            hit_sh = next(
+                (sh for sh in b_shots if float(sh["start"]) - 0.015 <= ts <= float(sh["src_end"]) + 0.015),
+                None,
+            )
+            if hit_sh is None:
+                issues.append({
+                    "type": "missing_milestone",
+                    "phrase_id": pid,
+                    "detail": f"Cụm {pid} mất mốc '{ms.get('kind', 'mark')}' tại {ts:.2f}s.",
+                })
+            else:
+                spd = max(0.1, float(hit_sh.get("speed") or 1.0))
+                ms_tl = float(hit_sh["timeline_start"]) + (ts - float(hit_sh["start"])) / spd
+                if ms.get("kind") == "visual_cue":
+                    cue_tl_by_pid.setdefault(pid, float(hit_sh["timeline_start"]))
+                    if float(hit_sh["render_dur"]) < _VISUAL_CUE_MIN_SEC - 0.01:
+                        issues.append({
+                            "type": "visual_cue_too_brief",
+                            "phrase_id": pid,
+                            "detail": f"Cụm {pid} mốc visual_cue chỉ hiện {float(hit_sh['render_dur']):.2f}s (< {_VISUAL_CUE_MIN_SEC:.2f}s).",
+                        })
+                if ms_tl < prev_ms_tl - 0.02:
+                    issues.append({
+                        "type": "milestone_out_of_order",
+                        "phrase_id": pid,
+                        "detail": f"Cụm {pid} sai thứ tự mốc '{ms.get('kind', 'mark')}' tại {ts:.2f}s.",
+                    })
+                prev_ms_tl = max(prev_ms_tl, ms_tl)
+
+        # Same-beat explicit punchline audio offset must come >= 0.85s after visual_cue appears
+        if beat.get("punchline_audio_offset") is not None and pid in cue_tl_by_pid:
+            punch_tl = float(beat.get("audio_start") or 0.0) + float(beat["punchline_audio_offset"])
+            if punch_tl < cue_tl_by_pid[pid] + _VISUAL_CUE_MIN_SEC - 0.01:
+                issues.append({
+                    "type": "punchline_before_visual_cue",
+                    "phrase_id": pid,
+                    "detail": f"Cụm {pid} câu chốt đọc tại {punch_tl:.2f}s trước khi người xem kịp thấy chi tiết gợi ý ({cue_tl_by_pid[pid]:.2f}s).",
+                })
+
+        for sh in b_shots:
+            if sh.get("phrase_id"):
+                spd = float(sh.get("speed") or 1.0)
+                if spd > 1.001 or spd < 0.72 - 1e-3:
+                    issues.append({
+                        "type": "speed_out_of_range",
+                        "phrase_id": pid,
+                        "detail": f"Cụm {pid} tốc độ {spd:.3f}x nằm ngoài [0.72x..1.00x].",
+                    })
+
+    # Cross-beat punchline_of check: punchline sentence must start >= 0.85s after its visual_cue starts!
+    for b_idx, beat in enumerate(beats):
+        pid = str(beat.get("phrase_id") or b_idx + 1)
+        cue_ref = str(beat.get("punchline_of") or "").strip()
+        if not cue_ref:
+            continue
+        cue_tl = cue_tl_by_pid.get(cue_ref)
+        punch_start = float(beat.get("audio_start") or 0.0)
+        if cue_tl is None:
+            issues.append({
+                "type": "missing_milestone",
+                "phrase_id": cue_ref,
+                "detail": f"Cụm câu chốt {pid} thiếu chi tiết hình ảnh gợi ý từ cụm {cue_ref}.",
+            })
+        elif punch_start < cue_tl + _VISUAL_CUE_MIN_SEC - 0.01:
+            issues.append({
+                "type": "punchline_before_visual_cue",
+                "phrase_id": pid,
+                "cue_phrase_id": cue_ref,
+                "detail": f"Câu chốt {pid} bắt đầu lúc {punch_start:.2f}s quá gần sau chi tiết {cue_ref} ({cue_tl:.2f}s < {_VISUAL_CUE_MIN_SEC:.2f}s).",
+            })
+
+    # Check monotonic non-flashback source progression + report split-sentence action seam gaps
+    prev_by_src: dict[str, dict[str, Any]] = {}
+    for sh in shots:
+        if sh.get("flashback"):
+            continue
+        src = str(sh.get("source") or default_src)
+        prev = prev_by_src.get(src)
+        if prev is not None and float(sh["start"]) < float(prev["src_end"]) - 0.005:
+            issues.append({
+                "type": "non_monotonic_cut",
+                "phrase_id": str(sh.get("phrase_id") or sh.get("beat_index")),
+                "detail": f"Cảnh {sh['start']:.2f}s tua ngược trước {prev['src_end']:.2f}s.",
+            })
+        if (prev is not None and sh.get("beat_index") != prev.get("beat_index")
+                and sh.get("phrase_id") and prev.get("phrase_id")):
+            pb = beats[int(prev["beat_index"])]
+            cb = beats[int(sh["beat_index"])]
+            p_cont = str(pb.get("edit_role") or "") == "action" or str(pb.get("moment") or "") in cont_moms
+            c_cont = str(cb.get("edit_role") or "") == "action" or str(cb.get("moment") or "") in cont_moms
+            if p_cont and c_cont and pb.get("clips") and cb.get("clips"):
+                orig_gap = abs(float(cb["clips"][0]["start"]) - float(pb["clips"][-1]["end"]))
+                actual_gap = float(sh["start"]) - float(prev["src_end"])
+                if orig_gap <= 0.15 and actual_gap > 0.05:
+                    seam_gaps.append({
+                        "from": str(prev["phrase_id"]),
+                        "to": str(sh["phrase_id"]),
+                        "gap_sec": round(actual_gap, 3),
+                    })
+        prev_by_src[src] = sh
+
+    return {
+        "passed": len(issues) == 0,
+        "issues": issues,
+        "shot_count": len(shots),
+        "seam_gaps": seam_gaps,
+    }
+
+
+def repair_lost_milestones(
+    timed_sb: dict[str, Any],
+    reference_beats: list[dict[str, Any]] | None = None,
+) -> list[str]:
+    """Locally restore missing key_shot/reaction_shot/visual_cue/order or delay a too-early punchline.
+
+    If visual_cue evidence is completely absent from both current and reference beats, flags
+    fallback_neutral=True on the punchline beat so narration stays neutral instead of forcing a gag.
+    """
+    if not isinstance(timed_sb, dict) or not timed_sb.get("beats"):
+        return []
+    audit = audit_timeline_milestones(timed_sb)
+    if audit["passed"]:
+        return []
+    bad_pids = {
+        str(x.get("phrase_id") or "")
+        for x in audit["issues"]
+        if x.get("type") in (
+            "missing_key_shot", "missing_reaction_shot", "reaction_before_key",
+            "missing_milestone", "milestone_out_of_order", "non_monotonic_cut",
+            "visual_cue_too_brief", "punchline_before_visual_cue",
+        )
+    }
+    cue_pids_to_hold = {
+        str(x.get("cue_phrase_id") or x.get("phrase_id") or "")
+        for x in audit["issues"]
+        if x.get("type") in ("visual_cue_too_brief", "punchline_before_visual_cue")
+    }
+    if not bad_pids and not cue_pids_to_hold:
+        return []
+    ref_map = {str(b.get("phrase_id") or idx + 1): b for idx, b in enumerate(reference_beats or []) if isinstance(b, dict)}
+    trial = json.loads(json.dumps(timed_sb, ensure_ascii=False))
+    t_beats = trial["beats"]
+    repaired: list[str] = []
+
+    # 1) Restore missing/out-of-order clips from reference_beats strictly inside neighbor bounds
+    for idx, b in enumerate(t_beats):
+        pid = str(b.get("phrase_id") or idx + 1)
+        if pid in bad_pids and pid in ref_map:
+            ref_clips = ref_map[pid].get("clips") or []
+            if ref_clips:
+                prev_end = max((float(c["end"]) for c in t_beats[idx - 1].get("clips") or []), default=0.0) if (idx > 0 and not b.get("flashback")) else 0.0
+                next_start = min((float(c["start"]) for c in t_beats[idx + 1].get("clips") or []), default=float("inf")) if (idx + 1 < len(t_beats) and not b.get("flashback")) else float("inf")
+                restored = []
+                for rc in ref_clips:
+                    if not isinstance(rc, dict) or "start" not in rc or "end" not in rc:
+                        continue
+                    cs, ce = float(rc["start"]), float(rc["end"])
+                    if not b.get("flashback") and (cs < prev_end - 0.005 or ce > next_start + 0.005):
+                        restored = []
+                        break
+                    restored.append(json.loads(json.dumps(rc)))
+                if restored:
+                    t_beats[idx]["clips"] = restored
+                    repaired.append(pid)
+
+    # 2) Locally delay punchline / give visual_cue >= 0.90s recognition breathing room when spare footage allows
+    for idx, b in enumerate(t_beats):
+        pid = str(b.get("phrase_id") or idx + 1)
+        if pid not in cue_pids_to_hold:
+            continue
+        clips = b.get("clips") or []
+        total_span = sum(max(0.0, float(c["end"]) - float(c["start"])) for c in clips)
+        cur_end = float(t_beats[idx + 1]["audio_start"]) if idx + 1 < len(t_beats) else float(trial.get("audio_duration") or float(b.get("audio_end") or 0.0))
+        cur_start = float(b.get("audio_start") or 0.0)
+        cur_dur = max(0.0, cur_end - cur_start)
+        spare = total_span - cur_dur
+        need_add = round(max(0.0, _VISUAL_CUE_MIN_SEC + 0.05 - cur_dur), 2)
+        if need_add <= 0.0:
+            continue
+        add_sec = min(need_add, 0.85, max(0.0, 360.0 - float(trial.get("audio_duration") or cur_end)))
+        if add_sec > 0.05 and spare >= add_sec - 0.01:
+            b["hold_extra"] = round(float(b.get("hold_extra") or 0.0) + add_sec, 3)
+            for j in range(idx + 1, len(t_beats)):
+                t_beats[j]["audio_start"] = round(float(t_beats[j].get("audio_start") or 0.0) + add_sec, 3)
+                t_beats[j]["audio_end"] = round(float(t_beats[j].get("audio_end") or 0.0) + add_sec, 3)
+            if trial.get("audio_duration") is not None:
+                trial["audio_duration"] = round(float(trial["audio_duration"]) + add_sec, 3)
+            if pid not in repaired:
+                repaired.append(pid)
+
+    applied_any = False
+    if repaired:
+        try:
+            pace_sequence(trial)
+            after = audit_timeline_milestones(trial)
+            if len(after["issues"]) < len(audit["issues"]):
+                timed_sb["beats"] = trial["beats"]
+                if trial.get("audio_duration") is not None:
+                    timed_sb["audio_duration"] = trial["audio_duration"]
+                applied_any = True
+        except Exception:
+            applied_any = False
+
+    # 3) If visual_cue evidence is still completely missing, mark punchline beat fallback_neutral=True (never invent a gag)
+    post = audit_timeline_milestones(timed_sb)
+    missing_refs = {
+        str(x.get("phrase_id") or "")
+        for x in post["issues"]
+        if x.get("type") == "missing_milestone"
+    }
+    neutral_marked: list[str] = []
+    for idx, b in enumerate(timed_sb["beats"]):
+        pid = str(b.get("phrase_id") or idx + 1)
+        cue_ref = str(b.get("punchline_of") or "").strip()
+        if (cue_ref and cue_ref in missing_refs) or (
+            pid in missing_refs and str(b.get("moment") or "") == "comedy"
+            and not any(isinstance(c, dict) and c.get("milestone") == "visual_cue" for c in (b.get("clips") or []))
+            and pid not in ref_map
+        ):
+            b["fallback_neutral"] = True
+            neutral_marked.append(pid)
+    return repaired if applied_any else neutral_marked
+
+
 def audit_transformative_video(
     video_mp4: Path,
     source_dur: float = 0.0,
@@ -3588,6 +4034,11 @@ def audit_transformative_video(
         last_hold = float(beats[-1].get("hold_extra") or 0.0) if beats else 0.0
         has_intro = bool(beats and beats[0].get("is_intro"))
         planned_shots = _build_shot_plan(timed_sb) if timed_sb and beats else []
+        ms_audit = (
+            audit_timeline_milestones(timed_sb, planned_shots)
+            if timed_sb and beats
+            else {"passed": True, "issues": [], "seam_gaps": []}
+        )
         checks = {
             "resolution": f"{v.get('width')}x{v.get('height')}",
             "no_subtitles": subs_cnt == 0,
@@ -3599,6 +4050,9 @@ def audit_transformative_video(
             "lra_lu": qa_data.get("lra_lu"),
             "compression_ratio": comp_ratio,
             "has_intro_beat": has_intro,
+            "milestones_ok": ms_audit["passed"],
+            "milestone_issues": ms_audit["issues"][:10],
+            "seam_gaps": ms_audit["seam_gaps"][:10],
             "pass_shot_cap": (
                 all((s["start"] <= s["focus"] <= s["src_end"] + 0.001
                      and s["render_dur"] <= s["clip_span"]/0.72 + 1/30)
@@ -3611,11 +4065,12 @@ def audit_transformative_video(
             "recap_length_ok": source_dur < 900 or (240 <= dur <= 400),
         }
         report["checks"] = checks
-        report["passed"] = all(checks[k] for k in ("no_subtitles", "pass_shot_cap", "voice_reaches_end", "recap_length_ok"))
+        report["passed"] = all(checks[k] for k in ("no_subtitles", "pass_shot_cap", "voice_reaches_end", "recap_length_ok", "milestones_ok"))
         print(
             f"[TRANSFORMATIVE_QA] {checks['resolution']} subs={subs_cnt} | "
             f"cuts={checks['cuts_per_min']}/m med={checks['median_shot_sec']}s max={checks['max_shot_sec']}s | "
-            f"LUFS={checks['lufs']} LRA={checks['lra_lu']} | comp={comp_ratio}x intro={has_intro}",
+            f"LUFS={checks['lufs']} LRA={checks['lra_lu']} | comp={comp_ratio}x intro={has_intro} "
+            f"milestones={checks['milestones_ok']}",
             flush=True,
         )
     except Exception as exc:

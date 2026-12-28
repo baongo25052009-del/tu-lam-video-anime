@@ -382,7 +382,37 @@ def cmd_tts(args: argparse.Namespace) -> None:
     }, indent=2, ensure_ascii=False))
 
 
-def _matched_shots(beat, beat_index, default_source, first_frame, end_frame, first_index, previous):
+_SEAM_CONTINUOUS_MOMENTS = {"impact", "reveal", "adult_charm", "adult_romance"}
+
+
+def _is_seam_pair(cur_beat: dict, nxt_beat: dict, default_src: str) -> bool:
+    """True when two consecutive matched beats continue the same source shot across a sentence split."""
+    if not (cur_beat.get("phrase_id") and cur_beat.get("edit_role") and nxt_beat.get("phrase_id") and nxt_beat.get("edit_role")):
+        return False
+    if cur_beat.get("flashback") or nxt_beat.get("flashback"):
+        return False
+    cur_clips = cur_beat.get("clips") or []
+    nxt_clips = nxt_beat.get("clips") or []
+    if not cur_clips or not nxt_clips:
+        return False
+    c_last = cur_clips[-1]
+    n_first = nxt_clips[0]
+    if c_last.get("source", default_src) != n_first.get("source", default_src):
+        return False
+    if abs(float(n_first["start"]) - float(c_last["end"])) > 0.15:
+        return False
+    def _cont_ok(b: dict) -> bool:
+        return (
+            str(b.get("edit_role") or "").strip().lower() == "action"
+            or str(b.get("moment") or "").strip().lower() in _SEAM_CONTINUOUS_MOMENTS
+        )
+    return _cont_ok(cur_beat) and _cont_ok(nxt_beat)
+
+
+def _matched_shots(
+    beat, beat_index, default_source, first_frame, end_frame, first_index, previous,
+    *, seam_start: bool = False, seam_end: bool = False,
+):
     """Place measured speech over its selected camera takes without jumping past the action."""
     clips = beat["clips"]
     frames = end_frame - first_frame
@@ -399,6 +429,8 @@ def _matched_shots(beat, beat_index, default_source, first_frame, end_frame, fir
     cursor = first_frame
     cumulative = 0.0
     is_flashback = bool(beat.get("flashback"))
+    mom = str(beat.get("moment") or "").strip().lower()
+    role = str(beat.get("edit_role") or "").strip().lower()
     for i, (clip, span) in enumerate(zip(clips, spans)):
         cumulative += span
         stop = max(cursor+1, min(end_frame-(len(clips)-i-1), first_frame+round(frames*cumulative/total)))
@@ -408,31 +440,45 @@ def _matched_shots(beat, beat_index, default_source, first_frame, end_frame, fir
         focus = float(clip["focus"])
         if not clip["start"] <= focus <= clip["end"]:
             raise ValueError(f"Cụm {beat.get('phrase_id')} có điểm hành động ngoài cảnh.")
-        # Leave generous follow-through after an impact, reveal, comedy punchline, or romantic spark.
-        mom = str(beat.get("moment") or "").strip().lower()
-        role = str(beat.get("edit_role") or "").strip().lower()
-        if role == "action" or mom == "impact":
+        # Leave generous follow-through after an impact, reveal, comedy punchline, charming entrance, or romantic spark.
+        # For a visual_cue (silent visual gag / reversal detail), surface the detail early so viewers spot it before the punchline.
+        if clip.get("milestone") == "visual_cue":
+            lead = 0.25
+        elif role == "action" or mom == "impact":
             lead = 0.40
-        elif role == "reaction" or mom in ("reveal", "emotion", "comedy", "romance", "adult_romance"):
+        elif role == "reaction" or mom in ("reveal", "emotion", "comedy", "romance", "adult_charm", "adult_romance"):
             lead = 0.34
         elif role == "detail":
             lead = 0.40
         else:
             lead = 0.48
         start = max(clip["start"], min(focus - take * lead, clip["end"] - take))
+        # Keep continuous motion flush across split-sentence seams whenever the marked focus stays visible!
+        if i == 0 and seam_start and clip["start"] <= focus <= clip["start"] + take + 0.001:
+            start = clip["start"]
+        elif i == len(clips) - 1 and seam_end and clip["end"] - take - 0.001 <= focus <= clip["end"]:
+            start = max(clip["start"], clip["end"] - take)
         source = clip.get("source", default_source)
         if not is_flashback and start < previous.get(source, -1) - 0.001:
             raise ValueError(f"Cụm {beat.get('phrase_id')} dùng lại khung hình nguồn.")
         if not is_flashback:
             previous[source] = start+take
-        out.append({
+        shot_obj = {
             "index": first_index+i, "beat_index": beat_index, "source": source,
             "start": start, "src_end": start+take, "clip_span": span, "focus": focus,
             "zoom": 1.0, "hflip": False, "speed": speed, "frames": stop-cursor,
             "timeline_start": cursor/fps, "timeline_end": stop/fps, "render_dur": length,
             "flashback": is_flashback, "is_intro": bool(beat.get("is_intro")),
             "phrase_id": beat["phrase_id"], "edit_role": beat["edit_role"],
-        })
+            "moment": mom or "normal",
+        }
+        if clip.get("key_shot"):
+            shot_obj["key_shot"] = True
+        if clip.get("reaction_shot"):
+            shot_obj["reaction_shot"] = True
+        if clip.get("milestone"):
+            shot_obj["milestone"] = clip["milestone"]
+        out.append(shot_obj)
         cursor = stop
     return out
 
@@ -450,17 +496,21 @@ def _build_shot_plan(sb: dict) -> list[dict]:
     shots: list[dict] = []
     cur_frame = 0
     prev_global_end_by_src: dict[str, float] = {}
+    all_beats = sb["beats"]
 
-    for b_idx, beat in enumerate(sb["beats"]):
+    for b_idx, beat in enumerate(all_beats):
         # Match exact beat timeline: end at next beat's audio_start (or audio_end + 0.11 for last beat)
-        if b_idx + 1 < len(sb["beats"]):
-            next_start = float(sb["beats"][b_idx + 1]["audio_start"])
+        if b_idx + 1 < len(all_beats):
+            next_start = float(all_beats[b_idx + 1]["audio_start"])
             target_end_frame = round(next_start * 30)
         else:
             target_end_frame = round(float(sb.get("audio_duration", float(beat["audio_end"]) + 0.11)) * 30)
         if beat.get("phrase_id") and beat.get("edit_role"):
+            seam_s = b_idx > 0 and _is_seam_pair(all_beats[b_idx - 1], beat, default_src)
+            seam_e = b_idx + 1 < len(all_beats) and _is_seam_pair(beat, all_beats[b_idx + 1], default_src)
             shots.extend(_matched_shots(beat, b_idx, default_src, cur_frame, target_end_frame,
-                                        len(shots), prev_global_end_by_src))
+                                        len(shots), prev_global_end_by_src,
+                                        seam_start=seam_s, seam_end=seam_e))
             cur_frame = target_end_frame
             continue
         beat_frames = max(15, target_end_frame - cur_frame)
