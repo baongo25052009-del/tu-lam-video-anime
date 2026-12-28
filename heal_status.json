@@ -3,8 +3,8 @@
   "health_score": 88,
   "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "13:33 28/12/2026",
-  "checked_ts": 1798439607.9,
+  "checked_at": "15:51 28/12/2026",
+  "checked_ts": 1798447852.0,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -322,7 +322,7 @@
     }
   },
   "actions_taken": [
-    "Đã dùng 2/2 lượt tự thử cho 'Full Clearing Another World under a Goddess with Zero Believers' trên Máy chủ 1 (ARM64) (hoặc chạm ngưỡng dừng khi chưa tăng số tập) — không tự chạy thêm."
+    "Đã kiểm tra YouTube, phản hồi AI trực tiếp, hàng đợi chung, cache và 2 máy chủ."
   ],
   "audit_log": [
     {
@@ -717,28 +717,6 @@
     "full clearing another world under a goddess with zero believers": 2
   },
   "retry_ledger": [
-    {
-      "server": "s1",
-      "anime": "GNOSIA",
-      "run_id": "51905548513",
-      "completed_eps": 15,
-      "ts": 1798274930.9,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "15:49 26/12/2026"
-    },
-    {
-      "server": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "run_id": "51906011820",
-      "completed_eps": 5,
-      "ts": 1798274930.9,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "15:49 26/12/2026"
-    },
     {
       "server": "s2",
       "anime": "Super Psychic Policeman Chojo",
