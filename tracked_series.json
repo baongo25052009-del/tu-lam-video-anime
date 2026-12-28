@@ -1,5 +1,34 @@
 [
   {
+    "anime": "Blue Box Season 2",
+    "search_name": "Blue Box Season 2",
+    "anilist_id": 189123,
+    "done_eps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "done_up_to": 12,
+    "missing_eps": [],
+    "aired_episodes": 12,
+    "total_episodes": 12,
+    "series_status": "FINISHED",
+    "series_full": true,
+    "cleaned_full": true,
+    "auto_follow": false,
+    "youtube_url": "https://youtu.be/7LRabQM0qFM",
+    "updated_at": "28/12/2026"
+  },
+  {
     "anime": "The Exiled Heavy Knight Knows How to Game the System",
     "search_name": "The Exiled Heavy Knight Knows How to Game the System",
     "anilist_id": 180136,
