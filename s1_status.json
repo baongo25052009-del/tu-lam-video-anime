@@ -4,8 +4,8 @@
   "run_id": "52340721013",
   "run_attempt": "1",
   "anime": "PSYREN",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -24,13 +24,13 @@
   "series_total_eps": 10,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 22,
+  "percent": 23,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798476749.9,
-  "message": "Gemini đang quá tải (503). Chờ 54 giây rồi thử lại một lần trên cùng model.",
+  "message": "Đang đọc giọng Ngọc Huyền cho Tập 1 (1/10)...",
   "started_at": "23:50 28/12/2026",
-  "updated_at": "23:58 28/12/2026",
+  "updated_at": "23:59 28/12/2026",
   "logs": [
     "[23:50:26] Đã giữ chỗ PSYREN (tập 1–10) — chế độ chỉ đăng riêng tư.",
     "[23:50:29] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -44,7 +44,8 @@
     "[23:54:13] Gemini đang quá tải (503). Chờ 54 giây rồi thử lại một lần trên cùng model.",
     "[23:55:46] Gemini đang quá tải (503). Chờ 44 giây rồi thử lại một lần trên cùng model.",
     "[23:56:36] Gemini đang quá tải (503). Chờ 92 giây rồi thử lại một lần trên cùng model.",
-    "[23:58:25] Gemini đang quá tải (503). Chờ 54 giây rồi thử lại một lần trên cùng model."
+    "[23:58:25] Gemini đang quá tải (503). Chờ 54 giây rồi thử lại một lần trên cùng model.",
+    "[23:59:27] Đang đọc giọng Ngọc Huyền cho Tập 1 (1/10)..."
   ],
   "error": "",
   "error_summary": "",
@@ -58,7 +59,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798477105.9,
+  "updated_ts": 1798477167.5,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52340721013:128",
@@ -69,5 +70,6 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c1-fea813b722c9b2f7-e1-10-52340721013",
   "legacy_cache_prefix": "akame-c1-dd71bc10dfa2-",
   "legacy_cache_prefix_all": "akame-c1-4f4b7641552e-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "draft_local_ready": true
 }
