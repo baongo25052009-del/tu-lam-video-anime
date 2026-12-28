@@ -4,8 +4,8 @@
   "run_id": "52346482026",
   "run_attempt": "1",
   "anime": "Spirit Circle",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 6,
   "completed_eps": 5,
   "verified_cached_eps": 5,
@@ -31,7 +31,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798478759.2,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 6 (6/7)...",
+  "message": "Đang đọc giọng Ngọc Huyền cho Tập 6 (6/7)...",
   "started_at": "00:22 29/12/2026",
   "updated_at": "00:27 29/12/2026",
   "logs": [
@@ -46,7 +46,8 @@
     "[00:25:11] Đang xác minh nhanh mốc lưu Tập 4 (4/7)...",
     "[00:25:31] Đang xác minh nhanh mốc lưu Tập 5 (5/7)...",
     "[00:25:59] Đang đọc lời thoại & chụp khung hình Tập 6 (6/7)...",
-    "[00:27:03] AI đang xem cảnh & viết lời kể 5–6 phút Tập 6 (6/7)..."
+    "[00:27:03] AI đang xem cảnh & viết lời kể 5–6 phút Tập 6 (6/7)...",
+    "[00:27:17] Đang đọc giọng Ngọc Huyền cho Tập 6 (6/7)..."
   ],
   "error": "",
   "error_summary": "",
@@ -66,7 +67,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798478823.3,
+  "updated_ts": 1798478837.8,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52346482026:129",
@@ -146,5 +147,6 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "draft_local_ready": true
 }
