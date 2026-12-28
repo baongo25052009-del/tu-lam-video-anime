@@ -26,12 +26,12 @@
   "downloaded_eps": 6,
   "series_total_eps": 18,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 78,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798487866.4,
-  "message": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
+  "message": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể. • Mốc lưu — Đã xác nhận lưu 5 tập hoàn chỉnh trên máy chủ.",
   "started_at": "02:54 29/12/2026",
   "updated_at": "03:35 29/12/2026",
   "logs": [
@@ -94,7 +94,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798490130.9,
+  "updated_ts": 1798490141.1,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52373064494:131",
@@ -187,7 +187,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "draft_local_ready": true,
   "episode_metrics": [
     {
@@ -204,5 +204,8 @@
         "gemini:gemini-3.5-flash-lite#s2": 18
       }
     }
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
