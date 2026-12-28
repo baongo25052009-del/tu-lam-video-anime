@@ -4022,6 +4022,254 @@ class TestStoryboardLengthAndDupRecoveryDec28(unittest.TestCase):
         self.assertEqual(sh.classify_error("Tập 2 không đạt kiểm tra hình ảnh (1 lỗi). 00:02 Màn hình đen kịt")["code"], "visual_qa")
         self.assertEqual(sh.classify_error("err", status_data={"llm_state": "vision_rejected"})["code"], "visual_qa")
 
+    def test_opening_storytelling_upgrade_and_leadin_preservation(self):
+        """Offline storytelling tests using Dark Summoner strictly as test-description data (not live video)."""
+        import recap_agent as ra
+
+        # 0) Production prompts must stay generic — zero hardcoded Dark Summoner names/plotlines.
+        for prod_txt in (ra.STORY_RULES, ra.STORYBOARD_SYSTEM):
+            for banned_tok in ("Dark Summoner", "Haru", "Eury", "Amona", "Roni", "Imp"):
+                self.assertNotIn(banned_tok, prod_txt)
+
+        def _make_full_sb(beat_texts: list[str], *, first_start: float = 4.0, is_opening: bool = True):
+            beats = []
+            # Beat 1 and 2 cover pre-OP opening lead-in -> encounter -> reaction -> consequence
+            if len(beat_texts) >= 1:
+                beats.append({
+                    "is_intro": is_opening,
+                    "text": beat_texts[0],
+                    "clips": [{"start": first_start, "end": 28.0}],
+                })
+            if len(beat_texts) >= 2:
+                beats.append({
+                    "is_intro": is_opening,
+                    "text": beat_texts[1],
+                    "clips": [{"start": 28.0, "end": 54.0}],
+                })
+            t = 148.0
+            for k in range(2, len(beat_texts)):
+                beats.append({
+                    "text": beat_texts[k],
+                    "clips": [{"start": round(t, 1), "end": round(t + 34.0, 1)}],
+                })
+                t += 44.0
+            return {"title": "Test Series", "beats": beats}
+
+        bl = [(0.0, 4.0), (55.0, 145.0), (1320.0, 1420.0)]
+        filler = (
+            "Tiếng gió rít qua cánh rừng vắng khi cả đội thận trọng lần theo dấu vết mới trên nền đất ẩm, "
+            "giữ đội hình sát nhau để sẵn sàng ứng phó trước mối nguy phía trước."
+        )
+
+        # 1) Dark Summoner test-description sequence (good case): progressive orientation -> action-tied roles -> victory vs objection hook.
+        ds_good_texts = [
+            (
+                "Vừa rời khỏi cổng thành, nhóm mạo hiểm do Haru dẫn đầu bỗng đụng độ một con sói khổng lồ chắn ngay lối đi. "
+                "Haru lập tức rút kiếm áp sát để giữ chân con thú; ngay lúc Eury giương cung yểm trợ từ phía sau, cô cung thủ liên tục ghìm tên cản nó vùng lên."
+            ),
+            (
+                "Trúng mũi tên nhưng con sói vẫn gầm gừ đứng vững khiến cả nhóm khựng lại. "
+                "Chớp thời cơ, Amona vội gọi con tiểu quỷ Imp lao thẳng vào trận; một tia sét giáng xuống đánh gục con thú lớn ngay trước mắt mọi người."
+            ),
+            (
+                "Nhìn con sói nằm bất động, Haru mừng rỡ lao tới ôm chầm lấy Amona để cảm ơn. "
+                "Thế nhưng Roni lại đứng tách ra phản đối việc đi chung đội — lúc này anh thần quan tập sự mới nói thẳng mình không thể chấp nhận chuyện mượn sức quỷ."
+            ),
+        ] + [f"Bước sang đoạn {i}, {filler}" for i in range(4, 29)]
+        # Make word counts stay comfortably inside 1,000..1,750 while >= 18 beats and natural Vietnamese
+        ds_good_texts = ds_good_texts[:25]
+        ds_sb = ra._normalize_storyboard(_make_full_sb(ds_good_texts, first_start=4.0, is_opening=True), require_intro=True)
+        errs_ds = ra.validate_storyboard(ds_sb, duration=1420.0, blackouts=bl, require_intro=True, sub_lines="[6s] Cẩn thận phía trước!\n[10s] Đừng tản ra!")
+        self.assertEqual(errs_ds, [], errs_ds)
+        audit_ds = ra.audit_narration_quality(ds_sb, is_opening_ep=True)
+        self.assertTrue(audit_ds["passed"], audit_ds)
+        # Verify progressive order: gate -> wolf -> Haru sword -> Eury bow/archer -> Amona Imp -> lightning -> hug -> Roni objection/novice priest
+        joined_open = " ".join(ds_sb["beats"][i]["text"] for i in range(3))
+        order_marks = ["cổng thành", "sói khổng lồ", "rút kiếm", "Eury giương cung", "cung thủ", "Amona", "Imp", "sét", "ôm chầm", "Roni", "phản đối", "thần quan tập sự"]
+        positions = [joined_open.index(m) for m in order_marks]
+        self.assertEqual(positions, sorted(positions), f"Opening progression out of order: {list(zip(order_marks, positions))}")
+
+        # 2) Short skipped opening lead-in (<30s) MUST be caught by validate_storyboard!
+        skip_18 = ra._normalize_storyboard(_make_full_sb(ds_good_texts, first_start=22.0, is_opening=True), require_intro=True)
+        errs_skip18 = ra.validate_storyboard(skip_18, duration=1420.0, blackouts=bl, require_intro=True)
+        self.assertTrue(any("bỏ qua đoạn mở màn" in e for e in errs_skip18), errs_skip18)
+
+        skip_10_spoken = ra._normalize_storyboard(_make_full_sb(ds_good_texts, first_start=14.0, is_opening=True), require_intro=True)
+        errs_skip10 = ra.validate_storyboard(
+            skip_10_spoken, duration=1420.0, blackouts=bl, require_intro=True,
+            sub_lines="[6s] Đi chậm thôi, cổng thành sắp khép rồi.",
+        )
+        self.assertTrue(any("bỏ qua đoạn mở màn" in e and "câu thoại gốc" in e for e in errs_skip10), errs_skip10)
+
+        # 3) Bad opening narration patterns MUST be flagged by audit_narration_quality.
+        def _issue_types(beats, is_opening=True):
+            return {x["type"] for x in ra.audit_narration_quality({"beats": beats}, is_opening_ep=is_opening)["issues"]}
+
+        bad_pronoun_direct = [
+            {"is_intro": True, "text": "Hắn rút kiếm lao thẳng lên phía trước rồi chém trượt mục tiêu ngay trên bãi đất trống."},
+            {"is_intro": True, "text": "Ngay sau đó cả nhóm vội lùi lại để giữ khoảng cách an toàn."},
+            {"text": "Từ phía sau, người bạn mới kịp chạy tới đỡ đòn và kéo cả đội rút vào bụi cây."},
+        ]
+        self.assertIn("ambiguous_opening_pronoun", _issue_types(bad_pronoun_direct))
+
+        bad_pronoun_after_lead = [
+            {"is_intro": True, "text": "Ngoài cổng thành, cậu ta và cô ấy bất ngờ bị bao vây bởi một bầy thú lớn."},
+            {"is_intro": True, "text": "Không còn lối thoát nào khác, họ đành bám sát nhau chờ cơ hội phản công."},
+        ]
+        self.assertIn("ambiguous_opening_pronoun", _issue_types(bad_pronoun_after_lead))
+
+        bad_cast_list = [
+            {"is_intro": True, "text": "Nhóm gồm Haru là kiếm sĩ, Eury là cung thủ, Amona là pháp sư và Roni là thần quan tập sự."},
+            {"is_intro": True, "text": "Hôm nay cả nhóm bắt đầu lên đường rời khỏi thị trấn biên giới để tìm kiếm nhiệm vụ mới."},
+        ]
+        self.assertIn("cast_list_opening", _issue_types(bad_cast_list))
+
+        bad_name_is = [
+            {"is_intro": True, "text": "Mở đầu là ba người bạn đồng hành trong đội tuần tra vùng biên. Cậu tên là Kaito, cô tên là Rin."},
+            {"is_intro": True, "text": "Cả hai cùng nhau bước qua cây cầu đá trước khi trời tối hẳn."},
+        ]
+        self.assertIn("cast_list_opening", _issue_types(bad_name_is))
+
+        bad_naongo = [
+            {"is_intro": True, "text": "Đêm đó cậu học trò đi trực kho cũ, nào ngờ cửa sổ lại bật mở giữa trời lặng gió."},
+            {"is_intro": True, "text": "Cậu vội soi đèn vào góc phòng, nào ngờ bên trong lại có dấu chân bùn mới tinh."},
+            {"text": "Cuối cùng cậu quyết định lần theo dấu chân chạy ra ngoài sân trường vắng lặng."},
+        ]
+        self.assertIn("overused_twist_word", _issue_types(bad_naongo))
+
+        bad_hollow = [
+            {"is_intro": True, "text": "Giữa sân trường vắng vẻ, một bí mật động trời sắp sửa khiến không ai có thể ngờ tới."},
+            {"is_intro": True, "text": "Không thể tin nổi chuyện gì sắp xảy ra khi cánh cửa phòng thí nghiệm từ từ hé mở."},
+        ]
+        self.assertIn("hollow_hook", _issue_types(bad_hollow))
+
+        bad_rewind = [
+            {"is_intro": True, "text": "Giữa bãi đất hoang, nhóm mạo hiểm cuối cùng cũng thắng và đã hạ gục con quái thú khổng lồ."},
+            {"is_intro": True, "text": "Quay lại lúc trước đó vài phút, cả đội vẫn còn đang loay hoay bước qua cánh cổng thành."},
+        ]
+        self.assertIn("opening_climax_rewind", _issue_types(bad_rewind))
+
+        bad_cont_repeat = [
+            {"text": "Mở đầu câu chuyện, nhóm thám hiểm lại tiếp tục men theo con đường đất cũ đi vào rừng."},
+            {"text": "Họ dừng chân bên bờ suối khi phát hiện dấu vết lạ trên thân cây."},
+        ]
+        self.assertIn("repeat_intro_opener", _issue_types(bad_cont_repeat, is_opening=False))
+
+        # 4) Valid edge cases MUST pass cleanly: quiet slice-of-life, mid-action start, and continuation episode.
+        quiet_sol = ra._normalize_storyboard(_make_full_sb([
+            "Sáng chủ nhật yên ắng ở góc phố nhỏ, Mai mở cửa tiệm bánh cũ rồi cẩn thận lau từng chiếc bàn gỗ bên cạnh khung cửa sổ đầy nắng.",
+            "Cô chỉ mong buổi sáng trôi qua nhẹ nhàng như mọi ngày, cho tới khi cậu học sinh hàng xóm lúng túng bước vào với chiếc hộp giấy ướt mưa.",
+            "Vì không nỡ để cậu bé đứng ngoài hiên lạnh, Mai vội kéo ghế mời vào trong và pha cho cậu một cốc sữa ấm.",
+        ] + [f"Trong buổi chiều {i}, {filler}" for i in range(4, 28)], first_start=4.0, is_opening=True), require_intro=True)
+        self.assertEqual(ra.validate_storyboard(quiet_sol, duration=1420.0, blackouts=bl, require_intro=True), [])
+        self.assertTrue(ra.audit_narration_quality(quiet_sol, is_opening_ep=True)["passed"])
+
+        mid_action = ra._normalize_storyboard(_make_full_sb([
+            "Giữa con hẻm chật hẹp vang tiếng va chạm, kiếm sĩ trẻ Kenji nghiêng người né nhát chém sát mặt rồi bật ngược vào bức tường gạch.",
+            "Chưa kịp chạm đất, lưỡi dao thứ hai đã sượt qua vai áo buộc anh phải phóng xuống mái tôn thấp hơn để cắt đuôi kẻ truy sát.",
+            "Nhờ vậy Kenji mới kịp nhận ra kẻ tấn công không nhắm vào mạng mình mà đang cố cướp chiếc phong thư niêm phong trong ngực áo.",
+        ] + [f"Sau cú né {i}, {filler}" for i in range(4, 28)], first_start=5.5, is_opening=True), require_intro=True)
+        self.assertEqual(ra.validate_storyboard(mid_action, duration=1420.0, blackouts=bl, require_intro=True), [])
+        self.assertTrue(ra.audit_narration_quality(mid_action, is_opening_ep=True)["passed"])
+
+        cont_ep = ra._normalize_storyboard(_make_full_sb([
+            "Hắn vừa bước khỏi con hẻm tối thì đã chạm mặt đội tuần tra đang phong tỏa toàn bộ ngã tư trước mặt.",
+            "Thay vì rút vũ khí đối đầu, anh chàng lặng lẽ ném mảnh huy hiệu cũ xuống đất để kéo sự chú ý sang phía khác.",
+            "Nhờ khoảnh khắc phân tâm ngắn ngủi ấy, đồng đội anh ở trên mái nhà kịp trượt xuống mở khóa cửa sau cho cả hai rời đi.",
+        ] + [f"Tới ngã rẽ {i}, {filler}" for i in range(4, 28)], first_start=4.0, is_opening=False), require_intro=False)
+        self.assertEqual(ra.validate_storyboard(cont_ep, duration=1420.0, blackouts=bl, require_intro=False), [])
+        self.assertTrue(ra.audit_narration_quality(cont_ep, is_opening_ep=False)["passed"])
+
+        # 5) Rewrite prompt + split layout + sanitize + draft resume + black-frame repair preserve opening lead-in cleanly.
+        seen_prompts: list[str] = []
+
+        class FakeRouter:
+            def generate_json(self, prompt, system=None, images=None, high_iq=False):
+                seen_prompts.append(prompt)
+                return ({
+                    "edits": [{
+                        "id": 1,
+                        "text": "Vừa rời khỏi cổng thành, nhóm mạo hiểm do Haru dẫn đầu chạm trán một con sói lớn chắn ngay lối đi phía trước.",
+                    }]
+                }, "mock")
+
+        rw_sb = {
+            "beats": [
+                {"is_intro": True, "text": "Vâng, anh em ạ, bộ anime này mở đầu với trận đánh.", "clips": [{"start": 4.0, "end": 26.0}]},
+                {"is_intro": True, "text": "Con sói lớn vẫn đứng vững sau mũi tên cản đường.", "clips": [{"start": 26.0, "end": 52.0}]},
+            ]
+        }
+        ra._rewrite_voice(FakeRouter(), rw_sb, [{"start": 6.0, "end": 9.0, "text": "Ra khỏi cổng cẩn thận!"}], ["sheet"])
+        self.assertTrue(seen_prompts and "id 1 hoặc 2" in seen_prompts[0])
+        self.assertEqual(rw_sb["beats"][0]["clips"], [{"start": 4.0, "end": 26.0}])
+        self.assertTrue(rw_sb["beats"][0].get("is_intro"))
+
+        # _split_wide_beats_layout must keep Beat 1-2 is_intro intact
+        small_sb = _make_full_sb(ds_good_texts[:12], first_start=4.0, is_opening=True)
+        for idx_s in range(2, len(small_sb["beats"])):
+            small_sb["beats"][idx_s]["clips"] = [{"start": 150.0 + idx_s * 60.0, "end": 200.0 + idx_s * 60.0}]
+        laid = ra._split_wide_beats_layout(small_sb["beats"], target_count=20)
+        self.assertTrue(laid[0].get("is_intro") and laid[1].get("is_intro"))
+        self.assertEqual(laid[0]["clips"], [{"start": 4.0, "end": 28.0}])
+
+        # _sanitize_storyboard_clips keeps earliest non-blackout start (4.0s)
+        san_sb = ra._normalize_storyboard(_make_full_sb(ds_good_texts, first_start=4.0, is_opening=True), require_intro=True)
+        ra._sanitize_storyboard_clips(san_sb, duration=1420.0, blackouts=bl, require_intro=True)
+        self.assertEqual(san_sb["beats"][0]["clips"][0]["start"], 4.0)
+
+        # Draft fast-path resume restores opening storyboard cleanly with zero AI calls
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            vid = td / "ep01.mkv"
+            vid.write_bytes(b"vid")
+            (td / "storyboard_draft.json").write_text(json.dumps(ds_sb, ensure_ascii=False), encoding="utf-8")
+            (td / "storyboard_context.json").write_text(json.dumps({
+                "anime": "Test Series", "episode": 1, "duration": 1420.0, "blackouts": [list(x) for x in bl], "is_opening_ep": True,
+            }), encoding="utf-8")
+            no_call_router = unittest.mock.Mock()
+            no_call_router.generate_json.side_effect = AssertionError("Fast-path draft resume must not call AI!")
+            with unittest.mock.patch.object(ra, "probe_media_bounds", return_value={"ok": False}):
+                resumed = ra.generate_episode_storyboard(
+                    no_call_router, "Test Series", 1, vid, td, prev_summary="",
+                )
+            self.assertEqual(resumed["beats"][0]["clips"][0]["start"], 4.0)
+            self.assertTrue(resumed["beats"][0].get("is_intro"))
+            self.assertTrue(resumed["beats"][1].get("is_intro"))
+            self.assertFalse(no_call_router.generate_json.called)
+
+            # Black-frame repair on Beat 1 keeps is_intro + opening narration intact and stays out of OP [55, 145]
+            timed_path = td / "storyboard_timed.json"
+            timed_open = {
+                "source_video": str(vid),
+                "source_duration": 1420.0,
+                "audio_duration": 14.0,
+                "blackouts": [list(x) for x in bl],
+                "beats": [
+                    {"phrase_id": "1.1", "is_intro": True, "text": ds_good_texts[0], "audio_start": 0.0, "audio_end": 5.0, "audio_dur": 5.0,
+                     "clips": [{"start": 4.0, "end": 18.0, "focus": 10.0, "key_shot": True}]},
+                    {"phrase_id": "2.1", "is_intro": True, "text": ds_good_texts[1], "audio_start": 5.1, "audio_end": 10.0, "audio_dur": 4.9,
+                     "clips": [{"start": 20.0, "end": 36.0, "focus": 28.0, "key_shot": True}]},
+                    {"phrase_id": "3.1", "text": ds_good_texts[2], "audio_start": 10.1, "audio_end": 14.0, "audio_dur": 3.9,
+                     "clips": [{"start": 148.0, "end": 170.0, "focus": 158.0, "key_shot": True}]},
+                ],
+            }
+            def fake_blacks(_src, lo, hi, **kw):
+                a, b = max(lo, 4.0), min(hi, 6.2)
+                return [(a, b)] if b > a else []
+
+            with unittest.mock.patch.object(ra, "_detect_blacks_in_span", side_effect=fake_blacks):
+                rep = ra.repair_vision_rejected_beats(
+                    timed_open, [{"ts": "00:01", "reason": "Màn hình đen kịt"}], vid, timed_path,
+                    allow_safety_excise=True,
+                )
+            self.assertIn("1.1", rep)
+            self.assertTrue(timed_open["beats"][0].get("is_intro"))
+            self.assertEqual(timed_open["beats"][0]["text"], ds_good_texts[0])
+            for c in timed_open["beats"][0]["clips"]:
+                self.assertGreaterEqual(c["start"], 6.19)
+                self.assertFalse(c["start"] < 145.0 and c["end"] > 55.0)
+
+
 
 
 
