@@ -27,9 +27,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798479507.2,
-  "message": "Đã xuất 104/122 cảnh Full HD 1080p của Tập 2.",
+  "message": "Đã xuất 122 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "00:37 29/12/2026",
-  "updated_at": "00:50 29/12/2026",
+  "updated_at": "00:51 29/12/2026",
   "logs": [
     "[00:37:04] Đã giữ chỗ PSYREN (tập 1–10) — chế độ chỉ đăng riêng tư.",
     "[00:37:06] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -56,7 +56,8 @@
     "[00:48:27] Đã xuất 39/122 cảnh Full HD 1080p của Tập 2.",
     "[00:49:08] Đã xuất 58/122 cảnh Full HD 1080p của Tập 2.",
     "[00:49:48] Đã xuất 79/122 cảnh Full HD 1080p của Tập 2.",
-    "[00:50:28] Đã xuất 104/122 cảnh Full HD 1080p của Tập 2."
+    "[00:50:28] Đã xuất 104/122 cảnh Full HD 1080p của Tập 2.",
+    "[00:51:03] Đã xuất 122 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -72,7 +73,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798480228.9,
+  "updated_ts": 1798480263.5,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52348987861:130",
