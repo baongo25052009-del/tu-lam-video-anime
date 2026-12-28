@@ -26,9 +26,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798417126.3,
-  "message": "Đã xuất 53/155 cảnh Full HD 1080p của Tập 1.",
+  "message": "Đã xuất 81/155 cảnh Full HD 1080p của Tập 1.",
   "started_at": "07:17 28/12/2026",
-  "updated_at": "07:26 28/12/2026",
+  "updated_at": "07:27 28/12/2026",
   "logs": [
     "[07:17:37] Đã giữ chỗ Full Clearing Another World under a Goddess with Zero Believers (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[07:17:39] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -54,7 +54,8 @@
     "[07:24:50] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 1 (1/12)...",
     "[07:25:02] Đã xuất 1/155 cảnh Full HD 1080p của Tập 1.",
     "[07:25:43] Đã xuất 27/155 cảnh Full HD 1080p của Tập 1.",
-    "[07:26:23] Đã xuất 53/155 cảnh Full HD 1080p của Tập 1."
+    "[07:26:23] Đã xuất 53/155 cảnh Full HD 1080p của Tập 1.",
+    "[07:27:04] Đã xuất 81/155 cảnh Full HD 1080p của Tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -68,7 +69,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798417583.8,
+  "updated_ts": 1798417624.6,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52193643776:113",
