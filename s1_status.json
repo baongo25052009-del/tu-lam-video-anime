@@ -30,7 +30,7 @@
   "avg_ep_sec": 814.2,
   "eta_sec": 6663,
   "render_started_ts": 1798479507.2,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 3 (3/10)...",
+  "message": "Gemini đang quá tải (503). Chờ 51 giây rồi thử lại một lần trên cùng model.",
   "started_at": "00:37 29/12/2026",
   "updated_at": "00:56 29/12/2026",
   "logs": [
@@ -67,7 +67,8 @@
     "[00:54:56] Đã tải xong tập 3 (1377 MB) — nguồn sẵn sàng 4/10 tập.",
     "[00:55:09] Đã tải xong tập 4 (1380 MB) — nguồn sẵn sàng 5/10 tập.",
     "[00:55:11] Đang đọc lời thoại & chụp khung hình Tập 3 (3/10)...",
-    "[00:56:45] AI đang xem cảnh & viết lời kể 5–6 phút Tập 3 (3/10)..."
+    "[00:56:45] AI đang xem cảnh & viết lời kể 5–6 phút Tập 3 (3/10)...",
+    "[00:56:59] Gemini đang quá tải (503). Chờ 51 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -84,7 +85,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798480605.9,
+  "updated_ts": 1798480619.3,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52348987861:130",
