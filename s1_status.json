@@ -33,11 +33,10 @@
   "avg_ep_sec": 969.4,
   "eta_sec": 5967,
   "render_started_ts": 1798457449.0,
-  "message": "Đang đọc giọng Ngọc Huyền cho Tập 7 (7/12)...",
+  "message": "Đã đọc 12/53 cụm lời cho Tập 7.",
   "started_at": "18:28 28/12/2026",
   "updated_at": "20:10 28/12/2026",
   "logs": [
-    "[19:33:09] Đã xuất 63/126 cảnh Full HD 1080p của Tập 5.",
     "[19:33:51] Đã xuất 99/126 cảnh Full HD 1080p của Tập 5.",
     "[19:34:26] Đã xuất 126 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
     "[19:34:56] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
@@ -76,7 +75,8 @@
     "[20:07:14] AI đang xem cảnh & viết lời kể 5–6 phút Tập 7 (7/12)...",
     "[20:07:54] Gemini đang quá tải (503). Chờ 27 giây rồi thử lại một lần trên cùng model.",
     "[20:08:31] Gemini đang quá tải (503). Chờ 92 giây rồi thử lại một lần trên cùng model.",
-    "[20:10:20] Đang đọc giọng Ngọc Huyền cho Tập 7 (7/12)..."
+    "[20:10:20] Đang đọc giọng Ngọc Huyền cho Tập 7 (7/12)...",
+    "[20:10:59] Đã đọc 12/53 cụm lời cho Tập 7."
   ],
   "error": "",
   "error_summary": "",
@@ -97,7 +97,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798463420.3,
+  "updated_ts": 1798463460.0,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52285407994:116",
