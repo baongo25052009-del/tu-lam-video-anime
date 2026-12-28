@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "qa",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "52190460435",
   "run_attempt": "1",
   "anime": "Full Clearing Another World under a Goddess with Zero Believers",
@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798415616.8,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
+  "message": "Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 1 — đã dựng 0/12 tập. Giờ sớm nhất có thể thử lại: 07:15:57 28/12/2026.",
   "started_at": "06:50 28/12/2026",
   "updated_at": "07:10 28/12/2026",
   "logs": [
@@ -66,11 +66,12 @@
     "[07:08:46] Đã xuất 107/155 cảnh Full HD 1080p của Tập 1.",
     "[07:09:27] Đã xuất 127/155 cảnh Full HD 1080p của Tập 1.",
     "[07:10:04] Đã xuất 155 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[07:10:46] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1..."
+    "[07:10:46] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
+    "[07:10:57] Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 1 — đã dựng 0/12 tập. Giờ sớm nhất có thể thử lại: 07:15:57 28/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) · sớm nhất 07:15:57 28/12/2026",
+  "error_detail": "Tập 1 không đạt kiểm tra hình ảnh (1 lỗi). 00:02 Có chữ/logo tiếng Nhật dính ở góc trái màn hình trong khung cảnh anime.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -80,7 +81,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798416646.4,
+  "updated_ts": 1798416657.7,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52190460435:112",
@@ -107,5 +108,31 @@
         "gemini:gemini-3.5-flash-lite#k1": 14
       }
     }
+  ],
+  "checkpoint_kind": "draft_only",
+  "checkpoint_local_ready": false,
+  "checkpoint_verified": false,
+  "pause_reason": "vision_rejected",
+  "llm_state": "vision_rejected",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {},
+  "llm_key_states": {},
+  "retry_at_ts": 1798416957.7,
+  "retry_at_vn": "07:15:57 28/12/2026",
+  "earliest_retry_at_vn": "07:15:57 28/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
   ]
 }
