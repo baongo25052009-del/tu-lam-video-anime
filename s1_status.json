@@ -6,7 +6,7 @@
   "anime": "Full Clearing Another World under a Goddess with Zero Believers",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 6,
+  "current_ep": 7,
   "completed_eps": 10,
   "verified_cached_eps": 10,
   "newly_built_eps": 0,
@@ -36,7 +36,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 6 (6/12)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 7 (7/12)...",
   "started_at": "21:41 28/12/2026",
   "updated_at": "21:45 28/12/2026",
   "logs": [
@@ -50,7 +50,8 @@
     "[21:44:11] Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
     "[21:44:34] Đang xác minh nhanh mốc lưu Tập 4 (4/12)...",
     "[21:44:57] Đang xác minh nhanh mốc lưu Tập 5 (5/12)...",
-    "[21:45:21] Đang xác minh nhanh mốc lưu Tập 6 (6/12)..."
+    "[21:45:21] Đang xác minh nhanh mốc lưu Tập 6 (6/12)...",
+    "[21:45:43] Đang xác minh nhanh mốc lưu Tập 7 (7/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -75,7 +76,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798469121.1,
+  "updated_ts": 1798469143.2,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52317457606:123",
@@ -90,7 +91,7 @@
     11
   ],
   "qa_summary": {
-    "checked_eps": 5,
+    "checked_eps": 6,
     "all_passed": true,
     "per_episode": [
       {
@@ -142,14 +143,24 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 6,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "issues",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "issues",
+        "narration_passed": true
       }
     ],
-    "audio_state": "passed",
+    "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 5,
-    "asr_status": "passed",
+    "asr_ran_eps": 6,
+    "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
   },
