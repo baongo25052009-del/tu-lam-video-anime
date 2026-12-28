@@ -36,11 +36,10 @@
   "avg_ep_sec": 1009.1,
   "eta_sec": 3177,
   "render_started_ts": 1798457449.0,
-  "message": "Đã khớp hình với lời 4/21 đoạn của Tập 10.",
+  "message": "Gemini đang quá tải (503). Chờ 53 giây rồi thử lại một lần trên cùng model.",
   "started_at": "18:28 28/12/2026",
-  "updated_at": "21:13 28/12/2026",
+  "updated_at": "21:14 28/12/2026",
   "logs": [
-    "[20:42:38] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
     "[20:47:55] Đang tải cuốn chiếu 3 tập (Tập 9–11) — đã có 1 tập từ mốc lưu...",
     "[20:48:44] Đã tải xong tập 9 (890 MB) — nguồn sẵn sàng 9/12 tập.",
     "[20:48:47] Đã tải xong tập 10 (905 MB) — nguồn sẵn sàng 10/12 tập.",
@@ -79,7 +78,8 @@
     "[21:10:55] Đã đọc 60/71 cụm lời cho Tập 10.",
     "[21:11:31] Đã đọc 71/71 cụm lời cho Tập 10.",
     "[21:11:43] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
-    "[21:13:44] Đã khớp hình với lời 4/21 đoạn của Tập 10."
+    "[21:13:44] Đã khớp hình với lời 4/21 đoạn của Tập 10.",
+    "[21:14:21] Gemini đang quá tải (503). Chờ 53 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -103,7 +103,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798467224.6,
+  "updated_ts": 1798467261.5,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52285407994:116",
