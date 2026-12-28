@@ -5,14 +5,17 @@ import bisect
 import hashlib
 import json
 import math
+import os
 import re
 import subprocess
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 from checkpoint_utils import EDIT_VERSION
 from llm_router import LLMUnavailableError, PRODUCTION_MODEL
+from video_profile import FrameExtractError, extract_video_frame, probe_media_bounds
 
 ROLES = {"action", "reaction", "dialogue", "setting", "detail"}
 _ROLE_SYNONYMS = {
@@ -376,37 +379,101 @@ def nearby_clips(sb, index, seconds=7):
     return enlarged
 
 
-def evidence_sheet(source, windows, beat_no, folder, pool):
+def _clamp_windows_to_bounds(
+    windows: list[tuple[float, float]],
+    safe_end_sec: float | None,
+    *,
+    min_span: float = 0.30,
+) -> list[tuple[float, float]]:
+    """Clamp candidate windows strictly inside real video track safe_end_sec (never borrow OP/ED or past EOF)."""
+    if not windows:
+        return []
+    cap = float(safe_end_sec or 0.0)
+    if cap <= 0.0:
+        return list(windows)
+    clamped: list[tuple[float, float]] = []
+    for a, b in windows:
+        lo, hi = float(a), min(float(b), cap)
+        if hi - lo >= min_span:
+            clamped.append((round(lo, 3), round(hi, 3)))
+    return clamped
+
+
+def evidence_sheet(source, windows, beat_no, folder, pool, *, ep_num: int = 0, bounds: dict | None = None):
     if not windows:
         raise ValueError(f"Đoạn {beat_no} không có cảnh nguồn dùng được.")
+    src_path = Path(source)
+    eff_bounds = bounds
+    if eff_bounds is None and src_path.is_file():
+        eff_bounds = probe_media_bounds(src_path)
+    safe_end = float((eff_bounds or {}).get("safe_end_sec") or 0.0)
+    if safe_end > 0.0:
+        clamped = _clamp_windows_to_bounds(windows, safe_end)
+        if clamped:
+            windows = clamped
+
     width, height = 224, 126
     canvas = Image.new("RGB", (width*3, (height+20)*len(windows)), "#15171a")
     draw = ImageDraw.Draw(canvas)
+    vf = f"scale={width}:{height}:force_original_aspect_ratio=decrease,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2"
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
 
-    def frame(t):
+    def frame(item):
+        t, win_lo, win_hi = item
         path = folder / f"frame_{round(t*1000)}.jpg"
-        if not (path.is_file() and path.stat().st_size > 0):
-            path.unlink(missing_ok=True)
-            vf = f"scale={width}:{height}:force_original_aspect_ratio=decrease,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2"
-            for seek_t, post_seek in ((t, False), (max(0.0, t - 0.5), False), (max(0.0, t - 1.5), False), (max(0.0, t - 0.25), True)):
-                cmd = (
-                    ["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-i", str(source), "-ss", f"{seek_t:.3f}",
-                     "-map", "0:v:0", "-an", "-sn", "-frames:v", "1", "-vf", vf, "-threads", "1", str(path)]
-                    if post_seek
-                    else ["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-ss", f"{seek_t:.3f}", "-i", str(source),
-                          "-map", "0:v:0", "-an", "-sn", "-frames:v", "1", "-vf", vf, "-threads", "1", str(path)]
-                )
-                subprocess.run(cmd, check=False, timeout=40)
-                if path.is_file() and path.stat().st_size > 0:
-                    break
-                path.unlink(missing_ok=True)
-        if not (path.is_file() and path.stat().st_size > 0):
-            raise RuntimeError(f"Không trích xuất được khung hình bằng chứng tại {t:.2f}s từ {Path(source).name}.")
-        with Image.open(path) as image:
+        try:
+            res = extract_video_frame(
+                src_path,
+                t,
+                path,
+                vf=vf,
+                per_attempt_timeout=12.0,
+                total_timeout=26.0,
+                threads=1,
+                pre_roll_sec=8.0,
+                allow_earlier=True,
+                backoffs=(0.35, 0.9, 1.8),
+                min_ts=win_lo,
+                episode=ep_num,
+                bounds=eff_bounds,
+            )
+            used_path = res["path"]
+        except FrameExtractError as exc:
+            # One safe retry earlier inside the EXACT same window [win_lo, win_hi] if EOF/missing frame occurred
+            if win_hi - win_lo >= 0.45 and t > win_lo + 0.25:
+                alt_t = round(max(win_lo + 0.05, min(t - 0.5, win_lo + (win_hi - win_lo) * 0.5)), 3)
+                alt_path = folder / f"frame_{round(alt_t*1000)}.jpg"
+                try:
+                    res = extract_video_frame(
+                        src_path,
+                        alt_t,
+                        alt_path,
+                        vf=vf,
+                        per_attempt_timeout=10.0,
+                        total_timeout=20.0,
+                        threads=1,
+                        pre_roll_sec=8.0,
+                        allow_earlier=True,
+                        backoffs=(0.35, 0.9),
+                        min_ts=win_lo,
+                        episode=ep_num,
+                        bounds=eff_bounds,
+                    )
+                    used_path = res["path"]
+                except FrameExtractError:
+                    raise exc
+            else:
+                raise
+        with Image.open(used_path) as image:
             return image.convert("RGB")
 
-    times = [a+(b-a)*fraction for a,b in windows for fraction in (0.16, 0.50, 0.84)]
-    for n, image in enumerate(pool.map(frame, times)):
+    items = [
+        (a + (b - a) * fraction, float(a), float(b))
+        for a, b in windows
+        for fraction in (0.16, 0.50, 0.84)
+    ]
+    for n, image in enumerate(pool.map(frame, items)):
         row, col = divmod(n, 3)
         y = row*(height+20)
         canvas.paste(image, (col*width, y+20))
@@ -414,7 +481,14 @@ def evidence_sheet(source, windows, beat_no, folder, pool):
             a,b = windows[row]
             draw.text((4,y+2), f"B{beat_no} / {row+1}    {a:.2f} - {b:.2f} s", fill="white")
     path = folder / f"beat_{beat_no}.jpg"
-    canvas.save(path, quality=86)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".beat_{beat_no}.{os.getpid()}.", suffix=".tmp.jpg", dir=str(folder))
+    os.close(fd)
+    tmp_path = Path(tmp_name)
+    try:
+        canvas.save(tmp_path, quality=86)
+        os.replace(tmp_path, path)
+    finally:
+        tmp_path.unlink(missing_ok=True)
     return path
 
 
@@ -1056,10 +1130,42 @@ class _SceneProgress:
         self._flush()
 
 
-def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *, sb=None, min_lo: float = 0.0, resynth_beat=None, cuts=None, memo=None):
+def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *, sb=None, min_lo: float = 0.0, resynth_beat=None, cuts=None, memo=None, ep_num: int = 0, bounds: dict | None = None):
     """Commit good beats once. Ask for missing IDs only, keeping the same row numbers."""
     rows, finished, problems, sheets = {}, {}, {}, {}
     provider = "storyboard"
+    safe_end = float((bounds or {}).get("safe_end_sec") or 0.0)
+    if safe_end > 0.0:
+        clamped_entries = []
+        for entry in entries:
+            n, beat, phrases, windows = entry
+            c_wins = _clamp_windows_to_bounds(windows, safe_end)
+            if not c_wins and windows and sb is not None:
+                alt_spans = _available_event_spans(sb, n, beat, min_lo=min_lo)
+                c_wins = _clamp_windows_to_bounds(
+                    candidate_windows([{"start": a, "end": b} for a, b in alt_spans], cuts or [], max_rows=12),
+                    safe_end,
+                )
+            if c_wins and c_wins != list(windows):
+                print(
+                    f"[WINDOW_EOF_CLAMP ep{ep_num:02d}] Đoạn {n}: đã cắt cửa sổ vượt cuối video về <= {safe_end:.2f}s ({len(c_wins)} hàng).",
+                    flush=True,
+                )
+            elif not c_wins and windows:
+                print(
+                    f"[WINDOW_EOF_EMPTY ep{ep_num:02d}] Đoạn {n}: toàn bộ cửa sổ ({windows}) nằm sau cuối video ({safe_end:.2f}s).",
+                    flush=True,
+                )
+                raise FrameExtractError(
+                    f"Lỗi tách khung hình FFmpeg (tập {ep_num or '?'}, mốc {windows[0][0]:.2f}s, {Path(source).name}): toàn bộ cửa sổ đoạn {n} vượt cuối track video ({safe_end:.2f}s)",
+                    source_name=Path(source).name,
+                    timestamp=float(windows[0][0]),
+                    episode=ep_num,
+                    is_eof=True,
+                    bounds=bounds,
+                )
+            clamped_entries.append((n, beat, phrases, c_wins))
+        entries = clamped_entries
     if memo is not None:
         for entry in entries:
             cached = memo.restore(entry, timed)
@@ -1076,7 +1182,10 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
         for entry in pending:
             n, beat, phrases, windows = entry
             if n not in sheets:
-                sheets[n] = evidence_sheet(source, windows, n, folder, pool)
+                try:
+                    sheets[n] = evidence_sheet(source, windows, n, folder, pool, ep_num=ep_num, bounds=bounds)
+                except TypeError:
+                    sheets[n] = evidence_sheet(source, windows, n, folder, pool)
             images.append(sheets[n])
             keys = _keys(entry)
             missing = [k for k in keys if k not in rows]
@@ -1138,7 +1247,10 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
             # and re-verify visually with the model for character, action, object & result BEFORE any fallback!
             exp_sheet_path = sheets.get(n)
             if sb is not None and source is not None and Path(source).is_file():
-                exp_wins = _expanded_event_windows(sb, n, beat, cuts or [], min_lo=running_lo)
+                exp_wins = _clamp_windows_to_bounds(
+                    _expanded_event_windows(sb, n, beat, cuts or [], min_lo=running_lo),
+                    safe_end,
+                )
                 has_new_angles = bool(
                     exp_wins and (
                         sum(b - a for a, b in exp_wins) > sum(b - a for a, b in windows) + 0.3
@@ -1147,7 +1259,10 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
                 )
                 if has_new_angles:
                     try:
-                        exp_sheet_path = evidence_sheet(source, exp_wins, f"{n}_exp", folder, pool)
+                        try:
+                            exp_sheet_path = evidence_sheet(source, exp_wins, f"{n}_exp", folder, pool, ep_num=ep_num, bounds=bounds)
+                        except TypeError:
+                            exp_sheet_path = evidence_sheet(source, exp_wins, f"{n}_exp", folder, pool)
                         exp_entry = (n, {**beat, "clips": [{"start": a, "end": b} for a, b in exp_wins]}, phrases, exp_wins)
                         keys = _keys(exp_entry)
                         lines = [f"{k} ({timed[k]['audio_dur']:.2f}s): {p}" for k, p in zip(keys, phrases)]
@@ -1246,11 +1361,12 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
     return [b for n, *_ in entries for b in finished[n]], provider
 
 
-def _verify_rescue_shots(chosen, router, source, folder, pool, subs):
+def _verify_rescue_shots(chosen, router, source, folder, pool, subs, *, ep_num: int = 0, bounds: dict | None = None):
     """Check the exact images of uncertain inserts or re-voiced lines before rendering."""
     pending = [b for b in chosen if b.get("match_method") in ("context", "tightened_evidence")]
     if not pending:
         return chosen
+    safe_end = float((bounds or {}).get("safe_end_sec") or 0.0)
     approved = {}
     for start in range(0, len(pending), 4):
         batch = pending[start:start+4]
@@ -1258,8 +1374,10 @@ def _verify_rescue_shots(chosen, router, source, folder, pool, subs):
         notes, sheets = [], []
         for b in batch:
             key = b["phrase_id"]
-            windows = [(c["start"], c["end"]) for c in b["clips"]]
-            sheets.append(evidence_sheet(source, windows, key, folder, pool))
+            windows = _clamp_windows_to_bounds([(c["start"], c["end"]) for c in b["clips"]], safe_end)
+            if not windows:
+                windows = [(c["start"], c["end"]) for c in b["clips"]]
+            sheets.append(evidence_sheet(source, windows, key, folder, pool, ep_num=ep_num, bounds=bounds))
             dialogue = _timed_dialogue(subs, windows, [b["text"]], [key])
             notes.append(f"B{key} ({len(windows)} hàng), lời kể: {b['text']}\n{dialogue}")
         prompt = """Kiểm tra từng hàng hình cho đúng mã B. Mỗi hàng là một cảnh thực sự sắp dùng,
@@ -1334,12 +1452,25 @@ def match_storyboard(router, sb, source, work_dir, subs, timed, progress=None, *
     from local_vision import source_signature
     ep_num = int(sb.get("episode") or 0)
     src_sig = source_signature(source, ep_num, EDIT_VERSION)
-    # Keep progress signature independent of stochastic neural-TTS audio_dur so [SCENE_RESUME]
-    # reliably restores already-matched beats across ephemeral runners while still strictly
-    # re-validating durations via decode_edit() on restore.
+    # Keep progress signature independent of stochastic neural-TTS audio_dur and media bound clamping
+    # so [SCENE_RESUME] reliably restores already-matched beats across ephemeral runners while still
+    # strictly re-validating durations via decode_edit() on restore.
     signature = hashlib.sha256(json.dumps([PACE_VERSION, "row-dialogue-v2", PRODUCTION_MODEL, EDIT_VERSION, src_sig, subs,
                                           sb["beats"]],
                                          sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:20]
+    bounds = probe_media_bounds(Path(source)) if Path(source).is_file() else {}
+    safe_end = float(bounds.get("safe_end_sec") or 0.0)
+    if bounds.get("ok"):
+        print(
+            f"[MEDIA_BOUNDS ep{ep_num:02d}] format={bounds.get('format_duration', 0):.2f}s "
+            f"video={bounds.get('video_duration', 0):.2f}s last_pts={bounds.get('last_video_pts')} "
+            f"last_kf={bounds.get('last_keyframe_pts')} a_v_gap={bounds.get('audio_video_gap_sec', 0):.2f}s "
+            f"safe_end={safe_end:.2f}s codec={bounds.get('video_codec')}",
+            flush=True,
+        )
+    sb_eff = sb
+    if safe_end > 0.0 and float(sb.get("source_duration") or 0.0) > safe_end:
+        sb_eff = {**sb, "source_duration": safe_end}
     memo = _SceneProgress(work_dir / "scene_progress.json", signature)
     folder = work_dir / "scene_evidence" / signature
     folder.mkdir(parents=True, exist_ok=True)
@@ -1376,7 +1507,7 @@ def match_storyboard(router, sb, source, work_dir, subs, timed, progress=None, *
     with ThreadPoolExecutor(max_workers=2) as pool:
         for start in range(0, len(sb["beats"]), 4):
             entries = [(n, beat, narration_phrases(beat["text"]),
-                        _source_rows(sb, n-1, cuts, timed))
+                        _source_rows(sb_eff, n-1, cuts, timed))
                        for n,beat in enumerate(sb["beats"][start:start+4], start+1)]
             cache = folder / f"edit_{start}.json"
             prompt = """Ghép từng cụm lời kể với hình trong bảng B tương ứng. Mỗi hàng là một đoạn nguồn,
@@ -1414,13 +1545,17 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
             else:
                 chosen, provider = _choose_batch(
                     router, entries, source, folder, pool, subs, timed, prompt,
-                    sb=sb, min_lo=committed_end, resynth_beat=resynth_beat, cuts=cuts, memo=memo,
+                    sb=sb_eff, min_lo=committed_end, resynth_beat=resynth_beat, cuts=cuts, memo=memo,
+                    ep_num=ep_num, bounds=bounds,
                 )
             if any(b.get("match_method") in ("context", "tightened_evidence") for b in chosen):
                 cache.unlink(missing_ok=True)
                 while True:
                     try:
-                        chosen = _verify_rescue_shots(chosen, router, source, folder, pool, subs)
+                        try:
+                            chosen = _verify_rescue_shots(chosen, router, source, folder, pool, subs, ep_num=ep_num, bounds=bounds)
+                        except TypeError:
+                            chosen = _verify_rescue_shots(chosen, router, source, folder, pool, subs)
                         break
                     except LLMUnavailableError as ver_exc:
                         failed_pid = str(getattr(ver_exc, "failed_phrase_id", "") or "")
@@ -1442,17 +1577,20 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                             b_num = int(b_pid.split(".")[0]) if b_pid.split(".")[0].isdigit() else 0
                             if b_num < bad_n and not b_item.get("flashback"):
                                 prev_end = max(prev_end, max((float(c["end"]) for c in b_item.get("clips") or []), default=prev_end) + 0.05)
-                        avail_spans = _available_event_spans(sb, bad_n, bad_beat, min_lo=prev_end)
+                        avail_spans = _available_event_spans(sb_eff, bad_n, bad_beat, min_lo=prev_end)
                         if not avail_spans:
                             avail_spans = list(bad_wins)
                         avail_sec = sum(b - a for a, b in avail_spans)
                         if not avail_spans or avail_sec < 1.2:
                             raise
-                        ev_wins = candidate_windows([{"start": a, "end": b} for a, b in avail_spans], cuts or [], max_rows=16) or avail_spans
+                        ev_wins = _clamp_windows_to_bounds(
+                            candidate_windows([{"start": a, "end": b} for a, b in avail_spans], cuts or [], max_rows=16) or avail_spans,
+                            safe_end,
+                        )
                         ev_sec = sum(b - a for a, b in ev_wins)
                         if ev_sec < 1.2:
                             raise
-                        ev_sheet = evidence_sheet(source, ev_wins, f"{bad_n}_rew{attempt_rew}", folder, pool)
+                        ev_sheet = evidence_sheet(source, ev_wins, f"{bad_n}_rew{attempt_rew}", folder, pool, ep_num=ep_num, bounds=bounds)
                         # Size strictly from ev_sec (the actual visible rows on ev_sheet), NOT raw avail_sec,
                         # so Gemini's directly chosen matching shots easily cover 100% of the rewritten narration!
                         if attempt_rew == 1:
@@ -1486,7 +1624,8 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                         )
                         rew_chosen, provider = _choose_batch(
                             router, [rew_entry], source, folder, pool, subs, timed, prompt,
-                            sb=sb, min_lo=prev_end, resynth_beat=None, cuts=cuts, memo=None,
+                            sb=sb_eff, min_lo=prev_end, resynth_beat=None, cuts=cuts, memo=None,
+                            ep_num=ep_num, bounds=bounds,
                         )
                         for rc in rew_chosen:
                             rc["beat_rewritten_for_footage"] = True

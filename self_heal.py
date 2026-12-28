@@ -200,11 +200,17 @@ def classify_error(raw_err: str) -> dict[str, Any]:
             "retryable": True,
             "summary": "Đầy ổ đĩa tạm — Agent tự dọn /tmp và tiếp tục từ mốc lưu",
         }
-    if any(k in low_clean for k in ("_frames/", "sheets/_frames", "trích xuất được khung hình", "no such file or directory")):
+    if (
+        any(k in low_clean for k in (
+            "_frames/", "sheets/_frames", "trích xuất được khung hình",
+            "frameextracterror", "lỗi tách khung hình", "no such file or directory",
+        ))
+        or ("ffmpeg" in low_clean and any(k in low_clean for k in ("frame_", "scene_evidence", "frames:v", "_frames/")))
+    ):
         return {
             "code": "frame_extract",
             "retryable": True,
-            "summary": "Lỗi tách khung hình từ tệp nguồn (cuối tập hoặc codec) — tự thử lại từ mốc lưu",
+            "summary": "Lỗi FFmpeg tách khung hình (cuối tập hoặc codec) — tự thử lại có giới hạn từ mốc lưu",
         }
     if any(k in low_clean for k in ("lời kể còn ngắn", "chưa xác nhận hình cho cụm", "chưa xác minh được phản hồi ai")):
         return {
@@ -273,6 +279,39 @@ def classify_error(raw_err: str) -> dict[str, Any]:
         "retryable": False,
         "summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
     }
+
+
+def error_fingerprint(
+    diag_code: str,
+    raw_err: str,
+    *,
+    failed_ep: int | None = None,
+    failed_timestamp: float | None = None,
+) -> str:
+    """Return a stable fingerprint for deterministic failures (e.g. `frame_extract:ep2:1421.7`)."""
+    code = str(diag_code or "").strip().lower()
+    if code != "frame_extract":
+        return ""
+    s = str(raw_err or "")
+    ep = failed_ep
+    if ep is None:
+        ep_m = re.search(r"(?:ep|tập\s*)0*(\d+)", s, re.I)
+        if ep_m:
+            ep = int(ep_m.group(1))
+    ts = failed_timestamp
+    if ts is None:
+        fr_m = re.search(r"frame_(\d{4,})\.jpg", s, re.I)
+        mc_m = re.search(r"mốc\s*([0-9]+(?:\.[0-9]+)?)s", s, re.I)
+        ss_m = re.search(r"-ss['\",\s]+([0-9]+(?:\.[0-9]+)?)", s)
+        if mc_m:
+            ts = float(mc_m.group(1))
+        elif fr_m:
+            ts = float(fr_m.group(1)) / 1000.0
+        elif ss_m:
+            ts = float(ss_m.group(1))
+    ep_part = f"ep{int(ep)}" if ep is not None else "ep?"
+    ts_part = f"{round(float(ts), 1):.1f}" if ts is not None else "ts?"
+    return f"frame_extract:{ep_part}:{ts_part}"
 
 
 def repair_json_files(repo_root: Path = ROOT) -> list[str]:
@@ -718,12 +757,14 @@ def can_auto_retry(
     *,
     is_paused_resume: bool = False,
     current_completed_eps: int | None = None,
+    error_fp: str = "",
 ) -> tuple[bool, int]:
     """Strictly cap auto-retries per (server, anime) in 12h + backoff spacing + 24h global cap.
 
     Hard error retries stay capped at MAX_RETRIES_12H (2/12h); healthy progressing multi-episode
     continuations allow up to MAX_PAUSED_RESUMES_12H (12/12h), while strictly stopping stalled
-    zero-progress loops after MAX_STALLED_RESUMES_12H (4/12h at the same completed_eps count).
+    zero-progress loops after MAX_STALLED_RESUMES_12H (4/12h at the same completed_eps count)
+    and stopping repeated identical deterministic frame_extract failures after 1 retry.
     """
     now = now_ts if now_ts is not None else time.time()
     akey = (anime or "").strip().lower()
@@ -742,6 +783,21 @@ def can_auto_retry(
     ]
     if len(recent_12h) >= cap_12h:
         return False, len(recent_12h)
+    if error_fp and error_fp.startswith("frame_extract:"):
+        same_fp_24h = [
+            item for item in (ledger or [])
+            if str(item.get("server") or "") == server_id
+            and str(item.get("anime") or "").strip().lower() == akey
+            and (now - float(item.get("ts") or 0.0)) <= 24 * 3600
+            and str(item.get("error_fingerprint") or "") == error_fp
+            and (
+                current_completed_eps is None
+                or "completed_eps" not in item
+                or int(item.get("completed_eps") or 0) >= int(current_completed_eps)
+            )
+        ]
+        if same_fp_24h:
+            return False, len(recent_12h)
     if is_paused_resume and current_completed_eps is not None:
         stalled_12h = [
             item for item in recent_12h
@@ -1204,8 +1260,16 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             srv_state["publish_mode"] = str(st_data.get("publish_mode") or "")
             raw_err = str(st_data.get("error_detail") or st_data.get("error_summary") or st_data.get("error") or "")
             diag = classify_error(raw_err)
+            err_fp = error_fingerprint(
+                diag["code"],
+                raw_err,
+                failed_ep=st_data.get("failed_ep"),
+                failed_timestamp=st_data.get("failed_timestamp"),
+            )
             srv_state["error_class"] = diag["code"]
             srv_state["error_summary"] = diag["summary"]
+            if err_fp:
+                srv_state["error_fingerprint"] = err_fp
             qa_sum = st_data.get("qa_summary")
             if isinstance(qa_sum, dict):
                 srv_state["qa_summary"] = qa_sum
@@ -1224,6 +1288,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                 _allow_check, used_now = can_auto_retry(
                     retry_ledger, sid, anime_nm_cur, now_ts=now_ts, min_backoff_sec=0,
                     is_paused_resume=is_paused_cur, current_completed_eps=srv_state["completed_eps"],
+                    error_fp=err_fp,
                 )
                 srv_state["retries_used"] = used_now
                 srv_state["retries_exhausted"] = (not _allow_check) and (used_now >= cap_cur or is_paused_cur)
@@ -1411,13 +1476,15 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                         retry_ledger, sid, anime_nm, now_ts=now_ts,
                         is_paused_resume=is_paused_or_wait,
                         current_completed_eps=srv_state["completed_eps"],
+                        error_fp=err_fp,
                     )
                     srv_state["retries_used"] = used
                     srv_state["retries_max"] = cap_eff
                     srv_state["retries_exhausted"] = (not allowed) and (used >= cap_eff or is_paused_or_wait)
                     if not allowed:
+                        fp_note = f" / cùng lỗi xác định '{err_fp}'" if err_fp else ""
                         actions_taken.append(
-                            f"Đã dùng {used}/{cap_eff} lượt tự thử cho '{anime_nm}' trên {spec['label']} (hoặc chạm ngưỡng dừng khi chưa tăng số tập) — không tự chạy thêm."
+                            f"Đã dùng {used}/{cap_eff} lượt tự thử cho '{anime_nm}' trên {spec['label']} (hoặc chạm ngưỡng dừng khi chưa tăng số tập{fp_note}) — không tự chạy thêm."
                         )
                     else:
                         # Fresh re-check right before dispatch to prevent racing against a manual Resume click!
@@ -1465,6 +1532,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                                     "completed_eps": int(srv_state["completed_eps"] or 0),
                                     "ts": round(now_ts, 1),
                                     "reason": cur_status if is_paused_or_wait else err_code,
+                                    **({"error_fingerprint": err_fp} if err_fp else {}),
                                     "publish_mode": pub_m,
                                     "resume": use_resume == "true",
                                     "at": now_label,

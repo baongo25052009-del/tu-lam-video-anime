@@ -70,6 +70,7 @@ from recap_builder import (  # noqa: E402
     probe_duration,
     run,
 )
+from video_profile import FrameExtractError, extract_video_frame, probe_media_bounds  # noqa: E402
 
 BANNED_RE = re.compile(
     r"((?<!luyện\s)(?<!diễn\s)\btập\s+(?:[1-9]\d*|(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)(?!\s+(?:mình|chút|lát|lần|bài|đòn|chiêu|cú|tý|tí)))\b|"
@@ -396,40 +397,60 @@ LUẬT BẮT BUỘC 100% (vi phạm là bị hệ thống từ chối):
 }"""
 
 
-def build_accurate_sheet(video_path: Path, out_dir: Path, step_sec: int = 15) -> list[Path]:
-    """Extract exact -ss <INT_SEC> contact sheets (zero keyframe PTS drift) for Vision LLM."""
+def build_accurate_sheet(video_path: Path, out_dir: Path, step_sec: int = 15, *, ep_num: int = 0) -> list[Path]:
+    """Extract exact contact sheets bounded to the real video track PTS (never hangs on `-i src -ss t`)."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    dur = probe_duration(video_path)
-    stamps = list(range(min(8, max(0, int(dur)-1)), max(1, int(dur) - 1), step_sec))
-    last = max(0, int(dur)-2)
+    bounds = probe_media_bounds(video_path)
+    dur = float(bounds.get("safe_end_sec") or 0.0) or probe_duration(video_path)
+    if bounds.get("ok") and abs(float(bounds.get("audio_video_gap_sec") or 0.0)) >= 2.0:
+        print(
+            f"[MEDIA_BOUNDS ep{ep_num:02d}] {video_path.name}: format={bounds.get('format_duration', 0):.2f}s "
+            f"video={bounds.get('video_duration', 0):.2f}s last_pts={bounds.get('last_video_pts')} "
+            f"last_kf={bounds.get('last_keyframe_pts')} a_v_gap={bounds.get('audio_video_gap_sec', 0):.2f}s "
+            f"safe_end={dur:.2f}s",
+            flush=True,
+        )
+    stamps = list(range(min(8, max(0, int(dur) - 1)), max(1, int(dur) - 1), step_sec))
+    last = max(0, int(dur) - 1)
     if not stamps or last > stamps[-1]:
         stamps.append(last)
     if len(stamps) > 96:
-        stamps = [stamps[round(i*(len(stamps)-1)/95)] for i in range(96)]
+        stamps = [stamps[round(i * (len(stamps) - 1) / 95)] for i in range(96)]
     tmp = out_dir / "_frames"
     tmp.mkdir(exist_ok=True)
     frames: list[tuple[int, Path]] = []
     for s in stamps:
         p = tmp / f"s_{s:05d}.jpg"
-        if not (p.is_file() and p.stat().st_size > 0):
-            p.unlink(missing_ok=True)
-            # Fast seek first; on MKV/AV1 tail frames where audio > video, ffmpeg can exit 0 without writing!
-            for seek_t, post_seek in ((s, False), (max(0, s - 2), False), (max(0, s - 5), False), (max(0, s - 1), True)):
-                cmd = (
-                    ["ffmpeg", "-y", "-v", "error", "-i", str(video_path), "-ss", str(seek_t), "-frames:v", "1", "-vf", "scale=320:180", "-q:v", "4", str(p)]
-                    if post_seek
-                    else ["ffmpeg", "-y", "-v", "error", "-ss", str(seek_t), "-i", str(video_path), "-frames:v", "1", "-vf", "scale=320:180", "-q:v", "4", str(p)]
-                )
-                subprocess.run(cmd, check=False)
-                if p.is_file() and p.stat().st_size > 0:
-                    break
-                p.unlink(missing_ok=True)
-        if p.is_file() and p.stat().st_size > 0:
-            frames.append((s, p))
-        else:
-            print(f"[SHEET_WARN] Bỏ qua khung hình cuối không đọc được tại {s}s ({video_path.name}).", flush=True)
+        try:
+            res = extract_video_frame(
+                video_path,
+                float(s),
+                p,
+                vf="scale=320:180",
+                quality=4,
+                per_attempt_timeout=10.0,
+                total_timeout=22.0,
+                threads=1,
+                pre_roll_sec=8.0,
+                allow_earlier=True,
+                backoffs=(1.5, 4.0),
+                min_ts=max(0.0, float(s) - 6.0),
+                episode=ep_num,
+                bounds=bounds,
+            )
+            frames.append((s, res["path"]))
+        except FrameExtractError as exc:
+            if s >= max(0, int(dur) - 12):
+                print(f"[SHEET_WARN] Bỏ qua khung hình cuối không đọc được tại {s}s ({video_path.name}): {exc.ffmpeg_stderr[:100]}", flush=True)
+            else:
+                print(f"[SHEET_WARN] Bỏ qua khung hình lỗi tại {s}s ({video_path.name}): {exc.ffmpeg_stderr[:100]}", flush=True)
     if not frames:
-        raise RuntimeError(f"Không trích xuất được khung hình nào từ {video_path.name} (tệp video có thể lỗi giải mã).")
+        raise FrameExtractError(
+            f"Lỗi tách khung hình FFmpeg (tập {ep_num or '?'}, {video_path.name}): không trích xuất được khung hình nào.",
+            source_name=video_path.name,
+            episode=ep_num,
+            bounds=bounds,
+        )
 
     font = ImageFont.load_default()
     sheets: list[Path] = []
@@ -446,7 +467,9 @@ def build_accurate_sheet(video_path: Path, out_dir: Path, step_sec: int = 15) ->
             draw.rectangle([x, y, x + 68, y + 18], fill=(0, 0, 0))
             draw.text((x + 4, y + 3), f"{s}s", font=font, fill=(255, 240, 60))
         sp = out_dir / f"sheet_{g // per_sheet + 1:02d}.jpg"
-        canvas.save(sp, "JPEG", quality=82)
+        tmp_sp = sp.with_suffix(".tmp.jpg")
+        canvas.save(tmp_sp, "JPEG", quality=82)
+        tmp_sp.replace(sp)
         sheets.append(sp)
     return sheets
 
@@ -930,19 +953,47 @@ def generate_episode_storyboard(
     draft_path = work_dir / "storyboard_draft.json"
     is_opening_ep = (ep_num == 1 and not prev_summary)
 
+    def _apply_media_bounds(raw_dur: float, bl_list: list[tuple[float, float]]) -> tuple[float, list[tuple[float, float]], dict[str, Any]]:
+        b = probe_media_bounds(video_path)
+        eff = float(raw_dur or 0.0)
+        safe_end = float(b.get("safe_end_sec") or 0.0)
+        if safe_end > 0.0 and (eff <= 0.0 or safe_end < eff):
+            eff = safe_end
+        gap = float(b.get("audio_video_gap_sec") or 0.0)
+        fmt_d = float(b.get("format_duration") or raw_dur or 0.0)
+        if b.get("ok") and (abs(gap) >= 2.0 or (safe_end > 0.0 and safe_end < fmt_d - 1.0)):
+            print(
+                f"[MEDIA_BOUNDS ep{ep_num:02d}] {video_path.name}: format={fmt_d:.2f}s "
+                f"video={float(b.get('video_duration') or 0.0):.2f}s last_pts={b.get('last_video_pts')} "
+                f"last_kf={b.get('last_keyframe_pts')} a_v_gap={gap:.2f}s safe_end={eff:.2f}s",
+                flush=True,
+            )
+        clamped_bl = [
+            (max(0.0, float(a)), min(eff, float(b_end)))
+            for a, b_end in bl_list
+            if float(a) < eff and float(b_end) > 0.0
+        ]
+        clamped_bl = [(a, b_end) for a, b_end in clamped_bl if b_end > a]
+        return eff, clamped_bl, b
+
     # Fast-path draft recovery: if Step 3 already produced a valid draft & saved context before an outage, finalize immediately!
     if draft_path.is_file() and ctx_path.is_file():
         try:
             ctx_loaded = json.loads(ctx_path.read_text(encoding="utf-8"))
             draft_loaded = json.loads(draft_path.read_text(encoding="utf-8"))
-            dur_ctx = float(ctx_loaded.get("duration") or 0.0)
-            bl_ctx = [(float(a), float(b)) for a, b in (ctx_loaded.get("blackouts") or [])]
-            if dur_ctx > 0 and isinstance(draft_loaded, dict) and len(draft_loaded.get("beats") or []) >= 10:
+            dur_ctx_raw = float(ctx_loaded.get("duration") or 0.0)
+            bl_ctx_raw = [(float(a), float(b)) for a, b in (ctx_loaded.get("blackouts") or [])]
+            if dur_ctx_raw > 0 and isinstance(draft_loaded, dict) and len(draft_loaded.get("beats") or []) >= 10:
+                dur_ctx, bl_ctx, bounds_ctx = _apply_media_bounds(dur_ctx_raw, bl_ctx_raw)
                 cand = _normalize_storyboard(draft_loaded, require_intro=is_opening_ep)
                 _sanitize_storyboard_clips(cand, dur_ctx, blackouts=bl_ctx, require_intro=is_opening_ep)
                 if not validate_storyboard(cand, dur_ctx, bl_ctx, require_intro=is_opening_ep):
                     cand["source_video"] = str(video_path.resolve())
                     cand["source_duration"] = dur_ctx
+                    cand["video_duration"] = float(bounds_ctx.get("video_duration") or dur_ctx)
+                    cand["last_video_pts"] = bounds_ctx.get("last_video_pts")
+                    cand["audio_video_gap_sec"] = float(bounds_ctx.get("audio_video_gap_sec") or 0.0)
+                    cand["safe_end_sec"] = float(bounds_ctx.get("safe_end_sec") or dur_ctx)
                     cand["episode"] = ep_num
                     cand["title"] = anime_title
                     cand["blackouts"] = [list(x) for x in bl_ctx]
@@ -954,11 +1005,12 @@ def generate_episode_storyboard(
         except Exception:
             pass
 
-    dur = probe_duration(video_path)
+    dur_raw = probe_duration(video_path)
     if on_stage:
         on_stage(2)
     subs = extract_or_transcribe(video_path, work_dir / "subs.json", language=language)
-    blackouts = detect_op_ed_blackouts(video_path, dur)
+    blackouts_raw = detect_op_ed_blackouts(video_path, dur_raw)
+    dur, blackouts, bounds = _apply_media_bounds(dur_raw, blackouts_raw)
     bl_str = ", ".join(f"{a:.0f}s..{b:.0f}s" for a, b in blackouts)
 
     seg_info: dict[str, Any] = {}
@@ -985,7 +1037,7 @@ def generate_episode_storyboard(
                 flush=True,
             )
     except Exception:
-        sheets = build_accurate_sheet(video_path, work_dir / "sheets", step_sec=12)
+        sheets = build_accurate_sheet(video_path, work_dir / "sheets", step_sec=12, ep_num=ep_num)
 
     selected_subs = subs
     if len(subs) > 450:
@@ -997,6 +1049,11 @@ def generate_episode_storyboard(
             "anime": anime_title,
             "episode": ep_num,
             "duration": dur,
+            "format_duration": float(bounds.get("format_duration") or dur_raw),
+            "video_duration": float(bounds.get("video_duration") or dur),
+            "last_video_pts": bounds.get("last_video_pts"),
+            "audio_video_gap_sec": float(bounds.get("audio_video_gap_sec") or 0.0),
+            "safe_end_sec": float(bounds.get("safe_end_sec") or dur),
             "blackouts": [list(x) for x in blackouts],
             "is_opening_ep": is_opening_ep,
             "sheet_count": len(sheets),
@@ -1203,6 +1260,10 @@ def generate_episode_storyboard(
         print(f"[SB_HEAL ep{ep_num:02d}] Tự chuẩn hóa & tiếp tục ({len(beats_now)} beat, {words_now} từ): {final_errs[:3]}", flush=True)
     data["source_video"] = str(video_path.resolve())
     data["source_duration"] = dur
+    data["video_duration"] = float(bounds.get("video_duration") or dur)
+    data["last_video_pts"] = bounds.get("last_video_pts")
+    data["audio_video_gap_sec"] = float(bounds.get("audio_video_gap_sec") or 0.0)
+    data["safe_end_sec"] = float(bounds.get("safe_end_sec") or dur)
     data["episode"] = ep_num
     data["title"] = anime_title
     data["blackouts"] = [list(x) for x in blackouts]
@@ -1728,35 +1789,54 @@ def review_narration(sb):
 
 def build_qa_grids(video_mp4: Path, qa_dir: Path, ep_num: int) -> list[Path]:
     qa_dir.mkdir(parents=True, exist_ok=True)
-    dur = probe_duration(video_mp4)
-    stamps = [round(2.0 + (dur - 4.0) * i / 31, 1) for i in range(32)]
+    bounds = probe_media_bounds(video_mp4)
+    dur = float(bounds.get("safe_end_sec") or 0.0) or probe_duration(video_mp4)
+    start_t = min(2.0, max(0.0, dur * 0.05))
+    end_t = max(start_t, dur - min(2.0, dur * 0.05))
+    stamps = [round(start_t + (end_t - start_t) * i / 31, 1) for i in range(32)]
     tmp = qa_dir / f"_tmp_{ep_num:02d}"
     tmp.mkdir(exist_ok=True)
     imgs = []
-    for i, t in enumerate(stamps):
-        p = tmp / f"f_{i:02d}.jpg"
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", str(t), "-i", str(video_mp4), "-frames:v", "1", "-vf", "scale=480:270", "-q:v", "3", str(p)], check=True)
-        imgs.append((t, p))
+    try:
+        for i, t in enumerate(stamps):
+            p = tmp / f"f_{i:02d}.jpg"
+            res = extract_video_frame(
+                video_mp4,
+                float(t),
+                p,
+                vf="scale=480:270",
+                quality=3,
+                per_attempt_timeout=10.0,
+                total_timeout=22.0,
+                threads=1,
+                pre_roll_sec=6.0,
+                allow_earlier=True,
+                min_ts=max(0.0, float(t) - 3.0),
+                episode=ep_num,
+                bounds=bounds,
+            )
+            imgs.append((t, res["path"]))
 
-    font = ImageFont.load_default()
-    out_grids: list[Path] = []
-    for g in range(2):
-        canvas = Image.new("RGB", (4 * 480, 4 * 292), (10, 10, 14))
-        draw = ImageDraw.Draw(canvas)
-        for j, (t, p) in enumerate(imgs[g * 16 : (g + 1) * 16]):
-            x, y = (j % 4) * 480, (j // 4) * 292
-            with Image.open(p) as frame:
-                canvas.paste(frame.convert("RGB"), (x, y + 22))
-            mm, ss = divmod(int(t), 60)
-            draw.rectangle([x, y, x + 76, y + 20], fill=(0, 0, 0))
-            draw.text((x + 6, y + 4), f"{mm:02d}:{ss:02d}", font=font, fill=(255, 235, 60))
-        gp = qa_dir / f"qa_ep{ep_num:02d}_part{g+1}.jpg"
-        canvas.save(gp, "JPEG", quality=86)
-        out_grids.append(gp)
-    for _, p in imgs:
-        p.unlink(missing_ok=True)
-    tmp.rmdir()
-    return out_grids
+        font = ImageFont.load_default()
+        out_grids: list[Path] = []
+        for g in range(2):
+            canvas = Image.new("RGB", (4 * 480, 4 * 292), (10, 10, 14))
+            draw = ImageDraw.Draw(canvas)
+            for j, (t, p) in enumerate(imgs[g * 16 : (g + 1) * 16]):
+                x, y = (j % 4) * 480, (j // 4) * 292
+                with Image.open(p) as frame:
+                    canvas.paste(frame.convert("RGB"), (x, y + 22))
+                mm, ss = divmod(int(t), 60)
+                draw.rectangle([x, y, x + 76, y + 20], fill=(0, 0, 0))
+                draw.text((x + 6, y + 4), f"{mm:02d}:{ss:02d}", font=font, fill=(255, 235, 60))
+            gp = qa_dir / f"qa_ep{ep_num:02d}_part{g+1}.jpg"
+            tmp_gp = gp.with_suffix(".tmp.jpg")
+            canvas.save(tmp_gp, "JPEG", quality=86)
+            tmp_gp.replace(gp)
+            out_grids.append(gp)
+        return out_grids
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def ai_vision_qa(router: FreeLLMRouter, grids: list[Path], ep_num: int) -> dict[str, Any]:
@@ -2810,14 +2890,23 @@ def assemble_all_in_one(
 
     # Clean fallback if thumbnail_studio couldn't run (full clean 16:9 frame)
     if not thumb_manifest or not thumb_jpg.exists() or thumb_jpg.stat().st_size < 10_000:
-        d1 = probe_duration(ep_paths[0] if ep_paths[0].is_file() else aio_mp4)
         src_for_thumb = ep_paths[0] if ep_paths[0].is_file() else aio_mp4
-        run([
-            "ffmpeg", "-y", "-v", "error", "-ss", str(round(min(12.0, d1 * 0.45), 1)),
-            "-i", str(src_for_thumb), "-frames:v", "1",
-            "-vf", "scale=1280:720:force_original_aspect_ratio=increase:flags=lanczos,crop=1280:720",
-            "-q:v", "2", str(thumb_jpg),
-        ], timeout=30)
+        tb_bounds = probe_media_bounds(src_for_thumb)
+        d1 = float(tb_bounds.get("safe_end_sec") or 0.0) or probe_duration(src_for_thumb)
+        extract_video_frame(
+            src_for_thumb,
+            round(min(12.0, d1 * 0.45), 1),
+            thumb_jpg,
+            vf="scale=1280:720:force_original_aspect_ratio=increase:flags=lanczos,crop=1280:720",
+            quality=2,
+            per_attempt_timeout=12.0,
+            total_timeout=28.0,
+            threads=1,
+            pre_roll_sec=8.0,
+            allow_earlier=True,
+            min_bytes=10_000,
+            bounds=tb_bounds,
+        )
 
     return {
         "video": str(aio_mp4),
@@ -3095,11 +3184,34 @@ def _yt_upload_raw(
 
 
 def humanize_error_vi(raw_err: str, step_name: str = "") -> str:
-    """Convert raw technical exception text into a precise plain-Vietnamese explanation (separating 401/403/404/429/503/JSON)."""
+    """Convert raw technical exception text into a precise plain-Vietnamese explanation (separating FFmpeg frame errors, 401/403/404/429/503/JSON)."""
     s = str(raw_err or "")
     low = s.lower()
     low_clean = low.replace("private copyright pre-check", "")
     where = f" ở bước {step_name}" if step_name else ""
+    is_frame_err = (
+        any(k in low_clean for k in (
+            "frameextracterror", "lỗi tách khung hình",
+            "không trích xuất được khung hình", "trích xuất được khung hình",
+        ))
+        or ("ffmpeg" in low_clean and any(k in low_clean for k in ("frame_", "scene_evidence", "frames:v", "_frames/")))
+    )
+    if is_frame_err:
+        ep_m = re.search(r"(?:ep|tập\s*)0*(\d+)", s, re.I)
+        ts_str = ""
+        mc_m = re.search(r"mốc\s*([0-9]+(?:\.[0-9]+)?)s", s, re.I)
+        fr_m = re.search(r"frame_(\d{4,})\.jpg", s, re.I)
+        ss_m = re.search(r"-ss['\",\s]+([0-9]+(?:\.[0-9]+)?)", s)
+        if mc_m:
+            ts_str = f"{float(mc_m.group(1)):.2f}s"
+        elif fr_m:
+            ts_str = f"{int(fr_m.group(1)) / 1000.0:.2f}s"
+        elif ss_m:
+            ts_str = f"{float(ss_m.group(1)):.2f}s"
+        meta = ", ".join(p for p in (f"tập {int(ep_m.group(1))}" if ep_m else "", f"mốc {ts_str}" if ts_str else "") if p)
+        is_to = any(k in low_clean for k in ("timed out", "timeout", "quá thời gian"))
+        reason = "FFmpeg quá thời gian khi tách khung hình" if is_to else "FFmpeg không tách được khung hình"
+        return f"Đã dừng{where}: {reason}{f' ({meta})' if meta else ''} — không phải lỗi mạng hay Gemini. Đã giữ tiến độ; kiểm tra khung hình cuối tập."
     if "uploaduncertainerror" in low or "không đăng lần 2" in low or "tránh đăng trùng" in low:
         return "Mất phản hồi lúc đăng YouTube và chưa đối soát được — đã giữ MP4 cứu hộ, không tự đăng lại để tránh trùng."
     if "ghép lời với hình" in low or "thiếu hình khớp" in low:

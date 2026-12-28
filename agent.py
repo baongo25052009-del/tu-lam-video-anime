@@ -2760,7 +2760,31 @@ def cmd_auto(args: argparse.Namespace) -> None:
         friendly = humanize_error_vi(raw_err, step_nm)
         if rep.state.get("rescue_staged_local"):
             friendly += " (Video Full HD 1080p đã được giữ lại cục bộ để đóng gói cứu hộ.)"
-        rep.update(friendly, status="error", phase="error", error=friendly, error_summary=friendly, error_detail=raw_err)
+        extra_err: dict[str, Any] = {}
+        try:
+            from video_profile import FrameExtractError as _FEE
+            from self_heal import classify_error as _clf_err
+            if isinstance(exc, _FEE):
+                extra_err = {
+                    "error_class": "frame_extract",
+                    "failed_ep": int(exc.episode or 0) or None,
+                    "failed_timestamp": round(float(exc.timestamp), 3) if exc.timestamp is not None else None,
+                    "failed_source": _redact_public(str(exc.source_name or "")),
+                    "ffmpeg_stderr": _redact_public(str(exc.ffmpeg_stderr or "")[:400]),
+                }
+            elif _clf_err(raw_err).get("code") == "frame_extract":
+                extra_err["error_class"] = "frame_extract"
+                ep_m = re.search(r"(?:ep|tập\s*)0*(\d+)", raw_err, re.I)
+                if ep_m:
+                    extra_err["failed_ep"] = int(ep_m.group(1))
+                ts_m = re.search(r"-ss['\",\s]+([0-9]+(?:\.[0-9]+)?)", raw_err)
+                if not ts_m:
+                    ts_m = re.search(r"mốc\s*([0-9]+(?:\.[0-9]+)?)s", raw_err)
+                if ts_m:
+                    extra_err["failed_timestamp"] = round(float(ts_m.group(1)), 3)
+        except Exception:
+            pass
+        rep.update(friendly, status="error", phase="error", error=friendly, error_summary=friendly, error_detail=raw_err, **extra_err)
         raise
     finally:
         lease_hb_stop.set()

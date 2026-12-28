@@ -20,6 +20,8 @@ from typing import Any
 
 from PIL import Image, ImageFilter, ImageStat
 
+from video_profile import FrameExtractError, extract_video_frame, probe_media_bounds
+
 try:
     import numpy as _np
 except Exception:
@@ -316,19 +318,33 @@ def audit_visual_frames(
     # 2. Sample 8 frames for bottom-strip hardsub heuristic
     hardsub_scores: list[dict[str, Any]] = []
     if dur >= 2.0 and shutil.which("ffmpeg"):
-        stamps = [round(dur * (i + 0.5) / 8, 2) for i in range(8)]
+        bounds = probe_media_bounds(video_mp4)
+        eff_dur = float(bounds.get("safe_end_sec") or 0.0) or dur
+        stamps = [round(eff_dur * (i + 0.5) / 8, 2) for i in range(8)]
         import tempfile
         with tempfile.TemporaryDirectory(prefix="akame-vqa-") as td:
             for idx, ts in enumerate(stamps):
                 fp = Path(td) / f"f_{idx}.jpg"
-                rr = _run_cmd([
-                    "ffmpeg", "-nostdin", "-y", "-v", "error", "-ss", str(ts),
-                    "-i", str(video_mp4), "-frames:v", "1", "-vf", "scale=640:360", str(fp),
-                ], timeout=25)
-                if rr.returncode == 0 and fp.is_file():
+                try:
+                    extract_video_frame(
+                        video_mp4,
+                        ts,
+                        fp,
+                        vf="scale=640:360",
+                        quality=3,
+                        per_attempt_timeout=10.0,
+                        total_timeout=22.0,
+                        threads=1,
+                        pre_roll_sec=6.0,
+                        allow_earlier=True,
+                        min_ts=max(0.0, ts - 1.5),
+                        bounds=bounds,
+                    )
                     with Image.open(fp) as im:
                         sc = _bottom_strip_edge_score(im)
                         hardsub_scores.append({"ts": ts, "score": sc})
+                except FrameExtractError:
+                    continue
     high_sub_frames = [x for x in hardsub_scores if x["score"] >= 58.0]
     metrics["hardsub_probe"] = hardsub_scores
     if len(high_sub_frames) >= 4:

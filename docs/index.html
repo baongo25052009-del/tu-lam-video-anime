@@ -2270,6 +2270,27 @@
       const s = String(rawErr || "");
       const low = s.toLowerCase();
       const where = stepName ? ` ở bước ${stepName}` : "";
+      const isFrameErr = (
+        low.includes("frameextracterror")
+        || low.includes("lỗi tách khung hình")
+        || low.includes("không trích xuất được khung hình")
+        || low.includes("trích xuất được khung hình")
+        || (low.includes("ffmpeg") && (low.includes("frame_") || low.includes("scene_evidence") || low.includes("frames:v") || low.includes("_frames/")))
+      );
+      if (isFrameErr) {
+        const epM = s.match(/(?:ep|tập\s*)0*(\d+)/i);
+        let tsStr = "";
+        const ssM = s.match(/-ss['",\s]+([0-9]+(?:\.[0-9]+)?)/);
+        const frM = s.match(/frame_(\d{4,})\.jpg/i);
+        const mcM = s.match(/mốc\s*([0-9]+(?:\.[0-9]+)?)s/i);
+        if (mcM) tsStr = `${Number(mcM[1]).toFixed(2)}s`;
+        else if (frM) tsStr = `${(Number(frM[1]) / 1000).toFixed(2)}s`;
+        else if (ssM) tsStr = `${Number(ssM[1]).toFixed(2)}s`;
+        const meta = [epM ? `tập ${Number(epM[1])}` : "", tsStr ? `mốc ${tsStr}` : ""].filter(Boolean).join(", ");
+        const isTo = low.includes("timed out") || low.includes("timeout") || low.includes("quá thời gian");
+        const reason = isTo ? "FFmpeg quá thời gian khi tách khung hình" : "FFmpeg không tách được khung hình";
+        return `Đã dừng${where}: ${reason}${meta ? ` (${meta})` : ""} — không phải lỗi mạng hay Gemini. Đã giữ tiến độ; kiểm tra khung hình cuối tập.`;
+      }
       if (low.includes("auth_401") || low.includes("auth_error") || low.includes("http 401") || low.includes("401 unauthorized") || low.includes("api_key_invalid") || low.includes("unauthenticated") || low.includes("xác thực khóa ai")) {
         return `Lỗi xác thực khóa AI (HTTP 401)${where} — không chờ đến chiều; cần kiểm tra hoặc thay GEMINI_API_KEY trong GitHub Secrets.`;
       }
@@ -3175,9 +3196,13 @@
           $(`p${n}MachineNote`).classList.add("hidden");
         }
 
+        const isFrameExtractErr = liveSt.error_class === "frame_extract"
+          || /frameextracterror|lỗi tách khung hình|trích xuất được khung hình/i.test(rawErr)
+          || (/ffmpeg/i.test(rawErr) && /frame_|scene_evidence|frames:v|_frames\//i.test(rawErr));
         $(`p${n}Sub`).textContent = isErr && oldMuxError
           ? "Bản cũ ghép thiếu hoặc thừa khung hình. Đã cập nhật cách ghép. Hãy kiểm tra nguồn rồi dựng lại."
           : isErr && muxError ? rawErr
+          : isErr && isFrameExtractErr ? humanizeErrorVi(rawErr, curName)
           : isErr && /ghép lời với hình|thiếu hình khớp/i.test(rawErr)
           ? "Thiếu cảnh khớp với lời đọc. Kiểm tra nguồn rồi chạy lại để máy chọn lại cảnh."
           : (isAuthBlock && effLlmSt !== llmStCode) ? humanizeErrorVi(rawErr, curName)

@@ -25,6 +25,8 @@ from typing import Any
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
 
+from video_profile import FrameExtractError, extract_video_frame, probe_media_bounds
+
 # Empirical benchmark measured directly on local Linux CPU VM (2 vCPU, 8 GB RAM, onnxruntime 1.32.0):
 # Model: HuggingFaceTB/SmolVLM-256M-Instruct (vision_encoder_q4 + embed_tokens_int8 + decoder_model_merged_q4 = 174 MB)
 # Result: RAM/speed pass (501 MB RSS, 2.52s/image, 26.3 tok/s), BUT quality FAILED Vietnamese JSON & person/action recognition
@@ -251,13 +253,27 @@ def build_compact_sheets(
     else:
         scene_cuts = detect_scene_cuts(video_path, duration) if (enable_scene_cuts and duration >= 30.0) else []
 
+    bounds = probe_media_bounds(video_path)
+    safe_end = float(bounds.get("safe_end_sec") or 0.0)
+    eff_dur = min(float(duration), safe_end) if (safe_end > 0.0 and safe_end < float(duration)) else float(duration)
+    if eff_dur <= 0.0:
+        eff_dur = float(duration)
+    if bounds.get("ok") and abs(float(bounds.get("audio_video_gap_sec") or 0.0)) >= 2.0:
+        print(
+            f"[MEDIA_BOUNDS ep{ep_num:02d}] {video_path.name}: format={float(bounds.get('format_duration') or duration):.2f}s "
+            f"video={float(bounds.get('video_duration') or 0.0):.2f}s last_pts={bounds.get('last_video_pts')} "
+            f"last_kf={bounds.get('last_keyframe_pts')} a_v_gap={float(bounds.get('audio_video_gap_sec') or 0.0):.2f}s "
+            f"safe_end={eff_dur:.2f}s",
+            flush=True,
+        )
+
     if cached_meta and isinstance(cached_meta.get("kept_timestamps"), list) and cached_meta["kept_timestamps"]:
-        stamps = [int(x) for x in cached_meta["kept_timestamps"] if 0 <= int(x) < max(1, int(duration))]
+        stamps = [int(x) for x in cached_meta["kept_timestamps"] if 0 <= int(x) <= max(0, int(eff_dur) - 1)]
         need_prune = False
     else:
         need_prune = True
-        base_stamps = list(range(min(8, max(0, int(duration) - 1)), max(1, int(duration) - 1), max(6, int(step_sec))))
-        last_s = max(0, int(duration) - 2)
+        base_stamps = list(range(min(8, max(0, int(eff_dur) - 1)), max(1, int(eff_dur) - 1), max(6, int(step_sec))))
+        last_s = max(0, int(eff_dur) - 2)
         if not base_stamps or last_s > base_stamps[-1]:
             base_stamps.append(last_s)
         snapped: list[int] = []
@@ -282,16 +298,37 @@ def build_compact_sheets(
     frames: list[tuple[int, Path]] = []
     for s in stamps:
         p = tmp / f"s_{s:05d}.jpg"
-        if not p.is_file():
-            subprocess.run(
-                [
-                    "ffmpeg", "-nostdin", "-y", "-v", "error",
-                    "-ss", str(s), "-i", str(video_path),
-                    "-frames:v", "1", "-vf", "scale=320:180", "-q:v", "5", str(p),
-                ],
-                check=True,
+        try:
+            res = extract_video_frame(
+                video_path,
+                float(s),
+                p,
+                vf="scale=320:180",
+                quality=5,
+                per_attempt_timeout=10.0,
+                total_timeout=22.0,
+                threads=1,
+                pre_roll_sec=8.0,
+                allow_earlier=True,
+                backoffs=(1.5, 4.0),
+                min_ts=max(0.0, float(s) - 6.0),
+                episode=ep_num,
+                bounds=bounds,
             )
-        frames.append((s, p))
+            frames.append((s, res["path"]))
+        except FrameExtractError as exc:
+            print(
+                f"[LOCAL_VISION_WARN ep{ep_num:02d}] Bỏ qua khung {s}s ({video_path.name}): "
+                f"{exc.ffmpeg_stderr[:100]}",
+                flush=True,
+            )
+    if not frames:
+        raise FrameExtractError(
+            f"Lỗi tách khung hình FFmpeg (tập {ep_num}, {video_path.name}): không trích xuất được khung hình nào cho local_vision.",
+            source_name=video_path.name,
+            episode=ep_num,
+            bounds=bounds,
+        )
 
     dropped_dups = 0
     if need_prune and len(frames) > 8:

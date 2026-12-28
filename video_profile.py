@@ -8,7 +8,12 @@ checkpoint_utils.py, agent.py, web_app.py, and all tests.
 from __future__ import annotations
 
 import json
+import os
+import re
 import subprocess
+import tempfile
+import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -297,3 +302,426 @@ def transcode_to_canonical_1080p(
     except Exception as exc:
         tmp_out.unlink(missing_ok=True)
         return {"ok": False, "reason": f"Lỗi chuyển đổi 1080p: {str(exc)[:160]}"}
+
+
+class FrameExtractError(RuntimeError):
+    """Structured error raised when FFmpeg cannot extract a valid frame (distinct from network/Gemini errors)."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        source_name: str = "",
+        timestamp: float = 0.0,
+        episode: int = 0,
+        ffmpeg_stderr: str = "",
+        attempts: int = 0,
+        is_timeout: bool = False,
+        is_eof: bool = False,
+        bounds: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.source_name = source_name
+        self.timestamp = float(timestamp)
+        self.episode = int(episode or 0)
+        self.ffmpeg_stderr = (ffmpeg_stderr or "")[:400]
+        self.attempts = int(attempts)
+        self.is_timeout = bool(is_timeout)
+        self.is_eof = bool(is_eof)
+        self.bounds = dict(bounds) if isinstance(bounds, dict) else {}
+
+
+_MEDIA_BOUNDS_LOCK = threading.Lock()
+_MEDIA_BOUNDS_CACHE: dict[tuple[str, int, int], dict[str, Any]] = {}
+_DEST_LOCKS_GUARD = threading.Lock()
+_DEST_LOCKS: dict[str, threading.Lock] = {}
+
+
+def _get_dest_lock(path: Path) -> threading.Lock:
+    key = str(path.resolve())
+    with _DEST_LOCKS_GUARD:
+        lk = _DEST_LOCKS.get(key)
+        if lk is None:
+            lk = threading.Lock()
+            _DEST_LOCKS[key] = lk
+        return lk
+
+
+def _parse_tag_duration(raw: Any) -> float:
+    txt = str(raw or "").strip()
+    if not txt or txt.upper() == "N/A":
+        return 0.0
+    m = re.match(r"^(\d+):(\d+):(\d+(?:\.\d+)?)$", txt)
+    if m:
+        return int(m.group(1)) * 3600.0 + int(m.group(2)) * 60.0 + float(m.group(3))
+    try:
+        val = float(txt)
+        return val if val > 0.0 else 0.0
+    except ValueError:
+        return 0.0
+
+
+def probe_media_bounds(
+    video_path: Path,
+    *,
+    timeout: int = 20,
+    probe_tail: bool = True,
+    use_cache: bool = True,
+) -> dict[str, Any]:
+    """Probe container, video track, audio track, last video PTS, and last keyframe without full-file decode."""
+    p = Path(video_path)
+    if not p.is_file():
+        return {"ok": False, "source_name": p.name, "reason": f"Không tìm thấy tệp nguồn: {p.name}"}
+    try:
+        st = p.stat()
+        cache_key = (str(p.resolve()), int(st.st_size), int(st.st_mtime_ns))
+    except OSError as exc:
+        return {"ok": False, "source_name": p.name, "reason": str(exc)[:160]}
+
+    if use_cache:
+        with _MEDIA_BOUNDS_LOCK:
+            hit = _MEDIA_BOUNDS_CACHE.get(cache_key)
+            if hit is not None:
+                return dict(hit)
+
+    info: dict[str, Any] = {
+        "ok": False,
+        "source_name": p.name,
+        "format_duration": 0.0,
+        "video_duration": 0.0,
+        "video_tag_duration": 0.0,
+        "audio_duration": 0.0,
+        "video_start_time": 0.0,
+        "audio_start_time": 0.0,
+        "audio_video_gap_sec": 0.0,
+        "fps": 0.0,
+        "video_codec": "",
+        "last_video_pts": None,
+        "last_video_end_pts": None,
+        "last_keyframe_pts": None,
+        "safe_end_sec": 0.0,
+        "reason": "",
+    }
+    try:
+        pr = subprocess.run(
+            [
+                "ffprobe", "-v", "error", "-print_format", "json",
+                "-show_entries",
+                "format=duration,start_time:stream=index,codec_type,codec_name,start_time,duration,r_frame_rate,avg_frame_rate:stream_tags=DURATION",
+                str(p),
+            ],
+            capture_output=True, text=True, check=False, timeout=timeout,
+        )
+    except subprocess.TimeoutExpired:
+        info["reason"] = f"ffprobe quá thời gian ({timeout}s)"
+        return info
+    except Exception as exc:
+        info["reason"] = f"ffprobe lỗi: {str(exc)[:140]}"
+        return info
+
+    if pr.returncode != 0 or not (pr.stdout or "").strip():
+        info["reason"] = f"ffprobe rc={pr.returncode}: {(pr.stderr or '').strip()[:160]}"
+        return info
+    try:
+        meta = json.loads(pr.stdout)
+    except Exception:
+        info["reason"] = "ffprobe trả JSON không hợp lệ"
+        return info
+
+    fmt = meta.get("format") or {}
+    streams = meta.get("streams") or []
+    v = next((s for s in streams if s.get("codec_type") == "video"), None)
+    a = next((s for s in streams if s.get("codec_type") == "audio"), None)
+    if not v:
+        info["reason"] = "Không tìm thấy luồng hình (video stream)"
+        return info
+
+    fmt_dur = _parse_tag_duration(fmt.get("duration"))
+    v_stream_dur = _parse_tag_duration(v.get("duration"))
+    v_tag_dur = _parse_tag_duration((v.get("tags") or {}).get("DURATION"))
+    v_dur = v_stream_dur or v_tag_dur or 0.0
+    a_dur = _parse_tag_duration(a.get("duration")) or _parse_tag_duration((a.get("tags") or {}).get("DURATION")) if a else 0.0
+    v_start = _parse_tag_duration(v.get("start_time")) if not str(v.get("start_time") or "").startswith("-") else float(v.get("start_time") or 0.0)
+    a_start = 0.0
+    if a and a.get("start_time") not in (None, "", "N/A"):
+        try:
+            a_start = float(a["start_time"])
+        except ValueError:
+            a_start = 0.0
+    fps = _parse_fps(v.get("avg_frame_rate") or v.get("r_frame_rate") or "")
+
+    info.update({
+        "ok": True,
+        "format_duration": round(fmt_dur, 3),
+        "video_duration": round(v_dur, 3),
+        "video_tag_duration": round(v_tag_dur, 3),
+        "audio_duration": round(a_dur, 3),
+        "video_start_time": round(v_start, 3),
+        "audio_start_time": round(a_start, 3),
+        "fps": round(fps, 3),
+        "video_codec": str(v.get("codec_name") or "").lower(),
+    })
+
+    if probe_tail and (v_dur > 0.0 or fmt_dur > 0.0):
+        est_end = v_dur if v_dur > 0.0 else fmt_dur
+        spans = (35.0, 110.0) if est_end > 45.0 else (est_end + 5.0,)
+        for back in spans:
+            start_at = max(0.0, est_end - back)
+            try:
+                rp = subprocess.run(
+                    [
+                        "ffprobe", "-v", "error", "-select_streams", "v:0",
+                        "-read_intervals", f"{start_at:.3f}%",
+                        "-show_entries", "packet=pts_time,duration_time,flags",
+                        "-of", "csv=p=0", str(p),
+                    ],
+                    capture_output=True, text=True, check=False, timeout=min(15, timeout),
+                )
+            except Exception:
+                continue
+            last_pts: float | None = None
+            last_end: float | None = None
+            last_kf: float | None = None
+            for ln in (rp.stdout or "").splitlines():
+                parts = ln.strip().split(",")
+                if not parts or not parts[0] or parts[0].upper() == "N/A":
+                    continue
+                try:
+                    pts = float(parts[0])
+                except ValueError:
+                    continue
+                dur_p = 0.0
+                if len(parts) > 1 and parts[1] and parts[1].upper() != "N/A":
+                    try:
+                        dur_p = max(0.0, float(parts[1]))
+                    except ValueError:
+                        dur_p = 0.0
+                flags = parts[2] if len(parts) > 2 else ""
+                if last_pts is None or pts > last_pts:
+                    last_pts = pts
+                    last_end = pts + dur_p
+                if "K" in flags and (last_kf is None or pts > last_kf):
+                    last_kf = pts
+            if last_pts is not None:
+                info["last_video_pts"] = round(last_pts, 3)
+                info["last_video_end_pts"] = round(last_end if last_end is not None else last_pts, 3)
+                if last_kf is not None:
+                    info["last_keyframe_pts"] = round(last_kf, 3)
+                break
+
+    eff_v = float(info["last_video_end_pts"] or info["last_video_pts"] or v_dur or fmt_dur or 0.0)
+    if eff_v > 0.0 and v_dur <= 0.0:
+        info["video_duration"] = round(eff_v, 3)
+    if a_dur > 0.0 and eff_v > 0.0:
+        info["audio_video_gap_sec"] = round((a_dur + a_start) - eff_v, 3)
+    elif fmt_dur > 0.0 and eff_v > 0.0:
+        info["audio_video_gap_sec"] = round(fmt_dur - eff_v, 3)
+
+    if info["last_video_pts"] is not None:
+        pad_tail = max(0.08, (2.0 / fps) if fps > 1.0 else 0.08)
+        info["safe_end_sec"] = round(max(0.0, float(info["last_video_pts"]) - pad_tail), 3)
+    elif v_dur > 0.0:
+        info["safe_end_sec"] = round(max(0.0, v_dur - 0.5), 3)
+    elif fmt_dur > 0.0:
+        info["safe_end_sec"] = round(max(0.0, fmt_dur - 0.5), 3)
+
+    if use_cache:
+        with _MEDIA_BOUNDS_LOCK:
+            _MEDIA_BOUNDS_CACHE[cache_key] = dict(info)
+    return info
+
+
+def is_valid_image_file(path: Path, *, min_bytes: int = 128) -> bool:
+    """Verify an image file exists, meets minimum size, and fully decodes with non-zero dimensions."""
+    p = Path(path)
+    try:
+        if not p.is_file() or p.stat().st_size < int(min_bytes):
+            return False
+        from PIL import Image
+
+        with Image.open(p) as im:
+            im.load()
+            w, h = im.size
+            return w > 0 and h > 0
+    except Exception:
+        return False
+
+
+def extract_video_frame(
+    source: Path,
+    target_sec: float,
+    out_path: Path,
+    *,
+    vf: str = "scale=224:126:force_original_aspect_ratio=decrease,pad=224:126:(ow-iw)/2:(oh-ih)/2",
+    quality: int | None = None,
+    per_attempt_timeout: float = 12.0,
+    total_timeout: float = 30.0,
+    threads: int = 1,
+    pre_roll_sec: float = 8.0,
+    allow_earlier: bool = True,
+    backoffs: tuple[float, ...] = (0.5, 1.5),
+    min_ts: float = 0.0,
+    min_bytes: int = 128,
+    episode: int = 0,
+    bounds: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Safely extract one verified JPEG frame using bounded combined seek (NEVER bare `-i src -ss t`).
+
+    Protections:
+      - Never decodes from 00:00:00 (uses `-ss <pre> -i <src> -ss <delta>` bounded pre-roll).
+      - Catches `subprocess.TimeoutExpired` per attempt and enforces `total_timeout`.
+      - Writes to a unique temp file per thread/call, validates JPEG decode, then atomically replaces `out_path`.
+      - Serializes concurrent writes to the same destination path.
+      - Raises structured `FrameExtractError` on unrecoverable failure.
+    """
+    src = Path(source)
+    dst = Path(out_path)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    req_t = max(0.0, float(target_sec))
+    floor_t = max(0.0, float(min_ts))
+    last_pts = bounds.get("last_video_pts") if isinstance(bounds, dict) else None
+    safe_end = float(bounds.get("safe_end_sec") or 0.0) if isinstance(bounds, dict) else 0.0
+    last_kf = bounds.get("last_keyframe_pts") if isinstance(bounds, dict) else None
+
+    if is_valid_image_file(dst, min_bytes=min_bytes):
+        return {"ok": True, "path": dst, "used_ts": req_t, "cached": True, "attempts": 0}
+
+    with _get_dest_lock(dst):
+        if is_valid_image_file(dst, min_bytes=min_bytes):
+            return {"ok": True, "path": dst, "used_ts": req_t, "cached": True, "attempts": 0}
+        if dst.exists():
+            dst.unlink(missing_ok=True)
+
+        # Build bounded seek plan: (target_for_frame, pre_roll_sec).
+        # pre_roll_sec == 0 => fast keyframe seek (`-ss t -i src`);
+        # pre_roll_sec > 0  => bounded accurate combined seek (`-ss (t-pre) -i src -ss pre`).
+        plan: list[tuple[float, float]] = []
+        seen_plan: set[tuple[int, int]] = set()
+
+        def _add(ts: float, pre: float) -> None:
+            ct = max(floor_t, float(ts))
+            if last_pts is not None and ct > float(last_pts) + 0.02 and not allow_earlier:
+                return
+            cp = max(0.0, min(float(pre), ct))
+            key = (round(ct * 1000), round(cp * 1000))
+            if key not in seen_plan:
+                seen_plan.add(key)
+                plan.append((ct, cp))
+
+        past_video_eof = last_pts is not None and req_t > float(last_pts) + 0.02
+        if not past_video_eof:
+            # 1) Fast keyframe-near seek, 2) Accurate combined seek within GOP window
+            _add(req_t, 0.0)
+            _add(req_t, max(2.0, float(pre_roll_sec)))
+        elif allow_earlier:
+            # Target already past last video PTS — jump straight to safe tail within current floor!
+            if safe_end >= floor_t and safe_end > 0.0:
+                _add(safe_end, 0.0)
+                _add(safe_end, max(2.0, float(pre_roll_sec)))
+            if last_kf is not None and float(last_kf) >= floor_t:
+                _add(float(last_kf), 0.0)
+
+        if allow_earlier:
+            for d in backoffs:
+                bt = max(floor_t, req_t - float(d))
+                if last_pts is not None and bt > float(last_pts):
+                    continue
+                _add(bt, 0.0)
+            if not past_video_eof:
+                _add(req_t, max(12.0, float(pre_roll_sec) * 2.0))
+                if safe_end >= floor_t and safe_end > 0.0 and req_t > safe_end:
+                    _add(safe_end, max(2.0, float(pre_roll_sec)))
+
+        deadline = time.monotonic() + max(2.0, float(total_timeout))
+        attempts = 0
+        any_timeout = False
+        last_err = ""
+        tid = threading.get_ident()
+        pid = os.getpid()
+
+        for cand_t, pre_s in plan:
+            remaining = deadline - time.monotonic()
+            if remaining < 1.0:
+                any_timeout = True
+                last_err = last_err or f"hết tổng thời gian {total_timeout:.0f}s"
+                break
+            att_timeout = min(max(1.5, float(per_attempt_timeout)), remaining)
+            pre_seek = max(0.0, cand_t - pre_s)
+            post_seek = cand_t - pre_seek
+            fd, tmp_name = tempfile.mkstemp(
+                prefix=f".{dst.stem}.{pid}.{tid}.",
+                suffix=".tmp.jpg",
+                dir=str(dst.parent),
+            )
+            os.close(fd)
+            tmp_path = Path(tmp_name)
+            try:
+                cmd = ["ffmpeg", "-nostdin", "-y", "-loglevel", "error"]
+                if threads and threads > 0:
+                    cmd += ["-threads", str(int(threads))]
+                cmd += ["-ss", f"{pre_seek:.3f}", "-i", str(src)]
+                if post_seek > 0.001:
+                    cmd += ["-ss", f"{post_seek:.3f}"]
+                cmd += ["-map", "0:v:0", "-an", "-sn", "-frames:v", "1"]
+                if vf:
+                    cmd += ["-vf", vf]
+                if quality is not None:
+                    cmd += ["-q:v", str(int(quality))]
+                if threads and threads > 0:
+                    cmd += ["-threads", str(int(threads))]
+                cmd += [str(tmp_path)]
+
+                attempts += 1
+                proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=att_timeout)
+                if proc.returncode == 0 and is_valid_image_file(tmp_path, min_bytes=min_bytes):
+                    os.replace(tmp_path, dst)
+                    return {
+                        "ok": True,
+                        "path": dst,
+                        "used_ts": round(cand_t, 3),
+                        "cached": False,
+                        "attempts": attempts,
+                        "clamped_eof": past_video_eof,
+                    }
+                stderr_snip = (proc.stderr or "").strip()
+                if stderr_snip:
+                    last_err = stderr_snip[:240]
+                elif proc.returncode != 0:
+                    last_err = f"ffmpeg rc={proc.returncode}"
+                else:
+                    last_err = "ffmpeg không xuất được khung hình hợp lệ (0 byte hoặc JPG hỏng/thiếu frame)"
+            except subprocess.TimeoutExpired:
+                any_timeout = True
+                last_err = f"ffmpeg quá thời gian {att_timeout:.1f}s tại mốc {cand_t:.2f}s (seek {pre_seek:.2f}s + {post_seek:.2f}s)"
+            except OSError as exc:
+                last_err = f"lỗi gọi ffmpeg: {str(exc)[:180]}"
+            finally:
+                tmp_path.unlink(missing_ok=True)
+
+        ep_lbl = f"tập {episode}, " if episode else ""
+        is_eof = past_video_eof or ("0 byte" in last_err and last_pts is not None and req_t >= float(last_pts) - 2.0)
+        bounds_note = ""
+        if isinstance(bounds, dict) and bounds.get("ok"):
+            bounds_note = (
+                f" [video={bounds.get('video_duration', 0):.2f}s, "
+                f"last_pts={bounds.get('last_video_pts')}, "
+                f"format={bounds.get('format_duration', 0):.2f}s, "
+                f"a_v_gap={bounds.get('audio_video_gap_sec', 0):.2f}s]"
+            )
+        reason = last_err or "không có hình tại mốc yêu cầu"
+        msg = (
+            f"Lỗi tách khung hình FFmpeg ({ep_lbl}mốc {req_t:.2f}s, {src.name}): {reason}"
+            f"{bounds_note}"
+        )
+        raise FrameExtractError(
+            msg,
+            source_name=src.name,
+            timestamp=req_t,
+            episode=episode,
+            ffmpeg_stderr=last_err,
+            attempts=attempts,
+            is_timeout=any_timeout,
+            is_eof=is_eof,
+            bounds=bounds,
+        )
+

@@ -76,15 +76,18 @@ MIXED_HISTORY = [
     },
 ]
 
+_NOW_UTC = time.time()
+_CREATED_ISO = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(_NOW_UTC - 3600))
+_EXPIRES_ISO = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(_NOW_UTC + 7 * 86400))
 ARTIFACTS_MOCK = [
     {
         "id": 9001, "name": "akame-preview-50770445027", "size_in_bytes": 52_000_000,
-        "expired": False, "created_at": "2026-12-21T08:00:00Z", "expires_at": "2026-12-28T08:00:00Z",
+        "expired": False, "created_at": _CREATED_ISO, "expires_at": _EXPIRES_ISO,
         "workflow_run": {"id": 50770445027},
     },
     {
         "id": 9002, "name": "akame-rescue-50770427438", "size_in_bytes": 68_000_000,
-        "expired": False, "created_at": "2026-12-21T09:00:00Z", "expires_at": "2026-12-28T09:00:00Z",
+        "expired": False, "created_at": _CREATED_ISO, "expires_at": _EXPIRES_ISO,
         "workflow_run": {"id": 50770427438},
     },
 ]
@@ -1143,6 +1146,77 @@ def exercise_golden_hour_and_autopick_dec27(browser, width=390):
     ctx.close()
 
 
+def exercise_frame_extract_error_dec28(browser, width=390):
+    ctx = browser.new_context(viewport=dict(width=width, height=844))
+    errors = []
+    raw_err = (
+        "Command '['ffmpeg', '-y', '-v', 'error', '-i', "
+        "'/tmp/akame_cloud1_work/raw/ep02.mkv', '-ss', '1421.475', "
+        "'-frames:v', '1', '-threads', '1', '-q:v', '4', "
+        "'/tmp/akame_cloud1_work/work/ep02/scene_evidence/beat_25/frame_1421725.jpg']' "
+        "timed out after 40 seconds"
+    )
+
+    def respond(route):
+        req = route.request
+        path = urlsplit(req.url).path
+        if req.url.startswith(APP):
+            res = ROOT / (path[1:] or "index.html")
+            return route.fulfill(path=res) if res.is_file() else route.abort()
+        hdr = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*,Authorization,Content-Type"}
+        def reply(obj, st=200):
+            route.fulfill(status=st, headers=hdr, json=obj)
+        if req.method == "OPTIONS":
+            return reply({})
+        if path.endswith("s1_status.json"):
+            return reply({
+                "status": "error",
+                "run_id": "52202048123",
+                "anime": "Full Clearing Another World under a Goddess with Zero Believers",
+                "selected_start": 1, "selected_end": 12,
+                "completed_eps": 1, "done_eps": [1],
+                "percent": 31, "step": 5, "step_name": "Cắt ghép dựng video",
+                "publish_mode": "private",
+                "resumable": True, "checkpoint_verified": True,
+                # Deliberately stale misleading server summary from before fix!
+                "error_summary": "Đã dừng ở bước Cắt ghép dựng video do kết nối quá thời gian chờ.",
+                "error_detail": raw_err,
+                "updated_at_vn": "08:34 28/12/2026",
+            })
+        if path.endswith("s2_status.json"):
+            return reply({"status": "idle"})
+        if path.endswith("active_queue.json"):
+            return reply({"version": 1, "leases": []})
+        if path.endswith("heal_status.json"):
+            return reply({"youtube": {"ok": True}, "llm": {"state": "available"}})
+        if path.endswith("studio_config.json"):
+            return reply({"auto_pick_mode": True, "auto_upload": True, "publish_mode": "golden_hour"})
+        if "anilist.co" in req.url:
+            return reply({"data": {"Page": {"pageInfo": {"hasNextPage": False}, "media": MOVIES_P1}}})
+        if path.endswith("done_history.json") or path.endswith("tracked_series.json") or path.endswith("pending_publish.json"):
+            return reply([])
+        if "/actions/runs" in path:
+            return reply({"workflow_runs": []})
+        if "/actions/artifacts" in path:
+            return reply({"artifacts": []})
+        return reply({})
+
+    ctx.route("**/*", respond)
+    p = ctx.new_page()
+    p.on("pageerror", lambda e: errors.append(str(e)))
+    p.goto(APP)
+    p.wait_for_function("document.querySelector('#p1Sub')?.textContent.includes('FFmpeg')")
+    sub_txt = p.inner_text("#p1Sub")
+    assert "FFmpeg" in sub_txt, sub_txt
+    assert "tập 2" in sub_txt, sub_txt
+    assert "1421.72s" in sub_txt, sub_txt
+    assert "không phải lỗi mạng hay Gemini" in sub_txt, sub_txt
+    assert "kết nối quá thời gian chờ" not in sub_txt, sub_txt
+    assert not errors, errors
+    print(f"{width} PASS Dec28 frame_extract error truthfulness (52202048123)")
+    ctx.close()
+
+
 if __name__ == "__main__":
     shots_dir = Path(os.environ["AKAME_UI_SHOTS_DIR"]) if os.environ.get("AKAME_UI_SHOTS_DIR") else None
     with sync_playwright() as pw:
@@ -1158,6 +1232,7 @@ if __name__ == "__main__":
         exercise_dec22_fhd_gemini_keys_and_truthful_ui(browser, 360)
         exercise_dec22_fhd_gemini_keys_and_truthful_ui(browser, 390)
         exercise_golden_hour_and_autopick_dec27(browser, 390)
+        exercise_frame_extract_error_dec28(browser, 390)
         # Responsive full suites across ALL 5 required viewports: 360, 390, 412, 768, 1366
         for w in (360, 390, 412, 768, 1366):
             shot = None

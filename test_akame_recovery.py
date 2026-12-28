@@ -1563,20 +1563,23 @@ class TestDec25FullStabilityAndDualKeyUpgrade(unittest.TestCase):
 
     def test_build_accurate_sheet_skips_unreadable_eof_frame_without_filenotfound(self):
         import recap_agent as ra
+        import video_profile as vp
         from PIL import Image
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
             vid = td / "ep10.mkv"
             vid.write_bytes(b"fake")
-            def fake_run(cmd, check=False):
+            def fake_run(cmd, check=False, **kwargs):
                 out_p = Path(cmd[-1])
                 # Simulate Chitose #51679449168: tail frame at 1432s exits 0 without writing jpg!
-                if "s_01432.jpg" in out_p.name:
-                    return unittest.mock.Mock(returncode=0)
+                if "1432" in " ".join(str(x) for x in cmd) or "s_01432" in out_p.name:
+                    return unittest.mock.Mock(returncode=0, stderr="", stdout="")
                 Image.new("RGB", (320, 180), (40, 80, 120)).save(out_p, "JPEG")
-                return unittest.mock.Mock(returncode=0)
+                return unittest.mock.Mock(returncode=0, stderr="", stdout="")
+            fake_bounds = {"ok": True, "format_duration": 1434.0, "video_duration": 1434.0, "safe_end_sec": 1434.0, "last_video_pts": 1433.9, "audio_video_gap_sec": 0.0}
             with patch.object(ra, "probe_duration", return_value=1434.0), \
-                 patch.object(ra.subprocess, "run", side_effect=fake_run):
+                 patch.object(ra, "probe_media_bounds", return_value=fake_bounds), \
+                 patch.object(vp.subprocess, "run", side_effect=fake_run):
                 sheets = ra.build_accurate_sheet(vid, td / "sheets", step_sec=200)
             self.assertTrue(len(sheets) >= 1 and all(p.is_file() for p in sheets))
 
@@ -2928,6 +2931,266 @@ class TestGoldenHourAndAutoPickDec27(unittest.TestCase):
             self.assertEqual(len(cands), 1)
             self.assertEqual(cands[0]["title"], "Fresh Hidden Gem")
             self.assertEqual(cands[0]["ep_end"], 12)
+
+
+class TestFrameExtractAndTailRecoveryDec28(unittest.TestCase):
+    """Regressions for run 52202048123 (ep02.mkv frame_1421725.jpg TimeoutExpired & misclassified network error)."""
+
+    REAL_RUN_ERR = (
+        "Command '['ffmpeg', '-y', '-v', 'error', '-i', "
+        "'/tmp/akame_cloud1_work/raw/ep02.mkv', '-ss', '1421.475', "
+        "'-frames:v', '1', '-threads', '1', '-q:v', '4', "
+        "'/tmp/akame_cloud1_work/work/ep02/scene_evidence/beat_25/frame_1421725.jpg']' "
+        "timed out after 40 seconds"
+    )
+
+    @staticmethod
+    def _make_audio_longer_mkv(dst: Path, *, video_sec: int = 6, audio_sec: int = 12) -> None:
+        subprocess.run([
+            "ffmpeg", "-y", "-v", "error",
+            "-f", "lavfi", "-i", f"testsrc2=size=640x360:rate=24:duration={video_sec}",
+            "-f", "lavfi", "-i", f"sine=frequency=440:sample_rate=48000:duration={audio_sec}",
+            "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-g", "24",
+            "-c:a", "aac", "-b:a", "96k", str(dst),
+        ], check=True, timeout=30)
+
+    def test_probe_media_bounds_and_evidence_sheet_clamp_audio_longer_mkv(self):
+        import scene_editor as se
+        import video_profile as vp
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            mkv = td / "ep02.mkv"
+            self._make_audio_longer_mkv(mkv, video_sec=6, audio_sec=12)
+
+            bounds = vp.probe_media_bounds(mkv, use_cache=False)
+            self.assertTrue(bounds["ok"], bounds)
+            self.assertGreaterEqual(bounds["format_duration"], 11.5)
+            self.assertIsNotNone(bounds["last_video_pts"])
+            self.assertLess(bounds["last_video_pts"], 6.1)
+            self.assertGreater(bounds["audio_video_gap_sec"], 5.0)
+            self.assertLess(bounds["safe_end_sec"], 6.0)
+            self.assertGreater(bounds["safe_end_sec"], 4.5)
+
+            # Verify no bare `-i src -ss` command is ever issued
+            seen_cmds = []
+            real_run = subprocess.run
+
+            def spy_run(cmd, *args, **kwargs):
+                if isinstance(cmd, (list, tuple)) and cmd and cmd[0] == "ffmpeg":
+                    seen_cmds.append(list(cmd))
+                return real_run(cmd, *args, **kwargs)
+
+            from concurrent.futures import ThreadPoolExecutor
+            beat = {"id": 25, "text": "Hành động cuối cảnh", "clips": [[4.2, 11.8]]}
+            with ThreadPoolExecutor(max_workers=2) as pool, \
+                 patch.object(vp.subprocess, "run", side_effect=spy_run):
+                sheet_path = se.evidence_sheet(
+                    mkv, [(4.2, 11.8)], 25, td / "ev", pool, ep_num=2, bounds=bounds
+                )
+            self.assertTrue(vp.is_valid_image_file(sheet_path, min_bytes=500))
+            self.assertTrue(seen_cmds, "Expected at least one ffmpeg frame extraction call")
+            for cmd in seen_cmds:
+                if "-i" in cmd and "-ss" in cmd:
+                    self.assertLess(cmd.index("-ss"), cmd.index("-i"), f"Bare -i before -ss detected: {cmd}")
+
+    def test_missing_frame_past_eof_raises_frame_extract_error(self):
+        import video_profile as vp
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            mkv = td / "ep02.mkv"
+            self._make_audio_longer_mkv(mkv, video_sec=6, audio_sec=12)
+            bounds = vp.probe_media_bounds(mkv, use_cache=False)
+            out_jpg = td / "past_eof.jpg"
+            with self.assertRaises(vp.FrameExtractError) as ctx:
+                vp.extract_video_frame(
+                    mkv,
+                    9.5,
+                    out_jpg,
+                    min_ts=8.0,
+                    allow_earlier=False,
+                    episode=2,
+                    bounds=bounds,
+                    per_attempt_timeout=5.0,
+                    total_timeout=8.0,
+                )
+            self.assertTrue(ctx.exception.is_eof)
+            self.assertEqual(ctx.exception.episode, 2)
+            self.assertFalse(out_jpg.exists(), "Must never leave a fake or corrupt image behind")
+            self.assertEqual(list(td.glob("*.tmp.jpg")), [])
+
+    def test_timeout_handling_atomic_cleanup_and_honest_classification(self):
+        import time
+        import recap_agent as ra
+        import self_heal as sh
+        import video_profile as vp
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            fake_src = td / "ep02.mkv"
+            fake_src.write_bytes(b"stub")
+            out_jpg = td / "frame_1421725.jpg"
+
+            calls = {"n": 0}
+
+            def always_timeout(cmd, *args, **kwargs):
+                calls["n"] += 1
+                raise subprocess.TimeoutExpired(cmd=cmd, timeout=kwargs.get("timeout", 2.0))
+
+            t0 = time.monotonic()
+            with patch.object(vp.subprocess, "run", side_effect=always_timeout):
+                with self.assertRaises(vp.FrameExtractError) as ctx:
+                    vp.extract_video_frame(
+                        fake_src,
+                        1421.725,
+                        out_jpg,
+                        per_attempt_timeout=1.5,
+                        total_timeout=2.2,
+                        episode=2,
+                    )
+            elapsed = time.monotonic() - t0
+            self.assertTrue(ctx.exception.is_timeout)
+            self.assertGreaterEqual(calls["n"], 1)
+            self.assertLess(elapsed, 6.0, "Must honor total_timeout instead of hanging")
+            self.assertFalse(out_jpg.exists())
+            self.assertEqual(list(td.glob("*.tmp.jpg")), [])
+
+        # Real error from run 52202048123 must classify as FFmpeg frame_extract (NOT network timeout / Gemini)
+        msg_vi = ra.humanize_error_vi(self.REAL_RUN_ERR, "Cắt ghép dựng video")
+        self.assertIn("FFmpeg", msg_vi)
+        self.assertIn("tập 2", msg_vi)
+        self.assertIn("1421.72s", msg_vi)
+        self.assertIn("không phải lỗi mạng hay Gemini", msg_vi)
+        self.assertNotIn("kết nối quá thời gian chờ", msg_vi)
+
+        diag = sh.classify_error(self.REAL_RUN_ERR)
+        self.assertEqual(diag["code"], "frame_extract")
+        self.assertTrue(diag["retryable"])
+        self.assertIn("FFmpeg", diag["summary"])
+
+    def test_corrupt_jpg_replaced_and_concurrent_writes_atomic(self):
+        from concurrent.futures import ThreadPoolExecutor
+        import video_profile as vp
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            mkv = td / "ep02.mkv"
+            self._make_audio_longer_mkv(mkv, video_sec=6, audio_sec=8)
+            bounds = vp.probe_media_bounds(mkv, use_cache=False)
+            out_jpg = td / "shared_frame.jpg"
+            # Pre-seed corrupt truncated JPG bytes
+            out_jpg.write_bytes(b"\xff\xd8\xff\xe0CORRUPT_TRUNCATED")
+
+            def worker(_i):
+                return vp.extract_video_frame(
+                    mkv, 2.5, out_jpg, per_attempt_timeout=10.0, total_timeout=20.0, bounds=bounds
+                )
+
+            with ThreadPoolExecutor(max_workers=6) as ex:
+                results = list(ex.map(worker, range(6)))
+
+            self.assertEqual(len(results), 6)
+            self.assertTrue(all(r["ok"] for r in results))
+            self.assertTrue(vp.is_valid_image_file(out_jpg, min_bytes=200))
+            self.assertEqual(list(td.glob("*.tmp.jpg")), [])
+
+    def test_self_heal_dedupes_repeated_frame_extract_fingerprint(self):
+        import self_heal as sh
+
+        fp = sh.error_fingerprint("frame_extract", self.REAL_RUN_ERR)
+        self.assertEqual(fp, "frame_extract:ep2:1421.7")
+
+        now = 1_798_450_000.0
+        ledger = []
+        ok1, used1 = sh.can_auto_retry(
+            ledger, "s1", "Full Clearing Another World", now_ts=now,
+            min_backoff_sec=0, current_completed_eps=1, error_fp=fp,
+        )
+        self.assertTrue(ok1)
+        self.assertEqual(used1, 0)
+
+        ledger.append({
+            "server": "s1",
+            "anime": "Full Clearing Another World",
+            "completed_eps": 1,
+            "ts": now - 600,
+            "reason": "frame_extract",
+            "error_fingerprint": fp,
+        })
+        ok2, _ = sh.can_auto_retry(
+            ledger, "s1", "Full Clearing Another World", now_ts=now,
+            min_backoff_sec=0, current_completed_eps=1, error_fp=fp,
+        )
+        self.assertFalse(ok2, "Must stop infinite loop on identical frame_extract fingerprint without progress")
+
+        # Advancing completed_eps unlocks retry again
+        ok3, _ = sh.can_auto_retry(
+            ledger, "s1", "Full Clearing Another World", now_ts=now,
+            min_backoff_sec=0, current_completed_eps=2, error_fp=fp,
+        )
+        self.assertTrue(ok3)
+
+    def test_scene_editor_resume_signature_preserved_after_bounds_clamp(self):
+        import hashlib
+        import scene_editor as se
+        import video_profile as vp
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            mkv = td / "ep02.mkv"
+            self._make_audio_longer_mkv(mkv, video_sec=6, audio_sec=12)
+
+            sb = {
+                "title": "Test Show",
+                "episode": 2,
+                "source_duration": 12.0,
+                "beats": [
+                    {"id": 1, "text": "Câu mở đầu cảnh đầu.", "clips": [{"start": 0.2, "end": 3.0}]},
+                    {"id": 2, "text": "Câu cuối sát biên video.", "clips": [{"start": 3.0, "end": 11.8}]},
+                ],
+            }
+            timed = {
+                "1.1": {"phrase_id": "1.1", "audio_dur": 1.5, "audio_file": "a1.wav"},
+                "2.1": {"phrase_id": "2.1", "audio_dur": 1.5, "audio_file": "a2.wav"},
+            }
+            # Simulate an existing scene_progress.json created with unclamped sb["beats"]
+            src_sig = se.source_sig(mkv) if hasattr(se, "source_sig") else None
+            # Verify signature generated inside match_storyboard stays independent of clamped source_duration
+            orig_sigs = []
+            real_sp = se._SceneProgress
+
+            class SpyProgress(real_sp):
+                def __init__(self, path, signature):
+                    orig_sigs.append(signature)
+                    super().__init__(path, signature)
+
+            def fake_choose(router, entries, source, folder, pool, subs, timed_d, prompt, **kw):
+                out_rows = []
+                for n, beat, phrases, wins in entries:
+                    a, b = wins[0]
+                    out_rows.append({
+                        **beat,
+                        "text": phrases[0],
+                        "phrase_id": f"{n}.1",
+                        "clips": [{"start": a, "end": min(b, a + 1.8), "focus": (a + b) / 2.0}],
+                        "match_method": "direct",
+                    })
+                return out_rows, "mock"
+
+            with patch.object(se, "camera_cuts", return_value=[0.0, 2.5, 5.8]), \
+                 patch.object(se, "_SceneProgress", SpyProgress), \
+                 patch.object(se, "_choose_batch", side_effect=fake_choose):
+                res1 = se.match_storyboard(unittest.mock.MagicMock(), sb, mkv, td / "w1", [], timed)
+                sb_unclamped = {**sb, "source_duration": 99.0}
+                res2 = se.match_storyboard(unittest.mock.MagicMock(), sb_unclamped, mkv, td / "w2", [], timed)
+            self.assertEqual(len(orig_sigs), 2)
+            self.assertEqual(orig_sigs[0], orig_sigs[1], "Signature must NOT drift when source_duration is clamped")
+            self.assertEqual(len(res1["beats"]), 2)
+            self.assertEqual(len(res2["beats"]), 2)
+            bounds = vp.probe_media_bounds(mkv, use_cache=False)
+            self.assertLess(bounds["safe_end_sec"], 6.0)
+
 
 
 

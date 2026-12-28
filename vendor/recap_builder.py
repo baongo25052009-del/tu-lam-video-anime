@@ -46,6 +46,9 @@ from video_profile import (  # noqa: E402
     VIDEO_TIMESCALE,
     VIDEO_TUNE,
     VIDEO_WIDTH,
+    FrameExtractError,
+    extract_video_frame,
+    probe_media_bounds,
 )
 
 VOICE_DEFAULT = "vi-VN-HoaiMyNeural"
@@ -118,7 +121,9 @@ def cmd_ingest(args: argparse.Namespace) -> None:
     sheets_dir = out / "sheets"
     sheets_dir.mkdir(exist_ok=True)
     step = args.grid_step
-    stamps = [t for t in range(2, int(dur) - 2, step)]
+    bounds = probe_media_bounds(inp)
+    safe_dur = float(bounds.get("safe_end_sec") or 0.0) or dur
+    stamps = [t for t in range(2, max(3, int(safe_dur) - 2), step)]
     sheet_files = []
     for s_idx in range(0, len(stamps), 16):
         batch = stamps[s_idx:s_idx + 16]
@@ -126,14 +131,24 @@ def cmd_ingest(args: argparse.Namespace) -> None:
         for j, ts in enumerate(batch):
             img = sheets_dir / f"tmp_{s_idx}_{j:02d}.jpg"
             mm, ss = divmod(ts, 60)
-            subprocess.run([
-                "ffmpeg", "-y", "-v", "error", "-ss", str(ts), "-i", str(inp),
-                "-frames:v", "1",
-                "-vf", f"scale=320:180,drawbox=0:0:78:20:black@0.75:t=fill,drawtext=text='{mm:02d}\\:{ss:02d}':x=4:y=3:fontsize=14:fontcolor=yellow",
-                str(img),
-            ], capture_output=True, timeout=30)
-            if img.exists() and img.stat().st_size > 0:
+            try:
+                extract_video_frame(
+                    inp,
+                    float(ts),
+                    img,
+                    vf=f"scale=320:180,drawbox=0:0:78:20:black@0.75:t=fill,drawtext=text='{mm:02d}\\:{ss:02d}':x=4:y=3:fontsize=14:fontcolor=yellow",
+                    quality=4,
+                    per_attempt_timeout=10.0,
+                    total_timeout=22.0,
+                    threads=1,
+                    pre_roll_sec=8.0,
+                    allow_earlier=True,
+                    min_ts=max(0.0, float(ts) - 4.0),
+                    bounds=bounds,
+                )
                 tmp_imgs.append(img)
+            except FrameExtractError:
+                img.unlink(missing_ok=True)
         if tmp_imgs:
             while len(tmp_imgs) < 16:
                 tmp_imgs.append(tmp_imgs[-1])

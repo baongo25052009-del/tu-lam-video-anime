@@ -27,6 +27,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 from llm_router import FreeLLMRouter
+from video_profile import FrameExtractError, extract_video_frame, probe_media_bounds
 
 BASE_DIR = Path(__file__).resolve().parent
 FONTS_DIR = BASE_DIR / "vendor" / "fonts"
@@ -123,19 +124,25 @@ def _extract_frame(video_path: Path, sec: float, out_jpg: Path, crop_bottom_rati
     if crop_bottom_ratio > 0.01:
         keep_h = round(1.0 - crop_bottom_ratio, 3)
         vf = f"crop=iw:ih*{keep_h}:0:0,scale=1920:-2"
-    r = subprocess.run(
-        [
-            "ffmpeg", "-y", "-v", "error",
-            "-ss", f"{max(0.0, sec):.3f}",
-            "-i", str(video_path),
-            "-frames:v", "1",
-            "-vf", vf,
-            "-q:v", "2",
-            str(out_jpg),
-        ],
-        capture_output=True, timeout=25,
-    )
-    return r.returncode == 0 and out_jpg.exists() and out_jpg.stat().st_size > 15_000
+    try:
+        bounds = probe_media_bounds(video_path)
+        extract_video_frame(
+            video_path,
+            max(0.0, sec),
+            out_jpg,
+            vf=vf,
+            quality=2,
+            per_attempt_timeout=12.0,
+            total_timeout=25.0,
+            threads=1,
+            pre_roll_sec=8.0,
+            allow_earlier=True,
+            min_bytes=15_000,
+            bounds=bounds,
+        )
+        return True
+    except FrameExtractError:
+        return False
 
 
 def _frame_visual_score(img_path: Path) -> float:
