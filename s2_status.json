@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "52292274926",
   "run_attempt": "1",
   "anime": "Spirit Circle",
@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798460045.4,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/7)...",
+  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 1 — đã dựng 0/7 tập. Giờ sớm nhất có thể thử lại: 19:20:36 28/12/2026.",
   "started_at": "19:13 28/12/2026",
   "updated_at": "19:15 28/12/2026",
   "logs": [
@@ -36,11 +36,12 @@
     "[19:14:01] Đã tải xong tập 1 (932 MB) — nguồn sẵn sàng 1/7 tập.",
     "[19:14:02] Đã sẵn sàng nguồn 1/7 tập (đã xong 0 tập từ mốc lưu).",
     "[19:14:05] Đang đọc lời thoại & chụp khung hình Tập 1 (1/7)...",
-    "[19:15:07] AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/7)..."
+    "[19:15:07] AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/7)...",
+    "[19:15:36] Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 1 — đã dựng 0/7 tập. Giờ sớm nhất có thể thử lại: 19:20:36 28/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 19:20:36 28/12/2026",
+  "error_detail": "Lời kể còn ngắn (968 từ). Giữ nháp để viết tiếp trước khi dựng.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -50,7 +51,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798460107.3,
+  "updated_ts": 1798460136.7,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52292274926:118",
@@ -63,5 +64,27 @@
   "legacy_cache_prefix_all": "akame-c2-b9d9e4a82e77-",
   "restored_draft_eps": [
     1
+  ],
+  "checkpoint_kind": "draft_only",
+  "checkpoint_local_ready": false,
+  "draft_local_ready": true,
+  "checkpoint_verified": false,
+  "pause_reason": "unverified",
+  "llm_state": "unverified",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {},
+  "llm_key_states": {},
+  "retry_at_ts": 1798460436.7,
+  "retry_at_vn": "19:20:36 28/12/2026",
+  "earliest_retry_at_vn": "19:20:36 28/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
   ]
 }
