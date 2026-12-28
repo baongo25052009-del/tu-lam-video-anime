@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52348987861",
   "run_attempt": "1",
   "anime": "PSYREN",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 1,
@@ -27,7 +27,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798479507.2,
-  "message": "Đã xuất 122 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
   "started_at": "00:37 29/12/2026",
   "updated_at": "00:51 29/12/2026",
   "logs": [
@@ -57,7 +57,8 @@
     "[00:49:08] Đã xuất 58/122 cảnh Full HD 1080p của Tập 2.",
     "[00:49:48] Đã xuất 79/122 cảnh Full HD 1080p của Tập 2.",
     "[00:50:28] Đã xuất 104/122 cảnh Full HD 1080p của Tập 2.",
-    "[00:51:03] Đã xuất 122 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc."
+    "[00:51:03] Đã xuất 122 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[00:51:48] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2..."
   ],
   "error": "",
   "error_summary": "",
@@ -73,7 +74,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798480263.5,
+  "updated_ts": 1798480308.5,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52348987861:130",
@@ -114,5 +115,22 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 2,
+      "api_calls": 13,
+      "api_successes": 9,
+      "api_failures": 4,
+      "prompt_chars": 82776,
+      "image_count": 30,
+      "image_bytes": 7085414,
+      "response_chars": 17580,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 1,
+        "gemini:gemini-3.5-flash-lite#k2": 6,
+        "gemini:gemini-3.5-flash-lite#k3": 2
+      }
+    }
+  ]
 }
