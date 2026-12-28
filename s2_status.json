@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "qa",
+  "status": "error",
+  "phase": "error",
   "run_id": "52373064494",
   "run_attempt": "1",
   "anime": "Spirit Circle",
@@ -31,11 +31,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798487866.4,
-  "message": "Đang dựng lại tập 6 sau sửa Vision QA (vòng 2/3): 133/133 cảnh.",
+  "message": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
   "started_at": "02:54 29/12/2026",
-  "updated_at": "03:32 29/12/2026",
+  "updated_at": "03:35 29/12/2026",
   "logs": [
-    "[02:55:33] Đã tải xong tập 6 (448 MB) — nguồn sẵn sàng 6/7 tập.",
     "[02:55:34] Đã sẵn sàng nguồn 6/7 tập (đã xong 5 tập từ mốc lưu).",
     "[02:55:37] Đang xác minh nhanh mốc lưu Tập 1 (1/7)...",
     "[02:56:01] Đang xác minh nhanh mốc lưu Tập 2 (2/7)...",
@@ -74,11 +73,12 @@
     "[03:28:20] Đang tự sửa khung lỗi Vision QA tập 6 (vòng 2/3, cụm 8.2, 8.3) và dựng lại Full HD 1080p...",
     "[03:28:31] Đang dựng lại tập 6 sau sửa Vision QA (vòng 2/3): 1/133 cảnh.",
     "[03:29:13] Đang dựng lại tập 6 sau sửa Vision QA (vòng 2/3): 25/133 cảnh.",
-    "[03:32:58] Đang dựng lại tập 6 sau sửa Vision QA (vòng 2/3): 133/133 cảnh."
+    "[03:32:58] Đang dựng lại tập 6 sau sửa Vision QA (vòng 2/3): 133/133 cảnh.",
+    "[03:35:30] Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
+  "error_summary": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
+  "error_detail": "Tập 6 chưa đạt kiểm tra chất lượng (Cụm 8.3 mất cảnh phản ứng tại 368.06s trên timeline cuối.). Giữ lại để xử lý trước khi ghép.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -94,7 +94,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798489978.4,
+  "updated_ts": 1798490130.9,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52373064494:131",
@@ -109,8 +109,8 @@
     6
   ],
   "qa_summary": {
-    "checked_eps": 5,
-    "all_passed": true,
+    "checked_eps": 6,
+    "all_passed": false,
     "per_episode": [
       {
         "ep": 1,
@@ -161,16 +161,29 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 6,
+        "status": "failed",
+        "passed": false,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true,
+        "issues": [
+          "Cụm 8.3 mất cảnh phản ứng tại 368.06s trên timeline cuối."
+        ]
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 5,
+    "asr_ran_eps": 6,
     "asr_status": "issues",
     "narration_passed": true,
-    "last_error": ""
+    "last_error": "Cụm 8.3 mất cảnh phản ứng tại 368.06s trên timeline cuối."
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
