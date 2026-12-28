@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updated_at": "07:11 28/12/2026",
+  "updated_at": "08:06 28/12/2026",
   "runs": {
+    "52193643776:1": {
+      "run_id": "52193643776",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "Full Clearing Another World under a Goddess with Zero Believers",
+      "publish_mode": "private",
+      "outcome": "error",
+      "summary": "Đã dừng ở bước Cắt ghép dựng video do kết nối quá thời gian chờ.",
+      "done_eps": [
+        1
+      ],
+      "total_eps": 12,
+      "updated_at_vn": "08:06 28/12/2026",
+      "updated_ts": 1798420010.5,
+      "checkpoint_verified": false
+    },
     "52190460435:1": {
       "run_id": "52190460435",
       "run_attempt": "1",
@@ -1621,24 +1637,6 @@
       "updated_at_vn": "20:41 23/12/2026",
       "updated_ts": 1798033315.8,
       "checkpoint_verified": false,
-      "artifact_verified": false
-    },
-    "51334720336:1": {
-      "run_id": "51334720336",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 19:51:11 23/12/2026",
-      "done_eps": [
-        1,
-        2
-      ],
-      "total_eps": 12,
-      "updated_at_vn": "19:46 23/12/2026",
-      "updated_ts": 1798029982.2,
-      "checkpoint_verified": true,
       "artifact_verified": false
     }
   }
