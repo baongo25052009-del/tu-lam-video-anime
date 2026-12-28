@@ -1,0 +1,3170 @@
+{
+  "job_id": "the_exiled_heavy_knight_knows_how_to_game_the_system_52231592123",
+  "anime": "The Exiled Heavy Knight Knows How to Game the System",
+  "title": "Lộ chỉ số cứu nguy: Elymas kẹt giữa trùm Nightbone lv85 và đống nợ",
+  "ep_range": "Tập 25–26",
+  "done_eps": [
+    25,
+    26
+  ],
+  "missing_eps": [],
+  "youtube_url": "https://youtu.be/G3O2rsICHL4",
+  "youtube_id": "G3O2rsICHL4",
+  "studio_url": "https://studio.youtube.com/video/G3O2rsICHL4/edit",
+  "privacy": "private",
+  "privacy_verified": true,
+  "publish_at": "",
+  "scheduled_vn": "",
+  "qa_summary": {
+    "checked_eps": 2,
+    "all_passed": true,
+    "per_episode": [
+      {
+        "ep": 25,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      },
+      {
+        "ep": 26,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      }
+    ],
+    "audio_state": "passed",
+    "visual_state": "passed",
+    "vision_state": "passed",
+    "asr_ran": true,
+    "asr_ran_eps": 2,
+    "asr_status": "passed",
+    "narration_passed": true,
+    "last_error": ""
+  },
+  "episodes": [
+    {
+      "frame_alignment": {
+        "checked": 36,
+        "total_shots": 117,
+        "total_phrases": 49,
+        "passed": true,
+        "mismatches": [],
+        "samples": [
+          {
+            "phrase_id": "1.1",
+            "output_sec": 0.533,
+            "source_sec": 9.083,
+            "mean_pixel_error": 0.28,
+            "local_pixel_error": 0.37,
+            "matched": true
+          },
+          {
+            "phrase_id": "1.2",
+            "output_sec": 8.033,
+            "source_sec": 31.779,
+            "mean_pixel_error": 0.17,
+            "local_pixel_error": 0.2,
+            "matched": true
+          },
+          {
+            "phrase_id": "2.2",
+            "output_sec": 18.033,
+            "source_sec": 55.82,
+            "mean_pixel_error": 0.19,
+            "local_pixel_error": 0.32,
+            "matched": true
+          },
+          {
+            "phrase_id": "3.1",
+            "output_sec": 22.8,
+            "source_sec": 85.696,
+            "mean_pixel_error": 0.26,
+            "local_pixel_error": 0.31,
+            "matched": true
+          },
+          {
+            "phrase_id": "3.2",
+            "output_sec": 32.067,
+            "source_sec": 108.463,
+            "mean_pixel_error": 0.21,
+            "local_pixel_error": 0.27,
+            "matched": true
+          },
+          {
+            "phrase_id": "4.2",
+            "output_sec": 43.433,
+            "source_sec": 273.377,
+            "mean_pixel_error": 0.42,
+            "local_pixel_error": 0.6,
+            "matched": true
+          },
+          {
+            "phrase_id": "4.3",
+            "output_sec": 49.0,
+            "source_sec": 293.397,
+            "mean_pixel_error": 0.24,
+            "local_pixel_error": 0.29,
+            "matched": true
+          },
+          {
+            "phrase_id": "5.2",
+            "output_sec": 59.567,
+            "source_sec": 376.502,
+            "mean_pixel_error": 0.36,
+            "local_pixel_error": 0.4,
+            "matched": true
+          },
+          {
+            "phrase_id": "6.1",
+            "output_sec": 65.333,
+            "source_sec": 393.182,
+            "mean_pixel_error": 0.12,
+            "local_pixel_error": 0.21,
+            "matched": true
+          },
+          {
+            "phrase_id": "6.2",
+            "output_sec": 68.8,
+            "source_sec": 415.014,
+            "mean_pixel_error": 0.21,
+            "local_pixel_error": 0.24,
+            "matched": true
+          },
+          {
+            "phrase_id": "6.4",
+            "output_sec": 76.5,
+            "source_sec": 433.65,
+            "mean_pixel_error": 0.19,
+            "local_pixel_error": 0.22,
+            "matched": true
+          },
+          {
+            "phrase_id": "7.1",
+            "output_sec": 84.367,
+            "source_sec": 456.162,
+            "mean_pixel_error": 0.17,
+            "local_pixel_error": 0.23,
+            "matched": true
+          },
+          {
+            "phrase_id": "7.2",
+            "output_sec": 89.633,
+            "source_sec": 497.288,
+            "mean_pixel_error": 0.19,
+            "local_pixel_error": 0.23,
+            "matched": true
+          },
+          {
+            "phrase_id": "8.1",
+            "output_sec": 100.433,
+            "source_sec": 513.329,
+            "mean_pixel_error": 0.48,
+            "local_pixel_error": 0.51,
+            "matched": true
+          },
+          {
+            "phrase_id": "8.2",
+            "output_sec": 104.4,
+            "source_sec": 548.155,
+            "mean_pixel_error": 0.25,
+            "local_pixel_error": 0.36,
+            "matched": true
+          },
+          {
+            "phrase_id": "9.2",
+            "output_sec": 114.133,
+            "source_sec": 602.684,
+            "mean_pixel_error": 0.17,
+            "local_pixel_error": 0.25,
+            "matched": true
+          },
+          {
+            "phrase_id": "10.1",
+            "output_sec": 119.567,
+            "source_sec": 684.626,
+            "mean_pixel_error": 0.29,
+            "local_pixel_error": 0.41,
+            "matched": true
+          },
+          {
+            "phrase_id": "10.2",
+            "output_sec": 124.667,
+            "source_sec": 741.929,
+            "mean_pixel_error": 0.19,
+            "local_pixel_error": 0.27,
+            "matched": true
+          },
+          {
+            "phrase_id": "11.2",
+            "output_sec": 138.6,
+            "source_sec": 788.12,
+            "mean_pixel_error": 0.37,
+            "local_pixel_error": 0.41,
+            "matched": true
+          },
+          {
+            "phrase_id": "12.1",
+            "output_sec": 142.833,
+            "source_sec": 848.097,
+            "mean_pixel_error": 0.31,
+            "local_pixel_error": 0.35,
+            "matched": true
+          },
+          {
+            "phrase_id": "12.2",
+            "output_sec": 146.633,
+            "source_sec": 861.902,
+            "mean_pixel_error": 0.24,
+            "local_pixel_error": 0.32,
+            "matched": true
+          },
+          {
+            "phrase_id": "12.4",
+            "output_sec": 157.867,
+            "source_sec": 898.861,
+            "mean_pixel_error": 0.47,
+            "local_pixel_error": 0.53,
+            "matched": true
+          },
+          {
+            "phrase_id": "13.1",
+            "output_sec": 161.933,
+            "source_sec": 915.046,
+            "mean_pixel_error": 0.22,
+            "local_pixel_error": 0.28,
+            "matched": true
+          },
+          {
+            "phrase_id": "14.1",
+            "output_sec": 175.667,
+            "source_sec": 969.383,
+            "mean_pixel_error": 0.28,
+            "local_pixel_error": 0.46,
+            "matched": true
+          },
+          {
+            "phrase_id": "14.2",
+            "output_sec": 180.0,
+            "source_sec": 980.321,
+            "mean_pixel_error": 0.23,
+            "local_pixel_error": 0.3,
+            "matched": true
+          },
+          {
+            "phrase_id": "14.3",
+            "output_sec": 182.2,
+            "source_sec": 1003.69,
+            "mean_pixel_error": 0.33,
+            "local_pixel_error": 0.36,
+            "matched": true
+          },
+          {
+            "phrase_id": "15.2",
+            "output_sec": 194.567,
+            "source_sec": 1051.217,
+            "mean_pixel_error": 0.29,
+            "local_pixel_error": 0.38,
+            "matched": true
+          },
+          {
+            "phrase_id": "15.3",
+            "output_sec": 200.633,
+            "source_sec": 1085.569,
+            "mean_pixel_error": 0.31,
+            "local_pixel_error": 0.38,
+            "matched": true
+          },
+          {
+            "phrase_id": "16.1",
+            "output_sec": 207.0,
+            "source_sec": 1117.709,
+            "mean_pixel_error": 0.22,
+            "local_pixel_error": 0.27,
+            "matched": true
+          },
+          {
+            "phrase_id": "17.1",
+            "output_sec": 215.367,
+            "source_sec": 1190.99,
+            "mean_pixel_error": 0.35,
+            "local_pixel_error": 0.38,
+            "matched": true
+          },
+          {
+            "phrase_id": "18.1",
+            "output_sec": 221.533,
+            "source_sec": 1225.625,
+            "mean_pixel_error": 0.26,
+            "local_pixel_error": 0.29,
+            "matched": true
+          },
+          {
+            "phrase_id": "18.3",
+            "output_sec": 232.3,
+            "source_sec": 1261.455,
+            "mean_pixel_error": 0.31,
+            "local_pixel_error": 0.38,
+            "matched": true
+          },
+          {
+            "phrase_id": "18.4",
+            "output_sec": 234.733,
+            "source_sec": 1272.529,
+            "mean_pixel_error": 0.34,
+            "local_pixel_error": 0.36,
+            "matched": true
+          },
+          {
+            "phrase_id": "19.1",
+            "output_sec": 240.6,
+            "source_sec": 1279.177,
+            "mean_pixel_error": 0.3,
+            "local_pixel_error": 0.4,
+            "matched": true
+          },
+          {
+            "phrase_id": "19.3",
+            "output_sec": 249.467,
+            "source_sec": 1394.554,
+            "mean_pixel_error": 0.27,
+            "local_pixel_error": 0.32,
+            "matched": true
+          },
+          {
+            "phrase_id": "19.4",
+            "output_sec": 254.667,
+            "source_sec": 1409.257,
+            "mean_pixel_error": 0.31,
+            "local_pixel_error": 0.37,
+            "matched": true
+          }
+        ]
+      },
+      "ep": 25,
+      "label": "Tập 25",
+      "duration_sec": 257.76666666666665,
+      "has_video": false,
+      "audio_analyzed": true,
+      "audio_note": "Đã phân tích: không thấy đoạn dừng quá lâu và không lẫn tiếng phim gốc.",
+      "asr_ran": true,
+      "asr_status": "passed",
+      "vision_state": "passed",
+      "qa_status": "passed",
+      "qa_passed": true,
+      "warnings": [],
+      "beats": [
+        {
+          "idx": 1,
+          "text": "Trong góc hầm ngục tối om, anh chàng Elymas vừa lôi ra một viên đá quý sẫm màu thì lập tức bị cô nàng Ruche hét lên hoảng hốt,",
+          "start": 0.0,
+          "end": 6.31,
+          "shots": [
+            {
+              "source_start": 8.55,
+              "source_end": 9.617,
+              "cut_at": 0.0,
+              "focus": 8.838
+            },
+            {
+              "source_start": 9.994,
+              "source_end": 12.546,
+              "cut_at": 1.067,
+              "focus": 11.136
+            },
+            {
+              "source_start": 19.157,
+              "source_end": 21.924,
+              "cut_at": 3.633,
+              "focus": 21.906
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Elymas vừa cầm viên đá quý thì Ruche hoảng hốt hét lên phản đối",
+          "moment": "reveal"
+        },
+        {
+          "idx": 2,
+          "text": "mắng mỏ vì dám phá hủy một món đồ có giá trị thị trường lên đến hai mươi lăm triệu vàng.",
+          "start": 6.39,
+          "end": 10.81,
+          "shots": [
+            {
+              "source_start": 30.15,
+              "source_end": 33.442,
+              "cut_at": 6.4,
+              "focus": 31.72
+            },
+            {
+              "source_start": 33.55,
+              "source_end": 34.95,
+              "cut_at": 9.7,
+              "focus": 34.246
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Elymas nghiêm túc giải thích trong khi các đồng đội căng thẳng lo sợ",
+          "moment": "emotion"
+        },
+        {
+          "idx": 3,
+          "text": "Elymas điềm tĩnh giải thích rằng đây là loại Ma Thạch được tinh luyện từ linh hồn quái vật và ma lực hắc ám,",
+          "start": 11.09,
+          "end": 16.76,
+          "shots": [
+            {
+              "source_start": 45.948,
+              "source_end": 51.681,
+              "cut_at": 11.1,
+              "focus": 48.82
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Ma thạch phát sáng rực rỡ trong bình chứa khi Elymas phân tích nguồn gốc",
+          "moment": "reveal"
+        },
+        {
+          "idx": 4,
+          "text": "chính là thủ phạm gây ra mọi bất ổn dạo gần đây trong hầm ngục.",
+          "start": 16.84,
+          "end": 20.05,
+          "shots": [
+            {
+              "source_start": 54.627,
+              "source_end": 57.045,
+              "cut_at": 16.833,
+              "focus": 54.7
+            },
+            {
+              "source_start": 64.372,
+              "source_end": 65.639,
+              "cut_at": 19.267,
+              "focus": 65.639
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Cận cảnh đôi mắt đầy quyết tâm của Kelt khi nhận định tình hình nguy cấp",
+          "moment": "emotion"
+        },
+        {
+          "idx": 5,
+          "text": "Chưa dứt câu, âm thanh gầm rú cùng tiếng bước chân đạp đất với tốc độ kinh hoàng từ đằng xa vang lên khiến tất cả giật mình nhận ra con trùm khổng lồ Nightbone đã tiến hóa lên cấp độ tám mươi lăm,",
+          "start": 20.53,
+          "end": 30.46,
+          "shots": [
+            {
+              "source_start": 83.429,
+              "source_end": 87.996,
+              "cut_at": 20.533,
+              "focus": 85.543
+            },
+            {
+              "source_start": 88.096,
+              "source_end": 90.749,
+              "cut_at": 25.1,
+              "focus": 90.325
+            },
+            {
+              "source_start": 92.353,
+              "source_end": 95.12,
+              "cut_at": 27.767,
+              "focus": 93.74
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Tiếng gầm rú vang lên từ xa khiến nhóm nhân vật giật mình hoảng hốt",
+          "moment": "reveal"
+        },
+        {
+          "idx": 6,
+          "text": "khiến nhóm người hoảng hốt lùi lại vì thừa biết lực lượng hiện tại không thể nào chống đỡ nổi nếu đối đầu trực diện trong tình trạng thiếu thốn thông tin chiến đấu.",
+          "start": 30.54,
+          "end": 37.89,
+          "shots": [
+            {
+              "source_start": 107.074,
+              "source_end": 109.852,
+              "cut_at": 30.533,
+              "focus": 109.408
+            },
+            {
+              "source_start": 109.952,
+              "source_end": 111.979,
+              "cut_at": 33.6,
+              "focus": 110.965
+            },
+            {
+              "source_start": 112.079,
+              "source_end": 113.983,
+              "cut_at": 35.867,
+              "focus": 113.218
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Nhóm thám hiểm lo lắng bàn tính phương án rút chạy trước con trùm mạnh",
+          "moment": "emotion"
+        },
+        {
+          "idx": 7,
+          "text": "Trước tình thế ngàn cân treo sợi tóc khi kẻ địch truy sát theo mùi mana,",
+          "start": 37.97,
+          "end": 41.6,
+          "shots": [
+            {
+              "source_start": 264.467,
+              "source_end": 266.967,
+              "cut_at": 37.967,
+              "focus": 265.515
+            },
+            {
+              "source_start": 269.115,
+              "source_end": 270.304,
+              "cut_at": 40.467,
+              "focus": 269.966
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Cảnh hầm ngục u tối với thông báo cấp độ quái vật tăng vọt",
+          "moment": "reveal"
+        },
+        {
+          "idx": 8,
+          "text": "Elymas yêu cầu mọi người cởi mở chia sẻ chỉ số và kỹ năng cá nhân để tìm ra phương án tối ưu,",
+          "start": 41.68,
+          "end": 46.97,
+          "shots": [
+            {
+              "source_start": 271.611,
+              "source_end": 275.142,
+              "cut_at": 41.667,
+              "focus": 273.211
+            },
+            {
+              "source_start": 276.52,
+              "source_end": 278.353,
+              "cut_at": 45.2,
+              "focus": 277.855
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Elymas chủ động đề nghị chia sẻ thông tin chỉ số giữa các thành viên",
+          "moment": "emotion"
+        },
+        {
+          "idx": 9,
+          "text": "dẫu biết việc này đi ngược lại quy tắc sinh tồn thông thường khiến đồng đội ngẩn người phản đối vì sợ bị nắm thóp điểm yếu cốt mạng trong thế giới hiểm ác này.",
+          "start": 47.05,
+          "end": 54.72,
+          "shots": [
+            {
+              "source_start": 291.717,
+              "source_end": 295.078,
+              "cut_at": 47.033,
+              "focus": 293.397
+            },
+            {
+              "source_start": 295.178,
+              "source_end": 298.457,
+              "cut_at": 50.967,
+              "focus": 297.932
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Đồng đội ngẩn người phản đối vì sợ lộ điểm yếu cốt mạng",
+          "moment": "comedy"
+        },
+        {
+          "idx": 10,
+          "text": "Nhìn thấy sự quyết tâm của đồng đội và việc mạo hiểm giả Kelt liều mình bảo vệ Ruche,",
+          "start": 54.8,
+          "end": 58.83,
+          "shots": [
+            {
+              "source_start": 355.614,
+              "source_end": 358.381,
+              "cut_at": 54.8,
+              "focus": 356.078
+            },
+            {
+              "source_start": 359.268,
+              "source_end": 360.586,
+              "cut_at": 57.567,
+              "focus": 360.361
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Kelt liều mình bảo vệ đồng đội trong trận chiến",
+          "moment": "emotion"
+        },
+        {
+          "idx": 11,
+          "text": "Elymas khẳng định bản thân sở hữu kỹ năng khắc chế và cam kết sẽ trực tiếp lãnh đạo đội hình chiến đấu.",
+          "start": 58.91,
+          "end": 64.12,
+          "shots": [
+            {
+              "source_start": 375.884,
+              "source_end": 377.119,
+              "cut_at": 58.9,
+              "focus": 376.502
+            },
+            {
+              "source_start": 377.219,
+              "source_end": 380.95,
+              "cut_at": 60.233,
+              "focus": 379.084
+            }
+          ],
+          "match_method": "verified_insert",
+          "visual_evidence": "Cảnh 1 hiển thị hiệu ứng phép thuật hoặc dòng năng lượng trừu tượng. Cảnh 2 chuyển sang nhân vật tóc vàng mặc giáp có chi tiết hoa thị trên vai đang giao tiếp.",
+          "moment": "normal"
+        },
+        {
+          "idx": 12,
+          "text": "Lần lượt công khai bảng chỉ số chi tiết của từng người qua màn hình ảo,",
+          "start": 64.2,
+          "end": 67.42,
+          "shots": [
+            {
+              "source_start": 392.05,
+              "source_end": 394.315,
+              "cut_at": 64.2,
+              "focus": 392.424
+            },
+            {
+              "source_start": 394.521,
+              "source_end": 395.554,
+              "cut_at": 66.467,
+              "focus": 395.02
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Bảng chỉ số chi tiết của từng người lần lượt hiện lên màn hình ảo",
+          "moment": "reveal"
+        },
+        {
+          "idx": 13,
+          "text": "từ lớp nhân vật Heavy Knight của Elymas cho tới Pierrot của Ruche cùng các kỹ năng độc đáo khác,",
+          "start": 67.5,
+          "end": 72.47,
+          "shots": [
+            {
+              "source_start": 413.714,
+              "source_end": 416.314,
+              "cut_at": 67.5,
+              "focus": 414.198
+            },
+            {
+              "source_start": 417.112,
+              "source_end": 418.345,
+              "cut_at": 70.1,
+              "focus": 417.605
+            },
+            {
+              "source_start": 420.515,
+              "source_end": 421.705,
+              "cut_at": 71.333,
+              "focus": 421.187
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Hiển thị lớp nhân vật Heavy Knight của Elymas và Pierrot của Ruche",
+          "moment": "reveal"
+        },
+        {
+          "idx": 14,
+          "text": "nhóm mạo hiểm giả chính thức thấu hiểu năng lực của nhau.",
+          "start": 72.55,
+          "end": 75.14,
+          "shots": [
+            {
+              "source_start": 423.063,
+              "source_end": 424.12,
+              "cut_at": 72.533,
+              "focus": 423.486
+            },
+            {
+              "source_start": 427.153,
+              "source_end": 428.153,
+              "cut_at": 73.6,
+              "focus": 427.553
+            },
+            {
+              "source_start": 428.513,
+              "source_end": 429.546,
+              "cut_at": 74.6,
+              "focus": 429.342
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Các thành viên trong nhóm nhìn nhau thấu hiểu năng lực của đối phương",
+          "moment": "emotion"
+        },
+        {
+          "idx": 15,
+          "text": "Sự rõ ràng này giúp họ gạt bỏ mọi nghi kỵ còn sót lại để nhanh chóng bắt tay vào việc chuẩn bị cho trận chiến sống còn đang cận kề.",
+          "start": 75.62,
+          "end": 82.31,
+          "shots": [
+            {
+              "source_start": 432.789,
+              "source_end": 434.51,
+              "cut_at": 75.633,
+              "focus": 433.478
+            },
+            {
+              "source_start": 439.996,
+              "source_end": 443.296,
+              "cut_at": 77.367,
+              "focus": 441.316
+            },
+            {
+              "source_start": 451.229,
+              "source_end": 452.95,
+              "cut_at": 80.667,
+              "focus": 452.271
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Nhóm mạo hiểm giả chuẩn bị sẵn sàng bước vào trận chiến trong hầm ngục",
+          "moment": "normal"
+        },
+        {
+          "idx": 16,
+          "text": "Mọi người trố mắt kinh ngạc trước chiến thuật dùng kỹ năng quản lý HP để đẩy lực tấn công lên gấp sáu lần của Elymas,",
+          "start": 82.39,
+          "end": 88.4,
+          "shots": [
+            {
+              "source_start": 454.195,
+              "source_end": 458.128,
+              "cut_at": 82.4,
+              "focus": 454.62
+            },
+            {
+              "source_start": 459.37,
+              "source_end": 461.498,
+              "cut_at": 86.333,
+              "focus": 461.357
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Mọi người kinh ngạc trước chiến thuật dùng kỹ năng quản lý HP của Elymas",
+          "moment": "reveal"
+        },
+        {
+          "idx": 17,
+          "text": "đồng thời anh nhanh chóng kích hoạt kỹ năng phòng thủ vừa học để đón đỡ đòn tấn công bất ngờ,",
+          "start": 88.48,
+          "end": 92.84,
+          "shots": [
+            {
+              "source_start": 496.129,
+              "source_end": 498.448,
+              "cut_at": 88.467,
+              "focus": 497.288
+            },
+            {
+              "source_start": 499.352,
+              "source_end": 501.486,
+              "cut_at": 90.8,
+              "focus": 501.486
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Elymas kích hoạt kỹ năng phòng thủ mới học để chuẩn bị đón đỡ đòn tấn công",
+          "moment": "impact"
+        },
+        {
+          "idx": 18,
+          "text": "tạo tiền đề vững chắc cho việc thực hiện chuỗi combo chiêu thức tiếp theo nhằm tìm kiếm một tia hy vọng sống sót mỏng manh.",
+          "start": 92.92,
+          "end": 98.68,
+          "shots": [
+            {
+              "source_start": 503.649,
+              "source_end": 504.449,
+              "cut_at": 92.933,
+              "focus": 503.649
+            },
+            {
+              "source_start": 505.366,
+              "source_end": 510.794,
+              "cut_at": 93.733,
+              "focus": 510.787
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Kỹ năng Protect tạo ra bức tường bảo vệ giảm sát thương cho nhân vật",
+          "moment": "impact"
+        },
+        {
+          "idx": 19,
+          "text": "Tính toán cẩn thận từng điểm MP và thời gian duy trì của lớp khiên bảo vệ,",
+          "start": 99.16,
+          "end": 102.89,
+          "shots": [
+            {
+              "source_start": 512.062,
+              "source_end": 514.629,
+              "cut_at": 99.167,
+              "focus": 512.967
+            },
+            {
+              "source_start": 519.406,
+              "source_end": 520.628,
+              "cut_at": 101.733,
+              "focus": 519.895
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Hệ thống hiển thị thời gian duy trì của khiên bảo vệ và lượng MP tiêu hao",
+          "moment": "impact"
+        },
+        {
+          "idx": 20,
+          "text": "Elymas phân bổ lượt hồi máu cực kỳ chuẩn xác cho các thành viên trong nhóm nhằm đáp ứng điều kiện chiến đấu.",
+          "start": 102.97,
+          "end": 108.34,
+          "shots": [
+            {
+              "source_start": 546.722,
+              "source_end": 549.622,
+              "cut_at": 102.967,
+              "focus": 547.186
+            },
+            {
+              "source_start": 551.362,
+              "source_end": 552.795,
+              "cut_at": 105.867,
+              "focus": 551.969
+            },
+            {
+              "source_start": 557.068,
+              "source_end": 558.592,
+              "cut_at": 107.3,
+              "focus": 558.128
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Elymas phân bổ lượt hồi máu chuẩn xác cho các thành viên trong đội hình",
+          "moment": "emotion"
+        },
+        {
+          "idx": 21,
+          "text": "Nhận thức rõ kẻ địch quá mạnh có thể tiễn họ về trời trong một nốt nhạc,",
+          "start": 108.82,
+          "end": 112.36,
+          "shots": [
+            {
+              "source_start": 578.67,
+              "source_end": 581.103,
+              "cut_at": 108.833,
+              "focus": 579.375
+            },
+            {
+              "source_start": 595.042,
+              "source_end": 596.199,
+              "cut_at": 111.267,
+              "focus": 595.505
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Nhóm mạo hiểm giả di chuyển trong hầm ngục tối với vẻ mặt căng thẳng",
+          "moment": "emotion"
+        },
+        {
+          "idx": 22,
+          "text": "Elymas khẳng định toàn đội phải đánh nhanh thắng nhanh để giữ lấy mạng sống và bảo vệ thành phố phía sau.",
+          "start": 112.44,
+          "end": 117.69,
+          "shots": [
+            {
+              "source_start": 600.984,
+              "source_end": 604.384,
+              "cut_at": 112.433,
+              "focus": 601.529
+            },
+            {
+              "source_start": 613.278,
+              "source_end": 615.607,
+              "cut_at": 115.833,
+              "focus": 615.089
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Nhân vật chuẩn bị vũ khí và các chiến hữu đồng lòng xông lên chiến đấu",
+          "moment": "impact"
+        },
+        {
+          "idx": 23,
+          "text": "Đối diện với con trùm Skull Lord xuất hiện với ngoại hình kinh dị và khác xa so với mô tả ban đầu,",
+          "start": 118.17,
+          "end": 123.31,
+          "shots": [
+            {
+              "source_start": 683.233,
+              "source_end": 686.053,
+              "cut_at": 118.167,
+              "focus": 683.684
+            },
+            {
+              "source_start": 686.182,
+              "source_end": 688.582,
+              "cut_at": 121.0,
+              "focus": 687.521
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Con trùm Skull Lord xuất hiện bất ngờ với ngoại hình xương rợn ngợp",
+          "moment": "reveal"
+        },
+        {
+          "idx": 24,
+          "text": "toàn bộ nhóm mạo hiểm giả lập tức thủ thế sẵn sàng bùng nổ toàn bộ sức mạnh để bước vào cuộc quyết chiến sinh tử nhằm bảo vệ thành phố khỏi thảm họa diệt vong cận kề.",
+          "start": 123.39,
+          "end": 131.55,
+          "shots": [
+            {
+              "source_start": 740.665,
+              "source_end": 743.193,
+              "cut_at": 123.4,
+              "focus": 741.804
+            },
+            {
+              "source_start": 743.293,
+              "source_end": 746.093,
+              "cut_at": 125.933,
+              "focus": 743.744
+            },
+            {
+              "source_start": 749.065,
+              "source_end": 751.95,
+              "cut_at": 128.733,
+              "focus": 751.486
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Thành viên trong đội hoảng hốt và căng thẳng trước kẻ địch",
+          "moment": "emotion"
+        },
+        {
+          "idx": 25,
+          "text": "Kelt và Elymas lần lượt gầm lên kích hoạt hàng loạt kỹ năng tối thượng Life Shield và Dragonrage Deathgaze,",
+          "start": 131.63,
+          "end": 137.16,
+          "shots": [
+            {
+              "source_start": 771.655,
+              "source_end": 773.348,
+              "cut_at": 131.633,
+              "focus": 771.926
+            },
+            {
+              "source_start": 783.917,
+              "source_end": 786.653,
+              "cut_at": 133.767,
+              "focus": 786.215
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kelt và Elymas kích hoạt kỹ năng tối thượng Life Shield và Dragonrage Deathgaze",
+          "moment": "impact"
+        },
+        {
+          "idx": 26,
+          "text": "lao thẳng vào con trùm xương khổng lồ giữa không gian ngập tràn ánh sáng giao chiến.",
+          "start": 137.24,
+          "end": 141.15,
+          "shots": [
+            {
+              "source_start": 786.753,
+              "source_end": 789.52,
+              "cut_at": 137.233,
+              "focus": 787.197
+            },
+            {
+              "source_start": 799.254,
+              "source_end": 800.876,
+              "cut_at": 140.0,
+              "focus": 800.438
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Các nhân vật lao vào giao chiến ác liệt với con trùm giữa không gian rực sáng",
+          "moment": "impact"
+        },
+        {
+          "idx": 27,
+          "text": "Bất ngờ chạm trán con trùm cầm khiên với lớp phòng thủ vô cùng kiên cố,",
+          "start": 141.63,
+          "end": 145.17,
+          "shots": [
+            {
+              "source_start": 846.897,
+              "source_end": 849.33,
+              "cut_at": 141.633,
+              "focus": 847.335
+            },
+            {
+              "source_start": 856.483,
+              "source_end": 857.683,
+              "cut_at": 144.067,
+              "focus": 857.245
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Bất ngờ chạm trán con trùm cầm khiên kiên cố",
+          "moment": "reveal"
+        },
+        {
+          "idx": 28,
+          "text": "cả nhóm nhanh chóng hiểu ra rằng những đòn tấn công thông thường sẽ chẳng thể nào xuyên thủng được bề mặt dày đặc ấy.",
+          "start": 145.25,
+          "end": 150.77,
+          "shots": [
+            {
+              "source_start": 860.535,
+              "source_end": 863.268,
+              "cut_at": 145.267,
+              "focus": 860.973
+            },
+            {
+              "source_start": 868.601,
+              "source_end": 871.864,
+              "cut_at": 148.0,
+              "focus": 871.333
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Các đòn tấn công thông thường không thể xuyên thủng lớp phòng thủ",
+          "moment": "impact"
+        },
+        {
+          "idx": 29,
+          "text": "Họ buộc phải liên tục né tránh và tận dụng từng khoảnh khắc ngắn ngủi để tìm ra sơ hở dù là nhỏ nhất,",
+          "start": 151.25,
+          "end": 156.62,
+          "shots": [
+            {
+              "source_start": 884.601,
+              "source_end": 887.334,
+              "cut_at": 151.267,
+              "focus": 885.039
+            },
+            {
+              "source_start": 891.23,
+              "source_end": 893.927,
+              "cut_at": 154.0,
+              "focus": 893.483
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Họ linh hoạt né tránh và tìm kiếm sơ hở nhỏ nhất để phản công",
+          "moment": "impact"
+        },
+        {
+          "idx": 30,
+          "text": "nỗ lực duy trì chiến thuật đã đề ra từ trước trong sự hồi hộp đến nghẹt thở.",
+          "start": 156.7,
+          "end": 160.47,
+          "shots": [
+            {
+              "source_start": 897.698,
+              "source_end": 900.058,
+              "cut_at": 156.7,
+              "focus": 898.076
+            },
+            {
+              "source_start": 904.823,
+              "source_end": 906.69,
+              "cut_at": 159.067,
+              "focus": 906.246
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Từng thành viên duy trì chiến thuật trong sự căng thẳng nghẹt thở",
+          "moment": "emotion"
+        },
+        {
+          "idx": 31,
+          "text": "Chớp lấy thời cơ khi đối thủ lơ đễnh, Maebel lập tức tung đòn phối hợp hiểm hóc khiến con trùm trúng độc nặng và chịu sát thương định kỳ,",
+          "start": 160.95,
+          "end": 167.84,
+          "shots": [
+            {
+              "source_start": 914.047,
+              "source_end": 916.046,
+              "cut_at": 160.933,
+              "focus": 914.485
+            },
+            {
+              "source_start": 919.772,
+              "source_end": 922.539,
+              "cut_at": 162.933,
+              "focus": 921.15
+            },
+            {
+              "source_start": 928.992,
+              "source_end": 931.215,
+              "cut_at": 165.7,
+              "focus": 930.73
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Maebel tung đòn tấn công khiến con trùm trúng độc và chịu sát thương",
+          "moment": "impact"
+        },
+        {
+          "idx": 32,
+          "text": "trong khi các thành viên khác liên tục nhồi sát thương dồn dập để bào mòn thể lực gã khổng lồ đang cuồng nộ gầm thét dữ dội.",
+          "start": 167.92,
+          "end": 173.85,
+          "shots": [
+            {
+              "source_start": 937.362,
+              "source_end": 939.113,
+              "cut_at": 167.933,
+              "focus": 937.806
+            },
+            {
+              "source_start": 940.243,
+              "source_end": 942.976,
+              "cut_at": 169.7,
+              "focus": 941.608
+            },
+            {
+              "source_start": 961.013,
+              "source_end": 962.913,
+              "cut_at": 172.433,
+              "focus": 962.469
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Các thành viên khác lao vào chiến đấu dồn dập bào mòn thể lực gã khổng lồ",
+          "moment": "impact"
+        },
+        {
+          "idx": 33,
+          "text": "Nhờ đứng ở cự ly siêu gần theo đúng kế hoạch từ trước, Maebel thành công tung chiêu làm chậm,",
+          "start": 174.33,
+          "end": 179.08,
+          "shots": [
+            {
+              "source_start": 968.05,
+              "source_end": 970.75,
+              "cut_at": 174.333,
+              "focus": 968.483
+            },
+            {
+              "source_start": 971.329,
+              "source_end": 973.458,
+              "cut_at": 177.033,
+              "focus": 972.18
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Maebel áp sát và tung chiêu làm chậm đối thủ",
+          "moment": "impact"
+        },
+        {
+          "idx": 34,
+          "text": "giảm mạnh tốc độ và sức tấn công của Skull Lord,",
+          "start": 179.16,
+          "end": 181.61,
+          "shots": [
+            {
+              "source_start": 979.488,
+              "source_end": 981.188,
+              "cut_at": 179.167,
+              "focus": 980.168
+            },
+            {
+              "source_start": 982.48,
+              "source_end": 983.308,
+              "cut_at": 180.867,
+              "focus": 983.044
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Tốc độ và sức tấn công của Skull Lord giảm mạnh",
+          "moment": "impact"
+        },
+        {
+          "idx": 35,
+          "text": "tạo ra khoảng thời gian vàng hiếm hoi trước khi các hiệu ứng bất lợi tiêu biến để đồng đội dốc toàn lực định đoạt cục diện trận chiến.",
+          "start": 181.69,
+          "end": 188.13,
+          "shots": [
+            {
+              "source_start": 1003.22,
+              "source_end": 1004.16,
+              "cut_at": 181.7,
+              "focus": 1003.37
+            },
+            {
+              "source_start": 1004.26,
+              "source_end": 1006.5,
+              "cut_at": 182.7,
+              "focus": 1005.38
+            },
+            {
+              "source_start": 1013.69,
+              "source_end": 1016.68,
+              "cut_at": 185.067,
+              "focus": 1016.202
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Đồng đội tận dụng khoảng thời gian vàng để chuẩn bị định đoạt cục diện trận đấu",
+          "moment": "emotion"
+        },
+        {
+          "idx": 36,
+          "text": "Toàn đội đồng loạt dồn hết sức lực tấn công điên cuồng vào đúng thời điểm đối phương đang lộ rõ vẻ suy yếu,",
+          "start": 188.22,
+          "end": 193.12,
+          "shots": [
+            {
+              "source_start": 1033.05,
+              "source_end": 1036.0,
+              "cut_at": 188.2,
+              "focus": 1033.554
+            },
+            {
+              "source_start": 1039.143,
+              "source_end": 1040.11,
+              "cut_at": 191.167,
+              "focus": 1039.62
+            },
+            {
+              "source_start": 1040.213,
+              "source_end": 1041.28,
+              "cut_at": 192.133,
+              "focus": 1041.109
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Toàn đội dồn hết sức lực tấn công khi đối phương suy yếu",
+          "moment": "impact"
+        },
+        {
+          "idx": 37,
+          "text": "hy vọng mong manh lúc này được dồn trọn vẹn vào phút chót nhằm đoạt lấy cơ hội chiến thắng duy nhất trong tầm tay.",
+          "start": 193.2,
+          "end": 198.78,
+          "shots": [
+            {
+              "source_start": 1049.85,
+              "source_end": 1052.583,
+              "cut_at": 193.2,
+              "focus": 1050.288
+            },
+            {
+              "source_start": 1053.435,
+              "source_end": 1055.035,
+              "cut_at": 195.933,
+              "focus": 1054.075
+            },
+            {
+              "source_start": 1067.964,
+              "source_end": 1069.69,
+              "cut_at": 197.533,
+              "focus": 1069.252
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Hy vọng chiến thắng được dồn vào phút chót với các đòn đánh dồn dập",
+          "moment": "emotion"
+        },
+        {
+          "idx": 38,
+          "text": "Những cú vung kiếm dứt khoát kết hợp cùng vô số đòn đánh kỹ năng liên tục trút xuống mục tiêu to lớn với quyết tâm lật ngược tình thế đầy ngoạn mục.",
+          "start": 199.25,
+          "end": 206.24,
+          "shots": [
+            {
+              "source_start": 1084.22,
+              "source_end": 1086.95,
+              "cut_at": 199.267,
+              "focus": 1084.657
+            },
+            {
+              "source_start": 1087.05,
+              "source_end": 1089.79,
+              "cut_at": 202.033,
+              "focus": 1088.42
+            },
+            {
+              "source_start": 1102.24,
+              "source_end": 1103.76,
+              "cut_at": 204.8,
+              "focus": 1103.517
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Vung kiếm và sử dụng kỹ năng liên tục trút xuống mục tiêu lớn",
+          "moment": "impact"
+        },
+        {
+          "idx": 39,
+          "text": "Ngặt một nỗi tấm khiên của con trùm quá cứng cáp,",
+          "start": 206.32,
+          "end": 208.8,
+          "shots": [
+            {
+              "source_start": 1117.05,
+              "source_end": 1118.4,
+              "cut_at": 206.333,
+              "focus": 1117.266
+            },
+            {
+              "source_start": 1118.5,
+              "source_end": 1119.65,
+              "cut_at": 207.7,
+              "focus": 1119.075
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Tấm khiên của con trùm chặn đứng các đòn tấn công",
+          "moment": "impact"
+        },
+        {
+          "idx": 40,
+          "text": "hất văng mọi đòn giáng xuống khiến cả nhóm dần rơi vào thế hạ phong trước chênh lệch cấp độ quá lớn giữa hai bên.",
+          "start": 208.88,
+          "end": 214.59,
+          "shots": [
+            {
+              "source_start": 1130.81,
+              "source_end": 1132.277,
+              "cut_at": 208.867,
+              "focus": 1131.247
+            },
+            {
+              "source_start": 1133.64,
+              "source_end": 1136.38,
+              "cut_at": 210.333,
+              "focus": 1135.01
+            },
+            {
+              "source_start": 1137.693,
+              "source_end": 1139.26,
+              "cut_at": 213.1,
+              "focus": 1138.815
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Đòn đánh bị hất văng khiến cả nhóm rơi vào thế hạ phong",
+          "moment": "emotion"
+        },
+        {
+          "idx": 41,
+          "text": "Đòn Thunderous Earthshock phá vỡ khiên bảo vệ, khiến mọi người hốt hoảng né tránh né tránh để bảo toàn tính mạng.",
+          "start": 214.67,
+          "end": 220.16,
+          "shots": [
+            {
+              "source_start": 1190.29,
+              "source_end": 1191.723,
+              "cut_at": 214.667,
+              "focus": 1190.36
+            },
+            {
+              "source_start": 1193.743,
+              "source_end": 1194.81,
+              "cut_at": 216.1,
+              "focus": 1194.275
+            },
+            {
+              "source_start": 1205.181,
+              "source_end": 1207.903,
+              "cut_at": 217.167,
+              "focus": 1206.27
+            },
+            {
+              "source_start": 1210.891,
+              "source_end": 1211.624,
+              "cut_at": 219.9,
+              "focus": 1211.59
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Đòn Thunderous Earthshock giáng xuống tạo chuỗi nổ sét dữ dội phá vỡ khiên bảo vệ khiến mọi người hốt hoảng né tránh",
+          "moment": "impact"
+        },
+        {
+          "idx": 42,
+          "text": "Không chút chần chừ trước hiểm nguy cận kề, Kelt lao lên gầm thét phản kháng và vung vũ khí tấn công điên cuồng,",
+          "start": 220.64,
+          "end": 225.98,
+          "shots": [
+            {
+              "source_start": 1224.725,
+              "source_end": 1226.525,
+              "cut_at": 220.633,
+              "focus": 1225.445
+            },
+            {
+              "source_start": 1235.79,
+              "source_end": 1237.81,
+              "cut_at": 222.433,
+              "focus": 1236.113
+            },
+            {
+              "source_start": 1237.918,
+              "source_end": 1239.518,
+              "cut_at": 224.467,
+              "focus": 1238.78
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Kelt lao lên gầm thét phản kháng và vung vũ khí tấn công trùm xương",
+          "moment": "impact"
+        },
+        {
+          "idx": 43,
+          "text": "quyết tâm không để một tên mạo hiểm giả kỳ cựu bị coi thường bởi một cỗ máy xương xẩu vô tri.",
+          "start": 226.06,
+          "end": 230.66,
+          "shots": [
+            {
+              "source_start": 1247.38,
+              "source_end": 1248.74,
+              "cut_at": 226.067,
+              "focus": 1247.598
+            },
+            {
+              "source_start": 1249.282,
+              "source_end": 1251.34,
+              "cut_at": 227.433,
+              "focus": 1250.105
+            },
+            {
+              "source_start": 1251.486,
+              "source_end": 1253.119,
+              "cut_at": 229.5,
+              "focus": 1252.856
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Kelt tung nhát chém quyết tâm đối đầu với đối thủ mạnh mẽ",
+          "moment": "impact"
+        },
+        {
+          "idx": 44,
+          "text": "Anh dồn toàn lực vào từng nhát chém nhằm kiềm chân con quái vật,",
+          "start": 231.14,
+          "end": 234.19,
+          "shots": [
+            {
+              "source_start": 1260.296,
+              "source_end": 1262.615,
+              "cut_at": 231.133,
+              "focus": 1260.328
+            },
+            {
+              "source_start": 1262.75,
+              "source_end": 1263.55,
+              "cut_at": 233.467,
+              "focus": 1263.452
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Nhân vật dồn sức parry đòn tấn công bùng nổ năng lượng",
+          "moment": "impact"
+        },
+        {
+          "idx": 45,
+          "text": "tạo khoảng trống cho đồng đội tung đòn quyết định dù bản thân đang phải đối mặt với áp lực tử thần.",
+          "start": 234.27,
+          "end": 238.96,
+          "shots": [
+            {
+              "source_start": 1272.07,
+              "source_end": 1273.02,
+              "cut_at": 234.267,
+              "focus": 1272.222
+            },
+            {
+              "source_start": 1273.12,
+              "source_end": 1275.35,
+              "cut_at": 235.233,
+              "focus": 1274.235
+            },
+            {
+              "source_start": 1275.45,
+              "source_end": 1276.95,
+              "cut_at": 237.5,
+              "focus": 1276.71
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Kelt dồn toàn lực phản đòn tạo khoảng trống chiến đấu",
+          "moment": "impact"
+        },
+        {
+          "idx": 46,
+          "text": "Quan sát con trùm đang tập trung toàn bộ sát khí để chuẩn bị tung ra đòn kết liễu chí mạng,",
+          "start": 239.04,
+          "end": 243.65,
+          "shots": [
+            {
+              "source_start": 1277.61,
+              "source_end": 1280.743,
+              "cut_at": 239.033,
+              "focus": 1277.954
+            },
+            {
+              "source_start": 1282.758,
+              "source_end": 1284.317,
+              "cut_at": 242.167,
+              "focus": 1284.317
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Con trùm tập trung toàn bộ sát khí chuẩn bị đòn tấn công",
+          "moment": "emotion"
+        },
+        {
+          "idx": 47,
+          "text": "Elymas hiểu rõ rằng mọi con bài chiến lược quan trọng đều đã được lật mở sạch sẽ.",
+          "start": 243.73,
+          "end": 248.11,
+          "shots": [
+            {
+              "source_start": 1288.34,
+              "source_end": 1289.86,
+              "cut_at": 243.733,
+              "focus": 1288.583
+            },
+            {
+              "source_start": 1293.695,
+              "source_end": 1297.029,
+              "cut_at": 245.267,
+              "focus": 1297.029
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Elymas nhận ra mọi con bài chiến lược đã được lật mở",
+          "moment": "reveal"
+        },
+        {
+          "idx": 48,
+          "text": "Số phận của cả hầm ngục tăm tối giờ đây chỉ còn được định đoạt trong đúng khoảnh khắc cuối cùng này,",
+          "start": 248.59,
+          "end": 253.34,
+          "shots": [
+            {
+              "source_start": 1393.693,
+              "source_end": 1395.447,
+              "cut_at": 248.6,
+              "focus": 1394.395
+            },
+            {
+              "source_start": 1401.79,
+              "source_end": 1404.823,
+              "cut_at": 250.367,
+              "focus": 1402.28
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Khoảnh khắc quyết định số phận trong hầm ngục tối tăm",
+          "moment": "emotion"
+        },
+        {
+          "idx": 49,
+          "text": "buộc anh phải dồn hết tâm huyết và bản lĩnh để đón nhận thử thách sinh tử trước mắt.",
+          "start": 253.41,
+          "end": 257.28,
+          "shots": [
+            {
+              "source_start": 1407.99,
+              "source_end": 1410.523,
+              "cut_at": 253.4,
+              "focus": 1408.228
+            },
+            {
+              "source_start": 1413.774,
+              "source_end": 1415.601,
+              "cut_at": 255.933,
+              "focus": 1415.552
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Elymas dồn hết tâm huyết và bản lĩnh đối đầu thử thách sinh tử",
+          "moment": "impact"
+        }
+      ]
+    },
+    {
+      "frame_alignment": {
+        "checked": 36,
+        "total_shots": 111,
+        "total_phrases": 53,
+        "passed": true,
+        "mismatches": [],
+        "samples": [
+          {
+            "phrase_id": "1.1",
+            "output_sec": 1.333,
+            "source_sec": 13.383,
+            "mean_pixel_error": 0.4,
+            "local_pixel_error": 0.5,
+            "matched": true
+          },
+          {
+            "phrase_id": "2.1",
+            "output_sec": 7.867,
+            "source_sec": 27.183,
+            "mean_pixel_error": 0.3,
+            "local_pixel_error": 0.39,
+            "matched": true
+          },
+          {
+            "phrase_id": "2.3",
+            "output_sec": 15.533,
+            "source_sec": 43.71,
+            "mean_pixel_error": 0.33,
+            "local_pixel_error": 0.41,
+            "matched": true
+          },
+          {
+            "phrase_id": "3.1",
+            "output_sec": 22.0,
+            "source_sec": 58.035,
+            "mean_pixel_error": 0.49,
+            "local_pixel_error": 0.53,
+            "matched": true
+          },
+          {
+            "phrase_id": "3.3",
+            "output_sec": 28.167,
+            "source_sec": 81.247,
+            "mean_pixel_error": 0.33,
+            "local_pixel_error": 0.43,
+            "matched": true
+          },
+          {
+            "phrase_id": "4.1",
+            "output_sec": 34.7,
+            "source_sec": 171.361,
+            "mean_pixel_error": 0.25,
+            "local_pixel_error": 0.33,
+            "matched": true
+          },
+          {
+            "phrase_id": "5.2",
+            "output_sec": 46.8,
+            "source_sec": 220.143,
+            "mean_pixel_error": 0.44,
+            "local_pixel_error": 0.53,
+            "matched": true
+          },
+          {
+            "phrase_id": "6.1",
+            "output_sec": 51.4,
+            "source_sec": 257.464,
+            "mean_pixel_error": 0.41,
+            "local_pixel_error": 0.45,
+            "matched": true
+          },
+          {
+            "phrase_id": "8.1",
+            "output_sec": 62.333,
+            "source_sec": 339.55,
+            "mean_pixel_error": 0.09,
+            "local_pixel_error": 0.13,
+            "matched": true
+          },
+          {
+            "phrase_id": "8.2",
+            "output_sec": 65.033,
+            "source_sec": 342.425,
+            "mean_pixel_error": 0.19,
+            "local_pixel_error": 0.23,
+            "matched": true
+          },
+          {
+            "phrase_id": "8.4",
+            "output_sec": 77.4,
+            "source_sec": 370.771,
+            "mean_pixel_error": 0.3,
+            "local_pixel_error": 0.34,
+            "matched": true
+          },
+          {
+            "phrase_id": "9.1",
+            "output_sec": 82.1,
+            "source_sec": 382.544,
+            "mean_pixel_error": 0.31,
+            "local_pixel_error": 0.38,
+            "matched": true
+          },
+          {
+            "phrase_id": "9.3",
+            "output_sec": 93.5,
+            "source_sec": 411.359,
+            "mean_pixel_error": 0.16,
+            "local_pixel_error": 0.21,
+            "matched": true
+          },
+          {
+            "phrase_id": "10.1",
+            "output_sec": 98.467,
+            "source_sec": 446.253,
+            "mean_pixel_error": 0.22,
+            "local_pixel_error": 0.26,
+            "matched": true
+          },
+          {
+            "phrase_id": "12.1",
+            "output_sec": 109.1,
+            "source_sec": 525.717,
+            "mean_pixel_error": 0.39,
+            "local_pixel_error": 0.43,
+            "matched": true
+          },
+          {
+            "phrase_id": "13.1",
+            "output_sec": 113.867,
+            "source_sec": 569.383,
+            "mean_pixel_error": 0.42,
+            "local_pixel_error": 0.51,
+            "matched": true
+          },
+          {
+            "phrase_id": "13.3",
+            "output_sec": 121.8,
+            "source_sec": 598.872,
+            "mean_pixel_error": 0.27,
+            "local_pixel_error": 0.31,
+            "matched": true
+          },
+          {
+            "phrase_id": "13.4",
+            "output_sec": 125.467,
+            "source_sec": 606.848,
+            "mean_pixel_error": 0.24,
+            "local_pixel_error": 0.32,
+            "matched": true
+          },
+          {
+            "phrase_id": "14.2",
+            "output_sec": 135.0,
+            "source_sec": 641.059,
+            "mean_pixel_error": 0.32,
+            "local_pixel_error": 0.42,
+            "matched": true
+          },
+          {
+            "phrase_id": "14.3",
+            "output_sec": 140.4,
+            "source_sec": 655.973,
+            "mean_pixel_error": 0.21,
+            "local_pixel_error": 0.26,
+            "matched": true
+          },
+          {
+            "phrase_id": "15.1",
+            "output_sec": 149.6,
+            "source_sec": 672.068,
+            "mean_pixel_error": 0.38,
+            "local_pixel_error": 0.42,
+            "matched": true
+          },
+          {
+            "phrase_id": "15.2",
+            "output_sec": 157.367,
+            "source_sec": 684.391,
+            "mean_pixel_error": 0.25,
+            "local_pixel_error": 0.28,
+            "matched": true
+          },
+          {
+            "phrase_id": "15.4",
+            "output_sec": 164.233,
+            "source_sec": 716.115,
+            "mean_pixel_error": 0.18,
+            "local_pixel_error": 0.21,
+            "matched": true
+          },
+          {
+            "phrase_id": "16.1",
+            "output_sec": 167.3,
+            "source_sec": 729.589,
+            "mean_pixel_error": 0.5,
+            "local_pixel_error": 0.55,
+            "matched": true
+          },
+          {
+            "phrase_id": "16.3",
+            "output_sec": 174.367,
+            "source_sec": 774.982,
+            "mean_pixel_error": 0.27,
+            "local_pixel_error": 0.31,
+            "matched": true
+          },
+          {
+            "phrase_id": "17.1",
+            "output_sec": 180.033,
+            "source_sec": 810.55,
+            "mean_pixel_error": 0.23,
+            "local_pixel_error": 0.29,
+            "matched": true
+          },
+          {
+            "phrase_id": "18.2",
+            "output_sec": 191.667,
+            "source_sec": 855.168,
+            "mean_pixel_error": 0.2,
+            "local_pixel_error": 0.25,
+            "matched": true
+          },
+          {
+            "phrase_id": "18.3",
+            "output_sec": 197.067,
+            "source_sec": 883.262,
+            "mean_pixel_error": 0.26,
+            "local_pixel_error": 0.34,
+            "matched": true
+          },
+          {
+            "phrase_id": "19.2",
+            "output_sec": 206.8,
+            "source_sec": 930.103,
+            "mean_pixel_error": 0.11,
+            "local_pixel_error": 0.17,
+            "matched": true
+          },
+          {
+            "phrase_id": "19.3",
+            "output_sec": 209.567,
+            "source_sec": 943.402,
+            "mean_pixel_error": 0.24,
+            "local_pixel_error": 0.29,
+            "matched": true
+          },
+          {
+            "phrase_id": "20.2",
+            "output_sec": 222.633,
+            "source_sec": 1015.733,
+            "mean_pixel_error": 0.47,
+            "local_pixel_error": 0.54,
+            "matched": true
+          },
+          {
+            "phrase_id": "21.1",
+            "output_sec": 227.167,
+            "source_sec": 1043.395,
+            "mean_pixel_error": 0.14,
+            "local_pixel_error": 0.16,
+            "matched": true
+          },
+          {
+            "phrase_id": "22.2",
+            "output_sec": 240.833,
+            "source_sec": 1118.489,
+            "mean_pixel_error": 0.21,
+            "local_pixel_error": 0.25,
+            "matched": true
+          },
+          {
+            "phrase_id": "22.3",
+            "output_sec": 244.267,
+            "source_sec": 1130.958,
+            "mean_pixel_error": 0.25,
+            "local_pixel_error": 0.29,
+            "matched": true
+          },
+          {
+            "phrase_id": "24.1",
+            "output_sec": 255.1,
+            "source_sec": 1203.415,
+            "mean_pixel_error": 0.32,
+            "local_pixel_error": 0.35,
+            "matched": true
+          },
+          {
+            "phrase_id": "25.1",
+            "output_sec": 259.6,
+            "source_sec": 1375.997,
+            "mean_pixel_error": 0.32,
+            "local_pixel_error": 0.35,
+            "matched": true
+          }
+        ]
+      },
+      "ep": 26,
+      "label": "Tập 26",
+      "duration_sec": 262.9,
+      "has_video": false,
+      "audio_analyzed": true,
+      "audio_note": "Đã phân tích: không thấy đoạn dừng quá lâu và không lẫn tiếng phim gốc.",
+      "asr_ran": true,
+      "asr_status": "passed",
+      "vision_state": "passed",
+      "qa_status": "passed",
+      "qa_passed": true,
+      "warnings": [],
+      "beats": [
+        {
+          "idx": 1,
+          "text": "Lớp khiên bảo vệ vừa vỡ vụn, chàng hiệp sĩ Elymas cùng đồng đội phải lao người né tránh đòn chấn động kinh hoàng từ con trùm khổng lồ.",
+          "start": 0.0,
+          "end": 6.64,
+          "shots": [
+            {
+              "source_start": 12.05,
+              "source_end": 14.75,
+              "cut_at": 0.0,
+              "focus": 12.483
+            },
+            {
+              "source_start": 18.319,
+              "source_end": 20.434,
+              "cut_at": 2.7,
+              "focus": 19.165
+            },
+            {
+              "source_start": 21.615,
+              "source_end": 23.515,
+              "cut_at": 4.833,
+              "focus": 23.071
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Hiệp sĩ Elymas và đồng đội né tránh đòn chấn động của con trùm khổng lồ khi khiên vỡ vụn.",
+          "moment": "impact"
+        },
+        {
+          "idx": 2,
+          "text": "Đứng trước đòn đánh chí mạng của con quái vật xương khổng lồ,",
+          "start": 6.72,
+          "end": 9.71,
+          "shots": [
+            {
+              "source_start": 26.05,
+              "source_end": 28.35,
+              "cut_at": 6.733,
+              "focus": 26.539
+            },
+            {
+              "source_start": 29.371,
+              "source_end": 30.133,
+              "cut_at": 9.033,
+              "focus": 29.675
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kelt đối mặt với đòn đánh chí mạng từ con quái vật xương.",
+          "moment": "emotion"
+        },
+        {
+          "idx": 3,
+          "text": "Kelt đã vô cùng nhanh trí dùng kỹ năng bật lại đòn tấn công trong gang tấc.",
+          "start": 9.79,
+          "end": 13.32,
+          "shots": [
+            {
+              "source_start": 33.208,
+              "source_end": 35.875,
+              "cut_at": 9.8,
+              "focus": 33.646
+            },
+            {
+              "source_start": 36.55,
+              "source_end": 37.871,
+              "cut_at": 12.467,
+              "focus": 37.078
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kelt sử dụng kỹ năng phản đòn trong gang tấc trước đòn tấn công của đối thủ.",
+          "moment": "impact"
+        },
+        {
+          "idx": 4,
+          "text": "Nhờ màn phản đòn chính xác đến từng mi-li-mét này, sức mạnh khủng khiếp của kẻ thù đã bị khắc chế và tạm thời suy yếu đi đáng kể.",
+          "start": 13.8,
+          "end": 20.48,
+          "shots": [
+            {
+              "source_start": 42.342,
+              "source_end": 45.078,
+              "cut_at": 13.8,
+              "focus": 42.78
+            },
+            {
+              "source_start": 45.178,
+              "source_end": 46.413,
+              "cut_at": 17.267,
+              "focus": 45.795
+            },
+            {
+              "source_start": 46.513,
+              "source_end": 47.873,
+              "cut_at": 18.833,
+              "focus": 47.655
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Sức mạnh khủng khiếp của con quái vật bị khắc chế và suy yếu sau màn phản đòn chính xác.",
+          "moment": "reveal"
+        },
+        {
+          "idx": 5,
+          "text": "Nhận ra các hiệu ứng bất lợi bắt đầu phai nhạt và sắp hết tác dụng trên người đối phương,",
+          "start": 20.56,
+          "end": 24.75,
+          "shots": [
+            {
+              "source_start": 56.607,
+              "source_end": 59.496,
+              "cut_at": 20.567,
+              "focus": 57.312
+            },
+            {
+              "source_start": 61.187,
+              "source_end": 62.554,
+              "cut_at": 23.467,
+              "focus": 61.832
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Pháp sư Elymas nhận ra các hiệu ứng bất lợi trên người đối phương bắt đầu phai nhạt.",
+          "moment": "emotion"
+        },
+        {
+          "idx": 6,
+          "text": "pháp sư Elymas lập tức căng thẳng.",
+          "start": 24.83,
+          "end": 26.73,
+          "shots": [
+            {
+              "source_start": 62.654,
+              "source_end": 63.987,
+              "cut_at": 24.833,
+              "focus": 63.138
+            },
+            {
+              "source_start": 66.772,
+              "source_end": 67.404,
+              "cut_at": 26.167,
+              "focus": 67.025
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Elymas lộ rõ vẻ căng thẳng khi đối diện với con trùm.",
+          "moment": "emotion"
+        },
+        {
+          "idx": 7,
+          "text": "Anh biết rõ con trùm đang dồn toàn bộ sức mạnh tàn dư vào thời khắc này để định đoạt sinh tử với mình trong chớp mắt.",
+          "start": 26.81,
+          "end": 32.77,
+          "shots": [
+            {
+              "source_start": 79.88,
+              "source_end": 82.613,
+              "cut_at": 26.8,
+              "focus": 80.318
+            },
+            {
+              "source_start": 83.304,
+              "source_end": 85.254,
+              "cut_at": 29.533,
+              "focus": 84.084
+            },
+            {
+              "source_start": 86.521,
+              "source_end": 88.288,
+              "cut_at": 31.5,
+              "focus": 87.85
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Con trùm dồn toàn bộ sức mạnh tàn dư tung đòn quyết định trong chớp mắt.",
+          "moment": "impact"
+        },
+        {
+          "idx": 8,
+          "text": "Trong khoảnh khắc ngàn cân treo sợi tóc, một cú phản đòn chớp nhoáng được tung ra đúng lúc hiểm nghèo.",
+          "start": 33.25,
+          "end": 38.01,
+          "shots": [
+            {
+              "source_start": 169.928,
+              "source_end": 172.828,
+              "cut_at": 33.267,
+              "focus": 170.392
+            },
+            {
+              "source_start": 173.409,
+              "source_end": 175.739,
+              "cut_at": 36.167,
+              "focus": 174.341
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Cú phản đòn chớp nhoáng được tung ra đúng lúc hiểm nghèo trong khoảnh khắc ngàn cân treo sợi tóc.",
+          "moment": "impact"
+        },
+        {
+          "idx": 9,
+          "text": "Bằng màn phối hợp ăn ý đến hoàn hảo, chiến thuật giả chết kết hợp với phép hồi máu được tung ra đúng thời điểm đã đánh lừa thành công con quái.",
+          "start": 38.49,
+          "end": 45.39,
+          "shots": [
+            {
+              "source_start": 197.487,
+              "source_end": 199.154,
+              "cut_at": 38.5,
+              "focus": 198.154
+            },
+            {
+              "source_start": 204.1,
+              "source_end": 207.592,
+              "cut_at": 40.167,
+              "focus": 205.497
+            },
+            {
+              "source_start": 209.403,
+              "source_end": 211.203,
+              "cut_at": 43.667,
+              "focus": 210.739
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Kelt sử dụng khiên năng lượng và kỹ năng hồi máu để đánh lừa con quái",
+          "moment": "impact"
+        },
+        {
+          "idx": 10,
+          "text": "Toàn đội nhờ thế mà tạo ra được một khoảng trống vô cùng quý giá để dồn toàn lực hạ gục kẻ thù.",
+          "start": 45.47,
+          "end": 50.33,
+          "shots": [
+            {
+              "source_start": 218.81,
+              "source_end": 221.51,
+              "cut_at": 45.467,
+              "focus": 219.248
+            },
+            {
+              "source_start": 222.521,
+              "source_end": 223.808,
+              "cut_at": 48.167,
+              "focus": 223.036
+            },
+            {
+              "source_start": 224.617,
+              "source_end": 225.95,
+              "cut_at": 49.467,
+              "focus": 225.722
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Toàn đội dồn toàn lực tấn công tạo khoảng trống hạ gục kẻ thù",
+          "moment": "impact"
+        },
+        {
+          "idx": 11,
+          "text": "Trận chiến khốc liệt cuối cùng cũng khép lại với chiến thắng vang dội thuộc về nhóm của Elymas.",
+          "start": 50.81,
+          "end": 55.28,
+          "shots": [
+            {
+              "source_start": 256.869,
+              "source_end": 258.059,
+              "cut_at": 50.8,
+              "focus": 257.345
+            },
+            {
+              "source_start": 260.513,
+              "source_end": 263.046,
+              "cut_at": 52.0,
+              "focus": 261.658
+            },
+            {
+              "source_start": 266.485,
+              "source_end": 267.718,
+              "cut_at": 54.533,
+              "focus": 267.44
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Trận chiến kết thúc với đòn tấn công quyết định của Elymas hạ gục Skull Lord",
+          "moment": "impact"
+        },
+        {
+          "idx": 12,
+          "text": "Cả nhóm thở phào nhẹ nhõm vì nếu thua trận này, cả thành phố sẽ rơi vào thảm họa không thể cứu vãn.",
+          "start": 55.77,
+          "end": 60.76,
+          "shots": [
+            {
+              "source_start": 287.551,
+              "source_end": 290.906,
+              "cut_at": 55.767,
+              "focus": 288.893
+            },
+            {
+              "source_start": 301.595,
+              "source_end": 303.295,
+              "cut_at": 59.133,
+              "focus": 302.39
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Cả nhóm thở phào nhẹ nhõm và ăn mừng sau chiến thắng hiểm nghèo",
+          "moment": "emotion"
+        },
+        {
+          "idx": 13,
+          "text": "Trải qua một phen giao tranh thót tim và đầy rẫy hiểm nguy,",
+          "start": 60.84,
+          "end": 63.76,
+          "shots": [
+            {
+              "source_start": 338.05,
+              "source_end": 341.05,
+              "cut_at": 60.833,
+              "focus": 338.542
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Kelt nằm thở dốc sau trận giao tranh thót tim đầy hiểm nguy",
+          "moment": "emotion"
+        },
+        {
+          "idx": 14,
+          "text": "cảm giác chiến thắng vang dội sau trận đấu vô cùng khó nhằn vẫn khiến ai nấy thở phào nhẹ nhõm rồi bật cười phấn khích.",
+          "start": 63.84,
+          "end": 69.47,
+          "shots": [
+            {
+              "source_start": 341.225,
+              "source_end": 343.625,
+              "cut_at": 63.833,
+              "focus": 341.609
+            },
+            {
+              "source_start": 344.445,
+              "source_end": 346.278,
+              "cut_at": 66.233,
+              "focus": 345.178
+            },
+            {
+              "source_start": 346.73,
+              "source_end": 348.189,
+              "cut_at": 68.067,
+              "focus": 348.189
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Các thành viên nở nụ cười nhẹ nhõm và phấn khích sau khi chiến thắng",
+          "moment": "emotion"
+        },
+        {
+          "idx": 15,
+          "text": "Mọi sự mệt mỏi đều tan biến, nhường chỗ cho niềm vui sướng tột độ khi thành quả cuối cùng đã nằm gọn trong tầm tay,",
+          "start": 69.55,
+          "end": 75.45,
+          "shots": [
+            {
+              "source_start": 359.827,
+              "source_end": 361.993,
+              "cut_at": 69.533,
+              "focus": 359.827
+            },
+            {
+              "source_start": 362.622,
+              "source_end": 364.022,
+              "cut_at": 71.7,
+              "focus": 363.322
+            },
+            {
+              "source_start": 364.679,
+              "source_end": 367.112,
+              "cut_at": 73.1,
+              "focus": 367.086
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Ánh sáng chiến thắng rực rỡ và gương mặt rạng rỡ của Elymas",
+          "moment": "emotion"
+        },
+        {
+          "idx": 16,
+          "text": "xua tan đi bầu không khí u ám bao trùm cả ngục tối tăm tối nãy giờ.",
+          "start": 75.53,
+          "end": 79.19,
+          "shots": [
+            {
+              "source_start": 368.904,
+              "source_end": 372.637,
+              "cut_at": 75.533,
+              "focus": 370.203
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Cảnh ngục tối bừng sáng với phần thưởng vật phẩm giá trị",
+          "moment": "normal"
+        },
+        {
+          "idx": 17,
+          "text": "Ngay lập tức, một viên đá ma thuật cấp độ cao cùng chiếc khiên chiến đấu vừa rơi ra khiến tất cả phải trố mắt kinh ngạc trước giá trị khổng lồ của chúng.",
+          "start": 79.27,
+          "end": 86.64,
+          "shots": [
+            {
+              "source_start": 379.71,
+              "source_end": 385.377,
+              "cut_at": 79.267,
+              "focus": 382.424
+            },
+            {
+              "source_start": 385.477,
+              "source_end": 386.003,
+              "cut_at": 84.933,
+              "focus": 385.74
+            },
+            {
+              "source_start": 386.107,
+              "source_end": 387.34,
+              "cut_at": 85.467,
+              "focus": 387.34
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Các nhân vật bất ngờ trước viên đá ma thuật và chiếc khiên xương phát sáng rực rỡ dưới đất",
+          "moment": "reveal"
+        },
+        {
+          "idx": 18,
+          "text": "Ai nấy đều không giấu được vẻ mặt ngỡ ngàng, trầm trồ trước món quà vô giá mà kẻ địch để lại,",
+          "start": 86.72,
+          "end": 91.49,
+          "shots": [
+            {
+              "source_start": 387.403,
+              "source_end": 388.703,
+              "cut_at": 86.7,
+              "focus": 387.409
+            },
+            {
+              "source_start": 388.814,
+              "source_end": 392.37,
+              "cut_at": 88.0,
+              "focus": 389.646
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Nhân vật nam trợn tròn mắt ngạc nhiên, tỏ vẻ kinh ngạc trước phần thưởng giá trị lớn",
+          "moment": "comedy"
+        },
+        {
+          "idx": 19,
+          "text": "vượt xa mọi kỳ vọng ban đầu và biến chuyến đi săn đầy rẫy rủi ro này trở thành một canh bạc cực kỳ lời lãi.",
+          "start": 91.57,
+          "end": 97.08,
+          "shots": [
+            {
+              "source_start": 409.426,
+              "source_end": 413.326,
+              "cut_at": 91.567,
+              "focus": 409.964
+            },
+            {
+              "source_start": 414.464,
+              "source_end": 416.153,
+              "cut_at": 95.467,
+              "focus": 415.666
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Nhân vật thảo luận về giá trị phần thưởng và độ hiếm của vật phẩm thu được",
+          "moment": "normal"
+        },
+        {
+          "idx": 20,
+          "text": "Elymas quyết định giữ lại món trang bị phù hợp với mình dù giá trị của nó khiến người khác phải trầm trồ.",
+          "start": 97.17,
+          "end": 102.37,
+          "shots": [
+            {
+              "source_start": 444.953,
+              "source_end": 447.586,
+              "cut_at": 97.167,
+              "focus": 445.898
+            },
+            {
+              "source_start": 452.129,
+              "source_end": 453.459,
+              "cut_at": 99.8,
+              "focus": 452.661
+            },
+            {
+              "source_start": 456.912,
+              "source_end": 458.242,
+              "cut_at": 101.133,
+              "focus": 457.637
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Elymas quan sát món trang bị và quyết định giữ lại sử dụng",
+          "moment": "normal"
+        },
+        {
+          "idx": 21,
+          "text": "Dù cuộc đồng hành tạm khép lại, các thành viên đều cảm thấy may mắn vì đã kề vai sát cánh bên nhau.",
+          "start": 102.45,
+          "end": 107.36,
+          "shots": [
+            {
+              "source_start": 490.374,
+              "source_end": 493.671,
+              "cut_at": 102.467,
+              "focus": 491.145
+            },
+            {
+              "source_start": 496.789,
+              "source_end": 498.456,
+              "cut_at": 105.767,
+              "focus": 497.456
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Các thành viên trò chuyện trong khung cảnh hầm ngục đang dần biến đổi",
+          "moment": "emotion"
+        },
+        {
+          "idx": 22,
+          "text": "Hầm ngục bắt đầu tan biến, nhưng nỗi lo về kẻ đứng sau giật dây mọi chuyện vẫn còn bỏ ngỏ.",
+          "start": 107.44,
+          "end": 112.05,
+          "shots": [
+            {
+              "source_start": 524.05,
+              "source_end": 527.383,
+              "cut_at": 107.433,
+              "focus": 524.585
+            },
+            {
+              "source_start": 550.913,
+              "source_end": 552.669,
+              "cut_at": 110.767,
+              "focus": 552.125
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Hầm ngục bắt đầu tan biến thành các hạt sáng năng lượng",
+          "moment": "reveal"
+        },
+        {
+          "idx": 23,
+          "text": "Những nhà thám hiểm còn sống sót lục đục bước ra khỏi hầm ngục với vẻ mặt bàng hoàng,",
+          "start": 112.53,
+          "end": 116.62,
+          "shots": [
+            {
+              "source_start": 568.05,
+              "source_end": 570.717,
+              "cut_at": 112.533,
+              "focus": 568.479
+            },
+            {
+              "source_start": 571.873,
+              "source_end": 573.361,
+              "cut_at": 115.2,
+              "focus": 572.468
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Những nhà thám hiểm sống sót bước ra từ hầm ngục với vẻ mặt bàng hoàng, mệt mỏi.",
+          "moment": "normal"
+        },
+        {
+          "idx": 24,
+          "text": "ngơ ngác khi nghe tin con trùm khổng lồ đã chính thức bị tiêu diệt hoàn toàn.",
+          "start": 116.7,
+          "end": 120.3,
+          "shots": [
+            {
+              "source_start": 576.835,
+              "source_end": 579.613,
+              "cut_at": 116.7,
+              "focus": 578.224
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Nhân vật ngơ ngác, biểu cảm sốc và lo lắng khi nghe tin về con trùm.",
+          "moment": "emotion"
+        },
+        {
+          "idx": 25,
+          "text": "Chẳng ai dám tin vào tai mình trước thông tin đột ngột ấy,",
+          "start": 120.38,
+          "end": 123.2,
+          "shots": [
+            {
+              "source_start": 597.439,
+              "source_end": 600.339,
+              "cut_at": 120.367,
+              "focus": 598.599
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Các nhà thám hiểm nghi ngờ lẫn nhau, không tin vào tình hình hiện tại.",
+          "moment": "emotion"
+        },
+        {
+          "idx": 26,
+          "text": "bởi họ vốn nghĩ rằng cái chết đã cận kề trong gang tấc và chẳng còn chút hy vọng nào để có thể nhìn thấy ánh mặt trời thêm một lần nữa.",
+          "start": 123.28,
+          "end": 130.01,
+          "shots": [
+            {
+              "source_start": 604.655,
+              "source_end": 609.041,
+              "cut_at": 123.267,
+              "focus": 605.58
+            },
+            {
+              "source_start": 614.008,
+              "source_end": 616.441,
+              "cut_at": 127.667,
+              "focus": 615.496
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Khuôn mặt căng thẳng và kiệt sức của nhân vật khi nghĩ về hiểm nguy vừa qua.",
+          "moment": "emotion"
+        },
+        {
+          "idx": 27,
+          "text": "Giữa lúc mọi người vẫn đang chìm đọng trong sự ngỡ ngàng tột độ,",
+          "start": 130.09,
+          "end": 133.08,
+          "shots": [
+            {
+              "source_start": 620.05,
+              "source_end": 621.78,
+              "cut_at": 130.1,
+              "focus": 620.327
+            },
+            {
+              "source_start": 624.321,
+              "source_end": 625.654,
+              "cut_at": 131.833,
+              "focus": 624.854
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Elymas xuất hiện với vẻ mặt bình thản giữa đám đông ngỡ ngàng.",
+          "moment": "normal"
+        },
+        {
+          "idx": 28,
+          "text": "nhóm của Elymas bình thản bước lên thừa nhận chính họ đã giải quyết gọn gàng con quái vật đáng sợ kia.",
+          "start": 133.16,
+          "end": 138.37,
+          "shots": [
+            {
+              "source_start": 639.226,
+              "source_end": 642.926,
+              "cut_at": 133.167,
+              "focus": 640.912
+            },
+            {
+              "source_start": 646.846,
+              "source_end": 648.807,
+              "cut_at": 136.867,
+              "focus": 647.882
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Nhóm của Elymas bước lên và chính thức thừa nhận đã giải quyết con quái vật.",
+          "moment": "reveal"
+        },
+        {
+          "idx": 29,
+          "text": "Sự xuất hiện đầy hiên ngang cùng lời xác nhận chắc nịch ấy càng làm dấy lên làn sóng kinh ngạc khắp khu vực,",
+          "start": 138.85,
+          "end": 143.98,
+          "shots": [
+            {
+              "source_start": 654.413,
+              "source_end": 657.566,
+              "cut_at": 138.833,
+              "focus": 654.917
+            },
+            {
+              "source_start": 659.792,
+              "source_end": 661.859,
+              "cut_at": 142.0,
+              "focus": 660.619
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Khuôn mặt đầy bất ngờ và thán phục của mọi người trước lời xác nhận.",
+          "moment": "emotion"
+        },
+        {
+          "idx": 30,
+          "text": "khiến đám đông xung quanh phải nhìn họ bằng ánh mắt ngưỡng mộ và đầy kính nể.",
+          "start": 144.06,
+          "end": 147.65,
+          "shots": [
+            {
+              "source_start": 666.283,
+              "source_end": 669.95,
+              "cut_at": 144.067,
+              "focus": 669.046
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Đám đông xung quanh nhìn nhóm Elymas với ánh mắt ngưỡng mộ và kính nể.",
+          "moment": "emotion"
+        },
+        {
+          "idx": 31,
+          "text": "Lập tức, mọi ánh mắt và sự chú ý đều đổ dồn về phía chàng hiệp sĩ trẻ với sự biết ơn sâu sắc cùng lòng kính trọng chân thành vì đã ra tay cứu mạng cả đoàn.",
+          "start": 147.73,
+          "end": 155.99,
+          "shots": [
+            {
+              "source_start": 670.679,
+              "source_end": 673.457,
+              "cut_at": 147.733,
+              "focus": 671.123
+            },
+            {
+              "source_start": 673.557,
+              "source_end": 676.585,
+              "cut_at": 151.467,
+              "focus": 675.071
+            },
+            {
+              "source_start": 682.691,
+              "source_end": 683.068,
+              "cut_at": 155.567,
+              "focus": 683.068
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Mọi người đổ dồn sự chú ý và biết ơn về phía chàng hiệp sĩ trẻ.",
+          "moment": "emotion"
+        },
+        {
+          "idx": 32,
+          "text": "Từng người một tiến đến bày tỏ sự cảm kích khôn nguôi,",
+          "start": 156.07,
+          "end": 158.61,
+          "shots": [
+            {
+              "source_start": 683.091,
+              "source_end": 685.724,
+              "cut_at": 156.067,
+              "focus": 683.235
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Từng người tiến đến bày tỏ sự cảm kích và ôm chầm lấy đồng đội.",
+          "moment": "emotion"
+        },
+        {
+          "idx": 33,
+          "text": "tôn vinh chiến công hiển hách của nhóm người vừa lập nên kỳ tích giữa chốn hiểm địa,",
+          "start": 158.69,
+          "end": 162.39,
+          "shots": [
+            {
+              "source_start": 694.477,
+              "source_end": 696.61,
+              "cut_at": 158.7,
+              "focus": 694.541
+            },
+            {
+              "source_start": 698.336,
+              "source_end": 699.451,
+              "cut_at": 160.833,
+              "focus": 698.782
+            },
+            {
+              "source_start": 699.67,
+              "source_end": 700.17,
+              "cut_at": 161.967,
+              "focus": 700.17
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Tôn vinh chiến công hiển hách của nhóm người vừa lập kỳ tích cứu mạng đoàn.",
+          "moment": "emotion"
+        },
+        {
+          "idx": 34,
+          "text": "thay đổi hoàn toàn cục diện và mang lại sự an toàn cho tất cả.",
+          "start": 162.47,
+          "end": 165.57,
+          "shots": [
+            {
+              "source_start": 714.348,
+              "source_end": 717.915,
+              "cut_at": 162.467,
+              "focus": 715.106
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Cục diện thay đổi hoàn toàn khi chân tướng dần được hé lộ qua cuộc trò chuyện.",
+          "moment": "reveal"
+        },
+        {
+          "idx": 35,
+          "text": "Sau khi chuỗi hỗn loạn tại hầm ngục dần khép lại,",
+          "start": 166.05,
+          "end": 168.48,
+          "shots": [
+            {
+              "source_start": 728.322,
+              "source_end": 730.855,
+              "cut_at": 166.033,
+              "focus": 729.335
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Toàn cảnh tòa nhà và thị trấn sau khi chuỗi hỗn loạn tại hầm ngục khép lại.",
+          "moment": "normal"
+        },
+        {
+          "idx": 36,
+          "text": "sự cố nghiêm trọng lần này đã trở thành minh chứng rõ ràng không thể chối cãi.",
+          "start": 168.56,
+          "end": 172.19,
+          "shots": [
+            {
+              "source_start": 744.67,
+              "source_end": 747.429,
+              "cut_at": 168.567,
+              "focus": 745.114
+            },
+            {
+              "source_start": 748.403,
+              "source_end": 749.736,
+              "cut_at": 171.333,
+              "focus": 748.936
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Các nhân vật thảo luận về sự cố nghiêm trọng vừa qua, xem đó là minh chứng rõ ràng.",
+          "moment": "reveal"
+        },
+        {
+          "idx": 37,
+          "text": "Mọi thảm họa và cái bẫy chết người đều hoàn toàn do bàn tay con người có mưu đồ hiểm ác sắp đặt từ trước.",
+          "start": 172.67,
+          "end": 177.83,
+          "shots": [
+            {
+              "source_start": 773.282,
+              "source_end": 776.715,
+              "cut_at": 172.667,
+              "focus": 773.833
+            },
+            {
+              "source_start": 778.762,
+              "source_end": 780.95,
+              "cut_at": 176.1,
+              "focus": 780.29
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Cuộc họp trong phòng kín, xác nhận mọi thảm họa đều do bàn tay con người sắp đặt.",
+          "moment": "reveal"
+        },
+        {
+          "idx": 38,
+          "text": "Tại quán trọ, các báo cáo chi tiết về bản đồ sai lệch và âm mưu đen tối dần được hé lộ.",
+          "start": 178.31,
+          "end": 183.13,
+          "shots": [
+            {
+              "source_start": 808.82,
+              "source_end": 812.312,
+              "cut_at": 178.3,
+              "focus": 811.399
+            },
+            {
+              "source_start": 814.553,
+              "source_end": 816.353,
+              "cut_at": 181.8,
+              "focus": 815.165
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Bản đồ hiển thị lộ trình chính được chỉ dẫn trong hang động",
+          "moment": "reveal"
+        },
+        {
+          "idx": 39,
+          "text": "Manh mối duy nhất xâu chuỗi mọi tội ác là một nhân viên hội thám hiểm đã đột ngột mất tích ngay sau khi hoàn thành nhiệm vụ mờ ám.",
+          "start": 183.61,
+          "end": 189.96,
+          "shots": [
+            {
+              "source_start": 841.058,
+              "source_end": 844.979,
+              "cut_at": 183.6,
+              "focus": 841.996
+            },
+            {
+              "source_start": 847.92,
+              "source_end": 850.42,
+              "cut_at": 187.533,
+              "focus": 849.12
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Nhân vật nam tóc trắng trầm ngâm nhìn về phía trước",
+          "moment": "normal"
+        },
+        {
+          "idx": 40,
+          "text": "Kẻ thủ ác đã nhanh tay thủ tiêu nhân chứng quan trọng nhằm che giấu vết tích của thế lực đứng sau lưng.",
+          "start": 190.04,
+          "end": 194.85,
+          "shots": [
+            {
+              "source_start": 853.539,
+              "source_end": 856.797,
+              "cut_at": 190.033,
+              "focus": 854.647
+            },
+            {
+              "source_start": 858.659,
+              "source_end": 860.292,
+              "cut_at": 193.3,
+              "focus": 858.95
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Hình ảnh nhân vật bị che khuất bóng đen tượng trưng cho người mất tích",
+          "moment": "emotion"
+        },
+        {
+          "idx": 41,
+          "text": "Dù vụ án rơi vào ngõ cụt, các nhân vật đều hiểu rằng kẻ địch chắc chắn sẽ còn quay lại và giăng bẫy mới nguy hiểm hơn gấp bội phần.",
+          "start": 194.93,
+          "end": 201.54,
+          "shots": [
+            {
+              "source_start": 881.129,
+              "source_end": 885.429,
+              "cut_at": 194.933,
+              "focus": 882.591
+            },
+            {
+              "source_start": 889.075,
+              "source_end": 891.467,
+              "cut_at": 199.233,
+              "focus": 890.535
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Nhân vật tóc trắng đang suy tư về manh mối vụ án",
+          "moment": "emotion"
+        },
+        {
+          "idx": 42,
+          "text": "Sâu sắc nhận thức được rằng hiểm họa ngoài kia vẫn chưa hề dừng lại hay buông tha cho ai,",
+          "start": 201.62,
+          "end": 205.97,
+          "shots": [
+            {
+              "source_start": 906.065,
+              "source_end": 909.051,
+              "cut_at": 201.633,
+              "focus": 907.08
+            },
+            {
+              "source_start": 915.054,
+              "source_end": 916.487,
+              "cut_at": 204.633,
+              "focus": 915.541
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Nhân vật nam tóc bạc thể hiện vẻ mặt kiên quyết",
+          "moment": "emotion"
+        },
+        {
+          "idx": 43,
+          "text": "Elymas đã gật đầu đồng ý tiếp tục hợp tác chặt chẽ.",
+          "start": 206.05,
+          "end": 208.88,
+          "shots": [
+            {
+              "source_start": 929.479,
+              "source_end": 930.756,
+              "cut_at": 206.067,
+              "focus": 929.683
+            },
+            {
+              "source_start": 930.856,
+              "source_end": 932.049,
+              "cut_at": 207.567,
+              "focus": 931.858
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Elymas gật đầu đồng ý hợp tác",
+          "moment": "normal"
+        },
+        {
+          "idx": 44,
+          "text": "Quyết định này nhằm mục đích cùng nhau truy lùng và ngăn chặn triệt để kẻ thủ ác đang ẩn mình trong bóng tối.",
+          "start": 208.96,
+          "end": 214.1,
+          "shots": [
+            {
+              "source_start": 942.868,
+              "source_end": 943.936,
+              "cut_at": 208.967,
+              "focus": 943.039
+            },
+            {
+              "source_start": 944.036,
+              "source_end": 947.564,
+              "cut_at": 210.167,
+              "focus": 945.8
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Ruche và Elymas thể hiện sự quyết tâm cùng nhau",
+          "moment": "emotion"
+        },
+        {
+          "idx": 45,
+          "text": "Nguy cơ về một cuộc tiến công quy mô lớn với hàng vạn quái vật tràn vào nếu không được ngăn chặn kịp thời sẽ dẫn đến kết cục bi thảm.",
+          "start": 214.18,
+          "end": 220.71,
+          "shots": [
+            {
+              "source_start": 1002.89,
+              "source_end": 1006.79,
+              "cut_at": 214.167,
+              "focus": 1003.514
+            },
+            {
+              "source_start": 1006.937,
+              "source_end": 1009.67,
+              "cut_at": 218.067,
+              "focus": 1008.28
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Khung cảnh thành phố và các nhân vật bàn luận về hiểm họa sắp tới",
+          "moment": "emotion"
+        },
+        {
+          "idx": 46,
+          "text": "Thảm họa này chắc chắn sẽ hủy diệt hoàn toàn thành phố và cướp đi sinh mạng của vô số người vô tội.",
+          "start": 220.78,
+          "end": 225.91,
+          "shots": [
+            {
+              "source_start": 1013.9,
+              "source_end": 1017.567,
+              "cut_at": 220.8,
+              "focus": 1014.773
+            },
+            {
+              "source_start": 1021.309,
+              "source_end": 1023.242,
+              "cut_at": 224.467,
+              "focus": 1022.082
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Thành phố chìm trong biển lửa và thảm họa diệt vong",
+          "moment": "impact"
+        },
+        {
+          "idx": 47,
+          "text": "Buổi gặp mặt tiếp theo giữa các đồng đội diễn ra trong không khí vừa căng thẳng vừa quen thuộc.",
+          "start": 226.39,
+          "end": 230.42,
+          "shots": [
+            {
+              "source_start": 1042.63,
+              "source_end": 1044.16,
+              "cut_at": 226.4,
+              "focus": 1042.875
+            },
+            {
+              "source_start": 1048.414,
+              "source_end": 1050.004,
+              "cut_at": 227.933,
+              "focus": 1049.05
+            },
+            {
+              "source_start": 1056.203,
+              "source_end": 1057.17,
+              "cut_at": 229.533,
+              "focus": 1057.013
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Các thành viên trong nhóm tề tựu tại bàn họp, trao đổi căng thẳng và nghiêm túc.",
+          "moment": "emotion"
+        },
+        {
+          "idx": 48,
+          "text": "Sau khi cân nhắc kỹ lưỡng mọi chuyện, tất cả mọi người đều đồng lòng thống nhất quyết tâm sẽ tuân thủ tuyệt đối theo kế hoạch mà Elymas vạch ra để đối phó với những thử thách cam go sắp tới.",
+          "start": 230.5,
+          "end": 239.9,
+          "shots": [
+            {
+              "source_start": 1102.587,
+              "source_end": 1112.054,
+              "cut_at": 230.5,
+              "focus": 1107.182
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Nhân vật xem xét giao diện chiến thuật và thảo luận quyết liệt cùng đồng đội.",
+          "moment": "emotion"
+        },
+        {
+          "idx": 49,
+          "text": "Sự tin tưởng tuyệt đối được đặt trọn vào người đồng đội tài ba,",
+          "start": 239.98,
+          "end": 242.89,
+          "shots": [
+            {
+              "source_start": 1117.63,
+              "source_end": 1119.348,
+              "cut_at": 239.967,
+              "focus": 1117.92
+            },
+            {
+              "source_start": 1120.023,
+              "source_end": 1121.29,
+              "cut_at": 241.7,
+              "focus": 1120.765
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Thành viên trong nhóm thể hiện sự tin tưởng và quyết tâm đồng lòng.",
+          "moment": "emotion"
+        },
+        {
+          "idx": 50,
+          "text": "biến tập thể thành một khối đoàn kết vững chắc, sẵn sàng đương đầu với mọi âm mưu hiểm độc ẩn giấu phía trước.",
+          "start": 242.97,
+          "end": 248.13,
+          "shots": [
+            {
+              "source_start": 1129.66,
+              "source_end": 1132.29,
+              "cut_at": 242.967,
+              "focus": 1129.997
+            },
+            {
+              "source_start": 1132.9,
+              "source_end": 1135.1,
+              "cut_at": 245.6,
+              "focus": 1133.78
+            },
+            {
+              "source_start": 1135.89,
+              "source_end": 1136.688,
+              "cut_at": 247.8,
+              "focus": 1136.612
+            }
+          ],
+          "match_method": "refit",
+          "visual_evidence": "Nhân vật tung kỹ năng chiến đấu mạnh mẽ hạ gục mục tiêu trong không gian trận địa.",
+          "moment": "impact"
+        },
+        {
+          "idx": 51,
+          "text": "Những đòn tấn công chớp nhoáng và kỹ năng chiến đấu liên tục được tung ra trong các bài tập huấn luyện.",
+          "start": 248.62,
+          "end": 253.25,
+          "shots": [
+            {
+              "source_start": 1153.33,
+              "source_end": 1156.097,
+              "cut_at": 248.6,
+              "focus": 1153.775
+            },
+            {
+              "source_start": 1159.427,
+              "source_end": 1161.78,
+              "cut_at": 251.367,
+              "focus": 1161.342
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Nhân vật thực hiện các đòn tấn công chớp nhoáng và kỹ năng chiến đấu liên tục.",
+          "moment": "impact"
+        },
+        {
+          "idx": 52,
+          "text": "Sự phối hợp nhịp nhàng giữa các thành viên giúp họ làm chủ hoàn toàn nhịp độ trận đấu.",
+          "start": 253.73,
+          "end": 257.95,
+          "shots": [
+            {
+              "source_start": 1202.05,
+              "source_end": 1204.78,
+              "cut_at": 253.733,
+              "focus": 1202.487
+            },
+            {
+              "source_start": 1211.643,
+              "source_end": 1213.41,
+              "cut_at": 256.467,
+              "focus": 1212.973
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Các thành viên phối hợp nhịp nhàng, tung đòn tấn công uy lực làm chủ nhịp độ trận đấu.",
+          "moment": "impact"
+        },
+        {
+          "idx": 53,
+          "text": "Nhóm nhân vật cùng hòa mình nhảy múa và biểu diễn sôi động trên sân khấu lộng lẫy dưới ánh đèn.",
+          "start": 258.23,
+          "end": 262.82,
+          "shots": [
+            {
+              "source_start": 1374.63,
+              "source_end": 1377.363,
+              "cut_at": 258.233,
+              "focus": 1375.068
+            },
+            {
+              "source_start": 1383.409,
+              "source_end": 1385.336,
+              "cut_at": 260.967,
+              "focus": 1384.18
+            }
+          ],
+          "match_method": "direct",
+          "visual_evidence": "Nhóm nhân vật cùng hòa mình nhảy múa và biểu diễn sôi động trên sân khấu dưới ánh đèn",
+          "moment": "normal"
+        }
+      ]
+    }
+  ]
+}
