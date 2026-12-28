@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52330794481",
   "run_attempt": "1",
   "anime": "Spirit Circle",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 3,
   "completed_eps": 2,
   "verified_cached_eps": 2,
@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798474140.6,
-  "message": "Đã xuất 122 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
   "started_at": "23:06 28/12/2026",
   "updated_at": "23:21 28/12/2026",
   "logs": [
@@ -58,7 +58,8 @@
     "[23:19:39] Đã xuất 74/122 cảnh Full HD 1080p của Tập 3.",
     "[23:20:21] Đã xuất 102/122 cảnh Full HD 1080p của Tập 3.",
     "[23:21:05] Đã xuất 121/122 cảnh Full HD 1080p của Tập 3.",
-    "[23:21:16] Đã xuất 122 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc."
+    "[23:21:16] Đã xuất 122 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[23:21:56] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3..."
   ],
   "error": "",
   "error_summary": "",
@@ -75,7 +76,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798474876.3,
+  "updated_ts": 1798474916.6,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52330794481:126",
@@ -126,5 +127,20 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 3,
+      "api_calls": 9,
+      "api_successes": 9,
+      "api_failures": 0,
+      "prompt_chars": 47280,
+      "image_count": 21,
+      "image_bytes": 7249155,
+      "response_chars": 21162,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 9
+      }
+    }
+  ]
 }
