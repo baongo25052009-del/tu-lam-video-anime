@@ -39,7 +39,7 @@
   "render_started_ts": 1798409146.3,
   "message": "Hoàn thành Blue Box Season 2 (Trọn bộ) — đã đăng Riêng tư (ID: 7LRabQM0qFM). Chủ kênh mở YouTube Studio kiểm tra trước khi tự quyết định phát hành. Đã full trọn bộ 12/12 tập — đã xóa 2925 MB cho nhẹ máy.",
   "started_at": "04:59 28/12/2026",
-  "updated_at": "08:42 28/12/2026",
+  "updated_at": "08:43 28/12/2026",
   "logs": [
     "[08:11:47] Đã xuất 25/132 cảnh Full HD 1080p của Tập 11.",
     "[08:12:30] Đã xuất 50/132 cảnh Full HD 1080p của Tập 11.",
@@ -107,7 +107,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798422176.2,
+  "updated_ts": 1798422184.3,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
@@ -421,5 +421,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false
 }
