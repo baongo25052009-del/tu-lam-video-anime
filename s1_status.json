@@ -4,8 +4,8 @@
   "run_id": "52340721013",
   "run_attempt": "1",
   "anime": "PSYREN",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798476749.9,
-  "message": "Đã đọc 56/56 cụm lời cho Tập 1.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
   "started_at": "23:50 28/12/2026",
   "updated_at": "00:03 29/12/2026",
   "logs": [
@@ -50,7 +50,8 @@
     "[00:01:06] Đã đọc 24/56 cụm lời cho Tập 1.",
     "[00:01:51] Đã đọc 36/56 cụm lời cho Tập 1.",
     "[00:02:36] Đã đọc 48/56 cụm lời cho Tập 1.",
-    "[00:03:06] Đã đọc 56/56 cụm lời cho Tập 1."
+    "[00:03:06] Đã đọc 56/56 cụm lời cho Tập 1.",
+    "[00:03:15] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
@@ -64,7 +65,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798477386.0,
+  "updated_ts": 1798477395.5,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52340721013:128",
