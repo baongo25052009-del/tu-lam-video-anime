@@ -33,11 +33,10 @@
   "avg_ep_sec": 969.4,
   "eta_sec": 6936,
   "render_started_ts": 1798457449.0,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 6 (6/12)...",
+  "message": "Đã xuất 1/123 cảnh Full HD 1080p của Tập 6.",
   "started_at": "18:28 28/12/2026",
   "updated_at": "19:56 28/12/2026",
   "logs": [
-    "[19:26:04] Đang dò chuyển cảnh và chia hình cho 24 đoạn lời.",
     "[19:28:28] Đã khớp hình với lời 4/24 đoạn của Tập 5.",
     "[19:29:12] Đã khớp hình với lời 8/24 đoạn của Tập 5.",
     "[19:29:51] Gemini đang quá tải (503). Chờ 5 giây rồi thử lại một lần trên cùng model.",
@@ -76,7 +75,8 @@
     "[19:54:04] Gemini đang quá tải (503). Chờ 53 giây rồi thử lại một lần trên cùng model.",
     "[19:55:08] Đã khớp hình với lời 20/24 đoạn của Tập 6.",
     "[19:56:24] Đã khớp hình với lời 24/24 đoạn của Tập 6.",
-    "[19:56:34] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 6 (6/12)..."
+    "[19:56:34] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 6 (6/12)...",
+    "[19:56:36] Đã xuất 1/123 cảnh Full HD 1080p của Tập 6."
   ],
   "error": "",
   "error_summary": "",
@@ -96,7 +96,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798462594.8,
+  "updated_ts": 1798462596.9,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52285407994:116",
