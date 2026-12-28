@@ -6,7 +6,7 @@
   "anime": "Full Clearing Another World under a Goddess with Zero Believers",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 9,
+  "current_ep": 10,
   "completed_eps": 10,
   "verified_cached_eps": 10,
   "newly_built_eps": 0,
@@ -36,7 +36,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 9 (9/12)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 10 (10/12)...",
   "started_at": "22:31 28/12/2026",
   "updated_at": "22:35 28/12/2026",
   "logs": [
@@ -53,7 +53,8 @@
     "[22:34:30] Đang xác minh nhanh mốc lưu Tập 6 (6/12)...",
     "[22:34:53] Đang xác minh nhanh mốc lưu Tập 7 (7/12)...",
     "[22:35:14] Đang xác minh nhanh mốc lưu Tập 8 (8/12)...",
-    "[22:35:34] Đang xác minh nhanh mốc lưu Tập 9 (9/12)..."
+    "[22:35:34] Đang xác minh nhanh mốc lưu Tập 9 (9/12)...",
+    "[22:35:54] Đang xác minh nhanh mốc lưu Tập 10 (10/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -78,7 +79,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798472134.5,
+  "updated_ts": 1798472154.9,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52326449548:124",
@@ -93,7 +94,7 @@
     11
   ],
   "qa_summary": {
-    "checked_eps": 8,
+    "checked_eps": 9,
     "all_passed": true,
     "per_episode": [
       {
@@ -175,13 +176,23 @@
         "vision_state": "passed",
         "asr_status": "issues",
         "narration_passed": true
+      },
+      {
+        "ep": 9,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 8,
+    "asr_ran_eps": 9,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
