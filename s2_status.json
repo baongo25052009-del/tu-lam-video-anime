@@ -37,11 +37,10 @@
   "avg_ep_sec": 925.9,
   "eta_sec": 120,
   "render_started_ts": 1798409146.3,
-  "message": "Đang đối soát & đăng 1 bản Riêng tư duy nhất lên YouTube để test (tắt thông báo, không tự công khai)...",
+  "message": "Đang đọc lại đúng kênh, chế độ riêng tư & giới hạn lãnh thổ từ YouTube...",
   "started_at": "04:59 28/12/2026",
-  "updated_at": "08:39 28/12/2026",
+  "updated_at": "08:40 28/12/2026",
   "logs": [
-    "[08:11:01] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 11 (11/12)...",
     "[08:11:05] Đã xuất 1/132 cảnh Full HD 1080p của Tập 11.",
     "[08:11:47] Đã xuất 25/132 cảnh Full HD 1080p của Tập 11.",
     "[08:12:30] Đã xuất 50/132 cảnh Full HD 1080p của Tập 11.",
@@ -80,7 +79,8 @@
     "[08:34:06] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
     "[08:35:51] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
     "[08:39:40] Đang viết tiêu đề & mô tả YouTube trung thực, cuốn hút...",
-    "[08:39:46] Đang đối soát & đăng 1 bản Riêng tư duy nhất lên YouTube để test (tắt thông báo, không tự công khai)..."
+    "[08:39:46] Đang đối soát & đăng 1 bản Riêng tư duy nhất lên YouTube để test (tắt thông báo, không tự công khai)...",
+    "[08:40:52] Đang đọc lại đúng kênh, chế độ riêng tư & giới hạn lãnh thổ từ YouTube..."
   ],
   "error": "",
   "error_summary": "",
@@ -107,7 +107,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798421986.9,
+  "updated_ts": 1798422052.4,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
