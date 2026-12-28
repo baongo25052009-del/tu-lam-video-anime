@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updated_at": "20:02 28/12/2026",
+  "updated_at": "21:31 28/12/2026",
   "runs": {
+    "52307054938:1": {
+      "run_id": "52307054938",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Spirit Circle",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) · sớm nhất 21:36:19 28/12/2026",
+      "done_eps": [
+        1
+      ],
+      "total_eps": 7,
+      "updated_at_vn": "21:31 28/12/2026",
+      "updated_ts": 1798468281.1,
+      "checkpoint_verified": false
+    },
     "52298120273:1": {
       "run_id": "52298120273",
       "run_attempt": "1",
@@ -1640,21 +1656,6 @@
       "total_eps": 5,
       "updated_at_vn": "02:11 25/12/2026",
       "updated_ts": 1798139472.5,
-      "checkpoint_verified": false,
-      "artifact_verified": false
-    },
-    "51595043273:1": {
-      "run_id": "51595043273",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Chitose Is in the Ramune Bottle",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 20:48:24 24/12/2026",
-      "done_eps": [],
-      "total_eps": 5,
-      "updated_at_vn": "20:43 24/12/2026",
-      "updated_ts": 1798119810.5,
       "checkpoint_verified": false,
       "artifact_verified": false
     }
