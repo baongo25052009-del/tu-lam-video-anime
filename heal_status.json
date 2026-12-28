@@ -3,8 +3,8 @@
   "health_score": 100,
   "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "23:16 28/12/2026",
-  "checked_ts": 1798474583.5,
+  "checked_at": "00:21 29/12/2026",
+  "checked_ts": 1798478475.8,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -22,13 +22,14 @@
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "available",
+      "state": "overloaded",
       "models": {
         "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
-          "source": "live_probe"
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "retry_at_vn": "00:21:43 29/12/2026",
+          "source": "shared_cooldown"
         }
       }
     },
@@ -48,14 +49,13 @@
     "gemini#k2": {
       "slot": "gemini#k2",
       "key_fp": "691e6efa",
-      "state": "overloaded",
+      "state": "available",
       "models": {
         "gemini:gemini-3.5-flash-lite#k2": {
-          "state": "overloaded",
-          "error_code": "overloaded_503",
-          "http_code": 503,
-          "retry_at_vn": "23:16:27 28/12/2026",
-          "source": "shared_cooldown"
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
+          "source": "live_probe"
         }
       }
     },
@@ -68,37 +68,39 @@
           "state": "overloaded",
           "error_code": "overloaded_503",
           "http_code": 503,
-          "retry_at_vn": "23:16:39 28/12/2026",
-          "source": "shared_cooldown"
+          "reason_code": "UNAVAILABLE",
+          "retry_at_vn": "00:22:25 29/12/2026",
+          "source": "live_probe"
         }
       }
     }
   },
   "llm_model_states": {
-    "gemini:gemini-3.5-flash-lite#k2": {
-      "state": "overloaded",
-      "error_code": "overloaded_503",
-      "http_code": 503,
-      "retry_at_vn": "23:16:27 28/12/2026",
-      "source": "shared_cooldown"
-    },
-    "gemini:gemini-3.5-flash-lite#k3": {
-      "state": "overloaded",
-      "error_code": "overloaded_503",
-      "http_code": 503,
-      "retry_at_vn": "23:16:39 28/12/2026",
-      "source": "shared_cooldown"
-    },
     "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
-      "source": "live_probe"
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "retry_at_vn": "00:21:43 29/12/2026",
+      "source": "shared_cooldown"
     },
     "gemini:gemini-3.5-flash-lite#s2": {
       "state": "available",
       "error_code": "none",
       "http_code": 200,
+      "source": "live_probe"
+    },
+    "gemini:gemini-3.5-flash-lite#k2": {
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
+      "source": "live_probe"
+    },
+    "gemini:gemini-3.5-flash-lite#k3": {
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "reason_code": "UNAVAILABLE",
+      "retry_at_vn": "00:22:25 29/12/2026",
       "source": "live_probe"
     }
   },
@@ -152,8 +154,8 @@
     "s1": {
       "available": true,
       "state": "available",
-      "slot": "gemini#k1",
-      "key_fp": "525634a0",
+      "slot": "gemini#k2",
+      "key_fp": "691e6efa",
       "dedicated": false,
       "dedicated_configured": false
     },
@@ -169,18 +171,75 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 23:16 28/12/2026",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#s2).",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 00:21 29/12/2026",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#s2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k2, gemini#s2). · Khe khác cần chú ý: gemini:gemini-3.5-flash-lite#k3: HTTP 503 (UNAVAILABLE)",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
+      "status": "running",
+      "api_ok": true,
+      "api_error": "",
+      "active_runs": 1,
+      "last_conclusion": "in_progress",
+      "last_run_id": "52340721013",
+      "error_class": "none",
+      "error_summary": "Không có lỗi",
+      "ghost_unlocked": false,
+      "auto_retried": false,
+      "cache_verified": false,
+      "waiting_until_vn": "",
+      "earliest_retry_at_vn": "",
+      "scheduled_retry_at_vn": "",
+      "retries_used": 0,
+      "retries_max": 2,
+      "retries_exhausted": false,
+      "llm_state": "available",
+      "llm_slot": "gemini#k2",
+      "llm_dedicated": false,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52340721013",
+      "anime": "PSYREN",
+      "percent": 29,
+      "completed_eps": 1,
+      "checkpoint_kind": "episodes",
+      "run_id": "52340721013",
+      "dismissed_run_id": "",
+      "source_mode": "search",
+      "publish_mode": "private",
+      "qa_summary": {
+        "checked_eps": 1,
+        "all_passed": true,
+        "per_episode": [
+          {
+            "ep": 1,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
+          }
+        ],
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_ran": true,
+        "asr_ran_eps": 1,
+        "asr_status": "passed",
+        "narration_passed": true,
+        "last_error": ""
+      }
+    },
+    "s2": {
+      "label": "Máy chủ 2 (x64)",
+      "workflow": "auto_anime.yml",
       "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "52326449548",
+      "last_run_id": "52330794481",
       "error_class": "llm_503",
       "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
       "ghost_unlocked": false,
@@ -188,24 +247,24 @@
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 23:16 28/12/2026",
-      "retries_used": 2,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 00:21 29/12/2026",
+      "retries_used": 4,
       "retries_max": 16,
       "retries_exhausted": false,
       "llm_state": "available",
-      "llm_slot": "gemini#k1",
-      "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52326449548",
-      "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-      "percent": 87,
-      "completed_eps": 11,
+      "llm_slot": "gemini#s2",
+      "llm_dedicated": true,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52330794481",
+      "anime": "Spirit Circle",
+      "percent": 72,
+      "completed_eps": 5,
       "checkpoint_kind": "episodes",
-      "run_id": "52326449548",
+      "run_id": "52330794481",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
       "qa_summary": {
-        "checked_eps": 11,
+        "checked_eps": 5,
         "all_passed": true,
         "per_episode": [
           {
@@ -222,10 +281,10 @@
             "ep": 2,
             "status": "passed",
             "passed": true,
-            "audio_state": "passed",
+            "audio_state": "issues",
             "visual_state": "passed",
             "vision_state": "passed",
-            "asr_status": "passed",
+            "asr_status": "issues",
             "narration_passed": true
           },
           {
@@ -257,161 +316,34 @@
             "vision_state": "passed",
             "asr_status": "passed",
             "narration_passed": true
-          },
-          {
-            "ep": 6,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
-          },
-          {
-            "ep": 7,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 8,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
-          },
-          {
-            "ep": 9,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 10,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
-          },
-          {
-            "ep": 11,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
           }
         ],
         "audio_state": "issues",
         "visual_state": "passed",
         "vision_state": "passed",
         "asr_ran": true,
-        "asr_ran_eps": 11,
+        "asr_ran_eps": 5,
         "asr_status": "issues",
         "narration_passed": true,
         "last_error": ""
       },
-      "scheduled_for_run_id": "52326449548",
-      "scheduled_at_ts": 1798474583.5
-    },
-    "s2": {
-      "label": "Máy chủ 2 (x64)",
-      "workflow": "auto_anime.yml",
-      "status": "running",
-      "api_ok": true,
-      "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
-      "last_run_id": "52330794481",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
-      "ghost_unlocked": false,
-      "auto_retried": false,
-      "cache_verified": true,
-      "waiting_until_vn": "",
-      "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 3,
-      "retries_max": 2,
-      "retries_exhausted": true,
-      "llm_state": "available",
-      "llm_slot": "gemini#s2",
-      "llm_dedicated": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52330794481",
-      "anime": "Spirit Circle",
-      "percent": 47,
-      "completed_eps": 2,
-      "checkpoint_kind": "episodes",
-      "run_id": "52330794481",
-      "dismissed_run_id": "",
-      "source_mode": "search",
-      "publish_mode": "private",
-      "qa_summary": {
-        "checked_eps": 2,
-        "all_passed": true,
-        "per_episode": [
-          {
-            "ep": 1,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 2,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
-          }
-        ],
-        "audio_state": "issues",
-        "visual_state": "passed",
-        "vision_state": "passed",
-        "asr_ran": true,
-        "asr_ran_eps": 2,
-        "asr_status": "issues",
-        "narration_passed": true,
-        "last_error": ""
-      }
+      "scheduled_for_run_id": "52330794481",
+      "scheduled_at_ts": 1798478475.8
     }
   },
   "recommendations": [],
   "active_leases": [
     {
-      "lease_id": "s2:52330794481:126",
-      "series_key": "anilist:219548",
-      "anime": "Spirit Circle",
-      "server_id": "s2",
-      "server": "s2",
-      "owner_run_id": "52330794481",
-      "run_id": "52330794481",
+      "lease_id": "s1:52340721013:128",
+      "series_key": "anilist:204011",
+      "anime": "PSYREN",
+      "server_id": "s1",
+      "server": "s1",
+      "owner_run_id": "52340721013",
+      "run_id": "52340721013",
       "ep_start": 1,
-      "ep_end": 7,
-      "expires_at": 1798477187.707
+      "ep_end": 10,
+      "expires_at": 1798481008.611
     }
   ],
   "roles": {
@@ -430,7 +362,7 @@
     "audio_asr_qa": {
       "name": "QA giọng đọc & âm thanh độc lập",
       "status": "alert",
-      "asr_ran": false,
+      "asr_ran": true,
       "summary": "Phát hiện lỗi âm thanh / lời đọc",
       "rule": "Kiểm tra im lặng, méo tiếng, mất câu cuối & so ASR thực"
     },
@@ -441,25 +373,10 @@
     }
   },
   "actions_taken": [
-    "Đã tự kích hoạt chạy tiếp 'Full Clearing Another World under a Goddess with Zero Believers' (tập 1–12, chế độ private, resume=true) trên Máy chủ 1 (ARM64) (lần 2/16).",
-    "Đã dọn 2 bản lưu mốc cũ đã bị thay thế (giải phóng 1201.9 MB dung lượng cache)."
+    "Đã tự kích hoạt chạy tiếp 'Spirit Circle' (tập 1–7, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 4/16).",
+    "Đã dọn 2 bản lưu mốc cũ đã bị thay thế (giải phóng 223.0 MB dung lượng cache)."
   ],
   "audit_log": [
-    {
-      "ts": 1798291675.6,
-      "at": "20:28 26/12/2026",
-      "role": "coordinator",
-      "server": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "run_id": "51949082953",
-      "error_class": "waiting_llm",
-      "root_cause": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
-      "action": "auto_retry_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
     {
       "ts": 1798299312.0,
       "at": "22:35 26/12/2026",
@@ -836,12 +753,24 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798478475.8,
+      "at": "00:21 29/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "Spirit Circle",
+      "run_id": "52330794481",
+      "error_class": "waiting_llm",
+      "root_cause": "Dịch vụ AI đang quá tải tạm thời (503)",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {
-    "chitose is in the ramune bottle": [
-      1798391618.0
-    ],
     "full clearing another world under a goddess with zero believers": [
       1798420023.0,
       1798421707.0
@@ -851,7 +780,6 @@
     ]
   },
   "failure_counts_24h": {
-    "chitose is in the ramune bottle": 1,
     "full clearing another world under a goddess with zero believers": 2,
     "spirit circle": 1
   },
@@ -1116,6 +1044,19 @@
       "publish_mode": "private",
       "resume": true,
       "at": "23:16 28/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "Spirit Circle",
+      "run_id": "52330794481",
+      "error_class": "llm_503",
+      "failed_ep": 6,
+      "completed_eps": 5,
+      "ts": 1798478475.8,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "00:21 29/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -1175,7 +1116,8 @@
     "s2:52118214819",
     "s2:52290120618",
     "s2:52296135566",
-    "s2:52307054938"
+    "s2:52307054938",
+    "s2:52330794481"
   ],
   "seen_failed_run_ids": [
     "50092966206",
