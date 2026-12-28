@@ -87,7 +87,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798439581.9,
+  "updated_ts": 1798439588.6,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s2:52231592123:115",
@@ -166,5 +166,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false
 }
