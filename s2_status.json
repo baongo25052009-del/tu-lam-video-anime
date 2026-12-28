@@ -25,14 +25,14 @@
   "downloaded_eps": 5,
   "series_total_eps": 18,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 46,
   "avg_ep_sec": 600.5,
   "eta_sec": 3152,
   "render_started_ts": 1798472338.3,
-  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 3 — đã dựng 2/7 tập. Giờ sớm nhất có thể thử lại: 23:04:55 28/12/2026.",
+  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 3 — đã dựng 2/7 tập. Giờ sớm nhất có thể thử lại: 23:04:55 28/12/2026. • Mốc lưu — Đã xác nhận lưu 2 tập hoàn chỉnh trên máy chủ.",
   "started_at": "22:37 28/12/2026",
-  "updated_at": "23:04 28/12/2026",
+  "updated_at": "23:05 28/12/2026",
   "logs": [
     "[22:38:42] Đang xác minh nhanh mốc lưu Tập 1 (1/7)...",
     "[22:38:58] Đang đọc giọng Ngọc Huyền cho Tập 2 (2/7)...",
@@ -90,7 +90,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798473897.7,
+  "updated_ts": 1798473906.6,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52327643881:125",
@@ -140,7 +140,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "draft_local_ready": true,
   "episode_metrics": [
     {
@@ -175,5 +175,8 @@
     5,
     6,
     7
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
