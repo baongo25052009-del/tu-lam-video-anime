@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 1286,
-  "next_fencing_token": 129,
-  "updated_at": "00:22:33 29/12/2026",
+  "version": 1287,
+  "next_fencing_token": 130,
+  "updated_at": "00:22:55 29/12/2026",
   "leases": [
     {
       "lease_id": "s1:52340721013:128",
@@ -30,6 +30,30 @@
       "heartbeat_at": 1798478553.022,
       "expires_at": 1798481253.022,
       "updated_at": "00:22:33 29/12/2026"
+    },
+    {
+      "lease_id": "s2:52346482026:129",
+      "series_key": "anilist:219548",
+      "anilist_id": 219548,
+      "anime": "Spirit Circle",
+      "aliases": [
+        "Spirit Circle",
+        "スピリットサークル"
+      ],
+      "alias_keys": [
+        "spirit_circle::s1p1",
+        "untitled::s1p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 7,
+      "owner_run_id": "52346482026",
+      "server_id": "s2",
+      "source_mode": "search",
+      "fencing_token": 129,
+      "acquired_at": 1798478575.177,
+      "heartbeat_at": 1798478575.177,
+      "expires_at": 1798481275.177,
+      "updated_at": "00:22:55 29/12/2026"
     }
   ],
   "alias_registry": {
@@ -39,7 +63,7 @@
     "re_zero_4::s1p1": "anilist:189046",
     "firefly_wedding::s1p1": "anilist:205909",
     "hotaru_no_yomeiri::s1p1": "anilist:205909",
-    "untitled::s1p1": "anilist:204011",
+    "untitled::s1p1": "anilist:219548",
     "les_noces_des_lucioles::s1p1": "anilist:205909",
     "even_the_student_council_has_its_holes::s1p1": "anilist:191656",
     "seitokai_ni_mo_ana_wa_aru::s1p1": "anilist:191656",
