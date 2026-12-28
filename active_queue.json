@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 1095,
+  "version": 1096,
   "next_fencing_token": 113,
-  "updated_at": "07:10:56 28/12/2026",
+  "updated_at": "07:11:00 28/12/2026",
   "leases": [
     {
       "lease_id": "s2:52177628295:111",
@@ -32,35 +32,6 @@
       "heartbeat_at": 1798416656.014,
       "expires_at": 1798419356.014,
       "updated_at": "07:10:56 28/12/2026"
-    },
-    {
-      "lease_id": "s1:52190460435:112",
-      "series_key": "anilist:205896",
-      "anilist_id": 205896,
-      "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-      "aliases": [
-        "Full Clearing Another World under a Goddess with Zero Believers",
-        "Shinja Zero no Megami-sama to Hajimeru Isekai Kouryaku",
-        "信者ゼロの女神サマと始める異世界攻略",
-        "Clear the World Like a Game with the Zero Believer Goddess",
-        "พิชิตต่างโลกกับท่านเทพธิดาผู้ไร้สาวก"
-      ],
-      "alias_keys": [
-        "full_clearing_another_world_under_a_goddess_with_zero_believers::s1p1",
-        "shinja_zero_no_megami_sama_to_hajimeru_isekai_kouryaku::s1p1",
-        "untitled::s1p1",
-        "clear_the_world_like_a_game_with_the_zero_believer_goddess::s1p1"
-      ],
-      "ep_start": 1,
-      "ep_end": 12,
-      "owner_run_id": "52190460435",
-      "server_id": "s1",
-      "source_mode": "search",
-      "fencing_token": 112,
-      "acquired_at": 1798415518.599,
-      "heartbeat_at": 1798416482.105,
-      "expires_at": 1798419182.105,
-      "updated_at": "07:08:02 28/12/2026"
     }
   ],
   "alias_registry": {
