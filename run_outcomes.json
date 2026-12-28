@@ -1,7 +1,33 @@
 {
   "version": 1,
-  "updated_at": "23:05 28/12/2026",
+  "updated_at": "23:15 28/12/2026",
   "runs": {
+    "52326449548:1": {
+      "run_id": "52326449548",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "Full Clearing Another World under a Goddess with Zero Believers",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 23:15:39 28/12/2026",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "total_eps": 12,
+      "updated_at_vn": "23:15 28/12/2026",
+      "updated_ts": 1798474543.7,
+      "checkpoint_verified": false
+    },
     "52327643881:1": {
       "run_id": "52327643881",
       "run_attempt": "1",
@@ -1668,19 +1694,6 @@
       "updated_ts": 1798178438.1,
       "artifact_verified": false,
       "checkpoint_verified": false
-    },
-    "51729948769:1": {
-      "run_id": "51729948769",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "publish_mode": "private",
-      "outcome": "skipped_cron",
-      "summary": "Đang tạm chờ AI cho 'Super Psychic Policeman Chojo' đến 12:13:30 25/12/2026 — giữ nguyên tiến độ, không đổi sang phim khác.",
-      "done_eps": [],
-      "total_eps": 0,
-      "updated_at_vn": "12:11 25/12/2026",
-      "updated_ts": 1798175513.9
     }
   }
 }
