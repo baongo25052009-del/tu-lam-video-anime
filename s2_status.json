@@ -27,9 +27,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798468775.3,
-  "message": "Đã xuất 56/123 cảnh Full HD 1080p của Tập 2.",
+  "message": "Đã xuất 79/123 cảnh Full HD 1080p của Tập 2.",
   "started_at": "21:38 28/12/2026",
-  "updated_at": "21:47 28/12/2026",
+  "updated_at": "21:48 28/12/2026",
   "logs": [
     "[21:38:10] Đã giữ chỗ Spirit Circle (tập 1–7) — chế độ chỉ đăng riêng tư.",
     "[21:38:11] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -54,7 +54,8 @@
     "[21:45:34] Đã xuất 1/123 cảnh Full HD 1080p của Tập 2.",
     "[21:46:17] Đã xuất 20/123 cảnh Full HD 1080p của Tập 2.",
     "[21:46:57] Đã xuất 38/123 cảnh Full HD 1080p của Tập 2.",
-    "[21:47:38] Đã xuất 56/123 cảnh Full HD 1080p của Tập 2."
+    "[21:47:38] Đã xuất 56/123 cảnh Full HD 1080p của Tập 2.",
+    "[21:48:18] Đã xuất 79/123 cảnh Full HD 1080p của Tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -70,7 +71,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798469258.1,
+  "updated_ts": 1798469298.8,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52316882283:122",
