@@ -6,7 +6,7 @@
   "anime": "Spirit Circle",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 3,
+  "current_ep": 4,
   "completed_eps": 5,
   "verified_cached_eps": 5,
   "newly_built_eps": 0,
@@ -31,7 +31,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 3 (3/7)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 4 (4/7)...",
   "started_at": "02:54 29/12/2026",
   "updated_at": "02:56 29/12/2026",
   "logs": [
@@ -42,7 +42,8 @@
     "[02:55:34] Đã sẵn sàng nguồn 6/7 tập (đã xong 5 tập từ mốc lưu).",
     "[02:55:37] Đang xác minh nhanh mốc lưu Tập 1 (1/7)...",
     "[02:56:01] Đang xác minh nhanh mốc lưu Tập 2 (2/7)...",
-    "[02:56:27] Đang xác minh nhanh mốc lưu Tập 3 (3/7)..."
+    "[02:56:27] Đang xác minh nhanh mốc lưu Tập 3 (3/7)...",
+    "[02:56:56] Đang xác minh nhanh mốc lưu Tập 4 (4/7)..."
   ],
   "error": "",
   "error_summary": "",
@@ -62,7 +63,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798487787.8,
+  "updated_ts": 1798487816.1,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52373064494:131",
@@ -77,7 +78,7 @@
     6
   ],
   "qa_summary": {
-    "checked_eps": 2,
+    "checked_eps": 3,
     "all_passed": true,
     "per_episode": [
       {
@@ -99,13 +100,23 @@
         "vision_state": "passed",
         "asr_status": "issues",
         "narration_passed": true
+      },
+      {
+        "ep": 3,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 2,
+    "asr_ran_eps": 3,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
