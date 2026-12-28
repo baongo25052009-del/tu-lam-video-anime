@@ -31,11 +31,10 @@
   "avg_ep_sec": 1095.3,
   "eta_sec": 4531,
   "render_started_ts": 1798474140.6,
-  "message": "Đã đọc 24/53 cụm lời cho Tập 4.",
+  "message": "Đã đọc 36/53 cụm lời cho Tập 4.",
   "started_at": "23:06 28/12/2026",
-  "updated_at": "23:37 28/12/2026",
+  "updated_at": "23:38 28/12/2026",
   "logs": [
-    "[23:08:18] Đã sẵn sàng nguồn 3/7 tập (đã xong 2 tập từ mốc lưu).",
     "[23:08:20] Đang xác minh nhanh mốc lưu Tập 1 (1/7)...",
     "[23:08:39] Đang xác minh nhanh mốc lưu Tập 2 (2/7)...",
     "[23:09:00] Đang đọc giọng Ngọc Huyền cho Tập 3 (3/7)...",
@@ -74,7 +73,8 @@
     "[23:34:13] Gemini đang quá tải (503). Chờ 47 giây rồi thử lại một lần trên cùng model.",
     "[23:36:26] Đang đọc giọng Ngọc Huyền cho Tập 4 (4/7)...",
     "[23:37:05] Đã đọc 12/53 cụm lời cho Tập 4.",
-    "[23:37:45] Đã đọc 24/53 cụm lời cho Tập 4."
+    "[23:37:45] Đã đọc 24/53 cụm lời cho Tập 4.",
+    "[23:38:20] Đã đọc 36/53 cụm lời cho Tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +92,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798475865.9,
+  "updated_ts": 1798475900.2,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52330794481:126",
