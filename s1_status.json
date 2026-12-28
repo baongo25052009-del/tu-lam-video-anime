@@ -30,11 +30,10 @@
   "avg_ep_sec": 776.6,
   "eta_sec": 6363,
   "render_started_ts": 1798457449.0,
-  "message": "Đang dựng lại tập 5 sau cắt khung đen (vòng 1/2): 1/126 cảnh.",
+  "message": "Đang dựng lại tập 5 sau cắt khung đen (vòng 1/2): 126/126 cảnh.",
   "started_at": "18:28 28/12/2026",
-  "updated_at": "19:36 28/12/2026",
+  "updated_at": "19:38 28/12/2026",
   "logs": [
-    "[19:08:54] Đã khớp hình với lời 8/20 đoạn của Tập 4.",
     "[19:09:44] Đã khớp hình với lời 12/20 đoạn của Tập 4.",
     "[19:10:23] Đã khớp hình với lời 16/20 đoạn của Tập 4.",
     "[19:11:03] Đã khớp hình với lời 20/20 đoạn của Tập 4.",
@@ -73,7 +72,8 @@
     "[19:34:26] Đã xuất 126 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
     "[19:34:56] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
     "[19:36:14] Đang tự cắt bỏ khung đen nguồn tập 5 (vòng 1/2, cụm 20.2) và dựng lại Full HD 1080p...",
-    "[19:36:18] Đang dựng lại tập 5 sau cắt khung đen (vòng 1/2): 1/126 cảnh."
+    "[19:36:18] Đang dựng lại tập 5 sau cắt khung đen (vòng 1/2): 1/126 cảnh.",
+    "[19:38:56] Đang dựng lại tập 5 sau cắt khung đen (vòng 1/2): 126/126 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +92,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798461378.3,
+  "updated_ts": 1798461536.7,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52285407994:116",
