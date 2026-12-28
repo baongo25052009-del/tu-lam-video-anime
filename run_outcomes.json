@@ -1,7 +1,22 @@
 {
   "version": 1,
-  "updated_at": "19:47 28/12/2026",
+  "updated_at": "20:02 28/12/2026",
   "runs": {
+    "52298120273:1": {
+      "run_id": "52298120273",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Spirit Circle",
+      "publish_mode": "private",
+      "outcome": "running",
+      "summary": "Đang dò chuyển cảnh và chia hình cho 20 đoạn lời.",
+      "done_eps": [],
+      "total_eps": 7,
+      "updated_at_vn": "20:02 28/12/2026",
+      "updated_ts": 1798462935.4,
+      "artifact_verified": false,
+      "checkpoint_verified": false
+    },
     "52296135566:1": {
       "run_id": "52296135566",
       "run_attempt": "1",
@@ -1640,21 +1655,6 @@
       "total_eps": 5,
       "updated_at_vn": "20:43 24/12/2026",
       "updated_ts": 1798119810.5,
-      "checkpoint_verified": false,
-      "artifact_verified": false
-    },
-    "51527819961:1": {
-      "run_id": "51527819961",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Chitose Is in the Ramune Bottle",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 13:42:22 24/12/2026",
-      "done_eps": [],
-      "total_eps": 5,
-      "updated_at_vn": "13:37 24/12/2026",
-      "updated_ts": 1798094249.6,
       "checkpoint_verified": false,
       "artifact_verified": false
     }
