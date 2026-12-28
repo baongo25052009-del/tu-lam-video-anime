@@ -37,11 +37,10 @@
   "avg_ep_sec": 917.7,
   "eta_sec": 1068,
   "render_started_ts": 1798409146.3,
-  "message": "Đã khớp hình với lời 16/32 đoạn của Tập 12.",
+  "message": "Đã khớp hình với lời 20/32 đoạn của Tập 12.",
   "started_at": "04:59 28/12/2026",
-  "updated_at": "08:26 28/12/2026",
+  "updated_at": "08:27 28/12/2026",
   "logs": [
-    "[07:58:29] Đã xuất 102 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
     "[07:58:58] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
     "[08:00:24] Đang đọc lời thoại & chụp khung hình Tập 11 (11/12)...",
     "[08:01:28] AI đang xem cảnh & viết lời kể 5–6 phút Tập 11 (11/12)...",
@@ -80,7 +79,8 @@
     "[08:24:37] Đã khớp hình với lời 4/32 đoạn của Tập 12.",
     "[08:25:41] Đã khớp hình với lời 8/32 đoạn của Tập 12.",
     "[08:26:22] Đã khớp hình với lời 12/32 đoạn của Tập 12.",
-    "[08:26:52] Đã khớp hình với lời 16/32 đoạn của Tập 12."
+    "[08:26:52] Đã khớp hình với lời 16/32 đoạn của Tập 12.",
+    "[08:27:21] Đã khớp hình với lời 20/32 đoạn của Tập 12."
   ],
   "error": "",
   "error_summary": "",
@@ -106,7 +106,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798421212.9,
+  "updated_ts": 1798421241.6,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
