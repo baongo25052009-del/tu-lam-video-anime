@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52285407994",
   "run_attempt": "1",
   "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 3,
   "completed_eps": 2,
   "verified_cached_eps": 1,
@@ -30,11 +30,10 @@
   "avg_ep_sec": 657.4,
   "eta_sec": 6724,
   "render_started_ts": 1798457449.0,
-  "message": "Đã xuất 122 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
   "started_at": "18:28 28/12/2026",
   "updated_at": "18:57 28/12/2026",
   "logs": [
-    "[18:35:29] Đã khớp hình với lời 4/28 đoạn của Tập 2.",
     "[18:35:30] Đã khớp hình với lời 8/28 đoạn của Tập 2.",
     "[18:35:31] Đã khớp hình với lời 12/28 đoạn của Tập 2.",
     "[18:35:32] Đã khớp hình với lời 16/28 đoạn của Tập 2.",
@@ -73,7 +72,8 @@
     "[18:55:41] Đã xuất 38/122 cảnh Full HD 1080p của Tập 3.",
     "[18:56:22] Đã xuất 68/122 cảnh Full HD 1080p của Tập 3.",
     "[18:57:02] Đã xuất 102/122 cảnh Full HD 1080p của Tập 3.",
-    "[18:57:23] Đã xuất 122 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc."
+    "[18:57:23] Đã xuất 122 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[18:57:52] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3..."
   ],
   "error": "",
   "error_summary": "",
@@ -90,7 +90,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798459043.7,
+  "updated_ts": 1798459072.2,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52285407994:116",
@@ -154,6 +154,21 @@
       "response_chars": 12767,
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#k1": 4
+      }
+    },
+    {
+      "ep": 3,
+      "api_calls": 14,
+      "api_successes": 11,
+      "api_failures": 3,
+      "prompt_chars": 101674,
+      "image_count": 35,
+      "image_bytes": 11505493,
+      "response_chars": 34770,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 5,
+        "gemini:gemini-3.5-flash-lite#k2": 4,
+        "gemini:gemini-3.5-flash-lite#k3": 2
       }
     }
   ]
