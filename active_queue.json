@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 1119,
+  "version": 1120,
   "next_fencing_token": 114,
-  "updated_at": "08:16:43 28/12/2026",
+  "updated_at": "08:23:08 28/12/2026",
   "leases": [
     {
       "lease_id": "s2:52177628295:111",
@@ -29,9 +29,9 @@
       "source_mode": "search",
       "fencing_token": 111,
       "acquired_at": 1798408951.822,
-      "heartbeat_at": 1798420603.518,
-      "expires_at": 1798423303.518,
-      "updated_at": "08:16:43 28/12/2026"
+      "heartbeat_at": 1798420988.202,
+      "expires_at": 1798423688.202,
+      "updated_at": "08:23:08 28/12/2026"
     }
   ],
   "alias_registry": {
