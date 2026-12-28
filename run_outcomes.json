@@ -16,8 +16,9 @@
       ],
       "total_eps": 10,
       "updated_at_vn": "01:20 29/12/2026",
-      "updated_ts": 1798482042.3,
-      "checkpoint_verified": false
+      "updated_ts": 1798482051.7,
+      "checkpoint_verified": true,
+      "artifact_verified": false
     },
     "52346482026:1": {
       "run_id": "52346482026",
