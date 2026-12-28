@@ -30,7 +30,7 @@
   "render_started_ts": 1798462271.6,
   "message": "Đang dò chuyển cảnh và chia hình cho 20 đoạn lời.",
   "started_at": "19:48 28/12/2026",
-  "updated_at": "19:59 28/12/2026",
+  "updated_at": "20:02 28/12/2026",
   "logs": [
     "[19:48:50] Đã giữ chỗ Spirit Circle (tập 1–7) — chế độ chỉ đăng riêng tư.",
     "[19:48:51] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -61,7 +61,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798462748.0,
+  "updated_ts": 1798462933.5,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52298120273:120",
@@ -73,5 +73,7 @@
   "legacy_cache_prefix": "akame-c2-1c39856da138-",
   "legacy_cache_prefix_all": "akame-c2-b9d9e4a82e77-",
   "restored_draft_eps": [],
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false
 }
