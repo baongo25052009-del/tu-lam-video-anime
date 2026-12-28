@@ -1,36 +1,9 @@
 {
   "schema_version": 2,
-  "version": 1295,
+  "version": 1296,
   "next_fencing_token": 130,
-  "updated_at": "00:30:57 29/12/2026",
+  "updated_at": "00:35:04 29/12/2026",
   "leases": [
-    {
-      "lease_id": "s1:52340721013:128",
-      "series_key": "anilist:204011",
-      "anilist_id": 204011,
-      "anime": "PSYREN",
-      "aliases": [
-        "PSYREN",
-        "PSYЯEN",
-        "PSYREN -サイレン-",
-        "САЙРЕН"
-      ],
-      "alias_keys": [
-        "psyren::s1p1",
-        "psy_en::s1p1",
-        "untitled::s1p1"
-      ],
-      "ep_start": 1,
-      "ep_end": 10,
-      "owner_run_id": "52340721013",
-      "server_id": "s1",
-      "source_mode": "search",
-      "fencing_token": 128,
-      "acquired_at": 1798476625.274,
-      "heartbeat_at": 1798479034.292,
-      "expires_at": 1798481734.292,
-      "updated_at": "00:30:34 29/12/2026"
-    },
     {
       "lease_id": "s2:52346482026:129",
       "series_key": "anilist:219548",
