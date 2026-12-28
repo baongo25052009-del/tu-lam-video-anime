@@ -4,8 +4,8 @@
   "run_id": "52296135566",
   "run_attempt": "1",
   "anime": "Spirit Circle",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -22,13 +22,13 @@
   "series_total_eps": 18,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 23,
+  "percent": 24,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798461472.6,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/7)...",
+  "message": "Đang đọc giọng Ngọc Huyền cho Tập 1 (1/7)...",
   "started_at": "19:36 28/12/2026",
-  "updated_at": "19:38 28/12/2026",
+  "updated_at": "19:39 28/12/2026",
   "logs": [
     "[19:36:28] Đã giữ chỗ Spirit Circle (tập 1–7) — chế độ chỉ đăng riêng tư.",
     "[19:36:30] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -36,7 +36,8 @@
     "[19:37:49] Đã tải xong tập 1 (932 MB) — nguồn sẵn sàng 1/7 tập.",
     "[19:37:50] Đã sẵn sàng nguồn 1/7 tập (đã xong 0 tập từ mốc lưu).",
     "[19:37:52] Đang đọc lời thoại & chụp khung hình Tập 1 (1/7)...",
-    "[19:38:43] AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/7)..."
+    "[19:38:43] AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/7)...",
+    "[19:39:12] Đang đọc giọng Ngọc Huyền cho Tập 1 (1/7)..."
   ],
   "error": "",
   "error_summary": "",
@@ -50,7 +51,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798461523.4,
+  "updated_ts": 1798461553.0,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52296135566:119",
@@ -63,5 +64,6 @@
   "legacy_cache_prefix_all": "akame-c2-b9d9e4a82e77-",
   "restored_draft_eps": [
     1
-  ]
+  ],
+  "draft_local_ready": true
 }
