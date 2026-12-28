@@ -1,10 +1,10 @@
 {
-  "health": "degraded",
-  "health_score": 88,
-  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
+  "health": "healthy",
+  "health_score": 100,
+  "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "04:18 28/12/2026",
-  "checked_ts": 1798406310.7,
+  "checked_at": "07:16 28/12/2026",
+  "checked_ts": 1798416974.4,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -163,7 +163,7 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 04:18 28/12/2026",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 07:16 28/12/2026",
   "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3, gemini#s2).",
   "servers": {
     "s1": {
@@ -174,42 +174,75 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "52140791324",
-      "error_class": "storyboard_short",
-      "error_summary": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
+      "last_run_id": "52190460435",
+      "error_class": "visual_qa",
+      "error_summary": "Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi",
       "ghost_unlocked": false,
       "auto_retried": true,
-      "cache_verified": true,
+      "cache_verified": false,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 04:18 28/12/2026",
-      "retries_used": 4,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 07:16 28/12/2026",
+      "retries_used": 1,
       "retries_max": 16,
       "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#k1",
       "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52140791324",
-      "anime": "The Exiled Heavy Knight Knows How to Game the System",
-      "percent": 75,
-      "completed_eps": 19,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52190460435",
+      "anime": "Full Clearing Another World under a Goddess with Zero Believers",
+      "percent": 25,
+      "completed_eps": 0,
+      "checkpoint_kind": "draft_only",
+      "run_id": "52190460435",
+      "dismissed_run_id": "",
+      "source_mode": "search",
+      "publish_mode": "private"
+    },
+    "s2": {
+      "label": "Máy chủ 2 (x64)",
+      "workflow": "auto_anime.yml",
+      "status": "running",
+      "api_ok": true,
+      "api_error": "",
+      "active_runs": 1,
+      "last_conclusion": "in_progress",
+      "last_run_id": "52177628295",
+      "error_class": "none",
+      "error_summary": "Không có lỗi",
+      "ghost_unlocked": false,
+      "auto_retried": false,
+      "cache_verified": false,
+      "waiting_until_vn": "",
+      "earliest_retry_at_vn": "",
+      "scheduled_retry_at_vn": "",
+      "retries_used": 0,
+      "retries_max": 2,
+      "retries_exhausted": false,
+      "llm_state": "available",
+      "llm_slot": "gemini#s2",
+      "llm_dedicated": true,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52177628295",
+      "anime": "Blue Box Season 2",
+      "percent": 63,
+      "completed_eps": 7,
       "checkpoint_kind": "episodes",
-      "run_id": "52140791324",
+      "run_id": "52177628295",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
       "qa_summary": {
-        "checked_eps": 19,
+        "checked_eps": 7,
         "all_passed": true,
         "per_episode": [
           {
             "ep": 1,
             "status": "passed",
             "passed": true,
-            "audio_state": "issues",
+            "audio_state": "passed",
             "visual_state": "passed",
             "vision_state": "passed",
-            "asr_status": "issues",
+            "asr_status": "passed",
             "narration_passed": true
           },
           {
@@ -271,218 +304,52 @@
             "vision_state": "passed",
             "asr_status": "passed",
             "narration_passed": true
-          },
-          {
-            "ep": 8,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 9,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 10,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 11,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
-          },
-          {
-            "ep": 12,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 13,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 14,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
-          },
-          {
-            "ep": 15,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 16,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 17,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 18,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
-          },
-          {
-            "ep": 19,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
           }
         ],
-        "audio_state": "issues",
+        "audio_state": "passed",
         "visual_state": "passed",
         "vision_state": "passed",
         "asr_ran": true,
-        "asr_ran_eps": 19,
-        "asr_status": "issues",
-        "narration_passed": true,
-        "last_error": ""
-      }
-    },
-    "s2": {
-      "label": "Máy chủ 2 (x64)",
-      "workflow": "auto_anime.yml",
-      "status": "error",
-      "api_ok": true,
-      "api_error": "",
-      "active_runs": 0,
-      "last_conclusion": "failure",
-      "last_run_id": "52140794910",
-      "error_class": "timeout",
-      "error_summary": "Chạm ngưỡng thời gian hoặc lỗi mạng tạm thời",
-      "ghost_unlocked": false,
-      "auto_retried": false,
-      "cache_verified": true,
-      "waiting_until_vn": "",
-      "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 2,
-      "retries_max": 2,
-      "retries_exhausted": true,
-      "llm_state": "available",
-      "llm_slot": "gemini#s2",
-      "llm_dedicated": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52140794910",
-      "anime": "Chitose Is in the Ramune Bottle",
-      "percent": 44,
-      "completed_eps": 1,
-      "checkpoint_kind": "episodes",
-      "run_id": "52140794910",
-      "dismissed_run_id": "",
-      "source_mode": "search",
-      "publish_mode": "private",
-      "qa_summary": {
-        "checked_eps": 1,
-        "all_passed": true,
-        "per_episode": [
-          {
-            "ep": 9,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
-          }
-        ],
-        "audio_state": "issues",
-        "visual_state": "passed",
-        "vision_state": "passed",
-        "asr_ran": true,
-        "asr_ran_eps": 1,
-        "asr_status": "issues",
+        "asr_ran_eps": 7,
+        "asr_status": "passed",
         "narration_passed": true,
         "last_error": ""
       }
     }
   },
-  "recommendations": [
-    "Máy chủ 2 (x64) lỗi 'Chitose Is in the Ramune Bottle': Chạm ngưỡng thời gian hoặc lỗi mạng tạm thời."
+  "recommendations": [],
+  "active_leases": [
+    {
+      "lease_id": "s2:52177628295:111",
+      "series_key": "anilist:189123",
+      "anime": "Blue Box Season 2",
+      "server_id": "s2",
+      "server": "s2",
+      "owner_run_id": "52177628295",
+      "run_id": "52177628295",
+      "ep_start": 1,
+      "ep_end": 12,
+      "expires_at": 1798419420.244
+    }
   ],
-  "active_leases": [],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 0,
+      "active_leases": 1,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
       "name": "Biên tập & QA khớp hình",
-      "status": "passed",
-      "summary": "Đã kiểm tra khớp hình đạt",
+      "status": "alert",
+      "summary": "Phát hiện lỗi QA hình ảnh / khớp cảnh",
       "rule": "Khớp từng câu với hình thực · Không lặp hình/OP-ED"
     },
     "audio_asr_qa": {
       "name": "QA giọng đọc & âm thanh độc lập",
-      "status": "alert",
-      "asr_ran": false,
-      "summary": "Phát hiện lỗi âm thanh / lời đọc",
+      "status": "passed",
+      "asr_ran": true,
+      "summary": "Đã so ASR & kiểm âm thanh đạt",
       "rule": "Kiểm tra im lặng, méo tiếng, mất câu cuối & so ASR thực"
     },
     "growth_analyst": {
@@ -492,25 +359,9 @@
     }
   },
   "actions_taken": [
-    "Đã tự kích hoạt chạy tiếp 'The Exiled Heavy Knight Knows How to Game the System' (tập 1–24, chế độ private, resume=true) trên Máy chủ 1 (ARM64) (lần 4/16).",
-    "Đã dùng 2/2 lượt tự thử cho 'Chitose Is in the Ramune Bottle' trên Máy chủ 2 (x64) (hoặc chạm ngưỡng dừng khi chưa tăng số tập) — không tự chạy thêm."
+    "Đã tự kích hoạt chạy tiếp 'Full Clearing Another World under a Goddess with Zero Believers' (tập 1–12, chế độ private, resume=true) trên Máy chủ 1 (ARM64) (lần 1/16)."
   ],
   "audit_log": [
-    {
-      "ts": 1798238215.0,
-      "at": "05:37 26/12/2026",
-      "role": "coordinator",
-      "server": "s1",
-      "anime": "GNOSIA",
-      "run_id": "51835532941",
-      "error_class": "waiting_llm",
-      "root_cause": "Hết hạn mức AI theo ngày (429 RPD)",
-      "action": "auto_retry_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
     {
       "ts": 1798238492.3,
       "at": "05:41 26/12/2026",
@@ -885,6 +736,21 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798416974.4,
+      "at": "07:16 28/12/2026",
+      "role": "coordinator",
+      "server": "s1",
+      "anime": "Full Clearing Another World under a Goddess with Zero Believers",
+      "run_id": "52190460435",
+      "error_class": "waiting_llm",
+      "root_cause": "Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {
@@ -898,28 +764,6 @@
     "chitose is in the ramune bottle": 3
   },
   "retry_ledger": [
-    {
-      "server": "s1",
-      "anime": "GNOSIA",
-      "run_id": "51835532941",
-      "completed_eps": 9,
-      "ts": 1798238215.0,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "05:37 26/12/2026"
-    },
-    {
-      "server": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "run_id": "51858418925",
-      "completed_eps": 9,
-      "ts": 1798238492.3,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "05:41 26/12/2026"
-    },
     {
       "server": "s1",
       "anime": "GNOSIA",
@@ -1183,6 +1027,17 @@
       "publish_mode": "private",
       "resume": true,
       "at": "04:18 28/12/2026"
+    },
+    {
+      "server": "s1",
+      "anime": "Full Clearing Another World under a Goddess with Zero Believers",
+      "run_id": "52190460435",
+      "completed_eps": 0,
+      "ts": 1798416974.4,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "07:16 28/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -1208,6 +1063,7 @@
     "s1:52091355960",
     "s1:52118210229",
     "s1:52140791324",
+    "s1:52190460435",
     "s2:51109464039",
     "s2:51121032995",
     "s2:51190812755",
