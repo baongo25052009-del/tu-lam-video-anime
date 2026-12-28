@@ -23,11 +23,11 @@
   "series_total_eps": 26,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 50,
+  "percent": 51,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798436352.8,
-  "message": "Đã xuất 72/117 cảnh Full HD 1080p của Tập 25.",
+  "message": "Đã xuất 87/117 cảnh Full HD 1080p của Tập 25.",
   "started_at": "12:37 28/12/2026",
   "updated_at": "12:56 28/12/2026",
   "logs": [
@@ -57,7 +57,8 @@
     "[12:53:54] Đã xuất 33/117 cảnh Full HD 1080p của Tập 25.",
     "[12:54:35] Đã xuất 48/117 cảnh Full HD 1080p của Tập 25.",
     "[12:55:20] Đã xuất 59/117 cảnh Full HD 1080p của Tập 25.",
-    "[12:56:02] Đã xuất 72/117 cảnh Full HD 1080p của Tập 25."
+    "[12:56:02] Đã xuất 72/117 cảnh Full HD 1080p của Tập 25.",
+    "[12:56:45] Đã xuất 87/117 cảnh Full HD 1080p của Tập 25."
   ],
   "error": "",
   "error_summary": "",
@@ -71,7 +72,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798437362.5,
+  "updated_ts": 1798437405.6,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s2:52231592123:115",
