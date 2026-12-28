@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "downloading",
   "run_id": "52285407994",
   "run_attempt": "1",
   "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 5,
-  "completed_eps": 4,
+  "step": 1,
+  "step_name": "Tìm & tải phim về",
+  "current_ep": 6,
+  "completed_eps": 5,
   "verified_cached_eps": 1,
-  "newly_built_eps": 3,
+  "newly_built_eps": 4,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -27,14 +27,13 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 48,
-  "avg_ep_sec": 776.6,
-  "eta_sec": 6363,
+  "avg_ep_sec": 969.4,
+  "eta_sec": 6936,
   "render_started_ts": 1798457449.0,
-  "message": "Đang dựng lại tập 5 sau cắt khung đen (vòng 1/2): 126/126 cảnh.",
+  "message": "Đang tải cuốn chiếu 3 tập (Tập 6–8) — đã có 1 tập từ mốc lưu...",
   "started_at": "18:28 28/12/2026",
-  "updated_at": "19:38 28/12/2026",
+  "updated_at": "19:40 28/12/2026",
   "logs": [
-    "[19:09:44] Đã khớp hình với lời 12/20 đoạn của Tập 4.",
     "[19:10:23] Đã khớp hình với lời 16/20 đoạn của Tập 4.",
     "[19:11:03] Đã khớp hình với lời 20/20 đoạn của Tập 4.",
     "[19:11:13] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 4 (4/12)...",
@@ -73,7 +72,8 @@
     "[19:34:56] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
     "[19:36:14] Đang tự cắt bỏ khung đen nguồn tập 5 (vòng 1/2, cụm 20.2) và dựng lại Full HD 1080p...",
     "[19:36:18] Đang dựng lại tập 5 sau cắt khung đen (vòng 1/2): 1/126 cảnh.",
-    "[19:38:56] Đang dựng lại tập 5 sau cắt khung đen (vòng 1/2): 126/126 cảnh."
+    "[19:38:56] Đang dựng lại tập 5 sau cắt khung đen (vòng 1/2): 126/126 cảnh.",
+    "[19:40:54] Đang tải cuốn chiếu 3 tập (Tập 6–8) — đã có 1 tập từ mốc lưu..."
   ],
   "error": "",
   "error_summary": "",
@@ -87,12 +87,13 @@
     1,
     2,
     3,
-    4
+    4,
+    5
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798461536.7,
+  "updated_ts": 1798461654.9,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52285407994:116",
@@ -107,7 +108,7 @@
     2
   ],
   "qa_summary": {
-    "checked_eps": 4,
+    "checked_eps": 5,
     "all_passed": true,
     "per_episode": [
       {
@@ -149,13 +150,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 5,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 4,
+    "asr_ran_eps": 5,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
