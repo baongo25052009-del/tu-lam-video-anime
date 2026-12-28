@@ -1,34 +1,9 @@
 {
   "schema_version": 2,
-  "version": 1319,
+  "version": 1320,
   "next_fencing_token": 132,
-  "updated_at": "03:34:43 29/12/2026",
-  "leases": [
-    {
-      "lease_id": "s2:52373064494:131",
-      "series_key": "anilist:219548",
-      "anilist_id": 219548,
-      "anime": "Spirit Circle",
-      "aliases": [
-        "Spirit Circle",
-        "スピリットサークル"
-      ],
-      "alias_keys": [
-        "spirit_circle::s1p1",
-        "untitled::s1p1"
-      ],
-      "ep_start": 1,
-      "ep_end": 7,
-      "owner_run_id": "52373064494",
-      "server_id": "s2",
-      "source_mode": "search",
-      "fencing_token": 131,
-      "acquired_at": 1798487676.124,
-      "heartbeat_at": 1798490083.813,
-      "expires_at": 1798492783.813,
-      "updated_at": "03:34:43 29/12/2026"
-    }
-  ],
+  "updated_at": "03:35:33 29/12/2026",
+  "leases": [],
   "alias_registry": {
     "re_zero_starting_life_in_another_world::s4p1": "anilist:189046",
     "re_zero_kara_hajimeru_isekai_seikatsu::s4p1": "anilist:189046",
