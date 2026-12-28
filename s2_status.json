@@ -31,7 +31,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798487866.4,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 6 (6/7)...",
+  "message": "Đã xuất 1/135 cảnh Full HD 1080p của Tập 6.",
   "started_at": "02:54 29/12/2026",
   "updated_at": "03:16 29/12/2026",
   "logs": [
@@ -60,7 +60,8 @@
     "[03:13:52] Đã khớp hình với lời 20/26 đoạn của Tập 6.",
     "[03:14:55] Đã khớp hình với lời 24/26 đoạn của Tập 6.",
     "[03:16:27] Đã khớp hình với lời 26/26 đoạn của Tập 6.",
-    "[03:16:40] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 6 (6/7)..."
+    "[03:16:40] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 6 (6/7)...",
+    "[03:16:51] Đã xuất 1/135 cảnh Full HD 1080p của Tập 6."
   ],
   "error": "",
   "error_summary": "",
@@ -80,7 +81,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798489000.3,
+  "updated_ts": 1798489011.3,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52373064494:131",
