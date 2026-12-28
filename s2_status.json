@@ -6,7 +6,7 @@
   "anime": "Spirit Circle",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 3,
+  "current_ep": 4,
   "completed_eps": 1,
   "verified_cached_eps": 0,
   "newly_built_eps": 1,
@@ -18,7 +18,7 @@
     1
   ],
   "missing_eps": [],
-  "downloaded_eps": 3,
+  "downloaded_eps": 4,
   "series_total_eps": 18,
   "publish_mode": "private",
   "resumable": false,
@@ -26,7 +26,7 @@
   "avg_ep_sec": 1304.1,
   "eta_sec": 7975,
   "render_started_ts": 1798465388.1,
-  "message": "Đã tải xong tập 3 (1030 MB) — nguồn sẵn sàng 3/7 tập.",
+  "message": "Đã tải xong tập 4 (931 MB) — nguồn sẵn sàng 4/7 tập.",
   "started_at": "20:42 28/12/2026",
   "updated_at": "21:08 28/12/2026",
   "logs": [
@@ -62,7 +62,8 @@
     "[21:04:00] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 102/102 cảnh.",
     "[21:06:27] Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 0 tập từ mốc lưu...",
     "[21:07:56] Đã tải xong tập 2 (931 MB) — nguồn sẵn sàng 2/7 tập.",
-    "[21:08:08] Đã tải xong tập 3 (1030 MB) — nguồn sẵn sàng 3/7 tập."
+    "[21:08:08] Đã tải xong tập 3 (1030 MB) — nguồn sẵn sàng 3/7 tập.",
+    "[21:08:13] Đã tải xong tập 4 (931 MB) — nguồn sẵn sàng 4/7 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -78,7 +79,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798466888.8,
+  "updated_ts": 1798466894.0,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52307054938:121",
