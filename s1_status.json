@@ -4,8 +4,8 @@
   "run_id": "52317457606",
   "run_attempt": "1",
   "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 11,
   "completed_eps": 10,
   "verified_cached_eps": 10,
@@ -36,7 +36,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798469230.0,
-  "message": "Đã đọc 58/58 cụm lời cho Tập 11.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 22 đoạn lời.",
   "started_at": "21:41 28/12/2026",
   "updated_at": "21:54 28/12/2026",
   "logs": [
@@ -63,7 +63,8 @@
     "[21:51:31] Đã đọc 24/58 cụm lời cho Tập 11.",
     "[21:52:25] Đã đọc 36/58 cụm lời cho Tập 11.",
     "[21:53:25] Đã đọc 48/58 cụm lời cho Tập 11.",
-    "[21:54:11] Đã đọc 58/58 cụm lời cho Tập 11."
+    "[21:54:11] Đã đọc 58/58 cụm lời cho Tập 11.",
+    "[21:54:21] Đang dò chuyển cảnh và chia hình cho 22 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
@@ -88,7 +89,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798469651.2,
+  "updated_ts": 1798469661.9,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52317457606:123",
