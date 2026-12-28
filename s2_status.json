@@ -37,11 +37,10 @@
   "avg_ep_sec": 925.9,
   "eta_sec": 2002,
   "render_started_ts": 1798409146.3,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 11 (11/12)...",
+  "message": "Đã xuất 1/132 cảnh Full HD 1080p của Tập 11.",
   "started_at": "04:59 28/12/2026",
   "updated_at": "08:11 28/12/2026",
   "logs": [
-    "[07:44:01] Đã tải xong tập 12 (1096 MB) — nguồn sẵn sàng 11/12 tập.",
     "[07:44:09] Đã tải xong tập 11 (1099 MB) — nguồn sẵn sàng 12/12 tập.",
     "[07:44:10] Đang đọc lời thoại & chụp khung hình Tập 10 (10/12)...",
     "[07:45:14] AI đang xem cảnh & viết lời kể 5–6 phút Tập 10 (10/12)...",
@@ -80,7 +79,8 @@
     "[08:10:00] Đã khớp hình với lời 16/21 đoạn của Tập 11.",
     "[08:10:37] Đã khớp hình với lời 20/21 đoạn của Tập 11.",
     "[08:10:51] Đã khớp hình với lời 21/21 đoạn của Tập 11.",
-    "[08:11:01] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 11 (11/12)..."
+    "[08:11:01] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 11 (11/12)...",
+    "[08:11:05] Đã xuất 1/132 cảnh Full HD 1080p của Tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -105,7 +105,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798420261.7,
+  "updated_ts": 1798420265.6,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
