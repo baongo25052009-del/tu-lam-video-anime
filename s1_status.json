@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52340721013",
   "run_attempt": "1",
   "anime": "PSYREN",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798476749.9,
-  "message": "Đã xuất 124 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
   "started_at": "23:50 28/12/2026",
   "updated_at": "00:16 29/12/2026",
   "logs": [
@@ -65,7 +65,8 @@
     "[00:14:26] Đã xuất 31/124 cảnh Full HD 1080p của Tập 1.",
     "[00:15:06] Đã xuất 61/124 cảnh Full HD 1080p của Tập 1.",
     "[00:15:47] Đã xuất 97/124 cảnh Full HD 1080p của Tập 1.",
-    "[00:16:21] Đã xuất 124 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc."
+    "[00:16:21] Đã xuất 124 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[00:16:56] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1..."
   ],
   "error": "",
   "error_summary": "",
@@ -79,7 +80,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798478181.7,
+  "updated_ts": 1798478216.1,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52340721013:128",
@@ -91,5 +92,21 @@
   "legacy_cache_prefix": "akame-c1-dd71bc10dfa2-",
   "legacy_cache_prefix_all": "akame-c1-4f4b7641552e-",
   "restored_draft_eps": [],
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 1,
+      "api_calls": 38,
+      "api_successes": 16,
+      "api_failures": 22,
+      "prompt_chars": 503701,
+      "image_count": 132,
+      "image_bytes": 32618197,
+      "response_chars": 51725,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 10,
+        "gemini:gemini-3.5-flash-lite#k2": 6
+      }
+    }
+  ]
 }
