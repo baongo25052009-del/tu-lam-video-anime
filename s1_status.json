@@ -27,9 +27,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798457449.0,
-  "message": "Đã đọc 72/78 cụm lời cho Tập 2.",
+  "message": "Đã đọc 78/78 cụm lời cho Tập 2.",
   "started_at": "18:28 28/12/2026",
-  "updated_at": "18:34 28/12/2026",
+  "updated_at": "18:35 28/12/2026",
   "logs": [
     "[18:29:02] Đã giữ chỗ Full Clearing Another World under a Goddess with Zero Believers (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[18:29:03] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -43,7 +43,8 @@
     "[18:32:50] Đã đọc 36/78 cụm lời cho Tập 2.",
     "[18:33:34] Đã đọc 48/78 cụm lời cho Tập 2.",
     "[18:34:18] Đã đọc 60/78 cụm lời cho Tập 2.",
-    "[18:34:56] Đã đọc 72/78 cụm lời cho Tập 2."
+    "[18:34:56] Đã đọc 72/78 cụm lời cho Tập 2.",
+    "[18:35:15] Đã đọc 78/78 cụm lời cho Tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -59,7 +60,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798457696.4,
+  "updated_ts": 1798457715.9,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52285407994:116",
