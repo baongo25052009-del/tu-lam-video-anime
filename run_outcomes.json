@@ -1,7 +1,24 @@
 {
   "version": 1,
-  "updated_at": "22:01 28/12/2026",
+  "updated_at": "23:04 28/12/2026",
   "runs": {
+    "52327643881:1": {
+      "run_id": "52327643881",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Spirit Circle",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 23:04:55 28/12/2026",
+      "done_eps": [
+        1,
+        2
+      ],
+      "total_eps": 7,
+      "updated_at_vn": "23:04 28/12/2026",
+      "updated_ts": 1798473899.1,
+      "checkpoint_verified": false
+    },
     "52317457606:1": {
       "run_id": "52317457606",
       "run_attempt": "1",
@@ -1663,21 +1680,6 @@
       "total_eps": 0,
       "updated_at_vn": "12:11 25/12/2026",
       "updated_ts": 1798175513.9
-    },
-    "51728499627:1": {
-      "run_id": "51728499627",
-      "run_attempt": "1",
-      "server_id": "s1",
-      "anime": "GNOSIA",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 12:15:50 25/12/2026",
-      "done_eps": [],
-      "total_eps": 21,
-      "updated_at_vn": "12:10 25/12/2026",
-      "updated_ts": 1798175458.5,
-      "checkpoint_verified": false,
-      "artifact_verified": false
     }
   }
 }
