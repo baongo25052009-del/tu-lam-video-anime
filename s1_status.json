@@ -33,11 +33,10 @@
   "avg_ep_sec": 969.4,
   "eta_sec": 5967,
   "render_started_ts": 1798457449.0,
-  "message": "Gemini đang quá tải (503). Chờ 27 giây rồi thử lại một lần trên cùng model.",
+  "message": "Gemini đang quá tải (503). Chờ 92 giây rồi thử lại một lần trên cùng model.",
   "started_at": "18:28 28/12/2026",
-  "updated_at": "20:07 28/12/2026",
+  "updated_at": "20:08 28/12/2026",
   "logs": [
-    "[19:31:48] Đã xuất 1/126 cảnh Full HD 1080p của Tập 5.",
     "[19:32:28] Đã xuất 34/126 cảnh Full HD 1080p của Tập 5.",
     "[19:33:09] Đã xuất 63/126 cảnh Full HD 1080p của Tập 5.",
     "[19:33:51] Đã xuất 99/126 cảnh Full HD 1080p của Tập 5.",
@@ -76,7 +75,8 @@
     "[19:59:48] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6...",
     "[20:05:44] Đang đọc lời thoại & chụp khung hình Tập 7 (7/12)...",
     "[20:07:14] AI đang xem cảnh & viết lời kể 5–6 phút Tập 7 (7/12)...",
-    "[20:07:54] Gemini đang quá tải (503). Chờ 27 giây rồi thử lại một lần trên cùng model."
+    "[20:07:54] Gemini đang quá tải (503). Chờ 27 giây rồi thử lại một lần trên cùng model.",
+    "[20:08:31] Gemini đang quá tải (503). Chờ 92 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -97,7 +97,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798463275.0,
+  "updated_ts": 1798463311.7,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52285407994:116",
