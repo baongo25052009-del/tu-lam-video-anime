@@ -1,7 +1,27 @@
 {
   "version": 1,
-  "updated_at": "23:44 28/12/2026",
+  "updated_at": "00:20 29/12/2026",
   "runs": {
+    "52330794481:1": {
+      "run_id": "52330794481",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Spirit Circle",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 00:20:31 29/12/2026",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "total_eps": 7,
+      "updated_at_vn": "00:20 29/12/2026",
+      "updated_ts": 1798478446.6,
+      "checkpoint_verified": false
+    },
     "52334834923:1": {
       "run_id": "52334834923",
       "run_attempt": "1",
@@ -1687,25 +1707,6 @@
       "total_eps": 12,
       "updated_at_vn": "13:13 25/12/2026",
       "updated_ts": 1798179238.0,
-      "checkpoint_verified": true,
-      "artifact_verified": false
-    },
-    "51730302456:1": {
-      "run_id": "51730302456",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 13:03:14 25/12/2026",
-      "done_eps": [
-        1,
-        2,
-        3
-      ],
-      "total_eps": 12,
-      "updated_at_vn": "13:03 25/12/2026",
-      "updated_ts": 1798178609.3,
       "checkpoint_verified": true,
       "artifact_verified": false
     }
