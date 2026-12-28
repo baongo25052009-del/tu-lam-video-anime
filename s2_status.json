@@ -27,7 +27,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798468775.3,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 2 (2/7)...",
+  "message": "Đã xuất 1/123 cảnh Full HD 1080p của Tập 2.",
   "started_at": "21:38 28/12/2026",
   "updated_at": "21:45 28/12/2026",
   "logs": [
@@ -50,7 +50,8 @@
     "[21:44:05] Đã khớp hình với lời 16/22 đoạn của Tập 2.",
     "[21:44:06] Đã khớp hình với lời 20/22 đoạn của Tập 2.",
     "[21:45:16] Đã khớp hình với lời 22/22 đoạn của Tập 2.",
-    "[21:45:29] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 2 (2/7)..."
+    "[21:45:29] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 2 (2/7)...",
+    "[21:45:34] Đã xuất 1/123 cảnh Full HD 1080p của Tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -66,7 +67,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798469129.3,
+  "updated_ts": 1798469134.2,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52316882283:122",
