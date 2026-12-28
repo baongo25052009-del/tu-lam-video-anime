@@ -31,11 +31,10 @@
   "avg_ep_sec": 1379.8,
   "eta_sec": 4290,
   "render_started_ts": 1798474140.6,
-  "message": "Đã khớp hình với lời 12/22 đoạn của Tập 5.",
+  "message": "Gemini đang quá tải (503). Chờ 67 giây rồi thử lại một lần trên cùng model.",
   "started_at": "23:06 28/12/2026",
-  "updated_at": "00:06 29/12/2026",
+  "updated_at": "00:07 29/12/2026",
   "logs": [
-    "[23:26:22] Đang dựng lại tập 3 sau sửa Vision QA (vòng 1/3): 119/119 cảnh.",
     "[23:28:42] Đang tải cuốn chiếu 3 tập (Tập 4–6) — đã có 2 tập từ mốc lưu...",
     "[23:29:59] Đã tải xong tập 6 (915 MB) — nguồn sẵn sàng 4/7 tập.",
     "[23:30:03] Đã tải xong tập 4 (931 MB) — nguồn sẵn sàng 5/7 tập.",
@@ -74,7 +73,8 @@
     "[00:01:38] Đang dò chuyển cảnh và chia hình cho 22 đoạn lời.",
     "[00:04:33] Đã khớp hình với lời 4/22 đoạn của Tập 5.",
     "[00:05:47] Đã khớp hình với lời 8/22 đoạn của Tập 5.",
-    "[00:06:24] Đã khớp hình với lời 12/22 đoạn của Tập 5."
+    "[00:06:24] Đã khớp hình với lời 12/22 đoạn của Tập 5.",
+    "[00:07:34] Gemini đang quá tải (503). Chờ 67 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -93,7 +93,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798477584.5,
+  "updated_ts": 1798477654.2,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52330794481:126",
