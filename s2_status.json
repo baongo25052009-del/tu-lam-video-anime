@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52177628295",
   "run_attempt": "1",
   "anime": "Blue Box Season 2",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 9,
   "completed_eps": 8,
   "verified_cached_eps": 0,
@@ -34,11 +34,10 @@
   "avg_ep_sec": 927.7,
   "eta_sec": 3861,
   "render_started_ts": 1798409146.3,
-  "message": "Đã xuất 110 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9...",
   "started_at": "04:59 28/12/2026",
   "updated_at": "07:41 28/12/2026",
   "logs": [
-    "[07:13:56] Đang đọc giọng Ngọc Huyền cho Tập 8 (8/12)...",
     "[07:14:40] Đã đọc 12/56 cụm lời cho Tập 8.",
     "[07:15:19] Đã đọc 24/56 cụm lời cho Tập 8.",
     "[07:15:53] Đã đọc 36/56 cụm lời cho Tập 8.",
@@ -77,7 +76,8 @@
     "[07:39:05] Đã xuất 45/110 cảnh Full HD 1080p của Tập 9.",
     "[07:39:46] Đã xuất 68/110 cảnh Full HD 1080p của Tập 9.",
     "[07:40:27] Đã xuất 91/110 cảnh Full HD 1080p của Tập 9.",
-    "[07:41:01] Đã xuất 110 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc."
+    "[07:41:01] Đã xuất 110 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[07:41:30] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9..."
   ],
   "error": "",
   "error_summary": "",
@@ -100,7 +100,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798418462.0,
+  "updated_ts": 1798418490.2,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
@@ -222,6 +222,20 @@
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#s2": 24,
         "gemini:gemini-3.5-flash-lite#k1": 1
+      }
+    },
+    {
+      "ep": 9,
+      "api_calls": 21,
+      "api_successes": 20,
+      "api_failures": 1,
+      "prompt_chars": 176216,
+      "image_count": 60,
+      "image_bytes": 15511368,
+      "response_chars": 57664,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 17,
+        "gemini:gemini-3.5-flash-lite#k1": 3
       }
     }
   ],
