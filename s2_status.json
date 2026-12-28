@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "52177628295",
   "run_attempt": "1",
   "anime": "Blue Box Season 2",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 10,
-  "completed_eps": 9,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 11,
+  "completed_eps": 10,
   "verified_cached_eps": 0,
-  "newly_built_eps": 9,
+  "newly_built_eps": 10,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -33,15 +33,14 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 76,
+  "percent": 78,
   "avg_ep_sec": 925.9,
-  "eta_sec": 2928,
+  "eta_sec": 2002,
   "render_started_ts": 1798409146.3,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 11 (11/12)...",
   "started_at": "04:59 28/12/2026",
-  "updated_at": "07:58 28/12/2026",
+  "updated_at": "08:00 28/12/2026",
   "logs": [
-    "[07:32:03] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
     "[07:35:02] Đã khớp hình với lời 4/18 đoạn của Tập 9.",
     "[07:35:52] Đã khớp hình với lời 8/18 đoạn của Tập 9.",
     "[07:36:34] Đã khớp hình với lời 12/18 đoạn của Tập 9.",
@@ -80,7 +79,8 @@
     "[07:57:22] Đã xuất 70/102 cảnh Full HD 1080p của Tập 10.",
     "[07:58:05] Đã xuất 89/102 cảnh Full HD 1080p của Tập 10.",
     "[07:58:29] Đã xuất 102 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[07:58:58] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10..."
+    "[07:58:58] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
+    "[08:00:24] Đang đọc lời thoại & chụp khung hình Tập 11 (11/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -99,12 +99,13 @@
     6,
     7,
     8,
-    9
+    9,
+    10
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798419538.2,
+  "updated_ts": 1798419624.9,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
@@ -257,7 +258,7 @@
     }
   ],
   "qa_summary": {
-    "checked_eps": 9,
+    "checked_eps": 10,
     "all_passed": true,
     "per_episode": [
       {
@@ -349,13 +350,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 10,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 9,
+    "asr_ran_eps": 10,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
