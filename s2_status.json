@@ -31,11 +31,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798487866.4,
-  "message": "Đang dựng lại tập 6 sau sửa Vision QA (vòng 2/3): 1/133 cảnh.",
+  "message": "Đang dựng lại tập 6 sau sửa Vision QA (vòng 2/3): 25/133 cảnh.",
   "started_at": "02:54 29/12/2026",
-  "updated_at": "03:28 29/12/2026",
+  "updated_at": "03:29 29/12/2026",
   "logs": [
-    "[02:54:40] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
     "[02:54:48] Đang tải cuốn chiếu 1 tập (Tập 6) — đã có 5 tập từ mốc lưu...",
     "[02:55:33] Đã tải xong tập 6 (448 MB) — nguồn sẵn sàng 6/7 tập.",
     "[02:55:34] Đã sẵn sàng nguồn 6/7 tập (đã xong 5 tập từ mốc lưu).",
@@ -74,7 +73,8 @@
     "[03:23:24] Đang dựng lại tập 6 sau sửa Vision QA (vòng 1/3): 25/133 cảnh.",
     "[03:27:09] Đang dựng lại tập 6 sau sửa Vision QA (vòng 1/3): 133/133 cảnh.",
     "[03:28:20] Đang tự sửa khung lỗi Vision QA tập 6 (vòng 2/3, cụm 8.2, 8.3) và dựng lại Full HD 1080p...",
-    "[03:28:31] Đang dựng lại tập 6 sau sửa Vision QA (vòng 2/3): 1/133 cảnh."
+    "[03:28:31] Đang dựng lại tập 6 sau sửa Vision QA (vòng 2/3): 1/133 cảnh.",
+    "[03:29:13] Đang dựng lại tập 6 sau sửa Vision QA (vòng 2/3): 25/133 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -94,7 +94,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798489711.6,
+  "updated_ts": 1798489753.5,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52373064494:131",
