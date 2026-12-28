@@ -1,10 +1,10 @@
 {
-  "health": "healthy",
-  "health_score": 100,
-  "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
+  "health": "degraded",
+  "health_score": 88,
+  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "08:24 28/12/2026",
-  "checked_ts": 1798421075.7,
+  "checked_at": "08:43 28/12/2026",
+  "checked_ts": 1798422204.9,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -15,7 +15,9 @@
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {},
+  "llm_error_breakdown": {
+    "overloaded_503": 1
+  },
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
@@ -46,12 +48,14 @@
     "gemini#k2": {
       "slot": "gemini#k2",
       "key_fp": "691e6efa",
-      "state": "available",
+      "state": "overloaded",
       "models": {
         "gemini:gemini-3.5-flash-lite#k2": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "reason_code": "UNAVAILABLE",
+          "retry_at_vn": "08:44:34 28/12/2026",
           "source": "live_probe"
         }
       }
@@ -84,9 +88,11 @@
       "source": "live_probe"
     },
     "gemini:gemini-3.5-flash-lite#k2": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "reason_code": "UNAVAILABLE",
+      "retry_at_vn": "08:44:34 28/12/2026",
       "source": "live_probe"
     },
     "gemini:gemini-3.5-flash-lite#k3": {
@@ -163,8 +169,8 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 08:24 28/12/2026",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3, gemini#s2).",
+  "scheduled_retry_at_vn": "",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k3, gemini#s2). · Khe khác cần chú ý: gemini:gemini-3.5-flash-lite#k2: HTTP 503 (UNAVAILABLE)",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -174,27 +180,27 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "failure",
-      "last_run_id": "52193643776",
+      "last_run_id": "52202048123",
       "error_class": "timeout",
       "error_summary": "Chạm ngưỡng thời gian hoặc lỗi mạng tạm thời",
       "ghost_unlocked": false,
-      "auto_retried": true,
+      "auto_retried": false,
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 08:24 28/12/2026",
+      "scheduled_retry_at_vn": "",
       "retries_used": 2,
       "retries_max": 2,
       "retries_exhausted": true,
       "llm_state": "available",
       "llm_slot": "gemini#k1",
       "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52193643776",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52202048123",
       "anime": "Full Clearing Another World under a Goddess with Zero Believers",
       "percent": 30,
       "completed_eps": 1,
       "checkpoint_kind": "episodes",
-      "run_id": "52193643776",
+      "run_id": "52202048123",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
@@ -226,11 +232,11 @@
     "s2": {
       "label": "Máy chủ 2 (x64)",
       "workflow": "auto_anime.yml",
-      "status": "running",
+      "status": "done",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
+      "active_runs": 0,
+      "last_conclusion": "success",
       "last_run_id": "52177628295",
       "error_class": "none",
       "error_summary": "Không có lỗi",
@@ -248,15 +254,15 @@
       "llm_dedicated": true,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52177628295",
       "anime": "Blue Box Season 2",
-      "percent": 86,
-      "completed_eps": 11,
+      "percent": 100,
+      "completed_eps": 12,
       "checkpoint_kind": "episodes",
       "run_id": "52177628295",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
       "qa_summary": {
-        "checked_eps": 11,
+        "checked_eps": 12,
         "all_passed": true,
         "per_episode": [
           {
@@ -368,39 +374,38 @@
             "vision_state": "passed",
             "asr_status": "passed",
             "narration_passed": true
+          },
+          {
+            "ep": 12,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
           }
         ],
         "audio_state": "passed",
         "visual_state": "passed",
         "vision_state": "passed",
         "asr_ran": true,
-        "asr_ran_eps": 11,
+        "asr_ran_eps": 12,
         "asr_status": "passed",
         "narration_passed": true,
         "last_error": ""
       }
     }
   },
-  "recommendations": [],
-  "active_leases": [
-    {
-      "lease_id": "s2:52177628295:111",
-      "series_key": "anilist:189123",
-      "anime": "Blue Box Season 2",
-      "server_id": "s2",
-      "server": "s2",
-      "owner_run_id": "52177628295",
-      "run_id": "52177628295",
-      "ep_start": 1,
-      "ep_end": 12,
-      "expires_at": 1798423688.202
-    }
+  "recommendations": [
+    "Máy chủ 1 (ARM64) lỗi 'Full Clearing Another World under a Goddess with Zero Believers': Chạm ngưỡng thời gian hoặc lỗi mạng tạm thời."
   ],
+  "active_leases": [],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 1,
+      "active_leases": 0,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
@@ -423,25 +428,9 @@
     }
   },
   "actions_taken": [
-    "Đã tự kích hoạt chạy tiếp 'Full Clearing Another World under a Goddess with Zero Believers' (tập 1–12, chế độ private, resume=true) trên Máy chủ 1 (ARM64) (lần 2/2).",
-    "Đã dọn 1 bản lưu mốc cũ đã bị thay thế (giải phóng 0.0 MB dung lượng cache)."
+    "Đã dùng 2/2 lượt tự thử cho 'Full Clearing Another World under a Goddess with Zero Believers' trên Máy chủ 1 (ARM64) (hoặc chạm ngưỡng dừng khi chưa tăng số tập) — không tự chạy thêm."
   ],
   "audit_log": [
-    {
-      "ts": 1798251186.8,
-      "at": "09:13 26/12/2026",
-      "role": "coordinator",
-      "server": "s1",
-      "anime": "GNOSIA",
-      "run_id": "51858511551",
-      "error_class": "waiting_llm",
-      "root_cause": "Phản hồi JSON/ảnh từ AI sai định dạng",
-      "action": "auto_retry_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
     {
       "ts": 1798264365.8,
       "at": "12:52 26/12/2026",
@@ -825,12 +814,13 @@
       1798391618.0
     ],
     "full clearing another world under a goddess with zero believers": [
-      1798420023.0
+      1798420023.0,
+      1798421707.0
     ]
   },
   "failure_counts_24h": {
     "chitose is in the ramune bottle": 3,
-    "full clearing another world under a goddess with zero believers": 1
+    "full clearing another world under a goddess with zero believers": 2
   },
   "retry_ledger": [
     {
@@ -1197,6 +1187,7 @@
     "52111326759",
     "52118214819",
     "52140794910",
-    "52193643776"
+    "52193643776",
+    "52202048123"
   ]
 }
