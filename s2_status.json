@@ -31,9 +31,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798487866.4,
-  "message": "Đã xuất 25/135 cảnh Full HD 1080p của Tập 6.",
+  "message": "Đã xuất 48/135 cảnh Full HD 1080p của Tập 6.",
   "started_at": "02:54 29/12/2026",
-  "updated_at": "03:17 29/12/2026",
+  "updated_at": "03:18 29/12/2026",
   "logs": [
     "[02:54:37] Đã giữ chỗ Spirit Circle (tập 1–7) — chế độ chỉ đăng riêng tư.",
     "[02:54:40] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -62,7 +62,8 @@
     "[03:16:27] Đã khớp hình với lời 26/26 đoạn của Tập 6.",
     "[03:16:40] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 6 (6/7)...",
     "[03:16:51] Đã xuất 1/135 cảnh Full HD 1080p của Tập 6.",
-    "[03:17:32] Đã xuất 25/135 cảnh Full HD 1080p của Tập 6."
+    "[03:17:32] Đã xuất 25/135 cảnh Full HD 1080p của Tập 6.",
+    "[03:18:13] Đã xuất 48/135 cảnh Full HD 1080p của Tập 6."
   ],
   "error": "",
   "error_summary": "",
@@ -82,7 +83,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798489052.9,
+  "updated_ts": 1798489093.5,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52373064494:131",
