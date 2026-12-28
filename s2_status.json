@@ -24,12 +24,12 @@
   "downloaded_eps": 4,
   "series_total_eps": 18,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 39,
   "avg_ep_sec": 1304.1,
   "eta_sec": 7975,
   "render_started_ts": 1798465388.1,
-  "message": "Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 2 — đã dựng 1/7 tập. Giờ sớm nhất có thể thử lại: 21:36:19 28/12/2026.",
+  "message": "Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 2 — đã dựng 1/7 tập. Giờ sớm nhất có thể thử lại: 21:36:19 28/12/2026. • Mốc lưu — Đã xác nhận lưu 1 tập hoàn chỉnh trên máy chủ.",
   "started_at": "20:42 28/12/2026",
   "updated_at": "21:31 28/12/2026",
   "logs": [
@@ -88,7 +88,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798468280.0,
+  "updated_ts": 1798468289.4,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52307054938:121",
@@ -160,7 +160,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "pause_reason": "vision_rejected",
   "llm_state": "vision_rejected",
   "llm_quota_scope": "",
@@ -177,5 +177,8 @@
     5,
     6,
     7
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
