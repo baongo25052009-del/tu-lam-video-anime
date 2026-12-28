@@ -1,7 +1,24 @@
 {
   "version": 1,
-  "updated_at": "08:43 28/12/2026",
+  "updated_at": "13:33 28/12/2026",
   "runs": {
+    "52231592123:1": {
+      "run_id": "52231592123",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "The Exiled Heavy Knight Knows How to Game the System",
+      "publish_mode": "private",
+      "outcome": "completed_published",
+      "summary": "Hoàn thành The Exiled Heavy Knight Knows How to Game the System (Tập 25–26) — đã đăng Riêng tư (ID: G3O2rsICHL4). Chủ kênh mở YouTube Studio kiểm tra trước khi tự quyết định phát hành. Đã full trọn bộ 26/26 tập — đã xóa 1012 MB cho nhẹ máy.",
+      "done_eps": [
+        25,
+        26
+      ],
+      "total_eps": 2,
+      "updated_at_vn": "13:33 28/12/2026",
+      "updated_ts": 1798439583.1,
+      "checkpoint_verified": false
+    },
     "52177628295:1": {
       "run_id": "52177628295",
       "run_attempt": "1",
@@ -1637,21 +1654,6 @@
       "total_eps": 21,
       "updated_at_vn": "22:37 23/12/2026",
       "updated_ts": 1798040262.2,
-      "checkpoint_verified": false,
-      "artifact_verified": false
-    },
-    "51364425666:1": {
-      "run_id": "51364425666",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Chitose Is in the Ramune Bottle",
-      "publish_mode": "preview",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 22:27:30 23/12/2026",
-      "done_eps": [],
-      "total_eps": 5,
-      "updated_at_vn": "22:22 23/12/2026",
-      "updated_ts": 1798039357.1,
       "checkpoint_verified": false,
       "artifact_verified": false
     }
