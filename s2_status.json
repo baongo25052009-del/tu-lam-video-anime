@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52177628295",
   "run_attempt": "1",
   "anime": "Blue Box Season 2",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 10,
   "completed_eps": 9,
   "verified_cached_eps": 0,
@@ -37,11 +37,10 @@
   "avg_ep_sec": 925.9,
   "eta_sec": 2928,
   "render_started_ts": 1798409146.3,
-  "message": "Đã xuất 102 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
   "started_at": "04:59 28/12/2026",
   "updated_at": "07:58 28/12/2026",
   "logs": [
-    "[07:31:53] Đã đọc 52/52 cụm lời cho Tập 9.",
     "[07:32:03] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
     "[07:35:02] Đã khớp hình với lời 4/18 đoạn của Tập 9.",
     "[07:35:52] Đã khớp hình với lời 8/18 đoạn của Tập 9.",
@@ -80,7 +79,8 @@
     "[07:56:39] Đã xuất 48/102 cảnh Full HD 1080p của Tập 10.",
     "[07:57:22] Đã xuất 70/102 cảnh Full HD 1080p của Tập 10.",
     "[07:58:05] Đã xuất 89/102 cảnh Full HD 1080p của Tập 10.",
-    "[07:58:29] Đã xuất 102 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc."
+    "[07:58:29] Đã xuất 102 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[07:58:58] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10..."
   ],
   "error": "",
   "error_summary": "",
@@ -104,7 +104,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798419509.4,
+  "updated_ts": 1798419538.2,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
@@ -240,6 +240,19 @@
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#s2": 17,
         "gemini:gemini-3.5-flash-lite#k1": 3
+      }
+    },
+    {
+      "ep": 10,
+      "api_calls": 18,
+      "api_successes": 18,
+      "api_failures": 0,
+      "prompt_chars": 164748,
+      "image_count": 50,
+      "image_bytes": 12964843,
+      "response_chars": 52402,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 18
       }
     }
   ],
