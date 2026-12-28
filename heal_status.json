@@ -3,8 +3,8 @@
   "health_score": 100,
   "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "00:21 29/12/2026",
-  "checked_ts": 1798478475.8,
+  "checked_at": "00:35 29/12/2026",
+  "checked_ts": 1798479325.7,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -22,14 +22,13 @@
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "overloaded",
+      "state": "available",
       "models": {
         "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "overloaded",
-          "error_code": "overloaded_503",
-          "http_code": 503,
-          "retry_at_vn": "00:21:43 29/12/2026",
-          "source": "shared_cooldown"
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
+          "source": "live_probe"
         }
       }
     },
@@ -49,13 +48,14 @@
     "gemini#k2": {
       "slot": "gemini#k2",
       "key_fp": "691e6efa",
-      "state": "available",
+      "state": "overloaded",
       "models": {
         "gemini:gemini-3.5-flash-lite#k2": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
-          "source": "live_probe"
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "retry_at_vn": "00:35:57 29/12/2026",
+          "source": "shared_cooldown"
         }
       }
     },
@@ -68,39 +68,37 @@
           "state": "overloaded",
           "error_code": "overloaded_503",
           "http_code": 503,
-          "reason_code": "UNAVAILABLE",
-          "retry_at_vn": "00:22:25 29/12/2026",
-          "source": "live_probe"
+          "retry_at_vn": "00:35:59 29/12/2026",
+          "source": "shared_cooldown"
         }
       }
     }
   },
   "llm_model_states": {
-    "gemini:gemini-3.5-flash-lite#k1": {
+    "gemini:gemini-3.5-flash-lite#k2": {
       "state": "overloaded",
       "error_code": "overloaded_503",
       "http_code": 503,
-      "retry_at_vn": "00:21:43 29/12/2026",
+      "retry_at_vn": "00:35:57 29/12/2026",
       "source": "shared_cooldown"
-    },
-    "gemini:gemini-3.5-flash-lite#s2": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
-      "source": "live_probe"
-    },
-    "gemini:gemini-3.5-flash-lite#k2": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
-      "source": "live_probe"
     },
     "gemini:gemini-3.5-flash-lite#k3": {
       "state": "overloaded",
       "error_code": "overloaded_503",
       "http_code": 503,
-      "reason_code": "UNAVAILABLE",
-      "retry_at_vn": "00:22:25 29/12/2026",
+      "retry_at_vn": "00:35:59 29/12/2026",
+      "source": "shared_cooldown"
+    },
+    "gemini:gemini-3.5-flash-lite#k1": {
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
+      "source": "live_probe"
+    },
+    "gemini:gemini-3.5-flash-lite#s2": {
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
       "source": "live_probe"
     }
   },
@@ -154,8 +152,8 @@
     "s1": {
       "available": true,
       "state": "available",
-      "slot": "gemini#k2",
-      "key_fp": "691e6efa",
+      "slot": "gemini#k1",
+      "key_fp": "525634a0",
       "dedicated": false,
       "dedicated_configured": false
     },
@@ -171,35 +169,35 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 00:21 29/12/2026",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#s2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k2, gemini#s2). · Khe khác cần chú ý: gemini:gemini-3.5-flash-lite#k3: HTTP 503 (UNAVAILABLE)",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 00:35 29/12/2026",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#s2).",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "running",
+      "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
+      "active_runs": 0,
+      "last_conclusion": "success",
       "last_run_id": "52340721013",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
+      "error_class": "llm_503",
+      "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
       "ghost_unlocked": false,
-      "auto_retried": false,
-      "cache_verified": false,
+      "auto_retried": true,
+      "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 0,
-      "retries_max": 2,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 00:35 29/12/2026",
+      "retries_used": 1,
+      "retries_max": 16,
       "retries_exhausted": false,
       "llm_state": "available",
-      "llm_slot": "gemini#k2",
+      "llm_slot": "gemini#k1",
       "llm_dedicated": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52340721013",
       "anime": "PSYREN",
-      "percent": 29,
+      "percent": 31,
       "completed_eps": 1,
       "checkpoint_kind": "episodes",
       "run_id": "52340721013",
@@ -229,37 +227,39 @@
         "asr_status": "passed",
         "narration_passed": true,
         "last_error": ""
-      }
+      },
+      "scheduled_for_run_id": "52340721013",
+      "scheduled_at_ts": 1798479325.7
     },
     "s2": {
       "label": "Máy chủ 2 (x64)",
       "workflow": "auto_anime.yml",
-      "status": "waiting_llm",
+      "status": "running",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 0,
-      "last_conclusion": "success",
-      "last_run_id": "52330794481",
-      "error_class": "llm_503",
-      "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
+      "active_runs": 1,
+      "last_conclusion": "in_progress",
+      "last_run_id": "52346482026",
+      "error_class": "none",
+      "error_summary": "Không có lỗi",
       "ghost_unlocked": false,
-      "auto_retried": true,
+      "auto_retried": false,
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 00:21 29/12/2026",
+      "scheduled_retry_at_vn": "",
       "retries_used": 4,
-      "retries_max": 16,
-      "retries_exhausted": false,
+      "retries_max": 2,
+      "retries_exhausted": true,
       "llm_state": "available",
       "llm_slot": "gemini#s2",
       "llm_dedicated": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52330794481",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52346482026",
       "anime": "Spirit Circle",
-      "percent": 72,
+      "percent": 74,
       "completed_eps": 5,
       "checkpoint_kind": "episodes",
-      "run_id": "52330794481",
+      "run_id": "52346482026",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
@@ -326,24 +326,22 @@
         "asr_status": "issues",
         "narration_passed": true,
         "last_error": ""
-      },
-      "scheduled_for_run_id": "52330794481",
-      "scheduled_at_ts": 1798478475.8
+      }
     }
   },
   "recommendations": [],
   "active_leases": [
     {
-      "lease_id": "s1:52340721013:128",
-      "series_key": "anilist:204011",
-      "anime": "PSYREN",
-      "server_id": "s1",
-      "server": "s1",
-      "owner_run_id": "52340721013",
-      "run_id": "52340721013",
+      "lease_id": "s2:52346482026:129",
+      "series_key": "anilist:219548",
+      "anime": "Spirit Circle",
+      "server_id": "s2",
+      "server": "s2",
+      "owner_run_id": "52346482026",
+      "run_id": "52346482026",
       "ep_start": 1,
-      "ep_end": 10,
-      "expires_at": 1798481008.611
+      "ep_end": 7,
+      "expires_at": 1798481757.531
     }
   ],
   "roles": {
@@ -373,25 +371,10 @@
     }
   },
   "actions_taken": [
-    "Đã tự kích hoạt chạy tiếp 'Spirit Circle' (tập 1–7, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 4/16).",
-    "Đã dọn 2 bản lưu mốc cũ đã bị thay thế (giải phóng 223.0 MB dung lượng cache)."
+    "Đã tự kích hoạt chạy tiếp 'PSYREN' (tập 1–10, chế độ private, resume=true) trên Máy chủ 1 (ARM64) (lần 1/16).",
+    "Đã dọn 2 bản lưu mốc cũ đã bị thay thế (giải phóng 1.0 MB dung lượng cache)."
   ],
   "audit_log": [
-    {
-      "ts": 1798299312.0,
-      "at": "22:35 26/12/2026",
-      "role": "coordinator",
-      "server": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "run_id": "51954418352",
-      "error_class": "waiting_llm",
-      "root_cause": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
-      "action": "auto_retry_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
     {
       "ts": 1798314120.6,
       "at": "02:42 27/12/2026",
@@ -768,6 +751,21 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798479325.7,
+      "at": "00:35 29/12/2026",
+      "role": "coordinator",
+      "server": "s1",
+      "anime": "PSYREN",
+      "run_id": "52340721013",
+      "error_class": "waiting_llm",
+      "root_cause": "Dịch vụ AI đang quá tải tạm thời (503)",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {
@@ -1057,6 +1055,19 @@
       "publish_mode": "private",
       "resume": true,
       "at": "00:21 29/12/2026"
+    },
+    {
+      "server": "s1",
+      "anime": "PSYREN",
+      "run_id": "52340721013",
+      "error_class": "llm_503",
+      "failed_ep": 2,
+      "completed_eps": 1,
+      "ts": 1798479325.7,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "00:35 29/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -1086,6 +1097,7 @@
     "s1:52193643776",
     "s1:52285407994",
     "s1:52326449548",
+    "s1:52340721013",
     "s2:51109464039",
     "s2:51121032995",
     "s2:51190812755",
