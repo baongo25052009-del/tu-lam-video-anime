@@ -27,11 +27,10 @@
   "avg_ep_sec": 1188.1,
   "eta_sec": 1338,
   "render_started_ts": 1798436352.8,
-  "message": "Đã xuất 87/114 cảnh Full HD 1080p của Tập 26.",
+  "message": "Đã xuất 101/114 cảnh Full HD 1080p của Tập 26.",
   "started_at": "12:37 28/12/2026",
   "updated_at": "13:19 28/12/2026",
   "logs": [
-    "[12:48:08] Đã khớp hình với lời 4/19 đoạn của Tập 25.",
     "[12:49:05] Đã khớp hình với lời 8/19 đoạn của Tập 25.",
     "[12:49:58] Đã khớp hình với lời 12/19 đoạn của Tập 25.",
     "[12:50:52] Đã khớp hình với lời 16/19 đoạn của Tập 25.",
@@ -70,7 +69,8 @@
     "[13:16:58] Đã xuất 42/114 cảnh Full HD 1080p của Tập 26.",
     "[13:17:41] Đã xuất 57/114 cảnh Full HD 1080p của Tập 26.",
     "[13:18:22] Đã xuất 73/114 cảnh Full HD 1080p của Tập 26.",
-    "[13:19:03] Đã xuất 87/114 cảnh Full HD 1080p của Tập 26."
+    "[13:19:03] Đã xuất 87/114 cảnh Full HD 1080p của Tập 26.",
+    "[13:19:46] Đã xuất 101/114 cảnh Full HD 1080p của Tập 26."
   ],
   "error": "",
   "error_summary": "",
@@ -86,7 +86,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798438743.2,
+  "updated_ts": 1798438786.2,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s2:52231592123:115",
