@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "52177628295",
   "run_attempt": "1",
   "anime": "Blue Box Season 2",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 7,
-  "completed_eps": 6,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 8,
+  "completed_eps": 7,
   "verified_cached_eps": 0,
-  "newly_built_eps": 6,
+  "newly_built_eps": 7,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -30,15 +30,14 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 59,
-  "avg_ep_sec": 973.1,
-  "eta_sec": 5988,
+  "percent": 61,
+  "avg_ep_sec": 927.7,
+  "eta_sec": 4789,
   "render_started_ts": 1798409146.3,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7...",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 8 (8/12)...",
   "started_at": "04:59 28/12/2026",
-  "updated_at": "07:10 28/12/2026",
+  "updated_at": "07:12 28/12/2026",
   "logs": [
-    "[06:47:21] Đã khớp hình với lời 28/29 đoạn của Tập 6.",
     "[06:47:28] Đã khớp hình với lời 29/29 đoạn của Tập 6.",
     "[06:47:40] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 6 (6/12)...",
     "[06:47:44] Đã xuất 1/157 cảnh Full HD 1080p của Tập 6.",
@@ -77,7 +76,8 @@
     "[07:08:38] Đã xuất 81/115 cảnh Full HD 1080p của Tập 7.",
     "[07:09:21] Đã xuất 101/115 cảnh Full HD 1080p của Tập 7.",
     "[07:09:51] Đã xuất 115 cảnh Tập 7. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[07:10:22] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7..."
+    "[07:10:22] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7...",
+    "[07:12:01] Đang đọc lời thoại & chụp khung hình Tập 8 (8/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -93,12 +93,13 @@
     3,
     4,
     5,
-    6
+    6,
+    7
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798416622.5,
+  "updated_ts": 1798416721.5,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
@@ -210,7 +211,7 @@
     }
   ],
   "qa_summary": {
-    "checked_eps": 6,
+    "checked_eps": 7,
     "all_passed": true,
     "per_episode": [
       {
@@ -272,13 +273,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 7,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 6,
+    "asr_ran_eps": 7,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
