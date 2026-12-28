@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52326449548",
   "run_attempt": "1",
   "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 11,
   "completed_eps": 10,
   "verified_cached_eps": 10,
@@ -36,11 +36,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798472181.1,
-  "message": "Đã xuất 123 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11...",
   "started_at": "22:31 28/12/2026",
   "updated_at": "22:52 28/12/2026",
   "logs": [
-    "[22:31:44] Đã giữ chỗ Full Clearing Another World under a Goddess with Zero Believers (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[22:31:48] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
     "[22:31:54] Đang tải cuốn chiếu 1 tập (Tập 11) — đã có 10 tập từ mốc lưu...",
     "[22:32:24] Đã tải xong tập 11 (890 MB) — nguồn sẵn sàng 11/12 tập.",
@@ -79,7 +78,8 @@
     "[22:50:25] Đã xuất 58/123 cảnh Full HD 1080p của Tập 11.",
     "[22:51:05] Đã xuất 83/123 cảnh Full HD 1080p của Tập 11.",
     "[22:51:46] Đã xuất 107/123 cảnh Full HD 1080p của Tập 11.",
-    "[22:52:10] Đã xuất 123 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc."
+    "[22:52:10] Đã xuất 123 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[22:52:50] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11..."
   ],
   "error": "",
   "error_summary": "",
@@ -104,7 +104,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798473130.7,
+  "updated_ts": 1798473170.0,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52326449548:124",
@@ -235,5 +235,22 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 11,
+      "api_calls": 25,
+      "api_successes": 13,
+      "api_failures": 12,
+      "prompt_chars": 118362,
+      "image_count": 43,
+      "image_bytes": 10178828,
+      "response_chars": 18686,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 7,
+        "gemini:gemini-3.5-flash-lite#k2": 5,
+        "gemini:gemini-3.5-flash-lite#k3": 1
+      }
+    }
+  ]
 }
