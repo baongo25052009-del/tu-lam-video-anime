@@ -29,11 +29,10 @@
   "avg_ep_sec": 1304.1,
   "eta_sec": 7975,
   "render_started_ts": 1798465388.1,
-  "message": "Đã khớp hình với lời 22/22 đoạn của Tập 2.",
+  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 2 (2/7)...",
   "started_at": "20:42 28/12/2026",
-  "updated_at": "21:25 28/12/2026",
+  "updated_at": "21:26 28/12/2026",
   "logs": [
-    "[20:47:35] Đã đọc 57/57 cụm lời cho Tập 1.",
     "[20:47:47] Đang dò chuyển cảnh và chia hình cho 20 đoạn lời.",
     "[20:49:01] Đã khớp hình với lời 4/20 đoạn của Tập 1.",
     "[20:50:48] Đã khớp hình với lời 8/20 đoạn của Tập 1.",
@@ -72,7 +71,8 @@
     "[21:22:03] Đã khớp hình với lời 12/22 đoạn của Tập 2.",
     "[21:23:37] Đã khớp hình với lời 16/22 đoạn của Tập 2.",
     "[21:24:52] Đã khớp hình với lời 20/22 đoạn của Tập 2.",
-    "[21:25:58] Đã khớp hình với lời 22/22 đoạn của Tập 2."
+    "[21:25:58] Đã khớp hình với lời 22/22 đoạn của Tập 2.",
+    "[21:26:10] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 2 (2/7)..."
   ],
   "error": "",
   "error_summary": "",
@@ -88,7 +88,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798467958.9,
+  "updated_ts": 1798467971.0,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52307054938:121",
