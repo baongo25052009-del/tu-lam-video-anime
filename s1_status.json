@@ -33,11 +33,10 @@
   "avg_ep_sec": 969.4,
   "eta_sec": 5967,
   "render_started_ts": 1798457449.0,
-  "message": "Đã xuất 1/110 cảnh Full HD 1080p của Tập 7.",
+  "message": "Đã xuất 37/110 cảnh Full HD 1080p của Tập 7.",
   "started_at": "18:28 28/12/2026",
-  "updated_at": "20:21 28/12/2026",
+  "updated_at": "20:22 28/12/2026",
   "logs": [
-    "[19:46:43] Đã đọc 36/61 cụm lời cho Tập 6.",
     "[19:47:27] Đã đọc 48/61 cụm lời cho Tập 6.",
     "[19:48:10] Đã đọc 60/61 cụm lời cho Tập 6.",
     "[19:48:14] Đã đọc 61/61 cụm lời cho Tập 6.",
@@ -76,7 +75,8 @@
     "[20:20:45] Gemini đang quá tải (503). Chờ 17 giây rồi thử lại một lần trên cùng model.",
     "[20:21:25] Đã khớp hình với lời 24/24 đoạn của Tập 7.",
     "[20:21:34] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 7 (7/12)...",
-    "[20:21:38] Đã xuất 1/110 cảnh Full HD 1080p của Tập 7."
+    "[20:21:38] Đã xuất 1/110 cảnh Full HD 1080p của Tập 7.",
+    "[20:22:18] Đã xuất 37/110 cảnh Full HD 1080p của Tập 7."
   ],
   "error": "",
   "error_summary": "",
@@ -97,7 +97,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798464098.7,
+  "updated_ts": 1798464139.0,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52285407994:116",
