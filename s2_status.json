@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "52330794481",
   "run_attempt": "1",
   "anime": "Spirit Circle",
@@ -31,11 +31,10 @@
   "avg_ep_sec": 1295.3,
   "eta_sec": 2741,
   "render_started_ts": 1798474140.6,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 6 (6/7)...",
+  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 6 — đã dựng 5/7 tập. Giờ sớm nhất có thể thử lại: 00:20:31 29/12/2026.",
   "started_at": "23:06 28/12/2026",
-  "updated_at": "00:19 29/12/2026",
+  "updated_at": "00:20 29/12/2026",
   "logs": [
-    "[23:39:26] Đã đọc 53/53 cụm lời cho Tập 4.",
     "[23:39:36] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
     "[23:45:08] Đã khớp hình với lời 4/21 đoạn của Tập 4.",
     "[23:46:11] Đã khớp hình với lời 8/21 đoạn của Tập 4.",
@@ -74,11 +73,12 @@
     "[00:14:49] Đã xuất 110 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
     "[00:15:33] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
     "[00:17:37] Đang đọc lời thoại & chụp khung hình Tập 6 (6/7)...",
-    "[00:19:23] AI đang xem cảnh & viết lời kể 5–6 phút Tập 6 (6/7)..."
+    "[00:19:23] AI đang xem cảnh & viết lời kể 5–6 phút Tập 6 (6/7)...",
+    "[00:20:45] Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 6 — đã dựng 5/7 tập. Giờ sớm nhất có thể thử lại: 00:20:31 29/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 00:20:31 29/12/2026",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (overloaded, thử lại sau 00:20:31 29/12/2026):\ngemini:gemini-3.5-flash-lite#s2: đang tạm nghỉ (overloaded_503) đến 00:20:31 29/12/2026\ngemini:gemini-3.5-flash-lite#k1: HTTP 503 (UNAVAILABLE)\ngemini:gemini-3.5-flash-lite#k2: HTTP 503 (UNAVAILABLE)\ngemini:gemini-3.5-flash-lite#k1: HTTP 503 (UNAVAILABLE)",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -94,7 +94,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798478363.4,
+  "updated_ts": 1798478445.4,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52330794481:126",
@@ -220,5 +220,20 @@
         "gemini:gemini-3.5-flash-lite#k1": 9
       }
     }
+  ],
+  "pause_reason": "overloaded",
+  "llm_state": "overloaded",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {
+    "overloaded_503": 4
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 1798478431.0,
+  "retry_at_vn": "00:20:31 29/12/2026",
+  "earliest_retry_at_vn": "00:20:31 29/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    6,
+    7
   ]
 }
