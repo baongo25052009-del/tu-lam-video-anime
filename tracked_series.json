@@ -56,18 +56,21 @@
       21,
       22,
       23,
-      24
+      24,
+      25,
+      26
     ],
-    "done_up_to": 24,
+    "done_up_to": 26,
     "missing_eps": [],
     "aired_episodes": 26,
     "total_episodes": 26,
     "series_status": "FINISHED",
-    "series_full": false,
-    "cleaned_full": false,
-    "auto_follow": true,
-    "youtube_url": "https://youtu.be/NcqH3D2NJsE",
-    "updated_at": "28/12/2026"
+    "series_full": true,
+    "cleaned_full": true,
+    "auto_follow": false,
+    "youtube_url": "https://youtu.be/G3O2rsICHL4",
+    "updated_at": "28/12/2026",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx180136-gtMTCRlOD4OE.jpg"
   },
   {
     "anime": "GNOSIA",
