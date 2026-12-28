@@ -36,11 +36,10 @@
   "avg_ep_sec": 1009.1,
   "eta_sec": 3177,
   "render_started_ts": 1798457449.0,
-  "message": "Gemini đang quá tải (503). Chờ 55 giây rồi thử lại một lần trên cùng model.",
+  "message": "Đã khớp hình với lời 16/21 đoạn của Tập 10.",
   "started_at": "18:28 28/12/2026",
-  "updated_at": "21:17 28/12/2026",
+  "updated_at": "21:19 28/12/2026",
   "logs": [
-    "[20:48:53] Đã tải xong tập 11 (890 MB) — nguồn sẵn sàng 11/12 tập.",
     "[20:48:54] Đang đọc lời thoại & chụp khung hình Tập 9 (9/12)...",
     "[20:50:24] AI đang xem cảnh & viết lời kể 5–6 phút Tập 9 (9/12)...",
     "[20:51:03] Đang đọc giọng Ngọc Huyền cho Tập 9 (9/12)...",
@@ -79,7 +78,8 @@
     "[21:14:21] Gemini đang quá tải (503). Chờ 53 giây rồi thử lại một lần trên cùng model.",
     "[21:15:28] Đã khớp hình với lời 8/21 đoạn của Tập 10.",
     "[21:16:48] Đã khớp hình với lời 12/21 đoạn của Tập 10.",
-    "[21:17:45] Gemini đang quá tải (503). Chờ 55 giây rồi thử lại một lần trên cùng model."
+    "[21:17:45] Gemini đang quá tải (503). Chờ 55 giây rồi thử lại một lần trên cùng model.",
+    "[21:19:24] Đã khớp hình với lời 16/21 đoạn của Tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -103,7 +103,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798467465.0,
+  "updated_ts": 1798467564.5,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52285407994:116",
