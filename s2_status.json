@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52177628295",
   "run_attempt": "1",
   "anime": "Blue Box Season 2",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 11,
   "completed_eps": 10,
   "verified_cached_eps": 0,
@@ -37,11 +37,10 @@
   "avg_ep_sec": 925.9,
   "eta_sec": 2002,
   "render_started_ts": 1798409146.3,
-  "message": "Đã xuất 132 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11...",
   "started_at": "04:59 28/12/2026",
-  "updated_at": "08:14 28/12/2026",
+  "updated_at": "08:15 28/12/2026",
   "logs": [
-    "[07:48:34] Đã đọc 36/47 cụm lời cho Tập 10.",
     "[07:49:25] Đã đọc 47/47 cụm lời cho Tập 10.",
     "[07:49:34] Đang dò chuyển cảnh và chia hình cho 21 đoạn lời.",
     "[07:52:30] Đã khớp hình với lời 4/21 đoạn của Tập 10.",
@@ -80,7 +79,8 @@
     "[08:13:13] Đã xuất 77/132 cảnh Full HD 1080p của Tập 11.",
     "[08:13:55] Đã xuất 105/132 cảnh Full HD 1080p của Tập 11.",
     "[08:14:37] Đã xuất 129/132 cảnh Full HD 1080p của Tập 11.",
-    "[08:14:41] Đã xuất 132 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc."
+    "[08:14:41] Đã xuất 132 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[08:15:11] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11..."
   ],
   "error": "",
   "error_summary": "",
@@ -105,7 +105,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798420481.3,
+  "updated_ts": 1798420511.3,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
@@ -254,6 +254,19 @@
       "response_chars": 52402,
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#s2": 18
+      }
+    },
+    {
+      "ep": 11,
+      "api_calls": 16,
+      "api_successes": 16,
+      "api_failures": 0,
+      "prompt_chars": 185655,
+      "image_count": 53,
+      "image_bytes": 13901812,
+      "response_chars": 56702,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 16
       }
     }
   ],
