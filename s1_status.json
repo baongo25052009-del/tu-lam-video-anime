@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52285407994",
   "run_attempt": "1",
   "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 1,
@@ -27,9 +27,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798457449.0,
-  "message": "Đã xuất 172 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
   "started_at": "18:28 28/12/2026",
-  "updated_at": "18:40 28/12/2026",
+  "updated_at": "18:41 28/12/2026",
   "logs": [
     "[18:29:02] Đã giữ chỗ Full Clearing Another World under a Goddess with Zero Believers (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[18:29:03] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -59,7 +59,8 @@
     "[18:38:41] Đã xuất 62/172 cảnh Full HD 1080p của Tập 2.",
     "[18:39:21] Đã xuất 103/172 cảnh Full HD 1080p của Tập 2.",
     "[18:40:02] Đã xuất 140/172 cảnh Full HD 1080p của Tập 2.",
-    "[18:40:46] Đã xuất 172 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc."
+    "[18:40:46] Đã xuất 172 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[18:41:20] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2..."
   ],
   "error": "",
   "error_summary": "",
@@ -75,7 +76,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798458046.0,
+  "updated_ts": 1798458080.9,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52285407994:116",
@@ -116,5 +117,20 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 2,
+      "api_calls": 4,
+      "api_successes": 4,
+      "api_failures": 0,
+      "prompt_chars": 20674,
+      "image_count": 10,
+      "image_bytes": 4059322,
+      "response_chars": 12767,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 4
+      }
+    }
+  ]
 }
