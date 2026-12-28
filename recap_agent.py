@@ -220,8 +220,14 @@ def _verify_op_ed_frames(router: Any, video_path: Path | None, a: float, b: floa
         for idx, ts in enumerate(sample_ts):
             dest = out_dir / f"oped_{int(a)}_{int(b)}_{idx}.jpg"
             extract_video_frame(
-                Path(video_path), dest, ts,
-                width=480, qscale=6, min_ts=max(0.0, a), max_ts=min(duration, b),
+                Path(video_path),
+                ts,
+                dest,
+                vf="scale=480:-2",
+                quality=6,
+                min_ts=max(0.0, a),
+                min_bytes=1000,
+                bounds={"safe_end_sec": min(duration, b)},
             )
             if dest.is_file() and dest.stat().st_size > 1000:
                 imgs.append(dest)

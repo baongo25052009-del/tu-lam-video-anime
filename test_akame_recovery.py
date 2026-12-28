@@ -3875,6 +3875,101 @@ class TestStoryboardLengthAndDupRecoveryDec28(unittest.TestCase):
             ra._ensure_story_length(mock_few, tiny_clips_data, "[5s] Thoại.", [])
         self.assertEqual(ctx_few.exception.reason_code, "too_few_beats")
 
+    def test_cloud_status_reporter_accepts_frame_extract_kwargs(self):
+        import agent
+
+        rep = agent._CloudStatusReporter("Spirit Circle", 7, 1, 7, publish_mode="private")
+        rep.token = ""
+        rep.repo = ""
+        rep.update(
+            "Lỗi tách khung hình",
+            status="error",
+            phase="error",
+            error="Lỗi",
+            error_summary="Lỗi",
+            error_detail="detail",
+            error_class="frame_extract",
+            failed_ep=1,
+            failed_timestamp=168.0,
+            failed_source="ep01.mkv",
+            ffmpeg_stderr="boom",
+        )
+        self.assertEqual(rep.state["error_class"], "frame_extract")
+        self.assertEqual(rep.state["failed_ep"], 1)
+        self.assertEqual(rep.state["failed_timestamp"], 168.0)
+        self.assertEqual(rep.state["failed_source"], "ep01.mkv")
+        self.assertEqual(rep.state["ffmpeg_stderr"], "boom")
+
+    def test_verify_op_ed_frames_uses_real_extract_video_frame_signature(self):
+        import recap_agent as ra
+        import video_profile as vp
+
+        called = []
+
+        def fake_extract(source, target_sec, out_path, *, vf="", quality=None, min_ts=0.0, min_bytes=128, bounds=None, **kw):
+            called.append((target_sec, vf, quality, min_ts, min_bytes, bounds))
+            Path(out_path).write_bytes(b"\xff\xd8\xff" + b"\x00" * 1200)
+            return {"used_ts": target_sec}
+
+        mock_r = unittest.mock.Mock()
+        mock_r.generate_json.return_value = ({"is_op_ed": True, "is_story_action": False, "reason": "OP opening credits"}, "mock")
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_vid = Path(tmp) / "ep01.mkv"
+            fake_vid.write_bytes(b"vid")
+            with unittest.mock.patch.object(vp, "extract_video_frame", side_effect=fake_extract):
+                ok, rsn = ra._verify_op_ed_frames(mock_r, fake_vid, 78.0, 163.0, 1440.0, cache_dir=Path(tmp) / "frames")
+        self.assertTrue(ok, rsn)
+        self.assertEqual(len(called), 3)
+        self.assertEqual(called[0][1], "scale=480:-2")
+        self.assertEqual(called[0][5], {"safe_end_sec": 163.0})
+
+    def test_verify_rescue_shots_handles_rounding_ms_and_mid_episode_non_eof(self):
+        import scene_editor as se
+        from video_profile import FrameExtractError
+
+        # Exact repro of #52296135566 (2.715s vs 2.7158s at 500s) & #52298120273 (3.270s vs 3.2708s at 168s)
+        chosen = [
+            {"phrase_id": "8.1", "text": "Cảnh đánh nhau.", "match_method": "context", "clips": [{"start": 500.0, "end": 502.715}]},
+            {"phrase_id": "3.3", "text": "Cảnh truy đuổi.", "match_method": "context", "clips": [{"start": 168.0, "end": 171.270}]},
+        ]
+        timed = {
+            "8.1": {"audio_dur": 3.57},  # (3.57 + 0.10) * 0.74 = 2.7158s
+            "3.3": {"audio_dur": 4.32},  # (4.32 + 0.10) * 0.74 = 3.2708s
+        }
+        mock_r = unittest.mock.Mock()
+        mock_r.generate_json.return_value = (
+            {"checks": [
+                {"id": "8.1", "matches": True, "rows": [1], "key_row": 1, "focus": "middle", "visible": "Nhân vật lao tới", "role": "action", "moment": "impact"},
+                {"id": "3.3", "matches": True, "rows": [1], "key_row": 1, "focus": "middle", "visible": "Nhân vật chạy nhanh", "role": "action", "moment": "impact"},
+            ]},
+            "mock",
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_vid = Path(tmp) / "ep01.mkv"
+            fake_vid.write_bytes(b"vid")
+            fake_sheet = Path(tmp) / "sheet.jpg"
+            fake_sheet.write_bytes(b"jpg")
+            with unittest.mock.patch.object(se, "evidence_sheet", return_value=fake_sheet):
+                out = se._verify_rescue_shots(
+                    chosen, mock_r, fake_vid, Path(tmp), None, "",
+                    ep_num=1, bounds={"safe_end_sec": 1439.94}, timed=timed,
+                )
+        self.assertEqual(len(out), 2)
+
+        # Genuinely short mid-episode shot (1.50s at 500s when safe_end=1439.94s) MUST raise is_eof=False (NOT EOF!)
+        short_chosen = [{"phrase_id": "8.1", "text": "Cảnh ngắn.", "match_method": "context", "clips": [{"start": 500.0, "end": 501.50}]}]
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_vid = Path(tmp) / "ep01.mkv"
+            fake_vid.write_bytes(b"vid")
+            with self.assertRaises(FrameExtractError) as ctx_s:
+                se._verify_rescue_shots(
+                    short_chosen, mock_r, fake_vid, Path(tmp), None, "",
+                    ep_num=1, bounds={"safe_end_sec": 1439.94}, timed={"8.1": {"audio_dur": 3.57}},
+                )
+        self.assertFalse(ctx_s.exception.is_eof)
+        self.assertNotIn("kẹp cuối video", str(ctx_s.exception))
+        self.assertIn("cùng sự kiện", str(ctx_s.exception))
+
 
 
 

@@ -1174,7 +1174,7 @@ class _SceneProgress:
                 used_end = b
                 total += b - a
             dur = float(timed[k]["audio_dur"]) + 0.10
-            if total < dur * 0.74 - 1e-6:
+            if total < dur * 0.74 - 0.005:
                 return False
         return True
 
@@ -1510,7 +1510,7 @@ def _is_valid_chosen_batch(
                 used_end = b
             total += b - a
         dur = float(timed[exp_k]["audio_dur"]) + 0.10
-        if total < dur * 0.74 - 1e-6:
+        if total < dur * 0.74 - 0.005:
             return False
     return True
 
@@ -1555,16 +1555,27 @@ def _verify_rescue_shots(
                 raise err
             if isinstance(timed, dict) and key in timed:
                 req_dur = float(timed[key]["audio_dur"]) + 0.10
-                min_needed = req_dur * 0.74 - 1e-6
+                min_needed = req_dur * 0.74 - 0.005
                 avail = sum(float(c["end"]) - float(c["start"]) for c in eff_clips)
                 if avail < min_needed:
-                    err = _bounds_eof_error(
-                        source, key, raw_clips, safe_end, ep_num=ep_num, bounds=eff_bounds,
-                        detail=(
-                            f"cụm {key} thiếu thời lượng hình hợp lệ sau khi kẹp cuối video "
-                            f"({avail:.2f}s < {req_dur * 0.74:.2f}s cần cho {float(timed[key]['audio_dur']):.2f}s lời)"
-                        ),
-                    )
+                    actually_eof = bool(safe_end > 0.0 and any(float(c.get("end") or 0.0) > safe_end + 0.01 for c in raw_clips))
+                    if actually_eof:
+                        err = _bounds_eof_error(
+                            source, key, raw_clips, safe_end, ep_num=ep_num, bounds=eff_bounds,
+                            detail=(
+                                f"cụm {key} thiếu thời lượng hình hợp lệ sau khi kẹp cuối video "
+                                f"({avail:.2f}s < {req_dur * 0.74:.2f}s cần cho {float(timed[key]['audio_dur']):.2f}s lời)"
+                            ),
+                        )
+                    else:
+                        err = _bounds_eof_error(
+                            source, key, raw_clips, safe_end, ep_num=ep_num, bounds=eff_bounds,
+                            detail=(
+                                f"cụm {key} thiếu thời lượng hình hợp lệ cùng sự kiện "
+                                f"({avail:.2f}s < {req_dur * 0.74:.2f}s cần cho {float(timed[key]['audio_dur']):.2f}s lời)"
+                            ),
+                        )
+                        err.is_eof = False
                     err.failed_phrase_id = key
                     err.insufficient_duration = True
                     raise err
@@ -1791,8 +1802,10 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                         failed_pid = str(getattr(fe_exc, "failed_phrase_id", "") or "")
                         bad_n = int(failed_pid.split(".")[0]) if failed_pid and failed_pid.split(".")[0].isdigit() else 0
                         entry_map = {e[0]: e for e in entries}
+                        is_eof_err = bool(getattr(fe_exc, "is_eof", False))
+                        is_insuff_err = bool(getattr(fe_exc, "insufficient_duration", False))
                         if (
-                            not getattr(fe_exc, "is_eof", False)
+                            not (is_eof_err or is_insuff_err)
                             or not failed_pid
                             or failed_pid in reselected_eof
                             or bad_n not in entry_map
@@ -1801,50 +1814,68 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                             raise
                         reselected_eof.add(failed_pid)
                         _, bad_beat, _, _bad_wins = entry_map[bad_n]
-                        prev_end = committed_end
-                        next_start = safe_end if safe_end > 0.0 else float(sb_eff.get("source_duration") or 0.0)
+
                         def _pid_key(pid_s: str) -> tuple[int, int]:
                             parts = str(pid_s or "").split(".")
                             if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
                                 return (int(parts[0]), int(parts[1]))
                             return (int(parts[0]) if parts and parts[0].isdigit() else 0, 0)
 
-                        failed_key = _pid_key(failed_pid)
-                        for b_item in chosen:
-                            b_pid = str(b_item.get("phrase_id") or "")
-                            if b_pid == failed_pid or b_item.get("flashback"):
-                                continue
-                            b_clips = b_item.get("clips") or []
-                            if not b_clips:
-                                continue
-                            cur_key = _pid_key(b_pid)
-                            if cur_key < failed_key:
-                                prev_end = max(prev_end, max(float(c["end"]) for c in b_clips) + 0.05)
-                            elif cur_key > failed_key:
-                                cand_hi = min(float(c["start"]) for c in b_clips) - 0.05
-                                if next_start <= 0.0 or cand_hi < next_start:
-                                    next_start = cand_hi
-                        alt_spans = _available_event_spans(sb_eff, bad_n, bad_beat, min_lo=prev_end)
-                        if next_start > 0.0:
-                            alt_spans = _clamp_windows_to_bounds(alt_spans, min(safe_end, next_start) if safe_end > 0.0 else next_start)
-                        elif safe_end > 0.0:
-                            alt_spans = _clamp_windows_to_bounds(alt_spans, safe_end)
+                        def _calc_alt(pad_sec: float) -> list[tuple[float, float]]:
+                            p_lo = committed_end
+                            p_hi = safe_end if safe_end > 0.0 else float(sb_eff.get("source_duration") or 0.0)
+                            fk = _pid_key(failed_pid)
+                            for b_item in chosen:
+                                b_pid = str(b_item.get("phrase_id") or "")
+                                if b_pid == failed_pid or b_item.get("flashback"):
+                                    continue
+                                b_clips = b_item.get("clips") or []
+                                if not b_clips:
+                                    continue
+                                cur_key = _pid_key(b_pid)
+                                if cur_key < fk:
+                                    p_lo = max(p_lo, max(float(c["end"]) for c in b_clips) + pad_sec)
+                                elif cur_key > fk:
+                                    cand_hi = min(float(c["start"]) for c in b_clips) - pad_sec
+                                    if p_hi <= 0.0 or cand_hi < p_hi:
+                                        p_hi = cand_hi
+                            sp = _available_event_spans(sb_eff, bad_n, bad_beat, min_lo=p_lo)
+                            if p_hi > 0.0:
+                                sp = _clamp_windows_to_bounds(sp, min(safe_end, p_hi) if safe_end > 0.0 else p_hi)
+                            elif safe_end > 0.0:
+                                sp = _clamp_windows_to_bounds(sp, safe_end)
+                            return sp
+
                         req_dur = float(timed[failed_pid]["audio_dur"]) + 0.10
+                        min_needed = req_dur * 0.74 - 0.005
+                        alt_spans = _calc_alt(0.05)
                         alt_sec = sum(b_e - a_s for a_s, b_e in alt_spans)
-                        if not alt_spans or alt_sec < req_dur * 0.74 - 1e-6:
-                            raise FrameExtractError(
-                                f"Lỗi tách khung hình FFmpeg (tập {ep_num or '?'}, cụm {failed_pid}, {Path(source).name}): "
-                                f"nguồn cùng sự kiện không đủ hình hợp lệ sau khi kẹp cuối video "
-                                f"({alt_sec:.2f}s < {req_dur * 0.74:.2f}s cần cho {float(timed[failed_pid]['audio_dur']):.2f}s lời; safe_end={safe_end:.2f}s)",
-                                source_name=Path(source).name,
-                                timestamp=float(getattr(fe_exc, "timestamp", 0.0) or 0.0),
-                                episode=ep_num,
-                                ffmpeg_stderr=f"nguồn không đủ hình ({alt_sec:.2f}s < {req_dur * 0.74:.2f}s)",
-                                is_eof=True,
-                                bounds=bounds,
+                        if not alt_spans or alt_sec < min_needed:
+                            # Retry without shaving 50ms off neighboring beats (recovers tight 20ms cases like 3.25s vs 3.27s!)
+                            tight_spans = _calc_alt(0.001)
+                            tight_sec = sum(b_e - a_s for a_s, b_e in tight_spans)
+                            if tight_sec > alt_sec:
+                                alt_spans, alt_sec = tight_spans, tight_sec
+                        if not alt_spans or alt_sec < min_needed:
+                            if is_eof_err:
+                                raise FrameExtractError(
+                                    f"Lỗi tách khung hình FFmpeg (tập {ep_num or '?'}, cụm {failed_pid}, {Path(source).name}): "
+                                    f"nguồn cùng sự kiện không đủ hình hợp lệ sau khi kẹp cuối video "
+                                    f"({alt_sec:.2f}s < {req_dur * 0.74:.2f}s cần cho {float(timed[failed_pid]['audio_dur']):.2f}s lời; safe_end={safe_end:.2f}s)",
+                                    source_name=Path(source).name,
+                                    timestamp=float(getattr(fe_exc, "timestamp", 0.0) or 0.0),
+                                    episode=ep_num,
+                                    ffmpeg_stderr=f"nguồn không đủ hình ({alt_sec:.2f}s < {req_dur * 0.74:.2f}s)",
+                                    is_eof=True,
+                                    bounds=bounds,
+                                ) from fe_exc
+                            raise ValueError(
+                                f"Lỗi ghép lời với hình (tập {ep_num or '?'}, cụm {failed_pid}): "
+                                f"thiếu góc quay cùng sự kiện ({alt_sec:.2f}s < {req_dur * 0.74:.2f}s cần cho {float(timed[failed_pid]['audio_dur']):.2f}s lời)."
                             ) from fe_exc
+                        tag_lbl = "SCENE_EOF_RESELECT" if is_eof_err else "SCENE_GAP_RESELECT"
                         print(
-                            f"[SCENE_EOF_RESELECT ep{ep_num:02d}] Cụm {failed_pid}: chọn lại {len(alt_spans)} cảnh hợp lệ cùng sự kiện "
+                            f"[{tag_lbl} ep{ep_num:02d}] Cụm {failed_pid}: chọn lại {len(alt_spans)} cảnh hợp lệ cùng sự kiện "
                             f"({alt_sec:.2f}s <= {safe_end:.2f}s) và xác minh lại.",
                             flush=True,
                         )

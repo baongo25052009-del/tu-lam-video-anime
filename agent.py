@@ -453,6 +453,11 @@ class _CloudStatusReporter:
         error: str | None = None,
         error_summary: str | None = None,
         error_detail: str | None = None,
+        error_class: str | None = None,
+        failed_ep: int | None = None,
+        failed_timestamp: float | None = None,
+        failed_source: str | None = None,
+        ffmpeg_stderr: str | None = None,
         youtube_url: str | None = None,
     ) -> None:
         from datetime import datetime
@@ -501,6 +506,16 @@ class _CloudStatusReporter:
                 self.state["error_summary"] = error_summary
             if error_detail is not None:
                 self.state["error_detail"] = error_detail
+            if error_class is not None:
+                self.state["error_class"] = error_class
+            if failed_ep is not None:
+                self.state["failed_ep"] = int(failed_ep)
+            if failed_timestamp is not None:
+                self.state["failed_timestamp"] = float(failed_timestamp)
+            if failed_source is not None:
+                self.state["failed_source"] = _redact_public(str(failed_source))
+            if ffmpeg_stderr is not None:
+                self.state["ffmpeg_stderr"] = _redact_public(str(ffmpeg_stderr)[:400])
             if youtube_url is not None:
                 self.state["youtube_url"] = youtube_url
             safe_msg = _redact_public(msg)
