@@ -28,12 +28,14 @@ from recap_agent import (
     YT_UPLOADER,
     ai_vision_qa,
     assemble_all_in_one,
+    audit_timeline_milestones,
     audit_transformative_video,
     build_qa_grids,
     build_youtube_metadata,
     cached_story,
     generate_episode_storyboard,
     render_episode,
+    repair_lost_milestones,
     review_narration,
     synth_voice,
     upload_youtube_clean,
@@ -43,6 +45,48 @@ from recap_agent import (
 
 class VisionRejected(ValueError):
     """A completed visual review returned a negative verdict."""
+
+
+def _evaluate_episode_milestones(
+    t_sb: dict,
+    *,
+    already_built: bool,
+    ep_work: Path,
+    ep_mp4: Path,
+    actual_ep: int,
+    watermark: str | None = None,
+    reference_beats: list[dict] | None = None,
+    render_fn=None,
+    after_rerender=None,
+    audit_fn=None,
+    repair_fn=None,
+) -> tuple[dict, bool]:
+    """Run milestone/seam/visual-cue audit on the real episode timeline BEFORE ep_qa_passed is finalized."""
+    _audit = audit_fn or audit_timeline_milestones
+    _repair = repair_fn or repair_lost_milestones
+    if not (isinstance(t_sb, dict) and t_sb.get("beats") and t_sb.get("scene_edit_version")):
+        return {"passed": True, "issues": [], "shot_count": 0, "seam_gaps": [], "skipped": True}, False
+    ms_audit = _audit(t_sb)
+    did_rerender = False
+    if not ms_audit.get("passed") and not already_built:
+        fixed_ms = _repair(
+            t_sb,
+            reference_beats=reference_beats,
+            work_dir=ep_work,
+            ep_num=actual_ep,
+        )
+        needs_resynth = any(isinstance(b, dict) and b.get("_needs_resynth") for b in (t_sb.get("beats") or []))
+        if fixed_ms and not needs_resynth:
+            (ep_work / "storyboard_timed.json").write_text(
+                json.dumps(t_sb, indent=2, ensure_ascii=False), encoding="utf-8",
+            )
+            if render_fn is not None:
+                render_fn(actual_ep, ep_work, ep_mp4, watermark=watermark)
+                did_rerender = True
+                if after_rerender is not None:
+                    after_rerender()
+            ms_audit = _audit(t_sb)
+    return ms_audit, did_rerender
 
 
 def _checked_vision(router, video, work, grids_dir, episode, *, cached=False):
@@ -231,7 +275,11 @@ def cmd_run(args: argparse.Namespace) -> None:
     for idx, vpath in enumerate(raw_files, 1):
         ep_work = work_root / f"ep{idx:02d}"
         ep_work.mkdir(parents=True, exist_ok=True)
-        sb = generate_episode_storyboard(router, args.anime, idx, vpath, ep_work, prev_summary=prev_summary, language=args.lang)
+        sb = generate_episode_storyboard(
+            router, args.anime, idx, vpath, ep_work,
+            prev_summary=prev_summary, language=args.lang,
+            is_opening_ep=(not prev_summary),
+        )
         if idx == 1:
             story_excerpt = " ".join(b["text"] for b in sb["beats"][:2])
         prev_summary = " ".join(b["text"] for b in sb["beats"][-3:])[:400]
@@ -1979,6 +2027,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 pause_status_code = "waiting_llm"
 
             ep_t0 = time.monotonic()
+            ep_is_opening = False
             vision_qa_res: dict = {"passed": False, "status": "not_run", "issues": []}
             if already_built:
                 min_cached_pct = int(round(20.0 + 68.0 * len(valid_cached_eps) / max(1, total_eps))) if valid_cached_eps else 0
@@ -1995,6 +2044,11 @@ def cmd_auto(args: argparse.Namespace) -> None:
                             break
                         except Exception:
                             pass
+                ep_is_opening = (
+                    sb_cached["is_opening_ep"]
+                    if isinstance(sb_cached.get("is_opening_ep"), bool)
+                    else (pos_idx == 1 and not prev_summary)
+                )
                 if sb_cached.get("beats"):
                     prev_summary = " ".join(str(b.get("text") or "") for b in sb_cached["beats"][-3:])[:400]
                     series_cast_names = _collect_cast_glossary(series_cast_names, sb_cached)
@@ -2028,10 +2082,12 @@ def cmd_auto(args: argparse.Namespace) -> None:
                             ep_anime_info = {**pre_info, "synopsis": s_syn}
                         if ep_meta.get("is_season_start") and prev_summary:
                             cur_prev_summary = f"Tiếp nối mạch truyện sang chặng mới ({ep_meta.get('season_title') or ep_lbl}): {prev_summary}"
+                    ep_is_opening = (pos_idx == 1 and not cur_prev_summary)
                     sb_cached = generate_episode_storyboard(
                         router, anime_name, actual_ep, vpath, ep_work,
                         prev_summary=cur_prev_summary, on_stage=_on_stage, anime_info=ep_anime_info,
                         cast_glossary=", ".join(series_cast_names[:14]),
+                        is_opening_ep=ep_is_opening,
                     )
                     _sync_active_draft(actual_ep)
                     prev_summary = " ".join(b["text"] for b in sb_cached["beats"][-3:])[:400]
@@ -2146,15 +2202,34 @@ def cmd_auto(args: argparse.Namespace) -> None:
             qa_err_str = ""
             qa_full: dict = {"passed": False, "overall_status": "failed", "audio_state": "error", "visual_state": "error", "narration_state": "not_run", "vision_state": "not_run", "asr_ran": False, "asr_status": "not_run", "audio": {}, "visual": {}}
             nar_audit: dict = {"passed": True, "issues": []}
+            ms_audit: dict = {"passed": True, "issues": [], "shot_count": 0, "seam_gaps": []}
             audit: dict = {"audio_analyzed": False, "note": "Chưa phân tích", "warnings": []}
             try:
                 cached_qa_hit = _load_verified_cached_qa(ep_work, vision_qa_res, EDIT_VERSION) if already_built else None
                 if cached_qa_hit is not None:
                     qa_full, nar_audit, audit = cached_qa_hit
+                    ms_audit = qa_full.get("milestones") if isinstance(qa_full.get("milestones"), dict) else {"passed": True, "issues": [], "skipped": True}
                     print(f"[QA_CACHE_HIT ep{actual_ep:02d}] Khớp SHA-256 & Vision QA -> dùng lại kết quả QA đã xác minh.", flush=True)
                 else:
+                    ms_audit, ms_rerendered = _evaluate_episode_milestones(
+                        t_sb,
+                        already_built=already_built,
+                        ep_work=ep_work,
+                        ep_mp4=ep_mp4,
+                        actual_ep=actual_ep,
+                        watermark=args.watermark,
+                        reference_beats=(sb_cached.get("beats") if isinstance(sb_cached, dict) else None),
+                        render_fn=render_episode,
+                    )
+                    if ms_rerendered:
+                        try:
+                            vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids", actual_ep)
+                        except VisionRejected as exc:
+                            raise LLMUnavailableError(str(exc), state="vision_rejected", retry_after_sec=300) from exc
+                        t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else t_sb
+                        _sync_active_draft(actual_ep)
                     audit = analyze_episode_audio(ep_mp4, t_sb, ep_work / "audio_audit.json")
-                    nar_audit = audit_narration_quality(t_sb, is_opening_ep=(actual_ep == 1 and pos_idx == 1), video_mp4=ep_mp4)
+                    nar_audit = audit_narration_quality(t_sb, is_opening_ep=ep_is_opening, video_mp4=ep_mp4)
                     if not isinstance(nar_audit, dict) or type(nar_audit.get("passed")) is not bool:
                         raise ValueError("Thiếu kết quả kiểm tra lời kể.")
                     qa_full = run_full_qa(
@@ -2190,7 +2265,9 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         except VisionRejected as exc:
                             raise LLMUnavailableError(str(exc), state="vision_rejected", retry_after_sec=300) from exc
                         t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else t_sb
-                        nar_audit = audit_narration_quality(t_sb, is_opening_ep=(actual_ep == 1 and pos_idx == 1), video_mp4=ep_mp4)
+                        if t_sb.get("scene_edit_version") and t_sb.get("beats"):
+                            ms_audit = audit_timeline_milestones(t_sb)
+                        nar_audit = audit_narration_quality(t_sb, is_opening_ep=ep_is_opening, video_mp4=ep_mp4)
                         if not isinstance(nar_audit, dict) or type(nar_audit.get("passed")) is not bool:
                             raise ValueError("Thiếu kết quả kiểm tra lời kể.")
                         qa_full = run_full_qa(
@@ -2211,7 +2288,9 @@ def cmd_auto(args: argparse.Namespace) -> None:
                             render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark)
                             vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids", actual_ep)
                             t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else t_sb
-                            nar_audit = audit_narration_quality(t_sb, is_opening_ep=(actual_ep == 1 and pos_idx == 1), video_mp4=ep_mp4)
+                            if t_sb.get("scene_edit_version") and t_sb.get("beats"):
+                                ms_audit = audit_timeline_milestones(t_sb)
+                            nar_audit = audit_narration_quality(t_sb, is_opening_ep=ep_is_opening, video_mp4=ep_mp4)
                             if not isinstance(nar_audit, dict) or type(nar_audit.get("passed")) is not bool:
                                 raise ValueError("Thiếu kết quả kiểm tra lời kể.")
                             qa_full = run_full_qa(
@@ -2227,6 +2306,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
                     if not isinstance(qa_full, dict) or type(qa_full.get("passed")) is not bool:
                         raise ValueError("Thiếu kết quả kiểm tra sau khi sửa.")
+                    qa_full["milestones"] = ms_audit
                     qa_full["narration"] = nar_audit
                     qa_full["vision"] = vision_qa_res
                     qa_full["video_sha256"] = str(vision_qa_res.get("video_sha256") or "")
@@ -2242,21 +2322,27 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 qa_full = {"passed": False, "error": qa_err_str}
 
             nar_ok = isinstance(nar_audit, dict) and nar_audit.get("passed") is True
+            ms_ok = isinstance(ms_audit, dict) and ms_audit.get("passed") is True
             vis_st = str(qa_full.get("vision_state") or vision_qa_res.get("status") or "not_run")
             vis_failed = vis_st != "passed"
-            ep_qa_passed = bool(qa_full.get("passed")) and nar_ok and not vis_failed and not qa_err_str
+            ep_qa_passed = bool(qa_full.get("passed")) and nar_ok and ms_ok and not vis_failed and not qa_err_str
             ep_qa_status = "failed" if not ep_qa_passed else (
                 "passed" if (qa_full.get("asr_ran") and vis_st == "passed") else "passed_partial"
             )
             qa_fail_reasons: list[str] = []
             if not ep_qa_passed:
                 qa_fail_reasons = collect_qa_failure_reasons(qa_full)
+                if not ms_ok:
+                    for mi in (ms_audit.get("issues") or []):
+                        md = str((mi.get("detail") if isinstance(mi, dict) else mi) or "").strip()
+                        if md and md not in qa_fail_reasons:
+                            qa_fail_reasons.append(md)
                 if qa_err_str and qa_err_str not in qa_fail_reasons:
                     qa_fail_reasons.insert(0, qa_err_str)
                 qa_fail_reasons = [_redact_public(r)[:180] for r in qa_fail_reasons[:6]]
                 print(
                     f"[QA_FAIL_DETAIL ep{actual_ep:02d}] visual={qa_full.get('visual_state')} "
-                    f"audio={qa_full.get('audio_state')} vision={vis_st} narration={nar_ok} | "
+                    f"audio={qa_full.get('audio_state')} vision={vis_st} narration={nar_ok} milestones={ms_ok} | "
                     + ("; ".join(qa_fail_reasons) or "Không rõ chi tiết"),
                     flush=True,
                 )

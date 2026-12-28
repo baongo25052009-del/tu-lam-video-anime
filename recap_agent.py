@@ -1394,6 +1394,7 @@ def generate_episode_storyboard(
     on_stage: Any = None,
     anime_info: dict[str, Any] | None = None,
     cast_glossary: str = "",
+    is_opening_ep: bool | None = None,
 ) -> dict[str, Any]:
     sb_path = work_dir / "storyboard.json"
     if sb_path.exists():
@@ -1407,7 +1408,8 @@ def generate_episode_storyboard(
 
     ctx_path = work_dir / "storyboard_context.json"
     draft_path = work_dir / "storyboard_draft.json"
-    is_opening_ep = (ep_num == 1 and not prev_summary)
+    if is_opening_ep is None:
+        is_opening_ep = (ep_num == 1 and not prev_summary)
 
     def _apply_media_bounds(raw_dur: float, bl_list: list[tuple[float, float]]) -> tuple[float, list[tuple[float, float]], dict[str, Any]]:
         b = probe_media_bounds(video_path)
@@ -1439,11 +1441,30 @@ def generate_episode_storyboard(
             draft_loaded = json.loads(draft_path.read_text(encoding="utf-8"))
             dur_ctx_raw = float(ctx_loaded.get("duration") or 0.0)
             bl_ctx_raw = [(float(a), float(b)) for a, b in (ctx_loaded.get("blackouts") or [])]
+            draft_is_opening = ctx_loaded["is_opening_ep"] if isinstance(ctx_loaded.get("is_opening_ep"), bool) else is_opening_ep
+            cached_sub_lines = ""
+            subs_cache_p = work_dir / "subs.json"
+            if subs_cache_p.is_file():
+                try:
+                    raw_subs_c = json.loads(subs_cache_p.read_text(encoding="utf-8"))
+                    if isinstance(raw_subs_c, list) and raw_subs_c:
+                        cached_sub_lines = "\n".join(f"[{int(s['start'])}s] {s['text']}" for s in raw_subs_c[:450] if isinstance(s, dict) and "start" in s and "text" in s)
+                except Exception:
+                    cached_sub_lines = ""
             if dur_ctx_raw > 0 and isinstance(draft_loaded, dict) and len(draft_loaded.get("beats") or []) >= 10:
                 dur_ctx, bl_ctx, bounds_ctx = _apply_media_bounds(dur_ctx_raw, bl_ctx_raw)
-                cand = _normalize_storyboard(draft_loaded, require_intro=is_opening_ep)
-                _sanitize_storyboard_clips(cand, dur_ctx, blackouts=bl_ctx, require_intro=is_opening_ep)
-                if not validate_storyboard(cand, dur_ctx, bl_ctx, require_intro=is_opening_ep):
+                cand = _normalize_storyboard(draft_loaded, require_intro=draft_is_opening)
+                _sanitize_storyboard_clips(cand, dur_ctx, blackouts=bl_ctx, require_intro=draft_is_opening)
+                if not validate_storyboard(cand, dur_ctx, bl_ctx, require_intro=draft_is_opening, sub_lines=cached_sub_lines):
+                    adv_issues = (
+                        _opening_narration_issues(cand["beats"], is_opening_ep=draft_is_opening)
+                        + _visual_humor_issues(cand["beats"])
+                    )
+                    if draft_is_opening != is_opening_ep or adv_issues:
+                        print(
+                            f"[DRAFT_LEGACY_AUDIT ep{ep_num:02d}] Giữ bản nháp đang dở (is_opening_ep: draft={draft_is_opening}, want={is_opening_ep}, adv={len(adv_issues)}).",
+                            flush=True,
+                        )
                     cand["source_video"] = str(video_path.resolve())
                     cand["source_duration"] = dur_ctx
                     cand["video_duration"] = float(bounds_ctx.get("video_duration") or dur_ctx)
@@ -1453,6 +1474,7 @@ def generate_episode_storyboard(
                     cand["episode"] = ep_num
                     cand["title"] = anime_title
                     cand["blackouts"] = [list(x) for x in bl_ctx]
+                    cand["is_opening_ep"] = draft_is_opening
                     _mark_romance_pairs(cand, anime_info)
                     _save_storyboard(sb_path, cand)
                     draft_path.unlink(missing_ok=True)
@@ -2406,6 +2428,56 @@ def _save_storyboard(path, data):
         tmp.unlink(missing_ok=True)
 
 
+def _rebuild_voice_master_files(
+    rows: list[dict[str, Any]],
+    work_dir: Path,
+    voice_master: Path,
+    *,
+    base_gap: float = 0.08,
+    ep_num: int = 0,
+) -> float:
+    """Concatenate per-phrase WAVs with exact gap + hold_extra silence and master to -14 LUFS 48kHz stereo."""
+    tts_dir = work_dir / "tts"
+    tts_dir.mkdir(parents=True, exist_ok=True)
+    gap_wav = tts_dir / "gap.wav"
+    if not gap_wav.exists():
+        run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
+             "anullsrc=r=48000:cl=mono", "-t", f"{base_gap:.3f}", str(gap_wav)], timeout=30)
+    c_list: list[Path] = []
+    t_cur = 0.0
+    for row_i, row in enumerate(rows):
+        wp = Path(row["audio_file"])
+        dur_r = probe_duration(wp)
+        if dur_r <= 0.02:
+            raise ValueError(f"Đoạn đọc {row_i + 1} của tập {ep_num or '?'} bị rỗng.")
+        row["audio_start"] = round(t_cur, 3)
+        row["audio_dur"] = round(dur_r, 3)
+        row["audio_end"] = round(t_cur + dur_r, 3)
+        row_gap = base_gap + max(0.0, float(row.get("hold_extra") or 0.0))
+        silence = gap_wav
+        if row_gap > base_gap + 1e-4:
+            silence = tts_dir / f"gap_{round(row_gap * 1000)}.wav"
+            if not silence.exists():
+                run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
+                     "anullsrc=r=48000:cl=mono", "-t", f"{row_gap:.3f}", str(silence)], timeout=30)
+        c_list.extend([wp, silence])
+        t_cur += dur_r + row_gap
+    lf = tts_dir / "concat.txt"
+    lf.write_text("\n".join(f"file '{p}'" for p in c_list), encoding="utf-8")
+    rv = work_dir / "voice_raw.wav"
+    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lf), "-c:a", "pcm_s16le", str(rv)], timeout=300)
+    # Studio Broadcast Vocal Mastering: de-mud <75Hz, 3.2kHz phone-speaker clarity, smooth dynamics, -14 LUFS / -1.5 dBTP
+    vocal_af = (
+        "highpass=f=75,"
+        "equalizer=f=3200:t=q:w=1.2:g=1.8,"
+        "acompressor=threshold=-20dB:ratio=2.4:attack=10:release=110:makeup=1.2,"
+        "loudnorm=I=-14:LRA=2.0:TP=-1.5"
+    )
+    run(["ffmpeg", "-y", "-v", "error", "-i", str(rv), "-af", vocal_af, "-ac", "2", "-ar", "48000", str(voice_master)], timeout=300)
+    rv.unlink(missing_ok=True)
+    return t_cur
+
+
 def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "auto", *, router=None, progress=None) -> Path:
     """0-VND voiceover: uses local Ngọc Huyền 4.0 Anime Pro when installed, else free edge-tts."""
     _require_story(sb)
@@ -2486,7 +2558,7 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
         txt = beat["text"]
         wpath: Path | None = None
         if nh40_reader is not None:
-            tag = "[mở đầu] " if (ep_num == 1 and idx == 0) else ""
+            tag = "[mở đầu] " if (idx == 0 and beat.get("is_intro")) else ""
             h = hashlib.sha256(f"nh40-48k|{tag}{txt}".encode()).hexdigest()[:12]
             cand = tts_dir / f"b_{idx:04d}_{h}.wav"
             try:
@@ -2539,39 +2611,7 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
         return _synth_edge_beat(phrase_idx, txt)
 
     def _rebuild_voice_master(rows: list[dict[str, Any]]) -> float:
-        c_list: list[Path] = []
-        t_cur = 0.0
-        for row_i, row in enumerate(rows):
-            wp = Path(row["audio_file"])
-            dur_r = probe_duration(wp)
-            if dur_r <= 0.02:
-                raise ValueError(f"Đoạn đọc {row_i + 1} của tập {ep_num} bị rỗng.")
-            row["audio_start"] = round(t_cur, 3)
-            row["audio_dur"] = round(dur_r, 3)
-            row["audio_end"] = round(t_cur + dur_r, 3)
-            row_gap = gap + row.get("hold_extra", 0)
-            silence = gap_wav
-            if row_gap > gap:
-                silence = tts_dir / f"gap_{round(row_gap*1000)}.wav"
-                if not silence.exists():
-                    run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
-                         "anullsrc=r=48000:cl=mono", "-t", f"{row_gap:.3f}", str(silence)], timeout=30)
-            c_list.extend([wp, silence])
-            t_cur += dur_r + row_gap
-        lf = tts_dir / "concat.txt"
-        lf.write_text("\n".join(f"file '{p}'" for p in c_list), encoding="utf-8")
-        rv = work_dir / "voice_raw.wav"
-        run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lf), "-c:a", "pcm_s16le", str(rv)], timeout=300)
-        # Studio Broadcast Vocal Mastering: de-mud <75Hz, 3.2kHz phone-speaker clarity, smooth dynamics, -14 LUFS / -1.5 dBTP
-        vocal_af = (
-            "highpass=f=75,"
-            "equalizer=f=3200:t=q:w=1.2:g=1.8,"
-            "acompressor=threshold=-20dB:ratio=2.4:attack=10:release=110:makeup=1.2,"
-            "loudnorm=I=-14:LRA=2.0:TP=-1.5"
-        )
-        run(["ffmpeg", "-y", "-v", "error", "-i", str(rv), "-af", vocal_af, "-ac", "2", "-ar", "48000", str(voice_master)], timeout=300)
-        rv.unlink(missing_ok=True)
-        return t_cur
+        return _rebuild_voice_master_files(rows, work_dir, voice_master, base_gap=gap, ep_num=ep_num)
 
     for beat, wp in zip(sb["beats"], beat_wavs):
         beat["audio_file"] = str(wp)
@@ -2688,8 +2728,13 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
     plan = _build_shot_plan(sb)  # Hard zero-repeat verification!
     ms_chk = audit_timeline_milestones(sb, plan)
     if not ms_chk["passed"]:
-        fixed_ms = repair_lost_milestones(sb, pre_pace_beats)
+        def _resynth_neutral(idx_r: int, new_txt: str) -> Path:
+            return _synth_one(9500 + idx_r, new_txt, is_first_intro=bool(sb["beats"][idx_r].get("is_intro")) if 0 <= idx_r < len(sb["beats"]) else False)
+        fixed_ms = repair_lost_milestones(
+            sb, pre_pace_beats, work_dir=work_dir, base_gap=gap, ep_num=ep_num, resynth_phrase=_resynth_neutral,
+        )
         if fixed_ms:
+            cur_t = float(sb.get("audio_duration") or cur_t)
             plan = _build_shot_plan(sb)
             ms_chk = audit_timeline_milestones(sb, plan)
             print(f"[MILESTONE_REPAIR ep{ep_num:02d}] Đã khôi phục mốc cần giữ cho cụm {fixed_ms}.", flush=True)
@@ -3595,7 +3640,7 @@ def render_episode(
         "--watermark", watermark,
         "--workers", "4",
     ]
-    if ep_num == 1 and eff_intro:
+    if eff_intro and any(isinstance(b, dict) and b.get("is_intro") for b in (sb.get("beats") or [])[:2]):
         cmd += ["--intro-title", eff_intro]
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=out_mp4.parent, suffix=".mp4", delete=False) as tmp:
@@ -3656,11 +3701,17 @@ def render_episode(
 _VISUAL_CUE_MIN_SEC = 0.85
 
 
+def _cue_reveal_time(shot: dict[str, Any], focus: float) -> float:
+    spd = max(0.1, float(shot.get("speed") or 1.0))
+    clamped = max(float(shot["start"]), min(float(shot["src_end"]), float(focus)))
+    return float(shot["timeline_start"]) + (clamped - float(shot["start"])) / spd
+
+
 def audit_timeline_milestones(
     timed_sb: dict[str, Any],
     planned_shots: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Verify every marked key_shot, reaction_shot, visual_cue, and must_keep_milestones survived in order at natural speed."""
+    """Verify key_shot, reaction_shot, visual_cue reveal timing, pre-pace anchors, seams, and natural speed."""
     beats = [b for b in ((timed_sb or {}).get("beats") or []) if isinstance(b, dict)]
     if not beats:
         return {"passed": True, "issues": [], "shot_count": 0, "seam_gaps": []}
@@ -3680,20 +3731,25 @@ def audit_timeline_milestones(
     else:
         shots = planned_shots
     by_beat: dict[int, list[dict[str, Any]]] = {}
-    pid_to_bidx: dict[str, int] = {}
-    for b_idx, beat in enumerate(beats):
-        pid_to_bidx[str(beat.get("phrase_id") or b_idx + 1)] = b_idx
     for sh in shots:
         by_beat.setdefault(int(sh.get("beat_index", -1)), []).append(sh)
 
+    raw_anchors = timed_sb.get("pre_pace_anchors") if isinstance(timed_sb.get("pre_pace_anchors"), list) else []
+    anchor_by_pid: dict[str, dict[str, Any]] = {
+        str(a.get("phrase_id")): a for a in raw_anchors if isinstance(a, dict) and a.get("phrase_id") is not None
+    }
+    has_anchors = bool(anchor_by_pid)
+
     issues: list[dict[str, Any]] = []
     seam_gaps: list[dict[str, Any]] = []
-    cue_tl_by_pid: dict[str, float] = {}
+    cue_reveal_by_pid: dict[str, float] = {}
+    cue_shot_by_pid: dict[str, dict[str, Any]] = {}
     default_src = str((timed_sb or {}).get("source_video") or "")
     cont_moms = {"impact", "reveal", "adult_charm", "adult_romance"}
 
     for b_idx, beat in enumerate(beats):
         pid = str(beat.get("phrase_id") or b_idx + 1)
+        anc = anchor_by_pid.get(pid) or {}
         b_shots = by_beat.get(b_idx, [])
         if not b_shots:
             issues.append({"type": "missing_shots", "phrase_id": pid, "detail": f"Cụm {pid} không có cảnh nào trong timeline cuối."})
@@ -3703,25 +3759,48 @@ def audit_timeline_milestones(
         rx_clips = [c for c in clips if isinstance(c, dict) and c.get("reaction_shot")]
         cue_clips = [c for c in clips if isinstance(c, dict) and c.get("milestone") == "visual_cue"]
 
-        matched_key_shot = None
+        # 1) Check key_shot (even if the key_shot label was stripped after pace!)
+        k_focus: float | None = None
         if key_clips:
             k_focus = float(key_clips[0].get("focus", (float(key_clips[0]["start"]) + float(key_clips[0]["end"])) * 0.5))
+        elif anc.get("key_focus") is not None:
+            k_focus = float(anc["key_focus"])
+        matched_key_shot = None
+        if k_focus is not None:
             for sh in b_shots:
-                if sh.get("key_shot") and float(sh["start"]) - 0.015 <= k_focus <= float(sh["src_end"]) + 0.015:
+                if float(sh["start"]) - 0.015 <= k_focus <= float(sh["src_end"]) + 0.015:
+                    if key_clips and not sh.get("key_shot"):
+                        continue
+                    if not key_clips and anc.get("key_focus") is not None:
+                        # Label was lost; flag explicitly even if timestamp happened to remain!
+                        break
                     matched_key_shot = sh
                     break
             if matched_key_shot is None:
                 issues.append({
                     "type": "missing_key_shot",
                     "phrase_id": pid,
-                    "detail": f"Cụm {pid} mất mốc key_shot tại {k_focus:.2f}s trên timeline cuối.",
+                    "detail": (
+                        f"Cụm {pid} mất nhãn/mốc key_shot tại {k_focus:.2f}s trên timeline cuối."
+                        if not key_clips and anc.get("key_focus") is not None
+                        else f"Cụm {pid} mất mốc key_shot tại {k_focus:.2f}s trên timeline cuối."
+                    ),
                 })
 
-        matched_cue_shot = None
+        # 2) Check visual_cue using ACTUAL reveal timestamp (start + speed + timeline_start), even if label was stripped!
+        c_focus: float | None = None
         if cue_clips:
             c_focus = float(cue_clips[0].get("focus", (float(cue_clips[0]["start"]) + float(cue_clips[0]["end"])) * 0.5))
+        elif anc.get("visual_cue_focus") is not None and not beat.get("fallback_neutral"):
+            c_focus = float(anc["visual_cue_focus"])
+        matched_cue_shot = None
+        if c_focus is not None:
             for sh in b_shots:
-                if sh.get("milestone") == "visual_cue" and float(sh["start"]) - 0.015 <= c_focus <= float(sh["src_end"]) + 0.015:
+                if float(sh["start"]) - 0.015 <= c_focus <= float(sh["src_end"]) + 0.015:
+                    if cue_clips and sh.get("milestone") != "visual_cue":
+                        continue
+                    if not cue_clips and anc.get("visual_cue_focus") is not None:
+                        break
                     matched_cue_shot = sh
                     break
             if matched_cue_shot is None:
@@ -3731,21 +3810,38 @@ def audit_timeline_milestones(
                     "detail": f"Cụm {pid} mất chi tiết gợi ý hài (visual_cue) tại {c_focus:.2f}s trên timeline cuối.",
                 })
             else:
-                cue_tl = float(matched_cue_shot["timeline_start"])
+                cue_reveal_tl = _cue_reveal_time(matched_cue_shot, c_focus)
                 cue_dur = float(matched_cue_shot["render_dur"])
-                cue_tl_by_pid[pid] = cue_tl
+                post_reveal = float(matched_cue_shot["timeline_end"]) - cue_reveal_tl
+                cue_reveal_by_pid[pid] = cue_reveal_tl
+                cue_shot_by_pid[pid] = matched_cue_shot
                 if cue_dur < _VISUAL_CUE_MIN_SEC - 0.01:
                     issues.append({
                         "type": "visual_cue_too_brief",
                         "phrase_id": pid,
                         "detail": f"Cụm {pid} chi tiết gợi ý chỉ hiện {cue_dur:.2f}s (< {_VISUAL_CUE_MIN_SEC:.2f}s).",
                     })
+                elif post_reveal < min(0.55, _VISUAL_CUE_MIN_SEC) - 0.01:
+                    issues.append({
+                        "type": "visual_cue_too_brief",
+                        "phrase_id": pid,
+                        "detail": f"Cụm {pid} chi tiết gợi ý lộ quá muộn (chỉ còn {post_reveal:.2f}s sau mốc lộ thực tại {cue_reveal_tl:.2f}s).",
+                    })
 
-        matched_rx_shot = None
+        # 3) Check reaction_shot (even if label was stripped!)
+        r_focus: float | None = None
         if rx_clips:
             r_focus = float(rx_clips[0].get("focus", (float(rx_clips[0]["start"]) + float(rx_clips[0]["end"])) * 0.5))
+        elif anc.get("reaction_focus") is not None:
+            r_focus = float(anc["reaction_focus"])
+        matched_rx_shot = None
+        if r_focus is not None:
             for sh in b_shots:
-                if sh.get("reaction_shot") and float(sh["start"]) - 0.015 <= r_focus <= float(sh["src_end"]) + 0.015:
+                if float(sh["start"]) - 0.015 <= r_focus <= float(sh["src_end"]) + 0.015:
+                    if rx_clips and not sh.get("reaction_shot"):
+                        continue
+                    if not rx_clips and anc.get("reaction_focus") is not None:
+                        break
                     matched_rx_shot = sh
                     break
             if matched_rx_shot is None:
@@ -3763,16 +3859,16 @@ def audit_timeline_milestones(
                         "phrase_id": pid,
                         "detail": f"Cụm {pid} đặt phản ứng trước đòn/khoảnh khắc chính.",
                     })
-            if matched_rx_shot is not None and matched_cue_shot is not None:
-                gap_cue_rx = float(matched_rx_shot["timeline_start"]) - float(matched_cue_shot["timeline_start"])
+            if matched_rx_shot is not None and matched_cue_shot is not None and pid in cue_reveal_by_pid:
+                gap_cue_rx = float(matched_rx_shot["timeline_start"]) - cue_reveal_by_pid[pid]
                 if gap_cue_rx < _VISUAL_CUE_MIN_SEC - 0.01:
                     issues.append({
                         "type": "punchline_before_visual_cue",
                         "phrase_id": pid,
-                        "detail": f"Cụm {pid} phản ứng/câu chốt đến quá sớm sau chi tiết gợi ý ({gap_cue_rx:.2f}s < {_VISUAL_CUE_MIN_SEC:.2f}s).",
+                        "detail": f"Cụm {pid} phản ứng/câu chốt đến quá sớm sau lúc lộ chi tiết ({gap_cue_rx:.2f}s < {_VISUAL_CUE_MIN_SEC:.2f}s).",
                     })
 
-        milestones = beat.get("must_keep_milestones") or []
+        milestones = beat.get("must_keep_milestones") or anc.get("must_keep_milestones") or []
         prev_ms_tl = -1.0
         for ms in milestones:
             if not isinstance(ms, dict) or ms.get("ts") is None:
@@ -3789,10 +3885,10 @@ def audit_timeline_milestones(
                     "detail": f"Cụm {pid} mất mốc '{ms.get('kind', 'mark')}' tại {ts:.2f}s.",
                 })
             else:
-                spd = max(0.1, float(hit_sh.get("speed") or 1.0))
-                ms_tl = float(hit_sh["timeline_start"]) + (ts - float(hit_sh["start"])) / spd
+                ms_tl = _cue_reveal_time(hit_sh, ts)
                 if ms.get("kind") == "visual_cue":
-                    cue_tl_by_pid.setdefault(pid, float(hit_sh["timeline_start"]))
+                    cue_reveal_by_pid.setdefault(pid, ms_tl)
+                    cue_shot_by_pid.setdefault(pid, hit_sh)
                     if float(hit_sh["render_dur"]) < _VISUAL_CUE_MIN_SEC - 0.01:
                         issues.append({
                             "type": "visual_cue_too_brief",
@@ -3807,14 +3903,17 @@ def audit_timeline_milestones(
                     })
                 prev_ms_tl = max(prev_ms_tl, ms_tl)
 
-        # Same-beat explicit punchline audio offset must come >= 0.85s after visual_cue appears
-        if beat.get("punchline_audio_offset") is not None and pid in cue_tl_by_pid:
+        # Same-beat explicit punchline audio offset MUST come >= 0.85s AFTER actual reveal moment (cue_reveal_tl)!
+        if beat.get("punchline_audio_offset") is not None and pid in cue_reveal_by_pid:
             punch_tl = float(beat.get("audio_start") or 0.0) + float(beat["punchline_audio_offset"])
-            if punch_tl < cue_tl_by_pid[pid] + _VISUAL_CUE_MIN_SEC - 0.01:
+            if punch_tl < cue_reveal_by_pid[pid] + _VISUAL_CUE_MIN_SEC - 0.01:
                 issues.append({
                     "type": "punchline_before_visual_cue",
                     "phrase_id": pid,
-                    "detail": f"Cụm {pid} câu chốt đọc tại {punch_tl:.2f}s trước khi người xem kịp thấy chi tiết gợi ý ({cue_tl_by_pid[pid]:.2f}s).",
+                    "detail": (
+                        f"Cụm {pid} câu chốt đọc tại {punch_tl:.2f}s quá sớm so với mốc lộ chi tiết thực "
+                        f"({cue_reveal_by_pid[pid]:.2f}s, cần >= {cue_reveal_by_pid[pid] + _VISUAL_CUE_MIN_SEC:.2f}s)."
+                    ),
                 })
 
         for sh in b_shots:
@@ -3827,13 +3926,13 @@ def audit_timeline_milestones(
                         "detail": f"Cụm {pid} tốc độ {spd:.3f}x nằm ngoài [0.72x..1.00x].",
                     })
 
-    # Cross-beat punchline_of check: punchline sentence must start >= 0.85s after its visual_cue starts!
+    # Cross-beat punchline_of check: punchline sentence MUST start >= 0.85s AFTER actual reveal timestamp!
     for b_idx, beat in enumerate(beats):
         pid = str(beat.get("phrase_id") or b_idx + 1)
         cue_ref = str(beat.get("punchline_of") or "").strip()
         if not cue_ref:
             continue
-        cue_tl = cue_tl_by_pid.get(cue_ref)
+        cue_tl = cue_reveal_by_pid.get(cue_ref)
         punch_start = float(beat.get("audio_start") or 0.0)
         if cue_tl is None:
             issues.append({
@@ -3846,10 +3945,10 @@ def audit_timeline_milestones(
                 "type": "punchline_before_visual_cue",
                 "phrase_id": pid,
                 "cue_phrase_id": cue_ref,
-                "detail": f"Câu chốt {pid} bắt đầu lúc {punch_start:.2f}s quá gần sau chi tiết {cue_ref} ({cue_tl:.2f}s < {_VISUAL_CUE_MIN_SEC:.2f}s).",
+                "detail": f"Câu chốt {pid} bắt đầu lúc {punch_start:.2f}s quá sớm sau lúc lộ chi tiết {cue_ref} ({cue_tl:.2f}s, cần >= {cue_tl + _VISUAL_CUE_MIN_SEC:.2f}s).",
             })
 
-    # Check monotonic non-flashback source progression + report split-sentence action seam gaps
+    # Check monotonic non-flashback source progression + seam gaps against PRE-PACE source spans!
     prev_by_src: dict[str, dict[str, Any]] = {}
     for sh in shots:
         if sh.get("flashback"):
@@ -3866,16 +3965,27 @@ def audit_timeline_milestones(
                 and sh.get("phrase_id") and prev.get("phrase_id")):
             pb = beats[int(prev["beat_index"])]
             cb = beats[int(sh["beat_index"])]
-            p_cont = str(pb.get("edit_role") or "") == "action" or str(pb.get("moment") or "") in cont_moms
-            c_cont = str(cb.get("edit_role") or "") == "action" or str(cb.get("moment") or "") in cont_moms
-            if p_cont and c_cont and pb.get("clips") and cb.get("clips"):
-                orig_gap = abs(float(cb["clips"][0]["start"]) - float(pb["clips"][-1]["end"]))
-                actual_gap = float(sh["start"]) - float(prev["src_end"])
-                if orig_gap <= 0.15 and actual_gap > 0.05:
-                    seam_gaps.append({
-                        "from": str(prev["phrase_id"]),
-                        "to": str(sh["phrase_id"]),
-                        "gap_sec": round(actual_gap, 3),
+            p_pid = str(pb.get("phrase_id") or int(prev["beat_index"]) + 1)
+            c_pid = str(cb.get("phrase_id") or int(sh["beat_index"]) + 1)
+            pa = anchor_by_pid.get(p_pid)
+            ca = anchor_by_pid.get(c_pid)
+            if pa and ca and pa.get("orig_last_end") is not None and ca.get("orig_first_start") is not None:
+                p_cont = bool(pa.get("is_cont"))
+                c_cont = bool(ca.get("is_cont"))
+                orig_gap = abs(float(ca["orig_first_start"]) - float(pa["orig_last_end"]))
+            else:
+                p_cont = str(pb.get("edit_role") or "") == "action" or str(pb.get("moment") or "") in cont_moms
+                c_cont = str(cb.get("edit_role") or "") == "action" or str(cb.get("moment") or "") in cont_moms
+                orig_gap = abs(float(cb["clips"][0]["start"]) - float(pb["clips"][-1]["end"])) if (pb.get("clips") and cb.get("clips")) else 999.0
+            actual_gap = float(sh["start"]) - float(prev["src_end"])
+            if p_cont and c_cont and orig_gap <= 0.04 and actual_gap > 0.05:
+                gap_obj = {"from": p_pid, "to": c_pid, "gap_sec": round(actual_gap, 3)}
+                seam_gaps.append(gap_obj)
+                if has_anchors:
+                    issues.append({
+                        "type": "action_seam_gap",
+                        "phrase_id": c_pid,
+                        "detail": f"Pha hành động giữa cụm {p_pid} và {c_pid} bị nhảy mất {actual_gap:.2f}s (nguồn gốc liền mạch).",
                     })
         prev_by_src[src] = sh
 
@@ -3887,14 +3997,27 @@ def audit_timeline_milestones(
     }
 
 
+def _shift_cue_beat_audio(t_beats: list[dict[str, Any]], idx: int, add_sec: float, trial: dict[str, Any]) -> None:
+    t_beats[idx]["hold_extra"] = round(float(t_beats[idx].get("hold_extra") or 0.0) + add_sec, 3)
+    for j in range(idx + 1, len(t_beats)):
+        t_beats[j]["audio_start"] = round(float(t_beats[j].get("audio_start") or 0.0) + add_sec, 3)
+        t_beats[j]["audio_end"] = round(float(t_beats[j].get("audio_end") or 0.0) + add_sec, 3)
+    if trial.get("audio_duration") is not None:
+        trial["audio_duration"] = round(float(trial["audio_duration"]) + add_sec, 3)
+
+
 def repair_lost_milestones(
     timed_sb: dict[str, Any],
     reference_beats: list[dict[str, Any]] | None = None,
+    *,
+    work_dir: Path | None = None,
+    base_gap: float = 0.08,
+    ep_num: int = 0,
+    resynth_phrase: Any = None,
 ) -> list[str]:
-    """Locally restore missing key_shot/reaction_shot/visual_cue/order or delay a too-early punchline.
-
-    If visual_cue evidence is completely absent from both current and reference beats, flags
-    fallback_neutral=True on the punchline beat so narration stays neutral instead of forcing a gag.
+    """Locally restore missing/stripped key_shot/reaction_shot/visual_cue/order, delay too-early punchlines,
+    genuinely replace or remove unsupported punchline jokes (fallback_neutral), and rebuild voice_master.wav
+    whenever timing or audio phrases change and WAV assets are available.
     """
     if not isinstance(timed_sb, dict) or not timed_sb.get("beats"):
         return []
@@ -3907,7 +4030,7 @@ def repair_lost_milestones(
         if x.get("type") in (
             "missing_key_shot", "missing_reaction_shot", "reaction_before_key",
             "missing_milestone", "milestone_out_of_order", "non_monotonic_cut",
-            "visual_cue_too_brief", "punchline_before_visual_cue",
+            "visual_cue_too_brief", "punchline_before_visual_cue", "action_seam_gap",
         )
     }
     cue_pids_to_hold = {
@@ -3921,8 +4044,9 @@ def repair_lost_milestones(
     trial = json.loads(json.dumps(timed_sb, ensure_ascii=False))
     t_beats = trial["beats"]
     repaired: list[str] = []
+    voice_changed = False
 
-    # 1) Restore missing/out-of-order clips from reference_beats strictly inside neighbor bounds
+    # 1) Restore missing/out-of-order/stripped-label clips from reference_beats strictly inside neighbor bounds
     for idx, b in enumerate(t_beats):
         pid = str(b.get("phrase_id") or idx + 1)
         if pid in bad_pids and pid in ref_map:
@@ -3943,28 +4067,44 @@ def repair_lost_milestones(
                     t_beats[idx]["clips"] = restored
                     repaired.append(pid)
 
-    # 2) Locally delay punchline / give visual_cue >= 0.90s recognition breathing room when spare footage allows
+    # 2) Locally delay punchline / expose visual_cue >= 0.85s after ACTUAL reveal moment when spare footage allows
     for idx, b in enumerate(t_beats):
         pid = str(b.get("phrase_id") or idx + 1)
         if pid not in cue_pids_to_hold:
             continue
         clips = b.get("clips") or []
+        if not clips:
+            continue
         total_span = sum(max(0.0, float(c["end"]) - float(c["start"])) for c in clips)
         cur_end = float(t_beats[idx + 1]["audio_start"]) if idx + 1 < len(t_beats) else float(trial.get("audio_duration") or float(b.get("audio_end") or 0.0))
         cur_start = float(b.get("audio_start") or 0.0)
         cur_dur = max(0.0, cur_end - cur_start)
         spare = total_span - cur_dur
-        need_add = round(max(0.0, _VISUAL_CUE_MIN_SEC + 0.05 - cur_dur), 2)
+        cue_c = next((c for c in clips if isinstance(c, dict) and c.get("milestone") == "visual_cue"), clips[0])
+        c_focus = float(cue_c.get("focus", (float(cue_c["start"]) + float(cue_c["end"])) * 0.5))
+        cur_cue_sh = None
+        if audit.get("shot_count"):
+            try:
+                cur_shots = _build_shot_plan(timed_sb)
+                cur_cue_sh = next(
+                    (sh for sh in cur_shots if str(sh.get("phrase_id") or "") == pid and sh.get("milestone") == "visual_cue"),
+                    None,
+                )
+            except Exception:
+                cur_cue_sh = None
+        lead_est = max(0.0, min(0.30, c_focus - float(cue_c["start"])))
+        if cur_cue_sh is not None:
+            est_reveal_off = max(lead_est, _cue_reveal_time(cur_cue_sh, c_focus) - float(cur_cue_sh["timeline_start"]))
+        else:
+            est_reveal_off = lead_est
+        need_dur = est_reveal_off + _VISUAL_CUE_MIN_SEC + 0.05
+        need_add = round(max(0.0, need_dur - cur_dur), 2)
         if need_add <= 0.0:
             continue
-        add_sec = min(need_add, 0.85, max(0.0, 360.0 - float(trial.get("audio_duration") or cur_end)))
+        add_sec = min(need_add, 1.20, max(0.0, 360.0 - float(trial.get("audio_duration") or cur_end)))
         if add_sec > 0.05 and spare >= add_sec - 0.01:
-            b["hold_extra"] = round(float(b.get("hold_extra") or 0.0) + add_sec, 3)
-            for j in range(idx + 1, len(t_beats)):
-                t_beats[j]["audio_start"] = round(float(t_beats[j].get("audio_start") or 0.0) + add_sec, 3)
-                t_beats[j]["audio_end"] = round(float(t_beats[j].get("audio_end") or 0.0) + add_sec, 3)
-            if trial.get("audio_duration") is not None:
-                trial["audio_duration"] = round(float(trial["audio_duration"]) + add_sec, 3)
+            _shift_cue_beat_audio(t_beats, idx, add_sec, trial)
+            voice_changed = True
             if pid not in repaired:
                 repaired.append(pid)
 
@@ -3977,29 +4117,123 @@ def repair_lost_milestones(
                 timed_sb["beats"] = trial["beats"]
                 if trial.get("audio_duration") is not None:
                     timed_sb["audio_duration"] = trial["audio_duration"]
+                if trial.get("pre_pace_anchors"):
+                    timed_sb["pre_pace_anchors"] = trial["pre_pace_anchors"]
                 applied_any = True
         except Exception:
             applied_any = False
+            voice_changed = False
 
-    # 3) If visual_cue evidence is still completely missing, mark punchline beat fallback_neutral=True (never invent a gag)
+    # 3) If visual_cue evidence is still completely missing, GENUINELY neutralize or drop the unsupported punchline!
     post = audit_timeline_milestones(timed_sb)
     missing_refs = {
         str(x.get("phrase_id") or "")
         for x in post["issues"]
         if x.get("type") == "missing_milestone"
     }
-    neutral_marked: list[str] = []
-    for idx, b in enumerate(timed_sb["beats"]):
-        pid = str(b.get("phrase_id") or idx + 1)
-        cue_ref = str(b.get("punchline_of") or "").strip()
-        if (cue_ref and cue_ref in missing_refs) or (
-            pid in missing_refs and str(b.get("moment") or "") == "comedy"
-            and not any(isinstance(c, dict) and c.get("milestone") == "visual_cue" for c in (b.get("clips") or []))
-            and pid not in ref_map
-        ):
-            b["fallback_neutral"] = True
-            neutral_marked.append(pid)
-    return repaired if applied_any else neutral_marked
+    neutral_changed: list[str] = []
+    neutralized_cue_refs: set[str] = set()
+    if missing_refs:
+        kept_beats: list[dict[str, Any]] = []
+        removed_ids: set[str] = set()
+        for idx, b in enumerate(timed_sb["beats"]):
+            pid = str(b.get("phrase_id") or idx + 1)
+            cue_ref = str(b.get("punchline_of") or "").strip()
+            is_unsupported = (cue_ref and cue_ref in missing_refs) or (
+                pid in missing_refs and str(b.get("moment") or "") == "comedy"
+                and not any(isinstance(c, dict) and c.get("milestone") == "visual_cue" for c in (b.get("clips") or []))
+                and pid not in ref_map
+            )
+            if not is_unsupported:
+                kept_beats.append(b)
+                continue
+            nt = str(b.get("neutral_text") or "").strip()
+            has_existing_wav = bool(b.get("audio_file") and Path(b["audio_file"]).is_file())
+            if nt:
+                b["text"] = nt
+                b.pop("punchline_of", None)
+                b.pop("punchline_audio_offset", None)
+                b["moment"] = "normal"
+                b["fallback_neutral"] = True
+                if resynth_phrase is not None:
+                    try:
+                        b["audio_file"] = str(resynth_phrase(idx, nt))
+                        voice_changed = True
+                    except Exception:
+                        b["_needs_resynth"] = True
+                elif has_existing_wav:
+                    b["_needs_resynth"] = True
+                kept_beats.append(b)
+                neutral_changed.append(pid)
+                if cue_ref and cue_ref in missing_refs:
+                    neutralized_cue_refs.add(cue_ref)
+            elif cue_ref and cue_ref in missing_refs and len(timed_sb["beats"]) > 1:
+                # Drop ungrounded standalone punchline sentence completely so invented joke never ships!
+                removed_ids.add(pid)
+                neutral_changed.append(pid)
+                neutralized_cue_refs.add(cue_ref)
+                voice_changed = True
+            else:
+                b.pop("punchline_of", None)
+                b.pop("punchline_audio_offset", None)
+                b["moment"] = "normal"
+                b["fallback_neutral"] = True
+                kept_beats.append(b)
+                neutral_changed.append(pid)
+        if neutralized_cue_refs:
+            for kb in kept_beats:
+                kpid = str(kb.get("phrase_id") or "")
+                if kpid in neutralized_cue_refs and not any(
+                    isinstance(c, dict) and c.get("milestone") == "visual_cue" for c in (kb.get("clips") or [])
+                ):
+                    kb["fallback_neutral"] = True
+        if removed_ids and kept_beats:
+            timed_sb["beats"] = kept_beats
+            if isinstance(timed_sb.get("pre_pace_anchors"), list):
+                timed_sb["pre_pace_anchors"] = [
+                    a for a in timed_sb["pre_pace_anchors"]
+                    if str(a.get("phrase_id")) not in removed_ids
+                ]
+            # Re-pack timestamps seamlessly if WAVs are not being rebuilt below
+            if not (work_dir is not None and all(b.get("audio_file") and Path(b["audio_file"]).is_file() for b in kept_beats)):
+                cur_t = 0.0
+                for b in kept_beats:
+                    dur_b = float(b.get("audio_dur") or max(0.2, float(b.get("audio_end") or 0.0) - float(b.get("audio_start") or 0.0)))
+                    b["audio_start"] = round(cur_t, 3)
+                    b["audio_dur"] = round(dur_b, 3)
+                    b["audio_end"] = round(cur_t + dur_b, 3)
+                    cur_t += dur_b + base_gap + max(0.0, float(b.get("hold_extra") or 0.0))
+                timed_sb["audio_duration"] = round(cur_t, 3)
+
+    # 4) Rebuild real voice_master.wav whenever timing or text/beats changed and per-phrase WAVs exist on disk!
+    if voice_changed and work_dir is not None:
+        wd = Path(work_dir)
+        all_have_wav = bool(timed_sb["beats"]) and all(
+            b.get("audio_file") and Path(b["audio_file"]).is_file() for b in timed_sb["beats"]
+        )
+        if all_have_wav:
+            new_tot = _rebuild_voice_master_files(
+                timed_sb["beats"], wd, wd / "voice_master.wav", base_gap=base_gap, ep_num=ep_num,
+            )
+            timed_sb["audio_duration"] = round(new_tot, 3)
+            timed_sb["_voice_rebuilt"] = True
+            try:
+                pace_sequence(timed_sb)
+            except Exception:
+                pass
+    elif neutral_changed:
+        try:
+            pace_sequence(timed_sb)
+        except Exception:
+            pass
+
+    if applied_any:
+        out = list(repaired)
+        for pid in neutral_changed:
+            if pid not in out:
+                out.append(pid)
+        return out
+    return neutral_changed
 
 
 def audit_transformative_video(

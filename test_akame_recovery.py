@@ -4621,7 +4621,7 @@ class TestStoryboardLengthAndDupRecoveryDec28(unittest.TestCase):
         self.assertTrue(after_ep["passed"], after_ep)
         self.assertGreaterEqual(early_punch_sb["beats"][1]["audio_start"], 0.89)
 
-        # 4) Missing visual_cue evidence (not in current or reference beats) -> mark fallback_neutral=True
+        # 4) Missing visual_cue evidence (not in current or reference beats, no neutral_text) -> drop ungrounded joke beat & pass audit
         no_ev_sb = {
             "source_video": "synth.mkv",
             "audio_duration": 4.0,
@@ -4645,7 +4645,8 @@ class TestStoryboardLengthAndDupRecoveryDec28(unittest.TestCase):
         self.assertFalse(no_ev_audit["passed"])
         marked = ra.repair_lost_milestones(no_ev_sb)
         self.assertIn("21.2", marked)
-        self.assertTrue(no_ev_sb["beats"][1].get("fallback_neutral"))
+        self.assertEqual([b["phrase_id"] for b in no_ev_sb["beats"]], ["21.1"])
+        self.assertTrue(ra.audit_timeline_milestones(no_ev_sb)["passed"])
 
         # 5) Serious/climax scene must NOT joke
         climax_bad = {
@@ -4654,6 +4655,518 @@ class TestStoryboardLengthAndDupRecoveryDec28(unittest.TestCase):
             ]
         }
         self.assertIn("climax_joke_clash", {x["type"] for x in ra.audit_narration_quality(climax_bad, is_opening_ep=False)["issues"]})
+
+
+def _make_sine_wav(path: Path, freq_hz: float, dur_sec: float) -> Path:
+    """Create a 48kHz mono PCM WAV sine tone using FFmpeg for real audio onset measurement."""
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-v", "error",
+            "-f", "lavfi", "-i", f"sine=frequency={freq_hz}:sample_rate=48000:duration={dur_sec:.3f}",
+            "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", str(path),
+        ],
+        check=True,
+        timeout=30,
+    )
+    return path
+
+
+def _goertzel_power(samples: list[int], sr: int, freq_hz: float) -> float:
+    import math
+    k = round(len(samples) * freq_hz / sr)
+    w = 2.0 * math.pi * k / len(samples)
+    coeff = 2.0 * math.cos(w)
+    s_prev = 0.0
+    s_prev2 = 0.0
+    for x in samples:
+        s = x + coeff * s_prev - s_prev2
+        s_prev2 = s_prev
+        s_prev = s
+    return s_prev2 * s_prev2 + s_prev * s_prev - coeff * s_prev * s_prev2
+
+
+def _measure_tone_onset_and_presence(wav_path: Path, freq_hz: float, *, win_sec: float = 0.02, min_ratio: float = 3.0) -> tuple[float | None, float]:
+    """Return (first onset timestamp in sec or None, peak SNR ratio over median noise floor) for freq_hz."""
+    import array
+    import wave
+    with wave.open(str(wav_path), "rb") as wf:
+        sr = wf.getframerate()
+        ch = wf.getnchannels()
+        raw = array.array("h")
+        raw.frombytes(wf.readframes(wf.getnframes()))
+    mono = raw[::ch]
+    win = max(128, int(sr * win_sec))
+    powers = []
+    for off in range(0, len(mono) - win + 1, win):
+        powers.append(_goertzel_power(mono[off : off + win], sr, freq_hz))
+    if not powers:
+        return None, 0.0
+    peak = max(powers)
+    # Use overall RMS energy scale so pure silence never falsely triggers
+    ref_other = max(1.0, sorted(powers)[len(powers) // 4], (sum(p for p in powers) / len(powers)) * 0.15)
+    # Compare target frequency against total broadband frame energy to isolate frequency accurately
+    thresh = max(peak * 0.15, 1e10)
+    onset = None
+    for i, p in enumerate(powers):
+        if p >= thresh:
+            frame = mono[i * win : (i + 1) * win]
+            tot_e = sum(x * x for x in frame) * (len(frame) / 2.0) + 1.0
+            if p / tot_e >= 0.20:
+                onset = round(i * win_sec, 3)
+                break
+    return onset, peak / max(1.0, ref_other)
+
+
+def _tone_present(wav_path: Path, freq_hz: float, *, win_sec: float = 0.02) -> bool:
+    import array
+    import wave
+    with wave.open(str(wav_path), "rb") as wf:
+        sr = wf.getframerate()
+        ch = wf.getnchannels()
+        raw = array.array("h")
+        raw.frombytes(wf.readframes(wf.getnframes()))
+    mono = raw[::ch]
+    win = max(128, int(sr * win_sec))
+    for off in range(0, len(mono) - win + 1, win):
+        frame = mono[off : off + win]
+        tot_e = sum(x * x for x in frame) * (len(frame) / 2.0)
+        if tot_e < 1e10:
+            continue
+        p = _goertzel_power(frame, sr, freq_hz)
+        if p / tot_e >= 0.25:
+            return True
+    return False
+
+
+class TestAuditFollowupDec28(unittest.TestCase):
+    def test_three_beat_continuous_action_chain_zero_seam_gap(self):
+        import recap_agent as ra
+        import scene_editor as se
+
+        sb = {
+            "source_video": "synth.mkv",
+            "audio_duration": 6.0,
+            "scene_edit_version": 8,
+            "beats": [
+                {
+                    "phrase_id": "1.1", "edit_role": "action", "moment": "impact",
+                    "text": "Nhân vật lao lên lấy đà.",
+                    "audio_start": 0.0, "audio_end": 2.0, "audio_dur": 2.0,
+                    "clips": [{"start": 10.0, "end": 13.0, "focus": 12.0, "key_shot": True}],
+                },
+                {
+                    "phrase_id": "1.2", "edit_role": "action", "moment": "impact",
+                    "text": "Tung đòn ngay giữa không trung.",
+                    "audio_start": 2.0, "audio_end": 4.0, "audio_dur": 2.0,
+                    "clips": [{"start": 13.0, "end": 16.0, "focus": 14.5, "key_shot": True}],
+                },
+                {
+                    "phrase_id": "1.3", "edit_role": "action", "moment": "impact",
+                    "text": "Đòn trúng đích đẩy lùi đối thủ.",
+                    "audio_start": 4.0, "audio_end": 6.0, "audio_dur": 2.0,
+                    "clips": [{"start": 16.0, "end": 19.0, "focus": 17.0, "key_shot": True}],
+                },
+            ],
+        }
+        se.pace_sequence(sb)
+        shots = ra._build_shot_plan(sb)
+        self.assertEqual(len(shots), 3)
+        self.assertAlmostEqual(shots[1]["start"] - shots[0]["src_end"], 0.0, places=3)
+        self.assertAlmostEqual(shots[2]["start"] - shots[1]["src_end"], 0.0, places=3)
+        for sh, want_f in zip(shots, (12.0, 14.5, 17.0)):
+            self.assertAlmostEqual(sh["speed"], 1.0, places=3)
+            self.assertLessEqual(sh["start"], want_f + 0.005)
+            self.assertGreaterEqual(sh["src_end"], want_f - 0.005)
+        audit = ra.audit_timeline_milestones(sb, shots)
+        self.assertTrue(audit["passed"], audit)
+        self.assertEqual(audit["seam_gaps"], [])
+
+    def test_impossible_action_chain_detects_seam_gap_via_pre_pace_anchors(self):
+        import recap_agent as ra
+        import scene_editor as se
+
+        sb = {
+            "source_video": "synth.mkv",
+            "audio_duration": 6.0,
+            "scene_edit_version": 8,
+            "beats": [
+                {
+                    "phrase_id": "1.1", "edit_role": "action", "moment": "impact",
+                    "text": "Mở đầu pha lao tới.",
+                    "audio_start": 0.0, "audio_end": 2.0, "audio_dur": 2.0,
+                    "clips": [{"start": 10.0, "end": 13.0, "focus": 10.2, "key_shot": True}],
+                },
+                {
+                    "phrase_id": "1.2", "edit_role": "action", "moment": "impact",
+                    "text": "Đoạn nối giữa pha.",
+                    "audio_start": 2.0, "audio_end": 4.0, "audio_dur": 2.0,
+                    "clips": [{"start": 13.0, "end": 16.0, "focus": 14.5, "key_shot": True}],
+                },
+                {
+                    "phrase_id": "1.3", "edit_role": "action", "moment": "impact",
+                    "text": "Cú đánh cuối chạm đất.",
+                    "audio_start": 4.0, "audio_end": 6.0, "audio_dur": 2.0,
+                    "clips": [{"start": 16.0, "end": 19.0, "focus": 18.8, "key_shot": True}],
+                },
+            ],
+        }
+        se.pace_sequence(sb)
+        self.assertIn("pre_pace_anchors", sb)
+        audit = ra.audit_timeline_milestones(sb)
+        self.assertFalse(audit["passed"], audit)
+        self.assertTrue(audit["seam_gaps"])
+        self.assertIn("action_seam_gap", {x["type"] for x in audit["issues"]})
+
+    def test_stripped_labels_after_pace_caught_by_pre_pace_anchors_and_restored(self):
+        import copy
+        import recap_agent as ra
+        import scene_editor as se
+
+        sb = {
+            "source_video": "synth.mkv",
+            "audio_duration": 6.0,
+            "scene_edit_version": 8,
+            "beats": [
+                {
+                    "phrase_id": "5.1", "edit_role": "action", "moment": "impact",
+                    "text": "Đòn đánh chính.",
+                    "audio_start": 0.0, "audio_end": 2.2, "audio_dur": 2.2,
+                    "clips": [{"start": 40.0, "end": 42.5, "focus": 41.0, "key_shot": True}],
+                },
+                {
+                    "phrase_id": "5.2", "edit_role": "setting", "moment": "comedy",
+                    "text": "Chi tiết hiện ra bất ngờ.",
+                    "audio_start": 2.2, "audio_end": 4.0, "audio_dur": 1.8,
+                    "clips": [{"start": 42.5, "end": 45.0, "focus": 43.0, "milestone": "visual_cue"}],
+                },
+                {
+                    "phrase_id": "5.3", "edit_role": "reaction", "moment": "comedy",
+                    "text": "Cả nhóm sững sờ phản ứng.",
+                    "audio_start": 4.0, "audio_end": 6.0, "audio_dur": 2.0,
+                    "clips": [{"start": 45.0, "end": 47.5, "focus": 46.0, "reaction_shot": True}],
+                },
+            ],
+        }
+        ref_beats = copy.deepcopy(sb["beats"])
+        se.pace_sequence(sb)
+        for b in sb["beats"]:
+            for c in b["clips"]:
+                c.pop("key_shot", None)
+                c.pop("reaction_shot", None)
+                c.pop("milestone", None)
+        audit = ra.audit_timeline_milestones(sb)
+        self.assertFalse(audit["passed"], audit)
+        itypes = {x["type"] for x in audit["issues"]}
+        self.assertIn("missing_key_shot", itypes)
+        self.assertIn("missing_milestone", itypes)
+        self.assertIn("missing_reaction_shot", itypes)
+        fixed = ra.repair_lost_milestones(sb, reference_beats=ref_beats)
+        self.assertTrue({"5.1", "5.2", "5.3"}.issubset(set(fixed)))
+        self.assertTrue(ra.audit_timeline_milestones(sb)["passed"])
+
+    def test_punchline_metadata_survives_decode_edit_and_cache_validation(self):
+        import scene_editor as se
+
+        beat = {"id": 9, "moment": "comedy", "clips": [{"start": 100.0, "end": 106.0}]}
+        phrases = ["Cánh cửa mở ra lộ chi tiết.", "Chắc lần sau phải gõ cửa."]
+        windows = [(100.0, 102.5), (102.5, 105.5)]
+        entries = [(9, beat, phrases, windows)]
+        timed = {
+            "9.1": {"audio_dur": 1.8, "phrase_id": "9.1", "text": phrases[0]},
+            "9.2": {"audio_dur": 2.0, "phrase_id": "9.2", "text": phrases[1]},
+        }
+        response = [
+            {
+                "id": "9.1", "role": "setting", "moment": "comedy",
+                "visible": "Cửa mở thấy chi tiết.",
+                "shots": [{"row": 1, "focus": "early"}],
+                "visual_cue_row": 1,
+            },
+            {
+                "id": "9.2", "role": "reaction", "moment": "comedy",
+                "visible": "Hai người khựng lại.",
+                "shots": [{"row": 2, "focus": "middle"}],
+                "key_row": 2,
+                "punchline_of": "9.1",
+                "punchline_audio_offset": 1.25,
+                "neutral_text": "Hai người cùng bước vào phòng.",
+            },
+        ]
+        indexed = se._index_rows(response, entries)
+        self.assertEqual(indexed["9.2"]["punchline_of"], "9.1")
+        self.assertEqual(indexed["9.2"]["punchline_audio_offset"], 1.25)
+        self.assertEqual(indexed["9.2"]["neutral_text"], "Hai người cùng bước vào phòng.")
+        # Direct edit path
+        decoded = se.decode_edit(response, entries, timed)
+        self.assertEqual(decoded[1]["punchline_of"], "9.1")
+        self.assertEqual(decoded[1]["punchline_audio_offset"], 1.25)
+        self.assertEqual(decoded[1]["neutral_text"], "Hai người cùng bước vào phòng.")
+        # _fit_phrases fallback path preserves all three metadata fields too
+        fitted = se._fit_phrases(beat, phrases, [indexed["9.1"], indexed["9.2"]], windows, timed, False)
+        self.assertEqual(fitted[1]["punchline_of"], "9.1")
+        self.assertEqual(fitted[1]["punchline_audio_offset"], 1.25)
+        self.assertEqual(fitted[1]["neutral_text"], "Hai người cùng bước vào phòng.")
+        # Cache/resume batch validity preserves fields
+        self.assertTrue(se._is_valid_chosen_batch(decoded, entries, timed, safe_end_sec=120.0))
+
+    def test_late_visual_cue_reveal_timestamp_fails_early_punchline(self):
+        import recap_agent as ra
+
+        sb = {
+            "source_video": "synth.mkv",
+            "audio_duration": 2.0,
+            "beats": [
+                {
+                    "phrase_id": "12.1", "edit_role": "setting", "moment": "comedy",
+                    "text": "Tới sát cuối cảnh mới lộ chi tiết gây cười.",
+                    "punchline_audio_offset": 1.0,
+                    "audio_start": 0.0, "audio_end": 2.0, "audio_dur": 2.0,
+                    "clips": [{"start": 10.0, "end": 12.0, "focus": 11.8, "milestone": "visual_cue"}],
+                },
+            ],
+        }
+        audit = ra.audit_timeline_milestones(sb)
+        self.assertFalse(audit["passed"], audit)
+        self.assertIn("punchline_before_visual_cue", {x["type"] for x in audit["issues"]})
+        self.assertIn("1.80s", " ".join(x["detail"] for x in audit["issues"]))
+
+    def test_real_wav_rebuild_delays_punchline_and_neutralizes_or_drops_joke(self):
+        import recap_agent as ra
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            # Case A: Too-early punchline delayed -> voice_master.wav rebuilt and real 1000Hz onset >= reveal + 0.85s
+            wd_a = td / "case_a"
+            (wd_a / "tts").mkdir(parents=True)
+            w_cue = _make_sine_wav(wd_a / "tts" / "p1.wav", 440.0, 0.55)
+            w_pun = _make_sine_wav(wd_a / "tts" / "p2.wav", 1000.0, 1.20)
+            sb_a = {
+                "source_video": "synth.mkv",
+                "audio_duration": 1.83,
+                "scene_edit_version": 8,
+                "beats": [
+                    {
+                        "phrase_id": "20.1", "edit_role": "setting", "moment": "comedy",
+                        "text": "Cửa mở ra thấy chi tiết bất ngờ.",
+                        "audio_file": str(w_cue), "audio_start": 0.0, "audio_end": 0.55, "audio_dur": 0.55,
+                        "clips": [{"start": 200.0, "end": 202.2, "focus": 200.6, "key_shot": True, "milestone": "visual_cue"}],
+                    },
+                    {
+                        "phrase_id": "20.2", "edit_role": "reaction", "moment": "comedy",
+                        "punchline_of": "20.1",
+                        "text": "Câu chốt vui dựa trên hình.",
+                        "audio_file": str(w_pun), "audio_start": 0.63, "audio_end": 1.83, "audio_dur": 1.20,
+                        "clips": [{"start": 202.2, "end": 205.5, "focus": 203.8, "reaction_shot": True}],
+                    },
+                ],
+            }
+            fixed_a = ra.repair_lost_milestones(sb_a, work_dir=wd_a, base_gap=0.08, ep_num=2)
+            self.assertIn("20.1", fixed_a)
+            self.assertTrue(sb_a.get("_voice_rebuilt"))
+            vm_a = wd_a / "voice_master.wav"
+            self.assertTrue(vm_a.is_file())
+            shots_a = ra._build_shot_plan(sb_a)
+            cue_sh_a = next(sh for sh in shots_a if sh["phrase_id"] == "20.1" and sh.get("milestone") == "visual_cue")
+            reveal_a = ra._cue_reveal_time(cue_sh_a, 200.6)
+            onset_1000, _ = _measure_tone_onset_and_presence(vm_a, 1000.0)
+            self.assertIsNotNone(onset_1000)
+            self.assertGreaterEqual(onset_1000, reveal_a + 0.85 - 0.04, f"onset={onset_1000}, reveal={reveal_a}")
+            self.assertTrue(ra.audit_timeline_milestones(sb_a, shots_a)["passed"])
+
+            # Case B: Missing visual_cue WITH neutral_text -> joke WAV replaced by neutral 660Hz WAV, 1000Hz gone!
+            wd_b = td / "case_b"
+            (wd_b / "tts").mkdir(parents=True)
+            wb1 = _make_sine_wav(wd_b / "tts" / "p1.wav", 440.0, 1.40)
+            wb2_joke = _make_sine_wav(wd_b / "tts" / "p2_joke.wav", 1000.0, 1.20)
+            wb2_neutral = _make_sine_wav(wd_b / "tts" / "p2_neutral.wav", 660.0, 1.20)
+            sb_b = {
+                "source_video": "synth.mkv",
+                "audio_duration": 2.68,
+                "scene_edit_version": 8,
+                "beats": [
+                    {
+                        "phrase_id": "21.1", "edit_role": "setting", "moment": "normal",
+                        "text": "Hai người bước vào phòng.",
+                        "audio_file": str(wb1), "audio_start": 0.0, "audio_end": 1.40, "audio_dur": 1.40,
+                        "clips": [{"start": 210.0, "end": 212.0, "focus": 211.0}],
+                    },
+                    {
+                        "phrase_id": "21.2", "edit_role": "reaction", "moment": "comedy",
+                        "punchline_of": "21.1",
+                        "text": "Lời đùa không đủ căn cứ.",
+                        "neutral_text": "Cả hai cùng nhìn quanh căn phòng yên tĩnh.",
+                        "audio_file": str(wb2_joke), "audio_start": 1.48, "audio_end": 2.68, "audio_dur": 1.20,
+                        "clips": [{"start": 212.0, "end": 214.0, "focus": 213.0}],
+                    },
+                ],
+            }
+            ra.repair_lost_milestones(
+                sb_b, work_dir=wd_b, base_gap=0.08, ep_num=2,
+                resynth_phrase=lambda _i, _t: wb2_neutral,
+            )
+            vm_b = wd_b / "voice_master.wav"
+            self.assertEqual(sb_b["beats"][1]["text"], "Cả hai cùng nhìn quanh căn phòng yên tĩnh.")
+            self.assertNotIn("punchline_of", sb_b["beats"][1])
+            self.assertTrue(sb_b.get("_voice_rebuilt"))
+            self.assertTrue(_tone_present(vm_b, 660.0))
+            self.assertFalse(_tone_present(vm_b, 1000.0))
+            self.assertTrue(ra.audit_timeline_milestones(sb_b)["passed"])
+
+            # Case C: Missing visual_cue WITHOUT neutral_text -> standalone joke beat dropped & 1000Hz gone!
+            wd_c = td / "case_c"
+            (wd_c / "tts").mkdir(parents=True)
+            wc1 = _make_sine_wav(wd_c / "tts" / "p1.wav", 440.0, 1.40)
+            wc2_joke = _make_sine_wav(wd_c / "tts" / "p2_joke.wav", 1000.0, 1.20)
+            sb_c = {
+                "source_video": "synth.mkv",
+                "audio_duration": 2.68,
+                "scene_edit_version": 8,
+                "beats": [
+                    {
+                        "phrase_id": "22.1", "edit_role": "setting", "moment": "normal",
+                        "text": "Hai người bước vào phòng.",
+                        "audio_file": str(wc1), "audio_start": 0.0, "audio_end": 1.40, "audio_dur": 1.40,
+                        "clips": [{"start": 220.0, "end": 222.0, "focus": 221.0}],
+                    },
+                    {
+                        "phrase_id": "22.2", "edit_role": "reaction", "moment": "comedy",
+                        "punchline_of": "22.1",
+                        "text": "Lời đùa không đủ căn cứ để giữ lại.",
+                        "audio_file": str(wc2_joke), "audio_start": 1.48, "audio_end": 2.68, "audio_dur": 1.20,
+                        "clips": [{"start": 222.0, "end": 224.0, "focus": 223.0}],
+                    },
+                ],
+            }
+            ra.repair_lost_milestones(sb_c, work_dir=wd_c, base_gap=0.08, ep_num=2)
+            vm_c = wd_c / "voice_master.wav"
+            self.assertEqual([b["phrase_id"] for b in sb_c["beats"]], ["22.1"])
+            self.assertTrue(sb_c.get("_voice_rebuilt"))
+            self.assertTrue(_tone_present(vm_c, 440.0))
+            self.assertFalse(_tone_present(vm_c, 1000.0))
+            self.assertTrue(ra.audit_timeline_milestones(sb_c)["passed"])
+
+    def test_custom_range_opening_ep_and_legacy_draft_preserved(self):
+        import io
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+        import recap_agent as ra
+
+        agent_src = Path("agent.py").read_text(encoding="utf-8")
+        self.assertNotIn("audit_narration_quality(t_sb, is_opening_ep=(actual_ep == 1", agent_src)
+        self.assertIn("is_opening_ep=ep_is_opening", agent_src)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            src = td / "ep05.mkv"
+            src.write_bytes(b"mock")
+            verbs = [
+                "mở cổng sân tập", "kiểm tra dây cung", "đọc bảng luật thi", "chọn hướng gió mới",
+                "dựng trại tạm ven suối", "vẽ lại bản đồ đồi", "chia cặp trinh sát", "giấu dấu chân bên bụi",
+                "lắng nghe tiếng bước xa", "ra hiệu dừng lại ngay", "thả dây thừng xuống hố", "băng qua cầu gỗ cũ",
+                "gom củi khô nhóm lửa", "sửa lại khóa balo rách", "đánh dấu gốc cây lớn", "canh chừng ngã rẽ tối",
+                "truyền tín hiệu bằng còi", "tập hợp trước cổng đá",
+            ]
+            beats_18 = [
+                {
+                    "id": i,
+                    "is_intro": i <= 2,
+                    "moment": "normal",
+                    "text": (
+                        f"Ở chặng thứ {i}, nhóm thám hiểm {verbs[i - 1]} ngay cạnh mốc số {i * 7} trên sườn núi phía bắc. "
+                        f"Từng thành viên lần lượt đổi vị trí theo thứ tự {i + 2}, giữ khoảng cách an toàn rồi kiểm tra "
+                        f"kỹ vật dụng riêng trước khi bước sang khu vực tiếp theo. Không khí càng về trưa càng căng thẳng "
+                        f"vì mọi dấu vết tại điểm {i * 11} đều chỉ về một lối đi duy nhất."
+                    ),
+                    "clips": [{"start": float((i - 1) * 32 + 2), "end": float((i - 1) * 32 + 30)}],
+                }
+                for i in range(1, 19)
+            ]
+            (td / "storyboard_context.json").write_text(
+                json.dumps({"duration": 720.0, "blackouts": [], "is_opening_ep": False}),
+                encoding="utf-8",
+            )
+            (td / "storyboard_draft.json").write_text(json.dumps({"beats": beats_18}, ensure_ascii=False), encoding="utf-8")
+            fake_bounds = {"ok": True, "format_duration": 720.0, "video_duration": 720.0, "safe_end_sec": 720.0, "audio_video_gap_sec": 0.0}
+            buf = io.StringIO()
+            with patch.object(ra, "probe_media_bounds", return_value=fake_bounds), redirect_stdout(buf):
+                sb = ra.generate_episode_storyboard(None, "CustomRangeShow", 5, src, td, prev_summary="", is_opening_ep=True)
+            self.assertEqual(sb["is_opening_ep"], False)
+            self.assertIn("[DRAFT_LEGACY_AUDIT ep05]", buf.getvalue())
+            self.assertTrue((td / "storyboard.json").is_file())
+
+    def test_agent_evaluate_episode_milestones_blocks_and_repairs(self):
+        import agent
+        import scene_editor as se
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            mp4 = td / "ep01_final.mp4"
+            mp4.write_bytes(b"mp4")
+            # 1) Unrecoverable seam gap blocks ms_audit["passed"] -> blocks ep_qa_passed!
+            bad_sb = {
+                "source_video": "synth.mkv",
+                "audio_duration": 6.0,
+                "scene_edit_version": 8,
+                "beats": [
+                    {
+                        "phrase_id": "1.1", "edit_role": "action", "moment": "impact",
+                        "text": "Đầu pha.", "audio_start": 0.0, "audio_end": 2.0, "audio_dur": 2.0,
+                        "clips": [{"start": 10.0, "end": 13.0, "focus": 10.2, "key_shot": True}],
+                    },
+                    {
+                        "phrase_id": "1.2", "edit_role": "action", "moment": "impact",
+                        "text": "Giữa pha.", "audio_start": 2.0, "audio_end": 4.0, "audio_dur": 2.0,
+                        "clips": [{"start": 13.0, "end": 16.0, "focus": 14.5, "key_shot": True}],
+                    },
+                    {
+                        "phrase_id": "1.3", "edit_role": "action", "moment": "impact",
+                        "text": "Cuối pha.", "audio_start": 4.0, "audio_end": 6.0, "audio_dur": 2.0,
+                        "clips": [{"start": 16.0, "end": 19.0, "focus": 18.8, "key_shot": True}],
+                    },
+                ],
+            }
+            se.pace_sequence(bad_sb)
+            ms_bad, did_rr = agent._evaluate_episode_milestones(bad_sb, already_built=False, ep_work=td, ep_mp4=mp4, actual_ep=1)
+            self.assertFalse(ms_bad["passed"])
+            self.assertFalse(did_rr)
+
+            # 2) Recoverable failure triggers repair, writes storyboard_timed.json, rerenders, and passes!
+            rerendered = []
+            state = {"calls": 0}
+            def _fake_audit(_sb):
+                state["calls"] += 1
+                return {"passed": state["calls"] > 1, "issues": [] if state["calls"] > 1 else [{"type": "missing_key_shot", "phrase_id": "1.1"}]}
+            ms_ok, did_rr2 = agent._evaluate_episode_milestones(
+                {"scene_edit_version": 8, "beats": [{"phrase_id": "1.1"}]},
+                already_built=False, ep_work=td, ep_mp4=mp4, actual_ep=1,
+                render_fn=lambda ep, _w, _m, watermark=None: rerendered.append(ep),
+                audit_fn=_fake_audit,
+                repair_fn=lambda _sb, **_kw: ["1.1"],
+            )
+            self.assertTrue(ms_ok["passed"])
+            self.assertTrue(did_rr2)
+            self.assertEqual(rerendered, [1])
+            self.assertTrue((td / "storyboard_timed.json").is_file())
+            # 3) already_built skips repair & rerender
+            rerendered.clear()
+            ms_cached, did_rr3 = agent._evaluate_episode_milestones(
+                {"scene_edit_version": 8, "beats": [{"phrase_id": "1.1"}]},
+                already_built=True, ep_work=td, ep_mp4=mp4, actual_ep=1,
+                render_fn=lambda ep, _w, _m, watermark=None: rerendered.append(ep),
+                audit_fn=lambda _sb: {"passed": False, "issues": [{"type": "missing_key_shot"}]},
+            )
+            self.assertFalse(ms_cached["passed"])
+            self.assertFalse(did_rr3)
+            self.assertEqual(rerendered, [])
+            # 4) Legacy storyboard without scene_edit_version skips cleanly
+            ms_legacy, did_rr4 = agent._evaluate_episode_milestones(
+                {"beats": [{"phrase_id": "1.1"}]},
+                already_built=False, ep_work=td, ep_mp4=mp4, actual_ep=1,
+            )
+            self.assertTrue(ms_legacy["passed"])
+            self.assertTrue(ms_legacy.get("skipped"))
+            self.assertFalse(did_rr4)
+
 
 
 

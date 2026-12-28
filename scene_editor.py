@@ -165,7 +165,10 @@ def _pace_clips(row, duration, *, seam_start: bool = False, seam_end: bool = Fal
     clips = row["clips"]
     spans = [c["end"] - c["start"] for c in clips]
     if len(clips) < 2 or duration <= 0 or min(spans) <= 0:
-        if clips and duration > 0 and spans[0] > duration:
+        # Only trim single-clip beats when matched via scene_editor (phrase_id + edit_role);
+        # legacy unmatched beats need full span for _build_shot_plan's 15-frame (0.50s) floor.
+        if (clips and row.get("phrase_id") and row.get("edit_role")
+                and duration >= 0.50 and spans[0] > duration):
             c = clips[0]
             focus = float(c["focus"])
             if not c["start"] <= focus <= c["end"]:
@@ -206,12 +209,15 @@ def _pace_clips(row, duration, *, seam_start: bool = False, seam_end: bool = Fal
         return clips[idx].get("milestone") == "visual_cue"
 
     def _is_action_neighbor(idx: int) -> bool:
-        return (
-            is_action_phase
-            and abs(idx - peak) == 1
-            and not clips[idx].get("support_only")
-            and spans[idx] >= 0.65
-        )
+        # Require ACTUAL source film contiguity (<=0.04s single-frame gap on same source), never mere list adjacency or repair margins!
+        if (not is_action_phase or abs(idx - peak) != 1
+                or clips[idx].get("support_only") or spans[idx] < 0.65):
+            return False
+        lo_i, hi_i = (idx, peak) if idx < peak else (peak, idx)
+        a_c, b_c = clips[lo_i], clips[hi_i]
+        if a_c.get("source") != b_c.get("source"):
+            return False
+        return abs(float(b_c["start"]) - float(a_c["end"])) <= 0.04
 
     has_reaction = any(clips[i].get("reaction_shot") for i in range(len(clips)) if i != peak)
     neighbor_cnt = sum(1 for i in range(len(clips)) if i != peak and _is_action_neighbor(i))
@@ -221,7 +227,7 @@ def _pace_clips(row, duration, *, seam_start: bool = False, seam_end: bool = Fal
     max_cuts = max(base_cap, min(len(spans), 1 + neighbor_cnt + cue_cnt + (1 if has_reaction else 0))) if (is_action_phase or cue_cnt) else base_cap
 
     keep = list(range(len(spans)))
-    # Protect the marked payoff, visual_cue reveal, paired reaction, and direct adjacent action angles.
+    # Protect the marked payoff, visual_cue reveal, paired reaction, and direct contiguous action angles.
     total = sum(spans)
     for i in sorted(keep, key=lambda i: (not clips[i].get("support_only"), spans[i], -abs(i - peak))):
         if (i == peak or _is_visual_cue(i) or (important and clips[i].get("reaction_shot"))
@@ -299,8 +305,41 @@ def _pace_clips(row, duration, *, seam_start: bool = False, seam_end: bool = Fal
     return result
 
 
+def _snapshot_pre_pace_anchors(beats, default_src: str) -> list[dict]:
+    anchors = []
+    cont_moms = {"impact", "reveal", "adult_charm", "adult_romance"}
+    for idx, b in enumerate(beats):
+        clips = b.get("clips") or []
+        key_c = next((c for c in clips if isinstance(c, dict) and c.get("key_shot")), None)
+        rx_c = next((c for c in clips if isinstance(c, dict) and c.get("reaction_shot")), None)
+        cue_c = next((c for c in clips if isinstance(c, dict) and c.get("milestone") == "visual_cue"), None)
+        is_cont = (
+            not b.get("flashback")
+            and bool(clips)
+            and (
+                str(b.get("edit_role") or "").strip().lower() == "action"
+                or str(b.get("moment") or "").strip().lower() in cont_moms
+            )
+        )
+        anchors.append({
+            "beat_index": idx,
+            "phrase_id": str(b.get("phrase_id") or idx + 1),
+            "source": str(clips[0].get("source", default_src)) if clips else default_src,
+            "orig_first_start": float(clips[0]["start"]) if clips else None,
+            "orig_last_end": float(clips[-1]["end"]) if clips else None,
+            "last_source": str(clips[-1].get("source", default_src)) if clips else default_src,
+            "is_cont": is_cont,
+            "key_focus": float(key_c.get("focus", (float(key_c["start"]) + float(key_c["end"])) * 0.5)) if key_c else None,
+            "reaction_focus": float(rx_c.get("focus", (float(rx_c["start"]) + float(rx_c["end"])) * 0.5)) if rx_c else None,
+            "visual_cue_focus": float(cue_c.get("focus", (float(cue_c["start"]) + float(cue_c["end"])) * 0.5)) if cue_c else None,
+            "punchline_of": str(b.get("punchline_of") or "").strip() or None,
+            "must_keep_milestones": list(b.get("must_keep_milestones") or []),
+        })
+    return anchors
+
+
 def pace_sequence(sb):
-    """Use the exact cumulative frame boundaries of the 30 fps renderer and preserve continuous action seams."""
+    """Use exact 30 fps frame boundaries, snapshot pre-pace anchors, and keep continuous action chains seamless."""
     beats = sb["beats"]
     default_src = sb.get("source_video", "")
     cont_moms = {"impact", "reveal", "adult_charm", "adult_romance"}
@@ -315,26 +354,93 @@ def pace_sequence(sb):
             )
         )
 
+    existing_anchors = sb.get("pre_pace_anchors")
+    cur_pids = [str(b.get("phrase_id") or idx + 1) for idx, b in enumerate(beats)]
+    if not (isinstance(existing_anchors, list) and [a.get("phrase_id") for a in existing_anchors] == cur_pids):
+        sb["pre_pace_anchors"] = _snapshot_pre_pace_anchors(beats, default_src)
+
+    # Compute exact 30fps durations first
+    durs = []
+    cursor = 0
+    for i, row in enumerate(beats):
+        stop = round(30 * (beats[i + 1]["audio_start"] if i + 1 < len(beats) else sb["audio_duration"]))
+        durs.append((stop - cursor) / 30.0)
+        cursor = stop
+
     orig_first = [b["clips"][0] if b.get("clips") else None for b in beats]
     orig_last = [b["clips"][-1] if b.get("clips") else None for b in beats]
 
-    cursor = 0
+    # Solve contiguous multi-beat single-clip action chains as ONE unbroken window [W, W + sum(durs)]
+    # whenever a feasible placement keeps EVERY beat's focus strictly visible at speed=1.0x!
+    solved_indices: set[int] = set()
+    i_scan = 0
+    while i_scan < len(beats):
+        b0 = beats[i_scan]
+        if (not _is_cont(b0) or len(b0.get("clips") or []) != 1
+                or not (b0.get("phrase_id") and b0.get("edit_role"))
+                or b0["clips"][0].get("milestone") == "visual_cue"):
+            i_scan += 1
+            continue
+        chain = [i_scan]
+        j_scan = i_scan + 1
+        while j_scan < len(beats):
+            bj = beats[j_scan]
+            bp = beats[j_scan - 1]
+            if (not _is_cont(bj) or len(bj.get("clips") or []) != 1
+                    or not (bj.get("phrase_id") and bj.get("edit_role"))
+                    or bj["clips"][0].get("milestone") == "visual_cue"):
+                break
+            c_prev, c_cur = bp["clips"][0], bj["clips"][0]
+            if c_prev.get("source", default_src) != c_cur.get("source", default_src):
+                break
+            if abs(float(c_cur["start"]) - float(c_prev["end"])) > 0.04:
+                break
+            chain.append(j_scan)
+            j_scan += 1
+        if len(chain) >= 2:
+            c_lo = float(beats[chain[0]]["clips"][0]["start"])
+            c_hi = float(beats[chain[-1]]["clips"][0]["end"])
+            total_t = sum(durs[k] for k in chain)
+            all_have_room = total_t <= (c_hi - c_lo) + 1e-6 and all(
+                durs[k] >= 0.50 and (float(beats[k]["clips"][0]["end"]) - float(beats[k]["clips"][0]["start"])) >= durs[k] - 1e-6
+                for k in chain
+            )
+            if all_have_room:
+                w_lo, w_hi = c_lo, c_hi - total_t
+                off = 0.0
+                for k in chain:
+                    ck = beats[k]["clips"][0]
+                    fk = float(ck.get("focus", (float(ck["start"]) + float(ck["end"])) * 0.5))
+                    w_lo = max(w_lo, fk - off - durs[k])
+                    w_hi = min(w_hi, fk - off)
+                    off += durs[k]
+                if w_lo <= w_hi + 1e-6:
+                    w_opt = (w_lo + w_hi) / 2.0
+                    cur_src_t = w_opt
+                    for k in chain:
+                        ck = beats[k]["clips"][0]
+                        nxt_src_t = cur_src_t + durs[k]
+                        beats[k]["clips"] = [{**ck, "start": round(cur_src_t, 4), "end": round(nxt_src_t, 4)}]
+                        solved_indices.add(k)
+                        cur_src_t = nxt_src_t
+        i_scan = j_scan
+
     for i, row in enumerate(beats):
-        stop = round(30 * (beats[i+1]["audio_start"] if i+1 < len(beats) else sb["audio_duration"]))
+        if i in solved_indices:
+            continue
         seam_s = (
             i > 0 and _is_cont(beats[i - 1]) and _is_cont(row)
             and orig_last[i - 1] is not None and orig_first[i] is not None
             and orig_last[i - 1].get("source", default_src) == orig_first[i].get("source", default_src)
-            and abs(float(orig_first[i]["start"]) - float(orig_last[i - 1]["end"])) <= 0.15
+            and abs(float(orig_first[i]["start"]) - float(orig_last[i - 1]["end"])) <= 0.04
         )
         seam_e = (
             i + 1 < len(beats) and _is_cont(row) and _is_cont(beats[i + 1])
             and orig_last[i] is not None and orig_first[i + 1] is not None
             and orig_last[i].get("source", default_src) == orig_first[i + 1].get("source", default_src)
-            and abs(float(orig_first[i + 1]["start"]) - float(orig_last[i]["end"])) <= 0.15
+            and abs(float(orig_first[i + 1]["start"]) - float(orig_last[i]["end"])) <= 0.04
         )
-        row["clips"] = _pace_clips(row, (stop-cursor)/30, seam_start=seam_s, seam_end=seam_e)
-        cursor = stop
+        row["clips"] = _pace_clips(row, durs[i], seam_start=seam_s, seam_end=seam_e)
     sb["pace_version"] = PACE_VERSION
 
 
@@ -812,6 +918,9 @@ def _fit_phrases(beat, phrases, decisions, windows, timed, context=False):
                         row = {**beat, "text": phrase, "phrase_id": key, "clips": clips,
                                "moment": decision.get("moment"), "edit_role": decision["role"], "visual_evidence": note.strip(),
                                "match_method": "context" if fallback or not hit else "refit"}
+                        for opt_k in ("punchline_of", "punchline_audio_offset", "neutral_text"):
+                            if decision.get(opt_k) is not None:
+                                row[opt_k] = decision[opt_k]
                         states[last] = (score, prior[1] + [row])
         if not states:
             raise ValueError(f"{key}: cần thêm góc quay cùng sự kiện cho {dur:.2f}s lời.")
@@ -898,8 +1007,12 @@ def _direct_edit(decisions, entry, timed):
         evidence = row.get("visible")
         if not isinstance(evidence, str) or not evidence.strip():
             raise ValueError(f"{row['id']}: thiếu mô tả bằng chứng trên hình.")
-        result.append({**beat, "text": phrase, "clips": clips, "edit_role": role,
-                       "moment": row.get("moment"), "visual_evidence": evidence.strip(), "phrase_id": row["id"]})
+        out_row = {**beat, "text": phrase, "clips": clips, "edit_role": role,
+                   "moment": row.get("moment"), "visual_evidence": evidence.strip(), "phrase_id": row["id"]}
+        for opt_k in ("punchline_of", "punchline_audio_offset", "neutral_text"):
+            if row.get(opt_k) is not None:
+                out_row[opt_k] = row[opt_k]
+        result.append(out_row)
     return result
 
 
@@ -955,8 +1068,29 @@ def _index_rows(response, entries):
         visual_cue_row = _as_strict_int(row.get("visual_cue_row"))
         if type(visual_cue_row) is not int or visual_cue_row not in {p["row"] for p in picks}:
             visual_cue_row = None
-        valid[key] = {**row, "id": key, "role": role, "moment": mom, "shots": picks, "key_row": peak,
-                      "reaction_row": reaction, "visual_cue_row": visual_cue_row, "support": sup_ints}
+        punchline_of = None
+        raw_po = row.get("punchline_of")
+        if isinstance(raw_po, str) and raw_po.strip():
+            po_norm = _norm_phrase_id(raw_po, limits) or raw_po.strip().lstrip("Bb")
+            if po_norm and po_norm != key:
+                punchline_of = po_norm
+        punchline_offset = None
+        raw_off = row.get("punchline_audio_offset")
+        if isinstance(raw_off, (int, float)) and not isinstance(raw_off, bool) and math.isfinite(float(raw_off)) and float(raw_off) >= 0.0:
+            punchline_offset = round(float(raw_off), 3)
+        neutral_text = None
+        raw_nt = row.get("neutral_text")
+        if isinstance(raw_nt, str) and raw_nt.strip():
+            neutral_text = raw_nt.strip()
+        idx_entry = {**row, "id": key, "role": role, "moment": mom, "shots": picks, "key_row": peak,
+                     "reaction_row": reaction, "visual_cue_row": visual_cue_row, "support": sup_ints}
+        if punchline_of is not None:
+            idx_entry["punchline_of"] = punchline_of
+        if punchline_offset is not None:
+            idx_entry["punchline_audio_offset"] = punchline_offset
+        if neutral_text is not None:
+            idx_entry["neutral_text"] = neutral_text
+        valid[key] = idx_entry
     return {key:row for key,row in valid.items() if key not in conflicts}
 
 
@@ -1868,6 +2002,9 @@ Trả JSON với một mảng edits. Mỗi phần tử BẮT BUỘC có đủ c�
 - key_row (số hàng quan trọng nhất trong shots)
 - reaction_row (tùy chọn, số hàng phản ứng sau key_row nếu có trong shots)
 - visual_cue_row (tùy chọn, số hàng lộ chi tiết hài không thoại trong shots)
+- punchline_of (tùy chọn, mã cụm chứa visual_cue nếu câu này là câu chốt hài cho cụm đó)
+- punchline_audio_offset (tùy chọn, giây trong câu hiện tại bắt đầu đọc câu chốt)
+- neutral_text (tùy chọn, câu kể trung tính thay thế nếu chi tiết hài không có đủ bằng chứng)
 - visible (mô tả cụ thể ai đang làm gì trên hình)
 - shots (danh sách đối tượng {row, focus} với focus là early/middle/late)
 - support (danh sách số hàng bổ trợ cùng sự kiện)
