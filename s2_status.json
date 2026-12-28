@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52231592123",
   "run_attempt": "1",
   "anime": "The Exiled Heavy Knight Knows How to Game the System",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 25,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -27,7 +27,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798436352.8,
-  "message": "Đã xuất 117 cảnh Tập 25. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 25...",
   "started_at": "12:37 28/12/2026",
   "updated_at": "12:58 28/12/2026",
   "logs": [
@@ -60,7 +60,8 @@
     "[12:56:02] Đã xuất 72/117 cảnh Full HD 1080p của Tập 25.",
     "[12:56:45] Đã xuất 87/117 cảnh Full HD 1080p của Tập 25.",
     "[12:57:25] Đã xuất 103/117 cảnh Full HD 1080p của Tập 25.",
-    "[12:58:05] Đã xuất 117 cảnh Tập 25. Đang ghép tiếng và đối chiếu hình gốc."
+    "[12:58:05] Đã xuất 117 cảnh Tập 25. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[12:58:46] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 25..."
   ],
   "error": "",
   "error_summary": "",
@@ -74,7 +75,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798437485.9,
+  "updated_ts": 1798437526.8,
   "series_key": "anilist:180136",
   "anilist_id": 180136,
   "lease_id": "s2:52231592123:115",
@@ -86,5 +87,20 @@
   "legacy_cache_prefix": "akame-c2-e2039023adc3-",
   "legacy_cache_prefix_all": "akame-c2-a3ac0377baea-",
   "restored_draft_eps": [],
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 25,
+      "api_calls": 20,
+      "api_successes": 20,
+      "api_failures": 0,
+      "prompt_chars": 186358,
+      "image_count": 61,
+      "image_bytes": 19870555,
+      "response_chars": 61515,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 20
+      }
+    }
+  ]
 }
