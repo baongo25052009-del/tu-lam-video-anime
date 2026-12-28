@@ -37,11 +37,10 @@
   "avg_ep_sec": 925.9,
   "eta_sec": 2002,
   "render_started_ts": 1798409146.3,
-  "message": "Đã khớp hình với lời 20/21 đoạn của Tập 11.",
+  "message": "Đã khớp hình với lời 21/21 đoạn của Tập 11.",
   "started_at": "04:59 28/12/2026",
   "updated_at": "08:10 28/12/2026",
   "logs": [
-    "[07:42:58] Đang tải cuốn chiếu 3 tập (Tập 10–12) — đã có 0 tập từ mốc lưu...",
     "[07:43:49] Đã tải xong tập 10 (1096 MB) — nguồn sẵn sàng 10/12 tập.",
     "[07:44:01] Đã tải xong tập 12 (1096 MB) — nguồn sẵn sàng 11/12 tập.",
     "[07:44:09] Đã tải xong tập 11 (1099 MB) — nguồn sẵn sàng 12/12 tập.",
@@ -80,7 +79,8 @@
     "[08:08:42] Đã khớp hình với lời 8/21 đoạn của Tập 11.",
     "[08:09:15] Đã khớp hình với lời 12/21 đoạn của Tập 11.",
     "[08:10:00] Đã khớp hình với lời 16/21 đoạn của Tập 11.",
-    "[08:10:37] Đã khớp hình với lời 20/21 đoạn của Tập 11."
+    "[08:10:37] Đã khớp hình với lời 20/21 đoạn của Tập 11.",
+    "[08:10:51] Đã khớp hình với lời 21/21 đoạn của Tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -105,7 +105,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798420237.6,
+  "updated_ts": 1798420251.4,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
