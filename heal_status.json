@@ -3,8 +3,8 @@
   "health_score": 100,
   "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "21:40 28/12/2026",
-  "checked_ts": 1798468815.6,
+  "checked_at": "23:05 28/12/2026",
+  "checked_ts": 1798473924.2,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -15,18 +15,21 @@
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {},
+  "llm_error_breakdown": {
+    "overloaded_503": 1
+  },
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "available",
+      "state": "overloaded",
       "models": {
         "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
-          "source": "live_probe"
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "retry_at_vn": "23:05:55 28/12/2026",
+          "source": "shared_cooldown"
         }
       }
     },
@@ -72,10 +75,11 @@
   },
   "llm_model_states": {
     "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
-      "source": "live_probe"
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "retry_at_vn": "23:05:55 28/12/2026",
+      "source": "shared_cooldown"
     },
     "gemini:gemini-3.5-flash-lite#s2": {
       "state": "available",
@@ -146,8 +150,8 @@
     "s1": {
       "available": true,
       "state": "available",
-      "slot": "gemini#k1",
-      "key_fp": "525634a0",
+      "slot": "gemini#k2",
+      "key_fp": "691e6efa",
       "dedicated": false,
       "dedicated_configured": false
     },
@@ -163,43 +167,43 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 21:40 28/12/2026",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3, gemini#s2).",
+  "scheduled_retry_at_vn": "",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#s2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k2, gemini#k3, gemini#s2).",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "waiting_llm",
+      "status": "running",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 0,
-      "last_conclusion": "success",
-      "last_run_id": "52285407994",
-      "error_class": "storyboard_short",
-      "error_summary": "Kịch bản bước 3 chưa đạt chuẩn (thiếu từ/trùng đoạn/sai định dạng/giọng kể) — tối đa 2 lần thử từ nháp, không phải lỗi 429",
+      "active_runs": 1,
+      "last_conclusion": "in_progress",
+      "last_run_id": "52326449548",
+      "error_class": "none",
+      "error_summary": "Không có lỗi",
       "ghost_unlocked": false,
-      "auto_retried": true,
+      "auto_retried": false,
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 21:40 28/12/2026",
+      "scheduled_retry_at_vn": "",
       "retries_used": 1,
       "retries_max": 2,
       "retries_exhausted": false,
       "llm_state": "available",
-      "llm_slot": "gemini#k1",
+      "llm_slot": "gemini#k2",
       "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52285407994",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52326449548",
       "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-      "percent": 79,
-      "completed_eps": 10,
+      "percent": 85,
+      "completed_eps": 11,
       "checkpoint_kind": "episodes",
-      "run_id": "52285407994",
+      "run_id": "52326449548",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
       "qa_summary": {
-        "checked_eps": 10,
+        "checked_eps": 11,
         "all_passed": true,
         "per_episode": [
           {
@@ -301,31 +305,39 @@
             "vision_state": "passed",
             "asr_status": "issues",
             "narration_passed": true
+          },
+          {
+            "ep": 11,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
           }
         ],
         "audio_state": "issues",
         "visual_state": "passed",
         "vision_state": "passed",
         "asr_ran": true,
-        "asr_ran_eps": 10,
+        "asr_ran_eps": 11,
         "asr_status": "issues",
         "narration_passed": true,
         "last_error": ""
-      },
-      "scheduled_for_run_id": "52285407994",
-      "scheduled_at_ts": 1798468815.6
+      }
     },
     "s2": {
       "label": "Máy chủ 2 (x64)",
       "workflow": "auto_anime.yml",
-      "status": "running",
+      "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
       "active_runs": 1,
       "last_conclusion": "in_progress",
-      "last_run_id": "52316882283",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
+      "last_run_id": "52330794481",
+      "error_class": "llm_503",
+      "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": true,
@@ -333,22 +345,22 @@
       "earliest_retry_at_vn": "",
       "scheduled_retry_at_vn": "",
       "retries_used": 3,
-      "retries_max": 2,
-      "retries_exhausted": true,
+      "retries_max": 16,
+      "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#s2",
       "llm_dedicated": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52316882283",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52330794481",
       "anime": "Spirit Circle",
-      "percent": 34,
-      "completed_eps": 1,
+      "percent": 46,
+      "completed_eps": 2,
       "checkpoint_kind": "episodes",
-      "run_id": "52316882283",
+      "run_id": "52327643881",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
       "qa_summary": {
-        "checked_eps": 1,
+        "checked_eps": 2,
         "all_passed": true,
         "per_episode": [
           {
@@ -360,14 +372,24 @@
             "vision_state": "passed",
             "asr_status": "passed",
             "narration_passed": true
+          },
+          {
+            "ep": 2,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "issues",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "issues",
+            "narration_passed": true
           }
         ],
-        "audio_state": "passed",
+        "audio_state": "issues",
         "visual_state": "passed",
         "vision_state": "passed",
         "asr_ran": true,
-        "asr_ran_eps": 1,
-        "asr_status": "passed",
+        "asr_ran_eps": 2,
+        "asr_status": "issues",
         "narration_passed": true,
         "last_error": ""
       }
@@ -376,16 +398,16 @@
   "recommendations": [],
   "active_leases": [
     {
-      "lease_id": "s2:52316882283:122",
-      "series_key": "anilist:219548",
-      "anime": "Spirit Circle",
-      "server_id": "s2",
-      "server": "s2",
-      "owner_run_id": "52316882283",
-      "run_id": "52316882283",
+      "lease_id": "s1:52326449548:124",
+      "series_key": "anilist:205896",
+      "anime": "Full Clearing Another World under a Goddess with Zero Believers",
+      "server_id": "s1",
+      "server": "s1",
+      "owner_run_id": "52326449548",
+      "run_id": "52326449548",
       "ep_start": 1,
-      "ep_end": 7,
-      "expires_at": 1798471474.194
+      "ep_end": 12,
+      "expires_at": 1798476529.836
     }
   ],
   "roles": {
@@ -404,7 +426,7 @@
     "audio_asr_qa": {
       "name": "QA giọng đọc & âm thanh độc lập",
       "status": "alert",
-      "asr_ran": true,
+      "asr_ran": false,
       "summary": "Phát hiện lỗi âm thanh / lời đọc",
       "rule": "Kiểm tra im lặng, méo tiếng, mất câu cuối & so ASR thực"
     },
@@ -415,25 +437,9 @@
     }
   },
   "actions_taken": [
-    "Đã tự kích hoạt chạy tiếp 'Full Clearing Another World under a Goddess with Zero Believers' (tập 1–12, chế độ private, resume=true) trên Máy chủ 1 (ARM64) (lần 1/2).",
-    "Đã dọn 4 bản lưu mốc cũ đã bị thay thế (giải phóng 298.5 MB dung lượng cache)."
+    "Đã dọn 10 bản lưu mốc cũ đã bị thay thế (giải phóng 1412.3 MB dung lượng cache)."
   ],
   "audit_log": [
-    {
-      "ts": 1798288800.3,
-      "at": "19:40 26/12/2026",
-      "role": "coordinator",
-      "server": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "run_id": "51948987138",
-      "error_class": "waiting_llm",
-      "root_cause": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
-      "action": "auto_retry_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
     {
       "ts": 1798291675.6,
       "at": "20:28 26/12/2026",
@@ -830,17 +836,6 @@
     "spirit circle": 1
   },
   "retry_ledger": [
-    {
-      "server": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "run_id": "51954418352",
-      "completed_eps": 7,
-      "ts": 1798299312.0,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "22:35 26/12/2026"
-    },
     {
       "server": "s2",
       "anime": "Super Psychic Policeman Chojo",
