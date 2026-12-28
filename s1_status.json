@@ -37,7 +37,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798474960.1,
-  "message": "Đang dựng lại tập 12 sau cắt khung đen (vòng 1/2): 100/113 cảnh.",
+  "message": "Đang dựng lại tập 12 sau cắt khung đen (vòng 1/2): 113/113 cảnh.",
   "started_at": "23:17 28/12/2026",
   "updated_at": "23:35 28/12/2026",
   "logs": [
@@ -79,7 +79,8 @@
     "[23:31:34] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
     "[23:32:54] Đang tự cắt bỏ khung đen nguồn tập 12 (vòng 1/2, cụm 20.2) và dựng lại Full HD 1080p...",
     "[23:32:57] Đang dựng lại tập 12 sau cắt khung đen (vòng 1/2): 1/113 cảnh.",
-    "[23:35:02] Đang dựng lại tập 12 sau cắt khung đen (vòng 1/2): 100/113 cảnh."
+    "[23:35:02] Đang dựng lại tập 12 sau cắt khung đen (vòng 1/2): 100/113 cảnh.",
+    "[23:35:29] Đang dựng lại tập 12 sau cắt khung đen (vòng 1/2): 113/113 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -105,7 +106,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798475702.7,
+  "updated_ts": 1798475729.6,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52334834923:127",
