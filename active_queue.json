@@ -1,39 +1,9 @@
 {
   "schema_version": 2,
-  "version": 1127,
+  "version": 1128,
   "next_fencing_token": 115,
-  "updated_at": "08:39:10 28/12/2026",
-  "leases": [
-    {
-      "lease_id": "s2:52177628295:111",
-      "series_key": "anilist:189123",
-      "anilist_id": 189123,
-      "anime": "Blue Box Season 2",
-      "aliases": [
-        "Blue Box Season 2",
-        "Ao no Hako Season 2",
-        "アオのハコ Season２",
-        "Ao no Hako 2nd Season",
-        "アオのハコ 第2期"
-      ],
-      "alias_keys": [
-        "blue_box::s2p1",
-        "ao_no_hako::s2p1",
-        "untitled::s2p1",
-        "2::s1p1"
-      ],
-      "ep_start": 1,
-      "ep_end": 12,
-      "owner_run_id": "52177628295",
-      "server_id": "s2",
-      "source_mode": "search",
-      "fencing_token": 111,
-      "acquired_at": 1798408951.822,
-      "heartbeat_at": 1798421950.866,
-      "expires_at": 1798424650.866,
-      "updated_at": "08:39:10 28/12/2026"
-    }
-  ],
+  "updated_at": "08:42:59 28/12/2026",
+  "leases": [],
   "alias_registry": {
     "re_zero_starting_life_in_another_world::s4p1": "anilist:189046",
     "re_zero_kara_hajimeru_isekai_seikatsu::s4p1": "anilist:189046",
