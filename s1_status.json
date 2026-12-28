@@ -22,11 +22,11 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 23,
+  "percent": 24,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798417126.3,
-  "message": "Đã khớp hình với lời 4/32 đoạn của Tập 1.",
+  "message": "Đã khớp hình với lời 8/32 đoạn của Tập 1.",
   "started_at": "07:17 28/12/2026",
   "updated_at": "07:24 28/12/2026",
   "logs": [
@@ -43,7 +43,8 @@
     "[07:23:25] Đã đọc 60/70 cụm lời cho Tập 1.",
     "[07:24:15] Đã đọc 70/70 cụm lời cho Tập 1.",
     "[07:24:28] Đang dò chuyển cảnh và chia hình cho 32 đoạn lời.",
-    "[07:24:29] Đã khớp hình với lời 4/32 đoạn của Tập 1."
+    "[07:24:29] Đã khớp hình với lời 4/32 đoạn của Tập 1.",
+    "[07:24:30] Đã khớp hình với lời 8/32 đoạn của Tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -57,7 +58,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798417469.5,
+  "updated_ts": 1798417470.7,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52193643776:113",
