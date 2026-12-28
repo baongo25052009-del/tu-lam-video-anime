@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "downloading",
   "run_id": "52285407994",
   "run_attempt": "1",
   "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 8,
-  "completed_eps": 7,
+  "step": 1,
+  "step_name": "Tìm & tải phim về",
+  "current_ep": 9,
+  "completed_eps": 8,
   "verified_cached_eps": 1,
-  "newly_built_eps": 6,
+  "newly_built_eps": 7,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -30,14 +30,13 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 65,
-  "avg_ep_sec": 1065.1,
-  "eta_sec": 5476,
+  "avg_ep_sec": 1009.1,
+  "eta_sec": 4186,
   "render_started_ts": 1798457449.0,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
+  "message": "Đang tải cuốn chiếu 3 tập (Tập 9–11) — đã có 1 tập từ mốc lưu...",
   "started_at": "18:28 28/12/2026",
-  "updated_at": "20:42 28/12/2026",
+  "updated_at": "20:47 28/12/2026",
   "logs": [
-    "[20:13:09] Đã đọc 48/53 cụm lời cho Tập 7.",
     "[20:13:25] Đã đọc 53/53 cụm lời cho Tập 7.",
     "[20:13:34] Đang dò chuyển cảnh và chia hình cho 24 đoạn lời.",
     "[20:15:46] Gemini đang quá tải (503). Chờ 53 giây rồi thử lại một lần trên cùng model.",
@@ -76,7 +75,8 @@
     "[20:41:11] Đã xuất 52/105 cảnh Full HD 1080p của Tập 8.",
     "[20:41:52] Đã xuất 91/105 cảnh Full HD 1080p của Tập 8.",
     "[20:42:05] Đã xuất 105 cảnh Tập 8. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[20:42:38] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8..."
+    "[20:42:38] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
+    "[20:47:55] Đang tải cuốn chiếu 3 tập (Tập 9–11) — đã có 1 tập từ mốc lưu..."
   ],
   "error": "",
   "error_summary": "",
@@ -93,12 +93,13 @@
     4,
     5,
     6,
-    7
+    7,
+    8
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798465358.7,
+  "updated_ts": 1798465676.0,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52285407994:116",
@@ -113,7 +114,7 @@
     2
   ],
   "qa_summary": {
-    "checked_eps": 7,
+    "checked_eps": 8,
     "all_passed": true,
     "per_episode": [
       {
@@ -185,13 +186,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 8,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "issues",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "issues",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 7,
+    "asr_ran_eps": 8,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
