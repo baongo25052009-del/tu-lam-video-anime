@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798474140.6,
-  "message": "Đang dựng lại tập 3 sau sửa Vision QA (vòng 1/3): 1/119 cảnh.",
+  "message": "Đang dựng lại tập 3 sau sửa Vision QA (vòng 1/3): 25/119 cảnh.",
   "started_at": "23:06 28/12/2026",
-  "updated_at": "23:22 28/12/2026",
+  "updated_at": "23:23 28/12/2026",
   "logs": [
     "[23:06:46] Đã giữ chỗ Spirit Circle (tập 1–7) — chế độ chỉ đăng riêng tư.",
     "[23:06:48] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -61,7 +61,8 @@
     "[23:21:16] Đã xuất 122 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
     "[23:21:56] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
     "[23:22:41] Đang tự sửa khung lỗi Vision QA tập 3 (vòng 1/3, cụm 9.1, 16.2) và dựng lại Full HD 1080p...",
-    "[23:22:46] Đang dựng lại tập 3 sau sửa Vision QA (vòng 1/3): 1/119 cảnh."
+    "[23:22:46] Đang dựng lại tập 3 sau sửa Vision QA (vòng 1/3): 1/119 cảnh.",
+    "[23:23:28] Đang dựng lại tập 3 sau sửa Vision QA (vòng 1/3): 25/119 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -78,7 +79,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798474966.9,
+  "updated_ts": 1798475008.1,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52330794481:126",
