@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52327643881",
   "run_attempt": "1",
   "anime": "Spirit Circle",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 1,
@@ -27,7 +27,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798472338.3,
-  "message": "Đã xuất 123 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
   "started_at": "22:37 28/12/2026",
   "updated_at": "22:45 28/12/2026",
   "logs": [
@@ -55,7 +55,8 @@
     "[22:43:35] Đã xuất 34/123 cảnh Full HD 1080p của Tập 2.",
     "[22:44:15] Đã xuất 72/123 cảnh Full HD 1080p của Tập 2.",
     "[22:44:56] Đã xuất 110/123 cảnh Full HD 1080p của Tập 2.",
-    "[22:45:09] Đã xuất 123 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc."
+    "[22:45:09] Đã xuất 123 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[22:45:38] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2..."
   ],
   "error": "",
   "error_summary": "",
@@ -71,7 +72,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798472709.4,
+  "updated_ts": 1798472738.7,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52327643881:125",
@@ -112,5 +113,21 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 2,
+      "api_calls": 9,
+      "api_successes": 7,
+      "api_failures": 2,
+      "prompt_chars": 34982,
+      "image_count": 11,
+      "image_bytes": 2225300,
+      "response_chars": 5492,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 6,
+        "gemini:gemini-3.5-flash-lite#k2": 1
+      }
+    }
+  ]
 }
