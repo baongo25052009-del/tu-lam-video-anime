@@ -154,20 +154,137 @@ def _gap_dialogue_stats(sub_lines: str, start_sec: float, end_sec: float) -> tup
     return "\n".join(kept), spoken_cnt
 
 
-def _validate_unmarked_op_ed(raw_list: Any, duration: float, sub_lines: str) -> list[tuple[float, float]]:
-    """Accept AI-flagged unmarked OP/ED only when duration/position match real OP/ED and plot dialogue is absent."""
+_OP_ED_POS_RE = re.compile(
+    r"\b(?:op|opening(?:\s+(?:theme|song|credits?|sequence))?|ed|ending(?:\s+(?:theme|song|credits?|sequence))?|credits?|credit\s+roll|title\s+sequence|theme\s+song)\b"
+    r"|nhạc\s+mở\s+đầu|nhạc\s+kết(?:\s+thúc)?|bảng\s+tên|danh\s+đề|chạy\s+chữ",
+    re.IGNORECASE,
+)
+_OP_ED_NEG_RE = re.compile(
+    r"(?:\b(?:not|no|never|isn't|isnt|aren't|arent|non|without|unlike|except|instead\s+of|rather\s+than)\b.{0,28}"
+    r"(?:\b(?:op|opening|ed|ending|credits?|theme\s+song)\b|nhạc\s+mở\s+đầu|nhạc\s+kết|bảng\s+tên|danh\s+đề)"
+    r"|(?:không\s+phải|chẳng\s+phải|chưa\s+phải|ko\s+phải|không\s+thuộc|không\s+tính\s+là|tránh\s+coi\s+là).{0,28}"
+    r"(?:\b(?:op|opening|ed|ending|credits?)\b|nhạc\s+mở\s+đầu|nhạc\s+kết|bảng\s+tên|danh\s+đề))",
+    re.IGNORECASE,
+)
+_OP_ED_NEGATED_PLOT_PHRASE_RE = re.compile(
+    r"(?:\b(?:no|without|zero|lacks?)\s+(?:real\s+|spoken\s+|story\s+|plot\s+|action\s+|fight\s+|battle\s+|dialogue\s+){1,3}"
+    r"|(?:không\s+có|chẳng\s+có|thiếu)\s+(?:lời\s+thoại|thoại|diễn\s+biến|cảnh\s+truyện|hành\s+động|giao\s+chiến|trận\s+đấu))",
+    re.IGNORECASE,
+)
+_OP_ED_PLOT_RE = re.compile(
+    r"\b(?:fight|fighting|battle|combat|clash|chase|action|duel|attack|explosion|sword|climax|story\s+scene|plot|dialogue|conversation|confirmed\s+fight)\b"
+    r"|trận\s+đấu|đánh\s+nhau|giao\s+chiến|chiến\s+đấu|hành\s+động|cao\s+trào|cảnh\s+truyện|diễn\s+biến|rượt\s+đuổi|tấn\s+công|đối\s+đầu|hồi\s+tưởng",
+    re.IGNORECASE,
+)
+_LYRIC_CUE_RE = re.compile(r"[♪♫]|\[\s*(?:music|nhạc|song|op|opening|ed|ending)\s*\]|\(\s*(?:music|nhạc|song)\s*\)", re.IGNORECASE)
+
+
+def _op_ed_reason_ok(reason: str) -> bool:
+    """True only when reason explicitly affirms OP/ED/credits with word boundaries, no negation, and no plot/action cue."""
+    r = " ".join(str(reason or "").split()).strip()
+    if not r:
+        return False
+    if _OP_ED_NEG_RE.search(r):
+        return False
+    r_plot_chk = _OP_ED_NEGATED_PLOT_PHRASE_RE.sub(" ", r)
+    if _OP_ED_PLOT_RE.search(r_plot_chk):
+        return False
+    return bool(_OP_ED_POS_RE.search(r))
+
+
+def _has_op_ed_lyric_cue(gap_subs: str) -> bool:
+    return bool(_LYRIC_CUE_RE.search(str(gap_subs or "")))
+
+
+def _verify_op_ed_frames(router: Any, video_path: Path | None, a: float, b: float, duration: float, cache_dir: Path | None = None) -> tuple[bool, str]:
+    """Visually confirm a suspicious gap's frames are OP/ED credits/theme sequence, never a low-dialogue action scene."""
+    if router is None or video_path is None or not Path(video_path).is_file():
+        return False, "missing_video_or_router"
+    try:
+        from video_profile import extract_video_frame
+    except Exception:
+        return False, "missing_extractor"
+    span = b - a
+    if span < 65.0:
+        return False, "span_too_short"
+    sample_ts = [round(a + min(10.0, span * 0.15), 2), round((a + b) / 2.0, 2), round(b - min(10.0, span * 0.15), 2)]
+    tmp_dir_obj = None
+    try:
+        if cache_dir is not None:
+            out_dir = Path(cache_dir)
+            out_dir.mkdir(parents=True, exist_ok=True)
+        else:
+            tmp_dir_obj = tempfile.TemporaryDirectory(prefix="akame_oped_")
+            out_dir = Path(tmp_dir_obj.name)
+        imgs: list[Path] = []
+        for idx, ts in enumerate(sample_ts):
+            dest = out_dir / f"oped_{int(a)}_{int(b)}_{idx}.jpg"
+            extract_video_frame(
+                Path(video_path), dest, ts,
+                width=480, qscale=6, min_ts=max(0.0, a), max_ts=min(duration, b),
+            )
+            if dest.is_file() and dest.stat().st_size > 1000:
+                imgs.append(dest)
+        if len(imgs) < 2:
+            return False, "insufficient_frames"
+        prompt = (
+            f"Đây là {len(imgs)} ảnh lấy mẫu trong khoảng {a:.0f}s–{b:.0f}s (cần phân biệt OP/ED chạy chữ với cảnh hành động ít lời). "
+            "CHỈ trả is_op_ed=true nếu CẢ khung hình đều rõ ràng là Opening/Ending/nhạc chủ đề/chạy chữ danh đề. "
+            "Nếu có dấu hiệu cảnh truyện, trận đấu, rượt đuổi, đối thoại hoặc không chắc chắn thì trả is_op_ed=false, is_story_action=true. "
+            'Chỉ trả JSON {"is_op_ed":false,"is_story_action":true,"reason":"..."}'
+        )
+        res, _ = router.generate_json(prompt, system=STORY_RULES, images=imgs, high_iq=False)
+        if not isinstance(res, dict):
+            return False, "invalid_response"
+        if res.get("is_op_ed") is True and res.get("is_story_action") is False:
+            rsn = str(res.get("reason") or "").strip()
+            if _op_ed_reason_ok(rsn):
+                return True, rsn[:120]
+        return False, str(res.get("reason") or "not_op_ed")[:120]
+    except LLMUnavailableError:
+        raise
+    except Exception as exc:
+        return False, f"frame_check_failed:{type(exc).__name__}"
+    finally:
+        if tmp_dir_obj is not None:
+            tmp_dir_obj.cleanup()
+
+
+def _validate_unmarked_op_ed(
+    raw_list: Any,
+    duration: float,
+    sub_lines: str,
+    *,
+    allow_bare_intervals: bool = False,
+    require_evidence: bool = True,
+    return_dicts: bool = False,
+) -> list[Any]:
+    """Accept AI-flagged unmarked OP/ED only with clear evidence (no substring/negation bugs, no bare AI lists, no dialogue-only guess)."""
     if not isinstance(raw_list, list):
         return []
     accepted: list[tuple[float, float]] = []
+    accepted_meta: dict[tuple[float, float], str] = {}
     for item in raw_list:
+        rsn = ""
+        vis_ok = False
         if isinstance(item, dict):
             a_raw, b_raw = item.get("start"), item.get("end")
-            reason = str(item.get("reason") or "").lower()
-            if not any(k in reason for k in ("op", "opening", "ed", "ending", "credit", "nhạc", "bảng tên", "title")):
+            rsn = str(item.get("reason") or "").strip()
+            if item.get("visual_verified") is False:
                 continue
-        elif isinstance(item, (list, tuple)) and len(item) >= 2:
+            conf = str(item.get("confidence") or "").strip().lower()
+            if conf in ("low", "uncertain", "weak", "guess"):
+                continue
+            vis_ok = (item.get("visual_verified") is True) or (item.get("verified") is True)
+            if not _op_ed_reason_ok(rsn):
+                # Allow previously saved dict only if explicitly marked verified=True and reason is non-negated/non-plot
+                if not (allow_bare_intervals and item.get("verified") is True and not rsn):
+                    continue
+        elif allow_bare_intervals and isinstance(item, (list, tuple)) and len(item) >= 2:
             a_raw, b_raw = item[0], item[1]
+            vis_ok = True
         else:
+            # Never trust bare [start, end] lists from unverified new AI responses!
             continue
         try:
             a, b = float(a_raw), float(b_raw)
@@ -178,12 +295,24 @@ def _validate_unmarked_op_ed(raw_list: Any, duration: float, sub_lines: str) -> 
         in_ed_zone = (a >= max(0.0, duration - 240.0) and b <= duration + 1.0)
         if not (65.0 <= span <= 105.0 and (in_op_zone or in_ed_zone)):
             continue
-        _, spoken_cnt = _gap_dialogue_stats(sub_lines, a, b)
+        gap_subs, spoken_cnt = _gap_dialogue_stats(sub_lines, a, b)
         if spoken_cnt >= 5:
             # Too much real non-lyric spoken dialogue — refuse to treat as OP/ED!
             continue
-        accepted.append((round(max(0.0, a), 1), round(min(duration, b), 1)))
-    return _merge_intervals(accepted)
+        if require_evidence and not (vis_ok or _has_op_ed_lyric_cue(gap_subs)):
+            # Absence of dialogue alone is NEVER enough to discard a low-dialogue action scene!
+            continue
+        pair = (round(max(0.0, a), 1), round(min(duration, b), 1))
+        accepted.append(pair)
+        accepted_meta[pair] = rsn or ("verified_saved" if allow_bare_intervals else "lyric_cue_verified")
+    merged = _merge_intervals(accepted)
+    if not return_dicts:
+        return merged
+    out_dicts: list[dict[str, Any]] = []
+    for ma, mb in merged:
+        pick_r = next((accepted_meta[p] for p in accepted_meta if p[0] >= ma - 0.1 and p[1] <= mb + 0.1), "verified")
+        out_dicts.append({"start": ma, "end": mb, "verified": True, "reason": pick_r})
+    return out_dicts
 
 
 BANNED_RE = re.compile(
@@ -1282,15 +1411,27 @@ def generate_episode_storyboard(
 
     def _effective_blackouts(sb_obj: dict[str, Any]) -> list[tuple[float, float]]:
         extra = sb_obj.get("detected_unmarked_op_ed") or []
-        extra_t = [(float(a), float(b)) for a, b in extra if isinstance(a, (int, float)) and isinstance(b, (int, float))]
+        extra_t: list[tuple[float, float]] = []
+        for item in extra:
+            if isinstance(item, dict):
+                a, b = item.get("start"), item.get("end")
+            elif isinstance(item, (list, tuple)) and len(item) >= 2:
+                a, b = item[0], item[1]
+            else:
+                continue
+            if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+                extra_t.append((float(a), float(b)))
         return _merge_intervals(list(blackouts) + extra_t)
 
     draft_meta: dict[str, Any] = dict(data.get("_draft_meta") or {}) if isinstance(data.get("_draft_meta"), dict) else {}
     repair_hashes: list[str] = list(draft_meta.get("repair_hashes") or [])
     if data.get("detected_unmarked_op_ed"):
-        verified_extra = _validate_unmarked_op_ed(data["detected_unmarked_op_ed"], dur, sub_lines)
+        verified_extra = _validate_unmarked_op_ed(
+            data["detected_unmarked_op_ed"], dur, sub_lines,
+            allow_bare_intervals=True, require_evidence=False, return_dicts=True,
+        )
         if verified_extra:
-            data["detected_unmarked_op_ed"] = [list(x) for x in verified_extra]
+            data["detected_unmarked_op_ed"] = verified_extra
         else:
             data.pop("detected_unmarked_op_ed", None)
 
@@ -1343,9 +1484,9 @@ def generate_episode_storyboard(
                 else:
                     gap_notes.append(
                         f"- Khoảng {g_lo:.0f}s–{g_hi:.0f}s có {g_cnt} câu thoại thường (kiểm tra ảnh xem có phải OP/ED không lời hay cảnh truyện):\n{g_subs[:400] or '(Không có thoại)'}\n"
-                        "  Nếu thực sự là OP/ED/nhạc mở đầu/bảng tên không có diễn biến truyện, thêm vào JSON: "
+                        "  CHỈ nếu thực sự là OP/ED/nhạc mở đầu/bảng tên không có diễn biến truyện, thêm vào JSON: "
                         f'"ignored_op_ed":[{{"start":{g_lo:.0f},"end":{g_hi:.0f},"reason":"OP/ED credits"}}]. '
-                        "Nếu có hành động/cảnh truyện, BẮT BUỘC bổ sung beat kể đúng sự việc."
+                        "Nếu là cảnh hành động ít lời hoặc có diễn biến truyện, BẮT BUỘC bổ sung beat kể đúng sự việc."
                     )
         gap_block = ("\nKiểm chứng khoảng trống ngoài OP/ED:\n" + "\n".join(gap_notes) + "\n") if gap_notes else ""
         split_hint = (
@@ -1372,16 +1513,39 @@ def generate_episode_storyboard(
         repair_hashes.append(rep_sig)
         raw_fixed, provider = router.generate_json(fix_prompt, system=STORYBOARD_SYSTEM, images=img_sample, high_iq=True)
         candidate = _normalize_storyboard(raw_fixed, require_intro=is_opening_ep)
-        extra_op = _validate_unmarked_op_ed(
-            raw_fixed.get("ignored_op_ed") if isinstance(raw_fixed, dict) else None,
-            dur, sub_lines,
+        raw_ignored = raw_fixed.get("ignored_op_ed") if isinstance(raw_fixed, dict) else None
+        # Stage 1: accept immediately ONLY dicts with explicit word-boundary OP/ED reason + lyric cue (no bare lists, no dialogue-only guess!)
+        extra_op_dicts = _validate_unmarked_op_ed(
+            raw_ignored, dur, sub_lines,
+            allow_bare_intervals=False, require_evidence=True, return_dicts=True,
         )
-        if extra_op:
-            merged_op = _merge_intervals(
-                [(float(a), float(b)) for a, b in (data.get("detected_unmarked_op_ed") or [])] + extra_op
+        # Stage 2: for dicts that passed reason/negation/plot/zone/dialogue checks WITHOUT lyric cues, verify actual video frames first!
+        cand_need_vis = _validate_unmarked_op_ed(
+            raw_ignored, dur, sub_lines,
+            allow_bare_intervals=False, require_evidence=False, return_dicts=True,
+        )
+        confirmed_pairs = {(float(d["start"]), float(d["end"])) for d in extra_op_dicts}
+        for c_item in cand_need_vis:
+            ca, cb = float(c_item["start"]), float(c_item["end"])
+            if any(abs(ca - pa) <= 1.0 and abs(cb - pb) <= 1.0 for pa, pb in confirmed_pairs):
+                continue
+            v_ok, v_rsn = _verify_op_ed_frames(router, video_path, ca, cb, dur, cache_dir=work_dir / "sheets" / "_op_ed_check")
+            if v_ok:
+                extra_op_dicts.append({"start": ca, "end": cb, "verified": True, "visual_verified": True, "reason": v_rsn})
+                confirmed_pairs.add((ca, cb))
+            else:
+                print(f"[SB_OP_ED_KEEP_PLOT ep{ep_num:02d}] Giữ lại {ca:.0f}s–{cb:.0f}s như cảnh truyện (không xác nhận được OP/ED: {v_rsn}).", flush=True)
+        if extra_op_dicts:
+            prev_op = _validate_unmarked_op_ed(
+                data.get("detected_unmarked_op_ed") or [], dur, sub_lines,
+                allow_bare_intervals=True, require_evidence=False, return_dicts=True,
             )
-            candidate["detected_unmarked_op_ed"] = [list(x) for x in merged_op]
-            print(f"[SB_OP_ED_VERIFIED ep{ep_num:02d}] Đã xác minh khoảng OP/ED không đánh dấu: {merged_op}", flush=True)
+            merged_op = _validate_unmarked_op_ed(
+                prev_op + extra_op_dicts, dur, sub_lines,
+                allow_bare_intervals=True, require_evidence=True, return_dicts=True,
+            )
+            candidate["detected_unmarked_op_ed"] = merged_op
+            print(f"[SB_OP_ED_VERIFIED ep{ep_num:02d}] Đã xác minh khoảng OP/ED không đánh dấu: {[(x['start'], x['end']) for x in merged_op]}", flush=True)
         cand_beats = len(candidate.get("beats") or [])
         cand_words = sum(len((b.get("text") or "").split()) for b in (candidate.get("beats") or []))
         if cand_beats >= max(10, cur_beats - 6):
@@ -1396,10 +1560,15 @@ def generate_episode_storyboard(
                 data = candidate
                 _save_best_draft(data)
             else:
-                if extra_op:
-                    data["detected_unmarked_op_ed"] = [list(x) for x in _merge_intervals(
-                        [(float(a), float(b)) for a, b in (data.get("detected_unmarked_op_ed") or [])] + extra_op
-                    )]
+                if extra_op_dicts:
+                    prev_op = _validate_unmarked_op_ed(
+                        data.get("detected_unmarked_op_ed") or [], dur, sub_lines,
+                        allow_bare_intervals=True, require_evidence=False, return_dicts=True,
+                    )
+                    data["detected_unmarked_op_ed"] = _validate_unmarked_op_ed(
+                        prev_op + extra_op_dicts, dur, sub_lines,
+                        allow_bare_intervals=True, require_evidence=True, return_dicts=True,
+                    )
                 _save_best_draft(data)
                 print(
                     f"[SB_REPAIR_SKIP ep{ep_num:02d}] cand={cand_beats} beat/{cand_words} từ/{len(cand_errs)} lỗi "
@@ -1591,14 +1760,28 @@ def _filter_sub_lines_for_clips(sub_lines: str, clips: list[dict[str, Any]], pad
 
 def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | None = None):
     """Repair narration length, normalized duplicates, empty split slices, and voice issues without corrupting shots or losing progress."""
-    beats = data["beats"]
+    beats = data.get("beats") or []
+    if not beats:
+        raise StoryboardDraftError(
+            "Kịch bản rỗng (0 đoạn). Đã giữ bản nháp tốt nhất trước khi dựng.",
+            reason_code="empty_beats",
+            word_count=0,
+            beat_count=0,
+        )
     orig_total = sum(len(str(b.get("text") or "").split()) for b in beats)
     orig_texts = [str(b.get("text") or "").strip() for b in beats]
     orig_dups, _ = _find_duplicate_beat_indices(orig_texts)
     orig_empty = [i for i, t in enumerate(orig_texts) if not t]
     orig_max_w = max((len(t.split()) for t in orig_texts), default=0)
     orig_vf = _voice_flags(data)
-    if orig_total >= 1200 and not orig_dups and not orig_empty and orig_max_w <= 85 and not orig_vf:
+    if (
+        1200 <= orig_total <= 1750
+        and len(beats) >= 14
+        and not orig_dups
+        and not orig_empty
+        and orig_max_w <= 85
+        and not orig_vf
+    ):
         return
 
     # Track best saved draft state without mutating caller's `data` until final validation succeeds!
@@ -1658,13 +1841,32 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
         else ""
     )
     llm_calls = 0
-    prompt = (
-        f"Lời kể chỉ có {orig_total} từ. {split_note}Viết lại theo đúng thứ tự, tổng 1280–1480 từ, trung bình "
-        f"{per_beat} từ mỗi đoạn, tối đa 85 từ mỗi đoạn. BẮT BUỘC mở rộng rõ rệt từng đoạn ngắn bằng hành động, "
-        "cử chỉ, nguyên nhân, phản ứng và hệ quả có thật trong ảnh hoặc thoại của đúng khoảng clips, giữ giọng kể tự nhiên có hồn. "
-        "Không chép lại nguyên văn câu cũ, không lặp ý, không bình phẩm, không bịa ngoài nguồn. "
-        'Mỗi id đúng một lần. Chỉ trả JSON {"edits":[{"id":1,"text":"..."}]}\n'
-        + json.dumps(rows, ensure_ascii=False) + "\n" + sub_lines)
+    if orig_total > 1750:
+        prompt = (
+            f"Lời kể đang quá dài ({orig_total} từ > 1750 từ). {split_note}"
+            f"Hãy rút gọn súc tích về đúng thứ tự, tổng 1280–1480 từ, trung bình {per_beat} từ mỗi đoạn, tối đa 85 từ mỗi đoạn. "
+            "Giữ trọn diễn biến chính, nhân quả, hành động cao trào và lời nói then chốt; chỉ lược bỏ câu thừa/lặp ý. "
+            "Không lặp câu, không bình phẩm, không bịa ngoài nguồn. "
+            'Mỗi id đúng một lần. Chỉ trả JSON {"edits":[{"id":1,"text":"..."}]}\n'
+            + json.dumps(rows, ensure_ascii=False) + "\n" + sub_lines
+        )
+    elif len(beats) < 14 and orig_total >= 1200:
+        prompt = (
+            f"Kịch bản mới chỉ có {len(beats)} đoạn ({orig_total} từ — quá ít đoạn). {split_note}"
+            f"Viết lại gọn mạch theo từng khoảng clips, tổng 1280–1480 từ, trung bình {per_beat} từ mỗi đoạn, tối đa 85 từ mỗi đoạn. "
+            "Giữ trọn cao trào và nhân quả, không lặp ý, không bình phẩm, không bịa ngoài nguồn. "
+            'Mỗi id đúng một lần. Chỉ trả JSON {"edits":[{"id":1,"text":"..."}]}\n'
+            + json.dumps(rows, ensure_ascii=False) + "\n" + sub_lines
+        )
+    else:
+        prompt = (
+            f"Lời kể chỉ có {orig_total} từ. {split_note}Viết lại theo đúng thứ tự, tổng 1280–1480 từ, trung bình "
+            f"{per_beat} từ mỗi đoạn, tối đa 85 từ mỗi đoạn. BẮT BUỘC mở rộng rõ rệt từng đoạn ngắn bằng hành động, "
+            "cử chỉ, nguyên nhân, phản ứng và hệ quả có thật trong ảnh hoặc thoại của đúng khoảng clips, giữ giọng kể tự nhiên có hồn. "
+            "Không chép lại nguyên văn câu cũ, không lặp ý, không bình phẩm, không bịa ngoài nguồn. "
+            'Mỗi id đúng một lần. Chỉ trả JSON {"edits":[{"id":1,"text":"..."}]}\n'
+            + json.dumps(rows, ensure_ascii=False) + "\n" + sub_lines
+        )
     result, _ = router.generate_json(prompt, system=STORY_RULES, images=images, high_iq=True)
     llm_calls += 1
     edits = result.get("edits") if isinstance(result, dict) else None
@@ -1717,7 +1919,7 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
     empty_idxs = [i for i, t in enumerate(texts) if not t]
     uniq_ok = len(dup_idxs) == 0
     v_flags = _voice_flags(dict(data, beats=updated))
-    if 1180 <= new_total <= 1750 and uniq_ok and min_w >= 1 and max_w <= 85 and not v_flags:
+    if len(updated) >= 14 and 1180 <= new_total <= 1750 and uniq_ok and min_w >= 1 and max_w <= 85 and not v_flags:
         data["beats"] = [
             {k: v for k, v in b.items() if k not in ("split_hint_prev", "split_from", "needs_rewrite")}
             for b in updated
@@ -1879,6 +2081,60 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
                     else:
                         print(f"[SB_LEN_CHUNK_SKIP] applied={applied} total={t_total} cur={cur_total} dups={len(t_dups)}", flush=True)
 
+    # Pass C: Condense overlong unique beats in focused 6-beat chunks if total still exceeds 1750 words
+    p_texts_pre_c = [str(b.get("text") or "").strip() for b in patched]
+    p_dups_pre_c, _ = _find_duplicate_beat_indices(p_texts_pre_c)
+    p_empty_pre_c = [i for i, t in enumerate(p_texts_pre_c) if not t]
+    p_vf_pre_c = _voice_flags(dict(data, beats=patched))
+    if (
+        len(patched) >= 14
+        and not p_dups_pre_c
+        and not p_empty_pre_c
+        and not p_vf_pre_c
+        and sum(len(t.split()) for t in p_texts_pre_c) > 1750
+    ):
+        long_idxs = sorted(range(len(patched)), key=lambda idx: len(patched[idx]["text"].split()), reverse=True)
+        for c_start in range(0, min(len(long_idxs), 12), chunk_size):
+            cur_total = sum(len(b["text"].split()) for b in patched)
+            if cur_total <= 1720:
+                break
+            batch_idxs = sorted(long_idxs[c_start:c_start + chunk_size])
+            batch_rows = [dict(id=idx + 1, text=patched[idx]["text"], clips=patched[idx]["clips"]) for idx in batch_idxs]
+            batch_clips = [c for idx in batch_idxs for c in (patched[idx].get("clips") or [])]
+            local_subs = _filter_sub_lines_for_clips(sub_lines, batch_clips)
+            cond_prompt = (
+                f"Toàn tập hiện quá dài ({cur_total} từ > 1750 từ). Hãy rút gọn CHỈ {len(batch_rows)} đoạn sau xuống còn khoảng 50–64 từ/đoạn "
+                "nhưng giữ nguyên toàn bộ diễn biến chính, nhân quả và cao trào (không lược cảnh quan trọng, không lặp ý, không bình phẩm). "
+                'Chỉ trả JSON {"edits":[{"id":...,"text":"..."}]}\n'
+                + json.dumps(batch_rows, ensure_ascii=False) + "\n" + local_subs
+            )
+            c_res, _ = router.generate_json(cond_prompt, system=STORY_RULES, images=images, high_iq=True)
+            llm_calls += 1
+            c_edits = c_res.get("edits") if isinstance(c_res, dict) else None
+            want_ids = {idx + 1 for idx in batch_idxs}
+            if isinstance(c_edits, list):
+                applied = 0
+                trial = list(patched)
+                used_keys = {_norm_narration_key(b["text"]) for i_b, b in enumerate(patched) if i_b not in set(batch_idxs)}
+                for ce in c_edits:
+                    if not isinstance(ce, dict) or not isinstance(ce.get("text"), str):
+                        continue
+                    cid = _strict_edit_id(ce.get("id"))
+                    if cid in want_ids:
+                        nt = _soften_sensitive_vi(" ".join(ce["text"].split()))
+                        nk = _norm_narration_key(nt)
+                        if nt and nk and 1 <= len(nt.split()) <= 85 and not _voice_problem(nt) and nk not in used_keys:
+                            trial[cid - 1] = dict(trial[cid - 1], text=nt)
+                            used_keys.add(nk)
+                            applied += 1
+                t_texts = [b["text"] for b in trial]
+                t_total = sum(len(t.split()) for t in t_texts)
+                t_dups, _ = _find_duplicate_beat_indices(t_texts)
+                if applied > 0 and t_total < cur_total and not t_dups:
+                    patched = trial
+                    _maybe_save_draft(patched)
+                    print(f"[SB_LEN_CONDENSE] Rút gọn -{cur_total - t_total} từ -> {t_total} từ ({applied}/{len(batch_rows)} đoạn).", flush=True)
+
     p_texts = [str(b.get("text") or "").strip() for b in patched]
     p_total = sum(len(t.split()) for t in p_texts)
     p_max_w = max((len(t.split()) for t in p_texts), default=0)
@@ -1886,7 +2142,7 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
     p_empty = [i + 1 for i, t in enumerate(p_texts) if not t]
     p_vf = _voice_flags(dict(data, beats=patched))
     p_uniq_ok = len(p_dups) == 0
-    if 1000 <= p_total <= 1750 and p_uniq_ok and not p_empty and p_max_w <= 85 and not p_vf:
+    if len(patched) >= 14 and 1000 <= p_total <= 1750 and p_uniq_ok and not p_empty and p_max_w <= 85 and not p_vf:
         data["beats"] = [
             {k: v for k, v in b.items() if k not in ("split_hint_prev", "split_from", "needs_rewrite")}
             for b in patched
@@ -1909,6 +2165,8 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
         r_code, r_msg = "too_long", f"Lời kể quá dài ({p_total} > 1750 từ)"
     elif p_vf:
         r_code, r_msg = "voice_flags", f"Lời kể còn {len(p_vf)} đoạn sai giọng kể ({p_total} từ)"
+    elif len(patched) < 14:
+        r_code, r_msg = "too_few_beats", f"Kịch bản quá ít đoạn ({len(patched)} < 14 đoạn, {p_total} từ)"
     else:
         r_code, r_msg = "too_short", f"Lời kể còn ngắn ({p_total} < 1000 từ, {len(patched)} đoạn)"
     raise StoryboardDraftError(

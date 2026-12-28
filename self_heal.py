@@ -117,15 +117,79 @@ def _parse_vn_str(ts_str: str) -> float:
         return _parse_iso(s)
 
 
-def classify_error(raw_err: str) -> dict[str, Any]:
-    """Classify a raw error or status text into a structured diagnostic bucket.
+_NUM_429_RE = re.compile(
+    r"(?:http|status|code|error|lỗi|rpm|rpd)[_\s:=-]*429\b|"
+    r"\b429\b(?!\s*(?:<|<=|>|>=|từ\b|words?\b|đoạn\b|beats?\b|cụm\b|giây\b|s\b|khung\b|frames?\b|px\b|mb\b|gb\b|kb\b))"
+)
+_NUM_503_RE = re.compile(
+    r"(?:http|status|code|error|lỗi)[_\s:=-]*503\b|"
+    r"\b503\b(?!\s*(?:<|<=|>|>=|từ\b|words?\b|đoạn\b|beats?\b|cụm\b|giây\b|s\b|khung\b|frames?\b|px\b|mb\b|gb\b|kb\b))"
+)
+_SB_REASON_LABELS = {
+    "bad_shape": "sai định dạng/ID",
+    "duplicate_beats": "còn đoạn trùng lời",
+    "empty_beats": "còn đoạn rỗng",
+    "too_long": "lời kể quá dài (>1750 từ)",
+    "too_few_beats": "quá ít đoạn",
+    "voice_flags": "còn đoạn sai giọng kể",
+    "too_short": "lời kể còn ngắn (<1000 từ)",
+    "storyboard_invalid": "chưa đạt chuẩn kịch bản",
+}
 
-    CRITICAL: Authentication (401) and permission (403) failures are classified BEFORE 429/503
-    so live auth errors are NEVER hidden behind stale rate-limit notes.
+
+def classify_error(raw_err: str, *, status_data: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Classify a structured status payload or raw error text into a diagnostic bucket.
+
+    CRITICAL:
+    - Structured fields (`error_class`, `llm_state`, `sb_reason_code`) take priority over free text.
+    - Authentication (401) and permission (403) failures precede 429/503.
+    - Step 3 storyboard draft errors precede bare numeric 429/503 checks so '(429 < 1000 từ)' never becomes llm_429.
+    - Step 5 scene matching errors ('chưa xác nhận hình cho cụm') map to scene_match, never storyboard_short.
     """
+    st = status_data if isinstance(status_data, dict) else {}
+    err_cls_st = str(st.get("error_class") or "").strip().lower()
+    llm_st_st = str(st.get("llm_state") or st.get("pause_reason") or "").strip().lower()
+    sb_rc_st = str(st.get("sb_reason_code") or "").strip().lower()
+    st_step = int(st.get("step") or 0) if str(st.get("step") or "").isdigit() else 0
+
+    if err_cls_st in ("storyboard_draft", "storyboard_invalid", "storyboard_short") or llm_st_st == "storyboard_invalid" or sb_rc_st in _SB_REASON_LABELS:
+        lbl = _SB_REASON_LABELS.get(sb_rc_st, "chưa đạt chuẩn kịch bản")
+        return {
+            "code": "storyboard_short",
+            "retryable": True,
+            "reason_code": sb_rc_st or "storyboard_invalid",
+            "summary": f"Kịch bản bước 3 chưa đạt chuẩn ({lbl}) — tối đa 2 lần thử từ nháp, không phải lỗi 429",
+        }
+    if err_cls_st == "scene_match":
+        return {"code": "scene_match", "retryable": False, "summary": "Lỗi khớp cảnh với lời đọc bước 5 (Editorial/Visual QA)"}
+    if err_cls_st == "frame_extract":
+        return {"code": "frame_extract", "retryable": True, "summary": "Lỗi FFmpeg tách khung hình (cuối tập hoặc codec) — tự thử lại có giới hạn từ mốc lưu"}
+    if err_cls_st in ("auth_error", "llm_auth") or llm_st_st == "auth_error":
+        return {"code": "llm_auth", "retryable": False, "summary": "Lỗi xác thực khóa AI (HTTP 401) — cần kiểm tra/cập nhật khóa API, không chờ đến chiều"}
+    if err_cls_st in ("permission_error", "llm_permission") or llm_st_st == "permission_error":
+        return {"code": "llm_permission", "retryable": False, "summary": "Khóa AI không có quyền truy cập (HTTP 403) — kiểm tra quyền API/dự án"}
+    if err_cls_st in ("model_not_found", "llm_404") or llm_st_st == "model_not_found":
+        return {"code": "llm_404", "retryable": False, "summary": "Mô hình AI không tồn tại (HTTP 404)"}
+    if err_cls_st == "upload_uncertain":
+        return {"code": "upload_uncertain", "retryable": False, "summary": "Mất phản hồi lúc đăng YouTube — dừng để đối soát tránh đăng trùng, đã giữ MP4 cứu hộ"}
+    if err_cls_st == "visual_qa":
+        return {"code": "visual_qa", "retryable": False, "summary": "Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi"}
+    if err_cls_st == "audio_qa":
+        return {"code": "audio_qa", "retryable": False, "summary": "Lỗi kiểm tra âm thanh/giọng đọc (Audio QA)"}
+    if err_cls_st == "disk_space":
+        return {"code": "disk_space", "retryable": True, "summary": "Đầy ổ đĩa tạm — Agent tự dọn /tmp và tiếp tục từ mốc lưu"}
+    if err_cls_st == "download_stall":
+        return {"code": "download_stall", "retryable": True, "summary": "Tải nguồn phim bị nghẽn tạm thời — tự thử lại"}
+    if err_cls_st == "source_missing":
+        return {"code": "source_missing", "retryable": False, "summary": "Chưa tìm hoặc tải đủ nguồn phim"}
+    if err_cls_st == "process_killed":
+        return {"code": "process_killed", "retryable": True, "summary": "Tiến trình bị ngắt do RAM — tự tiếp tục từ mốc lưu"}
+    if err_cls_st == "lease_expired":
+        return {"code": "lease_expired", "retryable": True, "summary": "Phiên giữ chỗ hết hạn khi dựng tập dài — tự nối tiếp nếu không trùng máy khác"}
+
     s = redact_public(str(raw_err or ""))
     low = s.lower()
-    low_clean = low.replace("private copyright pre-check", "")
+    low_clean = re.sub(r"không\s+phải\s+lỗi\s+429(?:\s*/\s*mạng(?:\s*/\s*ffmpeg)?)?", "", low.replace("private copyright pre-check", ""))
     if not low.strip():
         return {"code": "none", "retryable": False, "summary": "Không có lỗi"}
     if any(k in low_clean for k in (
@@ -173,14 +237,37 @@ def classify_error(raw_err: str) -> dict[str, Any]:
             "retryable": False,
             "summary": "Phản hồi JSON/ảnh từ AI sai định dạng",
         }
-    if any(k in low_clean for k in ("429", "resource_exhausted", "hết hạn mức", "rate limit", "quota")):
+    # Step 5 scene matching MUST be separated from Step 3 storyboard draft errors!
+    if any(k in low_clean for k in (
+        "chưa xác nhận hình cho cụm", "ghép lời với hình", "thiếu hình khớp",
+        "scene_editor", "góc quay cùng sự kiện",
+    )):
+        return {
+            "code": "scene_match",
+            "retryable": False,
+            "summary": "Lỗi khớp cảnh với lời đọc bước 5 (Editorial/Visual QA)",
+        }
+    # Step 3 storyboard validation errors MUST run BEFORE bare 429/503 numeric checks!
+    if any(k in low_clean for k in (
+        "lời kể còn ngắn", "lời kể quá dài", "storyboard_invalid", "storyboarddrafterror",
+        "trùng lời", "kịch bản lời kể chưa đạt", "kịch bản lời kể sai định dạng",
+        "sai định dạng/id", "kịch bản còn đoạn rỗng", "đoạn rỗng sau tách cảnh",
+        "đoạn sai giọng kể", "quá ít đoạn", "cần sửa kịch bản",
+        "chưa xác minh được phản hồi ai",
+    )) or (st_step == 3 and "đoạn trùng" in low_clean):
+        return {
+            "code": "storyboard_short",
+            "retryable": True,
+            "summary": "Kịch bản bước 3 chưa đạt chuẩn (thiếu từ/trùng đoạn/sai định dạng/giọng kể) — tối đa 2 lần thử từ nháp, không phải lỗi 429",
+        }
+    if _NUM_429_RE.search(low_clean) or any(k in low_clean for k in ("resource_exhausted", "hết hạn mức", "rate limit", "quota")):
         is_rpd = any(k in low_clean for k in ("quota_rpd_429", "rpd", "theo ngày", "per day", "daily"))
         return {
             "code": "llm_429",
             "retryable": True,
             "summary": "Hết hạn mức AI theo ngày (429 RPD)" if is_rpd else "Hết hạn mức AI tạm thời (429)",
         }
-    if any(k in low_clean for k in ("503", "service unavailable", "overloaded", "quá tải", "unavailable", "high demand")):
+    if _NUM_503_RE.search(low_clean) or any(k in low_clean for k in ("service unavailable", "overloaded", "quá tải", "unavailable", "high demand")):
         return {
             "code": "llm_503",
             "retryable": True,
@@ -212,21 +299,6 @@ def classify_error(raw_err: str) -> dict[str, Any]:
             "code": "frame_extract",
             "retryable": True,
             "summary": "Lỗi FFmpeg tách khung hình (cuối tập hoặc codec) — tự thử lại có giới hạn từ mốc lưu",
-        }
-    if any(k in low_clean for k in (
-        "lời kể còn ngắn", "chưa xác nhận hình cho cụm", "chưa xác minh được phản hồi ai",
-        "storyboard_invalid", "storyboarddrafterror", "trùng lời", "kịch bản lời kể chưa đạt",
-    )):
-        return {
-            "code": "storyboard_short",
-            "retryable": True,
-            "summary": "Kịch bản bước 3 chưa đạt chuẩn (thiếu từ/trùng đoạn/khoảng trống) — tối đa 2 lần thử từ nháp, không phải lỗi 429",
-        }
-    if any(k in low_clean for k in ("ghép lời với hình", "thiếu hình khớp", "scene_editor", "góc quay cùng sự kiện")):
-        return {
-            "code": "scene_match",
-            "retryable": False,
-            "summary": "Lỗi khớp cảnh với lời đọc (Editorial/Visual QA)",
         }
     if any(k in low_clean for k in (
         "chưa đạt kiểm tra chất lượng", "không đạt kiểm tra hình ảnh", "khung hình đen",
@@ -772,10 +844,10 @@ def can_auto_retry(
     """
     now = now_ts if now_ts is not None else time.time()
     akey = (anime or "").strip().lower()
-    is_sb = (str(error_code or "").strip().lower() == "storyboard_short")
+    is_sb = (str(error_code or "").strip().lower() in ("storyboard_short", "storyboard_draft", "storyboard_invalid"))
     if is_sb:
         cap_12h = MAX_STORYBOARD_RETRIES_12H
-        cap_24h = MAX_STORYBOARD_RETRIES_12H
+        cap_24h = MAX_PAUSED_ROUNDS_24H
     else:
         cap_12h = MAX_PAUSED_RESUMES_12H if is_paused_resume else MAX_RETRIES_12H
         cap_24h = MAX_PAUSED_ROUNDS_24H if is_paused_resume else MAX_REPAIR_ROUNDS_24H
@@ -790,8 +862,27 @@ def can_auto_retry(
         and str(item.get("anime") or "").strip().lower() == akey
         and (now - float(item.get("ts") or 0.0)) <= 12 * 3600
     ]
-    if len(recent_12h) >= cap_12h:
-        return False, len(recent_12h)
+    if is_sb:
+        sb_incident_12h = [
+            item for item in recent_12h
+            if (
+                str(item.get("error_class") or "").strip().lower() in ("storyboard_short", "storyboard_draft", "storyboard_invalid")
+                or str(item.get("reason") or "").strip().lower() in ("storyboard_short", "storyboard_draft", "storyboard_invalid")
+                or str(item.get("error_fingerprint") or "").startswith("storyboard_short:")
+            )
+            and (
+                current_completed_eps is None
+                or "completed_eps" not in item
+                or int(item.get("completed_eps") or 0) >= int(current_completed_eps)
+            )
+        ]
+        if len(sb_incident_12h) >= cap_12h:
+            return False, len(sb_incident_12h)
+        scoped_12h = sb_incident_12h
+    else:
+        if len(recent_12h) >= cap_12h:
+            return False, len(recent_12h)
+        scoped_12h = recent_12h
     if error_fp and error_fp.startswith("frame_extract:"):
         same_fp_24h = [
             item for item in (ledger or [])
@@ -806,26 +897,26 @@ def can_auto_retry(
             )
         ]
         if same_fp_24h:
-            return False, len(recent_12h)
-    if is_paused_resume and current_completed_eps is not None:
+            return False, len(scoped_12h)
+    if is_paused_resume and not is_sb and current_completed_eps is not None:
         stalled_12h = [
             item for item in recent_12h
             if "completed_eps" in item and int(item.get("completed_eps") or 0) == int(current_completed_eps)
         ]
         if len(stalled_12h) >= MAX_STALLED_RESUMES_12H:
-            return False, len(recent_12h)
+            return False, len(scoped_12h)
     recent_24h_all = [
         item for item in (ledger or [])
         if str(item.get("anime") or "").strip().lower() == akey
         and (now - float(item.get("ts") or 0.0)) <= 24 * 3600
     ]
     if len(recent_24h_all) >= cap_24h:
-        return False, len(recent_12h)
-    if recent_12h and eff_backoff > 0:
-        last_ts = max(float(it.get("ts") or 0.0) for it in recent_12h)
+        return False, len(scoped_12h)
+    if scoped_12h and eff_backoff > 0:
+        last_ts = max(float(it.get("ts") or 0.0) for it in scoped_12h)
         if 0 <= (now - last_ts) < eff_backoff:
-            return False, len(recent_12h)
-    return True, len(recent_12h)
+            return False, len(scoped_12h)
+    return True, len(scoped_12h)
 
 
 def plan_schedule_resume(
@@ -1268,7 +1359,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             srv_state["source_mode"] = str(st_data.get("source_mode") or "search")
             srv_state["publish_mode"] = str(st_data.get("publish_mode") or "")
             raw_err = str(st_data.get("error_detail") or st_data.get("error_summary") or st_data.get("error") or "")
-            diag = classify_error(raw_err)
+            diag = classify_error(raw_err, status_data=st_data)
             err_fp = error_fingerprint(
                 diag["code"],
                 raw_err,
@@ -1277,6 +1368,8 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             )
             srv_state["error_class"] = diag["code"]
             srv_state["error_summary"] = diag["summary"]
+            if diag.get("reason_code"):
+                srv_state["sb_reason_code"] = str(diag["reason_code"])
             if err_fp:
                 srv_state["error_fingerprint"] = err_fp
             qa_sum = st_data.get("qa_summary")
@@ -1540,6 +1633,8 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                                 srv_state["retries_exhausted"] = (used + 1) >= cap_eff
                                 now_label = _vn_str()
                                 srv_state["scheduled_retry_at_vn"] = f"Đã kích hoạt lúc {now_label}"
+                                srv_state["scheduled_for_run_id"] = latest_id
+                                srv_state["scheduled_at_ts"] = round(now_ts, 1)
                                 dispatched_any_vn = srv_state["scheduled_retry_at_vn"]
                                 if run_retry_key:
                                     retried_run_ids.add(run_retry_key)
@@ -1547,6 +1642,8 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                                     "server": sid,
                                     "anime": anime_nm,
                                     "run_id": latest_id,
+                                    "error_class": err_code,
+                                    "failed_ep": int(st_data.get("failed_ep") or st_data.get("current_ep") or 0),
                                     "completed_eps": int(srv_state["completed_eps"] or 0),
                                     "ts": round(now_ts, 1),
                                     "reason": cur_status if is_paused_or_wait else err_code,

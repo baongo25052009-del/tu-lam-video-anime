@@ -3732,6 +3732,150 @@ class TestStoryboardLengthAndDupRecoveryDec28(unittest.TestCase):
         self.assertFalse(ok, "Storyboard errors MUST cap at 2 retries, NOT 16 paused resumes!")
         self.assertEqual(used, 2)
 
+    def test_op_ed_protects_low_dialogue_action_scenes_and_rejects_bare_lists(self):
+        import recap_agent as ra
+
+        quiet_subs = "[210s] Thoại sau đó."
+        # All 3 user-reproduced false positives MUST return []
+        for reason in (
+            "speed battle in city",
+            "not OP, confirmed fight scene",
+            "đây là trận đấu, không phải OP",
+            "opening fight sequence",
+            "OP",  # no lyric cue and no visual verification — absence of dialogue alone is NOT proof!
+        ):
+            self.assertEqual(
+                ra._validate_unmarked_op_ed([{"start": 78, "end": 163, "reason": reason}], 1440.0, quiet_subs),
+                [],
+                f"Must protect action scene for reason={reason!r}",
+            )
+        # Bare list from unverified new AI response MUST be rejected
+        self.assertEqual(ra._validate_unmarked_op_ed([[78, 163]], 1440.0, quiet_subs, allow_bare_intervals=False), [])
+        # Legacy already-verified saved draft list stays backward compatible
+        self.assertEqual(
+            ra._validate_unmarked_op_ed([[78, 163]], 1440.0, quiet_subs, allow_bare_intervals=True, require_evidence=False),
+            [(78.0, 163.0)],
+        )
+        # Explicit visual verification OR lyric cues accepted cleanly when negation/plot checks pass
+        self.assertEqual(
+            ra._validate_unmarked_op_ed(
+                [{"start": 78, "end": 163, "reason": "OP/ED credits", "visual_verified": True}],
+                1440.0, quiet_subs,
+            ),
+            [(78.0, 163.0)],
+        )
+        self.assertEqual(
+            ra._validate_unmarked_op_ed(
+                [{"start": 78, "end": 163, "reason": "OP/ED credits", "visual_verified": False}],
+                1440.0, "[90s] ♪ Opening ♪",
+            ),
+            [],
+        )
+
+    def test_self_heal_structured_classify_and_scene_match_and_wordcount_429(self):
+        import self_heal as sh
+
+        # Structured fields win over generic or empty error_detail
+        for rc in ("bad_shape", "duplicate_beats", "empty_beats", "too_long", "voice_flags", "too_short", "too_few_beats"):
+            d = sh.classify_error(
+                "Chi tiết không rõ",
+                status_data={"llm_state": "storyboard_invalid", "error_class": "storyboard_draft", "sb_reason_code": rc},
+            )
+            self.assertEqual(d["code"], "storyboard_short", rc)
+            self.assertEqual(d.get("reason_code"), rc)
+
+        # Real raw messages that previously fell into 'unknown' or misclassified as 'llm_429' or 'storyboard_short'
+        self.assertEqual(sh.classify_error("Kịch bản lời kể sai định dạng/ID (nhận 2/22)")["code"], "storyboard_short")
+        self.assertEqual(sh.classify_error("Kịch bản còn đoạn rỗng sau tách cảnh ([3], 900 từ)")["code"], "storyboard_short")
+        self.assertEqual(sh.classify_error("Lời kể quá dài (1890 > 1750 từ)")["code"], "storyboard_short")
+        self.assertEqual(sh.classify_error("Lời kể còn 2 đoạn sai giọng kể (1120 từ)")["code"], "storyboard_short")
+        self.assertEqual(sh.classify_error("Lời kể còn ngắn (429 < 1000 từ, 22 đoạn)")["code"], "storyboard_short")
+        self.assertEqual(sh.classify_error("Tạm dừng: không phải lỗi 429/mạng/FFmpeg")["code"], "unknown")
+        self.assertEqual(sh.classify_error("HTTP 429 RESOURCE_EXHAUSTED")["code"], "llm_429")
+        # Step 5 scene match MUST NOT become Step 3 storyboard error
+        self.assertEqual(sh.classify_error("Chưa xác nhận hình cho cụm 2.1")["code"], "scene_match")
+
+    def test_self_heal_storyboard_retry_budget_scoped_by_error_and_progress(self):
+        import self_heal as sh
+
+        now = 1_798_460_600.0
+        # 2 prior 429 pauses on ep 0 MUST NOT block a storyboard fix on ep 1 (completed_eps=1)
+        ledger_429 = [
+            {"server": "s2", "anime": "Spirit Circle", "completed_eps": 0, "ts": now - 1800, "error_class": "llm_429", "reason": "waiting_llm"},
+            {"server": "s2", "anime": "Spirit Circle", "completed_eps": 0, "ts": now - 900, "error_class": "llm_429", "reason": "waiting_llm"},
+        ]
+        ok1, used1 = sh.can_auto_retry(
+            ledger_429, "s2", "Spirit Circle", now_ts=now, min_backoff_sec=0,
+            is_paused_resume=True, current_completed_eps=1, error_code="storyboard_short",
+        )
+        self.assertTrue(ok1)
+        self.assertEqual(used1, 0)
+
+        # 2 storyboard retries on ep 1 (completed_eps=0) MUST cap at 2/2, yet advancing to completed_eps=1 resets for the new episode!
+        ledger_sb = [
+            {"server": "s2", "anime": "Spirit Circle", "completed_eps": 0, "ts": now - 1200, "error_class": "storyboard_short", "reason": "waiting_llm"},
+            {"server": "s2", "anime": "Spirit Circle", "completed_eps": 0, "ts": now - 600, "error_class": "storyboard_short", "reason": "waiting_llm"},
+        ]
+        ok_same, used_same = sh.can_auto_retry(
+            ledger_sb, "s2", "Spirit Circle", now_ts=now, min_backoff_sec=0,
+            is_paused_resume=True, current_completed_eps=0, error_code="storyboard_short",
+        )
+        self.assertFalse(ok_same)
+        self.assertEqual(used_same, 2)
+        ok_next, used_next = sh.can_auto_retry(
+            ledger_sb, "s2", "Spirit Circle", now_ts=now, min_backoff_sec=0,
+            is_paused_resume=True, current_completed_eps=1, error_code="storyboard_short",
+        )
+        self.assertTrue(ok_next)
+        self.assertEqual(used_next, 0)
+
+    def test_ensure_story_length_rejects_overlong_and_empty_and_too_few_beats(self):
+        import recap_agent as ra
+
+        # 0 beats rejects immediately without calling AI
+        mock_zero = unittest.mock.Mock()
+        with self.assertRaises(ra.StoryboardDraftError) as ctx0:
+            ra._ensure_story_length(mock_zero, {"beats": []}, "", [])
+        self.assertEqual(ctx0.exception.reason_code, "empty_beats")
+        mock_zero.generate_json.assert_not_called()
+
+        # >1750 words (24 beats * 79 words = 1896) MUST NOT early-return — must send condense prompt and shrink!
+        over_data = {
+            "beats": [
+                {"id": i + 1, "text": " ".join(f"w{i}_{j}" for j in range(79)) + ".", "clips": [{"start": i * 50 + 5, "end": i * 50 + 45}]}
+                for i in range(24)
+            ]
+        }
+        seen = []
+
+        def fake_condense(prompt, **kwargs):
+            seen.append(prompt)
+            return {"edits": [{"id": i + 1, "text": " ".join(f"c{i}_{j}" for j in range(58)) + "."} for i in range(24)]}, "mock"
+
+        mock_over = unittest.mock.Mock()
+        mock_over.generate_json.side_effect = fake_condense
+        ra._ensure_story_length(mock_over, over_data, "[10s] Thoại.", [])
+        self.assertEqual(len(seen), 1)
+        self.assertIn("quá dài", seen[0])
+        self.assertIn("rút gọn", seen[0])
+        self.assertNotIn("mở rộng", seen[0])
+        new_wc = sum(len(b["text"].split()) for b in over_data["beats"])
+        self.assertTrue(1200 <= new_wc <= 1750, new_wc)
+
+        # Too few unsplittable beats (<14) must reject with too_few_beats even if word count >= 1000
+        tiny_clips_data = {
+            "beats": [
+                {"id": i + 1, "text": " ".join(f"t{i}_{j}" for j in range(84)) + ".", "clips": [{"start": i * 10 + 1, "end": i * 10 + 9}]}
+                for i in range(12)
+            ]
+        }
+        mock_few = unittest.mock.Mock()
+        mock_few.generate_json.return_value = ({"edits": [{"id": i + 1, "text": " ".join(f"k{i}_{j}" for j in range(84)) + "."} for i in range(12)]}, "mock")
+        with self.assertRaises(ra.StoryboardDraftError) as ctx_few:
+            ra._ensure_story_length(mock_few, tiny_clips_data, "[5s] Thoại.", [])
+        self.assertEqual(ctx_few.exception.reason_code, "too_few_beats")
+
+
 
 
 

@@ -1249,13 +1249,27 @@ def exercise_spirit_circle_storyboard_error_dec28(browser, width=390):
                 "error_summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 19:20:36 28/12/2026",
                 "error_detail": "Lời kể còn ngắn (968 từ). Giữ nháp để viết tiếp trước khi dựng.",
                 "retry_at_vn": "19:20:36 28/12/2026",
+                "updated_at": "19:15 28/12/2026",
             })
         if path.endswith("active_queue.json"):
             return reply({"version": 1, "leases": []})
         if path.endswith("heal_status.json"):
             return reply({
+                "health": "healthy",
+                "checked_at": "19:11 28/12/2026",
                 "youtube": {"ok": True}, "llm": {"state": "available"},
-                "servers": {"s2": {"anime": "Spirit Circle", "error_class": "storyboard_short", "retries_used": 1, "retries_max": 2, "retries_exhausted": False}},
+                "servers": {
+                    "s2": {
+                        "anime": "Spirit Circle",
+                        "last_run_id": "52290120618",
+                        "scheduled_for_run_id": "52290120618",
+                        "scheduled_retry_at_vn": "Đã kích hoạt lúc 19:11 28/12/2026",
+                        "error_class": "storyboard_short",
+                        "retries_used": 1,
+                        "retries_max": 2,
+                        "retries_exhausted": False,
+                    }
+                },
             })
         if path.endswith("studio_config.json"):
             return reply({"auto_pick_mode": True, "auto_upload": True, "publish_mode": "golden_hour"})
@@ -1273,14 +1287,20 @@ def exercise_spirit_circle_storyboard_error_dec28(browser, width=390):
     p = ctx.new_page()
     p.on("pageerror", lambda e: errors.append(str(e)))
     p.goto(APP)
-    p.wait_for_function("document.querySelector('#p2StatePill')?.textContent.includes('Cần sửa kịch bản')")
+    p.wait_for_function("document.querySelector('#p2StatePill')?.textContent.includes('Cần sửa kịch bản') && document.querySelector('#p2Facts')?.textContent.includes('Lần tự thử trước')")
     pill_txt = p.inner_text("#p2StatePill")
     sub_txt = p.inner_text("#p2Sub")
+    facts_txt = p.inner_text("#p2Facts")
+    step_txt = p.inner_text("#p2StepNow")
     assert "Cần sửa kịch bản" in pill_txt, pill_txt
     assert "Phản hồi AI chưa hợp lệ" not in pill_txt, pill_txt
     assert "lỗi kịch bản lời kể" in sub_txt and "không phải lỗi 429" in sub_txt, sub_txt
+    assert "Lịch tự chạy: Chưa đặt lịch" in facts_txt, facts_txt
+    assert "Lịch tự chạy: Đã kích hoạt lúc 19:11" not in facts_txt, facts_txt
+    assert "Chưa đặt lịch" in step_txt and "19:11" not in step_txt, step_txt
+    assert "Lần tự thử trước" in facts_txt and "52290120618" in facts_txt, facts_txt
     assert not errors, errors
-    print(f"{width} PASS Dec28 Spirit Circle storyboard_invalid truthfulness (52292274926)")
+    print(f"{width} PASS Dec28 Spirit Circle storyboard_invalid & stale schedule isolation (52292274926 vs 52290120618)")
     ctx.close()
 
 

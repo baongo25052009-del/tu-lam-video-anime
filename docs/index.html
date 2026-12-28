@@ -2873,7 +2873,7 @@
       currentEp, completedEps, readyEps, selStart, selEnd, selectedTotalEps, seriesTotal,
       sourceVerified, foundEps, missingEps, publishMode, updatedAt, etaText,
       checkpointKind, checkpointVerified, draftSaved, showSavedState,
-      earliestRetryVn, scheduledRetryVn, retriesUsed, retriesMax, retriesExhausted,
+      earliestRetryVn, scheduledRetryVn, prevRetryNote, retriesUsed, retriesMax, retriesExhausted,
       phase, verifiedCachedEps,
     }) {
       const parts = [];
@@ -2930,6 +2930,9 @@
         parts.push(`<span>Lịch tự chạy: <strong>${esc(scheduledRetryVn || "Chưa đặt lịch")}</strong></span>`);
       } else if (scheduledRetryVn) {
         parts.push(`<span>Lịch tự chạy: <strong>${esc(scheduledRetryVn)}</strong></span>`);
+      }
+      if (prevRetryNote) {
+        parts.push(`<span style="color:var(--muted)">Lần tự thử trước: <strong>${esc(prevRetryNote)}</strong></span>`);
       }
       if (Number(retriesMax || 0) > 0 && Number(retriesUsed || 0) > 0) {
         parts.push(`<span style="${retriesExhausted ? "color:var(--danger-ink)" : ""}">Tự thử: <strong>${Number(retriesUsed)}/${Number(retriesMax)}${retriesExhausted ? " (đã hết lượt tự thử)" : ""}</strong></span>`);
@@ -3143,10 +3146,29 @@
         const seriesTotal = Number(liveSt.series_total_eps || trackedHit?.total_episodes || 0);
         const compEps = isDone ? readyEps : (typeof liveSt.completed_eps === "number" ? liveSt.completed_eps : (liveSt.done_eps?.length || 0));
         const etaText = _fmtEta(liveSt, focusRun, srv.busy && !isDone && !isErr && !isPaused && !isWaitingLlm);
+        const _parseVnDateTs = (raw) => {
+          const m = String(raw || "").match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+          if (!m) return 0;
+          const iso = `${m[6]}-${String(m[5]).padStart(2, "0")}-${String(m[4]).padStart(2, "0")}T${String(m[1]).padStart(2, "0")}:${m[2]}:${m[3] || "00"}+07:00`;
+          const t = Date.parse(iso);
+          return Number.isFinite(t) ? t : 0;
+        };
         const healSrv = healState.data?.servers?.[n === 1 ? "s1" : "s2"] || null;
-        const sameHealAnime = healSrv && (!healSrv.anime || String(healSrv.anime).toLowerCase() === String(liveSt.anime || "").toLowerCase());
-        const earliestVn = isAuthBlock ? "" : (liveSt.earliest_retry_at_vn || liveSt.retry_at_vn || (sameHealAnime ? healSrv?.earliest_retry_at_vn : "") || "");
-        const schedVn = liveSt.scheduled_retry_at_vn || (sameHealAnime ? healSrv?.scheduled_retry_at_vn : "") || "";
+        const sameHealAnime = Boolean(healSrv && (!healSrv.anime || String(healSrv.anime).toLowerCase() === String(liveSt.anime || "").toLowerCase()));
+        const liveRunId = String(liveSt.run_id || "").trim();
+        const healSchedRunId = String(healSrv?.scheduled_for_run_id || healSrv?.last_run_id || "").trim();
+        const sameHealRun = Boolean(sameHealAnime && liveRunId && healSchedRunId && liveRunId === healSchedRunId);
+        const healSchedRaw = String(healSrv?.scheduled_retry_at_vn || "").trim();
+        const healSchedTs = Number(healSrv?.scheduled_at_ts || 0) * 1000 || _parseVnDateTs(healSchedRaw);
+        const liveUpdTs = Number(liveSt.updated_ts || 0) * 1000 || _parseVnDateTs(liveSt.updated_at || "");
+        const healSchedIsCurrent = Boolean(
+          sameHealRun && healSchedRaw && !(healSchedTs > 0 && liveUpdTs > 0 && healSchedTs < liveUpdTs - 5000)
+        );
+        const earliestVn = isAuthBlock ? "" : (liveSt.earliest_retry_at_vn || liveSt.retry_at_vn || (sameHealRun ? healSrv?.earliest_retry_at_vn : "") || "");
+        const schedVn = liveSt.scheduled_retry_at_vn || (healSchedIsCurrent ? healSchedRaw : "") || "";
+        const prevRetryNote = (isWaitingLlm && !schedVn && sameHealAnime && healSchedRaw && !healSchedIsCurrent)
+          ? `${healSchedRaw}${healSchedRunId ? ` (lượt cũ #${healSchedRunId})` : " (lượt cũ)"}`
+          : "";
 
         $(`p${n}Facts`).innerHTML = buildEpisodeFactsHtml({
           currentEp: isDone || isErr || isPaused || isWaitingLlm || !liveSt.source_verified ? 0 : liveSt.current_ep,
@@ -3168,6 +3190,7 @@
           showSavedState: Boolean(isPaused || isWaitingLlm || isErr),
           earliestRetryVn: isWaitingLlm ? earliestVn : "",
           scheduledRetryVn: isWaitingLlm ? schedVn : "",
+          prevRetryNote,
           retriesUsed: sameHealAnime ? Number(healSrv?.retries_used || 0) : 0,
           retriesMax: sameHealAnime ? Number(healSrv?.retries_max || 0) : 0,
           retriesExhausted: Boolean(sameHealAnime && healSrv?.retries_exhausted),
