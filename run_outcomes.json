@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updated_at": "08:06 28/12/2026",
+  "updated_at": "08:34 28/12/2026",
   "runs": {
+    "52202048123:1": {
+      "run_id": "52202048123",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "Full Clearing Another World under a Goddess with Zero Believers",
+      "publish_mode": "private",
+      "outcome": "error",
+      "summary": "Đã dừng ở bước Cắt ghép dựng video do kết nối quá thời gian chờ.",
+      "done_eps": [
+        1
+      ],
+      "total_eps": 12,
+      "updated_at_vn": "08:34 28/12/2026",
+      "updated_ts": 1798421694.2,
+      "checkpoint_verified": false
+    },
     "52193643776:1": {
       "run_id": "52193643776",
       "run_attempt": "1",
@@ -1622,21 +1638,6 @@
       "total_eps": 5,
       "updated_at_vn": "21:21 23/12/2026",
       "updated_ts": 1798035706.1,
-      "checkpoint_verified": false,
-      "artifact_verified": false
-    },
-    "51342711001:1": {
-      "run_id": "51342711001",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Chitose Is in the Ramune Bottle",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 20:46:49 23/12/2026",
-      "done_eps": [],
-      "total_eps": 5,
-      "updated_at_vn": "20:41 23/12/2026",
-      "updated_ts": 1798033315.8,
       "checkpoint_verified": false,
       "artifact_verified": false
     }
