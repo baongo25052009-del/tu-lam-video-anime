@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52285407994",
   "run_attempt": "1",
   "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 8,
   "completed_eps": 7,
   "verified_cached_eps": 1,
@@ -33,11 +33,10 @@
   "avg_ep_sec": 1065.1,
   "eta_sec": 5476,
   "render_started_ts": 1798457449.0,
-  "message": "Đã xuất 105 cảnh Tập 8. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
   "started_at": "18:28 28/12/2026",
   "updated_at": "20:42 28/12/2026",
   "logs": [
-    "[20:12:29] Đã đọc 36/53 cụm lời cho Tập 7.",
     "[20:13:09] Đã đọc 48/53 cụm lời cho Tập 7.",
     "[20:13:25] Đã đọc 53/53 cụm lời cho Tập 7.",
     "[20:13:34] Đang dò chuyển cảnh và chia hình cho 24 đoạn lời.",
@@ -76,7 +75,8 @@
     "[20:40:30] Đã xuất 31/105 cảnh Full HD 1080p của Tập 8.",
     "[20:41:11] Đã xuất 52/105 cảnh Full HD 1080p của Tập 8.",
     "[20:41:52] Đã xuất 91/105 cảnh Full HD 1080p của Tập 8.",
-    "[20:42:05] Đã xuất 105 cảnh Tập 8. Đang ghép tiếng và đối chiếu hình gốc."
+    "[20:42:05] Đã xuất 105 cảnh Tập 8. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[20:42:38] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8..."
   ],
   "error": "",
   "error_summary": "",
@@ -98,7 +98,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798465325.7,
+  "updated_ts": 1798465358.7,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52285407994:116",
@@ -286,6 +286,20 @@
         "gemini:gemini-3.5-flash-lite#k3": 6,
         "gemini:gemini-3.5-flash-lite#k1": 7,
         "gemini:gemini-3.5-flash-lite#k2": 6
+      }
+    },
+    {
+      "ep": 8,
+      "api_calls": 26,
+      "api_successes": 21,
+      "api_failures": 5,
+      "prompt_chars": 307142,
+      "image_count": 77,
+      "image_bytes": 22131383,
+      "response_chars": 61572,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 11,
+        "gemini:gemini-3.5-flash-lite#k2": 10
       }
     }
   ]
