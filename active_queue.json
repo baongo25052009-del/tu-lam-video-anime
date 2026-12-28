@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 1250,
-  "next_fencing_token": 127,
-  "updated_at": "23:15:45 28/12/2026",
+  "version": 1251,
+  "next_fencing_token": 128,
+  "updated_at": "23:18:00 28/12/2026",
   "leases": [
     {
       "lease_id": "s2:52330794481:126",
@@ -27,6 +27,35 @@
       "heartbeat_at": 1798474487.707,
       "expires_at": 1798477187.707,
       "updated_at": "23:14:47 28/12/2026"
+    },
+    {
+      "lease_id": "s1:52334834923:127",
+      "series_key": "anilist:205896",
+      "anilist_id": 205896,
+      "anime": "Full Clearing Another World under a Goddess with Zero Believers",
+      "aliases": [
+        "Full Clearing Another World under a Goddess with Zero Believers",
+        "Shinja Zero no Megami-sama to Hajimeru Isekai Kouryaku",
+        "信者ゼロの女神サマと始める異世界攻略",
+        "Clear the World Like a Game with the Zero Believer Goddess",
+        "พิชิตต่างโลกกับท่านเทพธิดาผู้ไร้สาวก"
+      ],
+      "alias_keys": [
+        "full_clearing_another_world_under_a_goddess_with_zero_believers::s1p1",
+        "shinja_zero_no_megami_sama_to_hajimeru_isekai_kouryaku::s1p1",
+        "untitled::s1p1",
+        "clear_the_world_like_a_game_with_the_zero_believer_goddess::s1p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 12,
+      "owner_run_id": "52334834923",
+      "server_id": "s1",
+      "source_mode": "search",
+      "fencing_token": 127,
+      "acquired_at": 1798474680.359,
+      "heartbeat_at": 1798474680.359,
+      "expires_at": 1798477380.359,
+      "updated_at": "23:18:00 28/12/2026"
     }
   ],
   "alias_registry": {
@@ -36,7 +65,7 @@
     "re_zero_4::s1p1": "anilist:189046",
     "firefly_wedding::s1p1": "anilist:205909",
     "hotaru_no_yomeiri::s1p1": "anilist:205909",
-    "untitled::s1p1": "anilist:219548",
+    "untitled::s1p1": "anilist:205896",
     "les_noces_des_lucioles::s1p1": "anilist:205909",
     "even_the_student_council_has_its_holes::s1p1": "anilist:191656",
     "seitokai_ni_mo_ana_wa_aru::s1p1": "anilist:191656",
