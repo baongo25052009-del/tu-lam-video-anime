@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "52285407994",
   "run_attempt": "1",
   "anime": "Full Clearing Another World under a Goddess with Zero Believers",
@@ -36,11 +36,10 @@
   "avg_ep_sec": 1009.1,
   "eta_sec": 2168,
   "render_started_ts": 1798457449.0,
-  "message": "Gemini đang quá tải (503). Chờ 42 giây rồi thử lại một lần trên cùng model.",
+  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 11 — đã dựng 10/12 tập. Giờ sớm nhất có thể thử lại: 21:39:55 28/12/2026.",
   "started_at": "18:28 28/12/2026",
-  "updated_at": "21:33 28/12/2026",
+  "updated_at": "21:34 28/12/2026",
   "logs": [
-    "[20:58:53] Đã khớp hình với lời 16/23 đoạn của Tập 9.",
     "[20:59:38] Đã khớp hình với lời 20/23 đoạn của Tập 9.",
     "[21:00:06] Đã khớp hình với lời 23/23 đoạn của Tập 9.",
     "[21:00:16] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 9 (9/12)...",
@@ -79,11 +78,12 @@
     "[21:30:36] Đang đọc lời thoại & chụp khung hình Tập 11 (11/12)...",
     "[21:32:06] AI đang xem cảnh & viết lời kể 5–6 phút Tập 11 (11/12)...",
     "[21:32:29] Gemini đang quá tải (503). Chờ 50 giây rồi thử lại một lần trên cùng model.",
-    "[21:33:55] Gemini đang quá tải (503). Chờ 42 giây rồi thử lại một lần trên cùng model."
+    "[21:33:55] Gemini đang quá tải (503). Chờ 42 giây rồi thử lại một lần trên cùng model.",
+    "[21:34:57] Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 11 — đã dựng 10/12 tập. Giờ sớm nhất có thể thử lại: 21:39:55 28/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 21:39:55 28/12/2026",
+  "error_detail": "Lời kể còn ngắn (939 từ). Giữ nháp để viết tiếp trước khi dựng.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -104,7 +104,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798468435.2,
+  "updated_ts": 1798468497.2,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52285407994:116",
@@ -367,5 +367,18 @@
         "gemini:gemini-3.5-flash-lite#k1": 11
       }
     }
+  ],
+  "pause_reason": "unverified",
+  "llm_state": "unverified",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {},
+  "llm_key_states": {},
+  "retry_at_ts": 1798468795.8,
+  "retry_at_vn": "21:39:55 28/12/2026",
+  "earliest_retry_at_vn": "21:39:55 28/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    11,
+    12
   ]
 }
