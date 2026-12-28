@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "52317457606",
   "run_attempt": "1",
   "anime": "Full Clearing Another World under a Goddess with Zero Believers",
@@ -36,7 +36,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798469230.0,
-  "message": "Đã khớp hình với lời 12/22 đoạn của Tập 11.",
+  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 11 — đã dựng 10/12 tập. Giờ sớm nhất có thể thử lại: 22:00:51 28/12/2026.",
   "started_at": "21:41 28/12/2026",
   "updated_at": "22:00 28/12/2026",
   "logs": [
@@ -68,11 +68,12 @@
     "[21:56:56] Đã khớp hình với lời 4/22 đoạn của Tập 11.",
     "[21:57:40] Đã khớp hình với lời 8/22 đoạn của Tập 11.",
     "[21:58:41] Gemini đang quá tải (503). Chờ 55 giây rồi thử lại một lần trên cùng model.",
-    "[22:00:02] Đã khớp hình với lời 12/22 đoạn của Tập 11."
+    "[22:00:02] Đã khớp hình với lời 12/22 đoạn của Tập 11.",
+    "[22:00:58] Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 11 — đã dựng 10/12 tập. Giờ sớm nhất có thể thử lại: 22:00:51 28/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 22:00:51 28/12/2026",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (overloaded, thử lại sau 22:00:51 28/12/2026):\ngemini:gemini-3.5-flash-lite#k1: đang tạm nghỉ (overloaded_503) đến 22:00:51 28/12/2026\ngemini:gemini-3.5-flash-lite#k2: HTTP 503 (UNAVAILABLE)\ngemini:gemini-3.5-flash-lite#k3: HTTP 503 (UNAVAILABLE)",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -93,7 +94,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798470002.4,
+  "updated_ts": 1798470058.3,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52317457606:123",
@@ -224,5 +225,20 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "pause_reason": "overloaded",
+  "llm_state": "overloaded",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {
+    "overloaded_503": 3
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 1798470051.0,
+  "retry_at_vn": "22:00:51 28/12/2026",
+  "earliest_retry_at_vn": "22:00:51 28/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    11,
+    12
+  ]
 }
