@@ -28,7 +28,7 @@
   "render_started_ts": 1798461472.6,
   "message": "Đã khớp hình với lời 4/22 đoạn của Tập 1.",
   "started_at": "19:36 28/12/2026",
-  "updated_at": "19:45 28/12/2026",
+  "updated_at": "19:47 28/12/2026",
   "logs": [
     "[19:36:28] Đã giữ chỗ Spirit Circle (tập 1–7) — chế độ chỉ đăng riêng tư.",
     "[19:36:30] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -59,7 +59,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798461941.5,
+  "updated_ts": 1798462021.3,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52296135566:119",
@@ -73,5 +73,7 @@
   "restored_draft_eps": [
     1
   ],
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false
 }
