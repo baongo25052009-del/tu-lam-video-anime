@@ -3,8 +3,8 @@
   "health_score": 100,
   "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "19:11 28/12/2026",
-  "checked_ts": 1798459911.0,
+  "checked_at": "19:47 28/12/2026",
+  "checked_ts": 1798462037.0,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -163,7 +163,7 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 19:11 28/12/2026",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 19:47 28/12/2026",
   "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3, gemini#s2).",
   "servers": {
     "s1": {
@@ -183,23 +183,23 @@
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
       "scheduled_retry_at_vn": "",
-      "retries_used": 2,
+      "retries_used": 1,
       "retries_max": 2,
-      "retries_exhausted": true,
+      "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#k1",
       "llm_dedicated": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52285407994",
       "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-      "percent": 40,
-      "completed_eps": 3,
+      "percent": 51,
+      "completed_eps": 5,
       "checkpoint_kind": "episodes",
       "run_id": "52285407994",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
       "qa_summary": {
-        "checked_eps": 3,
+        "checked_eps": 5,
         "all_passed": true,
         "per_episode": [
           {
@@ -231,13 +231,33 @@
             "vision_state": "passed",
             "asr_status": "passed",
             "narration_passed": true
+          },
+          {
+            "ep": 4,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
+          },
+          {
+            "ep": 5,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
           }
         ],
         "audio_state": "passed",
         "visual_state": "passed",
         "vision_state": "passed",
         "asr_ran": true,
-        "asr_ran_eps": 3,
+        "asr_ran_eps": 5,
         "asr_status": "passed",
         "narration_passed": true,
         "last_error": ""
@@ -246,35 +266,37 @@
     "s2": {
       "label": "Máy chủ 2 (x64)",
       "workflow": "auto_anime.yml",
-      "status": "waiting_llm",
+      "status": "error",
       "api_ok": true,
       "api_error": "",
       "active_runs": 0,
-      "last_conclusion": "success",
-      "last_run_id": "52290120618",
-      "error_class": "storyboard_short",
-      "error_summary": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
-      "ghost_unlocked": false,
+      "last_conclusion": "failure",
+      "last_run_id": "52296135566",
+      "error_class": "timeout",
+      "error_summary": "Phiên chạy trước đã ngắt — đã mở khóa sau khi đối chiếu run_id",
+      "ghost_unlocked": true,
       "auto_retried": true,
       "cache_verified": false,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 19:11 28/12/2026",
-      "retries_used": 1,
-      "retries_max": 16,
-      "retries_exhausted": false,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 19:47 28/12/2026",
+      "retries_used": 2,
+      "retries_max": 2,
+      "retries_exhausted": true,
       "llm_state": "available",
       "llm_slot": "gemini#s2",
       "llm_dedicated": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52290120618",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52296135566",
       "anime": "Spirit Circle",
-      "percent": 23,
+      "percent": 26,
       "completed_eps": 0,
-      "checkpoint_kind": "draft_only",
-      "run_id": "52290120618",
+      "checkpoint_kind": "none",
+      "run_id": "52296135566",
       "dismissed_run_id": "",
       "source_mode": "search",
-      "publish_mode": "private"
+      "publish_mode": "private",
+      "scheduled_for_run_id": "52296135566",
+      "scheduled_at_ts": 1798462037.0
     }
   },
   "recommendations": [],
@@ -289,7 +311,7 @@
       "run_id": "52285407994",
       "ep_start": 1,
       "ep_end": 12,
-      "expires_at": 1798462448.317
+      "expires_at": 1798464373.327
     }
   ],
   "roles": {
@@ -319,24 +341,11 @@
     }
   },
   "actions_taken": [
-    "Đã tự kích hoạt chạy tiếp 'Spirit Circle' (tập 1–7, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 1/16)."
+    "Đã mở khóa trạng thái kẹt trên Máy chủ 2 (x64) (Spirit Circle)",
+    "Đã tự kích hoạt chạy tiếp 'Spirit Circle' (tập 1–7, chế độ private, resume=false) trên Máy chủ 2 (x64) (lần 2/2).",
+    "Đã dọn 2 bản lưu mốc cũ đã bị thay thế (giải phóng 0.0 MB dung lượng cache)."
   ],
   "audit_log": [
-    {
-      "ts": 1798264365.8,
-      "at": "12:52 26/12/2026",
-      "role": "coordinator",
-      "server": "s1",
-      "anime": "GNOSIA",
-      "run_id": "51893267484",
-      "error_class": "waiting_llm",
-      "root_cause": "Hết hạn mức AI theo ngày (429 RPD)",
-      "action": "auto_retry_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
     {
       "ts": 1798264652.1,
       "at": "12:57 26/12/2026",
@@ -711,6 +720,38 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798462037.0,
+      "at": "19:47 28/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "Spirit Circle",
+      "run_id": "52296135566",
+      "error_class": "ghost_running",
+      "root_cause": "Run 52296135566 đã kết thúc (failure) nhưng tệp trạng thái vẫn kẹt 'running'.",
+      "action": "ghost_unlock",
+      "regression_note": "Đã đối chiếu run_id & grace period trước khi mở khóa",
+      "rollback_state": {
+        "status": "running",
+        "run_id": "52296135566",
+        "percent": 26
+      }
+    },
+    {
+      "ts": 1798462037.0,
+      "at": "19:47 28/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "Spirit Circle",
+      "run_id": "52296135566",
+      "error_class": "timeout",
+      "root_cause": "Phiên chạy trước đã ngắt — đã mở khóa sau khi đối chiếu run_id",
+      "action": "auto_retry_resume (private, resume=false)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {
@@ -722,24 +763,17 @@
     "full clearing another world under a goddess with zero believers": [
       1798420023.0,
       1798421707.0
+    ],
+    "spirit circle": [
+      1798462026.0
     ]
   },
   "failure_counts_24h": {
     "chitose is in the ramune bottle": 3,
-    "full clearing another world under a goddess with zero believers": 2
+    "full clearing another world under a goddess with zero believers": 2,
+    "spirit circle": 1
   },
   "retry_ledger": [
-    {
-      "server": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "run_id": "51948987138",
-      "completed_eps": 7,
-      "ts": 1798288800.3,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "19:40 26/12/2026"
-    },
     {
       "server": "s2",
       "anime": "Super Psychic Policeman Chojo",
@@ -970,6 +1004,19 @@
       "publish_mode": "private",
       "resume": true,
       "at": "19:11 28/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "Spirit Circle",
+      "run_id": "52296135566",
+      "error_class": "timeout",
+      "failed_ep": 1,
+      "completed_eps": 0,
+      "ts": 1798462037.0,
+      "reason": "timeout",
+      "publish_mode": "private",
+      "resume": false,
+      "at": "19:47 28/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -1025,7 +1072,8 @@
     "s2:52046837416",
     "s2:52111326759",
     "s2:52118214819",
-    "s2:52290120618"
+    "s2:52290120618",
+    "s2:52296135566"
   ],
   "seen_failed_run_ids": [
     "50092966206",
@@ -1051,6 +1099,7 @@
     "52118214819",
     "52140794910",
     "52193643776",
-    "52202048123"
+    "52202048123",
+    "52296135566"
   ]
 }
