@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "07:10 28/12/2026",
+  "updated_at": "07:11 28/12/2026",
   "runs": {
     "52190460435:1": {
       "run_id": "52190460435",
@@ -12,9 +12,10 @@
       "summary": "Tạm chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) · sớm nhất 07:15:57 28/12/2026",
       "done_eps": [],
       "total_eps": 12,
-      "updated_at_vn": "07:10 28/12/2026",
-      "updated_ts": 1798416658.8,
-      "checkpoint_verified": false
+      "updated_at_vn": "07:11 28/12/2026",
+      "updated_ts": 1798416664.2,
+      "checkpoint_verified": false,
+      "artifact_verified": false
     },
     "52173009000:1": {
       "run_id": "52173009000",
