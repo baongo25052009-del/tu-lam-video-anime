@@ -22,7 +22,7 @@
     5
   ],
   "missing_eps": [],
-  "downloaded_eps": 5,
+  "downloaded_eps": 6,
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
@@ -30,11 +30,10 @@
   "avg_ep_sec": 969.4,
   "eta_sec": 6936,
   "render_started_ts": 1798457449.0,
-  "message": "Đang tải cuốn chiếu 3 tập (Tập 6–8) — đã có 1 tập từ mốc lưu...",
+  "message": "Đã tải xong tập 6 (906 MB) — nguồn sẵn sàng 6/12 tập.",
   "started_at": "18:28 28/12/2026",
-  "updated_at": "19:40 28/12/2026",
+  "updated_at": "19:41 28/12/2026",
   "logs": [
-    "[19:10:23] Đã khớp hình với lời 16/20 đoạn của Tập 4.",
     "[19:11:03] Đã khớp hình với lời 20/20 đoạn của Tập 4.",
     "[19:11:13] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 4 (4/12)...",
     "[19:11:16] Đã xuất 1/121 cảnh Full HD 1080p của Tập 4.",
@@ -73,7 +72,8 @@
     "[19:36:14] Đang tự cắt bỏ khung đen nguồn tập 5 (vòng 1/2, cụm 20.2) và dựng lại Full HD 1080p...",
     "[19:36:18] Đang dựng lại tập 5 sau cắt khung đen (vòng 1/2): 1/126 cảnh.",
     "[19:38:56] Đang dựng lại tập 5 sau cắt khung đen (vòng 1/2): 126/126 cảnh.",
-    "[19:40:54] Đang tải cuốn chiếu 3 tập (Tập 6–8) — đã có 1 tập từ mốc lưu..."
+    "[19:40:54] Đang tải cuốn chiếu 3 tập (Tập 6–8) — đã có 1 tập từ mốc lưu...",
+    "[19:41:51] Đã tải xong tập 6 (906 MB) — nguồn sẵn sàng 6/12 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -93,7 +93,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798461654.9,
+  "updated_ts": 1798461711.6,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52285407994:116",
