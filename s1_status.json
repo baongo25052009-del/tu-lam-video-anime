@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798476749.9,
-  "message": "Đang đọc giọng Ngọc Huyền cho Tập 1 (1/10)...",
+  "message": "Đã đọc 12/56 cụm lời cho Tập 1.",
   "started_at": "23:50 28/12/2026",
-  "updated_at": "23:59 28/12/2026",
+  "updated_at": "00:00 29/12/2026",
   "logs": [
     "[23:50:26] Đã giữ chỗ PSYREN (tập 1–10) — chế độ chỉ đăng riêng tư.",
     "[23:50:29] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -45,7 +45,8 @@
     "[23:55:46] Gemini đang quá tải (503). Chờ 44 giây rồi thử lại một lần trên cùng model.",
     "[23:56:36] Gemini đang quá tải (503). Chờ 92 giây rồi thử lại một lần trên cùng model.",
     "[23:58:25] Gemini đang quá tải (503). Chờ 54 giây rồi thử lại một lần trên cùng model.",
-    "[23:59:27] Đang đọc giọng Ngọc Huyền cho Tập 1 (1/10)..."
+    "[23:59:27] Đang đọc giọng Ngọc Huyền cho Tập 1 (1/10)...",
+    "[00:00:26] Đã đọc 12/56 cụm lời cho Tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -59,7 +60,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798477167.5,
+  "updated_ts": 1798477226.8,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52340721013:128",
