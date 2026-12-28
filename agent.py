@@ -1941,6 +1941,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     rep.state["sb_word_count"] = int(getattr(llm_exc, "word_count", 0) or 0)
                     rep.state["sb_beat_count"] = int(getattr(llm_exc, "beat_count", 0) or 0)
                     rep.state["sb_dup_ids"] = list(getattr(llm_exc, "duplicate_ids", []) or [])
+                elif llm_exc.state == "vision_rejected":
+                    rep.state["error_class"] = "visual_qa"
                 wait_label = _ai_wait_label(llm_exc.state)
                 if not is_auth_block and not is_sb_err and {"quota_exhausted", "overloaded"} <= {v.get("state") for v in llm_exc.provider_states.values() if isinstance(v, dict)}:
                     wait_label = "AI chạm hạn mức (429) và quá tải (503)"
@@ -2101,7 +2103,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
                                     orig_sb=sb_cached,
                                     allow_safety_excise=True,
                                 )
-                            except Exception:
+                            except Exception as vr_exc:
+                                print(f"[QA_VISION_REPAIR_ERR ep{actual_ep:02d}] {type(vr_exc).__name__}: {vr_exc}", flush=True)
                                 rep_pids = []
                             if rep_pids:
                                 msg_vr = (
@@ -2124,8 +2127,8 @@ def cmd_auto(args: argparse.Namespace) -> None:
                                     orig_sb=sb_cached, allow_safety_excise=True,
                                 )
                                 _sync_active_draft(actual_ep)
-                            except Exception:
-                                pass
+                            except Exception as vr_exc:
+                                print(f"[QA_VISION_REPAIR_ERR ep{actual_ep:02d}] final: {type(vr_exc).__name__}: {vr_exc}", flush=True)
                         pause_for_ai(LLMUnavailableError(str(exc), state="vision_rejected", retry_after_sec=300))
                         vis_aborted = True
                         break

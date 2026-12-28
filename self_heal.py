@@ -172,7 +172,7 @@ def classify_error(raw_err: str, *, status_data: dict[str, Any] | None = None) -
         return {"code": "llm_404", "retryable": False, "summary": "Mô hình AI không tồn tại (HTTP 404)"}
     if err_cls_st == "upload_uncertain":
         return {"code": "upload_uncertain", "retryable": False, "summary": "Mất phản hồi lúc đăng YouTube — dừng để đối soát tránh đăng trùng, đã giữ MP4 cứu hộ"}
-    if err_cls_st == "visual_qa":
+    if err_cls_st == "visual_qa" or llm_st_st == "vision_rejected":
         return {"code": "visual_qa", "retryable": False, "summary": "Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi"}
     if err_cls_st == "audio_qa":
         return {"code": "audio_qa", "retryable": False, "summary": "Lỗi kiểm tra âm thanh/giọng đọc (Audio QA)"}
@@ -302,7 +302,7 @@ def classify_error(raw_err: str, *, status_data: dict[str, Any] | None = None) -
         }
     if any(k in low_clean for k in (
         "chưa đạt kiểm tra chất lượng", "không đạt kiểm tra hình ảnh", "khung hình đen",
-        "màn hình tối đen", "lệch hình câu", "giải mã toàn tệp",
+        "màn hình tối đen", "màn hình đen", "đen kịt", "vision_rejected", "lệch hình câu", "giải mã toàn tệp",
         "độ phân giải", "luồng phụ đề", "visual_state", "khung hình",
     )):
         return {

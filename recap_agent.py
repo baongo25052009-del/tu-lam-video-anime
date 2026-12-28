@@ -2749,20 +2749,32 @@ def repair_black_frame_beats(
     )
 
 
-def _detect_blacks_in_span(src: Path, lo: float, hi: float, *, d: float = 0.10) -> list[tuple[float, float]]:
+def _detect_blacks_in_span(
+    src: Path,
+    lo: float,
+    hi: float,
+    *,
+    d: float = 0.10,
+    pix_th: float = 0.06,
+    pic_th: float = 0.96,
+) -> list[tuple[float, float]]:
     """Run fast ffmpeg blackdetect on a short source clip slice [lo, hi]."""
     dur = hi - lo
     if dur < max(0.25, d + 0.05):
         return []
-    r_b = subprocess.run(
-        [
-            "ffmpeg", "-nostdin", "-v", "info",
-            "-ss", f"{lo:.3f}", "-t", f"{dur:.3f}", "-i", str(src),
-            "-an", "-sn", "-vf", f"blackdetect=d={d:.2f}:pix_th=0.06:pic_th=0.96",
-            "-f", "null", "-",
-        ],
-        capture_output=True, text=True, check=False, timeout=45,
-    )
+    try:
+        r_b = subprocess.run(
+            [
+                "ffmpeg", "-nostdin", "-v", "info",
+                "-ss", f"{lo:.3f}", "-t", f"{dur:.3f}", "-i", str(src),
+                "-an", "-sn", "-vf", f"blackdetect=d={d:.2f}:pix_th={pix_th:.2f}:pic_th={pic_th:.2f}",
+                "-f", "null", "-",
+            ],
+            capture_output=True, text=True, check=False, timeout=45,
+        )
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        print(f"[QA_BLACKDETECT_WARN] {src.name} {lo:.1f}s..{hi:.1f}s: {type(exc).__name__}", flush=True)
+        return []
     return [
         (max(lo, lo + float(s) - 0.08), min(hi, lo + float(e) + 0.08))
         for s, e, _ in re.findall(r"black_start:([0-9.]+)\s+black_end:([0-9.]+)\s+black_duration:([0-9.]+)", r_b.stderr or "")
@@ -2806,9 +2818,11 @@ def repair_vision_rejected_beats(
     boundaries, and >= 0.74x spoken duration coverage.
     """
     if not isinstance(timed_sb, dict) or not vision_issues:
+        print("[QA_VISION_REPAIR_SKIP] thiếu storyboard hoặc vision_issues rỗng.", flush=True)
         return []
     src = Path(source_video)
     if not src.is_file():
+        print(f"[QA_VISION_REPAIR_SKIP] không tìm thấy video nguồn: {src}", flush=True)
         return []
 
     safety_terms = ("khỏa thân", "tình dục", "gợi dục", "nsfw", "18+", "nhạy cảm")
@@ -2816,14 +2830,16 @@ def repair_vision_rejected_beats(
         "tên phim", "chữ nhật", "chữ hàn", "logo", "credit", "eyecatch",
         "giữa màn hình", "phụ đề", "hardsub", "op/ed",
     )
+    black_terms = ("đen kịt", "màn hình đen", "tối đen", "black", "blank", "tối kịt", "trống không")
     bad_sec_kind: dict[float, str] = {}
-    kind_rank = {"defect": 1, "card": 2, "safety": 3}
+    kind_rank = {"defect": 1, "black": 1, "card": 2, "safety": 3}
     for item in vision_issues:
         if not isinstance(item, dict):
             continue
         reason_low = str(item.get("reason") or "").lower()
         is_safety = any(t in reason_low for t in safety_terms)
         if is_safety and not allow_safety_excise:
+            print("[QA_VISION_REPAIR_SKIP] bỏ qua lỗi safety vì allow_safety_excise=False.", flush=True)
             return []
         is_card = (
             not is_safety
@@ -2832,7 +2848,8 @@ def repair_vision_rejected_beats(
                 or bool(re.search(r"\b(?:op|ed|opening|ending)\b", reason_low))
             )
         )
-        kind = "safety" if is_safety else ("card" if is_card else "defect")
+        is_black = (not is_safety and not is_card and any(t in reason_low for t in black_terms))
+        kind = "safety" if is_safety else ("card" if is_card else ("black" if is_black else "defect"))
         sec_val: float | None = None
         if item.get("sec") is not None:
             try:
@@ -2849,15 +2866,18 @@ def repair_vision_rejected_beats(
                 bad_sec_kind[sec_val] = kind
     bad_secs = sorted(bad_sec_kind.keys())
     if not bad_secs or len(bad_secs) > 10:
+        print(f"[QA_VISION_REPAIR_SKIP] bad_secs không hợp lệ (count={len(bad_secs)}).", flush=True)
         return []
 
     trial_sb = json.loads(json.dumps(timed_sb, ensure_ascii=False))
     beats = trial_sb.get("beats") or []
     if not beats:
+        print("[QA_VISION_REPAIR_SKIP] storyboard không có beat.", flush=True)
         return []
     try:
         plan = _build_shot_plan(trial_sb)
-    except Exception:
+    except Exception as exc:
+        print(f"[QA_VISION_REPAIR_WARN] _build_shot_plan ban đầu lỗi ({type(exc).__name__}: {exc}), dùng mốc audio.", flush=True)
         plan = []
 
     offending_src_ts: dict[int, list[tuple[float, str]]] = {}
@@ -2887,6 +2907,7 @@ def repair_vision_rejected_beats(
                     break
 
     if not offending_src_ts:
+        print(f"[QA_VISION_REPAIR_SKIP] không ánh xạ được mốc lỗi {bad_secs} về beat nào.", flush=True)
         return []
 
     src_dur = float(trial_sb.get("source_duration") or 0.0)
@@ -2917,13 +2938,18 @@ def repair_vision_rejected_beats(
         pid_key = str(beat.get("phrase_id") or bi + 1)
         is_fb = bool(beat.get("flashback"))
         audio_dur = float(beat.get("audio_dur") or 0.0)
-        min_needed = (audio_dur + 0.10) * 0.74
+        min_needed = (audio_dur + 0.10) * 0.74 - 0.005
         has_wide_mark = any(k in ("safety", "card") for _, k in src_marks)
+        has_black_mark = any(k == "black" for _, k in src_marks)
+        blk_pix = 0.08 if has_black_mark else 0.06
+        blk_pic = 0.92 if has_black_mark else 0.96
 
         # Build exact exclusion intervals: for exact_black_only require actual detected black frames so bright neighbors are never cut.
         detected_clip_blacks: list[tuple[float, float]] = []
         for c in clips:
-            detected_clip_blacks.extend(_detect_blacks_in_span(src, float(c["start"]), float(c["end"]), d=0.10))
+            detected_clip_blacks.extend(
+                _detect_blacks_in_span(src, float(c["start"]), float(c["end"]), d=0.10, pix_th=blk_pix, pic_th=blk_pic)
+            )
         prior_excised: list[tuple[float, float]] = []
         if not exact_black_only:
             for pair in list(beat.get("_excised_bad_spans") or []) + list(saved_sidecar_map.get(pid_key) or []):
@@ -2931,15 +2957,14 @@ def repair_vision_rejected_beats(
                     prior_excised.append((float(pair[0]), float(pair[1])))
         if exact_black_only:
             if not detected_clip_blacks:
+                print(f"[QA_VISION_REPAIR_SKIP] cụm {pid_key}: exact_black_only không thấy khung đen nguồn.", flush=True)
                 continue
             bad_spans: list[tuple[float, float]] = list(detected_clip_blacks)
         else:
             mark_spans: list[tuple[float, float]] = []
             for t, kind in src_marks:
-                pad_s = 2.80 if kind in ("safety", "card") else 1.10
+                pad_s = 2.80 if kind in ("safety", "card") else (1.90 if kind == "black" else 1.10)
                 lo_m, hi_m = max(0.0, t - pad_s), t + pad_s
-                # For title cards / OP-ED logos / safety frames inside a <=6.5s clip, excise the ENTIRE offending clip
-                # so Attempt B replaces the whole card/shot instead of leaving 3s of the same Japanese title card behind!
                 if kind in ("safety", "card"):
                     for c in clips:
                         c0, c1 = float(c["start"]), float(c["end"])
@@ -3002,7 +3027,7 @@ def repair_vision_rejected_beats(
             elif bx >= c_hi:
                 next_start = min(next_start, bx - 0.05)
 
-        scan_pad = 26.0 if has_wide_mark else 16.0
+        scan_pad = 26.0 if has_wide_mark else (24.0 if has_black_mark else 16.0)
 
         def _scan_clean_pool(lo_lim: float, hi_lim: float) -> list[tuple[float, float]]:
             cand_base: list[tuple[float, float]] = []
@@ -3027,46 +3052,45 @@ def repair_vision_rejected_beats(
             merged = _subtract_intervals(merged, blackouts, min_len=0.40)
             loc_blk = list(bad_spans)
             for ma, mb in merged:
-                loc_blk.extend(_detect_blacks_in_span(src, ma, mb, d=0.10))
+                loc_blk.extend(_detect_blacks_in_span(src, ma, mb, d=0.10, pix_th=blk_pix, pic_th=blk_pic))
             return _subtract_intervals(merged, loc_blk, min_len=0.40)
 
         clean_pool = _scan_clean_pool(prev_end, next_start)
         borrowed_prev_trim: float | None = None
         borrowed_next_trim: float | None = None
 
-        # Attempt C: If a pure-black transition fills the entire gap [prev_end, next_start], chronologically
-        # borrow excess bright tail/head from immediate neighbor beats while keeping >=0.85x coverage & zero overlap.
+        # Attempt C: Borrow excess bright tail/head from immediate neighbor beats (0.78x keep floor, cap 10s, zero overlap).
         if (not clean_pool or sum(b - a for a, b in clean_pool) < min_needed) and not is_fb:
             eff_lo, eff_hi = prev_end, next_start
             if prev_idx is not None and prev_end == orig_prev_end:
                 pb = beats[prev_idx]
                 p_clips = pb.get("clips") or []
                 p_tot = sum(float(x["end"]) - float(x["start"]) for x in p_clips)
-                p_keep = max((float(pb.get("audio_dur") or 0.0) + 0.10) * 0.85, 1.2)
+                p_keep = max((float(pb.get("audio_dur") or 0.0) + 0.10) * 0.78, 1.0)
                 last_pc = p_clips[-1]
                 last_dur = float(last_pc["end"]) - float(last_pc["start"])
-                borrow_p = max(0.0, min(p_tot - p_keep, last_dur - 0.60, 6.0))
-                if borrow_p >= 0.60:
-                    cand_lo = max(float(last_pc["start"]) + 0.60, float(last_pc["end"]) - borrow_p)
+                borrow_p = max(0.0, min(p_tot - p_keep, last_dur - 0.50, 10.0))
+                if borrow_p >= 0.50:
+                    cand_lo = max(float(last_pc["start"]) + 0.50, float(last_pc["end"]) - borrow_p)
                     for bx, by in blackouts:
                         if by <= c_lo:
                             cand_lo = max(cand_lo, by + 0.05)
-                    if cand_lo < eff_lo - 0.50:
+                    if cand_lo < eff_lo - 0.40:
                         eff_lo = cand_lo
             if next_idx is not None and next_start == orig_next_start:
                 nb = beats[next_idx]
                 n_clips = nb.get("clips") or []
                 n_tot = sum(float(x["end"]) - float(x["start"]) for x in n_clips)
-                n_keep = max((float(nb.get("audio_dur") or 0.0) + 0.10) * 0.85, 1.2)
+                n_keep = max((float(nb.get("audio_dur") or 0.0) + 0.10) * 0.78, 1.0)
                 first_nc = n_clips[0]
                 first_dur = float(first_nc["end"]) - float(first_nc["start"])
-                borrow_n = max(0.0, min(n_tot - n_keep, first_dur - 0.60, 6.0))
-                if borrow_n >= 0.60:
-                    cand_hi = min(float(first_nc["end"]) - 0.60, float(first_nc["start"]) + borrow_n)
+                borrow_n = max(0.0, min(n_tot - n_keep, first_dur - 0.50, 10.0))
+                if borrow_n >= 0.50:
+                    cand_hi = min(float(first_nc["end"]) - 0.50, float(first_nc["start"]) + borrow_n)
                     for bx, by in blackouts:
                         if bx >= c_hi:
                             cand_hi = min(cand_hi, bx - 0.05)
-                    if cand_hi > eff_hi + 0.50:
+                    if cand_hi > eff_hi + 0.40:
                         eff_hi = cand_hi
             if eff_lo < prev_end or eff_hi > next_start:
                 clean_pool = _scan_clean_pool(eff_lo, eff_hi)
@@ -3074,7 +3098,94 @@ def repair_vision_rejected_beats(
                     borrowed_prev_trim = eff_lo if eff_lo < prev_end else None
                     borrowed_next_trim = eff_hi if eff_hi > next_start else None
 
+        # Attempt D: For non-safety black/blank defects when A/B/C all fail, either scan strictly chronological
+        # unused space in [prev_end, next_start] or shift forward into next_idx when next_idx itself has free tail room!
+        if (
+            (not clean_pool or sum(b - a for a, b in clean_pool) < min_needed)
+            and not exact_black_only
+            and has_black_mark
+            and not is_fb
+            and not any(k == "safety" for _, k in src_marks)
+        ):
+            shifted_ok = False
+            if next_idx is not None and next_start == orig_next_start:
+                nb = beats[next_idx]
+                n_clips = nb.get("clips") or []
+                n_keep_min = max((float(nb.get("audio_dur") or 0.0) + 0.10) * 0.78, 1.0)
+                if n_clips:
+                    nn_start = max(src_dur - 1.0, float(n_clips[-1]["end"]) + 30.0) if src_dur > 0 else float(n_clips[-1]["end"]) + 30.0
+                    for nnj in range(next_idx + 1, len(beats)):
+                        nnb = beats[nnj]
+                        if not nnb.get("flashback") and nnb.get("clips"):
+                            nn_start = min(float(c["start"]) for c in nnb["clips"]) - 0.06
+                            break
+                    for bx, by in blackouts:
+                        if bx >= float(n_clips[-1]["end"]):
+                            nn_start = min(nn_start, bx - 0.05)
+                    n_lo = float(n_clips[0]["start"])
+                    n_hi = float(n_clips[-1]["end"])
+                    # Expand beat bi rightwards using unused bright span between n_lo and nn_start while shifting nb right cleanly
+                    win_hi = min(nn_start, n_lo + min_needed + n_keep_min + 12.0)
+                    if win_hi - n_lo >= min_needed + n_keep_min + 0.12:
+                        comb = _subtract_intervals([(n_lo, win_hi)], blackouts + bad_spans, min_len=0.45)
+                        comb_blk: list[tuple[float, float]] = []
+                        for aa, ab in comb[:6]:
+                            comb_blk.extend(_detect_blacks_in_span(src, aa, ab, d=0.10, pix_th=0.08, pic_th=0.92))
+                        comb = _subtract_intervals(comb, comb_blk, min_len=0.45)
+                        # Carve earliest >= min_needed prefix for beat bi, leaving >= n_keep_min strictly after it for nb
+                        bi_pick: list[tuple[float, float]] = []
+                        bi_acc = 0.0
+                        for seg_a, seg_b in comb:
+                            need_left = max(0.0, (min_needed + 0.25) - bi_acc)
+                            take_b = min(seg_b, seg_a + need_left) if (seg_b - seg_a) > need_left + 0.45 else seg_b
+                            bi_pick.append((round(seg_a, 3), round(take_b, 3)))
+                            bi_acc += take_b - seg_a
+                            if bi_acc >= min_needed:
+                                break
+                        if bi_pick and bi_acc >= min_needed:
+                            bi_end = bi_pick[-1][1]
+                            nb_avail = _subtract_intervals(comb, [(0.0, bi_end + 0.06)], min_len=0.45)
+                            nb_acc = sum(b - a for a, b in nb_avail)
+                            if nb_acc >= n_keep_min:
+                                # Trim nb to first sufficient spans
+                                nb_goal = max(n_keep_min + 0.35, float(nb.get("audio_dur") or 0.0) + 0.25)
+                                nb_pick: list[dict[str, Any]] = []
+                                acc_nb = 0.0
+                                for na, nbb in nb_avail:
+                                    use_b = min(nbb, na + max(0.45, nb_goal - acc_nb)) if (nbb - na) > (nb_goal - acc_nb) + 1.5 else nbb
+                                    nb_pick.append({"start": round(na, 3), "end": round(use_b, 3), "focus": round((na + use_b) / 2.0, 3)})
+                                    acc_nb += use_b - na
+                                    if acc_nb >= nb_goal:
+                                        break
+                                if nb_pick and acc_nb >= n_keep_min:
+                                    nb_pick[0]["key_shot"] = True
+                                    nb["clips"] = nb_pick
+                                    clean_pool = bi_pick
+                                    borrowed_prev_trim = None
+                                    borrowed_next_trim = None
+                                    shifted_ok = True
+                                    print(
+                                        f"[QA_VISION_REPAIR_SHIFT] cụm {pid_key}: dịch sang {bi_acc:.2f}s cảnh sáng kế tiếp và dời cụm {nb.get('phrase_id')} ({acc_nb:.2f}s, không chồng lấp).",
+                                        flush=True,
+                                    )
+            if not shifted_ok and next_start > prev_end:
+                alt_pool = _subtract_intervals([(prev_end, next_start)], blackouts + bad_spans, min_len=0.45)
+                alt_blk: list[tuple[float, float]] = []
+                for aa, ab in alt_pool[:6]:
+                    alt_blk.extend(_detect_blacks_in_span(src, aa, ab, d=0.10, pix_th=0.08, pic_th=0.92))
+                alt_pool = _subtract_intervals(alt_pool, alt_blk, min_len=0.45)
+                if alt_pool and sum(b - a for a, b in alt_pool) >= min_needed:
+                    clean_pool = alt_pool
+                    borrowed_prev_trim = None
+                    borrowed_next_trim = None
+
         if not clean_pool or sum(b - a for a, b in clean_pool) < min_needed:
+            avail_cp = sum(b - a for a, b in clean_pool) if clean_pool else 0.0
+            print(
+                f"[QA_VISION_REPAIR_SKIP] cụm {pid_key}: không đủ cảnh sạch thay thế ({avail_cp:.2f}s < {min_needed:.2f}s, "
+                f"prev={prev_end:.2f}, next={next_start:.2f}, blacks={len(detected_clip_blacks)}).",
+                flush=True,
+            )
             continue
 
         # Select clean non-black spans nearest to original beat midpoint until covering goal duration
@@ -3091,7 +3202,6 @@ def repair_vision_rejected_beats(
         longest_i = max(range(len(picked_spans)), key=lambda i: picked_spans[i][1] - picked_spans[i][0])
         repl_clips: list[dict[str, Any]] = []
         for idx_p, (pa, pb) in enumerate(picked_spans):
-            # Trim overly long single span around anchor if way longer than needed
             if len(picked_spans) == 1 and (pb - pa) > goal_dur + 2.0:
                 left_t = max(pa, min(mid_anchor - goal_dur * 0.5, pb - goal_dur))
                 pa, pb = round(left_t, 3), round(min(pb, left_t + goal_dur), 3)
@@ -3100,7 +3210,6 @@ def repair_vision_rejected_beats(
                 piece["key_shot"] = True
             repl_clips.append(piece)
         if repl_clips and sum(float(x["end"]) - float(x["start"]) for x in repl_clips) >= min_needed:
-            # Trim neighbor boundary clips strictly outside picked repl_clips (zero overlap!)
             new_lo = min(float(x["start"]) for x in repl_clips)
             new_hi = max(float(x["end"]) for x in repl_clips)
             if borrowed_prev_trim is not None and prev_idx is not None:
@@ -3125,7 +3234,8 @@ def repair_vision_rejected_beats(
     try:
         pace_sequence(trial_sb)
         _build_shot_plan(trial_sb)
-    except Exception:
+    except Exception as exc:
+        print(f"[QA_VISION_REPAIR_ERR] không dựng lại được shot plan ({type(exc).__name__}: {exc}).", flush=True)
         return []
     timed_sb["beats"] = trial_sb["beats"]
     _save_storyboard(timed_sb_path, timed_sb)

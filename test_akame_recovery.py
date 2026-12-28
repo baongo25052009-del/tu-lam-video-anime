@@ -3970,6 +3970,58 @@ class TestStoryboardLengthAndDupRecoveryDec28(unittest.TestCase):
         self.assertNotIn("kẹp cuối video", str(ctx_s.exception))
         self.assertIn("cùng sự kiện", str(ctx_s.exception))
 
+    def test_vision_repair_shifts_trapped_black_opening_chronologically(self):
+        import recap_agent as ra
+        import self_heal as sh
+        from vendor.recap_builder import _build_shot_plan
+
+        # Exact repro of #52307054938/#52316882283: ep02 00:02 black screen trapping beat 1.1
+        # against 4s blackout & tight beat 1.2 (black covers 4.0..8.8s, bright starts at 8.8..25s!)
+        with tempfile.TemporaryDirectory() as tmp:
+            vid = Path(tmp) / "ep02.mkv"
+            vid.write_bytes(b"vid")
+            timed_path = Path(tmp) / "storyboard_timed.json"
+            timed_sb = {
+                "source_video": str(vid),
+                "source_duration": 1440.0,
+                "audio_duration": 10.2,
+                "blackouts": [[0.0, 4.0]],
+                "beats": [
+                    {
+                        "phrase_id": "1.1", "text": "Cảnh mở màn.", "audio_start": 0.0, "audio_end": 4.2, "audio_dur": 4.2,
+                        "clips": [{"start": 4.1, "end": 8.9, "focus": 6.5, "key_shot": True}],
+                    },
+                    {
+                        "phrase_id": "1.2", "text": "Cảnh tiếp theo.", "audio_start": 4.3, "audio_end": 9.8, "audio_dur": 5.5,
+                        "clips": [{"start": 9.0, "end": 13.6, "focus": 11.3, "key_shot": True}],
+                    },
+                    {
+                        "phrase_id": "1.3", "text": "Cảnh thứ ba.", "audio_start": 9.9, "audio_end": 10.1, "audio_dur": 0.2,
+                        "clips": [{"start": 28.0, "end": 34.0, "focus": 31.0, "key_shot": True}],
+                    },
+                ],
+            }
+            def fake_blacks(_src, lo, hi, **kw):
+                ov_a, ov_b = max(lo, 4.0), min(hi, 8.8)
+                return [(ov_a, ov_b)] if ov_b > ov_a else []
+
+            with unittest.mock.patch.object(ra, "_detect_blacks_in_span", side_effect=fake_blacks):
+                repaired = ra.repair_vision_rejected_beats(
+                    timed_sb, [{"ts": "00:02", "reason": "Màn hình đen kịt"}], vid, timed_path,
+                    allow_safety_excise=True,
+                )
+            self.assertIn("1.1", repaired)
+            b1_end = max(c["end"] for c in timed_sb["beats"][0]["clips"])
+            b2_start = min(c["start"] for c in timed_sb["beats"][1]["clips"])
+            b1_start = min(c["start"] for c in timed_sb["beats"][0]["clips"])
+            self.assertGreaterEqual(b1_start, 8.79, f"Must skip black fade-in 4.0..8.8s: {timed_sb['beats'][0]['clips']}")
+            self.assertLess(b1_end, b2_start, "Beat 1.1 and 1.2 must remain strictly chronological with zero overlap!")
+            plan = _build_shot_plan(timed_sb)
+            self.assertTrue(len(plan) >= 3)
+
+        self.assertEqual(sh.classify_error("Tập 2 không đạt kiểm tra hình ảnh (1 lỗi). 00:02 Màn hình đen kịt")["code"], "visual_qa")
+        self.assertEqual(sh.classify_error("err", status_data={"llm_state": "vision_rejected"})["code"], "visual_qa")
+
 
 
 
