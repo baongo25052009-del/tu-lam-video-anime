@@ -1,6 +1,6 @@
 {
   "status": "running",
-  "phase": "init",
+  "phase": "preflight",
   "run_id": "52290120618",
   "run_attempt": "1",
   "anime": "Spirit Circle",
@@ -24,12 +24,13 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đã giữ chỗ độc quyền: Spirit Circle (tập 1–7).",
+  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
   "started_at": "18:59 28/12/2026",
   "updated_at": "19:01 28/12/2026",
   "logs": [
     "[18:59:36] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
-    "[19:01:53] Đã giữ chỗ độc quyền: Spirit Circle (tập 1–7)."
+    "[19:01:53] Đã giữ chỗ độc quyền: Spirit Circle (tập 1–7).",
+    "[19:01:56] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
   ],
   "error": "",
   "error_summary": "",
@@ -43,5 +44,16 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798459313.9
+  "updated_ts": 1798459316.3,
+  "series_key": "anilist:219548",
+  "anilist_id": 219548,
+  "lease_id": "s2:52290120618:117",
+  "selected_total_eps": 7,
+  "cache_prefix": "akame-ckpt-v2-c2-ad5879e3aca61c17-",
+  "cache_key": "akame-ckpt-v2-c2-ad5879e3aca61c17-e1-7-52290120618",
+  "draft_cache_prefix": "akame-ckpt-v2-draft-c2-ad5879e3aca61c17-",
+  "draft_cache_key": "akame-ckpt-v2-draft-c2-ad5879e3aca61c17-e1-7-52290120618",
+  "legacy_cache_prefix": "akame-c2-1c39856da138-",
+  "legacy_cache_prefix_all": "akame-c2-b9d9e4a82e77-",
+  "restored_draft_eps": []
 }
