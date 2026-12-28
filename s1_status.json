@@ -36,11 +36,10 @@
   "avg_ep_sec": 1009.1,
   "eta_sec": 3177,
   "render_started_ts": 1798457449.0,
-  "message": "Đã xuất 1/132 cảnh Full HD 1080p của Tập 10.",
+  "message": "Đã xuất 32/132 cảnh Full HD 1080p của Tập 10.",
   "started_at": "18:28 28/12/2026",
-  "updated_at": "21:20 28/12/2026",
+  "updated_at": "21:21 28/12/2026",
   "logs": [
-    "[20:52:31] Đã đọc 24/55 cụm lời cho Tập 9.",
     "[20:53:14] Đã đọc 36/55 cụm lời cho Tập 9.",
     "[20:53:49] Đã đọc 48/55 cụm lời cho Tập 9.",
     "[20:54:17] Đã đọc 55/55 cụm lời cho Tập 9.",
@@ -79,7 +78,8 @@
     "[21:20:16] Đã khớp hình với lời 20/21 đoạn của Tập 10.",
     "[21:20:35] Đã khớp hình với lời 21/21 đoạn của Tập 10.",
     "[21:20:47] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 10 (10/12)...",
-    "[21:20:51] Đã xuất 1/132 cảnh Full HD 1080p của Tập 10."
+    "[21:20:51] Đã xuất 1/132 cảnh Full HD 1080p của Tập 10.",
+    "[21:21:31] Đã xuất 32/132 cảnh Full HD 1080p của Tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -103,7 +103,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798467651.6,
+  "updated_ts": 1798467691.7,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52285407994:116",
