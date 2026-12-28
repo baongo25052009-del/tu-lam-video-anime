@@ -36,9 +36,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798472181.1,
-  "message": "Gemini đang quá tải (503). Chờ 52 giây rồi thử lại một lần trên cùng model.",
+  "message": "Đã khớp hình với lời 20/22 đoạn của Tập 11.",
   "started_at": "22:31 28/12/2026",
-  "updated_at": "22:47 28/12/2026",
+  "updated_at": "22:48 28/12/2026",
   "logs": [
     "[22:31:44] Đã giữ chỗ Full Clearing Another World under a Goddess with Zero Believers (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[22:31:48] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -70,7 +70,8 @@
     "[22:44:22] Gemini đang quá tải (503). Chờ 24 giây rồi thử lại một lần trên cùng model.",
     "[22:45:18] Gemini đang quá tải (503). Chờ 4 giây rồi thử lại một lần trên cùng model.",
     "[22:45:25] Gemini đang quá tải (503). Chờ 91 giây rồi thử lại một lần trên cùng model.",
-    "[22:47:10] Gemini đang quá tải (503). Chờ 52 giây rồi thử lại một lần trên cùng model."
+    "[22:47:10] Gemini đang quá tải (503). Chờ 52 giây rồi thử lại một lần trên cùng model.",
+    "[22:48:18] Đã khớp hình với lời 20/22 đoạn của Tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -95,7 +96,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798472830.3,
+  "updated_ts": 1798472898.9,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52326449548:124",
