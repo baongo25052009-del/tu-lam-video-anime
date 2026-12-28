@@ -36,9 +36,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798469230.0,
-  "message": "Đã đọc 48/58 cụm lời cho Tập 11.",
+  "message": "Đã đọc 58/58 cụm lời cho Tập 11.",
   "started_at": "21:41 28/12/2026",
-  "updated_at": "21:53 28/12/2026",
+  "updated_at": "21:54 28/12/2026",
   "logs": [
     "[21:41:50] Đã giữ chỗ Full Clearing Another World under a Goddess with Zero Believers (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[21:41:54] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -62,7 +62,8 @@
     "[21:50:34] Đã đọc 12/58 cụm lời cho Tập 11.",
     "[21:51:31] Đã đọc 24/58 cụm lời cho Tập 11.",
     "[21:52:25] Đã đọc 36/58 cụm lời cho Tập 11.",
-    "[21:53:25] Đã đọc 48/58 cụm lời cho Tập 11."
+    "[21:53:25] Đã đọc 48/58 cụm lời cho Tập 11.",
+    "[21:54:11] Đã đọc 58/58 cụm lời cho Tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -87,7 +88,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798469605.5,
+  "updated_ts": 1798469651.2,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52317457606:123",
