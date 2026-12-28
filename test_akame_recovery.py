@@ -3536,6 +3536,204 @@ class TestFrameExtractAndTailRecoveryDec28(unittest.TestCase):
             self.assertGreaterEqual(c_re["end"] - c_re["start"], (4.0 + 0.10) * 0.74 - 1e-6)
 
 
+class TestStoryboardLengthAndDupRecoveryDec28(unittest.TestCase):
+    """Regressions for Spirit Circle Ep 1 (#52290120618 & #52292274926): uniq=False blocking repair, stale total, 78-163s gap, 16-retry cap."""
+
+    @staticmethod
+    def _make_16_beat_draft(words_per_beat: int = 56) -> dict:
+        beats = []
+        # Leave 78s..163s (85s) gap between beat 1 end (78s) and beat 2 start (163s)
+        for i in range(16):
+            if i == 0:
+                cs, ce = 10.0, 44.0
+                extra = {"is_intro": True}
+            elif i == 1:
+                cs, ce = 44.0, 78.0
+                extra = {"is_intro": True}
+            else:
+                cs = 163.0 + (i - 2) * 85.0
+                ce = cs + 75.0
+                extra = {}
+            txt = " ".join(f"tu_{i}_{j}" for j in range(words_per_beat)) + "."
+            beats.append({"id": i + 1, "text": txt, "clips": [{"start": cs, "end": ce}], **extra})
+        return {"beats": beats}
+
+    def test_split_wide_beats_never_creates_verbatim_duplicates(self):
+        import recap_agent as ra
+
+        # Multi-sentence beat splits cleanly into two distinct halves
+        ms_beats = [
+            {"id": i + 1, "text": f"Mở màn câu thứ nhất của cảnh {i} rất rõ. Sau đó diễn biến thứ hai tại cảnh {i} tiếp nối ngay.", "clips": [{"start": float(i * 60 + 10), "end": float(i * 60 + 55)}]}
+            for i in range(16)
+        ]
+        split_ms = ra._split_wide_beats_layout(ms_beats, target_count=22)
+        self.assertEqual(len(split_ms), 22)
+        non_empty = [b["text"] for b in split_ms if b["text"].strip()]
+        dups, _ = ra._find_duplicate_beat_indices(non_empty)
+        self.assertEqual(dups, [], f"Split must never leave verbatim duplicates: {dups}")
+
+        # Single-sentence beat leaves second text empty + needs_rewrite + split_hint_prev (0 duplicates!)
+        draft = self._make_16_beat_draft(words_per_beat=56)
+        split_ss = ra._split_wide_beats_layout(draft["beats"], target_count=22)
+        self.assertEqual(len(split_ss), 22)
+        non_empty_ss = [b["text"] for b in split_ss if b["text"].strip()]
+        dups_ss, _ = ra._find_duplicate_beat_indices(non_empty_ss)
+        self.assertEqual(dups_ss, [])
+        rew_slices = [b for b in split_ss if not b["text"].strip()]
+        self.assertEqual(len(rew_slices), 6)
+        self.assertTrue(all(b.get("split_hint_prev") and b.get("needs_rewrite") for b in rew_slices))
+
+    def test_filter_sub_lines_respects_disjoint_ranges_and_missing_evidence(self):
+        import recap_agent as ra
+
+        subs = "\n".join([
+            "[20s] Thoại cảnh đầu.",
+            "[400s] Thoại GIỮA KHÔNG THUỘC BATCH!",
+            "[910s] Thoại cảnh cuối.",
+        ])
+        out = ra._filter_sub_lines_for_clips(subs, [{"start": 18.0, "end": 30.0}, {"start": 900.0, "end": 920.0}], pad_sec=10.0)
+        self.assertIn("[20s]", out)
+        self.assertIn("[910s]", out)
+        self.assertNotIn("[400s]", out, "Disjoint clip filtering must NOT bridge across the middle gap!")
+
+        # Missing evidence inside clip range must NOT dump unrelated lines from the episode
+        empty_ev = ra._filter_sub_lines_for_clips(subs, [{"start": 600.0, "end": 620.0}], pad_sec=10.0)
+        self.assertNotIn("[400s]", empty_ev)
+        self.assertNotIn("[20s]", empty_ev)
+        self.assertIn("Không có thoại gốc", empty_ev)
+
+    def test_spirit_circle_dup_after_split_repairs_targeted_chunks_and_reports_accurate_total(self):
+        import recap_agent as ra
+
+        # Repro #52290120618 / #52292274926: 16 beats (~896 words) -> split to 22 beats; Call 1 returns <1000 words with 2 normalized dups!
+        data = self._make_16_beat_draft(words_per_beat=56)  # 896 words
+        subs = "\n".join(f"[{int(i * 65 + 10)}s] Lời thoại mẫu số {i}." for i in range(22))
+
+        dup_base = " ".join(f"lap_{j}" for j in range(60))
+        first_edits = []
+        for i in range(22):
+            if i in (3, 4):
+                # Normalized duplicate (different punctuation/casing/whitespace!); 60w keeps beat 4 above short threshold
+                txt = (dup_base + ".") if i == 3 else (dup_base.upper() + "!!")
+            else:
+                txt = " ".join(f"b{i}_{j}" for j in range(40)) + "."
+            first_edits.append({"id": i + 1, "text": txt})
+
+        # Pass A fixes ONLY beat 5 (the duplicate of beat 4, keeping beat 4 untouched!)
+        seen_prompts = []
+
+        def fake_gen(prompt, **kwargs):
+            seen_prompts.append(prompt)
+            if len(seen_prompts) == 1:
+                return {"edits": first_edits}, "mock"
+            if len(seen_prompts) == 2:
+                # Pass A dup-fix chunk
+                self.assertIn("TRÙNG với đoạn 4", prompt)
+                return {"edits": [{"id": 5, "text": " ".join(f"fix5_{j}" for j in range(62)) + "."}]}, "mock"
+            if len(seen_prompts) == 3:
+                # Pass B short expansion chunk (6 shortest beats)
+                return {"edits": [{"id": i, "text": " ".join(f"exp_{i}_{j}" for j in range(68)) + "."} for i in range(1, 23)]}, "mock"
+            return {"edits": []}, "mock"
+
+        mock_r = unittest.mock.Mock()
+        mock_r.generate_json.side_effect = fake_gen
+        with tempfile.TemporaryDirectory() as tmp:
+            dp = Path(tmp) / "storyboard_draft.json"
+            ra._ensure_story_length(mock_r, data, subs, [], draft_path=dp)
+            self.assertEqual(len(data["beats"]), 22)
+            total_now = sum(len(b["text"].split()) for b in data["beats"])
+            self.assertGreaterEqual(total_now, 1000)
+            dups_after, _ = ra._find_duplicate_beat_indices([b["text"] for b in data["beats"]])
+            self.assertEqual(dups_after, [])
+            # Verify beat 4 (original good copy) was preserved untouched through both Pass A and Pass B!
+            self.assertTrue(data["beats"][3]["text"].startswith("lap_0"))
+            self.assertTrue(dp.is_file())
+
+        # Unrecoverable duplicate draft must log ACTUAL new_total (NOT stale pre-call total) & raise StoryboardDraftError!
+        data_bad = self._make_16_beat_draft(words_per_beat=56)  # 896 words
+        still_dup = [{"id": i + 1, "text": (dup_base + ".") if i in (3, 4) else " ".join(f"u{i}_{j}" for j in range(40)) + "."} for i in range(22)]
+        mock_bad = unittest.mock.Mock()
+        mock_bad.generate_json.side_effect = [({"edits": still_dup}, "mock"), ({"edits": [{"id": 5, "text": dup_base.upper() + "!"}]}, "mock")]
+        with self.assertRaises(ra.StoryboardDraftError) as ctx:
+            ra._ensure_story_length(mock_bad, data_bad, subs, [])
+        self.assertEqual(ctx.exception.state, "storyboard_invalid")
+        self.assertEqual(ctx.exception.reason_code, "duplicate_beats")
+        self.assertEqual(ctx.exception.word_count, sum(len(e["text"].split()) for e in still_dup))
+        self.assertNotEqual(ctx.exception.word_count, 896)
+        self.assertEqual(ctx.exception.duplicate_ids, [5])
+
+    def test_normalize_bad_ids_and_mid_repair_api_interruption_saves_draft(self):
+        import recap_agent as ra
+
+        raw = {"beats": [
+            {"id": 99, "text": "Cảnh một hợp lệ", "clips": [{"start": 10.0, "end": 30.0}, {"start": 10.0, "end": 30.0}, {"start": 50.0, "end": 40.0}]},
+            {"id": 99, "text": "   ", "clips": [{"start": 30.0, "end": 50.0}]},
+            {"id": 2, "text": "Cảnh hai hợp lệ", "clips": [{"start": 30.0, "end": 55.0}]},
+        ]}
+        norm = ra._normalize_storyboard(raw, require_intro=True)
+        self.assertEqual([b["id"] for b in norm["beats"]], [1, 2])
+        self.assertEqual(len(norm["beats"][0]["clips"]), 1)
+
+        # Bad/missing/extra IDs raise StoryboardDraftError with exact diagnostics
+        data_id = self._make_16_beat_draft(words_per_beat=56)
+        mock_id = unittest.mock.Mock()
+        mock_id.generate_json.return_value = ({"edits": [{"id": 1, "text": "a."}, {"id": 99, "text": "b."}]}, "mock")
+        with self.assertRaises(ra.StoryboardDraftError) as ctx_id:
+            ra._ensure_story_length(mock_id, data_id, "thoại", [])
+        self.assertEqual(ctx_id.exception.reason_code, "bad_shape")
+        self.assertIn(2, ctx_id.exception.missing_ids)
+        self.assertIn(99, ctx_id.exception.extra_ids)
+
+        # Mid-repair 429 API outage preserves improved chunk draft and propagates real 429 (NOT StoryboardDraftError!)
+        data_mid = {"beats": [{"id": i + 1, "text": " ".join(f"s{i}_{j}" for j in range(36)) + ".", "clips": [{"start": i * 50 + 10, "end": i * 50 + 45}]} for i in range(20)]}
+        first_unique = [{"id": i + 1, "text": " ".join(f"g{i}_{j}" for j in range(42)) + "."} for i in range(20)]  # 840 > 720 words
+        mock_mid = unittest.mock.Mock()
+        mock_mid.generate_json.side_effect = [
+            ({"edits": first_unique}, "mock"),
+            ra.LLMUnavailableError("HTTP 429 quota", state="quota_exhausted", retry_after_sec=60),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            dp = Path(tmp) / "storyboard_draft.json"
+            with self.assertRaises(ra.LLMUnavailableError) as ctx_api:
+                ra._ensure_story_length(mock_mid, data_mid, "thoại", [], draft_path=dp)
+            self.assertNotIsInstance(ctx_api.exception, ra.StoryboardDraftError)
+            self.assertEqual(ctx_api.exception.state, "quota_exhausted")
+            saved = json.loads(dp.read_text(encoding="utf-8"))
+            self.assertEqual(sum(len(b["text"].split()) for b in saved["beats"]), 840)
+
+    def test_unmarked_op_ed_gap_check_and_draft_repair_dedupe_and_self_heal_cap(self):
+        import recap_agent as ra
+        import self_heal as sh
+
+        # 78s..163s (85s): OP with lyrics/no plot dialogue accepted; span with >=5 real spoken cues REJECTED!
+        op_subs = "[85s] ♪ Opening theme song ♪\n[120s] ♪ Running in the sky ♪"
+        self.assertEqual(ra._validate_unmarked_op_ed([{"start": 78, "end": 163, "reason": "OP opening song"}], 1440.0, op_subs), [(78.0, 163.0)])
+        plot_subs = "\n".join(f"[{80 + i * 12}s] Này cậu kia dừng lại mau đi!" for i in range(6))
+        self.assertEqual(ra._validate_unmarked_op_ed([{"start": 78, "end": 163, "reason": "OP opening song"}], 1440.0, plot_subs), [])
+
+        # Humanize & self_heal separate storyboard validation errors from 429/network/FFmpeg and cap retries at 2 (NOT 16!)
+        err_txt = "StoryboardDraftError: Kịch bản còn 2 đoạn trùng lời (đoạn [5, 12], 968 từ)."
+        msg_vi = ra.humanize_error_vi(err_txt, "Viết lời kể")
+        self.assertIn("kịch bản lời kể", msg_vi)
+        self.assertIn("không phải lỗi 429", msg_vi)
+        diag = sh.classify_error(err_txt)
+        self.assertEqual(diag["code"], "storyboard_short")
+        self.assertIn("2 lần", diag["summary"])
+
+        now = 1_798_460_600.0
+        ledger = [
+            {"server": "s2", "anime": "Spirit Circle", "completed_eps": 0, "ts": now - 1200, "reason": "storyboard_short"},
+            {"server": "s2", "anime": "Spirit Circle", "completed_eps": 0, "ts": now - 600, "reason": "storyboard_short"},
+        ]
+        ok, used = sh.can_auto_retry(
+            ledger, "s2", "Spirit Circle", now_ts=now, min_backoff_sec=0,
+            is_paused_resume=True, current_completed_eps=0, error_code="storyboard_short",
+        )
+        self.assertFalse(ok, "Storyboard errors MUST cap at 2 retries, NOT 16 paused resumes!")
+        self.assertEqual(used, 2)
+
+
+
 
 
 

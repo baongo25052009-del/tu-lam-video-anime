@@ -57,6 +57,7 @@ RETRYABLE_CLASSES = {
     "frame_extract", "storyboard_short", "download_stall", "disk_space", "process_killed",
 }
 MAX_RETRIES_12H = 2
+MAX_STORYBOARD_RETRIES_12H = 2
 MAX_PAUSED_RESUMES_12H = 16
 MAX_STALLED_RESUMES_12H = 4
 MAX_REPAIR_ROUNDS_24H = 5
@@ -212,11 +213,14 @@ def classify_error(raw_err: str) -> dict[str, Any]:
             "retryable": True,
             "summary": "Lỗi FFmpeg tách khung hình (cuối tập hoặc codec) — tự thử lại có giới hạn từ mốc lưu",
         }
-    if any(k in low_clean for k in ("lời kể còn ngắn", "chưa xác nhận hình cho cụm", "chưa xác minh được phản hồi ai")):
+    if any(k in low_clean for k in (
+        "lời kể còn ngắn", "chưa xác nhận hình cho cụm", "chưa xác minh được phản hồi ai",
+        "storyboard_invalid", "storyboarddrafterror", "trùng lời", "kịch bản lời kể chưa đạt",
+    )):
         return {
             "code": "storyboard_short",
             "retryable": True,
-            "summary": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
+            "summary": "Kịch bản bước 3 chưa đạt chuẩn (thiếu từ/trùng đoạn/khoảng trống) — tối đa 2 lần thử từ nháp, không phải lỗi 429",
         }
     if any(k in low_clean for k in ("ghép lời với hình", "thiếu hình khớp", "scene_editor", "góc quay cùng sự kiện")):
         return {
@@ -758,18 +762,23 @@ def can_auto_retry(
     is_paused_resume: bool = False,
     current_completed_eps: int | None = None,
     error_fp: str = "",
+    error_code: str = "",
 ) -> tuple[bool, int]:
     """Strictly cap auto-retries per (server, anime) in 12h + backoff spacing + 24h global cap.
 
-    Hard error retries stay capped at MAX_RETRIES_12H (2/12h); healthy progressing multi-episode
-    continuations allow up to MAX_PAUSED_RESUMES_12H (12/12h), while strictly stopping stalled
-    zero-progress loops after MAX_STALLED_RESUMES_12H (4/12h at the same completed_eps count)
-    and stopping repeated identical deterministic frame_extract failures after 1 retry.
+    Hard error retries stay capped at MAX_RETRIES_12H (2/12h); storyboard draft errors stay capped at
+    MAX_STORYBOARD_RETRIES_12H (2/12h, never 16); healthy progressing multi-episode continuations allow
+    up to MAX_PAUSED_RESUMES_12H (16/12h), while strictly stopping stalled zero-progress loops.
     """
     now = now_ts if now_ts is not None else time.time()
     akey = (anime or "").strip().lower()
-    cap_12h = MAX_PAUSED_RESUMES_12H if is_paused_resume else MAX_RETRIES_12H
-    cap_24h = MAX_PAUSED_ROUNDS_24H if is_paused_resume else MAX_REPAIR_ROUNDS_24H
+    is_sb = (str(error_code or "").strip().lower() == "storyboard_short")
+    if is_sb:
+        cap_12h = MAX_STORYBOARD_RETRIES_12H
+        cap_24h = MAX_STORYBOARD_RETRIES_12H
+    else:
+        cap_12h = MAX_PAUSED_RESUMES_12H if is_paused_resume else MAX_RETRIES_12H
+        cap_24h = MAX_PAUSED_ROUNDS_24H if is_paused_resume else MAX_REPAIR_ROUNDS_24H
     eff_backoff = (
         min_backoff_sec
         if min_backoff_sec is not None
@@ -1278,7 +1287,11 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             # Report exact retry usage for this server+anime so UI never guesses!
             anime_nm_cur = str(st_data.get("anime") or "").strip()
             is_paused_cur = cur_status in ("checkpoint_paused", "waiting_llm")
-            cap_cur = MAX_PAUSED_RESUMES_12H if is_paused_cur else MAX_RETRIES_12H
+            cap_cur = (
+                MAX_STORYBOARD_RETRIES_12H
+                if diag["code"] == "storyboard_short"
+                else (MAX_PAUSED_RESUMES_12H if is_paused_cur else MAX_RETRIES_12H)
+            )
             srv_state["retries_max"] = cap_cur
             for pk in ("cache_prefix", "draft_cache_prefix", "cache_key", "draft_cache_key"):
                 pv = str(st_data.get(pk) or "").strip()
@@ -1288,7 +1301,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                 _allow_check, used_now = can_auto_retry(
                     retry_ledger, sid, anime_nm_cur, now_ts=now_ts, min_backoff_sec=0,
                     is_paused_resume=is_paused_cur, current_completed_eps=srv_state["completed_eps"],
-                    error_fp=err_fp,
+                    error_fp=err_fp, error_code=diag["code"],
                 )
                 srv_state["retries_used"] = used_now
                 srv_state["retries_exhausted"] = (not _allow_check) and (used_now >= cap_cur or is_paused_cur)
@@ -1471,12 +1484,17 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                         actions_taken.append(f"Bỏ qua tự thử lại '{anime_nm}' trên {spec['label']} vì máy khác đang giữ chỗ.")
 
                 if age_min <= max_age and retryable_now and anime_nm:
-                    cap_eff = MAX_PAUSED_RESUMES_12H if is_paused_or_wait else MAX_RETRIES_12H
+                    cap_eff = (
+                        MAX_STORYBOARD_RETRIES_12H
+                        if err_code == "storyboard_short"
+                        else (MAX_PAUSED_RESUMES_12H if is_paused_or_wait else MAX_RETRIES_12H)
+                    )
                     allowed, used = can_auto_retry(
                         retry_ledger, sid, anime_nm, now_ts=now_ts,
                         is_paused_resume=is_paused_or_wait,
                         current_completed_eps=srv_state["completed_eps"],
                         error_fp=err_fp,
+                        error_code=err_code,
                     )
                     srv_state["retries_used"] = used
                     srv_state["retries_max"] = cap_eff

@@ -852,6 +852,7 @@ def _ai_wait_label(state: str) -> str:
         "quota_exhausted": "AI chạm hạn mức (429)",
         "unconfigured": "chưa có AI xử lý được ảnh",
         "vision_rejected": "kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi",
+        "storyboard_invalid": "kịch bản lời kể chưa đạt chuẩn (không phải lỗi 429/mạng/FFmpeg)",
     }.get(state, "chưa xác minh được phản hồi AI")
 
 
@@ -1918,8 +1919,15 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 rep.state["earliest_retry_at_vn"] = eff_retry_vn
                 rep.state["scheduled_retry_at_vn"] = ""
                 rep.state["next_remaining_eps"] = rem_eps
+                is_sb_err = (llm_exc.state == "storyboard_invalid")
+                if is_sb_err:
+                    rep.state["error_class"] = "storyboard_draft"
+                    rep.state["sb_reason_code"] = str(getattr(llm_exc, "reason_code", "") or "storyboard_invalid")
+                    rep.state["sb_word_count"] = int(getattr(llm_exc, "word_count", 0) or 0)
+                    rep.state["sb_beat_count"] = int(getattr(llm_exc, "beat_count", 0) or 0)
+                    rep.state["sb_dup_ids"] = list(getattr(llm_exc, "duplicate_ids", []) or [])
                 wait_label = _ai_wait_label(llm_exc.state)
-                if not is_auth_block and {"quota_exhausted", "overloaded"} <= {v.get("state") for v in llm_exc.provider_states.values() if isinstance(v, dict)}:
+                if not is_auth_block and not is_sb_err and {"quota_exhausted", "overloaded"} <= {v.get("state") for v in llm_exc.provider_states.values() if isinstance(v, dict)}:
                     wait_label = "AI chạm hạn mức (429) và quá tải (503)"
                 if is_auth_block:
                     msg_wait = (
@@ -1927,6 +1935,13 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         "Cần kiểm tra/cập nhật khóa AI trong GitHub Secrets."
                     )
                     err_sum = f"Dừng do {wait_label} (cần kiểm tra khóa API)"
+                elif is_sb_err:
+                    msg_wait = (
+                        f"Tạm dừng tại tập {actual_ep} do lỗi kịch bản: {_redact_public(str(llm_exc)[:220])} "
+                        f"(đã dựng {len(saved)}/{total_eps} tập; không phải lỗi 429/mạng/FFmpeg)."
+                        + (f" Thử lại sớm nhất: {eff_retry_vn}." if eff_retry_vn else "")
+                    )
+                    err_sum = f"Cần sửa kịch bản ({_redact_public(str(llm_exc)[:140])})"
                 else:
                     msg_wait = (
                         f"Tạm dừng chờ AI ({wait_label}) tại tập {actual_ep} — đã dựng {len(saved)}/{total_eps} tập."

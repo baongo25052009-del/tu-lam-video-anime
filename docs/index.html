@@ -2291,6 +2291,9 @@
         const reason = isTo ? "FFmpeg quá thời gian khi tách khung hình" : "FFmpeg không tách được khung hình";
         return `Đã dừng${where}: ${reason}${meta ? ` (${meta})` : ""} — không phải lỗi mạng hay Gemini. Đã giữ tiến độ; kiểm tra khung hình cuối tập.`;
       }
+      if (low.includes("storyboard_invalid") || low.includes("storyboarddrafterror") || low.includes("lời kể còn ngắn") || low.includes("trùng lời") || low.includes("kịch bản lời kể chưa đạt")) {
+        return `Đã dừng${where}: lỗi kịch bản lời kể (${s.replace(/^StoryboardDraftError:\s*/i, "").slice(0, 140)}) — không phải lỗi 429, mạng hay FFmpeg. Đã giữ bản nháp tốt nhất.`;
+      }
       if (low.includes("auth_401") || low.includes("auth_error") || low.includes("http 401") || low.includes("401 unauthorized") || low.includes("api_key_invalid") || low.includes("unauthenticated") || low.includes("xác thực khóa ai")) {
         return `Lỗi xác thực khóa AI (HTTP 401)${where} — không chờ đến chiều; cần kiểm tra hoặc thay GEMINI_API_KEY trong GitHub Secrets.`;
       }
@@ -3088,8 +3091,13 @@
           : (isWaitingLlm && errHas403)
             ? "permission_error"
             : llmStCode;
+        const isSbErr = isWaitingLlm && (
+          effLlmSt === "storyboard_invalid"
+          || liveSt.error_class === "storyboard_draft"
+          || /storyboard_invalid|storyboarddrafterror|lời kể còn ngắn|trùng lời|kịch bản lời kể chưa đạt/i.test(rawErr)
+        );
         const isAuthBlock = isWaitingLlm && (effLlmSt === "auth_error" || effLlmSt === "permission_error");
-        const waitingLabel = ({
+        const waitingLabel = isSbErr ? "Cần sửa kịch bản (bước 3)" : ({
           auth_error: "Lỗi xác thực AI (401)",
           permission_error: "Thiếu quyền AI (403)",
           model_not_found: "Model AI 404",
@@ -3099,6 +3107,7 @@
           unconfigured: "Chưa có AI đọc ảnh",
           configured_unverified: "AI chưa qua kiểm tra",
           vision_rejected: "Vision QA chưa đạt (cần sửa khung hình)",
+          storyboard_invalid: "Cần sửa kịch bản (bước 3)",
           unverified: "Phản hồi AI chưa hợp lệ",
         })[effLlmSt] || "Tạm chờ AI";
         const savedLabel = liveSt.checkpoint_verified
@@ -3203,6 +3212,7 @@
           ? "Bản cũ ghép thiếu hoặc thừa khung hình. Đã cập nhật cách ghép. Hãy kiểm tra nguồn rồi dựng lại."
           : isErr && muxError ? rawErr
           : isErr && isFrameExtractErr ? humanizeErrorVi(rawErr, curName)
+          : isSbErr ? (liveSt.error_summary && /kịch bản|lời kể còn ngắn|trùng lời/i.test(liveSt.error_summary) ? liveSt.error_summary : humanizeErrorVi(rawErr || liveSt.error_summary, curName))
           : isErr && /ghép lời với hình|thiếu hình khớp/i.test(rawErr)
           ? "Thiếu cảnh khớp với lời đọc. Kiểm tra nguồn rồi chạy lại để máy chọn lại cảnh."
           : (isAuthBlock && effLlmSt !== llmStCode) ? humanizeErrorVi(rawErr, curName)
