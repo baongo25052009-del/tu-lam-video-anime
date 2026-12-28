@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "qa",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "52307054938",
   "run_attempt": "1",
   "anime": "Spirit Circle",
@@ -29,11 +29,10 @@
   "avg_ep_sec": 1304.1,
   "eta_sec": 7975,
   "render_started_ts": 1798465388.1,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
+  "message": "Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 2 — đã dựng 1/7 tập. Giờ sớm nhất có thể thử lại: 21:36:19 28/12/2026.",
   "started_at": "20:42 28/12/2026",
   "updated_at": "21:31 28/12/2026",
   "logs": [
-    "[20:56:41] Đã xuất 16/101 cảnh Full HD 1080p của Tập 1.",
     "[20:57:21] Đã xuất 34/101 cảnh Full HD 1080p của Tập 1.",
     "[20:58:02] Đã xuất 56/101 cảnh Full HD 1080p của Tập 1.",
     "[20:58:43] Đã xuất 78/101 cảnh Full HD 1080p của Tập 1.",
@@ -72,11 +71,12 @@
     "[21:29:00] Đã xuất 80/122 cảnh Full HD 1080p của Tập 2.",
     "[21:29:43] Đã xuất 102/122 cảnh Full HD 1080p của Tập 2.",
     "[21:30:19] Đã xuất 122 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[21:31:04] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2..."
+    "[21:31:04] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
+    "[21:31:19] Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 2 — đã dựng 1/7 tập. Giờ sớm nhất có thể thử lại: 21:36:19 28/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) · sớm nhất 21:36:19 28/12/2026",
+  "error_detail": "Tập 2 không đạt kiểm tra hình ảnh (1 lỗi). 00:02 Màn hình đen kịt hoàn toàn, không có nội dung hình ảnh anime.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -88,7 +88,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798468264.3,
+  "updated_ts": 1798468280.0,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52307054938:121",
@@ -160,5 +160,22 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "pause_reason": "vision_rejected",
+  "llm_state": "vision_rejected",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {},
+  "llm_key_states": {},
+  "retry_at_ts": 1798468579.8,
+  "retry_at_vn": "21:36:19 28/12/2026",
+  "earliest_retry_at_vn": "21:36:19 28/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ]
 }
