@@ -389,14 +389,77 @@ def _clamp_windows_to_bounds(
     if not windows:
         return []
     cap = float(safe_end_sec or 0.0)
-    if cap <= 0.0:
-        return list(windows)
     clamped: list[tuple[float, float]] = []
     for a, b in windows:
-        lo, hi = float(a), min(float(b), cap)
+        lo = max(0.0, float(a))
+        hi = min(float(b), cap) if cap > 0.0 else float(b)
         if hi - lo >= min_span:
             clamped.append((round(lo, 3), round(hi, 3)))
     return clamped
+
+
+def _clamp_clip_dicts(
+    clips: list[dict[str, Any]],
+    safe_end_sec: float | None,
+    *,
+    min_span: float = 0.30,
+) -> list[dict[str, Any]]:
+    """Clamp clip dicts to [0, safe_end_sec] and keep any focus timestamp strictly inside its clamped range."""
+    if not clips:
+        return []
+    cap = float(safe_end_sec or 0.0)
+    clamped: list[dict[str, Any]] = []
+    for raw in clips:
+        if not isinstance(raw, dict):
+            continue
+        try:
+            lo = max(0.0, float(raw["start"]))
+            hi = min(float(raw["end"]), cap) if cap > 0.0 else float(raw["end"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if hi - lo < min_span:
+            continue
+        lo_r, hi_r = round(lo, 3), round(hi, 3)
+        c = {**raw, "start": lo_r, "end": hi_r}
+        if "focus" in c and c["focus"] is not None:
+            try:
+                f_val = float(c["focus"])
+                if not (lo_r <= f_val <= hi_r):
+                    c["focus"] = round(min(max(f_val, lo_r), hi_r), 3)
+            except (TypeError, ValueError):
+                c.pop("focus", None)
+        clamped.append(c)
+    return clamped
+
+
+def _bounds_eof_error(
+    source: Path | str,
+    beat_label: Any,
+    raw_windows: list[tuple[float, float]] | list[dict[str, Any]],
+    safe_end_sec: float,
+    *,
+    ep_num: int = 0,
+    bounds: dict | None = None,
+    detail: str = "",
+) -> FrameExtractError:
+    src_name = Path(source).name if source else "unknown"
+    ts0 = 0.0
+    if raw_windows:
+        w0 = raw_windows[0]
+        try:
+            ts0 = float(w0["start"]) if isinstance(w0, dict) else float(w0[0])
+        except (KeyError, IndexError, TypeError, ValueError):
+            ts0 = 0.0
+    why = detail or f"toàn bộ cửa sổ đoạn {beat_label} vượt cuối track video ({safe_end_sec:.2f}s)"
+    return FrameExtractError(
+        f"Lỗi tách khung hình FFmpeg (tập {ep_num or '?'}, mốc {ts0:.2f}s, {src_name}): {why}",
+        source_name=src_name,
+        timestamp=ts0,
+        episode=ep_num,
+        ffmpeg_stderr=why[:240],
+        is_eof=True,
+        bounds=bounds,
+    )
 
 
 def evidence_sheet(source, windows, beat_no, folder, pool, *, ep_num: int = 0, bounds: dict | None = None):
@@ -409,8 +472,9 @@ def evidence_sheet(source, windows, beat_no, folder, pool, *, ep_num: int = 0, b
     safe_end = float((eff_bounds or {}).get("safe_end_sec") or 0.0)
     if safe_end > 0.0:
         clamped = _clamp_windows_to_bounds(windows, safe_end)
-        if clamped:
-            windows = clamped
+        if not clamped:
+            raise _bounds_eof_error(src_path, beat_no, windows, safe_end, ep_num=ep_num, bounds=eff_bounds)
+        windows = clamped
 
     width, height = 224, 126
     canvas = Image.new("RGB", (width*3, (height+20)*len(windows)), "#15171a")
@@ -876,7 +940,8 @@ def _available_event_spans(sb, n: int, beat: dict, min_lo: float = 0.0) -> list[
     if sb is not None and 1 <= n <= len(sb.get("beats") or []):
         beats = sb.get("beats") or []
         src_dur = float(sb.get("source_duration") or 0.0)
-        lo, hi = floor_lo, max(src_dur - 1.0, 0.0)
+        hi_cap = src_dur if sb.get("safe_end_clamped") else max(src_dur - 1.0, 0.0)
+        lo, hi = floor_lo, max(hi_cap, 0.0)
         if not is_fb:
             prev = next((b for b in reversed(beats[:n - 1]) if not b.get("flashback") and b.get("clips")), None)
             nxt = next((b for b in beats[n:] if not b.get("flashback") and b.get("clips")), None)
@@ -898,14 +963,17 @@ def _available_event_spans(sb, n: int, beat: dict, min_lo: float = 0.0) -> list[
             spans = _merge_spans([{"start": lo, "end": hi}], blackouts)
             if spans:
                 return spans
-    clamped = [
-        {"start": max(floor_lo, float(c["start"])), "end": float(c["end"])}
-        for c in (beat.get("clips") or []) if float(c["end"]) > max(floor_lo, float(c["start"])) + 0.25
-    ]
+    src_cap = float((sb or {}).get("source_duration") or 0.0)
+    clamped = []
+    for c in (beat.get("clips") or []):
+        lo_c = max(floor_lo, float(c["start"]))
+        hi_c = min(float(c["end"]), src_cap) if src_cap > 0.0 else float(c["end"])
+        if hi_c > lo_c + 0.25:
+            clamped.append({"start": lo_c, "end": hi_c})
     return _merge_spans(clamped, blackouts)
 
 
-def _rescue_nearby(sb, entry, timed, min_lo: float = 0.0):
+def _rescue_nearby(sb, entry, timed, min_lo: float = 0.0, *, safe_end_sec: float = 0.0):
     """Last-resort recovery for a beat whose own clips are slightly shorter than its TTS voiceover.
     Expands ONLY into unused non-blackout footage between neighboring beats (never crosses neighbors).
     """
@@ -914,16 +982,21 @@ def _rescue_nearby(sb, entry, timed, min_lo: float = 0.0):
     blackouts = sb.get("blackouts", []) if sb else []
     is_fb = bool(beat.get("flashback"))
     floor_lo = 0.0 if is_fb else max(0.0, float(min_lo))
+    cap = float(safe_end_sec or 0.0)
     # Tier 1: nearby_clips expansion (respects midpoints to prev/next beats and blackouts)
     if sb is not None and 1 <= n <= len(sb.get("beats") or []):
         for pad_s in (14, 28):
             try:
                 expanded = nearby_clips(sb, n - 1, seconds=pad_s)
-                clamped = [
-                    {"start": max(floor_lo, float(c["start"])), "end": float(c["end"])}
-                    for c in expanded if float(c["end"]) > max(floor_lo, float(c["start"])) + 0.25
-                ]
+                clamped = []
+                for c in expanded:
+                    lo_c = max(floor_lo, float(c["start"]))
+                    hi_c = min(float(c["end"]), cap) if cap > 0.0 else float(c["end"])
+                    if hi_c > lo_c + 0.25:
+                        clamped.append({"start": lo_c, "end": hi_c})
                 spans = _merge_spans(clamped, blackouts)
+                if cap > 0.0:
+                    spans = _clamp_windows_to_bounds(spans, cap)
                 if spans:
                     b_copy = {**beat, "clips": [{"start": a, "end": b} for a, b in spans]}
                     return _fit_phrases(b_copy, phrases, rows, spans, timed, context=True)
@@ -931,25 +1004,31 @@ def _rescue_nearby(sb, entry, timed, min_lo: float = 0.0):
                 pass
         # Tier 2: full unused gap between previous beat end and next beat start (still zero-repeat!)
         spans = _available_event_spans(sb, n, beat, min_lo=floor_lo)
+        if cap > 0.0:
+            spans = _clamp_windows_to_bounds(spans, cap)
         if spans:
             b_copy = {**beat, "clips": [{"start": a, "end": b} for a, b in spans]}
             return _fit_phrases(b_copy, phrases, rows, spans, timed, context=True)
     raise ValueError(f"Đoạn {n} không đủ hình liền kề ngoài OP/ED để bù thời lượng lời.")
 
 
-def _review_only(entry, timed):
+def _review_only(entry, timed, *, safe_end_sec: float = 0.0):
     """Retain the approved beat when cut detection removed too much footage."""
     n, beat, phrases, _ = entry
+    cap = float(safe_end_sec or 0.0)
     # A whole camera take can contain several cuts. Do not cross the validated
-    # storyboard boundaries or insert material from the next beat or blackout.
+    # storyboard boundaries or insert material from the next beat, blackout, or past video EOF.
     spans = []
     for c in sorted(beat["clips"], key=lambda c: c["start"]):
         lo = max(float(c["start"]), spans[-1][1] if spans else 0)
-        hi = float(c["end"])
+        hi = min(float(c["end"]), cap) if cap > 0.0 else float(c["end"])
         if hi-lo > .25:
-            spans.append((lo,hi))
+            spans.append((round(lo, 3), round(hi, 3)))
+    if cap > 0.0:
+        spans = _clamp_windows_to_bounds(spans, cap)
+    b_copy = {**beat, "clips": [{"start": a, "end": b} for a, b in spans]}
     rows = [dict(id=k, shots=[], visible="", role="setting") for k in _keys(entry)]
-    return _fit_phrases(beat, phrases, rows, spans, timed, context=True)
+    return _fit_phrases(b_copy, phrases, rows, spans, timed, context=True)
 
 
 def _source_rows(sb, index, cuts, timed):
@@ -1059,11 +1138,12 @@ class _SceneProgress:
         return True
 
     @staticmethod
-    def _chosen_fits_timed(chosen, entry, timed):
-        """Strictly verify saved verified_insert/expanded_vision clips still cover current TTS durations."""
+    def _chosen_fits_timed(chosen, entry, timed, *, safe_end_sec: float = 0.0):
+        """Strictly verify saved verified_insert/expanded_vision clips still cover current TTS durations and video bounds."""
         keys = _keys(entry)
         if not isinstance(chosen, list) or len(chosen) != len(keys):
             return False
+        cap = float(safe_end_sec or 0.0)
         used_end = -1.0
         is_fb = bool(entry[1].get("flashback"))
         for row, k in zip(chosen, keys):
@@ -1074,9 +1154,23 @@ class _SceneProgress:
                 return False
             total = 0.0
             for c in clips:
-                a, b = float(c.get("start", 0.0)), float(c.get("end", 0.0))
-                if b <= a or (a < used_end - 0.001 and not is_fb):
+                if not isinstance(c, dict):
                     return False
+                try:
+                    a, b = float(c.get("start", 0.0)), float(c.get("end", 0.0))
+                except (TypeError, ValueError):
+                    return False
+                if a < 0.0 or b <= a or (a < used_end - 0.001 and not is_fb):
+                    return False
+                if cap > 0.0 and b > cap + 1e-3:
+                    return False
+                if "focus" in c and c["focus"] is not None:
+                    try:
+                        f_val = float(c["focus"])
+                    except (TypeError, ValueError):
+                        return False
+                    if not (a - 1e-3 <= f_val <= b + 1e-3):
+                        return False
                 used_end = b
                 total += b - a
             dur = float(timed[k]["audio_dur"]) + 0.10
@@ -1084,20 +1178,25 @@ class _SceneProgress:
                 return False
         return True
 
-    def restore(self, entry, timed):
+    def restore(self, entry, timed, *, safe_end_sec: float = 0.0):
         k_hash = self.key(entry, timed)
         item = self.rows.get(k_hash)
         if item is None or not self._durs_within_jitter(self.durs.get(k_hash), entry, timed):
             return None
+        cap = float(safe_end_sec or 0.0)
         if isinstance(item, list):
             try:
-                return decode_edit({"edits": item}, [entry], timed)
+                decoded = decode_edit({"edits": item}, [entry], timed)
+                if cap > 0.0 or any("focus" in c for r in decoded for c in (r.get("clips") or [])):
+                    if not self._chosen_fits_timed(decoded, entry, timed, safe_end_sec=cap):
+                        return None
+                return decoded
             except (ValueError, TypeError, KeyError, IndexError, AttributeError, OverflowError):
                 return None
         if isinstance(item, dict) and item.get("kind") == "chosen":
             if item.get("windows") == self._win_sig(entry[3]):
                 chosen = item.get("chosen")
-                if self._chosen_fits_timed(chosen, entry, timed):
+                if self._chosen_fits_timed(chosen, entry, timed, safe_end_sec=cap):
                     return [dict(r) for r in chosen]
         return None
 
@@ -1168,7 +1267,10 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
         entries = clamped_entries
     if memo is not None:
         for entry in entries:
-            cached = memo.restore(entry, timed)
+            try:
+                cached = memo.restore(entry, timed, safe_end_sec=safe_end)
+            except TypeError:
+                cached = memo.restore(entry, timed)
             if cached:
                 finished[entry[0]] = cached
         if finished:
@@ -1299,13 +1401,13 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
             error = exc
             if not rescued:
                 try:
-                    finished[n] = candidate or _review_only(entry, timed)
+                    finished[n] = candidate or _review_only(entry, timed, safe_end_sec=safe_end)
                     rescued = True
                 except ValueError as err_rev:
                     error = err_rev
                     if sb is not None:
                         try:
-                            finished[n] = _rescue_nearby(sb, entry, timed, min_lo=running_lo)
+                            finished[n] = _rescue_nearby(sb, entry, timed, min_lo=running_lo, safe_end_sec=safe_end)
                             print(f"[SCENE_RESCUE] Đoạn {n}: đã tự mở rộng cảnh liền kề an toàn (không trùng/không OP-ED).", flush=True)
                             rescued = True
                         except ValueError:
@@ -1316,6 +1418,8 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
             # in visual evidence + dialogue, re-synthesize ONLY this beat's voice, and re-fit strictly!
             if not rescued and resynth_beat is not None:
                 avail_spans = _available_event_spans(sb, n, beat, min_lo=running_lo)
+                if safe_end > 0.0:
+                    avail_spans = _clamp_windows_to_bounds(avail_spans, safe_end)
                 avail_sec = sum(b - a for a, b in avail_spans)
                 if avail_spans and avail_sec >= 1.5:
                     target_speech_sec = max(1.4, avail_sec / 0.86 - 0.12)
@@ -1361,25 +1465,119 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
     return [b for n, *_ in entries for b in finished[n]], provider
 
 
-def _verify_rescue_shots(chosen, router, source, folder, pool, subs, *, ep_num: int = 0, bounds: dict | None = None):
-    """Check the exact images of uncertain inserts or re-voiced lines before rendering."""
+def _is_valid_chosen_batch(
+    chosen: Any,
+    entries: list[Any],
+    timed: dict[str, Any],
+    *,
+    safe_end_sec: float = 0.0,
+) -> bool:
+    """Validate an entire cached `edit_*.json` batch against expected IDs, video EOF bounds, focus bounds, and audio durations."""
+    if not isinstance(chosen, list) or not chosen:
+        return False
+    expected = [k for entry in entries for k in _keys(entry)]
+    if len(chosen) != len(expected):
+        return False
+    cap = float(safe_end_sec or 0.0)
+    used_end = -1.0
+    for row, exp_k in zip(chosen, expected):
+        if not isinstance(row, dict) or row.get("phrase_id") != exp_k or exp_k not in timed:
+            return False
+        clips = row.get("clips") or []
+        if not isinstance(clips, list) or not clips:
+            return False
+        is_fb = bool(row.get("flashback"))
+        total = 0.0
+        for c in clips:
+            if not isinstance(c, dict):
+                return False
+            try:
+                a, b = float(c["start"]), float(c["end"])
+            except (KeyError, TypeError, ValueError):
+                return False
+            if a < 0.0 or b <= a or (a < used_end - 0.001 and not is_fb):
+                return False
+            if cap > 0.0 and b > cap + 1e-3:
+                return False
+            if "focus" in c and c["focus"] is not None:
+                try:
+                    f_val = float(c["focus"])
+                except (TypeError, ValueError):
+                    return False
+                if not (a - 1e-3 <= f_val <= b + 1e-3):
+                    return False
+            if not is_fb:
+                used_end = b
+            total += b - a
+        dur = float(timed[exp_k]["audio_dur"]) + 0.10
+        if total < dur * 0.74 - 1e-6:
+            return False
+    return True
+
+
+def _verify_rescue_shots(
+    chosen,
+    router,
+    source,
+    folder,
+    pool,
+    subs,
+    *,
+    ep_num: int = 0,
+    bounds: dict | None = None,
+    timed: dict | None = None,
+):
+    """Check the exact clamped images of uncertain inserts or re-voiced lines before rendering."""
     pending = [b for b in chosen if b.get("match_method") in ("context", "tightened_evidence")]
     if not pending:
         return chosen
-    safe_end = float((bounds or {}).get("safe_end_sec") or 0.0)
+    src_path = Path(source) if source else None
+    eff_bounds = bounds
+    if eff_bounds is None and src_path is not None and src_path.is_file():
+        eff_bounds = probe_media_bounds(src_path)
+    safe_end = float((eff_bounds or {}).get("safe_end_sec") or 0.0)
     approved = {}
     for start in range(0, len(pending), 4):
         batch = pending[start:start+4]
         batch_keys = {b["phrase_id"] for b in batch}
+        # Build ONE canonical clamped clip/window list per beat BEFORE calling AI or drawing sheets!
+        canon_by_key: dict[str, tuple[list[dict], list[tuple[float, float]]]] = {}
+        for b in batch:
+            key = b["phrase_id"]
+            raw_clips = list(b.get("clips") or [])
+            eff_clips = _clamp_clip_dicts(raw_clips, safe_end)
+            if not eff_clips:
+                err = _bounds_eof_error(
+                    source, key, raw_clips, safe_end, ep_num=ep_num, bounds=eff_bounds,
+                    detail=f"toàn bộ cảnh xác minh cụm {key} nằm ngoài hình hợp lệ (safe_end={safe_end:.2f}s)",
+                )
+                err.failed_phrase_id = key
+                raise err
+            if isinstance(timed, dict) and key in timed:
+                req_dur = float(timed[key]["audio_dur"]) + 0.10
+                min_needed = req_dur * 0.74 - 1e-6
+                avail = sum(float(c["end"]) - float(c["start"]) for c in eff_clips)
+                if avail < min_needed:
+                    err = _bounds_eof_error(
+                        source, key, raw_clips, safe_end, ep_num=ep_num, bounds=eff_bounds,
+                        detail=(
+                            f"cụm {key} thiếu thời lượng hình hợp lệ sau khi kẹp cuối video "
+                            f"({avail:.2f}s < {req_dur * 0.74:.2f}s cần cho {float(timed[key]['audio_dur']):.2f}s lời)"
+                        ),
+                    )
+                    err.failed_phrase_id = key
+                    err.insufficient_duration = True
+                    raise err
+            eff_windows = [(float(c["start"]), float(c["end"])) for c in eff_clips]
+            canon_by_key[key] = (eff_clips, eff_windows)
+
         notes, sheets = [], []
         for b in batch:
             key = b["phrase_id"]
-            windows = _clamp_windows_to_bounds([(c["start"], c["end"]) for c in b["clips"]], safe_end)
-            if not windows:
-                windows = [(c["start"], c["end"]) for c in b["clips"]]
-            sheets.append(evidence_sheet(source, windows, key, folder, pool, ep_num=ep_num, bounds=bounds))
-            dialogue = _timed_dialogue(subs, windows, [b["text"]], [key])
-            notes.append(f"B{key} ({len(windows)} hàng), lời kể: {b['text']}\n{dialogue}")
+            _eff_clips, eff_windows = canon_by_key[key]
+            sheets.append(evidence_sheet(source, eff_windows, key, folder, pool, ep_num=ep_num, bounds=eff_bounds))
+            dialogue = _timed_dialogue(subs, eff_windows, [b["text"]], [key])
+            notes.append(f"B{key} ({len(eff_windows)} hàng), lời kể: {b['text']}\n{dialogue}")
         prompt = """Kiểm tra từng hàng hình cho đúng mã B. Mỗi hàng là một cảnh thực sự sắp dùng,
 gồm ba ảnh theo thứ tự thời gian. Chỉ đánh dấu matches=true nếu mọi hàng đều thuộc đúng sự kiện,
 đúng nhân vật, hành động và kết quả được kể. Cảnh phụ phải nối tiếp trực tiếp động tác hoặc phản ứng.
@@ -1400,6 +1598,7 @@ moment là impact/reveal/emotion/comedy/romance/normal. Trả JSON theo mẫu, g
             checks = []
         for b in batch:
             key = b["phrase_id"]
+            eff_clips, _eff_windows = canon_by_key[key]
             records = [r for r in checks if isinstance(r, dict) and _norm_phrase_id(r.get("id"), batch_keys) == key]
             check = records[0] if len(records) == 1 else {}
             raw_seen = check.get("rows")
@@ -1417,8 +1616,8 @@ moment là impact/reveal/emotion/comedy/romance/normal. Trả JSON theo mẫu, g
                 reject_why = f"missing_check(n={len(records)}, raw={raw_info}, ids={raw_ids})"
             elif check.get("matches") is not True:
                 reject_why = f"matches={check.get('matches')!r}"
-            elif seen != list(range(1, len(b["clips"])+1)):
-                reject_why = f"rows={raw_seen!r} != 1..{len(b['clips'])}"
+            elif seen != list(range(1, len(eff_clips)+1)):
+                reject_why = f"rows={raw_seen!r} != 1..{len(eff_clips)}"
             elif peak is None or peak not in seen:
                 reject_why = f"key_row={check.get('key_row')!r}"
             elif role not in tuple(ROLES):
@@ -1436,13 +1635,15 @@ moment là impact/reveal/emotion/comedy/romance/normal. Trả JSON theo mẫu, g
                     state="unverified", retry_after_sec=300)
                 err.failed_phrase_id = key
                 raise err
-            clips = [dict(c) for c in b["clips"]]
+            clips = [dict(c) for c in eff_clips]
             for i, clip in enumerate(clips, 1):
                 clip["key_shot"] = i == peak
                 clip.pop("reaction_shot", None)
                 if i == peak:
                     clip.pop("support_only", None)
-                    clip["focus"] = clip["start"] + (clip["end"]-clip["start"])*anchors[focus_lbl]
+                    clip["focus"] = round(clip["start"] + (clip["end"]-clip["start"])*anchors[focus_lbl], 3)
+                if safe_end > 0.0 and float(clip["end"]) > safe_end + 1e-3:
+                    raise _bounds_eof_error(source, key, clips, safe_end, ep_num=ep_num, bounds=eff_bounds)
             approved[key] = {**b, "clips": clips, "match_method": "verified_insert",
                              "edit_role": role, "visual_evidence": visible.strip(), "moment": moment_lbl}
     return [approved.get(b["phrase_id"], b) for b in chosen]
@@ -1470,7 +1671,9 @@ def match_storyboard(router, sb, source, work_dir, subs, timed, progress=None, *
         )
     sb_eff = sb
     if safe_end > 0.0 and float(sb.get("source_duration") or 0.0) > safe_end:
-        sb_eff = {**sb, "source_duration": safe_end}
+        sb_eff = {**sb, "source_duration": safe_end, "safe_end_clamped": True}
+    elif safe_end > 0.0 and float(sb.get("source_duration") or 0.0) == safe_end:
+        sb_eff = {**sb, "safe_end_clamped": True}
     memo = _SceneProgress(work_dir / "scene_progress.json", signature)
     folder = work_dir / "scene_evidence" / signature
     folder.mkdir(parents=True, exist_ok=True)
@@ -1540,8 +1743,25 @@ Trả JSON với một mảng edits. Mỗi phần tử BẮT BUỘC có đủ c�
 Ví dụ mẫu: {"edits":[{"id":"1.1","role":"action","moment":"impact","key_row":2,"reaction_row":3,"visible":"Nhân vật vung kiếm chém vỡ lá chắn rồi đối thủ kinh ngạc lùi lại","shots":[{"row":2,"focus":"middle"},{"row":3,"focus":"late"}],"support":[1,4]}]}
 Không tự đánh lại số từ đầu. Các câu không yêu cầu trả lại chỉ để tham khảo ngữ cảnh.\n"""
             if cache.exists():
-                chosen = json.loads(cache.read_text())["chosen"]
-                provider = "cache"
+                loaded_chosen = None
+                try:
+                    loaded_obj = json.loads(cache.read_text(encoding="utf-8"))
+                    cand_chosen = loaded_obj.get("chosen") if isinstance(loaded_obj, dict) else None
+                    if _is_valid_chosen_batch(cand_chosen, entries, timed, safe_end_sec=safe_end):
+                        loaded_chosen = cand_chosen
+                except (OSError, ValueError, TypeError):
+                    loaded_chosen = None
+                if loaded_chosen is not None:
+                    chosen = loaded_chosen
+                    provider = "cache"
+                else:
+                    print(f"[SCENE_CACHE_DROP ep{ep_num:02d}] Bỏ qua {cache.name} cũ/ngoài giới hạn hình hoặc lệch thời lượng lời.", flush=True)
+                    cache.unlink(missing_ok=True)
+                    chosen, provider = _choose_batch(
+                        router, entries, source, folder, pool, subs, timed, prompt,
+                        sb=sb_eff, min_lo=committed_end, resynth_beat=resynth_beat, cuts=cuts, memo=memo,
+                        ep_num=ep_num, bounds=bounds,
+                    )
             else:
                 chosen, provider = _choose_batch(
                     router, entries, source, folder, pool, subs, timed, prompt,
@@ -1550,13 +1770,92 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                 )
             if any(b.get("match_method") in ("context", "tightened_evidence") for b in chosen):
                 cache.unlink(missing_ok=True)
+                reselected_eof: set[str] = set()
                 while True:
                     try:
                         try:
-                            chosen = _verify_rescue_shots(chosen, router, source, folder, pool, subs, ep_num=ep_num, bounds=bounds)
+                            chosen = _verify_rescue_shots(
+                                chosen, router, source, folder, pool, subs,
+                                ep_num=ep_num, bounds=bounds, timed=timed,
+                            )
                         except TypeError:
-                            chosen = _verify_rescue_shots(chosen, router, source, folder, pool, subs)
+                            try:
+                                chosen = _verify_rescue_shots(
+                                    chosen, router, source, folder, pool, subs,
+                                    ep_num=ep_num, bounds=bounds,
+                                )
+                            except TypeError:
+                                chosen = _verify_rescue_shots(chosen, router, source, folder, pool, subs)
                         break
+                    except FrameExtractError as fe_exc:
+                        failed_pid = str(getattr(fe_exc, "failed_phrase_id", "") or "")
+                        bad_n = int(failed_pid.split(".")[0]) if failed_pid and failed_pid.split(".")[0].isdigit() else 0
+                        entry_map = {e[0]: e for e in entries}
+                        if (
+                            not getattr(fe_exc, "is_eof", False)
+                            or not failed_pid
+                            or failed_pid in reselected_eof
+                            or bad_n not in entry_map
+                            or failed_pid not in timed
+                        ):
+                            raise
+                        reselected_eof.add(failed_pid)
+                        _, bad_beat, _, _bad_wins = entry_map[bad_n]
+                        prev_end = committed_end
+                        next_start = safe_end if safe_end > 0.0 else float(sb_eff.get("source_duration") or 0.0)
+                        def _pid_key(pid_s: str) -> tuple[int, int]:
+                            parts = str(pid_s or "").split(".")
+                            if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
+                                return (int(parts[0]), int(parts[1]))
+                            return (int(parts[0]) if parts and parts[0].isdigit() else 0, 0)
+
+                        failed_key = _pid_key(failed_pid)
+                        for b_item in chosen:
+                            b_pid = str(b_item.get("phrase_id") or "")
+                            if b_pid == failed_pid or b_item.get("flashback"):
+                                continue
+                            b_clips = b_item.get("clips") or []
+                            if not b_clips:
+                                continue
+                            cur_key = _pid_key(b_pid)
+                            if cur_key < failed_key:
+                                prev_end = max(prev_end, max(float(c["end"]) for c in b_clips) + 0.05)
+                            elif cur_key > failed_key:
+                                cand_hi = min(float(c["start"]) for c in b_clips) - 0.05
+                                if next_start <= 0.0 or cand_hi < next_start:
+                                    next_start = cand_hi
+                        alt_spans = _available_event_spans(sb_eff, bad_n, bad_beat, min_lo=prev_end)
+                        if next_start > 0.0:
+                            alt_spans = _clamp_windows_to_bounds(alt_spans, min(safe_end, next_start) if safe_end > 0.0 else next_start)
+                        elif safe_end > 0.0:
+                            alt_spans = _clamp_windows_to_bounds(alt_spans, safe_end)
+                        req_dur = float(timed[failed_pid]["audio_dur"]) + 0.10
+                        alt_sec = sum(b_e - a_s for a_s, b_e in alt_spans)
+                        if not alt_spans or alt_sec < req_dur * 0.74 - 1e-6:
+                            raise FrameExtractError(
+                                f"Lỗi tách khung hình FFmpeg (tập {ep_num or '?'}, cụm {failed_pid}, {Path(source).name}): "
+                                f"nguồn cùng sự kiện không đủ hình hợp lệ sau khi kẹp cuối video "
+                                f"({alt_sec:.2f}s < {req_dur * 0.74:.2f}s cần cho {float(timed[failed_pid]['audio_dur']):.2f}s lời; safe_end={safe_end:.2f}s)",
+                                source_name=Path(source).name,
+                                timestamp=float(getattr(fe_exc, "timestamp", 0.0) or 0.0),
+                                episode=ep_num,
+                                ffmpeg_stderr=f"nguồn không đủ hình ({alt_sec:.2f}s < {req_dur * 0.74:.2f}s)",
+                                is_eof=True,
+                                bounds=bounds,
+                            ) from fe_exc
+                        print(
+                            f"[SCENE_EOF_RESELECT ep{ep_num:02d}] Cụm {failed_pid}: chọn lại {len(alt_spans)} cảnh hợp lệ cùng sự kiện "
+                            f"({alt_sec:.2f}s <= {safe_end:.2f}s) và xác minh lại.",
+                            flush=True,
+                        )
+                        chosen = [
+                            (
+                                {**b_item, "clips": [{"start": a_s, "end": b_e} for a_s, b_e in alt_spans], "match_method": "context"}
+                                if b_item.get("phrase_id") == failed_pid
+                                else b_item
+                            )
+                            for b_item in chosen
+                        ]
                     except LLMUnavailableError as ver_exc:
                         failed_pid = str(getattr(ver_exc, "failed_phrase_id", "") or "")
                         bad_n = int(failed_pid.split(".")[0]) if failed_pid and failed_pid.split(".")[0].isdigit() else 0
@@ -1578,8 +1877,10 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                             if b_num < bad_n and not b_item.get("flashback"):
                                 prev_end = max(prev_end, max((float(c["end"]) for c in b_item.get("clips") or []), default=prev_end) + 0.05)
                         avail_spans = _available_event_spans(sb_eff, bad_n, bad_beat, min_lo=prev_end)
+                        if safe_end > 0.0:
+                            avail_spans = _clamp_windows_to_bounds(avail_spans, safe_end)
                         if not avail_spans:
-                            avail_spans = list(bad_wins)
+                            avail_spans = _clamp_windows_to_bounds(list(bad_wins), safe_end) if safe_end > 0.0 else list(bad_wins)
                         avail_sec = sum(b - a for a, b in avail_spans)
                         if not avail_spans or avail_sec < 1.2:
                             raise
@@ -1654,9 +1955,13 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
             for entry in entries:
                 b_list = by_beat.get(entry[0])
                 if b_list and not any(b.get("beat_rewritten_for_footage") for b in b_list):
-                    if memo.key(entry) not in memo.rows:
+                    if memo.key(entry) not in memo.rows and memo._chosen_fits_timed(b_list, entry, timed, safe_end_sec=safe_end):
                         memo.save_chosen(entry, b_list, timed=timed)
-            if not cache.exists() and not any(b.get("beat_rewritten_for_footage") for b in chosen):
+            if (
+                not cache.exists()
+                and not any(b.get("beat_rewritten_for_footage") for b in chosen)
+                and _is_valid_chosen_batch(chosen, entries, timed, safe_end_sec=safe_end)
+            ):
                 tmp = cache.with_suffix(".tmp")
                 tmp.write_text(json.dumps({"chosen":chosen}, ensure_ascii=False))
                 tmp.replace(cache)

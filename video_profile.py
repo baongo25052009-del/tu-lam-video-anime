@@ -7,6 +7,7 @@ checkpoint_utils.py, agent.py, web_app.py, and all tests.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -337,6 +338,161 @@ _DEST_LOCKS_GUARD = threading.Lock()
 _DEST_LOCKS: dict[str, threading.Lock] = {}
 
 
+def _file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _source_cache_sig(path: Path) -> str:
+    """Fast content-sampled signature catching same-path source replacements even if size/mtime match."""
+    st = path.stat()
+    size = int(st.st_size)
+    h = hashlib.sha256()
+    h.update(f"{size}:{int(st.st_mtime_ns)}:".encode("utf-8"))
+    with path.open("rb") as fh:
+        head = fh.read(65536)
+        h.update(head)
+        if size > 65536:
+            fh.seek(max(0, size - 65536))
+            h.update(fh.read(65536))
+    return f"{path.resolve()}|{size}|{int(st.st_mtime_ns)}|{h.hexdigest()[:24]}"
+
+
+def _frame_meta_path(dst: Path) -> Path:
+    return dst.with_name(f".{dst.name}.meta.json")
+
+
+def _load_verified_frame_cache(
+    dst: Path,
+    *,
+    src_sig: str,
+    vf: str,
+    quality: int | None,
+    req_t: float,
+    floor_t: float,
+    allow_earlier: bool,
+    min_bytes: int,
+    last_pts: float | None,
+    safe_end: float,
+    past_video_eof: bool,
+) -> tuple[dict[str, Any] | None, bool]:
+    """Verify destination JPEG + sidecar metadata under destination lock.
+
+    Returns (hit_result_or_None, should_unlink_stale).
+    When `should_unlink_stale` is False, the file is valid for a DIFFERENT window/filter
+    (so failing to extract for the new request won't corrupt an existing valid frame).
+    """
+    if not dst.exists():
+        return None, False
+    if not is_valid_image_file(dst, min_bytes=min_bytes):
+        return None, True
+    meta_p = _frame_meta_path(dst)
+    if not meta_p.is_file():
+        return None, True
+    try:
+        meta = json.loads(meta_p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None, True
+    if not isinstance(meta, dict) or meta.get("schema") != 1:
+        return None, True
+    # Verify bytes match sidecar (detects external/stale overwrite without meta update)
+    try:
+        actual_sha = _file_sha256(dst)
+    except OSError:
+        return None, True
+    if meta.get("img_sha256") != actual_sha:
+        return None, True
+    # Verify source identity (catches same-path replacement) and filter identity
+    if meta.get("source_sig") != src_sig:
+        return None, True
+    if str(meta.get("vf") or "") != str(vf or "") or meta.get("quality") != quality:
+        return None, False
+    try:
+        used_ts = float(meta["used_ts"])
+    except (KeyError, TypeError, ValueError):
+        return None, True
+
+    # Must strictly lie within [floor_t, req_t] and <= last_video_pts when known
+    if used_ts < floor_t - 1e-3 or used_ts > req_t + 0.05:
+        return None, False
+    if last_pts is not None and used_ts > float(last_pts) + 0.02:
+        return None, False
+    if not allow_earlier:
+        if abs(used_ts - req_t) > 0.05:
+            return None, False
+    else:
+        clamped_eof = bool(meta.get("clamped_eof"))
+        exact_hit = abs(used_ts - req_t) <= 0.05
+        eof_hit = (
+            clamped_eof
+            and (
+                (past_video_eof and safe_end > 0.0 and abs(used_ts - safe_end) <= 0.05)
+                or (safe_end <= 0.0 and abs(float(meta.get("requested_ts") or -1.0) - round(req_t, 3)) <= 0.001)
+            )
+        )
+        same_fallback = (
+            abs(float(meta.get("requested_ts") or -1.0) - round(req_t, 3)) <= 0.001
+            and float(meta.get("floor_ts") or 0.0) >= floor_t - 1e-3
+            and (not past_video_eof or clamped_eof)
+        )
+        if not (exact_hit or eof_hit or same_fallback):
+            return None, False
+
+    return {
+        "ok": True,
+        "path": dst,
+        "used_ts": round(used_ts, 3),
+        "cached": True,
+        "attempts": 0,
+        "clamped_eof": bool(meta.get("clamped_eof")),
+    }, False
+
+
+def _write_frame_meta(
+    dst: Path,
+    *,
+    src_sig: str,
+    vf: str,
+    quality: int | None,
+    req_t: float,
+    floor_t: float,
+    used_ts: float,
+    clamped_eof: bool,
+    last_pts: float | None,
+    safe_end: float,
+    img_sha256: str,
+) -> None:
+    meta_p = _frame_meta_path(dst)
+    payload = {
+        "schema": 1,
+        "source_sig": src_sig,
+        "vf": str(vf or ""),
+        "quality": quality,
+        "requested_ts": round(float(req_t), 3),
+        "floor_ts": round(float(floor_t), 3),
+        "used_ts": round(float(used_ts), 3),
+        "clamped_eof": bool(clamped_eof),
+        "last_video_pts": round(float(last_pts), 3) if last_pts is not None else None,
+        "safe_end_sec": round(float(safe_end), 3) if safe_end > 0.0 else 0.0,
+        "img_sha256": img_sha256,
+    }
+    fd, tmp_name = tempfile.mkstemp(
+        prefix=f".{dst.stem}.{os.getpid()}.{threading.get_ident()}.",
+        suffix=".tmp.json",
+        dir=str(dst.parent),
+    )
+    os.close(fd)
+    tmp_meta = Path(tmp_name)
+    try:
+        tmp_meta.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp_meta, meta_p)
+    finally:
+        tmp_meta.unlink(missing_ok=True)
+
+
 def _get_dest_lock(path: Path) -> threading.Lock:
     key = str(path.resolve())
     with _DEST_LOCKS_GUARD:
@@ -373,8 +529,7 @@ def probe_media_bounds(
     if not p.is_file():
         return {"ok": False, "source_name": p.name, "reason": f"Không tìm thấy tệp nguồn: {p.name}"}
     try:
-        st = p.stat()
-        cache_key = (str(p.resolve()), int(st.st_size), int(st.st_mtime_ns))
+        cache_key = _source_cache_sig(p)
     except OSError as exc:
         return {"ok": False, "source_name": p.name, "reason": str(exc)[:160]}
 
@@ -583,14 +738,31 @@ def extract_video_frame(
     safe_end = float(bounds.get("safe_end_sec") or 0.0) if isinstance(bounds, dict) else 0.0
     last_kf = bounds.get("last_keyframe_pts") if isinstance(bounds, dict) else None
 
-    if is_valid_image_file(dst, min_bytes=min_bytes):
-        return {"ok": True, "path": dst, "used_ts": req_t, "cached": True, "attempts": 0}
+    past_video_eof = last_pts is not None and req_t > float(last_pts) + 0.02
+    try:
+        src_sig = _source_cache_sig(src) if src.is_file() else f"{src.resolve()}|missing"
+    except OSError:
+        src_sig = f"{src.resolve()}|unreadable"
 
     with _get_dest_lock(dst):
-        if is_valid_image_file(dst, min_bytes=min_bytes):
-            return {"ok": True, "path": dst, "used_ts": req_t, "cached": True, "attempts": 0}
-        if dst.exists():
+        hit, should_unlink = _load_verified_frame_cache(
+            dst,
+            src_sig=src_sig,
+            vf=vf,
+            quality=quality,
+            req_t=req_t,
+            floor_t=floor_t,
+            allow_earlier=allow_earlier,
+            min_bytes=min_bytes,
+            last_pts=last_pts,
+            safe_end=safe_end,
+            past_video_eof=past_video_eof,
+        )
+        if hit is not None:
+            return hit
+        if should_unlink:
             dst.unlink(missing_ok=True)
+            _frame_meta_path(dst).unlink(missing_ok=True)
 
         # Build bounded seek plan: (target_for_frame, pre_roll_sec).
         # pre_roll_sec == 0 => fast keyframe seek (`-ss t -i src`);
@@ -608,7 +780,6 @@ def extract_video_frame(
                 seen_plan.add(key)
                 plan.append((ct, cp))
 
-        past_video_eof = last_pts is not None and req_t > float(last_pts) + 0.02
         if not past_video_eof:
             # 1) Fast keyframe-near seek, 2) Accurate combined seek within GOP window
             _add(req_t, 0.0)
@@ -674,11 +845,26 @@ def extract_video_frame(
                 attempts += 1
                 proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=att_timeout)
                 if proc.returncode == 0 and is_valid_image_file(tmp_path, min_bytes=min_bytes):
+                    img_sha = _file_sha256(tmp_path)
+                    used_r = round(cand_t, 3)
                     os.replace(tmp_path, dst)
+                    _write_frame_meta(
+                        dst,
+                        src_sig=src_sig,
+                        vf=vf,
+                        quality=quality,
+                        req_t=req_t,
+                        floor_t=floor_t,
+                        used_ts=used_r,
+                        clamped_eof=past_video_eof,
+                        last_pts=last_pts,
+                        safe_end=safe_end,
+                        img_sha256=img_sha,
+                    )
                     return {
                         "ok": True,
                         "path": dst,
-                        "used_ts": round(cand_t, 3),
+                        "used_ts": used_r,
                         "cached": False,
                         "attempts": attempts,
                         "clamped_eof": past_video_eof,

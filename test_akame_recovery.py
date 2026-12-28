@@ -3191,6 +3191,351 @@ class TestFrameExtractAndTailRecoveryDec28(unittest.TestCase):
             bounds = vp.probe_media_bounds(mkv, use_cache=False)
             self.assertLess(bounds["safe_end_sec"], 6.0)
 
+    def test_verify_rescue_shots_clamps_context_clip_and_focus_to_safe_end(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from PIL import Image
+        import scene_editor as se
+        import video_profile as vp
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            mkv = td / "ep02.mkv"
+            self._make_audio_longer_mkv(mkv, video_sec=6, audio_sec=12)
+            bounds = vp.probe_media_bounds(mkv, use_cache=False)
+            safe_end = bounds["safe_end_sec"]
+            self.assertAlmostEqual(safe_end, 5.875, delta=0.05)
+
+            seen_info = {}
+
+            class RowAwareRouter:
+                def generate_json(self, prompt, images=None, high_iq=False):
+                    seen_info["prompt"] = prompt
+                    with Image.open(images[0]) as im:
+                        # 1 row = 126 + 20 = 146 px
+                        seen_info["rows"] = max(1, im.height // 146)
+                    return {
+                        "checks": [{
+                            "id": "1.1", "matches": True, "rows": list(range(1, seen_info["rows"] + 1)),
+                            "visible": "Cảnh kiểm tra nhân vật đứng trong khung cuối hợp lệ.",
+                            "key_row": 1, "focus": "late", "role": "action", "moment": "impact",
+                        }]
+                    }, "mock"
+
+            chosen = [{
+                "phrase_id": "1.1",
+                "text": "Nhân vật giơ kiếm chuẩn bị ra đòn cuối cùng.",
+                "clips": [{"start": 4.0, "end": 9.0}],
+                "match_method": "context",
+            }]
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                out = se._verify_rescue_shots(chosen, RowAwareRouter(), mkv, td / "ev", pool, [], ep_num=2, bounds=bounds)
+            self.assertEqual(seen_info["rows"], 1)
+            self.assertIn("(1 hàng)", seen_info["prompt"])
+            self.assertEqual(out[0]["match_method"], "verified_insert")
+            self.assertEqual(len(out[0]["clips"]), 1)
+            c0 = out[0]["clips"][0]
+            self.assertLessEqual(c0["end"], safe_end)
+            self.assertAlmostEqual(c0["end"], safe_end, delta=0.01)
+            self.assertLessEqual(c0["focus"], c0["end"])
+            self.assertGreaterEqual(c0["focus"], c0["start"])
+            self.assertAlmostEqual(c0["focus"], 4.0 + (safe_end - 4.0) * 0.84, delta=0.02)
+
+    def test_verify_rescue_shots_two_clips_one_oob_all_oob_and_shortage_no_ai(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from PIL import Image
+        import scene_editor as se
+        import video_profile as vp
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            mkv = td / "ep02.mkv"
+            self._make_audio_longer_mkv(mkv, video_sec=6, audio_sec=12)
+            bounds = vp.probe_media_bounds(mkv, use_cache=False)
+
+            calls = {"n": 0}
+
+            class OneRowRouter:
+                def generate_json(self, prompt, images=None, high_iq=False):
+                    calls["n"] += 1
+                    with Image.open(images[0]) as im:
+                        n_rows = im.height // 146
+                    self.assert_rows = n_rows
+                    return {
+                        "checks": [{
+                            "id": "1.1", "matches": True, "rows": list(range(1, n_rows + 1)),
+                            "visible": "Hàng duy nhất còn trong giới hạn hình thật.",
+                            "key_row": 1, "focus": "middle", "role": "action", "moment": "impact",
+                        }]
+                    }, "mock"
+
+            # Subcase A: [2,4] + [7,9] -> clamps to 1 valid row [2,4], AI sees 1 row and returns rows=[1] -> PASS
+            chosen_mixed = [{
+                "phrase_id": "1.1",
+                "text": "Hành động diễn ra rõ ràng trong cảnh đầu.",
+                "clips": [{"start": 2.0, "end": 4.0}, {"start": 7.0, "end": 9.0}],
+                "match_method": "context",
+            }]
+            router_a = OneRowRouter()
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                out_a = se._verify_rescue_shots(chosen_mixed, router_a, mkv, td / "ev_a", pool, [], ep_num=2, bounds=bounds)
+            self.assertEqual(calls["n"], 1)
+            self.assertEqual(router_a.assert_rows, 1)
+            self.assertEqual(out_a[0]["clips"][0]["start"], 2.0)
+            self.assertEqual(out_a[0]["clips"][0]["end"], 4.0)
+            self.assertEqual(len(out_a[0]["clips"]), 1)
+
+            # Subcase B: ALL rows past EOF -> MUST raise FrameExtractError without calling AI or falling back
+            calls["n"] = 0
+            chosen_all_oob = [{
+                "phrase_id": "1.1",
+                "text": "Cảnh ngoài cuối video.",
+                "clips": [{"start": 7.0, "end": 9.0}, {"start": 10.0, "end": 11.0}],
+                "match_method": "context",
+            }]
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                with self.assertRaises(vp.FrameExtractError) as ctx_b:
+                    se._verify_rescue_shots(chosen_all_oob, OneRowRouter(), mkv, td / "ev_b", pool, [], ep_num=2, bounds=bounds)
+                self.assertTrue(ctx_b.exception.is_eof)
+                self.assertEqual(calls["n"], 0, "Must NOT call AI when all windows are past EOF")
+                with self.assertRaises(vp.FrameExtractError) as ctx_sheet:
+                    se.evidence_sheet(mkv, [(7.0, 9.0)], "oob", td / "ev_sheet", pool, ep_num=2, bounds=bounds)
+                self.assertTrue(ctx_sheet.exception.is_eof)
+
+            # Subcase C: Clamped [4.0, 5.875]=1.875s too short for 4.0s audio -> MUST NOT call AI
+            calls["n"] = 0
+            chosen_short = [{
+                "phrase_id": "1.1",
+                "text": "Câu dài bốn giây nhưng clip sau khi kẹp chỉ còn chưa tới hai giây.",
+                "clips": [{"start": 4.0, "end": 9.0}],
+                "match_method": "context",
+            }]
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                with self.assertRaises(vp.FrameExtractError) as ctx_c:
+                    se._verify_rescue_shots(
+                        chosen_short, OneRowRouter(), mkv, td / "ev_c", pool, [],
+                        ep_num=2, bounds=bounds, timed={"1.1": {"audio_dur": 4.0}},
+                    )
+                self.assertTrue(ctx_c.exception.is_eof)
+                self.assertEqual(calls["n"], 0, "Must NOT call AI when clamped clip cannot cover audio duration")
+
+    def test_extract_video_frame_sidecar_cache_bounds_filter_and_source_replace(self):
+        import os
+        from PIL import Image
+        import video_profile as vp
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            mkv = td / "ep02.mkv"
+            self._make_audio_longer_mkv(mkv, video_sec=6, audio_sec=12)
+            bounds = vp.probe_media_bounds(mkv, use_cache=False)
+            safe_end = bounds["safe_end_sec"]
+            dst = td / "shared.jpg"
+
+            # 1) target=8, min_ts=4 -> falls back to safe_end (~5.875)
+            r1 = vp.extract_video_frame(mkv, 8.0, dst, min_ts=4.0, allow_earlier=True, bounds=bounds)
+            self.assertFalse(r1["cached"])
+            self.assertTrue(r1["clamped_eof"])
+            self.assertAlmostEqual(r1["used_ts"], safe_end, delta=0.01)
+
+            # 2) Same request -> cache HIT returning ACTUAL fallback used_ts (NOT 8.0!)
+            r2 = vp.extract_video_frame(mkv, 8.0, dst, min_ts=4.0, allow_earlier=True, bounds=bounds)
+            self.assertTrue(r2["cached"])
+            self.assertAlmostEqual(r2["used_ts"], safe_end, delta=0.01)
+            self.assertNotAlmostEqual(r2["used_ts"], 8.0, delta=0.1)
+
+            # 3) Stricter min_ts=7 -> MUST reject cached 5.875 frame and raise FrameExtractError!
+            with self.assertRaises(vp.FrameExtractError) as ctx_min:
+                vp.extract_video_frame(mkv, 8.0, dst, min_ts=7.0, allow_earlier=True, bounds=bounds)
+            self.assertTrue(ctx_min.exception.is_eof)
+
+            # 4) Different filter (vf) -> MUST NOT reuse cached JPEG with wrong size!
+            dst2 = td / "vf_test.jpg"
+            rv1 = vp.extract_video_frame(mkv, 2.5, dst2, vf="scale=224:126", bounds=bounds)
+            self.assertFalse(rv1["cached"])
+            with Image.open(dst2) as im:
+                self.assertEqual(im.size, (224, 126))
+            rv2 = vp.extract_video_frame(mkv, 2.5, dst2, vf="scale=320:180", bounds=bounds)
+            self.assertFalse(rv2["cached"])
+            with Image.open(dst2) as im:
+                self.assertEqual(im.size, (320, 180))
+
+            # 5) Same source path overwritten with new content (even preserving mtime!) -> MUST re-extract!
+            old_stat = mkv.stat()
+            alt_mkv = td / "alt.mkv"
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error",
+                "-f", "lavfi", "-i", "color=c=red:s=640x360:r=24:duration=6",
+                "-f", "lavfi", "-i", "sine=frequency=520:sample_rate=48000:duration=12",
+                "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-g", "24",
+                "-c:a", "aac", "-b:a", "96k", str(alt_mkv),
+            ], check=True, timeout=30)
+            alt_mkv.replace(mkv)
+            os.utime(mkv, ns=(old_stat.st_atime_ns, old_stat.st_mtime_ns))
+            new_bounds = vp.probe_media_bounds(mkv, use_cache=True)
+            rs = vp.extract_video_frame(mkv, 2.5, dst2, vf="scale=320:180", bounds=new_bounds)
+            self.assertFalse(rs["cached"], "Must re-extract when source file content changed at same path")
+            with Image.open(dst2) as im:
+                r, g, b = im.convert("RGB").getpixel((160, 90))
+                self.assertGreater(r, 180)
+                self.assertLess(g, 60)
+
+            # 6) Missing sidecar meta -> MUST NOT trust unverified image
+            vp._frame_meta_path(dst2).unlink()
+            rm = vp.extract_video_frame(mkv, 2.5, dst2, vf="scale=320:180", bounds=new_bounds)
+            self.assertFalse(rm["cached"], "Must re-extract when sidecar metadata is missing")
+            self.assertTrue(vp._frame_meta_path(dst2).is_file())
+
+    def test_resume_rejects_expired_edit_cache_and_bad_progress_row_keeps_good_beats(self):
+        import hashlib
+        from local_vision import source_signature
+        import scene_editor as se
+        import video_profile as vp
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            mkv = td / "ep02.mkv"
+            self._make_audio_longer_mkv(mkv, video_sec=6, audio_sec=12)
+            bounds = vp.probe_media_bounds(mkv, use_cache=False)
+            safe_end = bounds["safe_end_sec"]
+
+            sb = {
+                "title": "Test Show",
+                "episode": 2,
+                "source_duration": 12.0,
+                "beats": [
+                    {"id": 1, "text": "Cảnh đầu hoàn toàn hợp lệ.", "clips": [{"start": 0.2, "end": 2.8}]},
+                    {"id": 2, "text": "Cảnh sau bị kéo ra quá cuối video.", "clips": [{"start": 3.0, "end": 9.0}]},
+                ],
+            }
+            timed = {
+                "1.1": {"phrase_id": "1.1", "audio_dur": 1.6, "audio_file": "a1.wav"},
+                "2.1": {"phrase_id": "2.1", "audio_dur": 1.8, "audio_file": "a2.wav"},
+            }
+            src_sig = source_signature(mkv, 2, se.EDIT_VERSION)
+            sig = hashlib.sha256(json.dumps(
+                [se.PACE_VERSION, "row-dialogue-v2", se.PRODUCTION_MODEL, se.EDIT_VERSION, src_sig, [], sb["beats"]],
+                sort_keys=True, ensure_ascii=False,
+            ).encode()).hexdigest()[:20]
+            folder = td / "scene_evidence" / sig
+            folder.mkdir(parents=True, exist_ok=True)
+            # Seed stale edit_0.json containing expired end=9.0 / focus=8.2
+            stale_cache = folder / "edit_0.json"
+            stale_cache.write_text(json.dumps({"chosen": [
+                {"phrase_id": "1.1", "text": "Cảnh đầu hoàn toàn hợp lệ.", "clips": [{"start": 0.2, "end": 2.5, "focus": 1.2}], "match_method": "direct"},
+                {"phrase_id": "2.1", "text": "Cảnh sau bị kéo ra quá cuối video.", "clips": [{"start": 3.0, "end": 9.0, "focus": 8.2}], "match_method": "verified_insert"},
+            ]}), encoding="utf-8")
+
+            # Seed scene_progress.json: Beat 1 VALID (must restore!), Beat 2 EXPIRED (must be rejected!)
+            memo = se._SceneProgress(td / "scene_progress.json", sig)
+            e1 = (1, sb["beats"][0], se.narration_phrases(sb["beats"][0]["text"]), [(0.25, 2.75)])
+            e2 = (2, sb["beats"][1], se.narration_phrases(sb["beats"][1]["text"]), [(3.05, safe_end)])
+            memo.save_chosen(e1, [{
+                "phrase_id": "1.1", "text": sb["beats"][0]["text"],
+                "clips": [{"start": 0.25, "end": 2.75, "focus": 1.5}], "match_method": "verified_insert",
+            }], timed=timed)
+            memo.save_chosen(e2, [{
+                "phrase_id": "2.1", "text": sb["beats"][1]["text"],
+                "clips": [{"start": 3.05, "end": 9.0, "focus": 8.2}], "match_method": "verified_insert",
+            }], timed=timed)
+
+            self.assertIsNotNone(memo.restore(e1, timed, safe_end_sec=safe_end))
+            self.assertIsNone(memo.restore(e2, timed, safe_end_sec=safe_end))
+
+            asked_ids = []
+
+            class SelectiveRouter:
+                def generate_json(self, prompt, images=None, high_iq=False):
+                    asked_ids.append(prompt)
+                    return {"edits": [{
+                        "id": "2.1", "role": "action", "moment": "impact", "key_row": 1,
+                        "visible": "Cảnh cuối được chọn lại hợp lệ.",
+                        "shots": [{"row": 1, "focus": "middle"}], "support": [],
+                    }]}, "mock"
+
+            with patch.object(se, "camera_cuts", return_value=[0.0, 2.8, 5.8]):
+                out = se.match_storyboard(SelectiveRouter(), sb, mkv, td, [], timed)
+            self.assertEqual(len(out["beats"]), 2)
+            # Beat 1 restored from scene_progress (NOT re-asked!), Beat 2 re-matched strictly <= safe_end
+            self.assertEqual(len(asked_ids), 1)
+            self.assertIn("2.1", asked_ids[0])
+            self.assertNotIn("Chỉ trả các mã 1.1", asked_ids[0])
+            for beat_row in out["beats"]:
+                for c in beat_row["clips"]:
+                    self.assertLessEqual(c["end"], safe_end + 1e-3)
+                    if "focus" in c:
+                        self.assertGreaterEqual(c["focus"], c["start"] - 1e-3)
+                        self.assertLessEqual(c["focus"], c["end"] + 1e-3)
+
+    def test_verify_rescue_shots_all_valid_clips_pass_and_same_event_reselect(self):
+        from concurrent.futures import ThreadPoolExecutor
+        import scene_editor as se
+        import video_profile as vp
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            mkv = td / "ep02.mkv"
+            self._make_audio_longer_mkv(mkv, video_sec=6, audio_sec=12)
+            bounds = vp.probe_media_bounds(mkv, use_cache=False)
+
+            class TwoRowRouter:
+                def generate_json(self, prompt, images=None, high_iq=False):
+                    return {
+                        "checks": [{
+                            "id": "1.1", "matches": True, "rows": [1, 2],
+                            "visible": "Hai góc quay nối tiếp hợp lệ trong giới hạn video.",
+                            "key_row": 2, "focus": "middle", "role": "action", "moment": "impact",
+                        }]
+                    }, "mock"
+
+            chosen_ok = [{
+                "phrase_id": "1.1",
+                "text": "Nhân vật lao tới rồi đỡ đòn đối thủ.",
+                "clips": [{"start": 0.4, "end": 2.4}, {"start": 2.6, "end": 5.2}],
+                "match_method": "context",
+            }]
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                out = se._verify_rescue_shots(
+                    chosen_ok, TwoRowRouter(), mkv, td / "ev_ok", pool, [],
+                    ep_num=2, bounds=bounds, timed={"1.1": {"audio_dur": 3.5}},
+                )
+            self.assertEqual(out[0]["match_method"], "verified_insert")
+            self.assertEqual(len(out[0]["clips"]), 2)
+            self.assertFalse(out[0]["clips"][0]["key_shot"])
+            self.assertTrue(out[0]["clips"][1]["key_shot"])
+            self.assertAlmostEqual(out[0]["clips"][1]["focus"], 3.9, delta=0.01)
+
+            # Same-event re-selection inside match_storyboard when initial context clip [4.0, 9.0] is too short after clamp
+            sb_re = {
+                "title": "Test Reselect",
+                "episode": 2,
+                "source_duration": 12.0,
+                "beats": [{"id": 1, "text": "Câu cần đủ hình hợp lệ trong sự kiện.", "clips": [{"start": 0.2, "end": 5.8}]}],
+            }
+            timed_re = {"1.1": {"phrase_id": "1.1", "audio_dur": 4.0, "audio_file": "a1.wav"}}
+
+            class ReselectRouter:
+                def generate_json(self, prompt, images=None, high_iq=False):
+                    return {
+                        "checks": [{
+                            "id": "1.1", "matches": True, "rows": [1],
+                            "visible": "Cảnh đủ thời lượng cùng sự kiện đã xác minh.",
+                            "key_row": 1, "focus": "middle", "role": "action", "moment": "impact",
+                        }]
+                    }, "mock"
+
+            short_ctx = [{
+                "phrase_id": "1.1", "text": sb_re["beats"][0]["text"],
+                "clips": [{"start": 4.0, "end": 9.0}], "match_method": "context",
+            }]
+            with patch.object(se, "camera_cuts", return_value=[0.0, 5.8]), \
+                 patch.object(se, "_choose_batch", return_value=(short_ctx, "mock")):
+                out_re = se.match_storyboard(ReselectRouter(), sb_re, mkv, td / "w_re", [], timed_re)
+            self.assertEqual(out_re["beats"][0]["match_method"], "verified_insert")
+            c_re = out_re["beats"][0]["clips"][0]
+            self.assertLessEqual(c_re["end"], bounds["safe_end_sec"] + 1e-3)
+            self.assertGreaterEqual(c_re["end"] - c_re["start"], (4.0 + 0.10) * 0.74 - 1e-6)
+
+
 
 
 
