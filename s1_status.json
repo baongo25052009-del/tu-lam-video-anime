@@ -6,7 +6,7 @@
   "anime": "Full Clearing Another World under a Goddess with Zero Believers",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 2,
+  "current_ep": 3,
   "completed_eps": 1,
   "verified_cached_eps": 0,
   "newly_built_eps": 1,
@@ -18,7 +18,7 @@
     1
   ],
   "missing_eps": [],
-  "downloaded_eps": 3,
+  "downloaded_eps": 4,
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
@@ -26,7 +26,7 @@
   "avg_ep_sec": 970.4,
   "eta_sec": 10825,
   "render_started_ts": 1798417126.3,
-  "message": "Đã tải xong tập 2 (1380 MB) — nguồn sẵn sàng 3/12 tập.",
+  "message": "Đã tải xong tập 3 (1379 MB) — nguồn sẵn sàng 4/12 tập.",
   "started_at": "07:17 28/12/2026",
   "updated_at": "07:45 28/12/2026",
   "logs": [
@@ -68,7 +68,8 @@
     "[07:40:58] Đang dựng lại tập 1 sau cắt khung đen (vòng 1/2): 154/154 cảnh.",
     "[07:43:56] Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 0 tập từ mốc lưu...",
     "[07:44:55] Đã tải xong tập 4 (1381 MB) — nguồn sẵn sàng 2/12 tập.",
-    "[07:45:22] Đã tải xong tập 2 (1380 MB) — nguồn sẵn sàng 3/12 tập."
+    "[07:45:22] Đã tải xong tập 2 (1380 MB) — nguồn sẵn sàng 3/12 tập.",
+    "[07:45:23] Đã tải xong tập 3 (1379 MB) — nguồn sẵn sàng 4/12 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -84,7 +85,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798418722.5,
+  "updated_ts": 1798418723.6,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52193643776:113",
