@@ -37,11 +37,10 @@
   "avg_ep_sec": 917.7,
   "eta_sec": 1068,
   "render_started_ts": 1798409146.3,
-  "message": "Đang đọc giọng Ngọc Huyền cho Tập 12 (12/12)...",
+  "message": "Đã đọc 12/68 cụm lời cho Tập 12.",
   "started_at": "04:59 28/12/2026",
   "updated_at": "08:18 28/12/2026",
   "logs": [
-    "[07:53:02] Đã khớp hình với lời 8/21 đoạn của Tập 10.",
     "[07:53:38] Đã khớp hình với lời 12/21 đoạn của Tập 10.",
     "[07:54:12] Đã khớp hình với lời 16/21 đoạn của Tập 10.",
     "[07:54:39] Đã khớp hình với lời 20/21 đoạn của Tập 10.",
@@ -80,7 +79,8 @@
     "[08:15:11] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11...",
     "[08:16:44] Đang đọc lời thoại & chụp khung hình Tập 12 (12/12)...",
     "[08:17:48] AI đang xem cảnh & viết lời kể 5–6 phút Tập 12 (12/12)...",
-    "[08:18:18] Đang đọc giọng Ngọc Huyền cho Tập 12 (12/12)..."
+    "[08:18:18] Đang đọc giọng Ngọc Huyền cho Tập 12 (12/12)...",
+    "[08:18:57] Đã đọc 12/68 cụm lời cho Tập 12."
   ],
   "error": "",
   "error_summary": "",
@@ -106,7 +106,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798420698.0,
+  "updated_ts": 1798420737.2,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
