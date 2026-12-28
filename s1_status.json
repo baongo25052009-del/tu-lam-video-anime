@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "52326449548",
   "run_attempt": "1",
   "anime": "Full Clearing Another World under a Goddess with Zero Believers",
@@ -37,11 +37,10 @@
   "avg_ep_sec": 1002.6,
   "eta_sec": 1153,
   "render_started_ts": 1798472181.1,
-  "message": "Đã khớp hình với lời 16/22 đoạn của Tập 12.",
+  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 12 — đã dựng 11/12 tập. Giờ sớm nhất có thể thử lại: 23:15:39 28/12/2026.",
   "started_at": "22:31 28/12/2026",
-  "updated_at": "23:14 28/12/2026",
+  "updated_at": "23:15 28/12/2026",
   "logs": [
-    "[22:41:21] Đã khớp hình với lời 4/22 đoạn của Tập 11.",
     "[22:41:22] Đã khớp hình với lời 8/22 đoạn của Tập 11.",
     "[22:42:17] Đã khớp hình với lời 12/22 đoạn của Tập 11.",
     "[22:43:07] Đã khớp hình với lời 16/22 đoạn của Tập 11.",
@@ -80,11 +79,12 @@
     "[23:11:22] Đã khớp hình với lời 8/22 đoạn của Tập 12.",
     "[23:12:14] Gemini đang quá tải (503). Chờ 54 giây rồi thử lại một lần trên cùng model.",
     "[23:13:51] Đã khớp hình với lời 12/22 đoạn của Tập 12.",
-    "[23:14:45] Đã khớp hình với lời 16/22 đoạn của Tập 12."
+    "[23:14:45] Đã khớp hình với lời 16/22 đoạn của Tập 12.",
+    "[23:15:42] Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 12 — đã dựng 11/12 tập. Giờ sớm nhất có thể thử lại: 23:15:39 28/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 23:15:39 28/12/2026",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (overloaded, thử lại sau 23:15:39 28/12/2026):\ngemini:gemini-3.5-flash-lite#k1: đang tạm nghỉ (overloaded_503) đến 23:15:39 28/12/2026\ngemini:gemini-3.5-flash-lite#k2: đang tạm nghỉ (overloaded_503) đến 23:16:27 28/12/2026\ngemini:gemini-3.5-flash-lite#k3: HTTP 503 (UNAVAILABLE)",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -106,7 +106,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798474485.8,
+  "updated_ts": 1798474542.5,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52326449548:124",
@@ -264,5 +264,19 @@
         "gemini:gemini-3.5-flash-lite#k3": 1
       }
     }
+  ],
+  "pause_reason": "overloaded",
+  "llm_state": "overloaded",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {
+    "overloaded_503": 3
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 1798474539.7,
+  "retry_at_vn": "23:15:39 28/12/2026",
+  "earliest_retry_at_vn": "23:15:39 28/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    12
   ]
 }
