@@ -34,11 +34,10 @@
   "avg_ep_sec": 927.7,
   "eta_sec": 4789,
   "render_started_ts": 1798409146.3,
-  "message": "Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/18 đoạn của Tập 8.",
   "started_at": "04:59 28/12/2026",
-  "updated_at": "07:17 28/12/2026",
+  "updated_at": "07:19 28/12/2026",
   "logs": [
-    "[06:51:51] Đã xuất 156/157 cảnh Full HD 1080p của Tập 6.",
     "[06:51:52] Đã xuất 157 cảnh Tập 6. Đang ghép tiếng và đối chiếu hình gốc.",
     "[06:52:28] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6...",
     "[06:54:09] Đang tải cuốn chiếu 3 tập (Tập 7–9) — đã có 0 tập từ mốc lưu...",
@@ -77,7 +76,8 @@
     "[07:15:53] Đã đọc 36/56 cụm lời cho Tập 8.",
     "[07:16:36] Đã đọc 48/56 cụm lời cho Tập 8.",
     "[07:17:10] Đã đọc 56/56 cụm lời cho Tập 8.",
-    "[07:17:19] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời."
+    "[07:17:19] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
+    "[07:19:14] Đã khớp hình với lời 4/18 đoạn của Tập 8."
   ],
   "error": "",
   "error_summary": "",
@@ -99,7 +99,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798417040.0,
+  "updated_ts": 1798417154.6,
   "series_key": "anilist:189123",
   "anilist_id": 189123,
   "lease_id": "s2:52177628295:111",
