@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "52285407994",
   "run_attempt": "1",
   "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 7,
-  "completed_eps": 6,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 8,
+  "completed_eps": 7,
   "verified_cached_eps": 1,
-  "newly_built_eps": 5,
+  "newly_built_eps": 6,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -29,15 +29,14 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 59,
-  "avg_ep_sec": 969.4,
-  "eta_sec": 5967,
+  "percent": 61,
+  "avg_ep_sec": 1065.1,
+  "eta_sec": 5476,
   "render_started_ts": 1798457449.0,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7...",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 8 (8/12)...",
   "started_at": "18:28 28/12/2026",
-  "updated_at": "20:24 28/12/2026",
+  "updated_at": "20:25 28/12/2026",
   "logs": [
-    "[19:50:36] Đã khớp hình với lời 4/24 đoạn của Tập 6.",
     "[19:51:38] Đã khớp hình với lời 8/24 đoạn của Tập 6.",
     "[19:52:31] Đã khớp hình với lời 12/24 đoạn của Tập 6.",
     "[19:53:11] Đã khớp hình với lời 16/24 đoạn của Tập 6.",
@@ -76,7 +75,8 @@
     "[20:23:00] Đã xuất 65/110 cảnh Full HD 1080p của Tập 7.",
     "[20:23:40] Đã xuất 94/110 cảnh Full HD 1080p của Tập 7.",
     "[20:24:02] Đã xuất 110 cảnh Tập 7. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[20:24:36] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7..."
+    "[20:24:36] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7...",
+    "[20:25:59] Đang đọc lời thoại & chụp khung hình Tập 8 (8/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -92,12 +92,13 @@
     3,
     4,
     5,
-    6
+    6,
+    7
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798464276.0,
+  "updated_ts": 1798464359.7,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52285407994:116",
@@ -112,7 +113,7 @@
     2
   ],
   "qa_summary": {
-    "checked_eps": 6,
+    "checked_eps": 7,
     "all_passed": true,
     "per_episode": [
       {
@@ -174,13 +175,23 @@
         "vision_state": "passed",
         "asr_status": "issues",
         "narration_passed": true
+      },
+      {
+        "ep": 7,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 6,
+    "asr_ran_eps": 7,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
