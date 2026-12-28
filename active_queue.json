@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 1195,
+  "version": 1196,
   "next_fencing_token": 122,
-  "updated_at": "21:30:35 28/12/2026",
+  "updated_at": "21:31:23 28/12/2026",
   "leases": [
     {
       "lease_id": "s1:52285407994:116",
@@ -32,30 +32,6 @@
       "heartbeat_at": 1798468235.797,
       "expires_at": 1798470935.797,
       "updated_at": "21:30:35 28/12/2026"
-    },
-    {
-      "lease_id": "s2:52307054938:121",
-      "series_key": "anilist:219548",
-      "anilist_id": 219548,
-      "anime": "Spirit Circle",
-      "aliases": [
-        "Spirit Circle",
-        "スピリットサークル"
-      ],
-      "alias_keys": [
-        "spirit_circle::s1p1",
-        "untitled::s1p1"
-      ],
-      "ep_start": 1,
-      "ep_end": 7,
-      "owner_run_id": "52307054938",
-      "server_id": "s2",
-      "source_mode": "search",
-      "fencing_token": 121,
-      "acquired_at": 1798465333.905,
-      "heartbeat_at": 1798468225.946,
-      "expires_at": 1798470925.946,
-      "updated_at": "21:30:25 28/12/2026"
     }
   ],
   "alias_registry": {
