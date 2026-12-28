@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52285407994",
   "run_attempt": "1",
   "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 10,
   "completed_eps": 9,
   "verified_cached_eps": 1,
@@ -36,11 +36,10 @@
   "avg_ep_sec": 1009.1,
   "eta_sec": 3177,
   "render_started_ts": 1798457449.0,
-  "message": "Đã xuất 132 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
   "started_at": "18:28 28/12/2026",
-  "updated_at": "21:23 28/12/2026",
+  "updated_at": "21:24 28/12/2026",
   "logs": [
-    "[20:54:27] Đang dò chuyển cảnh và chia hình cho 23 đoạn lời.",
     "[20:56:19] Đã khớp hình với lời 4/23 đoạn của Tập 9.",
     "[20:57:17] Đã khớp hình với lời 8/23 đoạn của Tập 9.",
     "[20:58:05] Đã khớp hình với lời 12/23 đoạn của Tập 9.",
@@ -79,7 +78,8 @@
     "[21:21:31] Đã xuất 32/132 cảnh Full HD 1080p của Tập 10.",
     "[21:22:12] Đã xuất 67/132 cảnh Full HD 1080p của Tập 10.",
     "[21:22:55] Đã xuất 102/132 cảnh Full HD 1080p của Tập 10.",
-    "[21:23:28] Đã xuất 132 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc."
+    "[21:23:28] Đã xuất 132 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[21:24:03] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10..."
   ],
   "error": "",
   "error_summary": "",
@@ -103,7 +103,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798467808.4,
+  "updated_ts": 1798467843.8,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52285407994:116",
@@ -340,6 +340,20 @@
         "gemini:gemini-3.5-flash-lite#k1": 10,
         "gemini:gemini-3.5-flash-lite#k3": 3,
         "gemini:gemini-3.5-flash-lite#k2": 2
+      }
+    },
+    {
+      "ep": 10,
+      "api_calls": 31,
+      "api_successes": 19,
+      "api_failures": 12,
+      "prompt_chars": 204221,
+      "image_count": 85,
+      "image_bytes": 28335169,
+      "response_chars": 42799,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k2": 8,
+        "gemini:gemini-3.5-flash-lite#k1": 11
       }
     }
   ]
