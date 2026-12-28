@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "downloading",
   "run_id": "52193643776",
   "run_attempt": "1",
   "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 1,
-  "completed_eps": 0,
+  "step": 1,
+  "step_name": "Tìm & tải phim về",
+  "current_ep": 2,
+  "completed_eps": 1,
   "verified_cached_eps": 0,
-  "newly_built_eps": 0,
+  "newly_built_eps": 1,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -23,12 +23,12 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 25,
-  "avg_ep_sec": null,
-  "eta_sec": null,
+  "avg_ep_sec": 970.4,
+  "eta_sec": 10825,
   "render_started_ts": 1798417126.3,
-  "message": "Đang dựng lại tập 1 sau cắt khung đen (vòng 1/2): 154/154 cảnh.",
+  "message": "Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 0 tập từ mốc lưu...",
   "started_at": "07:17 28/12/2026",
-  "updated_at": "07:40 28/12/2026",
+  "updated_at": "07:43 28/12/2026",
   "logs": [
     "[07:17:37] Đã giữ chỗ Full Clearing Another World under a Goddess with Zero Believers (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[07:17:39] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -65,7 +65,8 @@
     "[07:34:07] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 155/155 cảnh.",
     "[07:36:47] Đang tự cắt bỏ khung đen nguồn tập 1 (vòng 1/2, cụm 17.1) và dựng lại Full HD 1080p...",
     "[07:36:58] Đang dựng lại tập 1 sau cắt khung đen (vòng 1/2): 1/154 cảnh.",
-    "[07:40:58] Đang dựng lại tập 1 sau cắt khung đen (vòng 1/2): 154/154 cảnh."
+    "[07:40:58] Đang dựng lại tập 1 sau cắt khung đen (vòng 1/2): 154/154 cảnh.",
+    "[07:43:56] Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 0 tập từ mốc lưu..."
   ],
   "error": "",
   "error_summary": "",
@@ -75,11 +76,13 @@
   "urls_count": 0,
   "private_only_policy": true,
   "golden_hour_slot": "",
-  "done_eps": [],
+  "done_eps": [
+    1
+  ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798418458.2,
+  "updated_ts": 1798418636.9,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52193643776:113",
@@ -106,5 +109,32 @@
       "response_chars": 0,
       "providers_used": {}
     }
-  ]
+  ],
+  "qa_summary": {
+    "checked_eps": 1,
+    "all_passed": true,
+    "per_episode": [
+      {
+        "ep": 1,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      }
+    ],
+    "audio_state": "passed",
+    "visual_state": "passed",
+    "vision_state": "passed",
+    "asr_ran": true,
+    "asr_ran_eps": 1,
+    "asr_status": "passed",
+    "narration_passed": true,
+    "last_error": ""
+  },
+  "checkpoint_kind": "episodes",
+  "checkpoint_local_ready": true,
+  "checkpoint_verified": false
 }
