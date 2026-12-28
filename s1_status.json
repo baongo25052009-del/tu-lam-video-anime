@@ -28,9 +28,9 @@
   "avg_ep_sec": 1480.8,
   "eta_sec": 13478,
   "render_started_ts": 1798476749.9,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 2 (2/10)...",
+  "message": "Gemini đang quá tải (503). Chờ 53 giây rồi thử lại một lần trên cùng model.",
   "started_at": "23:50 28/12/2026",
-  "updated_at": "00:19 29/12/2026",
+  "updated_at": "00:20 29/12/2026",
   "logs": [
     "[23:50:26] Đã giữ chỗ PSYREN (tập 1–10) — chế độ chỉ đăng riêng tư.",
     "[23:50:29] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -68,7 +68,8 @@
     "[00:16:21] Đã xuất 124 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
     "[00:16:56] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
     "[00:18:29] Đang đọc lời thoại & chụp khung hình Tập 2 (2/10)...",
-    "[00:19:59] AI đang xem cảnh & viết lời kể 5–6 phút Tập 2 (2/10)..."
+    "[00:19:59] AI đang xem cảnh & viết lời kể 5–6 phút Tập 2 (2/10)...",
+    "[00:20:10] Gemini đang quá tải (503). Chờ 53 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -84,7 +85,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798478399.3,
+  "updated_ts": 1798478410.7,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52340721013:128",
