@@ -37,7 +37,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798474960.1,
-  "message": "Đã khớp hình với lời 8/22 đoạn của Tập 12.",
+  "message": "Đã khớp hình với lời 12/22 đoạn của Tập 12.",
   "started_at": "23:17 28/12/2026",
   "updated_at": "23:26 28/12/2026",
   "logs": [
@@ -65,7 +65,8 @@
     "[23:26:08] Đã đọc 57/57 cụm lời cho Tập 12.",
     "[23:26:18] Đang dò chuyển cảnh và chia hình cho 22 đoạn lời.",
     "[23:26:19] Đã khớp hình với lời 4/22 đoạn của Tập 12.",
-    "[23:26:20] Đã khớp hình với lời 8/22 đoạn của Tập 12."
+    "[23:26:20] Đã khớp hình với lời 8/22 đoạn của Tập 12.",
+    "[23:26:36] Đã khớp hình với lời 12/22 đoạn của Tập 12."
   ],
   "error": "",
   "error_summary": "",
@@ -91,7 +92,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798475180.5,
+  "updated_ts": 1798475196.3,
   "series_key": "anilist:205896",
   "anilist_id": 205896,
   "lease_id": "s1:52334834923:127",
