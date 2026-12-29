@@ -29,14 +29,14 @@
   "downloaded_eps": 9,
   "series_total_eps": 12,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 62,
   "avg_ep_sec": 1611.9,
   "eta_sec": 8209,
   "render_started_ts": 1798540864.1,
-  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 8 — đã dựng 7/12 tập. Giờ sớm nhất có thể thử lại: 18:43:56 29/12/2026.",
+  "message": "Tạm dừng chờ AI (chưa xác minh được phản hồi AI) tại tập 8 — đã dựng 7/12 tập. Giờ sớm nhất có thể thử lại: 18:43:56 29/12/2026. • Mốc lưu — Đã xác nhận lưu 7 tập hoàn chỉnh trên máy chủ.",
   "started_at": "17:38 29/12/2026",
-  "updated_at": "18:40 29/12/2026",
+  "updated_at": "18:41 29/12/2026",
   "logs": [
     "[18:07:33] Đã tải xong tập 9 (284 MB) — nguồn sẵn sàng 8/12 tập.",
     "[18:07:38] Đã tải xong tập 8 (260 MB) — nguồn sẵn sàng 9/12 tập.",
@@ -99,7 +99,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798544456.9,
+  "updated_ts": 1798544469.9,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52502525938:143",
@@ -199,7 +199,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "draft_local_ready": true,
   "episode_metrics": [
     {
@@ -248,5 +248,8 @@
     10,
     11,
     12
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
