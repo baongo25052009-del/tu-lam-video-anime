@@ -6,7 +6,7 @@
   "anime": "The Apothecary Diaries Season 3",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 3,
+  "current_ep": 4,
   "completed_eps": 10,
   "verified_cached_eps": 10,
   "newly_built_eps": 0,
@@ -36,9 +36,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 4 (4/12)...",
   "started_at": "06:45 30/12/2026",
-  "updated_at": "06:47 30/12/2026",
+  "updated_at": "06:48 30/12/2026",
   "logs": [
     "[06:45:57] Đã giữ chỗ The Apothecary Diaries Season 3 (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[06:46:01] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -47,7 +47,8 @@
     "[06:47:05] Đã sẵn sàng nguồn 11/12 tập (đã xong 10 tập từ mốc lưu).",
     "[06:47:07] Đang xác minh nhanh mốc lưu Tập 1 (1/12)...",
     "[06:47:27] Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
-    "[06:47:44] Đang xác minh nhanh mốc lưu Tập 3 (3/12)..."
+    "[06:47:44] Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
+    "[06:48:02] Đang xác minh nhanh mốc lưu Tập 4 (4/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -72,7 +73,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798588064.5,
+  "updated_ts": 1798588082.9,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52639351254:154",
@@ -87,7 +88,7 @@
     11
   ],
   "qa_summary": {
-    "checked_eps": 2,
+    "checked_eps": 3,
     "all_passed": true,
     "per_episode": [
       {
@@ -109,13 +110,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 3,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 2,
+    "asr_ran_eps": 3,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
