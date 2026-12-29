@@ -30,12 +30,12 @@
   "downloaded_eps": 10,
   "series_total_eps": 10,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 84,
   "avg_ep_sec": 1226.5,
   "eta_sec": 1376,
   "render_started_ts": 1798512289.4,
-  "message": "Tạm dừng tại tập 10 do lỗi kịch bản: Lời kể quá dài (1878 > 1750 từ). Đã giữ bản nháp tốt nhất trước khi dựng. (đã dựng 9/10 tập; không phải lỗi 429/mạng/FFmpeg). Thử lại sớm nhất: 11:56:03 29/12/2026.",
+  "message": "Tạm dừng tại tập 10 do lỗi kịch bản: Lời kể quá dài (1878 > 1750 từ). Đã giữ bản nháp tốt nhất trước khi dựng. (đã dựng 9/10 tập; không phải lỗi 429/mạng/FFmpeg). Thử lại sớm nhất: 11:56:03 29/12/2026. • Mốc lưu — Đã xác nhận lưu 9 tập hoàn chỉnh trên máy chủ.",
   "started_at": "09:42 29/12/2026",
   "updated_at": "11:51 29/12/2026",
   "logs": [
@@ -102,7 +102,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798519865.4,
+  "updated_ts": 1798519881.3,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52434967933:135",
@@ -222,7 +222,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "draft_local_ready": true,
   "episode_metrics": [
     {
@@ -317,5 +317,8 @@
   "sb_reason_code": "too_long",
   "sb_word_count": 1878,
   "sb_beat_count": 29,
-  "sb_dup_ids": []
+  "sb_dup_ids": [],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
