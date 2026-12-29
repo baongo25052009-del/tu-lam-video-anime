@@ -35,9 +35,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798521379.7,
-  "message": "Đã xuất 25/150 cảnh Full HD 1080p của Tập 10.",
+  "message": "Đã xuất 47/150 cảnh Full HD 1080p của Tập 10.",
   "started_at": "12:11 29/12/2026",
-  "updated_at": "12:34 29/12/2026",
+  "updated_at": "12:35 29/12/2026",
   "logs": [
     "[12:11:40] Đã giữ chỗ PSYREN (tập 1–10) — chế độ chỉ đăng riêng tư.",
     "[12:11:45] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -73,7 +73,8 @@
     "[12:33:40] Đã khớp hình với lời 29/29 đoạn của Tập 10.",
     "[12:33:52] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 10 (10/10)...",
     "[12:33:58] Đã xuất 1/150 cảnh Full HD 1080p của Tập 10.",
-    "[12:34:44] Đã xuất 25/150 cảnh Full HD 1080p của Tập 10."
+    "[12:34:44] Đã xuất 25/150 cảnh Full HD 1080p của Tập 10.",
+    "[12:35:27] Đã xuất 47/150 cảnh Full HD 1080p của Tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -97,7 +98,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798522484.7,
+  "updated_ts": 1798522527.4,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52454275856:137",
