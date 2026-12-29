@@ -1,14 +1,14 @@
 {
   "status": "running",
-  "phase": "init",
+  "phase": "preflight",
   "run_id": "52424732602",
   "run_attempt": "1",
   "anime": "Spirit Circle",
   "step": 1,
   "step_name": "Tìm & tải phim về",
   "current_ep": 0,
-  "completed_eps": 0,
-  "verified_cached_eps": 0,
+  "completed_eps": 5,
+  "verified_cached_eps": 5,
   "newly_built_eps": 0,
   "total_eps": 7,
   "selected_start": 1,
@@ -24,11 +24,12 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đã giữ chỗ Spirit Circle (tập 1–7) — chế độ chỉ đăng riêng tư.",
+  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
   "started_at": "08:24 29/12/2026",
-  "updated_at": "08:24 29/12/2026",
+  "updated_at": "08:25 29/12/2026",
   "logs": [
-    "[08:24:58] Đã giữ chỗ Spirit Circle (tập 1–7) — chế độ chỉ đăng riêng tư."
+    "[08:24:58] Đã giữ chỗ Spirit Circle (tập 1–7) — chế độ chỉ đăng riêng tư.",
+    "[08:25:01] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
   ],
   "error": "",
   "error_summary": "",
@@ -38,9 +39,28 @@
   "urls_count": 0,
   "private_only_policy": true,
   "golden_hour_slot": "",
-  "done_eps": [],
+  "done_eps": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798507498.9
+  "updated_ts": 1798507501.6,
+  "series_key": "anilist:219548",
+  "anilist_id": 219548,
+  "lease_id": "s2:52424732602:132",
+  "selected_total_eps": 7,
+  "cache_prefix": "akame-ckpt-v2-c2-ad5879e3aca61c17-",
+  "cache_key": "akame-ckpt-v2-c2-ad5879e3aca61c17-e1-7-52424732602",
+  "draft_cache_prefix": "akame-ckpt-v2-draft-c2-ad5879e3aca61c17-",
+  "draft_cache_key": "akame-ckpt-v2-draft-c2-ad5879e3aca61c17-e1-7-52424732602",
+  "legacy_cache_prefix": "akame-c2-1c39856da138-",
+  "legacy_cache_prefix_all": "akame-c2-b9d9e4a82e77-",
+  "restored_draft_eps": [
+    6
+  ]
 }
