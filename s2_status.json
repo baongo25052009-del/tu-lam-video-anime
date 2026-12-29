@@ -31,9 +31,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798540864.1,
-  "message": "Đã khớp hình với lời 16/18 đoạn của Tập 6.",
+  "message": "Đã khớp hình với lời 18/18 đoạn của Tập 6.",
   "started_at": "17:38 29/12/2026",
-  "updated_at": "17:56 29/12/2026",
+  "updated_at": "17:57 29/12/2026",
   "logs": [
     "[17:38:27] Đã giữ chỗ The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[17:38:30] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -59,7 +59,8 @@
     "[17:51:13] Đã khớp hình với lời 4/18 đoạn của Tập 6.",
     "[17:54:10] Đã khớp hình với lời 8/18 đoạn của Tập 6.",
     "[17:55:12] Đã khớp hình với lời 12/18 đoạn của Tập 6.",
-    "[17:56:31] Đã khớp hình với lời 16/18 đoạn của Tập 6."
+    "[17:56:31] Đã khớp hình với lời 16/18 đoạn của Tập 6.",
+    "[17:57:57] Đã khớp hình với lời 18/18 đoạn của Tập 6."
   ],
   "error": "",
   "error_summary": "",
@@ -79,7 +80,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798541791.6,
+  "updated_ts": 1798541878.0,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52502525938:143",
