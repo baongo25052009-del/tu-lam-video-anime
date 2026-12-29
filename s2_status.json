@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "52479513339",
   "run_attempt": "1",
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 2,
-  "completed_eps": 1,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 3,
+  "completed_eps": 2,
   "verified_cached_eps": 0,
-  "newly_built_eps": 1,
+  "newly_built_eps": 2,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -24,15 +24,14 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 31,
+  "percent": 32,
   "avg_ep_sec": 1090.3,
-  "eta_sec": 12143,
+  "eta_sec": 11053,
   "render_started_ts": 1798532352.4,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 3 (3/12)...",
   "started_at": "15:14 29/12/2026",
-  "updated_at": "15:53 29/12/2026",
+  "updated_at": "15:54 29/12/2026",
   "logs": [
-    "[15:26:11] Đang dò chuyển cảnh và chia hình cho 31 đoạn lời.",
     "[15:28:10] Đã khớp hình với lời 4/31 đoạn của Tập 1.",
     "[15:28:43] Đã khớp hình với lời 8/31 đoạn của Tập 1.",
     "[15:29:23] Đã khớp hình với lời 12/31 đoạn của Tập 1.",
@@ -71,7 +70,8 @@
     "[15:51:47] Đã xuất 66/129 cảnh Full HD 1080p của Tập 2.",
     "[15:52:29] Đã xuất 100/129 cảnh Full HD 1080p của Tập 2.",
     "[15:53:06] Đã xuất 129 cảnh Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[15:53:39] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2..."
+    "[15:53:39] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
+    "[15:54:53] Đang đọc lời thoại & chụp khung hình Tập 3 (3/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -82,12 +82,13 @@
   "private_only_policy": true,
   "golden_hour_slot": "",
   "done_eps": [
-    1
+    1,
+    2
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798534420.0,
+  "updated_ts": 1798534493.2,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52479513339:140",
@@ -129,11 +130,21 @@
     }
   ],
   "qa_summary": {
-    "checked_eps": 1,
+    "checked_eps": 2,
     "all_passed": true,
     "per_episode": [
       {
         "ep": 1,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      },
+      {
+        "ep": 2,
         "status": "passed",
         "passed": true,
         "audio_state": "passed",
@@ -147,7 +158,7 @@
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 1,
+    "asr_ran_eps": 2,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
