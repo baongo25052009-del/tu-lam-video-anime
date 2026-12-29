@@ -876,6 +876,11 @@ def _matches_exact_episode(title: str, ep: int, expected_season: int | None = No
         return False
     if re.search(r"(?:^|[\s\[(])0?\d{1,2}\s*[-~–]\s*0?\d{2}(?:$|[\s\]),])", low):
         return False
+    # Reject .5 / recap specials (e.g. "S01E13.5", "S01E13 5 Recap", "- 13.5", "Episode 13 Recap") without rejecting 5.1 audio tags
+    if re.search(rf"\b(?:s\d{{1,2}}e0?{ep}|0?{ep})(?:\.5(?![.\d])\b|\s+5(?![.\d])\b|\s+recap\b)", low):
+        return False
+    if re.search(r"\brecap\b", low) and re.search(rf"\b(?:s\d{{1,2}}e0?{ep}|0?{ep})\b", low):
+        return False
     # Check explicit SxxEyy pattern first (must match exact season when given + exact ep!)
     m_se = re.search(r"\bs(\d{1,2})e(\d{1,3})\b", low)
     if m_se:
@@ -898,12 +903,27 @@ def find_nyaa(query: str, ep: int | None = None, limit: int = 12) -> list[dict[s
     """Search Nyaa.si RSS across all anime (sub/hardsub/raw, any resolution; favors fast high-seeder 1080p)."""
     base = query.strip()
     expected_season = _extract_expected_season(base)
-    attempts = (
-        [(f"{base} {ep:02d} 1080p", "1_2"), (f"{base} {ep:02d}", "1_0")]
-        + ([(f"{base} {ep}", "1_0")] if ep < 10 else [])
-        if ep is not None
-        else [(f"{base} 1080p", "1_2"), (base, "1_0")]
-    )
+    if ep is not None:
+        sxx_eyy = f"S{expected_season:02d}E{ep:02d}"
+        base_core = re.sub(
+            r"\b(?:season\s*\d{1,2}|\d{1,2}(?:nd|rd|th)\s+season|s0?\d{1,2})\b",
+            "",
+            base,
+            flags=re.I,
+        )
+        base_core = re.sub(r"\s{2,}", " ", base_core).strip(" -:") or base
+        # Bare episode numbers like "10" match "1080p"/"10bit" in newer episodes and can push the target
+        # episode off Nyaa's 75-item RSS page. Try exact SxxEyy and quoted "- EE" tokens alongside bare numbers!
+        attempts = [
+            (f"{base_core} {sxx_eyy} 1080p", "1_2"),
+            (f'{base} "- {ep:02d}" 1080p', "1_2"),
+            (f"{base} {ep:02d} 1080p", "1_2"),
+            (f"{base_core} {sxx_eyy}", "1_0"),
+            (f'{base} "- {ep:02d}"', "1_0"),
+            (f"{base} {ep:02d}", "1_0"),
+        ] + ([(f"{base} {ep}", "1_0")] if ep < 10 else [])
+    else:
+        attempts = [(f"{base} 1080p", "1_2"), (base, "1_0")]
 
     for q_val, cat in attempts:
         params = urllib.parse.urlencode({"page": "rss", "q": q_val, "c": cat, "f": "0"})

@@ -689,7 +689,7 @@ class _GitHubClient:
             self.last_error = redact_public(str(exc)[:200])
             return False
 
-    def has_python_fix_since(self, base_sha: str, head_sha: str) -> bool:
+    def has_python_fix_since(self, base_sha: str, head_sha: str, *, only_files: tuple[str, ...] | None = None) -> bool:
         """Return True ONLY if GitHub Compare confirms a non-test .py code file changed from base_sha to head_sha."""
         b = str(base_sha or "").strip()
         h = str(head_sha or "").strip()
@@ -702,12 +702,17 @@ class _GitHubClient:
             if str(res.get("status") or "") not in ("ahead", "diverged"):
                 return False
             files = res.get("files") or []
-            return any(
-                isinstance(f, dict)
-                and str(f.get("filename") or "").endswith(".py")
-                and not Path(str(f.get("filename") or "")).name.startswith("test_")
-                for f in files
-            )
+            allowed = {str(x).strip() for x in (only_files or ()) if str(x).strip()}
+            for f in files:
+                if not isinstance(f, dict):
+                    continue
+                fn = str(f.get("filename") or "")
+                if not fn.endswith(".py") or Path(fn).name.startswith("test_"):
+                    continue
+                if allowed and fn not in allowed and Path(fn).name not in allowed:
+                    continue
+                return True
+            return False
         except Exception:
             return False
 
@@ -909,11 +914,6 @@ def can_auto_retry(
                 str(item.get("reason") or "").strip().lower() in ("waiting_llm", "checkpoint_paused")
                 and str(item.get("error_class") or "").strip().lower() not in (
                     "timeout", "frame_extract", "disk_space", "download_stall", "process_killed", "lease_expired",
-                )
-                and (
-                    current_completed_eps is not None
-                    and "completed_eps" in item
-                    and int(item.get("completed_eps") or 0) < int(current_completed_eps)
                 )
             )
         ]
@@ -1526,11 +1526,13 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                 )
                 code_fix_retry = (
                     cur_status == "error"
-                    and err_code in ("scene_match", "visual_qa", "audio_qa")
                     and bool(cur_head_sha and run_head_sha and cur_head_sha != run_head_sha)
                     and eff_llm_state == "available"
                     and hasattr(gh, "has_python_fix_since")
-                    and gh.has_python_fix_since(run_head_sha, cur_head_sha)
+                    and (
+                        (err_code in ("scene_match", "visual_qa", "audio_qa") and gh.has_python_fix_since(run_head_sha, cur_head_sha))
+                        or (err_code == "source_missing" and gh.has_python_fix_since(run_head_sha, cur_head_sha, only_files=("anime_finder.py",)))
+                    )
                 )
                 max_age = 2880.0 if is_paused_or_wait else (720.0 if code_fix_retry else 360.0)
                 non_retryable_llm = (

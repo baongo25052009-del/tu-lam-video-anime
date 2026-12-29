@@ -6296,6 +6296,80 @@ class TestZeroRepeatCrossBeatOverlapAndSelfHealDec29(unittest.TestCase):
             self.assertFalse(r.wait_for_short_overload(0.0, {"overloaded_503": 1}))
             self.assertFalse(r.wait_for_short_overload(now[0] - 300.0, {"overloaded_503": 1}))
 
+    def test_nyaa_sxxeyy_search_and_reject_half_recap_episodes(self):
+        from unittest import mock
+        import anime_finder as af
+        import self_heal as sh
+
+        # 1) Reject .5 / Recap specials even when S01E13 appears in the title!
+        self.assertFalse(af._matches_exact_episode(
+            "Sample Anime S01E13 5 Recap 1080p CR WEB-DL AAC2.0 H.264-VARYG", 13, expected_season=1,
+        ))
+        self.assertFalse(af._matches_exact_episode(
+            "[Group] Sample Anime - 13.5 [1080p]", 13, expected_season=1,
+        ))
+        self.assertTrue(af._matches_exact_episode(
+            "[Judas] Sample Anime - S01E13 [1080p][HEVC x265 10bit]", 13, expected_season=1,
+        ))
+        self.assertTrue(af._matches_exact_episode(
+            "[EMBER] Sample Anime S01E10 [1080p] [HEVC WEBRip]", 10, expected_season=1,
+        ))
+        self.assertTrue(af._matches_exact_episode(
+            "Sample Anime S01E10 5.1ch 1080p WEB-DL", 10, expected_season=1,
+        ))
+
+        # 2) find_nyaa queries S01E10 / quoted "- 10" so ep 10 isn't buried behind 75 newer 1080p/10bit uploads!
+        seen_urls = []
+        sample_rss = (
+            b'<rss xmlns:nyaa="https://nyaa.si/xmlns/nyaa" version="2.0"><channel><item>'
+            b'<title>[EMBER] Sample Anime S01E10 [1080p] [HEVC WEBRip]</title>'
+            b'<link>https://nyaa.si/download/123.torrent</link>'
+            b'<nyaa:infoHash>0123456789abcdef0123456789abcdef01234567</nyaa:infoHash>'
+            b'<nyaa:seeders>42</nyaa:seeders><nyaa:size>320.0 MiB</nyaa:size>'
+            b'</item></channel></rss>'
+        )
+        with mock.patch.object(af, "_nyaa_fetch", side_effect=lambda u, **kw: (seen_urls.append(u), sample_rss)[1]):
+            hits = af.find_nyaa("Sample Anime", ep=10, limit=5)
+        self.assertEqual(len(hits), 1)
+        self.assertTrue(any("S01E10" in u for u in seen_urls), f"Expected S01E10 query, got: {seen_urls}")
+
+        # 2b) Season 2 queries strip redundant "Season 2" for the S02E10 query while enforcing season 2
+        seen_s2 = []
+        sample_s2_rss = sample_rss.replace(b"S01E10", b"S02E10")
+        with mock.patch.object(af, "_nyaa_fetch", side_effect=lambda u, **kw: (seen_s2.append(u), sample_s2_rss)[1]):
+            hits_s2 = af.find_nyaa("Sample Anime Season 2", ep=10, limit=5)
+        self.assertEqual(len(hits_s2), 1)
+        self.assertTrue(any("Sample+Anime+S02E10" in u for u in seen_s2), f"Expected stripped S02E10 query, got: {seen_s2}")
+
+        # 3) has_python_fix_since with only_files=('anime_finder.py',) only matches anime_finder.py
+        gh = sh._GitHubClient("owner/repo", "tok")
+        with mock.patch.object(gh, "api", return_value={"status": "ahead", "files": [{"filename": "scene_editor.py"}]}):
+            self.assertFalse(gh.has_python_fix_since("aaa1111", "bbb2222", only_files=("anime_finder.py",)))
+        with mock.patch.object(gh, "api", return_value={"status": "ahead", "files": [{"filename": "anime_finder.py"}]}):
+            self.assertTrue(gh.has_python_fix_since("aaa1111", "bbb2222", only_files=("anime_finder.py",)))
+
+        # 4) waiting_llm transient 503 pause does NOT exhaust hard_12h retry cap after an anime_finder.py fix
+        now_t = 1_800_000_000.0
+        ledger = [
+            {"server": "s2", "anime": "Sample Anime", "reason": "scene_match", "error_class": "scene_match", "completed_eps": 0, "ts": now_t - 4000},
+            {"server": "s2", "anime": "Sample Anime", "reason": "waiting_llm", "error_class": "llm_503", "completed_eps": 1, "ts": now_t - 1500},
+        ]
+        ok, used = sh.can_auto_retry(
+            ledger, "s2", "Sample Anime", now_ts=now_t,
+            is_paused_resume=False, current_completed_eps=1, error_code="source_missing",
+        )
+        self.assertTrue(ok)
+        self.assertEqual(used, 1)
+        # Adding a second hard retry still enforces MAX_RETRIES_12H = 2
+        ledger.append({"server": "s2", "anime": "Sample Anime", "reason": "source_missing", "error_class": "source_missing", "completed_eps": 1, "ts": now_t - 1300})
+        ok2, used2 = sh.can_auto_retry(
+            ledger, "s2", "Sample Anime", now_ts=now_t,
+            is_paused_resume=False, current_completed_eps=1, error_code="source_missing",
+        )
+        self.assertFalse(ok2)
+        self.assertEqual(used2, 2)
+
+
 
 
 
