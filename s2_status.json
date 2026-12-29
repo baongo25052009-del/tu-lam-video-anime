@@ -26,9 +26,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798521136.0,
-  "message": "Đã xuất 1/122 cảnh Full HD 1080p của Tập 9.",
+  "message": "Đã xuất 29/122 cảnh Full HD 1080p của Tập 9.",
   "started_at": "12:10 29/12/2026",
-  "updated_at": "12:16 29/12/2026",
+  "updated_at": "12:17 29/12/2026",
   "logs": [
     "[12:11:01] Đã giữ chỗ Chitose Is in the Ramune Bottle (tập 9–13) — chế độ chỉ đăng riêng tư.",
     "[12:11:02] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -51,7 +51,8 @@
     "[12:16:07] Đã khớp hình với lời 24/25 đoạn của Tập 9.",
     "[12:16:08] Đã khớp hình với lời 25/25 đoạn của Tập 9.",
     "[12:16:16] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 9 (1/5)...",
-    "[12:16:20] Đã xuất 1/122 cảnh Full HD 1080p của Tập 9."
+    "[12:16:20] Đã xuất 1/122 cảnh Full HD 1080p của Tập 9.",
+    "[12:17:01] Đã xuất 29/122 cảnh Full HD 1080p của Tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -65,7 +66,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798521380.6,
+  "updated_ts": 1798521421.6,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:52454282250:136",
