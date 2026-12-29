@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "52434967933",
   "run_attempt": "1",
   "anime": "PSYREN",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 9,
-  "completed_eps": 8,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 10,
+  "completed_eps": 9,
   "verified_cached_eps": 4,
-  "newly_built_eps": 4,
+  "newly_built_eps": 5,
   "total_eps": 10,
   "selected_start": 1,
   "selected_end": 10,
@@ -31,15 +31,14 @@
   "series_total_eps": 10,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 81,
+  "percent": 82,
   "avg_ep_sec": 1226.5,
-  "eta_sec": 2603,
+  "eta_sec": 1376,
   "render_started_ts": 1798512289.4,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9...",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 10 (10/10)...",
   "started_at": "09:42 29/12/2026",
-  "updated_at": "11:45 29/12/2026",
+  "updated_at": "11:47 29/12/2026",
   "logs": [
-    "[11:13:41] Đã khớp hình với lời 16/22 đoạn của Tập 8.",
     "[11:15:05] Đã khớp hình với lời 20/22 đoạn của Tập 8.",
     "[11:15:46] Đã khớp hình với lời 22/22 đoạn của Tập 8.",
     "[11:15:57] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 8 (8/10)...",
@@ -78,7 +77,8 @@
     "[11:43:32] Đã xuất 73/123 cảnh Full HD 1080p của Tập 9.",
     "[11:44:12] Đã xuất 100/123 cảnh Full HD 1080p của Tập 9.",
     "[11:44:51] Đã xuất 123 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[11:45:36] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9..."
+    "[11:45:36] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9...",
+    "[11:47:37] Đang đọc lời thoại & chụp khung hình Tập 10 (10/10)..."
   ],
   "error": "",
   "error_summary": "",
@@ -96,12 +96,13 @@
     5,
     6,
     7,
-    8
+    8,
+    9
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798519536.9,
+  "updated_ts": 1798519657.9,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52434967933:135",
@@ -116,7 +117,7 @@
     5
   ],
   "qa_summary": {
-    "checked_eps": 8,
+    "checked_eps": 9,
     "all_passed": true,
     "per_episode": [
       {
@@ -198,13 +199,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 9,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 8,
+    "asr_ran_eps": 9,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
