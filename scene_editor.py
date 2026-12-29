@@ -618,9 +618,16 @@ def candidate_windows(clips, cuts, max_rows=12):
     return windows
 
 
+_DANGLING_PHRASE_END_WORDS = frozenset({
+    "của", "với", "và", "hay", "hoặc", "nhưng", "mà", "thì", "nên", "vì", "để", "rằng",
+    "là", "bị", "được", "tại", "ở", "trong", "ngoài", "trên", "dưới", "giữa", "khi", "lúc",
+    "ông", "bà", "cô", "chú", "anh", "chị", "cậu", "nhóm", "tên", "người", "chiếc", "tấm",
+})
+
+
 def narration_phrases(text):
     # Keep wording and punctuation intact; never split mid-sentence into choppy <7-word fragments
-    # (e.g. "Meguru Chojo xuất hiện" | "ngay sau đó và phàn nàn...").
+    # (e.g. "Meguru Chojo xuất hiện" | "ngay sau đó và phàn nàn..."), and never leave <4-word orphan tails.
     raw_units = re.split(r"(?<=[.!?…])\s+", text.strip())
     units = []
     for u in raw_units:
@@ -645,14 +652,28 @@ def narration_phrases(text):
     phrases = []
     for unit in units:
         parts = re.split(r"(?<=[,;:])\s+", unit) if len(unit.split()) > 24 else [unit]
+        unit_phrases = []
         joined = ""
-        for part in parts:
-            if joined and len(joined.split()) >= 11 and len((joined + " " + part).split()) > 22:
-                phrases.append(joined)
+        for p_idx, part in enumerate(parts):
+            rem_words = sum(len(x.split()) for x in parts[p_idx:])
+            last_w = joined.split()[-1].strip(".,;:!?\"'()[]{}").lower() if joined.split() else ""
+            can_split = (
+                bool(joined)
+                and len(joined.split()) >= 11
+                and len((joined + " " + part).split()) > 22
+                and rem_words >= 4
+                and last_w not in _DANGLING_PHRASE_END_WORDS
+            )
+            if can_split:
+                unit_phrases.append(joined)
                 joined = ""
             joined = (joined + " " + part).strip()
         if joined:
-            phrases.append(joined)
+            if unit_phrases and len(joined.split()) < 4:
+                unit_phrases[-1] = (unit_phrases[-1] + " " + joined).strip()
+            else:
+                unit_phrases.append(joined)
+        phrases.extend(unit_phrases)
     return phrases
 
 

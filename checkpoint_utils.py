@@ -275,6 +275,8 @@ _WORK_SYNC_FILES = (
     "audio_audit.json",
     "frame_alignment.json",
     "qa_report.json",
+    "story_state.json",
+    "series_lexicon.json",
 )
 
 _DRAFT_SYNC_FILES = (
@@ -288,6 +290,8 @@ _DRAFT_SYNC_FILES = (
     "camera_cuts.json",
     "vision_excised.json",
     "ep_metrics.json",
+    "story_state.json",
+    "series_lexicon.json",
 )
 
 

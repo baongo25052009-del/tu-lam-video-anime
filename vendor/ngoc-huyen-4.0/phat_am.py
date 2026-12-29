@@ -240,16 +240,41 @@ def sanitize_punctuation(text: str) -> str:
     return s
 
 
-def prepare_text(text: str, custom_readings: Mapping[str, str] | None = None) -> str:
-    text = sanitize_punctuation(text)
-    readings = {key.casefold(): value for key, value in DEFAULT_READINGS.items()}
+def prepare_text(text: str, custom_readings: Mapping[str, str] | None = None, *, auto_transliterate: bool = True) -> str:
     if custom_readings is not None:
         if not isinstance(custom_readings, Mapping):
             raise ValueError("Từ điển phải là một đối tượng JSON gồm cách viết và cách đọc.")
-        for raw, spoken in custom_readings.items():
+        # Accept either a flat {raw: spoken} map OR a full series lexicon dict containing "entries"
+        check_map = custom_readings.get("entries") if isinstance(custom_readings.get("entries"), Mapping) else custom_readings
+        for raw, spoken in check_map.items():
             if not isinstance(raw, str) or not isinstance(spoken, str) or not raw.strip() or not spoken.strip():
                 raise ValueError("Cách viết và cách đọc phải là chuỗi có nội dung.")
-            readings[normalize("NFC", raw.strip()).casefold()] = normalize("NFC", spoken.strip())
-    keys = sorted(readings, key=len, reverse=True)
-    pattern = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(key) for key in keys) + r")(?!\w)", re.IGNORECASE)
-    return pattern.sub(lambda match: readings.get(match.group().casefold(), match.group()), text)
+    try:
+        from pathlib import Path
+        import sys
+        repo_root = str(Path(__file__).resolve().parents[2])
+        if repo_root not in sys.path:
+            sys.path.insert(0, repo_root)
+        from pronunciation import prepare_spoken_text
+
+        merged_lex: dict[str, str] = {k: v for k, v in DEFAULT_READINGS.items()}
+        if custom_readings is not None:
+            src_map = custom_readings.get("entries") if isinstance(custom_readings.get("entries"), Mapping) else custom_readings
+            for raw, spoken in src_map.items():
+                merged_lex[normalize("NFC", raw.strip())] = normalize("NFC", spoken.strip())
+        return prepare_spoken_text(
+            text,
+            merged_lex,
+            auto_transliterate_unknown=auto_transliterate,
+            sanitize_punct=True,
+        )
+    except Exception:
+        cleaned = sanitize_punctuation(text)
+        readings = {key.casefold(): value for key, value in DEFAULT_READINGS.items()}
+        if custom_readings is not None:
+            src_map = custom_readings.get("entries") if isinstance(custom_readings.get("entries"), Mapping) else custom_readings
+            for raw, spoken in src_map.items():
+                readings[normalize("NFC", raw.strip()).casefold()] = normalize("NFC", spoken.strip())
+        keys = sorted(readings, key=len, reverse=True)
+        pattern = re.compile(r"(?<![0-9A-Za-zÀ-ỹ_])(?:" + "|".join(re.escape(key) for key in keys) + r")(?![0-9A-Za-zÀ-ỹ_])", re.IGNORECASE)
+        return pattern.sub(lambda match: readings.get(match.group().casefold(), match.group()), cleaned)

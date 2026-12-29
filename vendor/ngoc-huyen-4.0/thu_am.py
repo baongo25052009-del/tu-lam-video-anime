@@ -28,7 +28,7 @@ class Reader:
         self.engine = Vieneu(mode="v3turbo", backend="onnx", precision="fp32", device="cpu", threads=threads)
         # Tinh chỉnh top_k gọn hơn (32) giúp ổn định phát âm tiếng Việt, tránh lặp/vấp âm tiết
         self.profile = dict(profile)
-        self.profile["meta"] = dict(profile["meta"], top_k=min(32, int(profile["meta"].get("top_k", 40))), max_chars=96)
+        self.profile["meta"] = dict(profile["meta"], top_k=min(32, int(profile["meta"].get("top_k", 40))), max_chars=112)
         self.styles = styles
         self.style = style
         self.pacing = pacing
@@ -63,7 +63,7 @@ class Reader:
             flags.append("am_sac")
         if p_cost > 0.42:
             flags.append("ngat_dai")
-        if len(part.text.split()) >= 6 and not 2.7 <= pace <= 6.2:
+        if len(part.text.split()) >= 6 and not 2.7 <= pace <= 5.9:
             flags.append("toc_do")
         if ac_score > 0.55:
             flags.append("on_dinh")

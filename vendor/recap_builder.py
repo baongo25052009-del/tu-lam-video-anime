@@ -26,6 +26,7 @@ import statistics
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
@@ -304,11 +305,25 @@ TTS_PRON_MAP = [
 ]
 
 
-def _tts_phonetic(text: str) -> str:
-    out = text
-    for src, dst in TTS_PRON_MAP:
-        out = out.replace(src, dst)
-    return out
+def _tts_phonetic(text: str, lexicon: dict[str, Any] | None = None) -> str:
+    try:
+        repo_root = str(Path(__file__).resolve().parents[1])
+        if repo_root not in sys.path:
+            sys.path.insert(0, repo_root)
+        from pronunciation import prepare_spoken_text
+
+        merged = dict(TTS_PRON_MAP)
+        if isinstance(lexicon, dict):
+            src = lexicon.get("entries") if isinstance(lexicon.get("entries"), dict) else lexicon
+            for k, v in src.items():
+                if isinstance(k, str) and isinstance(v, str) and k.strip() and v.strip():
+                    merged[k.strip()] = v.strip()
+        return prepare_spoken_text(text, merged, auto_transliterate_unknown=True, sanitize_punct=True)
+    except Exception:
+        out = text
+        for src, dst in TTS_PRON_MAP:
+            out = out.replace(src, dst)
+        return out
 
 
 def cmd_tts(args: argparse.Namespace) -> None:

@@ -4,12 +4,17 @@ import unicodedata
 from dataclasses import dataclass
 from collections import Counter
 import numpy as np
-import soxr
-from nhip_doc import pause_cost, join_passages
-from vieneu_utils.phonemize_text import normalize_to_chunks_v3_with_gaps
 from phat_am import prepare_text
-from tong_hop import render
-from kiem_am import acoustic_cost
+
+try:
+    import soxr
+    from nhip_doc import pause_cost, join_passages
+    from vieneu_utils.phonemize_text import normalize_to_chunks_v3_with_gaps
+    from tong_hop import render
+    from kiem_am import acoustic_cost
+except ImportError:  # Allows headless chunking/planning tests on minimal CI runners without TTS runtime
+    soxr = None  # type: ignore[assignment]
+    pause_cost = join_passages = normalize_to_chunks_v3_with_gaps = render = acoustic_cost = None  # type: ignore[assignment]
 
 TEMPERATURE = {
     "kể": 0.45,
@@ -46,9 +51,134 @@ class Passage:
     pause: float
 
 
-def plan(script, dictionary=None, pacing="chuan"):
+_DANGLING_TAIL_WORDS = frozenset({
+    "của", "và", "với", "tại", "trong", "khi", "để", "vì", "nhưng", "rằng",
+    "bị", "được", "đang", "đã", "sẽ", "vừa", "bỗng", "chợt", "lại", "vẫn",
+    "cũng", "không", "chưa", "chỉ", "rất", "quá", "từ", "đến", "về", "ra",
+    "vào", "lên", "xuống", "cho", "theo", "trên", "dưới", "giữa", "bên", "như",
+    "là", "mà", "thì", "nên", "rồi", "còn", "hay", "hoặc", "những", "các",
+    "một", "chiếc", "tấm", "người", "cậu", "cô", "anh", "chị", "hắn", "gã",
+})
+
+_CLAUSE_CONNECTIVE_RE = re.compile(
+    r"\s+(?=(?:nhưng|nhưng rồi|khiến|trước khi|sau khi|trong khi|đúng lúc|ngay khi|vì thế|cho nên|để rồi|rồi bất ngờ)\b)",
+    re.IGNORECASE,
+)
+
+
+def split_meaning_chunks(
+    text: str,
+    *,
+    max_chars: int = 112,
+    atomic_spans: list[str] | None = None,
+) -> tuple[list[str], list[str]]:
+    """Split Vietnamese narration by meaning/clause boundaries without breaking names or subject-verb pairs."""
+    clean = re.sub(r"\s{2,}", " ", unicodedata.normalize("NFC", str(text or ""))).strip()
+    if not clean:
+        return [], []
+
+    # Protect multi-word phonetic names (e.g. "Yô shi na A ghê ha") with temporary tokens during splitting
+    placeholders: dict[str, str] = {}
+    masked = clean
+    spans = sorted({s.strip() for s in (atomic_spans or []) if isinstance(s, str) and " " in s.strip()}, key=len, reverse=True)
+    for idx_s, sp in enumerate(spans):
+        pat = re.compile(r"(?<![0-9A-Za-zÀ-ỹ_])" + re.escape(sp) + r"(?![0-9A-Za-zÀ-ỹ_])", re.IGNORECASE)
+        if pat.search(masked):
+            tok = f"__NM{idx_s}__"
+            def _save(m, _t=tok):
+                placeholders[_t] = m.group(0)
+                return _t
+            masked = pat.sub(_save, masked)
+
+    def _unmask(s: str) -> str:
+        out = s
+        for tok, orig in placeholders.items():
+            out = out.replace(tok, orig)
+        return out
+
+    def _real_len(s: str) -> int:
+        return len(_unmask(s))
+
+    def _split_long_clause(clause: str) -> list[tuple[str, str]]:
+        if _real_len(clause) <= max_chars:
+            return [(clause, "sentence")]
+        # 1) Split at comma / semicolon
+        comma_parts = [p.strip() for p in re.split(r"(?<=[,;])\s+", clause) if p.strip()]
+        if len(comma_parts) > 1:
+            merged: list[str] = []
+            for cp in comma_parts:
+                if merged and _real_len(merged[-1] + " " + cp) <= max_chars:
+                    merged[-1] = merged[-1] + " " + cp
+                elif merged and len(_unmask(cp).split()) <= 3:
+                    merged[-1] = merged[-1] + " " + cp
+                else:
+                    merged.append(cp)
+            if len(merged) > 1 and all(_real_len(x) <= max_chars + 18 for x in merged):
+                return [(m, "minor" if i < len(merged) - 1 else "sentence") for i, m in enumerate(merged)]
+
+        # 2) Split at natural discourse connectives
+        conn_parts = [p.strip() for p in _CLAUSE_CONNECTIVE_RE.split(clause) if p.strip()]
+        if len(conn_parts) > 1:
+            merged_c: list[str] = []
+            for cp in conn_parts:
+                if merged_c and _real_len(merged_c[-1] + " " + cp) <= max_chars:
+                    merged_c[-1] = merged_c[-1] + " " + cp
+                else:
+                    merged_c.append(cp)
+            if len(merged_c) > 1 and all(_real_len(x) <= max_chars + 24 for x in merged_c):
+                return [(m, "minor" if i < len(merged_c) - 1 else "sentence") for i, m in enumerate(merged_c)]
+
+        # 3) Last resort: split near middle on a safe non-dangling word boundary (never inside __NMk__!)
+        words = clause.split()
+        if len(words) <= 6:
+            return [(clause, "sentence")]
+        target_mid = len(words) // 2
+        best_pos = None
+        best_dist = 9999
+        for pos in range(3, len(words) - 2):
+            left_last = words[pos - 1].strip(",.;:!?").casefold()
+            right_first = words[pos].strip(",.;:!?").casefold()
+            # Never break right after a subject name placeholder or dangling function word
+            if words[pos - 1].startswith("__NM") or left_last in _DANGLING_TAIL_WORDS:
+                continue
+            if right_first in ("lập", "tức", "nhau", "ra", "vào", "lên", "xuống", "đi", "lại"):
+                continue
+            l_len = _real_len(" ".join(words[:pos]))
+            r_len = _real_len(" ".join(words[pos:]))
+            if l_len > max_chars + 14 or r_len > max_chars + 14:
+                continue
+            dist = abs(pos - target_mid)
+            if dist < best_dist:
+                best_dist = dist
+                best_pos = pos
+        if best_pos is not None:
+            left_s = " ".join(words[:best_pos])
+            right_s = " ".join(words[best_pos:])
+            return [(left_s, "minor"), (right_s, "sentence")]
+        return [(clause, "sentence")]
+
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?…])\s+", masked) if s.strip()]
+    out_chunks: list[str] = []
+    out_gaps: list[str] = []
+    for s_idx, sent in enumerate(sentences):
+        sub_pairs = _split_long_clause(sent)
+        for p_idx, (chunk_m, gap_kind) in enumerate(sub_pairs):
+            unm = _unmask(chunk_m).strip()
+            if not unm:
+                continue
+            out_chunks.append(unm)
+            is_last_overall = (s_idx == len(sentences) - 1 and p_idx == len(sub_pairs) - 1)
+            out_gaps.append("para" if is_last_overall else gap_kind)
+    return out_chunks, out_gaps
+
+
+def plan(script, dictionary=None, pacing="chuan", *, atomic_spans=None):
     parts = []
     profile = PAUSE_PROFILES.get(pacing, PAUSE_PROFILES["chuan"])
+    eff_atomic = list(atomic_spans or [])
+    if not eff_atomic and isinstance(dictionary, dict):
+        src_d = dictionary.get("entries") if isinstance(dictionary.get("entries"), dict) else dictionary
+        eff_atomic = [v.strip() for v in src_d.values() if isinstance(v, str) and " " in v.strip()]
     for paragraph in re.split(r"\n\s*\n|\n(?=\s*\[)", unicodedata.normalize("NFC", script).strip()):
         paragraph = paragraph.strip()
         if not paragraph:
@@ -59,33 +189,35 @@ def plan(script, dictionary=None, pacing="chuan"):
             mood = tag[1].casefold()
             paragraph = paragraph[tag.end() :]
         normalized = prepare_text(" ".join(paragraph.splitlines()), dictionary)
-        # Ngọc Huyền 4.0: cắt mệnh đề gọn tối đa 96 ký tự (~18-22 chữ) để triệt tiêu hoàn toàn lỗi vấp/nuốt chữ ở câu dài
-        chunks, gaps = normalize_to_chunks_v3_with_gaps(normalized, max_chars=96)
+        # Split strictly along semantic/clause boundaries so multi-syllable names & subject-verb phrases stay intact!
+        chunks, gaps = split_meaning_chunks(normalized, max_chars=112, atomic_spans=eff_atomic)
+        if not chunks:
+            chunks, gaps = normalize_to_chunks_v3_with_gaps(normalized, max_chars=112)
         for i, phrase in enumerate(chunks):
             lower = phrase.casefold()
             if "?" in phrase:
                 inferred = "tò mò"
-            elif any(k in lower for k in ("bùng nổ", "thịnh nộ", "gào lên", "túm chặt", "chạy thục mạng", "phát nổ", "tức giận", "phẫn nộ", "đối đầu")):
+            elif any(k in lower for k in ("bùng nổ", "thịnh nộ", "gào lên", "túm chặt", "chạy thục mạng", "phát nổ", "tức giận", "phẫn nộ", "đối đầu", "vung kiếm", "tung chiêu", "khai hỏa", "lao thẳng")):
                 inferred = "cao trào"
-            elif "!" in phrase or any(k in lower for k in ("đuổi theo", "tấn công", "thức tỉnh", "lao tới", "nghẹt thở", "căng thẳng")):
+            elif "!" in phrase or any(k in lower for k in ("đuổi theo", "tấn công", "thức tỉnh", "lao tới", "nghẹt thở", "căng thẳng", "cảnh báo", "truy đuổi", "chặn đường")):
                 inferred = "hồi hộp"
-            elif any(k in lower for k in ("ai ngờ", "không ngờ", "bất ngờ", "hóa ra", "sự thật là", "cú sốc", "chấn động")):
+            elif any(k in lower for k in ("ai ngờ", "không ngờ", "bất ngờ", "hóa ra", "sự thật là", "cú sốc", "chấn động", "sững người", "chết lặng", "biến mất", "mất tích")):
                 inferred = "bất ngờ"
-            elif any(k in lower for k in ("bật cười", "cà khịa", "đập gối", "hài hước", "ngơ ngác", "cười nghiêng ngả")):
+            elif any(k in lower for k in ("bật cười", "cà khịa", "đập gối", "hài hước", "ngơ ngác", "cười nghiêng ngả", "châm chọc", "túm cổ áo", "gõ cửa trước")):
                 inferred = "hài"
-            elif any(k in lower for k in ("bật khóc", "nước mắt", "nhói lòng", "đau đớn", "tổn thương", "cô đơn", "cay đắng", "xót xa", "thở phào", "lặng im")):
+            elif any(k in lower for k in ("bật khóc", "nước mắt", "nhói lòng", "đau đớn", "tổn thương", "cô đơn", "cay đắng", "xót xa", "thở phào", "lặng im", "từ biệt", "tan biến")):
                 inferred = "lắng"
-            elif any(k in lower for k in ("dịu dàng", "ấm áp", "nắm chặt tay", "ôm chặt", "mỉm cười", "ngọt ngào", "bình yên")):
+            elif any(k in lower for k in ("dịu dàng", "ấm áp", "nắm chặt tay", "ôm chặt", "mỉm cười", "ngọt ngào", "bình yên", "an toàn")):
                 inferred = "dịu"
             else:
                 inferred = "kể"
             style = mood or inferred
             boundary = gaps[i] if i < len(gaps) else "para"
             pause = profile.get(boundary, profile["sentence"])
-            if style in ("lắng", "dịu") or phrase.endswith("?"):
+            if style in ("lắng", "dịu", "bất ngờ") or phrase.endswith("?"):
                 pause += profile["gentle_extra"]
-            elif style in ("cao trào", "mở đầu"):
-                pause = max(0.07, pause - 0.025)
+            elif style in ("cao trào", "hồi hộp"):
+                pause = max(0.075, pause - 0.020)
             parts.append(Passage(phrase, style, pause))
     return parts
 
@@ -190,12 +322,18 @@ def evaluate(wave, rate, text, checker):
 
 
 def retake_boundary(text):
-    for marks in (r"[.!?…]", r"[,:;]"):
-        stops = [
-            m.end()
-            for m in re.finditer(marks + r"\s+", text)
-            if min(len(text[: m.end()].split()), len(text[m.end() :].split())) >= 3
-        ]
+    for marks, min_side in ((r"[.!?…]", 3), (r"[,:;]", 4)):
+        stops = []
+        for m in re.finditer(marks + r"\s+", text):
+            left = text[: m.end()].strip()
+            right = text[m.end() :].strip()
+            lw, rw = left.split(), right.split()
+            if min(len(lw), len(rw)) < min_side:
+                continue
+            tail_w = lw[-1].strip(".,;:!?\"'()[]{}").lower() if lw else ""
+            if tail_w in _DANGLING_TAIL_WORDS:
+                continue
+            stops.append(m.end())
         if stops:
             return min(stops, key=lambda pos: abs(len(text) / 2 - pos))
     return None

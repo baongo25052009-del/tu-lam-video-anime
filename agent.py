@@ -22,6 +22,11 @@ from pathlib import Path
 
 from anime_finder import auto_download_episodes, download_web_url, find_nyaa, search_anime, trending_anime
 from llm_router import FreeLLMRouter, LLMUnavailableError, PRODUCTION_MODEL
+from pronunciation import (
+    build_series_pronunciation_lexicon,
+    load_series_lexicon,
+    save_series_lexicon,
+)
 from recap_agent import (
     NH40_ROOT,
     STUDIO_ROOT,
@@ -31,12 +36,14 @@ from recap_agent import (
     audit_timeline_milestones,
     audit_transformative_video,
     build_qa_grids,
+    build_story_state,
     build_youtube_metadata,
     cached_story,
     generate_episode_storyboard,
     load_phrase_reference_beats,
     render_episode,
     repair_lost_milestones,
+    resynth_defective_phrases,
     review_narration,
     synth_voice,
     upload_youtube_clean,
@@ -386,6 +393,8 @@ def cmd_run(args: argparse.Namespace) -> None:
     # 2. Per-episode autonomous recap -> voice -> zero-repeat render -> AI Vision QA
     ep_mp4s: list[Path] = []
     prev_summary = ""
+    story_state: dict = {}
+    series_lexicon: dict = build_series_pronunciation_lexicon(anime_title=args.anime)
     story_excerpt = ""
     qa_reports = []
     for idx, vpath in enumerate(raw_files, 1):
@@ -395,11 +404,17 @@ def cmd_run(args: argparse.Namespace) -> None:
             router, args.anime, idx, vpath, ep_work,
             prev_summary=prev_summary, language=args.lang,
             is_opening_ep=(not prev_summary),
+            story_state=story_state,
         )
         if idx == 1:
             story_excerpt = " ".join(b["text"] for b in sb["beats"][:2])
         prev_summary = " ".join(b["text"] for b in sb["beats"][-3:])[:400]
-        timed = synth_voice(idx, sb, ep_work, engine=args.voice)
+        story_state = build_story_state(story_state, ep_num=idx, sb=sb)
+        series_lexicon = build_series_pronunciation_lexicon(
+            anime_title=args.anime, beats=sb.get("beats") or [], existing_lexicon=series_lexicon,
+        )
+        save_series_lexicon(ep_work / "series_lexicon.json", series_lexicon)
+        timed = synth_voice(idx, sb, ep_work, engine=args.voice, series_lexicon=series_lexicon)
         ep_mp4 = out_dir / f"ep{idx:02d}_final.mp4"
         render_episode(idx, ep_work, ep_mp4, watermark=args.watermark)
         grids = build_qa_grids(ep_mp4, out_dir / "qa_grids", idx)
@@ -1922,7 +1937,16 @@ def cmd_auto(args: argparse.Namespace) -> None:
         qa_reports_all: list[dict] = []
         ep_metrics_list: list[dict] = []
         prev_summary = ""
+        story_state: dict = {}
         series_cast_names: list[str] = []
+        series_lexicon: dict = build_series_pronunciation_lexicon(anime_title=anime_name, anime_info=pre_info)
+        for prior_lex_ep in sorted(valid_cached_eps):
+            lex_cand = work_root / f"ep{prior_lex_ep:02d}" / "series_lexicon.json"
+            loaded_lex = load_series_lexicon(lex_cand)
+            if loaded_lex:
+                series_lexicon = build_series_pronunciation_lexicon(
+                    anime_title=anime_name, anime_info=pre_info, existing_lexicon=loaded_lex,
+                )
         story_excerpt = ""
         ep_durations_wall: list[float] = []
         checkpoint_paused = False
@@ -2144,6 +2168,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
             ep_t0 = time.monotonic()
             ep_is_opening = False
+            prev_story_state_for_ep = dict(story_state) if isinstance(story_state, dict) else {}
             vision_qa_res: dict = {"passed": False, "status": "not_run", "issues": []}
             if already_built:
                 min_cached_pct = int(round(20.0 + 68.0 * len(valid_cached_eps) / max(1, total_eps))) if valid_cached_eps else 0
@@ -2168,6 +2193,25 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 if sb_cached.get("beats"):
                     prev_summary = " ".join(str(b.get("text") or "") for b in sb_cached["beats"][-3:])[:400]
                     series_cast_names = _collect_cast_glossary(series_cast_names, sb_cached)
+                cached_ss_p = ep_work / "story_state.json"
+                if cached_ss_p.is_file():
+                    try:
+                        loaded_ss = json.loads(cached_ss_p.read_text(encoding="utf-8"))
+                        if isinstance(loaded_ss, dict) and loaded_ss.get("last_ep"):
+                            story_state = loaded_ss
+                        else:
+                            story_state = build_story_state(story_state, ep_num=actual_ep, sb=sb_cached, anime_info=pre_info)
+                    except Exception:
+                        story_state = build_story_state(story_state, ep_num=actual_ep, sb=sb_cached, anime_info=pre_info)
+                elif sb_cached.get("beats"):
+                    story_state = build_story_state(story_state, ep_num=actual_ep, sb=sb_cached, anime_info=pre_info)
+                cached_lex = load_series_lexicon(ep_work / "series_lexicon.json")
+                series_lexicon = build_series_pronunciation_lexicon(
+                    anime_title=anime_name,
+                    anime_info=pre_info,
+                    beats=sb_cached.get("beats") or [],
+                    existing_lexicon=cached_lex or series_lexicon,
+                )
                 try:
                     vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids",
                                                     actual_ep, cached=True)
@@ -2204,10 +2248,30 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         prev_summary=cur_prev_summary, on_stage=_on_stage, anime_info=ep_anime_info,
                         cast_glossary=", ".join(series_cast_names[:14]),
                         is_opening_ep=ep_is_opening,
+                        story_state=prev_story_state_for_ep,
                     )
-                    _sync_active_draft(actual_ep)
                     prev_summary = " ".join(b["text"] for b in sb_cached["beats"][-3:])[:400]
                     series_cast_names = _collect_cast_glossary(series_cast_names, sb_cached)
+                    ss_out = ep_work / "story_state.json"
+                    if ss_out.is_file():
+                        try:
+                            loaded_ss = json.loads(ss_out.read_text(encoding="utf-8"))
+                            if isinstance(loaded_ss, dict) and loaded_ss.get("last_ep"):
+                                story_state = loaded_ss
+                            else:
+                                story_state = build_story_state(prev_story_state_for_ep, ep_num=actual_ep, sb=sb_cached, anime_info=ep_anime_info)
+                        except Exception:
+                            story_state = build_story_state(prev_story_state_for_ep, ep_num=actual_ep, sb=sb_cached, anime_info=ep_anime_info)
+                    else:
+                        story_state = build_story_state(prev_story_state_for_ep, ep_num=actual_ep, sb=sb_cached, anime_info=ep_anime_info)
+                    series_lexicon = build_series_pronunciation_lexicon(
+                        anime_title=anime_name,
+                        anime_info=ep_anime_info,
+                        beats=sb_cached.get("beats") or [],
+                        existing_lexicon=series_lexicon,
+                    )
+                    save_series_lexicon(ep_work / "series_lexicon.json", series_lexicon)
+                    _sync_active_draft(actual_ep)
 
                     rep.update(f"Đang đọc giọng Ngọc Huyền cho {ep_lbl} ({pos_idx}/{total_eps})...", step=4, percent=int(round(ep_lo + ep_span * 0.40)), ep_now=actual_ep, phase="rendering")
 
@@ -2221,7 +2285,10 @@ def cmd_auto(args: argparse.Namespace) -> None:
                             fraction = 0.59 + 0.20 * done / max(1, total)
                         rep.update(msg, step=4 if stage == "voice" else 5, percent=int(round(_lo + _sp * fraction)), ep_now=_ep, phase="rendering")
 
-                    synth_voice(actual_ep, sb_cached, ep_work, engine=args.voice, router=router, progress=report_edit)
+                    synth_voice(
+                        actual_ep, sb_cached, ep_work, engine=args.voice, router=router, progress=report_edit,
+                        series_lexicon=series_lexicon, anime_info=ep_anime_info,
+                    )
                     t_sb_pre = ep_work / "storyboard_timed.json"
                     if (ep_work / "vision_excised.json").is_file() and t_sb_pre.is_file() and vpath.is_file():
                         try:
@@ -2345,7 +2412,10 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else t_sb
                         _sync_active_draft(actual_ep)
                     audit = analyze_episode_audio(ep_mp4, t_sb, ep_work / "audio_audit.json")
-                    nar_audit = audit_narration_quality(t_sb, is_opening_ep=ep_is_opening, video_mp4=ep_mp4)
+                    nar_audit = audit_narration_quality(
+                        t_sb, is_opening_ep=ep_is_opening, video_mp4=ep_mp4,
+                        story_state=prev_story_state_for_ep if not ep_is_opening else None,
+                    )
                     if not isinstance(nar_audit, dict) or type(nar_audit.get("passed")) is not bool:
                         raise ValueError("Thiếu kết quả kiểm tra lời kể.")
                     qa_full = run_full_qa(
@@ -2383,30 +2453,45 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else t_sb
                         if t_sb.get("scene_edit_version") and t_sb.get("beats"):
                             ms_audit = audit_timeline_milestones(t_sb)
-                        nar_audit = audit_narration_quality(t_sb, is_opening_ep=ep_is_opening, video_mp4=ep_mp4)
+                        nar_audit = audit_narration_quality(
+                            t_sb, is_opening_ep=ep_is_opening, video_mp4=ep_mp4,
+                            story_state=prev_story_state_for_ep if not ep_is_opening else None,
+                        )
                         if not isinstance(nar_audit, dict) or type(nar_audit.get("passed")) is not bool:
                             raise ValueError("Thiếu kết quả kiểm tra lời kể.")
                         qa_full = run_full_qa(
                             ep_mp4, t_sb, ep_work / "frame_alignment.json",
                             run_asr="auto", narration_qa=nar_audit, vision_qa=vision_qa_res,
                         )
-                    # Targeted single-beat voice repair if ASR pinpointed <= 4 defective sentences and not already built from cache
-                    defective = qa_full.get("defective_beats") or []
-                    if not already_built and defective and len(defective) <= 4 and vpath.is_file():
-                        print(f"[QA_REPAIR ep{actual_ep:02d}] ASR phát hiện {len(defective)} câu lệch/thiếu — thử đọc lại & ghép lại 1 vòng...", flush=True)
-                        for db in defective:
-                            bi = int(db.get("beat_index", -1))
-                            if 0 <= bi < len(sb_cached.get("beats") or []):
-                                for c_wav in (ep_work / "tts").glob(f"*{bi+1:02d}*"):
-                                    c_wav.unlink(missing_ok=True)
+                    # Targeted bounded single-phrase voice repair (max 2 rounds, <= 4 defective phrases) using SAME voice & lexicon
+                    for asr_try in range(2):
+                        defective = qa_full.get("defective_beats") or []
+                        if not (not already_built and defective and len(defective) <= 4 and vpath.is_file()):
+                            break
+                        pids_preview = ", ".join(str(d.get("phrase_id") or d.get("beat_index")) for d in defective[:4])
+                        print(
+                            f"[QA_REPAIR ep{actual_ep:02d} ({asr_try+1}/2)] ASR phát hiện {len(defective)} câu lệch/thiếu "
+                            f"({pids_preview}) — đọc lại riêng câu lỗi & căn lại hình...",
+                            flush=True,
+                        )
                         try:
-                            synth_voice(actual_ep, sb_cached, ep_work, engine=args.voice, router=router)
+                            repaired_pids = resynth_defective_phrases(
+                                actual_ep, t_sb, ep_work, defective,
+                                engine=args.voice, attempt=asr_try + 1, max_phrases=4,
+                            )
+                            if not repaired_pids:
+                                break
+                            _sync_active_draft(actual_ep)
                             render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark)
                             vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids", actual_ep)
                             t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else t_sb
                             if t_sb.get("scene_edit_version") and t_sb.get("beats"):
                                 ms_audit = audit_timeline_milestones(t_sb)
-                            nar_audit = audit_narration_quality(t_sb, is_opening_ep=ep_is_opening, video_mp4=ep_mp4)
+                            audit = analyze_episode_audio(ep_mp4, t_sb, ep_work / "audio_audit.json")
+                            nar_audit = audit_narration_quality(
+                                t_sb, is_opening_ep=ep_is_opening, video_mp4=ep_mp4,
+                                story_state=prev_story_state_for_ep if not ep_is_opening else None,
+                            )
                             if not isinstance(nar_audit, dict) or type(nar_audit.get("passed")) is not bool:
                                 raise ValueError("Thiếu kết quả kiểm tra lời kể.")
                             qa_full = run_full_qa(

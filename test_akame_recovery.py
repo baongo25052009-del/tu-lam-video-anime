@@ -6172,9 +6172,12 @@ class TestZeroRepeatCrossBeatOverlapAndSelfHealDec29(unittest.TestCase):
                     {"text": "Đoạn hai tiếp tục đuổi theo bóng đen vừa chạy qua.", "clips": [{"start": 20.0, "end": 28.0}]},
                 ],
             }
+            import pronunciation as pron
             src_sig = lv.source_signature(src, 1, ra.EDIT_VERSION)
+            eff_lex = pron.build_series_pronunciation_lexicon(beats=sb["beats"])
             voice_input = hashlib.sha256(json.dumps([
-                ra.EDIT_VERSION, ra.PACE_VERSION, "edge", src_sig, [(b.get("text"), b.get("clips"), b.get("is_intro"),
+                ra.EDIT_VERSION, ra.PACE_VERSION, ra.VOICE_PROFILE_VERSION, pron.PRONUNCIATION_VERSION,
+                str(eff_lex.get("signature") or ""), "edge", src_sig, [(b.get("text"), b.get("clips"), b.get("is_intro"),
                 b.get("flashback")) for b in sb["beats"]]
             ], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
             # Pre-populate voice_master.wav (>1MB) + storyboard_timed.json with overlapping shots (17..22 vs 18..23)
@@ -6370,20 +6373,464 @@ class TestZeroRepeatCrossBeatOverlapAndSelfHealDec29(unittest.TestCase):
         self.assertEqual(used2, 2)
 
 
+class TestStoryOpeningVoicePronunciationAndMetadataGuardDec29(unittest.TestCase):
+    """Regression suite for Dec 29 storytelling, opening 30-60s, metadata-leak guard,
+    ASR spoken-form matching, per-series pronunciation lexicon, chunking, and targeted resynthesis."""
 
+    def test_metadata_dict_list_corruption_blocked_at_every_stage_and_recovered(self):
+        from unittest import mock
+        import qa_inspector as qi
+        import recap_agent as ra
 
+        # 1) Direct dict object AND stringified dict/list/metadata keys must be caught BEFORE str()
+        raw_sb = {
+            "beats": [
+                {
+                    "text": {"featured_adults": ["Tenjuin Elmore", "Tenjuin Van"]},
+                    "clips": [{"start": 100.0, "end": 115.0}],
+                },
+                {
+                    "text": "{'featured_adults': ['Tenjuin Elmore', 'Tenjuin Van']}.",
+                    "clips": [{"start": 120.0, "end": 135.0}],
+                },
+                {
+                    "text": "Oboro gượng dậy giữa phòng chờ rồi nhìn thẳng về phía người phụ nữ tóc bạc trước mặt.",
+                    "clips": [{"start": 140.0, "end": 158.0}],
+                },
+            ]
+        }
+        norm = ra._normalize_storyboard(raw_sb)
+        self.assertEqual(len(norm["beats"]), 3)
+        # Corrupted beats MUST keep their clips so the event is never swallowed, while text is blanked & flagged
+        for i in (0, 1):
+            self.assertTrue(norm["beats"][i].get("_corrupted_text"))
+            self.assertEqual(norm["beats"][i]["text"], "")
+            self.assertTrue(norm["beats"][i]["clips"])
+        self.assertEqual(norm["beats"][0].get("featured_adults"), ["Tenjuin Elmore", "Tenjuin Van"])
+        self.assertFalse(norm["beats"][2].get("_corrupted_text"))
 
+        # 2) detect_corrupted_narration_text catches raw dict/list/metadata and allows normal prose
+        self.assertTrue(ra.detect_corrupted_narration_text({"featured_adults": ["A"]}))
+        self.assertTrue(ra.detect_corrupted_narration_text("{'featured_adults': ['Tenjuin Elmore', 'Tenjuin Van']}."))
+        self.assertTrue(ra.detect_corrupted_narration_text('["Tenjuin Elmore", "Tenjuin Van"]'))
+        self.assertEqual(ra.detect_corrupted_narration_text("Cậu mở cửa bước vào (chưa kịp nói gì) thì thấy mọi người đã đứng chờ."), "")
 
+        # 3) _voice_flags and audit_narration_quality must reject stringified dict leak
+        leaked_sb = {
+            "beats": [
+                {"text": "Tối hôm ấy cậu nam sinh đi qua góc phố vắng và nhặt được tấm thẻ lạ.", "is_intro": True},
+                {"text": "Sáng hôm sau bạn cùng lớp của cậu đột ngột biến mất khỏi trường.", "is_intro": True},
+                {"text": "{'featured_adults': ['Tenjuin Elmore', 'Tenjuin Van']}."},
+                {"text": "Người đối diện mỉm cười lạnh lùng rồi đưa ra lời đề nghị hợp tác ngay tại chỗ."},
+            ]
+        }
+        flags = ra._voice_flags(leaked_sb)
+        self.assertIn(3, flags)
+        audit = ra.audit_narration_quality(leaked_sb, is_opening_ep=True)
+        self.assertFalse(audit["passed"])
+        self.assertTrue(any(i.get("type") == "corrupted_metadata_text" and i.get("beat") == 3 for i in audit["issues"]))
 
+        # 4) synth_voice refuses to speak corrupted metadata BEFORE calling TTS
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            src = td / "ep04.mkv"
+            src.write_bytes(b"0" * 64)
+            bad_tts_sb = {
+                "source_video": str(src),
+                "source_duration": 300.0,
+                "beats": [
+                    {"text": "{'featured_adults': ['Tenjuin Elmore', 'Tenjuin Van']}.", "clips": [{"start": 10.0, "end": 20.0}]},
+                ],
+            }
+            with self.assertRaises(ra.LLMUnavailableError) as ctx:
+                ra.synth_voice(4, bad_tts_sb, td, engine="edge")
+            self.assertEqual(getattr(ctx.exception, "state", ""), "storyboard_invalid")
 
+        # 5) _rewrite_voice recovers a corrupted beat into a real sentence from clip/sub evidence
+        class _RecoverRouter:
+            def generate_json(self, prompt_text, system="", images=None, high_iq=True):
+                return {
+                    "edits": [{
+                        "id": 1,
+                        "text": "Giữa lúc trường quay rối loạn, Tenjuin Elmore cùng người chú Tenjuin Van bước thẳng tới trước mặt Oboro.",
+                    }]
+                }, "fake"
 
+        to_recover = {
+            "beats": [
+                {
+                    "text": "",
+                    "_corrupted_text": True,
+                    "_corrupted_reason": "dữ liệu metadata/JSON lọt vào lời kể",
+                    "clips": [{"start": 188.0, "end": 195.0}],
+                },
+                {
+                    "text": "Oboro nhếch mép đáp lại khiến người chú đứng cạnh lập tức quát mắng.",
+                    "clips": [{"start": 195.0, "end": 205.0}],
+                },
+            ]
+        }
+        subs = [{"start": 189.0, "end": 194.0, "text": "Tenjuin Elmore and Tenjuin Van arrive to meet Oboro."}]
+        ra._rewrite_voice(_RecoverRouter(), to_recover, subs, [], extra_flags={1: "dữ liệu metadata/JSON lọt vào lời kể"})
+        self.assertFalse(to_recover["beats"][0].get("_corrupted_text"))
+        self.assertIn("Elmore", to_recover["beats"][0]["text"])
+        self.assertEqual(ra.detect_corrupted_narration_text(to_recover["beats"][0]["text"]), "")
 
+        # 6) qa_inspector.audit_audio_and_asr flags corrupted metadata as hard error -> passed=False
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            wav = td / "a.wav"
+            subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=3", "-ar", "48000", "-ac", "2", str(wav)],
+                check=True,
+            )
+            qa_res = qi.audit_audio_and_asr(wav, leaked_sb, run_asr=False)
+            self.assertFalse(qa_res["passed"])
+            self.assertTrue(any(i.get("type") == "corrupted_narration_text" and i.get("severity") == "error" for i in qa_res["issues"]))
 
+    def test_qa_inspector_zero_asr_hard_fails_and_spoken_form_proper_noun_passes(self):
+        import types
+        from unittest import mock
+        import qa_inspector as qi
 
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            wav = td / "voice.wav"
+            subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=330:duration=8", "-ar", "48000", "-ac", "2", str(wav)],
+                check=True,
+            )
 
+            class _Seg:
+                def __init__(self, start, end, text):
+                    self.start, self.end, self.text = start, end, text
 
+            # Case A: 0% ASR on phrase 13.1 MUST hard-fail passed=False (no longer silent warning!)
+            sb_zero = {
+                "beats": [
+                    {
+                        "phrase_id": "12.1",
+                        "text": "Oboro ngã gục xuống sàn giữa sự hoảng loạn của ê-kíp trường quay.",
+                        "spoken_text": "Ô bô rô ngã gục xuống sàn giữa sự hoảng loạn của ê kíp trường quay.",
+                        "audio_start": 0.0, "audio_end": 4.0,
+                    },
+                    {
+                        "phrase_id": "13.1",
+                        "text": "Tenjuin Elmore bước ra đề nghị hợp tác ngay trước mặt cậu.",
+                        "spoken_text": "Ten ju in En mo bước ra đề nghị hợp tác ngay trước mặt cậu.",
+                        "audio_start": 4.1, "audio_end": 7.8,
+                    },
+                ]
+            }
 
+            class _FakeModelZero:
+                def transcribe(self, *a, **kw):
+                    return [
+                        _Seg(0.0, 3.9, "Ô bô rô ngã gục xuống sàn giữa sự hoảng loạn của ê kíp trường quay"),
+                        _Seg(4.1, 7.7, "xyz hoàn toàn lệch"),
+                    ], None
 
+            fake_fw = types.SimpleNamespace(WhisperModel=lambda *a, **kw: _FakeModelZero())
+            with mock.patch.dict(sys.modules, {"faster_whisper": fake_fw}):
+                res_zero = qi.audit_audio_and_asr(wav, sb_zero, run_asr=True)
+            self.assertFalse(res_zero["passed"])
+            self.assertEqual(res_zero["asr_status"], "failed")
+            self.assertTrue(any(i.get("type") == "asr_beat_zero_match" and i.get("severity") == "error" for i in res_zero["issues"]))
 
+            # Case B: Proper names spoken phonetically with 1-char ASR jitter MUST pass cleanly!
+            sb_spoken = {
+                "beats": [
+                    {
+                        "phrase_id": "1.1",
+                        "text": "Ageha tỉnh dậy trên chiếc giường lạ lẫm ở căn phòng của Yagumo Matsuri.",
+                        "spoken_text": "A ghê ha tỉnh dậy trên chiếc giường lạ lẫm ở căn phòng của Ya gu mô Ma xu ri.",
+                        "audio_start": 0.0, "audio_end": 7.5,
+                    }
+                ]
+            }
 
+            class _FakeModelPhonetic:
+                def transcribe(self, *a, **kw):
+                    return [
+                        _Seg(0.0, 7.4, "A kê ha tỉnh dậy trên chiếc giường lạ lẫm ở căn phòng của Da gu mô Ma xu ri"),
+                    ], None
 
+            fake_fw2 = types.SimpleNamespace(WhisperModel=lambda *a, **kw: _FakeModelPhonetic())
+            with mock.patch.dict(sys.modules, {"faster_whisper": fake_fw2}):
+                res_ok = qi.audit_audio_and_asr(wav, sb_spoken, run_asr=True)
+            self.assertTrue(res_ok["passed"], f"Expected spoken-form phonetic match to pass, got: {res_ok}")
+            self.assertEqual(res_ok["asr_status"], "passed")
+            self.assertGreaterEqual(res_ok["metrics"]["asr"]["word_overlap"], 0.85)
+            self.assertEqual(res_ok["defective_beats"], [])
+
+    def test_opening_30_60s_rejects_broken_patterns_and_accepts_diverse_natural_openings(self):
+        import recap_agent as ra
+
+        # 1) Old broken opening (card vanished -> fell on ground; sudden 'nhớ lại lời tiên tri'; duplicate disappearance)
+        broken_opening = {
+            "beats": [
+                {
+                    "text": "Nam sinh Yoshina Ageha nghe điện thoại công cộng giữa đêm vắng rồi chiếc thẻ điện thoại màu đỏ xuất hiện trong tay cậu trước khi tan biến vào hư vô.",
+                    "is_intro": True, "audio_start": 0.0, "audio_end": 10.9,
+                },
+                {
+                    "text": "Nhìn xuống tấm thẻ lạ lùng mang dòng chữ Psyren vừa rơi xuống đất, Ageha chết lặng vì không hiểu chuyện gì vừa xảy ra.",
+                    "is_intro": True, "audio_start": 11.0, "audio_end": 17.1,
+                },
+                {
+                    "text": "Nhớ lại lời tiên tri rợn gáy mà cô từng thốt ra về thảm họa, Ageha càng thêm tò mò về tấm thẻ đỏ trong túi áo.",
+                    "audio_start": 39.5, "audio_end": 47.2,
+                },
+                {
+                    "text": "Amamiya khựng lại giây lát trước khi cất lời nhờ vả và mất tích ngay sau ngày hôm đó.",
+                    "audio_start": 75.0, "audio_end": 79.8,
+                },
+                {
+                    "text": "Chỉ vỏn vẹn một ngày sau lời hứa đó, Amamiya bỗng dưng biến mất khỏi trường học mà không để lại dấu vết nào.",
+                    "audio_start": 79.9, "audio_end": 85.6,
+                },
+            ]
+        }
+        bad_res = ra.audit_narration_quality(broken_opening, is_opening_ep=True)
+        bad_types = {i.get("type") for i in bad_res["issues"]}
+        self.assertFalse(bad_res["passed"])
+        self.assertIn("causal_object_contradiction", bad_types)
+        self.assertIn("opening_unexplained_jump", bad_types)
+        self.assertIn("adjacent_event_duplicate", bad_types)
+
+        # 2) Ep 2+ repeated rumor prologue, broken collocation, vague 'các nhân vật', raw English verb
+        ep1_state = ra.build_story_state(None, ep_num=1, sb=broken_opening)
+        bad_ep2 = {
+            "beats": [
+                {"text": "Bầu trời thành phố bất chợt đổ chuông từ chiếc điện thoại công cộng, khiến đám học sinh bàn tán về lời đồn kỳ quái dẫn đến thiên đường."},
+                {"text": "Các nhân vật hoang mang chạy qua nhà ga khi chuông bốt công cộng ringing vang dội."},
+                {"text": "Cả nhóm lập tức mở cửa bước ra ngoài đường lớn tìm đường thoát thân."},
+            ]
+        }
+        bad_ep2_res = ra.audit_narration_quality(bad_ep2, is_opening_ep=False, story_state=ep1_state)
+        self.assertFalse(bad_ep2_res["passed"])
+        bad_ep2_types = {i.get("type") for i in bad_ep2_res["issues"]}
+        self.assertIn("repeated_episode_prologue", bad_ep2_types)
+        self.assertIn("editorial_voice", bad_ep2_types)
+
+        # 3) GOOD continuous opening (grounded premise -> clear inciting event -> natural character relation -> goal)
+        good_opening_a = {
+            "beats": [
+                {
+                    "text": "Tối hôm ấy trên đường về nhà, nam sinh năm nhất cấp ba Yoshina Ageha nghe tiếng điện thoại công cộng đổ chuông giữa góc phố vắng.",
+                    "is_intro": True, "audio_start": 0.0, "audio_end": 7.5,
+                },
+                {
+                    "text": "Cậu nhấc máy nhưng đầu dây bên kia im bặt, chỉ còn một tấm thẻ điện thoại màu đỏ mang dòng chữ Psyren nằm ngay trong bốt.",
+                    "is_intro": True, "audio_start": 7.6, "audio_end": 15.2,
+                },
+                {
+                    "text": "Sáng hôm sau tới trường, Ageha vô tình nhặt được chiếc ví rơi của Amamiya Sakurako, cô bạn từ nhỏ học cùng lớp nhưng dạo gần đây sống khép kín lạ thường.",
+                    "audio_start": 15.3, "audio_end": 24.8,
+                },
+                {
+                    "text": "Lúc mở ví kiểm tra, cậu khựng lại vì bên trong có một tấm thẻ đỏ giống hệt thứ mình vừa nhặt đêm qua.",
+                    "audio_start": 24.9, "audio_end": 31.5,
+                },
+                {
+                    "text": "Ageha mang ví trả tận tay rồi hỏi thẳng về dòng chữ Psyren, nhưng Amamiya lập tức né tránh và chỉ kịp nhờ cậu giúp nếu có chuyện.",
+                    "audio_start": 31.6, "audio_end": 40.0,
+                },
+                {
+                    "text": "Ngay hôm sau cô biến mất khỏi trường, buộc Ageha tự lần theo manh mối từ câu lạc bộ huyền bí.",
+                    "audio_start": 40.1, "audio_end": 47.0,
+                },
+            ]
+        }
+        res_a = ra.audit_narration_quality(good_opening_a, is_opening_ep=True)
+        self.assertTrue(res_a["passed"], f"Clean opening A should pass, got: {res_a['issues']}")
+
+        # 4) GOOD unrelated anime #1 (Dark Summoner fantasy/action style) -> MUST PASS
+        good_fantasy = {
+            "beats": [
+                {"text": "Vừa ra khỏi cổng thành làm nhiệm vụ tuần tra, nhóm mạo hiểm của Haru chạm trán ngay một con sói khổng lồ lao ra từ bìa rừng.", "is_intro": True},
+                {"text": "Haru lập tức rút kiếm áp sát để ghìm đầu con thú, còn cung thủ Eury đứng phía sau giương cung bắn yểm trợ liên tiếp.", "is_intro": True},
+                {"text": "Thấy con sói vẫn chưa gục, Amona nhanh tay triệu hồi Imp giáng luồng sét thẳng xuống hạ gục nó ngay trước mắt cả đội."},
+                {"text": "Haru mừng rỡ ôm chầm lấy Amona, nhưng thần quan tập sự Roni lập tức phản đối vì không chấp nhận việc chung đội với người mượn sức quỷ."},
+            ]
+        }
+        res_f = ra.audit_narration_quality(good_fantasy, is_opening_ep=True)
+        self.assertTrue(res_f["passed"], f"Clean fantasy opening should pass, got: {res_f['issues']}")
+
+        # 5) GOOD unrelated anime #2 (quiet slice-of-life, NO disaster/catastrophe!) -> MUST PASS
+        good_sol = {
+            "beats": [
+                {"text": "Buổi sáng đầu tuần ở thị trấn ven biển, cô bé đầu bếp tập sự Hana mở cửa tiệm bánh nhỏ của gia đình trước khi nắng lên.", "is_intro": True},
+                {"text": "Vừa đặt mẻ bánh mì nóng lên kệ, cô thấy cậu bạn hàng xóm Ren chạy vội ngang qua cửa với chiếc cặp mở tung.", "is_intro": True},
+                {"text": "Hana gọi với theo đưa chiếc khăn quàng cậu đánh rơi, mở đầu cho một buổi sáng rộn ràng ở góc phố quen thuộc."},
+            ]
+        }
+        res_sol = ra.audit_narration_quality(good_sol, is_opening_ep=True)
+        self.assertTrue(res_sol["passed"], f"Quiet slice-of-life opening should pass, got: {res_sol['issues']}")
+
+        # 6) GOOD Ep 2+ with a GENUINE new phone-booth plot event (NOT repeating Ep 1 urban legend!) -> MUST PASS
+        ep1_clean_state = ra.build_story_state(None, ep_num=1, sb=good_opening_a)
+        good_ep2_new_event = {
+            "beats": [
+                {"text": "Lần theo tờ ghi chép từ câu lạc bộ huyền bí, Ageha đứng trước bốt điện thoại ở ga đông và bất ngờ nhận được cuộc gọi từ chính số máy của Amamiya."},
+                {"text": "Chưa kịp hỏi cô đang ở đâu, tiếng còi chói tai vang lên kéo cậu thẳng qua cánh cổng ánh sáng sang vùng hoang mạc đổ nát."},
+                {"text": "Đặt chân xuống bãi cát khô cằn, Ageha nghe tiếng gầm lớn vọng lại từ dãy tòa nhà sụp đổ phía trước."},
+            ]
+        }
+        res_ep2_ok = ra.audit_narration_quality(good_ep2_new_event, is_opening_ep=False, story_state=ep1_clean_state)
+        self.assertTrue(res_ep2_ok["passed"], f"Legitimate new phone-booth plot event on Ep 2 must pass, got: {res_ep2_ok['issues']}")
+
+    def test_story_state_recurring_prologue_detection_and_checkpoint_sync_files(self):
+        import checkpoint_utils as cu
+        import recap_agent as ra
+
+        # 1) Checkpoint sync lists persist both story_state.json and series_lexicon.json
+        self.assertIn("story_state.json", cu._WORK_SYNC_FILES)
+        self.assertIn("series_lexicon.json", cu._WORK_SYNC_FILES)
+        self.assertIn("story_state.json", cu._DRAFT_SYNC_FILES)
+        self.assertIn("series_lexicon.json", cu._DRAFT_SYNC_FILES)
+
+        # 2) Recurring cold-open subtitle detection on Ep 2+ vs fresh Ep 2 dialogue
+        ep1_subs = [
+            {"start": 2.0, "end": 7.0, "text": "Have you heard the urban legend about the mysterious red telephone card and payphone?"},
+            {"start": 7.5, "end": 14.0, "text": "People say anyone who dials that number disappears to a hidden paradise."},
+            {"start": 90.0, "end": 95.0, "text": "Ageha walks into classroom late."},
+        ]
+        ep1_sb = {"title": "Sample Mystery", "beats": [{"text": "Ageha nhặt tấm thẻ đỏ trước bốt điện thoại."}, {"text": "Cậu lao vào phòng tìm Amamiya."}]}
+        st = ra.build_story_state(None, ep_num=1, sb=ep1_sb, subs=ep1_subs)
+        self.assertEqual(st["last_ep"], 1)
+        self.assertTrue(st["cold_open_sub_samples"])
+        self.assertTrue(st["active_threads"])
+
+        ep2_recurring_subs = [
+            {"start": 1.5, "end": 6.5, "text": "Have you heard the urban legend about the mysterious red telephone card and payphone?"},
+            {"start": 7.0, "end": 13.5, "text": "People say anyone who dials that number disappears to a hidden paradise."},
+            {"start": 62.0, "end": 68.0, "text": "Now Matsuri begins teaching the group how to survive."},
+        ]
+        win = ra._detect_recurring_prologue_window(ep2_recurring_subs, st)
+        self.assertIsNotNone(win)
+        self.assertLessEqual(win[0], 2.0)
+        self.assertGreaterEqual(win[1], 13.5)
+
+        ep2_fresh_subs = [
+            {"start": 3.0, "end": 8.0, "text": "Matsuri pours hot coffee and explains the training plan inside the apartment."},
+            {"start": 9.0, "end": 15.0, "text": "Hiryu asks how long it takes to control the new ability safely."},
+        ]
+        self.assertIsNone(ra._detect_recurring_prologue_window(ep2_fresh_subs, st))
+
+    def test_per_series_pronunciation_lexicon_chunking_cache_invalidation_and_resynth(self):
+        from unittest import mock
+        import pronunciation as pron
+        import recap_agent as ra
+        import scene_editor as se
+        from vendor.recap_builder import _tts_phonetic
+
+        nh_dir = str(Path(__file__).resolve().parent / "vendor" / "ngoc-huyen-4.0")
+        if nh_dir not in sys.path:
+            sys.path.insert(0, nh_dir)
+        from ke_chuyen import split_meaning_chunks
+        from phat_am import prepare_text
+
+        # 1) Series lexicon separates names vs terms, prioritizes longest alias, preserves display text
+        lex = pron.build_series_pronunciation_lexicon(
+            anime_title="PSYREN",
+            anime_info={
+                "title": "PSYREN",
+                "synopsis": "Yoshina Ageha, Amamiya Sakurako, Hiryu, Yagumo Matsuri, Oboro, Kabuto, Tenjuin Elmore, Psyren, PSI, Tavoo, WISE",
+            },
+            custom_overrides={"Oboro": "Ô bô rô"},
+        )
+        self.assertIn("Yoshina Ageha", lex["names"])
+        self.assertIn("WISE", lex["names"])
+        self.assertIn("PSI", lex["terms"])
+        sample = "Yoshina Ageha cùng Amamiya Sakurako, Hiryu, Yagumo Matsuri, Oboro và Kabuto dùng PSI chống Tavoo trong Psyren."
+        spoken_core = pron.prepare_spoken_text(sample, lex)
+        spoken_nh40 = prepare_text(sample, lex)
+        spoken_edge = _tts_phonetic(sample, lexicon=lex)
+        self.assertEqual(spoken_core, spoken_nh40)
+        self.assertEqual(spoken_core, spoken_edge)
+        for raw_tok in ("Yoshina", "Ageha", "Amamiya", "Sakurako", "Hiryu", "Matsuri", "Oboro", "Kabuto", "Psyren", "PSI", "Tavoo"):
+            self.assertNotIn(raw_tok, spoken_core, f"Raw token '{raw_tok}' leaked into spoken text: {spoken_core}")
+        self.assertIn("Yô shi na A ghê ha", spoken_core)
+        self.assertIn("A ma mi ya Sa cu ra cô", spoken_core)
+        self.assertIn("Pi Ét Ai", spoken_core)
+        self.assertIn("Sai ren", spoken_core)
+
+        # Second unrelated anime names work automatically without hardcoding
+        other_sample = "Haru cùng Eury và Amona phối hợp đánh gục Imp trước ánh mắt của Roni."
+        other_spoken = pron.prepare_spoken_text(other_sample, None)
+        self.assertIn("Ha ru", other_spoken)
+        self.assertIn("Iu ri", other_spoken)
+        self.assertIn("A mô na", other_spoken)
+        self.assertIn("Rô ni", other_spoken)
+        self.assertNotIn("Eury", other_spoken)
+
+        # 2) Custom override changes signature (invalidating stale TTS cache cleanly)
+        lex_override = pron.build_series_pronunciation_lexicon(
+            anime_title="PSYREN",
+            existing_lexicon=lex,
+            custom_overrides={"Ageha": "A gê ha"},
+        )
+        self.assertNotEqual(lex["signature"], lex_override["signature"])
+        self.assertIn("A gê ha", pron.prepare_spoken_text("Ageha bước tới.", lex_override))
+
+        # 3) Meaning chunking protects multi-word atomic names & avoids <4-word orphan tails
+        atomic = pron.extract_atomic_spoken_spans(lex)
+        long_spoken = (
+            "Giữa lúc tình hình căng thẳng cực độ ở hành lang tối tăm đầy khói bụi, "
+            "Yô shi na A ghê ha và A ma mi ya Sa cu ra cô lập tức lao ra chắn trước lối đi chính."
+        )
+        chunks, _ = split_meaning_chunks(long_spoken, max_chars=90, atomic_spans=atomic)
+        self.assertTrue(any("Yô shi na A ghê ha" in c for c in chunks), f"Atomic name split across chunks: {chunks}")
+        self.assertTrue(any("A ma mi ya Sa cu ra cô" in c for c in chunks), f"Atomic name split across chunks: {chunks}")
+
+        long_vn = (
+            "Trong khi cả nhóm vẫn đang lần mò từng dãy hành lang dài tít tắp giữa màn sương dày đặc không thấy lối ra, "
+            "cậu bất ngờ nghe tiếng chuông vang lên phía sau lưng, ở đó."
+        )
+        phrases = se.narration_phrases(long_vn)
+        self.assertTrue(all(len(p.split()) >= 4 for p in phrases), f"Orphan <4-word tail produced: {phrases}")
+
+        # 4) resynth_defective_phrases only re-synthesizes flagged phrase(s), keeps untouched phrase wav, rebuilds master
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            tts_dir = td / "tts"
+            tts_dir.mkdir()
+            w1 = tts_dir / "p1.wav"
+            w2 = tts_dir / "p2.wav"
+            for wp, freq in ((w1, 330), (w2, 440)):
+                subprocess.run(
+                    ["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"sine=frequency={freq}:duration=1.5", "-ar", "48000", "-ac", "1", str(wp)],
+                    check=True,
+                )
+            pron.save_series_lexicon(td / "series_lexicon.json", lex)
+            timed_sb = {
+                "voice": "Edge-TTS",
+                "audio_duration": 3.08,
+                "beats": [
+                    {"phrase_id": "1.1", "text": "Ageha đứng lặng giữa góc phố vắng.", "audio_file": str(w1), "audio_start": 0.0, "audio_dur": 1.5, "audio_end": 1.5},
+                    {"phrase_id": "1.2", "text": "Amamiya Sakurako quay lưng bước vội đi.", "audio_file": str(w2), "audio_start": 1.58, "audio_dur": 1.5, "audio_end": 3.08},
+                ],
+            }
+
+            def _fake_tighten(src_mp3: Path, dst_wav: Path, tempo: float = 1.12):
+                subprocess.run(
+                    ["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=520:duration=1.8", "-ar", "48000", "-ac", "1", str(dst_wav)],
+                    check=True,
+                )
+
+            with (
+                mock.patch("asyncio.run", side_effect=lambda coro: coro.close()),
+                mock.patch.object(ra, "_tighten_voice_clip", side_effect=_fake_tighten),
+            ):
+                repaired = ra.resynth_defective_phrases(
+                    1, timed_sb, td, [{"phrase_id": "1.2", "beat_index": 1, "overlap": 0.0}],
+                    engine="edge", attempt=1,
+                )
+            self.assertEqual(repaired, ["1.2"])
+            self.assertEqual(timed_sb["beats"][0]["audio_file"], str(w1))
+            self.assertNotEqual(timed_sb["beats"][1]["audio_file"], str(w2))
+            self.assertTrue(Path(timed_sb["beats"][1]["audio_file"]).is_file())
+            self.assertIn("A ma mi ya Sa cu ra cô", timed_sb["beats"][1]["spoken_text"])
+            self.assertTrue((td / "voice_master.wav").is_file())
+            self.assertTrue((td / "storyboard_timed.json").is_file())

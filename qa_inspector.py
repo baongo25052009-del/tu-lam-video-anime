@@ -49,6 +49,90 @@ def _tokenize_vi(text: str) -> list[str]:
     return re.findall(r"[0-9A-Za-zÀ-ỹ]+", str(text or "").lower())
 
 
+def _fold_vi_qa(text: str) -> str:
+    import unicodedata as _ud
+    s = _ud.normalize("NFD", str(text or "").casefold().replace("đ", "d"))
+    return "".join(ch for ch in s if not _ud.combining(ch))
+
+
+def _levenshtein_le1(a: str, b: str) -> bool:
+    if a == b:
+        return True
+    la, lb = len(a), len(b)
+    if abs(la - lb) > 1 or min(la, lb) < 3:
+        return False
+    if la == lb:
+        return sum(1 for x, y in zip(a, b) if x != y) <= 1
+    shorter, longer = (a, b) if la < lb else (b, a)
+    i = j = diffs = 0
+    while i < len(shorter) and j < len(longer):
+        if shorter[i] == longer[j]:
+            i += 1
+            j += 1
+        else:
+            diffs += 1
+            if diffs > 1:
+                return False
+            j += 1
+    return True
+
+
+_QA_CORRUPTED_META_RE = re.compile(
+    r"(?:"
+    r"\{\s*['\"][A-Za-z_][A-Za-z0-9_]*['\"]\s*:"
+    r"|['\"](?:featured_adults|romance_pair|adult_pair|verified_adults|key_shot|visual_cue|punchline_of|is_intro|flashback|phrase_id|edit_role|spoken_text|clips)['\"]\s*:"
+    r"|\b(?:featured_adults|romance_pair|adult_pair|verified_adults|punchline_of|scene_edit_version)\b"
+    r"|^\s*[\{\[].*[\}\]]\.?\s*$"
+    r")",
+    re.IGNORECASE,
+)
+
+
+def _is_corrupted_narration_text(raw: Any) -> bool:
+    if not isinstance(raw, str):
+        return True
+    s = raw.strip()
+    if not s:
+        return False
+    if _QA_CORRUPTED_META_RE.search(s):
+        return True
+    if ("{" in s and "}" in s) or (re.search(r"\['[^']+'(?:,\s*'[^']+')*\]", s)):
+        return True
+    return False
+
+
+def _asr_phrase_match_score(
+    display_text: str,
+    spoken_text: str,
+    win_tokens_raw: set[str],
+    win_tokens_folded: set[str],
+    proper_name_folded: set[str],
+) -> float:
+    """Compare ASR window tokens against both display and spoken forms, with phonetic tolerance ONLY on proper names."""
+    def _score_variant(ref_txt: str, extra_fuzzy: set[str]) -> float:
+        toks = _tokenize_vi(ref_txt)
+        if not toks:
+            return 0.0
+        hits = 0.0
+        for tok in toks:
+            ft = _fold_vi_qa(tok)
+            if tok in win_tokens_raw or ft in win_tokens_folded:
+                hits += 1.0
+            elif ft in extra_fuzzy:
+                # Controlled ASR tolerance for foreign proper-noun syllables (e.g. Ageha / Sakurako)
+                if any(_levenshtein_le1(ft, wt) for wt in win_tokens_folded):
+                    hits += 0.85
+        return round(hits / max(1, len(toks)), 3)
+
+    s_disp = _score_variant(display_text, proper_name_folded)
+    if spoken_text and spoken_text.strip().casefold() != display_text.strip().casefold():
+        disp_folded = {_fold_vi_qa(t) for t in _tokenize_vi(display_text)}
+        spoken_only = {_fold_vi_qa(t) for t in _tokenize_vi(spoken_text)} - disp_folded
+        s_spkn = _score_variant(spoken_text, proper_name_folded | spoken_only)
+        return max(s_disp, s_spkn)
+    return s_disp
+
+
 def audit_audio_and_asr(
     video_mp4: Path,
     timed_sb: dict[str, Any] | None = None,
@@ -110,9 +194,27 @@ def audit_audio_and_asr(
     if mean_db is not None and mean_db < -28.0:
         issues.append({"type": "too_quiet", "severity": "warning", "detail": f"Âm lượng trung bình quá nhỏ ({mean_db:.1f} dB)."})
 
-    # 3. Tail-sentence cutoff check against timed storyboard
+    # 3. Tail-sentence cutoff & metadata-leak corruption check against timed storyboard
     beats = (timed_sb or {}).get("beats") or []
-    intended_text = " ".join(str(b.get("text") or "").strip() for b in beats if isinstance(b, dict)).strip()
+    corrupted_beats: list[dict[str, Any]] = []
+    for idx_c, b in enumerate(beats, 1):
+        if not isinstance(b, dict):
+            continue
+        raw_t = b.get("text")
+        if _is_corrupted_narration_text(raw_t):
+            pid = str(b.get("phrase_id") or idx_c)
+            bs_c = round(float(b.get("audio_start") or 0.0), 2)
+            corrupted_beats.append({"beat_index": idx_c - 1, "phrase_id": pid, "audio_start": bs_c, "text": str(raw_t)[:120]})
+            issues.append({
+                "type": "corrupted_narration_text",
+                "severity": "error",
+                "timestamp": bs_c,
+                "beat_index": idx_c - 1,
+                "detail": f"Cụm {pid} tại {bs_c}s chứa dữ liệu cấu trúc/metadata hỏng thay vì lời kể ({str(raw_t)[:80]}).",
+            })
+    metrics["corrupted_beats"] = corrupted_beats
+
+    intended_text = " ".join(str(b.get("text") or "").strip() for b in beats if isinstance(b, dict) and isinstance(b.get("text"), str)).strip()
     if beats and vid_dur > 0:
         last_end = float(beats[-1].get("audio_end") or 0.0)
         tail_delta = round(vid_dur - last_end, 3)
@@ -133,6 +235,10 @@ def audit_audio_and_asr(
             if np is None:
                 import numpy as np
             from faster_whisper import WhisperModel
+            try:
+                from pronunciation import prepare_spoken_text as _prep_spoken
+            except Exception:
+                _prep_spoken = None
 
             # Decode via ffmpeg -> 16kHz mono float32 numpy array to bypass PyAV >=14 `metadata_errors` TypeError!
             dec_r = subprocess.run(
@@ -155,19 +261,46 @@ def audit_audio_and_asr(
                 segs_raw, _ = model.transcribe(audio_np, language="vi", vad_filter=False)
                 segs = list(segs_raw)
             hyp_text = " ".join(s.text.strip() for s in segs if s.text.strip())
-            ref_toks = _tokenize_vi(intended_text)
             hyp_toks = set(_tokenize_vi(hyp_text))
-            overlap = round(sum(1 for t in ref_toks if t in hyp_toks) / max(1, len(ref_toks)), 3)
+            hyp_folded = {_fold_vi_qa(t) for t in hyp_toks}
+
+            series_lex = (timed_sb or {}).get("pronunciation_lexicon") if isinstance(timed_sb, dict) else None
             proper_nouns = _extract_proper_nouns(intended_text)
-            missed_nouns = [n for n in proper_nouns if n.lower() not in hyp_text.lower()]
-            last_sent = str(beats[-1].get("text") or "") if beats else ""
-            last_toks = _tokenize_vi(last_sent)
-            tail_recall = round(sum(1 for t in last_toks if t in hyp_toks) / max(1, len(last_toks)), 3) if last_toks else None
+            proper_folded = {_fold_vi_qa(n) for n in proper_nouns}
+            if isinstance(series_lex, dict):
+                for nk, nv in (series_lex.get("names") or {}).items():
+                    for t_n in _tokenize_vi(str(nk)) + _tokenize_vi(str(nv)):
+                        proper_folded.add(_fold_vi_qa(t_n))
+
+            spoken_all = " ".join(
+                (str(b.get("spoken_text") or "").strip() or (_prep_spoken(str(b.get("text") or ""), series_lex) if _prep_spoken else str(b.get("text") or "")))
+                for b in beats if isinstance(b, dict)
+            ).strip()
+            overlap = _asr_phrase_match_score(intended_text, spoken_all, hyp_toks, hyp_folded, proper_folded)
+
+            # Check proper nouns against BOTH raw spelling and phonetic spoken form
+            missed_nouns: list[str] = []
+            for n in proper_nouns:
+                n_spkn = _prep_spoken(n, series_lex) if _prep_spoken else n
+                n_toks = [_fold_vi_qa(t) for t in _tokenize_vi(n_spkn)] or [_fold_vi_qa(n)]
+                found_raw = _fold_vi_qa(n) in hyp_folded
+                found_spkn = sum(1 for nt in n_toks if nt in hyp_folded or any(_levenshtein_le1(nt, wt) for wt in hyp_folded)) >= max(1, (len(n_toks) + 1) // 2)
+                if not (found_raw or found_spkn):
+                    missed_nouns.append(n)
+
+            last_b = beats[-1] if beats and isinstance(beats[-1], dict) else {}
+            last_sent = str(last_b.get("text") or "")
+            last_spkn = str(last_b.get("spoken_text") or "") or (_prep_spoken(last_sent, series_lex) if _prep_spoken else last_sent)
+            tail_recall = _asr_phrase_match_score(last_sent, last_spkn, hyp_toks, hyp_folded, proper_folded) if _tokenize_vi(last_sent) else None
 
             # Pinpoint individual beats whose spoken words dropped or mismatched
             defective_beats: list[dict[str, Any]] = []
+            zero_match_beats: list[dict[str, Any]] = []
             for idx, b in enumerate(beats, 1):
+                if not isinstance(b, dict):
+                    continue
                 bt = str(b.get("text") or "").strip()
+                bt_spkn = str(b.get("spoken_text") or "").strip() or (_prep_spoken(bt, series_lex) if _prep_spoken else bt)
                 bt_toks = _tokenize_vi(bt)
                 if len(bt_toks) < 4:
                     continue
@@ -179,35 +312,53 @@ def audit_audio_and_asr(
                         if float(getattr(s, "end", 0.0)) >= bs - 0.6 and float(getattr(s, "start", 0.0)) <= be + 0.6
                     )
                     win_toks = set(_tokenize_vi(win_txt))
+                    win_folded = {_fold_vi_qa(t) for t in win_toks}
                 else:
                     win_toks = hyp_toks
-                b_ov = round(sum(1 for t in bt_toks if t in win_toks) / max(1, len(bt_toks)), 3)
+                    win_folded = hyp_folded
+                b_ov = _asr_phrase_match_score(bt, bt_spkn, win_toks, win_folded, proper_folded)
                 if b_ov < 0.28:
-                    defective_beats.append({
+                    entry = {
                         "beat_index": idx - 1,
                         "phrase_id": str(b.get("phrase_id") or idx),
                         "overlap": b_ov,
                         "audio_start": round(bs, 2),
                         "audio_end": round(be, 2),
                         "expected_text": bt[:160],
-                    })
+                        "spoken_text": bt_spkn[:180],
+                    }
+                    defective_beats.append(entry)
+                    if b_ov <= 0.05:
+                        zero_match_beats.append(entry)
 
             asr_has_issues = (overlap < 0.45) or (tail_recall is not None and tail_recall < 0.35) or bool(defective_beats)
             asr_report = {
                 "ran": True,
-                "status": "issues" if asr_has_issues else "passed",
+                "status": "failed" if zero_match_beats else ("issues" if asr_has_issues else "passed"),
                 "word_overlap": overlap,
                 "tail_recall": tail_recall,
                 "proper_nouns_total": len(proper_nouns),
                 "proper_nouns_missed": missed_nouns[:15],
                 "defective_beats": defective_beats[:12],
+                "zero_match_beats": zero_match_beats[:8],
                 "transcript_preview": hyp_text[:300],
             }
             if overlap < 0.45:
                 issues.append({"type": "asr_low_overlap", "severity": "warning", "detail": f"Độ khớp ASR với kịch bản thấp ({overlap:.0%})."})
             if tail_recall is not None and tail_recall < 0.35:
                 issues.append({"type": "asr_tail_missing", "severity": "warning", "detail": f"Câu cuối chỉ khớp ASR {tail_recall:.0%} — kiểm tra ngắt lời cuối."})
+            for zb in zero_match_beats[:5]:
+                issues.append({
+                    "type": "asr_beat_zero_match",
+                    "severity": "error",
+                    "timestamp": zb["audio_start"],
+                    "beat_index": zb["beat_index"],
+                    "detail": f"Câu/đoạn {zb['phrase_id']} tại {zb['audio_start']}s khớp ASR {zb['overlap']:.0%} (mất tiếng hoặc đọc sai hoàn toàn).",
+                })
+            zero_ids = {z["phrase_id"] for z in zero_match_beats}
             for db in defective_beats[:5]:
+                if db["phrase_id"] in zero_ids:
+                    continue
                 issues.append({
                     "type": "asr_beat_mismatch",
                     "severity": "warning",
