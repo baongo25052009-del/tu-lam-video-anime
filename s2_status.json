@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "52479513339",
   "run_attempt": "1",
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 1,
-  "completed_eps": 0,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 2,
+  "completed_eps": 1,
   "verified_cached_eps": 0,
-  "newly_built_eps": 0,
+  "newly_built_eps": 1,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -24,13 +24,13 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 25,
-  "avg_ep_sec": null,
-  "eta_sec": null,
+  "percent": 27,
+  "avg_ep_sec": 1090.3,
+  "eta_sec": 12143,
   "render_started_ts": 1798532352.4,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 2 (2/12)...",
   "started_at": "15:14 29/12/2026",
-  "updated_at": "15:37 29/12/2026",
+  "updated_at": "15:38 29/12/2026",
   "logs": [
     "[15:14:12] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[15:17:41] Đã giữ chỗ độc quyền: The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life (tập 1–12).",
@@ -63,7 +63,8 @@
     "[15:35:41] Đã xuất 66/115 cảnh Full HD 1080p của Tập 1.",
     "[15:36:23] Đã xuất 101/115 cảnh Full HD 1080p của Tập 1.",
     "[15:36:39] Đã xuất 115 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[15:37:12] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1..."
+    "[15:37:12] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
+    "[15:38:23] Đang đọc lời thoại & chụp khung hình Tập 2 (2/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -73,11 +74,13 @@
   "urls_count": 0,
   "private_only_policy": true,
   "golden_hour_slot": "",
-  "done_eps": [],
+  "done_eps": [
+    1
+  ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798533432.1,
+  "updated_ts": 1798533503.6,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52479513339:140",
@@ -104,5 +107,32 @@
         "gemini:gemini-3.5-flash-lite#k1": 19
       }
     }
-  ]
+  ],
+  "qa_summary": {
+    "checked_eps": 1,
+    "all_passed": true,
+    "per_episode": [
+      {
+        "ep": 1,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      }
+    ],
+    "audio_state": "passed",
+    "visual_state": "passed",
+    "vision_state": "passed",
+    "asr_ran": true,
+    "asr_ran_eps": 1,
+    "asr_status": "passed",
+    "narration_passed": true,
+    "last_error": ""
+  },
+  "checkpoint_kind": "episodes",
+  "checkpoint_local_ready": true,
+  "checkpoint_verified": false
 }
