@@ -33,9 +33,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798543149.5,
-  "message": "Gemini đang quá tải (503). Chờ 28 giây rồi thử lại một lần trên cùng model.",
+  "message": "Gemini đang quá tải (503). Chờ 13 giây rồi thử lại một lần trên cùng model.",
   "started_at": "18:16 29/12/2026",
-  "updated_at": "18:38 29/12/2026",
+  "updated_at": "18:39 29/12/2026",
   "logs": [
     "[18:16:25] Đã giữ chỗ The Apothecary Diaries Season 3 (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[18:16:28] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -71,7 +71,8 @@
     "[18:35:36] Đã khớp hình với lời 12/21 đoạn của Tập 8.",
     "[18:35:53] Gemini đang quá tải (503). Chờ 35 giây rồi thử lại một lần trên cùng model.",
     "[18:36:31] Gemini đang quá tải (503). Chờ 92 giây rồi thử lại một lần trên cùng model.",
-    "[18:38:42] Gemini đang quá tải (503). Chờ 28 giây rồi thử lại một lần trên cùng model."
+    "[18:38:42] Gemini đang quá tải (503). Chờ 28 giây rồi thử lại một lần trên cùng model.",
+    "[18:39:29] Gemini đang quá tải (503). Chờ 13 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -93,7 +94,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798544322.3,
+  "updated_ts": 1798544369.4,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52508723059:144",
