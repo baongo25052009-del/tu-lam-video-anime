@@ -1,7 +1,22 @@
 {
   "version": 1,
-  "updated_at": "12:56 29/12/2026",
+  "updated_at": "13:05 29/12/2026",
   "runs": {
+    "52460276463:1": {
+      "run_id": "52460276463",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Chitose Is in the Ramune Bottle",
+      "publish_mode": "private",
+      "outcome": "error",
+      "summary": "Đã dừng ở bước Tìm & tải phim về vì chưa tải đủ nguồn phim cho khoảng tập đã chọn.",
+      "done_eps": [
+        9
+      ],
+      "total_eps": 5,
+      "updated_at_vn": "13:05 29/12/2026",
+      "updated_ts": 1798524312.7
+    },
     "52454275856:1": {
       "run_id": "52454275856",
       "run_attempt": "1",
@@ -1687,19 +1702,6 @@
       "updated_ts": 1798205442.0,
       "artifact_verified": false,
       "checkpoint_verified": false
-    },
-    "51791437207:1": {
-      "run_id": "51791437207",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "publish_mode": "private",
-      "outcome": "skipped_cron",
-      "summary": "Giữ nguyên tiến độ bản dựng lại riêng tư 'Super Psychic Policeman Chojo' — không ghi đè bằng lịch cron (Agent Tự Sửa Lỗi sẽ nối tiếp qua workflow_dispatch với mode=remake).",
-      "done_eps": [],
-      "total_eps": 0,
-      "updated_at_vn": "20:20 25/12/2026",
-      "updated_ts": 1798204832.2
     }
   }
 }
