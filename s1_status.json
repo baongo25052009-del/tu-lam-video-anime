@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "52434967933",
   "run_attempt": "1",
   "anime": "PSYREN",
@@ -35,11 +35,10 @@
   "avg_ep_sec": 1226.5,
   "eta_sec": 1376,
   "render_started_ts": 1798512289.4,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 10 (10/10)...",
+  "message": "Tạm dừng tại tập 10 do lỗi kịch bản: Lời kể quá dài (1878 > 1750 từ). Đã giữ bản nháp tốt nhất trước khi dựng. (đã dựng 9/10 tập; không phải lỗi 429/mạng/FFmpeg). Thử lại sớm nhất: 11:56:03 29/12/2026.",
   "started_at": "09:42 29/12/2026",
-  "updated_at": "11:49 29/12/2026",
+  "updated_at": "11:51 29/12/2026",
   "logs": [
-    "[11:15:46] Đã khớp hình với lời 22/22 đoạn của Tập 8.",
     "[11:15:57] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 8 (8/10)...",
     "[11:16:03] Đã xuất 1/124 cảnh Full HD 1080p của Tập 8.",
     "[11:16:43] Đã xuất 16/124 cảnh Full HD 1080p của Tập 8.",
@@ -78,11 +77,12 @@
     "[11:44:51] Đã xuất 123 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
     "[11:45:36] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9...",
     "[11:47:37] Đang đọc lời thoại & chụp khung hình Tập 10 (10/10)...",
-    "[11:49:39] AI đang xem cảnh & viết lời kể 5–6 phút Tập 10 (10/10)..."
+    "[11:49:39] AI đang xem cảnh & viết lời kể 5–6 phút Tập 10 (10/10)...",
+    "[11:51:05] Tạm dừng tại tập 10 do lỗi kịch bản: Lời kể quá dài (1878 > 1750 từ). Đã giữ bản nháp tốt nhất trước khi dựng. (đã dựng 9/10 tập; không phải lỗi 429/mạng/FFmpeg). Thử lại sớm nhất: 11:56:03 29/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Cần sửa kịch bản (Lời kể quá dài (1878 > 1750 từ). Đã giữ bản nháp tốt nhất trước khi dựng.)",
+  "error_detail": "Lời kể quá dài (1878 > 1750 từ). Đã giữ bản nháp tốt nhất trước khi dựng.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -102,7 +102,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798519779.8,
+  "updated_ts": 1798519865.4,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52434967933:135",
@@ -300,5 +300,22 @@
         "gemini:gemini-3.5-flash-lite#k3": 1
       }
     }
-  ]
+  ],
+  "pause_reason": "storyboard_invalid",
+  "llm_state": "storyboard_invalid",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {},
+  "llm_key_states": {},
+  "retry_at_ts": 1798520163.8,
+  "retry_at_vn": "11:56:03 29/12/2026",
+  "earliest_retry_at_vn": "11:56:03 29/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    10
+  ],
+  "error_class": "storyboard_draft",
+  "sb_reason_code": "too_long",
+  "sb_word_count": 1878,
+  "sb_beat_count": 29,
+  "sb_dup_ids": []
 }
