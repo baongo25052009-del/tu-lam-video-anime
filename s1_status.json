@@ -31,11 +31,10 @@
   "avg_ep_sec": 1234.6,
   "eta_sec": 10027,
   "render_started_ts": 1798532361.2,
-  "message": "Đã khớp hình với lời 18/18 đoạn của Tập 5.",
+  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 5 (5/12)...",
   "started_at": "15:14 29/12/2026",
-  "updated_at": "16:56 29/12/2026",
+  "updated_at": "16:57 29/12/2026",
   "logs": [
-    "[16:22:26] Đã tải xong tập 5 (877 MB) — nguồn sẵn sàng 6/12 tập.",
     "[16:22:28] Đang đọc lời thoại & chụp khung hình Tập 4 (4/12)...",
     "[16:23:59] AI đang xem cảnh & viết lời kể 5–6 phút Tập 4 (4/12)...",
     "[16:24:34] Gemini đang quá tải (503). Chờ 55 giây rồi thử lại một lần trên cùng model.",
@@ -74,7 +73,8 @@
     "[16:53:25] Đã khớp hình với lời 8/18 đoạn của Tập 5.",
     "[16:53:55] Đã khớp hình với lời 12/18 đoạn của Tập 5.",
     "[16:56:01] Đã khớp hình với lời 16/18 đoạn của Tập 5.",
-    "[16:56:52] Đã khớp hình với lời 18/18 đoạn của Tập 5."
+    "[16:56:52] Đã khớp hình với lời 18/18 đoạn của Tập 5.",
+    "[16:57:01] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 5 (5/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -93,7 +93,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798538213.0,
+  "updated_ts": 1798538221.4,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52479500861:141",
