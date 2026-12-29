@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52479513339",
   "run_attempt": "1",
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798532352.4,
-  "message": "Đã xuất 115 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
   "started_at": "15:14 29/12/2026",
-  "updated_at": "15:36 29/12/2026",
+  "updated_at": "15:37 29/12/2026",
   "logs": [
     "[15:14:12] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[15:17:41] Đã giữ chỗ độc quyền: The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life (tập 1–12).",
@@ -62,7 +62,8 @@
     "[15:34:59] Đã xuất 36/115 cảnh Full HD 1080p của Tập 1.",
     "[15:35:41] Đã xuất 66/115 cảnh Full HD 1080p của Tập 1.",
     "[15:36:23] Đã xuất 101/115 cảnh Full HD 1080p của Tập 1.",
-    "[15:36:39] Đã xuất 115 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc."
+    "[15:36:39] Đã xuất 115 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[15:37:12] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1..."
   ],
   "error": "",
   "error_summary": "",
@@ -76,7 +77,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798533399.2,
+  "updated_ts": 1798533432.1,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52479513339:140",
@@ -88,5 +89,20 @@
   "legacy_cache_prefix": "akame-c2-bec1d8b05956-",
   "legacy_cache_prefix_all": "akame-c2-db4e9a19803c-",
   "restored_draft_eps": [],
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 1,
+      "api_calls": 20,
+      "api_successes": 19,
+      "api_failures": 1,
+      "prompt_chars": 233269,
+      "image_count": 64,
+      "image_bytes": 16918634,
+      "response_chars": 49167,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 19
+      }
+    }
+  ]
 }
