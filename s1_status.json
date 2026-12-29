@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52434967933",
   "run_attempt": "1",
   "anime": "PSYREN",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 6,
   "completed_eps": 5,
   "verified_cached_eps": 4,
@@ -33,11 +33,10 @@
   "avg_ep_sec": 723.3,
   "eta_sec": 3767,
   "render_started_ts": 1798512289.4,
-  "message": "Đã xuất 128 cảnh Tập 6. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6...",
   "started_at": "09:42 29/12/2026",
-  "updated_at": "10:24 29/12/2026",
+  "updated_at": "10:25 29/12/2026",
   "logs": [
-    "[09:50:46] Gemini đang quá tải (503). Chờ 6 giây rồi thử lại một lần trên cùng model.",
     "[09:51:35] Đã khớp hình với lời 20/22 đoạn của Tập 5.",
     "[09:52:08] Đã khớp hình với lời 22/22 đoạn của Tập 5.",
     "[09:52:18] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 5 (5/10)...",
@@ -76,7 +75,8 @@
     "[10:23:00] Đã xuất 64/128 cảnh Full HD 1080p của Tập 6.",
     "[10:23:41] Đã xuất 86/128 cảnh Full HD 1080p của Tập 6.",
     "[10:24:25] Đã xuất 112/128 cảnh Full HD 1080p của Tập 6.",
-    "[10:24:53] Đã xuất 128 cảnh Tập 6. Đang ghép tiếng và đối chiếu hình gốc."
+    "[10:24:53] Đã xuất 128 cảnh Tập 6. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[10:25:35] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6..."
   ],
   "error": "",
   "error_summary": "",
@@ -96,7 +96,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798514693.3,
+  "updated_ts": 1798514735.2,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52434967933:135",
@@ -191,6 +191,21 @@
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#k1": 4,
         "gemini:gemini-3.5-flash-lite#k2": 7,
+        "gemini:gemini-3.5-flash-lite#k3": 1
+      }
+    },
+    {
+      "ep": 6,
+      "api_calls": 26,
+      "api_successes": 22,
+      "api_failures": 4,
+      "prompt_chars": 269584,
+      "image_count": 66,
+      "image_bytes": 15360127,
+      "response_chars": 57903,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 16,
+        "gemini:gemini-3.5-flash-lite#k2": 5,
         "gemini:gemini-3.5-flash-lite#k3": 1
       }
     }
