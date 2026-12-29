@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52488592924",
   "run_attempt": "1",
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 5,
   "completed_eps": 4,
   "verified_cached_eps": 2,
@@ -31,11 +31,10 @@
   "avg_ep_sec": 1237.9,
   "eta_sec": 10053,
   "render_started_ts": 1798535665.7,
-  "message": "Đã xuất 141 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
   "started_at": "16:13 29/12/2026",
   "updated_at": "17:13 29/12/2026",
   "logs": [
-    "[16:42:07] Đã khớp hình với lời 12/22 đoạn của Tập 4.",
     "[16:43:07] Đã khớp hình với lời 16/22 đoạn của Tập 4.",
     "[16:44:49] Đã khớp hình với lời 20/22 đoạn của Tập 4.",
     "[16:45:23] Đã khớp hình với lời 22/22 đoạn của Tập 4.",
@@ -74,7 +73,8 @@
     "[17:11:47] Đã xuất 86/141 cảnh Full HD 1080p của Tập 5.",
     "[17:12:28] Đã xuất 110/141 cảnh Full HD 1080p của Tập 5.",
     "[17:13:10] Đã xuất 137/141 cảnh Full HD 1080p của Tập 5.",
-    "[17:13:19] Đã xuất 141 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc."
+    "[17:13:19] Đã xuất 141 cảnh Tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[17:13:56] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5..."
   ],
   "error": "",
   "error_summary": "",
@@ -93,7 +93,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798539199.1,
+  "updated_ts": 1798539236.4,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52488592924:142",
@@ -192,6 +192,21 @@
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#k1": 3,
         "gemini:gemini-3.5-flash-lite#s2": 16
+      }
+    },
+    {
+      "ep": 5,
+      "api_calls": 30,
+      "api_successes": 18,
+      "api_failures": 12,
+      "prompt_chars": 257578,
+      "image_count": 96,
+      "image_bytes": 23641189,
+      "response_chars": 45612,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 12,
+        "gemini:gemini-3.5-flash-lite#k2": 3,
+        "gemini:gemini-3.5-flash-lite#k1": 3
       }
     }
   ]
