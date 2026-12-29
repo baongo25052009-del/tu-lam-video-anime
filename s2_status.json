@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798532352.4,
-  "message": "Đã đọc 36/57 cụm lời cho Tập 1.",
+  "message": "Đã đọc 48/57 cụm lời cho Tập 1.",
   "started_at": "15:14 29/12/2026",
   "updated_at": "15:25 29/12/2026",
   "logs": [
@@ -45,7 +45,8 @@
     "[15:23:48] Đang đọc giọng Ngọc Huyền cho Tập 1 (1/12)...",
     "[15:24:35] Đã đọc 12/57 cụm lời cho Tập 1.",
     "[15:24:56] Đã đọc 24/57 cụm lời cho Tập 1.",
-    "[15:25:19] Đã đọc 36/57 cụm lời cho Tập 1."
+    "[15:25:19] Đã đọc 36/57 cụm lời cho Tập 1.",
+    "[15:25:44] Đã đọc 48/57 cụm lời cho Tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -59,7 +60,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798532719.1,
+  "updated_ts": 1798532744.5,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52479513339:140",
