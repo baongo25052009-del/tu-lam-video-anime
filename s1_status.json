@@ -35,9 +35,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798521379.7,
-  "message": "Đã khớp hình với lời 12/29 đoạn của Tập 10.",
+  "message": "Đã khớp hình với lời 16/29 đoạn của Tập 10.",
   "started_at": "12:11 29/12/2026",
-  "updated_at": "12:29 29/12/2026",
+  "updated_at": "12:30 29/12/2026",
   "logs": [
     "[12:11:40] Đã giữ chỗ PSYREN (tập 1–10) — chế độ chỉ đăng riêng tư.",
     "[12:11:45] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -65,7 +65,8 @@
     "[12:23:29] Đang dò chuyển cảnh và chia hình cho 29 đoạn lời.",
     "[12:27:37] Đã khớp hình với lời 4/29 đoạn của Tập 10.",
     "[12:28:33] Đã khớp hình với lời 8/29 đoạn của Tập 10.",
-    "[12:29:24] Đã khớp hình với lời 12/29 đoạn của Tập 10."
+    "[12:29:24] Đã khớp hình với lời 12/29 đoạn của Tập 10.",
+    "[12:30:21] Đã khớp hình với lời 16/29 đoạn của Tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -89,7 +90,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798522164.2,
+  "updated_ts": 1798522221.6,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52454275856:137",
