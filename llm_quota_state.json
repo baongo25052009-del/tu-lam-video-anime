@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "version": 6759,
-  "updated_at": "05:43:16 30/12/2026",
+  "version": 6760,
+  "updated_at": "05:44:13 30/12/2026",
   "slot_fingerprints": {
     "gemini#k1": "691e6efa",
     "gemini#s2": "63bbcd42",
@@ -98,6 +98,16 @@
       "cooldown_until": 1798584256.2,
       "retry_at_vn": "05:44:16 30/12/2026",
       "updated_at": "05:43:16 30/12/2026"
+    },
+    "gemini:gemini-4-hydrogen#k2": {
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
+      "reason_code": "",
+      "key_fp": "e651411e",
+      "cooldown_until": 0.0,
+      "retry_at_vn": "",
+      "updated_at": "05:44:13 30/12/2026"
     }
   }
 }
