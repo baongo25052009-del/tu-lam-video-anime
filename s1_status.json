@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "downloading",
   "run_id": "52508723059",
   "run_attempt": "1",
   "anime": "The Apothecary Diaries Season 3",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 8,
-  "completed_eps": 7,
+  "step": 1,
+  "step_name": "Tìm & tải phim về",
+  "current_ep": 9,
+  "completed_eps": 8,
   "verified_cached_eps": 7,
-  "newly_built_eps": 0,
+  "newly_built_eps": 1,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -30,14 +30,13 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 65,
-  "avg_ep_sec": null,
-  "eta_sec": null,
+  "avg_ep_sec": 1566.7,
+  "eta_sec": 6417,
   "render_started_ts": 1798543149.5,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
+  "message": "Đang tải cuốn chiếu 3 tập (Tập 9–11) — đã có 7 tập từ mốc lưu...",
   "started_at": "18:16 29/12/2026",
-  "updated_at": "18:45 29/12/2026",
+  "updated_at": "18:46 29/12/2026",
   "logs": [
-    "[18:17:35] Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
     "[18:17:53] Đang xác minh nhanh mốc lưu Tập 4 (4/12)...",
     "[18:18:14] Đang xác minh nhanh mốc lưu Tập 5 (5/12)...",
     "[18:18:31] Đang xác minh nhanh mốc lưu Tập 6 (6/12)...",
@@ -76,7 +75,8 @@
     "[18:43:51] Đã xuất 54/84 cảnh Full HD 1080p của Tập 8.",
     "[18:44:32] Đã xuất 82/84 cảnh Full HD 1080p của Tập 8.",
     "[18:44:36] Đã xuất 84 cảnh Tập 8. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[18:45:05] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8..."
+    "[18:45:05] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
+    "[18:46:29] Đang tải cuốn chiếu 3 tập (Tập 9–11) — đã có 7 tập từ mốc lưu..."
   ],
   "error": "",
   "error_summary": "",
@@ -93,12 +93,13 @@
     4,
     5,
     6,
-    7
+    7,
+    8
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798544705.5,
+  "updated_ts": 1798544789.2,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52508723059:144",
@@ -113,7 +114,7 @@
     8
   ],
   "qa_summary": {
-    "checked_eps": 7,
+    "checked_eps": 8,
     "all_passed": true,
     "per_episode": [
       {
@@ -185,13 +186,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 8,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 7,
+    "asr_ran_eps": 8,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
