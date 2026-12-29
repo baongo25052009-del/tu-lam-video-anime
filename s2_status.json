@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798535665.7,
-  "message": "Đã khớp hình với lời 23/23 đoạn của Tập 3.",
+  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 3 (3/12)...",
   "started_at": "16:13 29/12/2026",
   "updated_at": "16:21 29/12/2026",
   "logs": [
@@ -52,7 +52,8 @@
     "[16:18:08] Đã khớp hình với lời 12/23 đoạn của Tập 3.",
     "[16:18:26] Đã khớp hình với lời 16/23 đoạn của Tập 3.",
     "[16:20:05] Đã khớp hình với lời 20/23 đoạn của Tập 3.",
-    "[16:21:06] Đã khớp hình với lời 23/23 đoạn của Tập 3."
+    "[16:21:06] Đã khớp hình với lời 23/23 đoạn của Tập 3.",
+    "[16:21:16] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 3 (3/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -69,7 +70,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798536066.9,
+  "updated_ts": 1798536076.2,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52488592924:142",
