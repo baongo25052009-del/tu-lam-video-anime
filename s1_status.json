@@ -35,9 +35,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798583007.7,
-  "message": "Đã khớp hình với lời 24/27 đoạn của Tập 10.",
+  "message": "Đã khớp hình với lời 27/27 đoạn của Tập 10.",
   "started_at": "05:19 30/12/2026",
-  "updated_at": "05:41 30/12/2026",
+  "updated_at": "05:45 30/12/2026",
   "logs": [
     "[05:19:45] Đã giữ chỗ The Apothecary Diaries Season 3 (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[05:19:49] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -68,7 +68,8 @@
     "[05:33:48] Đã khớp hình với lời 12/27 đoạn của Tập 10.",
     "[05:36:44] Đã khớp hình với lời 16/27 đoạn của Tập 10.",
     "[05:38:29] Đã khớp hình với lời 20/27 đoạn của Tập 10.",
-    "[05:41:12] Đã khớp hình với lời 24/27 đoạn của Tập 10."
+    "[05:41:12] Đã khớp hình với lời 24/27 đoạn của Tập 10.",
+    "[05:45:02] Đã khớp hình với lời 27/27 đoạn của Tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +93,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798584072.5,
+  "updated_ts": 1798584302.4,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52625938297:152",
