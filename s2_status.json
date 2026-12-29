@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52454282250",
   "run_attempt": "1",
   "anime": "Chitose Is in the Ramune Bottle",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 9,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -26,9 +26,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798521136.0,
-  "message": "Đã xuất 122 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9...",
   "started_at": "12:10 29/12/2026",
-  "updated_at": "12:18 29/12/2026",
+  "updated_at": "12:19 29/12/2026",
   "logs": [
     "[12:11:01] Đã giữ chỗ Chitose Is in the Ramune Bottle (tập 9–13) — chế độ chỉ đăng riêng tư.",
     "[12:11:02] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -55,7 +55,8 @@
     "[12:17:01] Đã xuất 29/122 cảnh Full HD 1080p của Tập 9.",
     "[12:17:42] Đã xuất 67/122 cảnh Full HD 1080p của Tập 9.",
     "[12:18:23] Đã xuất 110/122 cảnh Full HD 1080p của Tập 9.",
-    "[12:18:36] Đã xuất 122 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc."
+    "[12:18:36] Đã xuất 122 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[12:19:02] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9..."
   ],
   "error": "",
   "error_summary": "",
@@ -69,7 +70,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798521516.8,
+  "updated_ts": 1798521542.3,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:52454282250:136",
@@ -83,5 +84,21 @@
   "restored_draft_eps": [
     9
   ],
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 9,
+      "api_calls": 14,
+      "api_successes": 12,
+      "api_failures": 2,
+      "prompt_chars": 74481,
+      "image_count": 17,
+      "image_bytes": 2366242,
+      "response_chars": 13378,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 2,
+        "gemini:gemini-3.5-flash-lite#k2": 10
+      }
+    }
+  ]
 }
