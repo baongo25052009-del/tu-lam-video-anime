@@ -4,12 +4,12 @@
   "run_id": "52463559321",
   "run_attempt": "1",
   "anime": "Chitose Is in the Ramune Bottle",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
+  "step": 7,
+  "step_name": "Ghép đầy đủ & đăng YouTube",
   "current_ep": 13,
-  "completed_eps": 4,
+  "completed_eps": 5,
   "verified_cached_eps": 1,
-  "newly_built_eps": 3,
+  "newly_built_eps": 4,
   "total_eps": 5,
   "selected_start": 9,
   "selected_end": 13,
@@ -26,15 +26,14 @@
   "series_total_eps": 13,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 87,
-  "avg_ep_sec": 870.0,
-  "eta_sec": 1020,
+  "percent": 91,
+  "avg_ep_sec": 963.8,
+  "eta_sec": 120,
   "render_started_ts": 1798525420.9,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 13...",
+  "message": "Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
   "started_at": "13:21 29/12/2026",
-  "updated_at": "14:30 29/12/2026",
+  "updated_at": "14:31 29/12/2026",
   "logs": [
-    "[14:03:50] Đã khớp hình với lời 4/20 đoạn của Tập 12.",
     "[14:04:56] Đã khớp hình với lời 8/20 đoạn của Tập 12.",
     "[14:05:43] Gemini đang quá tải (503). Chờ 19 giây rồi thử lại một lần trên cùng model.",
     "[14:06:36] Đã khớp hình với lời 12/20 đoạn của Tập 12.",
@@ -73,7 +72,8 @@
     "[14:28:47] Đã xuất 78/140 cảnh Full HD 1080p của Tập 13.",
     "[14:29:30] Đã xuất 122/140 cảnh Full HD 1080p của Tập 13.",
     "[14:29:52] Đã xuất 140 cảnh Tập 13. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[14:30:24] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 13..."
+    "[14:30:24] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 13...",
+    "[14:31:48] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)..."
   ],
   "error": "",
   "error_summary": "",
@@ -87,12 +87,13 @@
     9,
     10,
     11,
-    12
+    12,
+    13
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798529424.9,
+  "updated_ts": 1798529508.1,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:52463559321:139",
@@ -107,7 +108,7 @@
     10
   ],
   "qa_summary": {
-    "checked_eps": 4,
+    "checked_eps": 5,
     "all_passed": true,
     "per_episode": [
       {
@@ -149,13 +150,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 13,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 4,
+    "asr_ran_eps": 5,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
