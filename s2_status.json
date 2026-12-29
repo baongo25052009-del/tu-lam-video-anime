@@ -22,11 +22,11 @@
   "series_total_eps": 13,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 27,
+  "percent": 28,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798521136.0,
-  "message": "Đã đọc 48/66 cụm lời cho Tập 9.",
+  "message": "Đã đọc 60/66 cụm lời cho Tập 9.",
   "started_at": "12:10 29/12/2026",
   "updated_at": "12:14 29/12/2026",
   "logs": [
@@ -39,7 +39,8 @@
     "[12:12:59] Đã đọc 12/66 cụm lời cho Tập 9.",
     "[12:13:20] Đã đọc 24/66 cụm lời cho Tập 9.",
     "[12:13:42] Đã đọc 36/66 cụm lời cho Tập 9.",
-    "[12:14:05] Đã đọc 48/66 cụm lời cho Tập 9."
+    "[12:14:05] Đã đọc 48/66 cụm lời cho Tập 9.",
+    "[12:14:27] Đã đọc 60/66 cụm lời cho Tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -53,7 +54,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798521245.5,
+  "updated_ts": 1798521267.3,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:52454282250:136",
