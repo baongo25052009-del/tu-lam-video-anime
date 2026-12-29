@@ -4,8 +4,8 @@
   "run_id": "52550431651",
   "run_attempt": "1",
   "anime": "The Apothecary Diaries Season 3",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 10,
   "completed_eps": 9,
   "verified_cached_eps": 9,
@@ -35,7 +35,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798557741.6,
-  "message": "Đã đọc 77/77 cụm lời cho Tập 10.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 27 đoạn lời.",
   "started_at": "22:18 29/12/2026",
   "updated_at": "22:27 29/12/2026",
   "logs": [
@@ -60,7 +60,8 @@
     "[22:25:38] Đã đọc 48/77 cụm lời cho Tập 10.",
     "[22:26:35] Đã đọc 60/77 cụm lời cho Tập 10.",
     "[22:27:27] Đã đọc 72/77 cụm lời cho Tập 10.",
-    "[22:27:42] Đã đọc 77/77 cụm lời cho Tập 10."
+    "[22:27:42] Đã đọc 77/77 cụm lời cho Tập 10.",
+    "[22:27:54] Đang dò chuyển cảnh và chia hình cho 27 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
@@ -84,7 +85,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798558062.9,
+  "updated_ts": 1798558074.5,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52550431651:149",
