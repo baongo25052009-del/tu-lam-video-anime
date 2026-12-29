@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798521136.0,
-  "message": "Đang dò chuyển cảnh và chia hình cho 25 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/25 đoạn của Tập 9.",
   "started_at": "12:10 29/12/2026",
   "updated_at": "12:14 29/12/2026",
   "logs": [
@@ -42,7 +42,8 @@
     "[12:14:05] Đã đọc 48/66 cụm lời cho Tập 9.",
     "[12:14:27] Đã đọc 60/66 cụm lời cho Tập 9.",
     "[12:14:40] Đã đọc 66/66 cụm lời cho Tập 9.",
-    "[12:14:48] Đang dò chuyển cảnh và chia hình cho 25 đoạn lời."
+    "[12:14:48] Đang dò chuyển cảnh và chia hình cho 25 đoạn lời.",
+    "[12:14:50] Đã khớp hình với lời 4/25 đoạn của Tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -56,7 +57,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798521289.0,
+  "updated_ts": 1798521290.1,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:52454282250:136",
