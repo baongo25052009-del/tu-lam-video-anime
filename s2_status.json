@@ -28,12 +28,12 @@
   "downloaded_eps": 8,
   "series_total_eps": 12,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 63,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798557837.4,
-  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429) và quá tải (503)) tại tập 8 — đã dựng 7/12 tập. Giờ sớm nhất có thể thử lại: 22:46:20 29/12/2026.",
+  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429) và quá tải (503)) tại tập 8 — đã dựng 7/12 tập. Giờ sớm nhất có thể thử lại: 22:46:20 29/12/2026. • Mốc lưu — Đã xác nhận lưu 7 tập hoàn chỉnh trên máy chủ.",
   "started_at": "22:18 29/12/2026",
   "updated_at": "22:45 29/12/2026",
   "logs": [
@@ -87,7 +87,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798559128.3,
+  "updated_ts": 1798559143.2,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52550438279:150",
@@ -187,7 +187,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "draft_local_ready": true,
   "pause_reason": "quota_exhausted",
   "llm_state": "quota_exhausted",
@@ -207,5 +207,8 @@
     10,
     11,
     12
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
