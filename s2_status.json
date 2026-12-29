@@ -31,12 +31,12 @@
   "downloaded_eps": 11,
   "series_total_eps": 12,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 69,
   "avg_ep_sec": 6435.1,
   "eta_sec": 25891,
   "render_started_ts": 1798562028.1,
-  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 9 — đã dựng 8/12 tập. Giờ sớm nhất có thể thử lại: 02:01:57 30/12/2026.",
+  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 9 — đã dựng 8/12 tập. Giờ sớm nhất có thể thử lại: 02:01:57 30/12/2026. • Mốc lưu — Đã xác nhận lưu 8 tập hoàn chỉnh trên máy chủ.",
   "started_at": "23:30 29/12/2026",
   "updated_at": "02:01 30/12/2026",
   "logs": [
@@ -102,7 +102,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798570876.2,
+  "updated_ts": 1798570888.8,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52563951211:151",
@@ -212,7 +212,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "draft_local_ready": true,
   "episode_metrics": [
     {
@@ -250,5 +250,8 @@
     10,
     11,
     12
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
