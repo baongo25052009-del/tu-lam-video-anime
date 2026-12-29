@@ -35,9 +35,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798556129.7,
-  "message": "Đã khớp hình với lời 24/27 đoạn của Tập 10.",
+  "message": "Đã khớp hình với lời 27/27 đoạn của Tập 10.",
   "started_at": "21:52 29/12/2026",
-  "updated_at": "22:09 29/12/2026",
+  "updated_at": "22:10 29/12/2026",
   "logs": [
     "[21:52:21] Đã giữ chỗ The Apothecary Diaries Season 3 (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[21:52:25] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -70,7 +70,8 @@
     "[22:05:42] Đã khớp hình với lời 16/27 đoạn của Tập 10.",
     "[22:06:50] Đã khớp hình với lời 20/27 đoạn của Tập 10.",
     "[22:08:27] Gemini đang quá tải (503). Chờ 38 giây rồi thử lại một lần trên cùng model.",
-    "[22:09:12] Đã khớp hình với lời 24/27 đoạn của Tập 10."
+    "[22:09:12] Đã khớp hình với lời 24/27 đoạn của Tập 10.",
+    "[22:10:11] Đã khớp hình với lời 27/27 đoạn của Tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -94,7 +95,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798556952.2,
+  "updated_ts": 1798557011.4,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52545580518:147",
