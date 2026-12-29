@@ -27,7 +27,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798525420.9,
-  "message": "Đang tự cắt bỏ khung đen nguồn tập 10 (vòng 1/2, cụm 4.1) và dựng lại Full HD 1080p...",
+  "message": "Đang dựng lại tập 10 sau cắt khung đen (vòng 1/2): 1/122 cảnh.",
   "started_at": "13:21 29/12/2026",
   "updated_at": "13:35 29/12/2026",
   "logs": [
@@ -56,7 +56,8 @@
     "[13:33:43] Đã xuất 122/123 cảnh Full HD 1080p của Tập 10.",
     "[13:33:44] Đã xuất 123 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
     "[13:34:06] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
-    "[13:35:03] Đang tự cắt bỏ khung đen nguồn tập 10 (vòng 1/2, cụm 4.1) và dựng lại Full HD 1080p..."
+    "[13:35:03] Đang tự cắt bỏ khung đen nguồn tập 10 (vòng 1/2, cụm 4.1) và dựng lại Full HD 1080p...",
+    "[13:35:08] Đang dựng lại tập 10 sau cắt khung đen (vòng 1/2): 1/122 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -72,7 +73,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798526103.9,
+  "updated_ts": 1798526108.2,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:52463559321:139",
