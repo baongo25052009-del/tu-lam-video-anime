@@ -32,11 +32,10 @@
   "avg_ep_sec": 1268.0,
   "eta_sec": 1418,
   "render_started_ts": 1798507638.3,
-  "message": "Đã xuất 103/113 cảnh Full HD 1080p của Tập 7.",
+  "message": "Đã xuất 113 cảnh Tập 7. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "08:24 29/12/2026",
   "updated_at": "09:12 29/12/2026",
   "logs": [
-    "[08:36:35] Đã khớp hình với lời 8/26 đoạn của Tập 6.",
     "[08:38:02] Đã khớp hình với lời 12/26 đoạn của Tập 6.",
     "[08:39:02] Đã khớp hình với lời 16/26 đoạn của Tập 6.",
     "[08:40:39] Đã khớp hình với lời 20/26 đoạn của Tập 6.",
@@ -75,7 +74,8 @@
     "[09:10:07] Đã xuất 23/113 cảnh Full HD 1080p của Tập 7.",
     "[09:10:47] Đã xuất 47/113 cảnh Full HD 1080p của Tập 7.",
     "[09:11:27] Đã xuất 72/113 cảnh Full HD 1080p của Tập 7.",
-    "[09:12:07] Đã xuất 103/113 cảnh Full HD 1080p của Tập 7."
+    "[09:12:07] Đã xuất 103/113 cảnh Full HD 1080p của Tập 7.",
+    "[09:12:19] Đã xuất 113 cảnh Tập 7. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -96,7 +96,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798510327.4,
+  "updated_ts": 1798510339.2,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52424732602:132",
