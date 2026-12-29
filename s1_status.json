@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52508723059",
   "run_attempt": "1",
   "anime": "The Apothecary Diaries Season 3",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 8,
   "completed_eps": 7,
   "verified_cached_eps": 7,
@@ -33,11 +33,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798543149.5,
-  "message": "Đã xuất 84 cảnh Tập 8. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
   "started_at": "18:16 29/12/2026",
-  "updated_at": "18:44 29/12/2026",
+  "updated_at": "18:45 29/12/2026",
   "logs": [
-    "[18:17:18] Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
     "[18:17:35] Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
     "[18:17:53] Đang xác minh nhanh mốc lưu Tập 4 (4/12)...",
     "[18:18:14] Đang xác minh nhanh mốc lưu Tập 5 (5/12)...",
@@ -76,7 +75,8 @@
     "[18:43:10] Đã xuất 25/84 cảnh Full HD 1080p của Tập 8.",
     "[18:43:51] Đã xuất 54/84 cảnh Full HD 1080p của Tập 8.",
     "[18:44:32] Đã xuất 82/84 cảnh Full HD 1080p của Tập 8.",
-    "[18:44:36] Đã xuất 84 cảnh Tập 8. Đang ghép tiếng và đối chiếu hình gốc."
+    "[18:44:36] Đã xuất 84 cảnh Tập 8. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[18:45:05] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8..."
   ],
   "error": "",
   "error_summary": "",
@@ -98,7 +98,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798544676.5,
+  "updated_ts": 1798544705.5,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52508723059:144",
@@ -199,5 +199,22 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 8,
+      "api_calls": 69,
+      "api_successes": 34,
+      "api_failures": 35,
+      "prompt_chars": 731098,
+      "image_count": 194,
+      "image_bytes": 27775609,
+      "response_chars": 65907,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k3": 11,
+        "gemini:gemini-3.5-flash-lite#k2": 9,
+        "gemini:gemini-3.5-flash-lite#k1": 14
+      }
+    }
+  ]
 }
