@@ -2231,20 +2231,33 @@ def generate_episode_storyboard(
 
     # Auto-repair loop (max 2 retries, never repeating an already-failed identical repair hash across resume)
     sb_repaired_in_loop = False
+    voice_made_progress = False
     for attempt in range(2):
         eff_bl = _effective_blackouts(data)
         pre_rewinds = _pre_sanitize_rewinds(data)
         _sanitize_storyboard_clips(data, dur, blackouts=eff_bl, require_intro=is_opening_ep)
         local_logic = _collect_local_logic_flags(data)
-        if (_voice_flags(data) or local_logic) and all(b.get("clips") for b in data["beats"]):
+        vf_before = _voice_flags(data)
+        if (vf_before or local_logic) and all(b.get("clips") for b in data["beats"]):
+            loop_fb = ""
+            if attempt > 0:
+                loop_m: list[str] = []
+                for idx_f in sorted(vf_before)[:5]:
+                    if 1 <= idx_f <= len(data["beats"]):
+                        loop_m.extend(_voice_problem_matches(str(data["beats"][idx_f - 1].get("text") or ""))[:2])
+                m_note = f" (xóa sạch: {loop_m[:6]})" if loop_m else ""
+                loop_fb = f"vẫn còn câu bình phẩm/chuyển đoạn{m_note}, lỗi nhân quả/lặp sự việc hoặc sai số từ"
             _rewrite_voice(
                 router, data, subs, img_sample,
-                prev_feedback=("vẫn còn câu bình phẩm/chuyển đoạn, lỗi nhân quả/lặp sự việc hoặc sai số từ" if attempt > 0 else ""),
+                prev_feedback=loop_fb,
                 extra_flags=local_logic,
                 is_opening_ep=is_opening_ep,
             )
             _save_best_draft(data)
-            if _voice_flags(data):
+            vf_after = _voice_flags(data)
+            if len(vf_after) < len(vf_before):
+                voice_made_progress = True
+            if vf_after:
                 continue
         errs = pre_rewinds + validate_storyboard(data, dur, _validation_blackouts(eff_bl), require_intro=is_opening_ep, sub_lines=sub_lines)
         if not errs:
@@ -2420,7 +2433,7 @@ def generate_episode_storyboard(
             print(f"[SB_TRIM_TAIL ep{ep_num:02d}] Bỏ {dropped_n} beat dư cuối tập thiếu hình nguồn (giữ {len(non_empty)} beat sạch).", flush=True)
     post_logic = _collect_local_logic_flags(data)
     rem_vf = _voice_flags(data)
-    if (rem_vf or post_logic) and all(b.get("clips") for b in data["beats"]):
+    if (sb_repaired_in_loop or post_logic or voice_made_progress) and (rem_vf or post_logic) and all(b.get("clips") for b in data["beats"]):
         rem_matches: list[str] = []
         for idx_f in sorted(rem_vf)[:5]:
             if 1 <= idx_f <= len(data["beats"]):
