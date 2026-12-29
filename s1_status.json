@@ -31,11 +31,10 @@
   "avg_ep_sec": 1234.6,
   "eta_sec": 11262,
   "render_started_ts": 1798532361.2,
-  "message": "Đã đọc 48/57 cụm lời cho Tập 4.",
+  "message": "Đã đọc 57/57 cụm lời cho Tập 4.",
   "started_at": "15:14 29/12/2026",
-  "updated_at": "16:29 29/12/2026",
+  "updated_at": "16:30 29/12/2026",
   "logs": [
-    "[15:53:57] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 2 (2/12)...",
     "[15:54:02] Đã xuất 1/103 cảnh Full HD 1080p của Tập 2.",
     "[15:54:43] Đã xuất 30/103 cảnh Full HD 1080p của Tập 2.",
     "[15:55:24] Đã xuất 55/103 cảnh Full HD 1080p của Tập 2.",
@@ -74,7 +73,8 @@
     "[16:26:57] Đã đọc 12/57 cụm lời cho Tập 4.",
     "[16:27:58] Đã đọc 24/57 cụm lời cho Tập 4.",
     "[16:28:55] Đã đọc 36/57 cụm lời cho Tập 4.",
-    "[16:29:39] Đã đọc 48/57 cụm lời cho Tập 4."
+    "[16:29:39] Đã đọc 48/57 cụm lời cho Tập 4.",
+    "[16:30:19] Đã đọc 57/57 cụm lời cho Tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +92,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798536579.5,
+  "updated_ts": 1798536619.1,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52479500861:141",
