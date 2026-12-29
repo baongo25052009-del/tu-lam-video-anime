@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "version": 6794,
-  "updated_at": "05:59:01 30/12/2026",
+  "version": 6795,
+  "updated_at": "05:59:03 30/12/2026",
   "slot_fingerprints": {
     "gemini#k1": "691e6efa",
     "gemini#s2": "63bbcd42",
-    "gemini#k2": "691e6efa",
+    "gemini#k2": "e651411e",
     "gemini#k3": "e651411e"
   },
   "providers": {
@@ -79,26 +79,6 @@
       "retry_at_vn": "05:19:12 30/12/2026",
       "updated_at": "05:18:12 30/12/2026"
     },
-    "gemini:gemini-helium#k2": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "key_fp": "691e6efa",
-      "cooldown_until": 1798617600.0,
-      "retry_at_vn": "15:00:00 30/12/2026",
-      "updated_at": "05:55:05 30/12/2026"
-    },
-    "gemini:gemini-4-hydrogen#k2": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "key_fp": "691e6efa",
-      "cooldown_until": 1798617599.4,
-      "retry_at_vn": "14:59:59 30/12/2026",
-      "updated_at": "05:55:10 30/12/2026"
-    },
     "gemini:gemini-4-hydrogen#k1": {
       "state": "quota_exhausted",
       "error_code": "quota_rpd_429",
@@ -108,6 +88,16 @@
       "cooldown_until": 1798617599.9,
       "retry_at_vn": "14:59:59 30/12/2026",
       "updated_at": "05:59:01 30/12/2026"
+    },
+    "gemini:gemini-4-hydrogen#k2": {
+      "state": "quota_exhausted",
+      "error_code": "quota_rpd_429",
+      "http_code": 429,
+      "reason_code": "RESOURCE_EXHAUSTED",
+      "key_fp": "e651411e",
+      "cooldown_until": 1798617599.2,
+      "retry_at_vn": "14:59:59 30/12/2026",
+      "updated_at": "05:59:03 30/12/2026"
     }
   }
 }
