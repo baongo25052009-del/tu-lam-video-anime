@@ -30,9 +30,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798512289.4,
-  "message": "Gemini đang quá tải (503). Chờ 6 giây rồi thử lại một lần trên cùng model.",
+  "message": "Đã khớp hình với lời 20/22 đoạn của Tập 5.",
   "started_at": "09:42 29/12/2026",
-  "updated_at": "09:50 29/12/2026",
+  "updated_at": "09:51 29/12/2026",
   "logs": [
     "[09:42:16] Đã giữ chỗ PSYREN (tập 1–10) — chế độ chỉ đăng riêng tư.",
     "[09:42:19] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -56,7 +56,8 @@
     "[09:49:41] Đã khớp hình với lời 12/22 đoạn của Tập 5.",
     "[09:49:42] Đã khớp hình với lời 16/22 đoạn của Tập 5.",
     "[09:49:54] Gemini đang quá tải (503). Chờ 41 giây rồi thử lại một lần trên cùng model.",
-    "[09:50:46] Gemini đang quá tải (503). Chờ 6 giây rồi thử lại một lần trên cùng model."
+    "[09:50:46] Gemini đang quá tải (503). Chờ 6 giây rồi thử lại một lần trên cùng model.",
+    "[09:51:35] Đã khớp hình với lời 20/22 đoạn của Tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -75,7 +76,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798512646.4,
+  "updated_ts": 1798512695.9,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52434967933:135",
