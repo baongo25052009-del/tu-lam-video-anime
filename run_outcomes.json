@@ -1,7 +1,29 @@
 {
   "version": 1,
-  "updated_at": "18:10 29/12/2026",
+  "updated_at": "18:40 29/12/2026",
   "runs": {
+    "52502525938:1": {
+      "run_id": "52502525938",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 18:43:56 29/12/2026",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "total_eps": 12,
+      "updated_at_vn": "18:40 29/12/2026",
+      "updated_ts": 1798544458.0,
+      "checkpoint_verified": false
+    },
     "52479500861:1": {
       "run_id": "52479500861",
       "run_attempt": "1",
@@ -1678,31 +1700,6 @@
       "total_eps": 21,
       "updated_at_vn": "22:35 25/12/2026",
       "updated_ts": 1798212904.0,
-      "checkpoint_verified": true,
-      "artifact_verified": false
-    },
-    "51792953220:1": {
-      "run_id": "51792953220",
-      "run_attempt": "1",
-      "server_id": "s1",
-      "anime": "GNOSIA",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) · sớm nhất 22:14:43 25/12/2026",
-      "done_eps": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9
-      ],
-      "total_eps": 21,
-      "updated_at_vn": "22:10 25/12/2026",
-      "updated_ts": 1798211403.0,
       "checkpoint_verified": true,
       "artifact_verified": false
     }
