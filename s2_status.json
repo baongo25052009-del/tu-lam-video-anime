@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52463559321",
   "run_attempt": "1",
   "anime": "Chitose Is in the Ramune Bottle",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 11,
   "completed_eps": 2,
   "verified_cached_eps": 1,
@@ -30,11 +30,10 @@
   "avg_ep_sec": 638.0,
   "eta_sec": 2064,
   "render_started_ts": 1798525420.9,
-  "message": "Đã xuất 133 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11...",
   "started_at": "13:21 29/12/2026",
-  "updated_at": "13:54 29/12/2026",
+  "updated_at": "13:55 29/12/2026",
   "logs": [
-    "[13:29:20] Đã khớp hình với lời 4/18 đoạn của Tập 10.",
     "[13:29:57] Đã khớp hình với lời 8/18 đoạn của Tập 10.",
     "[13:30:43] Đã khớp hình với lời 12/18 đoạn của Tập 10.",
     "[13:31:14] Đã khớp hình với lời 16/18 đoạn của Tập 10.",
@@ -73,7 +72,8 @@
     "[13:52:56] Đã xuất 34/133 cảnh Full HD 1080p của Tập 11.",
     "[13:53:37] Đã xuất 72/133 cảnh Full HD 1080p của Tập 11.",
     "[13:54:18] Đã xuất 118/133 cảnh Full HD 1080p của Tập 11.",
-    "[13:54:30] Đã xuất 133 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc."
+    "[13:54:30] Đã xuất 133 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[13:55:02] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11..."
   ],
   "error": "",
   "error_summary": "",
@@ -90,7 +90,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798527270.5,
+  "updated_ts": 1798527302.0,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:52463559321:139",
@@ -156,6 +156,21 @@
         "gemini:gemini-3.5-flash-lite#k2": 4,
         "gemini:gemini-3.5-flash-lite#k1": 6,
         "gemini:gemini-3.5-flash-lite#s2": 7
+      }
+    },
+    {
+      "ep": 11,
+      "api_calls": 21,
+      "api_successes": 14,
+      "api_failures": 7,
+      "prompt_chars": 276704,
+      "image_count": 71,
+      "image_bytes": 18549090,
+      "response_chars": 45537,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 7,
+        "gemini:gemini-3.5-flash-lite#k2": 2,
+        "gemini:gemini-3.5-flash-lite#k1": 5
       }
     }
   ]
