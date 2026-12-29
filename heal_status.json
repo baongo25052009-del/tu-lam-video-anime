@@ -3,8 +3,8 @@
   "health_score": 100,
   "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "12:10 29/12/2026",
-  "checked_ts": 1798520988.6,
+  "checked_at": "12:56 29/12/2026",
+  "checked_ts": 1798523760.1,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -15,18 +15,21 @@
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {},
+  "llm_error_breakdown": {
+    "quota_rpd_429": 1
+  },
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "available",
+      "state": "quota_exhausted",
       "models": {
         "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
-          "source": "live_probe"
+          "state": "quota_exhausted",
+          "error_code": "quota_rpd_429",
+          "http_code": 429,
+          "retry_at_vn": "14:59:59 29/12/2026",
+          "source": "shared_cooldown"
         }
       }
     },
@@ -72,10 +75,11 @@
   },
   "llm_model_states": {
     "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
-      "source": "live_probe"
+      "state": "quota_exhausted",
+      "error_code": "quota_rpd_429",
+      "http_code": 429,
+      "retry_at_vn": "14:59:59 29/12/2026",
+      "source": "shared_cooldown"
     },
     "gemini:gemini-3.5-flash-lite#s2": {
       "state": "available",
@@ -146,8 +150,8 @@
     "s1": {
       "available": true,
       "state": "available",
-      "slot": "gemini#k1",
-      "key_fp": "525634a0",
+      "slot": "gemini#k2",
+      "key_fp": "691e6efa",
       "dedicated": false,
       "dedicated_configured": false
     },
@@ -163,44 +167,43 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 12:10 29/12/2026",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3, gemini#s2).",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 12:56 29/12/2026",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#s2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k2, gemini#k3, gemini#s2).",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "waiting_llm",
+      "status": "running",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 0,
-      "last_conclusion": "success",
-      "last_run_id": "52434967933",
-      "error_class": "storyboard_short",
-      "error_summary": "Kịch bản bước 3 chưa đạt chuẩn (lời kể quá dài (>1750 từ)) — tối đa 2 lần thử từ nháp, không phải lỗi 429",
+      "active_runs": 1,
+      "last_conclusion": "in_progress",
+      "last_run_id": "52454275856",
+      "error_class": "none",
+      "error_summary": "Không có lỗi",
       "ghost_unlocked": false,
-      "auto_retried": true,
+      "auto_retried": false,
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 12:10 29/12/2026",
-      "retries_used": 1,
+      "scheduled_retry_at_vn": "",
+      "retries_used": 0,
       "retries_max": 2,
       "retries_exhausted": false,
       "llm_state": "available",
-      "llm_slot": "gemini#k1",
+      "llm_slot": "gemini#k2",
       "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52434967933",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52454275856",
       "anime": "PSYREN",
-      "percent": 84,
-      "completed_eps": 9,
+      "percent": 96,
+      "completed_eps": 10,
       "checkpoint_kind": "episodes",
-      "run_id": "52434967933",
+      "run_id": "52454275856",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
-      "sb_reason_code": "too_long",
       "qa_summary": {
-        "checked_eps": 9,
+        "checked_eps": 10,
         "all_passed": true,
         "per_episode": [
           {
@@ -292,75 +295,120 @@
             "vision_state": "passed",
             "asr_status": "passed",
             "narration_passed": true
+          },
+          {
+            "ep": 10,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "issues",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "issues",
+            "narration_passed": true
           }
         ],
         "audio_state": "issues",
         "visual_state": "passed",
         "vision_state": "passed",
         "asr_ran": true,
-        "asr_ran_eps": 9,
+        "asr_ran_eps": 10,
         "asr_status": "issues",
         "narration_passed": true,
         "last_error": ""
-      },
-      "scheduled_for_run_id": "52434967933",
-      "scheduled_at_ts": 1798520988.6
+      }
     },
     "s2": {
       "label": "Máy chủ 2 (x64)",
       "workflow": "auto_anime.yml",
-      "status": "error",
+      "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
       "active_runs": 0,
-      "last_conclusion": "failure",
-      "last_run_id": "52426438092",
-      "error_class": "scene_match",
-      "error_summary": "Lỗi khớp cảnh với lời đọc bước 5 (Editorial/Visual QA)",
+      "last_conclusion": "success",
+      "last_run_id": "52454282250",
+      "error_class": "llm_503",
+      "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
       "ghost_unlocked": false,
       "auto_retried": true,
-      "cache_verified": false,
+      "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 12:10 29/12/2026",
-      "retries_used": 1,
-      "retries_max": 2,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 12:56 29/12/2026",
+      "retries_used": 2,
+      "retries_max": 16,
       "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#s2",
       "llm_dedicated": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52426438092",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52454282250",
       "anime": "Chitose Is in the Ramune Bottle",
-      "percent": 31,
-      "completed_eps": 0,
-      "checkpoint_kind": "draft_only",
-      "run_id": "52426438092",
+      "percent": 43,
+      "completed_eps": 1,
+      "checkpoint_kind": "episodes",
+      "run_id": "52454282250",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
-      "scheduled_for_run_id": "52426438092",
-      "scheduled_at_ts": 1798520988.6
+      "qa_summary": {
+        "checked_eps": 1,
+        "all_passed": true,
+        "per_episode": [
+          {
+            "ep": 9,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
+          }
+        ],
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_ran": true,
+        "asr_ran_eps": 1,
+        "asr_status": "passed",
+        "narration_passed": true,
+        "last_error": ""
+      },
+      "scheduled_for_run_id": "52454282250",
+      "scheduled_at_ts": 1798523760.1
     }
   },
   "recommendations": [],
-  "active_leases": [],
+  "active_leases": [
+    {
+      "lease_id": "s1:52454275856:137",
+      "series_key": "anilist:204011",
+      "anime": "PSYREN",
+      "server_id": "s1",
+      "server": "s1",
+      "owner_run_id": "52454275856",
+      "run_id": "52454275856",
+      "ep_start": 1,
+      "ep_end": 10,
+      "expires_at": 1798526207.356
+    }
+  ],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 0,
+      "active_leases": 1,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
       "name": "Biên tập & QA khớp hình",
-      "status": "alert",
-      "summary": "Phát hiện lỗi QA hình ảnh / khớp cảnh",
+      "status": "passed",
+      "summary": "Đã kiểm tra khớp hình đạt",
       "rule": "Khớp từng câu với hình thực · Không lặp hình/OP-ED"
     },
     "audio_asr_qa": {
       "name": "QA giọng đọc & âm thanh độc lập",
       "status": "alert",
-      "asr_ran": false,
+      "asr_ran": true,
       "summary": "Phát hiện lỗi âm thanh / lời đọc",
       "rule": "Kiểm tra im lặng, méo tiếng, mất câu cuối & so ASR thực"
     },
@@ -371,41 +419,10 @@
     }
   },
   "actions_taken": [
-    "Đã tự kích hoạt chạy tiếp 'PSYREN' (tập 1–10, chế độ private, resume=true) trên Máy chủ 1 (ARM64) (lần 1/2).",
-    "Đã tự kích hoạt chạy tiếp 'Chitose Is in the Ramune Bottle' (tập 9–13, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 1/2).",
-    "Đã dọn 2 bản lưu mốc cũ đã bị thay thế (giải phóng 555.3 MB dung lượng cache)."
+    "Đã tự kích hoạt chạy tiếp 'Chitose Is in the Ramune Bottle' (tập 9–13, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 2/16).",
+    "Đã dọn 1 bản lưu mốc cũ đã bị thay thế (giải phóng 0.0 MB dung lượng cache)."
   ],
   "audit_log": [
-    {
-      "ts": 1798335511.6,
-      "at": "08:38 27/12/2026",
-      "role": "coordinator",
-      "server": "s2",
-      "anime": "Fool Night",
-      "run_id": "52038467418",
-      "error_class": "waiting_llm",
-      "root_cause": "Hết hạn mức AI tạm thời (429)",
-      "action": "auto_retry_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
-    {
-      "ts": 1798337695.8,
-      "at": "09:14 27/12/2026",
-      "role": "coordinator",
-      "server": "s1",
-      "anime": "The Exiled Heavy Knight Knows How to Game the System",
-      "run_id": "52039183061",
-      "error_class": "waiting_llm",
-      "root_cause": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
-      "action": "auto_retry_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
     {
       "ts": 1798337695.8,
       "at": "09:14 27/12/2026",
@@ -782,6 +799,21 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798523760.1,
+      "at": "12:56 29/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "Chitose Is in the Ramune Bottle",
+      "run_id": "52454282250",
+      "error_class": "waiting_llm",
+      "root_cause": "Dịch vụ AI đang quá tải tạm thời (503)",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {
@@ -1040,6 +1072,19 @@
       "publish_mode": "private",
       "resume": true,
       "at": "12:10 29/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "Chitose Is in the Ramune Bottle",
+      "run_id": "52454282250",
+      "error_class": "llm_503",
+      "failed_ep": 10,
+      "completed_eps": 1,
+      "ts": 1798523760.1,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "12:56 29/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -1105,7 +1150,8 @@
     "s2:52307054938",
     "s2:52330794481",
     "s2:52346482026",
-    "s2:52426438092"
+    "s2:52426438092",
+    "s2:52454282250"
   ],
   "seen_failed_run_ids": [
     "50092966206",
