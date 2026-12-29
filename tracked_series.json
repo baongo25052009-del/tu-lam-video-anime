@@ -1,5 +1,32 @@
 [
   {
+    "anime": "PSYREN",
+    "search_name": "PSYREN",
+    "anilist_id": 204011,
+    "done_eps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "done_up_to": 10,
+    "missing_eps": [],
+    "aired_episodes": 10,
+    "total_episodes": 10,
+    "series_status": "FINISHED",
+    "series_full": true,
+    "cleaned_full": true,
+    "auto_follow": false,
+    "youtube_url": "https://youtu.be/YWfZVH3_ki4",
+    "updated_at": "29/12/2026"
+  },
+  {
     "anime": "Spirit Circle",
     "search_name": "Spirit Circle",
     "anilist_id": 219548,
