@@ -1,6 +1,6 @@
 {
   "status": "running",
-  "phase": "init",
+  "phase": "preflight",
   "run_id": "52479513339",
   "run_attempt": "1",
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
@@ -24,12 +24,13 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đã giữ chỗ độc quyền: The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life (tập 1–12).",
+  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
   "started_at": "15:14 29/12/2026",
   "updated_at": "15:17 29/12/2026",
   "logs": [
     "[15:14:12] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
-    "[15:17:41] Đã giữ chỗ độc quyền: The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life (tập 1–12)."
+    "[15:17:41] Đã giữ chỗ độc quyền: The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life (tập 1–12).",
+    "[15:17:42] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
   ],
   "error": "",
   "error_summary": "",
@@ -43,5 +44,16 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798532261.2
+  "updated_ts": 1798532262.4,
+  "series_key": "anilist:207329",
+  "anilist_id": 207329,
+  "lease_id": "s2:52479513339:140",
+  "selected_total_eps": 12,
+  "cache_prefix": "akame-ckpt-v2-c2-c00f030a0bd3ab23-",
+  "cache_key": "akame-ckpt-v2-c2-c00f030a0bd3ab23-e1-12-52479513339",
+  "draft_cache_prefix": "akame-ckpt-v2-draft-c2-c00f030a0bd3ab23-",
+  "draft_cache_key": "akame-ckpt-v2-draft-c2-c00f030a0bd3ab23-e1-12-52479513339",
+  "legacy_cache_prefix": "akame-c2-bec1d8b05956-",
+  "legacy_cache_prefix_all": "akame-c2-db4e9a19803c-",
+  "restored_draft_eps": []
 }
