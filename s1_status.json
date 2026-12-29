@@ -31,11 +31,10 @@
   "avg_ep_sec": 1164.5,
   "eta_sec": 8302,
   "render_started_ts": 1798532361.2,
-  "message": "Đã khớp hình với lời 4/20 đoạn của Tập 6.",
+  "message": "Đã khớp hình với lời 8/20 đoạn của Tập 6.",
   "started_at": "15:14 29/12/2026",
   "updated_at": "17:10 29/12/2026",
   "logs": [
-    "[16:37:52] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 4 (4/12)...",
     "[16:37:56] Đã xuất 1/115 cảnh Full HD 1080p của Tập 4.",
     "[16:38:37] Đã xuất 28/115 cảnh Full HD 1080p của Tập 4.",
     "[16:39:20] Đã xuất 57/115 cảnh Full HD 1080p của Tập 4.",
@@ -74,7 +73,8 @@
     "[17:07:41] Đã đọc 60/63 cụm lời cho Tập 6.",
     "[17:07:55] Đã đọc 63/63 cụm lời cho Tập 6.",
     "[17:08:05] Đang dò chuyển cảnh và chia hình cho 20 đoạn lời.",
-    "[17:10:11] Đã khớp hình với lời 4/20 đoạn của Tập 6."
+    "[17:10:11] Đã khớp hình với lời 4/20 đoạn của Tập 6.",
+    "[17:10:49] Đã khớp hình với lời 8/20 đoạn của Tập 6."
   ],
   "error": "",
   "error_summary": "",
@@ -94,7 +94,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798539011.1,
+  "updated_ts": 1798539049.4,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52479500861:141",
