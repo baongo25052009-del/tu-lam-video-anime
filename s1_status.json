@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52479500861",
   "run_attempt": "1",
   "anime": "The Apothecary Diaries Season 3",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 3,
   "completed_eps": 2,
   "verified_cached_eps": 0,
@@ -28,11 +28,10 @@
   "avg_ep_sec": 1266.5,
   "eta_sec": 12815,
   "render_started_ts": 1798532361.2,
-  "message": "Đã xuất 117 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
   "started_at": "15:14 29/12/2026",
-  "updated_at": "16:18 29/12/2026",
+  "updated_at": "16:19 29/12/2026",
   "logs": [
-    "[15:38:19] AI đang xem cảnh & viết lời kể 5–6 phút Tập 2 (2/12)...",
     "[15:39:05] Đang đọc giọng Ngọc Huyền cho Tập 2 (2/12)...",
     "[15:40:02] Đã đọc 12/52 cụm lời cho Tập 2.",
     "[15:41:04] Đã đọc 24/52 cụm lời cho Tập 2.",
@@ -71,7 +70,8 @@
     "[16:16:34] Đã xuất 32/117 cảnh Full HD 1080p của Tập 3.",
     "[16:17:15] Đã xuất 62/117 cảnh Full HD 1080p của Tập 3.",
     "[16:17:57] Đã xuất 93/117 cảnh Full HD 1080p của Tập 3.",
-    "[16:18:34] Đã xuất 117 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc."
+    "[16:18:34] Đã xuất 117 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[16:19:25] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3..."
   ],
   "error": "",
   "error_summary": "",
@@ -88,7 +88,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798535914.8,
+  "updated_ts": 1798535965.0,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52479500861:141",
@@ -128,6 +128,21 @@
       "providers_used": {
         "gemini:gemini-3.5-flash-lite#k1": 18,
         "gemini:gemini-3.5-flash-lite#k2": 5
+      }
+    },
+    {
+      "ep": 3,
+      "api_calls": 22,
+      "api_successes": 15,
+      "api_failures": 7,
+      "prompt_chars": 215999,
+      "image_count": 62,
+      "image_bytes": 17863371,
+      "response_chars": 37045,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k3": 2,
+        "gemini:gemini-3.5-flash-lite#k1": 3,
+        "gemini:gemini-3.5-flash-lite#k2": 10
       }
     }
   ],
