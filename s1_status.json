@@ -35,7 +35,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798557741.6,
-  "message": "Đã đọc 72/77 cụm lời cho Tập 10.",
+  "message": "Đã đọc 77/77 cụm lời cho Tập 10.",
   "started_at": "22:18 29/12/2026",
   "updated_at": "22:27 29/12/2026",
   "logs": [
@@ -59,7 +59,8 @@
     "[22:24:47] Đã đọc 36/77 cụm lời cho Tập 10.",
     "[22:25:38] Đã đọc 48/77 cụm lời cho Tập 10.",
     "[22:26:35] Đã đọc 60/77 cụm lời cho Tập 10.",
-    "[22:27:27] Đã đọc 72/77 cụm lời cho Tập 10."
+    "[22:27:27] Đã đọc 72/77 cụm lời cho Tập 10.",
+    "[22:27:42] Đã đọc 77/77 cụm lời cho Tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -83,7 +84,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798558047.9,
+  "updated_ts": 1798558062.9,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52550431651:149",
