@@ -759,7 +759,7 @@ class TestPostDeployFixesDec21(unittest.TestCase):
             # Capability filter: need_vision=True MUST exclude Cerebras & Gemma text-only!
             vis_names = [c["name"] for c in r1._build_chain(need_vision=True, high_iq=True)]
             self.assertTrue(all("cerebras" not in n and "gemma-" not in n for n in vis_names), vis_names)
-            self.assertTrue(any("gemini-3.1-flash-lite" in n for n in vis_names), vis_names)
+            self.assertTrue(any(llm_router.PRODUCTION_MODEL in n for n in vis_names), vis_names)
 
             # live_probe=False MUST report configured_unverified (NEVER falsely 'available'!)
             unver = r1.probe_health(live_probe=False)

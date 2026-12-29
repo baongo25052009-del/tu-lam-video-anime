@@ -2229,16 +2229,34 @@ def generate_episode_storyboard(
                 out_f[bi] = str(iss.get("detail") or iss.get("type") or "")
         return out_f
 
+    def _trim_empty_clip_tail(sb_obj: dict[str, Any]) -> bool:
+        bts = sb_obj.get("beats") or []
+        if bts and any(not b.get("clips") for b in bts):
+            non_empty = [b for b in bts if b.get("clips")]
+            if len(non_empty) >= 12:
+                dropped_n = len(bts) - len(non_empty)
+                for idx_n, nb in enumerate(non_empty, 1):
+                    nb["id"] = idx_n
+                sb_obj["beats"] = non_empty
+                print(
+                    f"[SB_TRIM_TAIL ep{ep_num:02d}] Bỏ {dropped_n} beat dư cuối tập thiếu hình nguồn (giữ {len(non_empty)} beat sạch).",
+                    flush=True,
+                )
+                return True
+        return False
+
     # Auto-repair loop (max 2 retries, never repeating an already-failed identical repair hash across resume)
     sb_repaired_in_loop = False
     voice_made_progress = False
+    voice_rewrite_calls = 0
     for attempt in range(2):
         eff_bl = _effective_blackouts(data)
         pre_rewinds = _pre_sanitize_rewinds(data)
         _sanitize_storyboard_clips(data, dur, blackouts=eff_bl, require_intro=is_opening_ep)
+        _trim_empty_clip_tail(data)
         local_logic = _collect_local_logic_flags(data)
         vf_before = _voice_flags(data)
-        if (vf_before or local_logic) and all(b.get("clips") for b in data["beats"]):
+        if (vf_before or local_logic) and any(b.get("clips") for b in data["beats"]):
             loop_fb = ""
             if attempt > 0:
                 loop_m: list[str] = []
@@ -2253,6 +2271,7 @@ def generate_episode_storyboard(
                 extra_flags=local_logic,
                 is_opening_ep=is_opening_ep,
             )
+            voice_rewrite_calls += 1
             _save_best_draft(data)
             vf_after = _voice_flags(data)
             if len(vf_after) < len(vf_before):
@@ -2423,17 +2442,14 @@ def generate_episode_storyboard(
 
     eff_bl = _effective_blackouts(data)
     _sanitize_storyboard_clips(data, dur, blackouts=eff_bl, require_intro=is_opening_ep)
-    if data.get("beats") and any(not b.get("clips") for b in data["beats"]):
-        non_empty = [b for b in data["beats"] if b.get("clips")]
-        if len(non_empty) >= 12:
-            dropped_n = len(data["beats"]) - len(non_empty)
-            for idx_n, nb in enumerate(non_empty, 1):
-                nb["id"] = idx_n
-            data["beats"] = non_empty
-            print(f"[SB_TRIM_TAIL ep{ep_num:02d}] Bỏ {dropped_n} beat dư cuối tập thiếu hình nguồn (giữ {len(non_empty)} beat sạch).", flush=True)
+    _trim_empty_clip_tail(data)
     post_logic = _collect_local_logic_flags(data)
     rem_vf = _voice_flags(data)
-    if (sb_repaired_in_loop or post_logic or voice_made_progress) and (rem_vf or post_logic) and all(b.get("clips") for b in data["beats"]):
+    if (
+        (voice_rewrite_calls == 0 or sb_repaired_in_loop or post_logic or voice_made_progress)
+        and (rem_vf or post_logic)
+        and any(b.get("clips") for b in data["beats"])
+    ):
         rem_matches: list[str] = []
         for idx_f in sorted(rem_vf)[:5]:
             if 1 <= idx_f <= len(data["beats"]):
@@ -2446,6 +2462,27 @@ def generate_episode_storyboard(
             is_opening_ep=is_opening_ep,
         )
         _save_best_draft(data)
+    # Escape hatch ONLY for a draft that already paused on stuck voice flags in a previous run
+    # (e.g. old weak-model draft) and STILL cannot pass targeted _rewrite_voice on resume:
+    if _voice_flags(data):
+        if loaded_from_draft and int(draft_meta.get("voice_stuck_runs") or 0) >= 1 and not draft_meta.get("fresh_voice_rewrite_done"):
+            draft_meta["fresh_voice_rewrite_done"] = True
+            print(
+                f"[LLM_SB ep{ep_num:02d}] Bản nháp khôi phục vẫn kẹt lỗi giọng qua 2 lượt ở đoạn {list(_voice_flags(data))[:8]} -> viết lại tươi 1 lần.",
+                flush=True,
+            )
+            raw_fresh_v, _ = router.generate_json(prompt, system=STORYBOARD_SYSTEM, images=img_sample, high_iq=True)
+            fresh_v = _normalize_storyboard(raw_fresh_v, require_intro=is_opening_ep)
+            _sanitize_storyboard_clips(fresh_v, dur, blackouts=eff_bl, require_intro=is_opening_ep)
+            _trim_empty_clip_tail(fresh_v)
+            if _voice_flags(fresh_v) and any(b.get("clips") for b in fresh_v.get("beats") or []):
+                _rewrite_voice(router, fresh_v, subs, img_sample, is_opening_ep=is_opening_ep)
+            if not _voice_flags(fresh_v) or _draft_rank(fresh_v, eff_bl) > _draft_rank(data, eff_bl):
+                data = fresh_v
+            _save_best_draft(data)
+        else:
+            draft_meta["voice_stuck_runs"] = int(draft_meta.get("voice_stuck_runs") or 0) + 1
+            _save_best_draft(data)
     _require_story(data)
     _ensure_story_length(router, data, sub_lines, img_sample, draft_path=draft_path)
     final_errs = validate_storyboard(data, dur, _validation_blackouts(eff_bl), require_intro=is_opening_ep, sub_lines=sub_lines)

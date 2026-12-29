@@ -330,7 +330,8 @@ def _parse_safe_api_error(http_code: int, raw_body: str = "") -> dict[str, str]:
                     for v in (det.get("violations") or []):
                         if isinstance(v, dict):
                             qid = str(v.get("quotaId") or v.get("quotaMetric") or "").lower()
-                            if "perday" in qid or "daily" in qid:
+                            qval = str(v.get("quotaValue") if v.get("quotaValue") is not None else "").strip()
+                            if "perday" in qid or "daily" in qid or qval == "0":
                                 quota_scope = "rpd"
                             elif "perminute" in qid and not quota_scope:
                                 quota_scope = "rpm"
@@ -342,10 +343,10 @@ def _parse_safe_api_error(http_code: int, raw_body: str = "") -> dict[str, str]:
                         reason_tok = "API_KEY_EXPIRED"
                     elif "permission" in msg_low or "forbidden" in msg_low:
                         reason_tok = "API_KEY_SERVICE_BLOCKED"
-                if not quota_scope and http_code == 429:
-                    if any(k in msg_low for k in ("per day", "perday", "daily", "requestsperday", "rpd")):
+                if http_code == 429:
+                    if re.search(r"\blimit\s*:\s*0\b", msg_low) or any(k in msg_low for k in ("per day", "perday", "daily", "requestsperday", "rpd")):
                         quota_scope = "rpd"
-                    elif any(k in msg_low for k in ("per minute", "perminute", "requestsperminute", "rpm")):
+                    elif not quota_scope and any(k in msg_low for k in ("per minute", "perminute", "requestsperminute", "rpm")):
                         quota_scope = "rpm"
         except Exception:
             pass
@@ -783,8 +784,19 @@ class SharedQuotaCoordinator:
         return []
 
 
-# Never substitute a different model for production, even on retries or QA.
-PRODUCTION_MODEL = "gemini-3.5-flash-lite"
+# Strongest free-tier Gemini models in strict descending intelligence order (Dec 2026).
+# Both servers always start at the top (gemini-helium) and only step down inside Gemini Free Tier
+# when a tier is blocked (403/404) or its daily quota (429 RPD) is exhausted — never on transient 503/format_error,
+# and never switching away from Gemini to non-Gemini providers in production.
+PRODUCTION_MODEL = "gemini-helium"
+PRODUCTION_MODEL_LADDER: tuple[str, ...] = (
+    "gemini-helium",
+    "gemini-4-hydrogen",
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
+)
+ALLOWED_PRODUCTION_MODELS: frozenset[str] = frozenset(PRODUCTION_MODEL_LADDER)
 
 
 class FreeLLMRouter:
@@ -1022,9 +1034,29 @@ class FreeLLMRouter:
                 "detail": "Chưa cấu hình khóa Gemini cho sản xuất.",
             }
 
-        chain = (self._build_chain(need_vision=need_vision, high_iq=False) if diagnostics
-                 else self._production_chain(need_vision))
-        if not chain:
+        if diagnostics:
+            chain = self._build_chain(need_vision=need_vision, high_iq=False)
+            if not chain:
+                return {
+                    "state": "unconfigured",
+                    "configured": True,
+                    "available": False,
+                    "providers": st["providers"],
+                    "key_hygiene": st["key_hygiene"],
+                    "key_states": {},
+                    "model_states": {},
+                    "error_breakdown": {},
+                    "quota_scope": "",
+                    "retry_at_ts": 0.0,
+                    "retry_at_vn": "",
+                    "detail": "Cần khóa Gemini cho model sản xuất. Máy sẽ không chuyển sang model khác.",
+                }
+            return self._probe_chain(
+                chain, st=st, now=now, live_probe=live_probe, need_vision=need_vision, probe_all_slots=probe_all_slots
+            )
+
+        tiers = self._production_model_tiers(need_vision)
+        if not tiers:
             return {
                 "state": "unconfigured",
                 "configured": True,
@@ -1040,6 +1072,91 @@ class FreeLLMRouter:
                 "detail": "Cần khóa Gemini cho model sản xuất. Máy sẽ không chuyển sang model khác.",
             }
 
+        last_res: dict[str, Any] | None = None
+        merged_model_states: dict[str, Any] = {}
+        merged_key_states: dict[str, Any] = {}
+        for tier_idx, (_tier_model, chain) in enumerate(tiers):
+            res = self._probe_chain(
+                chain, st=st, now=now, live_probe=live_probe, need_vision=need_vision, probe_all_slots=probe_all_slots
+            )
+            merged_model_states.update(res.get("model_states") or {})
+            for sk, kv in (res.get("key_states") or {}).items():
+                cur_k = merged_key_states.setdefault(
+                    sk, {"slot": sk, "key_fp": kv.get("key_fp", ""), "state": kv.get("state", "untested"), "models": {}}
+                )
+                cur_k["models"].update(kv.get("models") or {})
+                if kv.get("state") == "available" or cur_k.get("state") != "available":
+                    cur_k["state"] = kv.get("state", cur_k["state"])
+            last_res = res
+            if res.get("available"):
+                # When probing all slots (e.g. Self-Heal checking both Máy 1 #k1 and Máy 2 #s2),
+                # if another slot only hit model-level 403/404/429-RPD on this top tier, check next tiers for that slot.
+                if probe_all_slots and tier_idx + 1 < len(tiers):
+                    pending_slots = {
+                        sk for sk, kv in merged_key_states.items()
+                        if kv.get("state") != "available"
+                        and kv.get("models")
+                        and all(
+                            m.get("error_code") in ("model_404", "permission_403", "quota_rpd_429")
+                            for m in kv["models"].values()
+                        )
+                    }
+                    for _nx_model, nx_chain in tiers[tier_idx + 1:]:
+                        if not pending_slots:
+                            break
+                        sub_chain = [e for e in nx_chain if _key_slot_of(e["name"]) in pending_slots]
+                        if not sub_chain:
+                            continue
+                        sub_res = self._probe_chain(
+                            sub_chain, st=st, now=now, live_probe=live_probe, need_vision=need_vision, probe_all_slots=True
+                        )
+                        merged_model_states.update(sub_res.get("model_states") or {})
+                        for sk, kv in (sub_res.get("key_states") or {}).items():
+                            cur_k = merged_key_states.setdefault(
+                                sk, {"slot": sk, "key_fp": kv.get("key_fp", ""), "state": kv.get("state", "untested"), "models": {}}
+                            )
+                            cur_k["models"].update(kv.get("models") or {})
+                            if kv.get("state") == "available":
+                                cur_k["state"] = "available"
+                                pending_slots.discard(sk)
+                            elif not all(
+                                m.get("error_code") in ("model_404", "permission_403", "quota_rpd_429")
+                                for m in (kv.get("models") or {}).values()
+                            ):
+                                cur_k["state"] = kv.get("state", cur_k["state"])
+                                pending_slots.discard(sk)
+                res["model_states"] = merged_model_states
+                res["key_states"] = merged_key_states
+                res["server_readiness"] = _compute_server_readiness(merged_key_states)
+                return res
+            eb = res.get("error_breakdown") or {}
+            can_step_down = (
+                tier_idx + 1 < len(tiers)
+                and bool(eb)
+                and set(eb).issubset({"model_404", "permission_403", "quota_rpd_429"})
+                and res.get("state") in ("model_404", "permission_error", "quota_exhausted")
+            )
+            if not can_step_down:
+                res["model_states"] = merged_model_states
+                res["key_states"] = merged_key_states
+                res["server_readiness"] = _compute_server_readiness(merged_key_states)
+                return res
+        assert last_res is not None
+        last_res["model_states"] = merged_model_states
+        last_res["key_states"] = merged_key_states
+        last_res["server_readiness"] = _compute_server_readiness(merged_key_states)
+        return last_res
+
+    def _probe_chain(
+        self,
+        chain: list[dict[str, Any]],
+        *,
+        st: dict[str, Any],
+        now: float,
+        live_probe: bool,
+        need_vision: bool,
+        probe_all_slots: bool,
+    ) -> dict[str, Any]:
         # Check shared cooldowns per (provider_name, key_fp) across all eligible entries
         self.quota.read_state(force=True)
         active_chain: list[dict[str, Any]] = []
@@ -1458,6 +1575,7 @@ class FreeLLMRouter:
         low_m = model.lower()
         is_gemma4 = low_m.startswith("gemma-4")
         no_temp = any(low_m.startswith(p) for p in _NO_TEMP_PREFIXES)
+        is_thinking_tier = any(low_m.startswith(p) for p in ("gemini-helium", "gemini-4-", "gemini-3.8", "gemini-3.6"))
 
         def _build(simplified: bool = False) -> dict[str, Any]:
             parts: list[dict[str, Any]] = []
@@ -1473,6 +1591,12 @@ class FreeLLMRouter:
                 gen_cfg["responseMimeType"] = "application/json"
             if is_gemma4 and not simplified:
                 gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
+            elif is_thinking_tier and not simplified:
+                # Gemini Helium & Gemini 4 default to HIGH thinking; use LOW for fast 30s probes and MEDIUM for
+                # high-intelligence production calls + 32K output cap so thinking tokens never truncate JSON.
+                gen_cfg["thinkingConfig"] = {"thinkingLevel": "LOW" if int(timeout) <= 45 else "MEDIUM"}
+                if want_json:
+                    gen_cfg["maxOutputTokens"] = 32768
             body: dict[str, Any] = {"contents": [{"role": "user", "parts": parts}]}
             if gen_cfg:
                 body["generationConfig"] = gen_cfg
@@ -1565,19 +1689,15 @@ class FreeLLMRouter:
         """Build capability-filtered chain: ONLY current free vision+Vietnamese providers when need_vision=True."""
         chain: list[dict[str, Any]] = []
 
-        # 1. Google Gemini Free Tier (current late-2026 free models; 2.5 endpoints returned 404 on production!)
-        # Keep gemini-3.5-flash-lite first (confirmed available on free tier); add gemini-3.8-flash + 3-flash-preview + 3.1-flash-lite.
-        gemini_models = (
-            ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3-flash-preview", "gemini-3.1-flash-lite"]
-            if high_iq
-            else ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3-flash-preview"]
-        )
+        # 1. Google Gemini Free Tier in strict strongest-first order (Dec 2026: Helium -> Hydrogen -> 3.8 Flash -> 3.6 Flash -> 3.5 Flash-Lite).
+        gemini_models = list(PRODUCTION_MODEL_LADDER)
         if not need_vision:
             gemini_models.extend(["gemma-4-31b-it", "gemma-4-26b-a4b-it"])
         key_slots = getattr(self, "gemini_key_slots", None)
         if not key_slots or len(key_slots) != len(self.gemini_keys):
             key_slots = [(f"k{idx+1}", k) for idx, k in enumerate(self.gemini_keys)]
         for m in gemini_models:
+            default_timeout = 180 if any(m.startswith(p) for p in ("gemini-helium", "gemini-4-", "gemini-3.8", "gemini-3.6")) else 120
             for slot_tag, k in key_slots:
                 name = f"gemini:{m}#{slot_tag}"
                 if name not in self._dead_providers:
@@ -1587,7 +1707,7 @@ class FreeLLMRouter:
                         "vision": not m.startswith("gemma-"),
                         "vi": True,
                         "max_images": 8,
-                        "fn": lambda s, p, imgs, j, t=120, k=k, m=m: self._call_gemini(k, m, s, p, imgs, j, timeout=t),
+                        "fn": lambda s, p, imgs, j, t=default_timeout, k=k, m=m: self._call_gemini(k, m, s, p, imgs, j, timeout=t),
                     })
 
         # Qwen accepts up to three images. Reserve room for the Vietnamese
@@ -1662,11 +1782,23 @@ class FreeLLMRouter:
             chain.sort(key=lambda c: c["name"] != self._verified_vision)
         return [c for c in chain if (not need_vision or c["vision"]) and c["vi"]]
 
-    def _production_chain(self, need_vision: bool) -> list[dict[str, Any]]:
+    def _production_chain(self, need_vision: bool, *, model: str | None = None) -> list[dict[str, Any]]:
         # Diagnostics can still probe other providers with synthetic inputs.
         # Keep all evidence images intact on the production path.
+        target = str(model or PRODUCTION_MODEL)
         return [item for item in self._build_chain(need_vision=need_vision, high_iq=True)
-                if item["name"].startswith(f"gemini:{PRODUCTION_MODEL}#")]
+                if item["name"].startswith(f"gemini:{target}#")]
+
+    def _production_model_tiers(self, need_vision: bool) -> list[tuple[str, list[dict[str, Any]]]]:
+        """Return non-empty Gemini production tiers ordered strongest -> lightest."""
+        all_items = self._build_chain(need_vision=need_vision, high_iq=True)
+        tiers: list[tuple[str, list[dict[str, Any]]]] = []
+        for m in PRODUCTION_MODEL_LADDER:
+            prefix = f"gemini:{m}#"
+            entries = [item for item in all_items if item["name"].startswith(prefix)]
+            if entries:
+                tiers.append((m, entries))
+        return tiers
 
     def _run_chain(
         self,
@@ -1682,14 +1814,55 @@ class FreeLLMRouter:
         if images and len(img_paths) != len(images):
             raise ValueError("Thiếu tệp ảnh đầu vào, không thể xác minh cảnh.")
         need_vision = bool(img_paths)
-        chain = self._production_chain(need_vision)
-        if not chain:
+        tiers = self._production_model_tiers(need_vision)
+        if not tiers:
             raise LLMUnavailableError(
                 f"Chưa có khóa Gemini khả dụng cho {PRODUCTION_MODEL}. Không chuyển model.",
                 state="unconfigured",
                 retry_after_sec=0.0,
             )
 
+        last_exc: LLMUnavailableError | None = None
+        for tier_idx, (tier_model, chain) in enumerate(tiers):
+            try:
+                return self._run_tier(
+                    chain,
+                    prompt=prompt,
+                    system=system,
+                    img_paths=img_paths,
+                    want_json=want_json,
+                    expect_dict=expect_dict,
+                )
+            except LLMUnavailableError as exc:
+                last_exc = exc
+                eb = exc.error_breakdown or {}
+                can_step_down = (
+                    tier_idx + 1 < len(tiers)
+                    and bool(eb)
+                    and set(eb).issubset({"model_404", "permission_403", "quota_rpd_429"})
+                    and exc.state in ("model_404", "permission_error", "quota_exhausted")
+                )
+                if can_step_down:
+                    print(
+                        f"[LLM_TIER] {tier_model} không khả dụng ({dict(eb)}) -> "
+                        f"chuyển sang model Gemini mạnh kế tiếp: {tiers[tier_idx + 1][0]}",
+                        flush=True,
+                    )
+                    continue
+                raise
+        assert last_exc is not None
+        raise last_exc
+
+    def _run_tier(
+        self,
+        chain: list[dict[str, Any]],
+        *,
+        prompt: str,
+        system: str,
+        img_paths: list[Path],
+        want_json: bool,
+        expect_dict: bool = True,
+    ) -> tuple[Any, str]:
         self.quota.read_state(force=True)
         errors: list[str] = []
         provider_states: dict[str, Any] = {}
@@ -1864,6 +2037,9 @@ class FreeLLMRouter:
         elif saw_429:
             final_state = "quota_exhausted"
             rt_ts = earliest_retry_at if (earliest_retry_at and earliest_retry_at > now_end) else (now_end + (min_retry_after or DEFAULT_429_COOLDOWN_SEC))
+        elif breakdown.get("model_404") and not saw_format:
+            final_state = "model_404"
+            rt_ts = 0.0
         elif saw_format:
             final_state = "format_error"
             rt_ts = 0.0
@@ -1959,10 +2135,11 @@ def _cli_diagnose(args: argparse.Namespace) -> None:
         "per_model_probe": [],
         "overall_probe": None,
     }
-    for idx, k in enumerate(router.gemini_keys, 1):
+    key_slots = getattr(router, "gemini_key_slots", None) or [(f"k{idx}", k) for idx, k in enumerate(router.gemini_keys, 1)]
+    for slot_tag, k in key_slots:
         d = router.discover_gemini_models(k)
         report["discovery"].append({
-            "slot": f"gemini#k{idx}",
+            "slot": f"gemini#{slot_tag}",
             "key_fp": key_fingerprint(k),
             "ok": d["ok"],
             "http_status": d["http_status"],
@@ -1975,10 +2152,10 @@ def _cli_diagnose(args: argparse.Namespace) -> None:
     # Test each candidate model individually with synthetic PNG + Vietnamese JSON
     test_candidates = list(router._build_chain(need_vision=True, high_iq=True))
     # Also probe Gemma 4 31B/26B vision capability explicitly without mutating default chain
-    for idx, k in enumerate(router.gemini_keys, 1):
+    for slot_tag, k in key_slots:
         for gm in ("gemma-4-31b-it", "gemma-4-26b-a4b-it"):
             test_candidates.append({
-                "name": f"gemini:{gm}#k{idx}",
+                "name": f"gemini:{gm}#{slot_tag}",
                 "key_fp": key_fingerprint(k),
                 "vision": True,
                 "vi": True,
@@ -2013,7 +2190,7 @@ def _cli_diagnose(args: argparse.Namespace) -> None:
             })
         report["per_model_probe"].append(row)
 
-    report["overall_probe"] = router.probe_health(live_probe=True, need_vision=True)
+    report["overall_probe"] = router.probe_health(live_probe=True, need_vision=True, probe_all_slots=True)
     print(json.dumps(report, indent=2, ensure_ascii=False))
 
 

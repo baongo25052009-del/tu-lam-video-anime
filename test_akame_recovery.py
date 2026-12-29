@@ -94,7 +94,7 @@ class Recovery(unittest.TestCase):
         router = self.router()
         for high_iq in (True, False):
             chain = router._build_chain(need_vision=True, high_iq=high_iq)
-            self.assertTrue(chain[0]["name"].startswith("gemini:gemini-3.5-flash-lite#"))
+            self.assertTrue(chain[0]["name"].startswith(f"gemini:{llm.PRODUCTION_MODEL}#"))
             self.assertFalse(any(item["name"].startswith("github:") for item in chain))
 
     def test_switch_model_after_quota_and_overload_with_single_existing_project(self):
@@ -115,7 +115,7 @@ class Recovery(unittest.TestCase):
             router.quota.record_failure("gemini:gemini-3.1-flash-lite#k1",
                                         state="overloaded", cooldown_sec=90, http_code=503)
             self.assertTrue(router.probe_health()["available"])
-            self.assertEqual(attempted, ["gemini-3.5-flash-lite"])
+            self.assertEqual(attempted, [llm.PRODUCTION_MODEL])
 
     def test_wrong_visual_answer_or_text_only_ok_is_not_ready(self):
         r = self.router()
@@ -273,7 +273,7 @@ class Recovery(unittest.TestCase):
     def test_mixed_outage_reports_all_sources_without_returning_provider_body(self):
         router = self.router()
         def fail(key, model, *args, **kwargs):
-            code = 503 if "preview" in model else 429
+            code = 503 if model == llm.PRODUCTION_MODEL_LADDER[1] else 429
             raise urllib.error.HTTPError("mock", code, "", {"Retry-After": "75"},
                                          io.BytesIO(b"private-detail"))
         with patch.object(router, "_call_gemini", side_effect=fail), \
@@ -970,30 +970,32 @@ class TestQuotaSaving(unittest.TestCase):
         self.assertNotIn("→", _timed_dialogue([dict(subs[1], start=2)], *args))
 
     def test_production_pauses_on_429_without_switching_model_or_provider(self):
-        for mode in ("preflight", "story", "scene", "repair"):
-            router = Recovery().router()
-            router.openrouter_keys = ["fixture"]
-            router._sleep = lambda seconds: None
-            attempted = []
-            def limited(key, model, system, prompt, images, *args, **kw):
-                attempted.append((model, len(images)))
-                raise urllib.error.HTTPError("mock", 429, "", {"Retry-After": "3600"}, io.BytesIO())
-            with patch.object(router, "_call_gemini", side_effect=limited), \
-                 patch.object(router, "_call_openai_compat") as other:
-                if mode == "preflight":
-                    result = router.probe_health()
-                    self.assertFalse(result["available"])
-                    self.assertEqual(result["state"], "quota_exhausted")
-                else:
-                    images = [Path(__file__)] * 9 if mode == "scene" else []
-                    with self.assertRaises(llm.LLMUnavailableError) as caught:
-                        router.generate_json("test", images=images, high_iq=mode != "repair")
-                    self.assertEqual(caught.exception.state, "quota_exhausted")
-                    if images:
-                        self.assertEqual(attempted[0][1], len(images))
-                self.assertTrue(attempted)
-                self.assertEqual({m for m, _ in attempted}, {"gemini-3.5-flash-lite"})
-                other.assert_not_called()
+        for retry_hdr, expected_models in (("60", {llm.PRODUCTION_MODEL}), ("3600", set(llm.PRODUCTION_MODEL_LADDER))):
+            for mode in ("preflight", "story", "scene", "repair"):
+                router = Recovery().router()
+                router.openrouter_keys = ["fixture"]
+                router._sleep = lambda seconds: None
+                attempted = []
+                def limited(key, model, system, prompt, images, *args, **kw):
+                    attempted.append((model, len(images)))
+                    raise urllib.error.HTTPError("mock", 429, "", {"Retry-After": retry_hdr}, io.BytesIO())
+                with patch.object(router, "_call_gemini", side_effect=limited), \
+                     patch.object(router, "_call_openai_compat") as other:
+                    if mode == "preflight":
+                        result = router.probe_health()
+                        self.assertFalse(result["available"])
+                        self.assertEqual(result["state"], "quota_exhausted")
+                    else:
+                        images = [Path(__file__)] * 9 if mode == "scene" else []
+                        with self.assertRaises(llm.LLMUnavailableError) as caught:
+                            router.generate_json("test", images=images, high_iq=mode != "repair")
+                        self.assertEqual(caught.exception.state, "quota_exhausted")
+                        if images:
+                            self.assertEqual(attempted[0][1], len(images))
+                    self.assertTrue(attempted)
+                    self.assertEqual(attempted[0][0], llm.PRODUCTION_MODEL)
+                    self.assertEqual({m for m, _ in attempted}, expected_models)
+                    other.assert_not_called()
 
     def test_vision_requires_real_pass_and_rechecks_changed_file(self):
         import recap_agent
@@ -7144,5 +7146,287 @@ class TestStoryOpeningVoicePronunciationAndMetadataGuardDec29(unittest.TestCase)
         self.assertEqual(sb["beats"][0]["text"], clean_28)
         self.assertEqual(sb["beats"][1]["text"], clean_68)
         self.assertEqual(ra._voice_flags(sb), {})
+
+    def test_strongest_first_gemini_ladder_stepdown_and_thinking_config(self):
+        """Both servers default to gemini-helium and step down ONLY inside Gemini Free Tier on 403/404/429-RPD."""
+        self.assertEqual(llm.PRODUCTION_MODEL, "gemini-helium")
+        self.assertEqual(
+            llm.PRODUCTION_MODEL_LADDER,
+            ("gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"),
+        )
+
+        # Case A: Gemini 4 (Helium & Hydrogen) return 403 on a project -> automatically lands on gemini-3.8-flash!
+        r_403 = Recovery().router()
+        r_403._sleep = lambda _s: None
+        seen_a = []
+
+        def fake_403_to_38(key, model, system, prompt, imgs, wj, timeout=120):
+            seen_a.append(model)
+            if model in ("gemini-helium", "gemini-4-hydrogen"):
+                raise urllib.error.HTTPError(
+                    "https://api", 403, "Forbidden", {}, io.BytesIO(b'{"error":{"status":"PERMISSION_DENIED"}}')
+                )
+            return '{"trai":"đỏ","phai":"đen"}'
+
+        with patch.object(r_403, "_call_gemini", side_effect=fake_403_to_38), \
+             patch.object(llm.random, "sample", return_value=["đỏ", "đen"]):
+            p = r_403.probe_health(live_probe=True, need_vision=True)
+            self.assertTrue(p["available"])
+            self.assertEqual(p["verified_provider"], "gemini:gemini-3.8-flash#k1")
+            self.assertEqual(seen_a, ["gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash"])
+            # Subsequent generate_json skips dead 403 models and goes straight to gemini-3.8-flash!
+            seen_a.clear()
+            data, prov = r_403.generate_json("test", high_iq=True)
+            self.assertEqual(prov, "gemini:gemini-3.8-flash#k1")
+            self.assertEqual(seen_a, ["gemini-3.8-flash"])
+
+        # Case B: model_404 on Helium steps down cleanly to gemini-4-hydrogen
+        r_404 = Recovery().router()
+        seen_b = []
+
+        def fake_404(key, model, system, prompt, imgs, wj, timeout=120):
+            seen_b.append(model)
+            if model == "gemini-helium":
+                raise urllib.error.HTTPError("https://api", 404, "Not Found", {}, io.BytesIO(b'{"error":{"status":"NOT_FOUND"}}'))
+            return '{"ok":true}'
+
+        with patch.object(r_404, "_call_gemini", side_effect=fake_404):
+            res_b, prov_b = r_404.generate_json("test", high_iq=True)
+            self.assertEqual(res_b, {"ok": True})
+            self.assertEqual(prov_b, "gemini:gemini-4-hydrogen#k1")
+            self.assertEqual(seen_b, ["gemini-helium", "gemini-4-hydrogen"])
+
+        # Case C: 503 overload, 401 auth error, and format_error NEVER step down to weaker models!
+        for code, expected_state, body in (
+            (503, "overloaded", b'{"error":{"status":"UNAVAILABLE"}}'),
+            (401, "auth_error", b'{"error":{"status":"UNAUTHENTICATED"}}'),
+        ):
+            r_hold = Recovery().router()
+            r_hold._sleep = lambda _s: None
+            tried = []
+
+            def fake_hold(key, model, system, prompt, imgs, wj, timeout=120, _c=code, _b=body):
+                tried.append(model)
+                raise urllib.error.HTTPError("https://api", _c, "Err", {"Retry-After": "90"}, io.BytesIO(_b))
+
+            with patch.object(r_hold, "_call_gemini", side_effect=fake_hold):
+                with self.assertRaises(llm.LLMUnavailableError) as ctx:
+                    r_hold.generate_json("test", high_iq=True)
+                self.assertEqual(ctx.exception.state, expected_state)
+                self.assertEqual(set(tried), {"gemini-helium"})
+
+        r_fmt = Recovery().router()
+        tried_fmt = []
+
+        def fake_fmt(key, model, system, prompt, imgs, wj, timeout=120):
+            tried_fmt.append(model)
+            return "not-json-at-all"
+
+        with patch.object(r_fmt, "_call_gemini", side_effect=fake_fmt):
+            with self.assertRaises(llm.LLMUnavailableError) as ctx_f:
+                r_fmt.generate_json("test", high_iq=True)
+            self.assertEqual(ctx_f.exception.state, "format_error")
+            self.assertEqual(set(tried_fmt), {"gemini-helium"})
+            self.assertEqual(len(tried_fmt), 2)
+
+        # Case D: probe_all_slots=True where #k1 passes on Helium while #s2 gets 403 on Gemini 4 and passes on 3.8 Flash!
+        env_dual = {"GEMINI_API_KEY": "AIzaKeyPrimaryTest0001", "GEMINI_API_KEY_S2": "AIzaKeyServerTwo0002"}
+        with patch.dict(os.environ, env_dual, clear=True):
+            rh = llm.FreeLLMRouter(quota_store=llm.SharedQuotaCoordinator(jc.InMemoryCASStore()), server_id="")
+            rh._ollama_alive = lambda: False
+
+            def fake_dual(key, model, system, prompt, imgs, wj, timeout=120):
+                if key == env_dual["GEMINI_API_KEY_S2"] and model in ("gemini-helium", "gemini-4-hydrogen"):
+                    raise urllib.error.HTTPError("https://api", 403, "Forbidden", {}, io.BytesIO(b'{"error":{"status":"PERMISSION_DENIED"}}'))
+                return '{"trai":"đỏ","phai":"đen"}'
+
+            with patch.object(rh, "_call_gemini", side_effect=fake_dual), \
+                 patch.object(llm.random, "sample", return_value=["đỏ", "đen"]):
+                pr = rh.probe_health(live_probe=True, need_vision=True, probe_all_slots=True)
+            self.assertTrue(pr["available"])
+            self.assertTrue(pr["server_readiness"]["s1"]["available"])
+            self.assertTrue(pr["server_readiness"]["s2"]["available"])
+            self.assertEqual(pr["key_states"]["gemini#k1"]["state"], "available")
+            self.assertEqual(pr["key_states"]["gemini#s2"]["state"], "available")
+            self.assertEqual(pr["model_states"]["gemini:gemini-3.8-flash#s2"]["state"], "available")
+
+        # Case E: _call_gemini sends thinkingConfig LOW (probe) / MEDIUM + 32768 maxOutputTokens (production JSON), no temperature
+        captured = []
+
+        def fake_http(url, body, headers, timeout):
+            captured.append((url, body, timeout))
+            return {"candidates": [{"content": {"parts": [{"text": '{"ok":1}'}]}, "finishReason": "STOP"}]}
+
+        r_cfg = Recovery().router()
+        with patch.object(llm, "_http_json", side_effect=fake_http):
+            r_cfg._call_gemini("k", "gemini-helium", "sys", "p", [], want_json=True, timeout=30)
+            r_cfg._call_gemini("k", "gemini-helium", "sys", "p", [], want_json=True, timeout=180)
+        gc_probe = captured[0][1]["generationConfig"]
+        gc_prod = captured[1][1]["generationConfig"]
+        self.assertEqual(gc_probe["thinkingConfig"], {"thinkingLevel": "LOW"})
+        self.assertEqual(gc_prod["thinkingConfig"], {"thinkingLevel": "MEDIUM"})
+        self.assertEqual(gc_prod["maxOutputTokens"], 32768)
+        self.assertNotIn("temperature", gc_probe)
+        self.assertNotIn("temperature", gc_prod)
+
+        # Case F: HTTP 429 with Free Tier 'limit: 0' classifies as quota_rpd_429 and steps down to next Gemini tier!
+        r_lim0 = Recovery().router()
+        r_lim0._sleep = lambda _s: None
+        seen_f = []
+
+        def fake_lim0(key, model, system, prompt, imgs, wj, timeout=120):
+            seen_f.append(model)
+            if model == "gemini-helium":
+                body = b'{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"Quota exceeded for metric: generate_content_free_tier_requests, limit: 0"}}'
+                raise urllib.error.HTTPError("https://api", 429, "Too Many Requests", {}, io.BytesIO(body))
+            return '{"ok":true}'
+
+        with patch.object(r_lim0, "_call_gemini", side_effect=fake_lim0):
+            res_f, prov_f = r_lim0.generate_json("test", high_iq=True)
+            self.assertEqual(res_f, {"ok": True})
+            self.assertEqual(prov_f, "gemini:gemini-4-hydrogen#k1")
+            self.assertEqual(seen_f, ["gemini-helium", "gemini-4-hydrogen"])
+
+    def test_checked_vision_and_qa_cache_preserve_legacy_checkpoints_and_record_actual_model(self):
+        """Legacy gemini-3.5-flash-lite checkpoints remain valid cache hits; new checks record actual Gemini model used."""
+        import hashlib
+        import scene_editor as se
+
+        router = Recovery().router()
+        with tempfile.TemporaryDirectory() as td:
+            work = Path(td)
+            video = work / "ep01_final.mp4"
+            video.write_bytes(b"verified-legacy-episode")
+            digest = hashlib.sha256(video.read_bytes()).hexdigest()
+            legacy_vis = {
+                "status": "passed",
+                "passed": True,
+                "issues": [],
+                "video_sha256": digest,
+                "model": "gemini-3.5-flash-lite",
+            }
+            (work / "qa_report.json").write_text(json.dumps({
+                "passed": True,
+                "visual_state": "passed",
+                "audio_state": "passed",
+                "edit_version": se.EDIT_VERSION,
+                "video_sha256": digest,
+                "vision": legacy_vis,
+                "narration": {"passed": True},
+                "audio": {"passed": True},
+                "visual": {"passed": True},
+            }), encoding="utf-8")
+
+            with patch.object(agent, "build_qa_grids") as bqg, \
+                 patch.object(router, "generate_json") as gen:
+                got = agent._checked_vision(router, video, work, work, 1, cached=True)
+                self.assertEqual(got, legacy_vis)
+                bqg.assert_not_called()
+                gen.assert_not_called()
+                qa_hit = agent._load_verified_cached_qa(work, got, se.EDIT_VERSION)
+                self.assertIsNotNone(qa_hit)
+
+            # Fresh check records exact Gemini model returned by router (e.g. gemini-3.8-flash or gemini-helium)
+            with patch.object(agent, "build_qa_grids", return_value=[video]), \
+                 patch.object(router, "generate_json", return_value=({"passed": True, "issues": []}, "gemini:gemini-3.8-flash#s2")):
+                fresh = agent._checked_vision(router, video, work, work, 1, cached=False)
+                self.assertEqual(fresh["model"], "gemini-3.8-flash")
+            with patch.object(agent, "build_qa_grids", return_value=[video]), \
+                 patch.object(router, "generate_json", return_value=({"passed": True, "issues": []}, "gemini:gemini-helium#k1")):
+                fresh_h = agent._checked_vision(router, video, work, work, 1, cached=False)
+                self.assertEqual(fresh_h["model"], "gemini-helium")
+
+    def test_resumed_draft_empty_tail_clip_runs_voice_rewrite_and_two_run_escape_hatch(self):
+        """Repro live Máy 2 run 52516036500: empty-clip tail beat + matching repair_hashes MUST NOT skip _rewrite_voice!"""
+        import recap_agent as ra
+        import self_heal
+
+        # Also verify self_heal classifies this exact Step 3 error message as retryable storyboard_short (not unknown)
+        cls = self_heal.classify_error("Lời kể cần viết lại theo cảnh ở đoạn [1, 3, 24]. Đã giữ bản nháp, chưa duyệt giọng.")
+        self.assertEqual(cls["code"], "storyboard_short")
+        self.assertTrue(cls["retryable"])
+
+        def _make_clean_beats(n=24):
+            step = (1320.0 - 100.0) / float(n)
+            return [
+                {
+                    "id": i + 1,
+                    "text": " ".join(f"cau{i}_{j}" for j in range(52)) + ".",
+                    "clips": [{"start": round(100.0 + i * step, 2), "end": round(100.0 + (i + 1) * step, 2)}],
+                }
+                for i in range(n)
+            ]
+
+        # Part 1: Resumed draft has voice flags on beats [1, 3, 24] AND a 25th tail beat inside ED blackout (clips=[] after sanitize).
+        # Previously all(b.get("clips")) was False -> 0 LLM calls -> failed in 2 seconds!
+        with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as stack:
+            folder = Path(tmp)
+            beats = _make_clean_beats(24)
+            beats[0]["text"] = "Các nhân vật đứng giữa sảnh lớn nhìn thanh kiếm phát sáng rồi tiến lên đối mặt kẻ thù."
+            beats[2]["text"] = "Bộ phim khắc họa khoảnh khắc nhân vật rút kiếm lao thẳng về phía kẻ thù trong rừng."
+            beats[23]["text"] = "Các nhân vật cùng nhau rút lui khỏi pháo đài trước khi cánh cổng sập xuống phía sau."
+            # Tail beat 25 sits completely inside the ED blackout (1320..1400) with 0s left after beat 24 -> clips become []!
+            beats.append({
+                "id": 25,
+                "text": "Đoạn dư cuối tập bị cắt hết hình nguồn sau khi loại khung kết.",
+                "clips": [{"start": 1330.0, "end": 1390.0}],
+            })
+            (folder / "storyboard_draft.json").write_text(json.dumps({"beats": beats}), encoding="utf-8")
+
+            for key, value in [
+                ("probe_duration", 1400.0),
+                ("extract_or_transcribe", []),
+                ("detect_op_ed_blackouts", [(0.0, 90.0), (1320.0, 1400.0)]),
+            ]:
+                stack.enter_context(patch.object(ra, key, return_value=value))
+            stack.enter_context(patch("local_vision.build_compact_sheets", return_value={"sheet_paths": ["sheet.jpg"]}))
+
+            model = unittest.mock.Mock()
+            fixed_map = {
+                1: " ".join(f"mo{j}" for j in range(52)) + ".",
+                3: " ".join(f"ba{j}" for j in range(52)) + ".",
+                24: " ".join(f"cuoi{j}" for j in range(52)) + ".",
+            }
+
+            def fake_gen(prompt, **kwargs):
+                return {"edits": [{"id": k, "text": v} for k, v in fixed_map.items()]}, "gemini:gemini-helium#s2"
+
+            model.generate_json.side_effect = fake_gen
+            res = ra.generate_episode_storyboard(model, "Test", 8, folder / "ep08.mkv", folder)
+            self.assertGreaterEqual(model.generate_json.call_count, 1, "MUST call _rewrite_voice, never 0-call 2s fail!")
+            self.assertEqual(len(res["beats"]), 24)
+            self.assertEqual(ra._voice_flags(res), {})
+
+        # Part 2: 2-run escape hatch when a resumed draft already has voice_stuck_runs=1 and targeted rewrites keep failing
+        with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as stack:
+            folder = Path(tmp)
+            stuck_beats = _make_clean_beats(24)
+            bad_line = "Bộ phim khắc họa hành trình phiêu lưu của các nhân vật trong rừng sâu."
+            stuck_beats[2]["text"] = bad_line
+            (folder / "storyboard_draft.json").write_text(
+                json.dumps({"beats": stuck_beats, "_draft_meta": {"voice_stuck_runs": 1}}),
+                encoding="utf-8",
+            )
+            for key, value in [
+                ("probe_duration", 1400.0),
+                ("extract_or_transcribe", []),
+                ("detect_op_ed_blackouts", [(0.0, 90.0), (1320.0, 1400.0)]),
+            ]:
+                stack.enter_context(patch.object(ra, key, return_value=value))
+            stack.enter_context(patch("local_vision.build_compact_sheets", return_value={"sheet_paths": ["sheet.jpg"]}))
+
+            fresh_clean = _make_clean_beats(24)
+            model2 = unittest.mock.Mock()
+
+            def fake_stuck_then_fresh(prompt, **kwargs):
+                if "Sửa CHỈ" in prompt or "forbidden_exact" in prompt or "viết lại" in prompt.lower():
+                    return {"edits": [{"id": 3, "text": bad_line}]}, "gemini:gemini-helium#s2"
+                return {"beats": fresh_clean}, "gemini:gemini-helium#s2"
+
+            model2.generate_json.side_effect = fake_stuck_then_fresh
+            res2 = ra.generate_episode_storyboard(model2, "Test", 8, folder / "ep08.mkv", folder)
+            self.assertEqual(ra._voice_flags(res2), {})
+            self.assertEqual(res2["beats"][2]["text"], fresh_clean[2]["text"])
+
 
 

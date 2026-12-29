@@ -254,7 +254,7 @@ def classify_error(raw_err: str, *, status_data: dict[str, Any] | None = None) -
         "trùng lời", "kịch bản lời kể chưa đạt", "kịch bản lời kể sai định dạng",
         "sai định dạng/id", "kịch bản còn đoạn rỗng", "đoạn rỗng sau tách cảnh",
         "đoạn sai giọng kể", "quá ít đoạn", "cần sửa kịch bản",
-        "chưa xác minh được phản hồi ai",
+        "lời kể cần viết lại", "chưa xác minh được phản hồi ai",
     )) or (st_step == 3 and "đoạn trùng" in low_clean):
         return {
             "code": "storyboard_short",

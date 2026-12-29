@@ -21,7 +21,7 @@ import threading
 from pathlib import Path
 
 from anime_finder import auto_download_episodes, download_web_url, find_nyaa, search_anime, trending_anime
-from llm_router import FreeLLMRouter, LLMUnavailableError, PRODUCTION_MODEL
+from llm_router import ALLOWED_PRODUCTION_MODELS, FreeLLMRouter, LLMUnavailableError, PRODUCTION_MODEL
 from pronunciation import (
     build_series_pronunciation_lexicon,
     load_series_lexicon,
@@ -157,7 +157,7 @@ def _checked_vision(router, video, work, grids_dir, episode, *, cached=False):
     if cached and not pending_rx:
         try:
             prior = json.loads((work / "qa_report.json").read_text(encoding="utf-8"))["vision"]
-            if (prior.get("video_sha256") == digest and prior.get("model") == PRODUCTION_MODEL
+            if (prior.get("video_sha256") == digest and prior.get("model") in ALLOWED_PRODUCTION_MODELS
                     and prior.get("status") == "passed" and prior.get("passed") is True
                     and prior.get("issues") == []):
                 return prior
@@ -247,7 +247,13 @@ def _checked_vision(router, video, work, grids_dir, episode, *, cached=False):
             )
             err.issues = unverified_issues
             raise err
-    return {**verdict, "video_sha256": digest, "model": PRODUCTION_MODEL}
+    prov_str = str(verdict.get("provider") or "").strip()
+    actual_model = PRODUCTION_MODEL
+    if prov_str.startswith("gemini:") and "#" in prov_str:
+        cand_m = prov_str.split(":", 1)[1].split("#", 1)[0].strip()
+        if cand_m in ALLOWED_PRODUCTION_MODELS:
+            actual_model = cand_m
+    return {**verdict, "video_sha256": digest, "model": actual_model}
 
 
 def _load_verified_cached_qa(
@@ -279,7 +285,7 @@ def _load_verified_cached_qa(
     saved_sha = str(saved.get("video_sha256") or saved_vis.get("video_sha256") or "").strip()
     if saved_sha != cur_sha:
         return None
-    if saved_vis.get("model") != PRODUCTION_MODEL:
+    if saved_vis.get("model") not in ALLOWED_PRODUCTION_MODELS:
         return None
     if saved.get("edit_version") not in (None, edit_version):
         return None
