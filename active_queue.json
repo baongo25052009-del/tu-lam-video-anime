@@ -1,37 +1,9 @@
 {
   "schema_version": 2,
-  "version": 1404,
+  "version": 1405,
   "next_fencing_token": 138,
-  "updated_at": "12:51:47 29/12/2026",
-  "leases": [
-    {
-      "lease_id": "s1:52454275856:137",
-      "series_key": "anilist:204011",
-      "anilist_id": 204011,
-      "anime": "PSYREN",
-      "aliases": [
-        "PSYREN",
-        "PSYЯEN",
-        "PSYREN -サイレン-",
-        "САЙРЕН"
-      ],
-      "alias_keys": [
-        "psyren::s1p1",
-        "psy_en::s1p1",
-        "untitled::s1p1"
-      ],
-      "ep_start": 1,
-      "ep_end": 10,
-      "owner_run_id": "52454275856",
-      "server_id": "s1",
-      "source_mode": "search",
-      "fencing_token": 137,
-      "acquired_at": 1798521099.46,
-      "heartbeat_at": 1798523507.356,
-      "expires_at": 1798526207.356,
-      "updated_at": "12:51:47 29/12/2026"
-    }
-  ],
+  "updated_at": "12:56:18 29/12/2026",
+  "leases": [],
   "alias_registry": {
     "re_zero_starting_life_in_another_world::s4p1": "anilist:189046",
     "re_zero_kara_hajimeru_isekai_seikatsu::s4p1": "anilist:189046",
