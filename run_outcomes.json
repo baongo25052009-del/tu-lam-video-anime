@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updated_at": "11:51 29/12/2026",
+  "updated_at": "12:31 29/12/2026",
   "runs": {
+    "52454282250:1": {
+      "run_id": "52454282250",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Chitose Is in the Ramune Bottle",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 12:31:03 29/12/2026",
+      "done_eps": [
+        9
+      ],
+      "total_eps": 5,
+      "updated_at_vn": "12:31 29/12/2026",
+      "updated_ts": 1798522270.8,
+      "checkpoint_verified": false
+    },
     "52434967933:1": {
       "run_id": "52434967933",
       "run_attempt": "1",
@@ -1680,29 +1696,6 @@
       "total_eps": 12,
       "updated_at_vn": "18:54 25/12/2026",
       "updated_ts": 1798199648.4,
-      "checkpoint_verified": true,
-      "artifact_verified": false
-    },
-    "51769142315:1": {
-      "run_id": "51769142315",
-      "run_attempt": "1",
-      "server_id": "s1",
-      "anime": "GNOSIA",
-      "publish_mode": "private",
-      "outcome": "error",
-      "summary": "Đã dừng ở bước Tự kiểm tra lại video vì bộ phim này đang có máy khác giữ chỗ xử lý (chống trùng lặp).",
-      "done_eps": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7
-      ],
-      "total_eps": 21,
-      "updated_at_vn": "18:33 25/12/2026",
-      "updated_ts": 1798198416.0,
       "checkpoint_verified": true,
       "artifact_verified": false
     }
