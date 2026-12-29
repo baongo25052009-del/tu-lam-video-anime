@@ -521,16 +521,31 @@ def pace_sequence(sb):
         lo_bound = float(orig_last[i - 1]["start"])
         if len(beats[i - 1]["clips"]) > 1:
             lo_bound = max(lo_bound, float(beats[i - 1]["clips"][-2]["end"]))
+        else:
+            for prev_j in range(i - 2, -1, -1):
+                if not beats[prev_j].get("flashback") and beats[prev_j].get("clips"):
+                    prev_c = beats[prev_j]["clips"][-1]
+                    if prev_c.get("source", default_src) == pc.get("source", default_src):
+                        lo_bound = max(lo_bound, float(prev_c["end"]))
+                    break
         hi_bound = float(orig_first[i]["end"])
         if len(beats[i]["clips"]) > 1:
             hi_bound = min(hi_bound, float(beats[i]["clips"][1]["start"]))
+        else:
+            for next_j in range(i + 1, len(beats)):
+                if not beats[next_j].get("flashback") and beats[next_j].get("clips"):
+                    next_c = beats[next_j]["clips"][0]
+                    if next_c.get("source", default_src) == cc.get("source", default_src):
+                        hi_bound = min(hi_bound, float(next_c["start"]))
+                    break
         w_lo = max(lo_bound, fp - take_p, fc - take_p - take_c)
         w_hi = min(hi_bound - take_p - take_c, fp, fc - take_p)
         if take_p + take_c <= (hi_bound - lo_bound) + 1e-6 and w_lo <= w_hi + 1e-6:
-            ws = (w_lo + w_hi) / 2.0
+            ws = max(lo_bound, min(hi_bound - take_p - take_c, (w_lo + w_hi) / 2.0))
             seam_pt = ws + take_p
-            pc["start"], pc["end"] = round(ws, 4), round(seam_pt, 4)
-            cc["start"], cc["end"] = round(seam_pt, 4), round(seam_pt + take_c, 4)
+            if ws >= lo_bound - 1e-6 and seam_pt + take_c <= hi_bound + 1e-6:
+                pc["start"], pc["end"] = round(ws, 4), round(seam_pt, 4)
+                cc["start"], cc["end"] = round(seam_pt, 4), round(seam_pt + take_c, 4)
     sb["pace_version"] = PACE_VERSION
 
 
@@ -652,13 +667,19 @@ def nearby_clips(sb, index, seconds=7):
         after = (b for b in beats[index+1:] if not b.get("flashback") and b["clips"])
         prev, following = next(before, None), next(after, None)
         if prev:
-            lo = (prev["clips"][-1]["end"] + ranges[0][0]) / 2
+            prev_end = max(float(c["end"]) for c in prev["clips"])
+            lo = max(prev_end, (prev_end + ranges[0][0]) / 2.0)
         if following:
-            hi = (following["clips"][0]["start"] + ranges[-1][1]) / 2
+            next_start = min(float(c["start"]) for c in following["clips"])
+            hi = min(next_start, (next_start + ranges[-1][1]) / 2.0)
+        if hi < lo:
+            lo, hi = ranges[0][0], ranges[-1][1]
     enlarged = []
     for i, (a,b) in enumerate(ranges):
         left = max(lo, a-seconds, (ranges[i-1][1]+a)/2 if i else lo)
         right = min(hi, b+seconds, (b+ranges[i+1][0])/2 if i+1 < len(ranges) else hi)
+        if right < left:
+            left, right = a, b
         for x,y in sb.get("blackouts", []):
             if y <= a:
                 left = max(left,y)
@@ -1269,15 +1290,38 @@ def _merge_spans(clips, blackouts=None):
     return out
 
 
-def _available_event_spans(sb, n: int, beat: dict, min_lo: float = 0.0) -> list[tuple[float, float]]:
+def _clamp_windows_floor(
+    windows: list[tuple[float, float]],
+    min_lo: float = 0.0,
+    max_hi: float = 0.0,
+    *,
+    min_span: float = 0.30,
+) -> list[tuple[float, float]]:
+    lo_f = max(0.0, float(min_lo or 0.0))
+    hi_f = float(max_hi or 0.0)
+    out: list[tuple[float, float]] = []
+    for a, b in (windows or []):
+        a2 = max(lo_f, float(a))
+        b2 = min(float(b), hi_f) if hi_f > 0.0 else float(b)
+        if b2 - a2 >= min_span:
+            out.append((round(a2, 3), round(b2, 3)))
+    return out
+
+
+def _available_event_spans(
+    sb, n: int, beat: dict, min_lo: float = 0.0, max_hi: float = 0.0,
+) -> list[tuple[float, float]]:
     """Compute all clean, unused, non-blackout footage inside beat n's event boundary."""
     blackouts = sb.get("blackouts", []) if sb else []
     is_fb = bool(beat.get("flashback"))
     floor_lo = 0.0 if is_fb else max(0.0, float(min_lo))
+    ceil_hi = 0.0 if is_fb else max(0.0, float(max_hi))
     if sb is not None and 1 <= n <= len(sb.get("beats") or []):
         beats = sb.get("beats") or []
         src_dur = float(sb.get("source_duration") or 0.0)
         hi_cap = src_dur if sb.get("safe_end_clamped") else max(src_dur - 1.0, 0.0)
+        if ceil_hi > 0.0:
+            hi_cap = min(hi_cap, ceil_hi) if hi_cap > 0.0 else ceil_hi
         lo, hi = floor_lo, max(hi_cap, 0.0)
         if not is_fb:
             prev = next((b for b in reversed(beats[:n - 1]) if not b.get("flashback") and b.get("clips")), None)
@@ -1301,6 +1345,8 @@ def _available_event_spans(sb, n: int, beat: dict, min_lo: float = 0.0) -> list[
             if spans:
                 return spans
     src_cap = float((sb or {}).get("source_duration") or 0.0)
+    if ceil_hi > 0.0:
+        src_cap = min(src_cap, ceil_hi) if src_cap > 0.0 else ceil_hi
     clamped = []
     for c in (beat.get("clips") or []):
         lo_c = max(floor_lo, float(c["start"]))
@@ -1310,7 +1356,9 @@ def _available_event_spans(sb, n: int, beat: dict, min_lo: float = 0.0) -> list[
     return _merge_spans(clamped, blackouts)
 
 
-def _rescue_nearby(sb, entry, timed, min_lo: float = 0.0, *, safe_end_sec: float = 0.0):
+def _rescue_nearby(
+    sb, entry, timed, min_lo: float = 0.0, *, max_hi: float = 0.0, safe_end_sec: float = 0.0,
+):
     """Last-resort recovery for a beat whose own clips are slightly shorter than its TTS voiceover.
     Expands ONLY into unused non-blackout footage between neighboring beats (never crosses neighbors).
     """
@@ -1320,6 +1368,8 @@ def _rescue_nearby(sb, entry, timed, min_lo: float = 0.0, *, safe_end_sec: float
     is_fb = bool(beat.get("flashback"))
     floor_lo = 0.0 if is_fb else max(0.0, float(min_lo))
     cap = float(safe_end_sec or 0.0)
+    ceil_hi = 0.0 if is_fb else max(0.0, float(max_hi))
+    eff_cap = min(cap, ceil_hi) if (cap > 0.0 and ceil_hi > 0.0) else (ceil_hi or cap)
     # Tier 1: nearby_clips expansion (respects midpoints to prev/next beats and blackouts)
     if sb is not None and 1 <= n <= len(sb.get("beats") or []):
         for pad_s in (14, 28):
@@ -1328,49 +1378,58 @@ def _rescue_nearby(sb, entry, timed, min_lo: float = 0.0, *, safe_end_sec: float
                 clamped = []
                 for c in expanded:
                     lo_c = max(floor_lo, float(c["start"]))
-                    hi_c = min(float(c["end"]), cap) if cap > 0.0 else float(c["end"])
+                    hi_c = min(float(c["end"]), eff_cap) if eff_cap > 0.0 else float(c["end"])
                     if hi_c > lo_c + 0.25:
                         clamped.append({"start": lo_c, "end": hi_c})
                 spans = _merge_spans(clamped, blackouts)
-                if cap > 0.0:
-                    spans = _clamp_windows_to_bounds(spans, cap)
+                if eff_cap > 0.0:
+                    spans = _clamp_windows_to_bounds(spans, eff_cap)
                 if spans:
                     b_copy = {**beat, "clips": [{"start": a, "end": b} for a, b in spans]}
                     return _fit_phrases(b_copy, phrases, rows, spans, timed, context=True)
             except ValueError:
                 pass
         # Tier 2: full unused gap between previous beat end and next beat start (still zero-repeat!)
-        spans = _available_event_spans(sb, n, beat, min_lo=floor_lo)
-        if cap > 0.0:
-            spans = _clamp_windows_to_bounds(spans, cap)
+        spans = _available_event_spans(sb, n, beat, min_lo=floor_lo, max_hi=ceil_hi)
+        if eff_cap > 0.0:
+            spans = _clamp_windows_to_bounds(spans, eff_cap)
         if spans:
             b_copy = {**beat, "clips": [{"start": a, "end": b} for a, b in spans]}
             return _fit_phrases(b_copy, phrases, rows, spans, timed, context=True)
     raise ValueError(f"Đoạn {n} không đủ hình liền kề ngoài OP/ED để bù thời lượng lời.")
 
 
-def _review_only(entry, timed, *, safe_end_sec: float = 0.0):
+def _review_only(entry, timed, *, min_lo: float = 0.0, max_hi: float = 0.0, safe_end_sec: float = 0.0):
     """Retain the approved beat when cut detection removed too much footage."""
     n, beat, phrases, _ = entry
+    is_fb = bool(beat.get("flashback"))
+    floor_lo = 0.0 if is_fb else max(0.0, float(min_lo))
     cap = float(safe_end_sec or 0.0)
+    ceil_hi = 0.0 if is_fb else max(0.0, float(max_hi))
+    eff_cap = min(cap, ceil_hi) if (cap > 0.0 and ceil_hi > 0.0) else (ceil_hi or cap)
     # A whole camera take can contain several cuts. Do not cross the validated
     # storyboard boundaries or insert material from the next beat, blackout, or past video EOF.
     spans = []
     for c in sorted(beat["clips"], key=lambda c: c["start"]):
-        lo = max(float(c["start"]), spans[-1][1] if spans else 0)
-        hi = min(float(c["end"]), cap) if cap > 0.0 else float(c["end"])
+        lo = max(floor_lo, float(c["start"]), spans[-1][1] if spans else 0.0)
+        hi = min(float(c["end"]), eff_cap) if eff_cap > 0.0 else float(c["end"])
         if hi-lo > .25:
             spans.append((round(lo, 3), round(hi, 3)))
-    if cap > 0.0:
-        spans = _clamp_windows_to_bounds(spans, cap)
+    if eff_cap > 0.0:
+        spans = _clamp_windows_to_bounds(spans, eff_cap)
     b_copy = {**beat, "clips": [{"start": a, "end": b} for a, b in spans]}
     rows = [dict(id=k, shots=[], visible="", role="setting") for k in _keys(entry)]
     return _fit_phrases(b_copy, phrases, rows, spans, timed, context=True)
 
 
-def _source_rows(sb, index, cuts, timed):
+def _source_rows(sb, index, cuts, timed, *, min_lo: float = 0.0, max_hi: float = 0.0):
     beat = sb["beats"][index]
+    is_fb = bool(beat.get("flashback"))
+    floor_lo = 0.0 if is_fb else max(0.0, float(min_lo))
+    ceil_hi = 0.0 if is_fb else max(0.0, float(max_hi))
     windows = candidate_windows(beat["clips"], cuts, max_rows=20)
+    if floor_lo > 0.0 or ceil_hi > 0.0:
+        windows = _clamp_windows_floor(windows, floor_lo, ceil_hi)
     required = sum(timed[f"{index+1}.{i}"]["audio_dur"]+.10
                    for i,_ in enumerate(narration_phrases(beat["text"]),1))
     if sum(b-a for a,b in windows) < required * .80:
@@ -1380,16 +1439,27 @@ def _source_rows(sb, index, cuts, timed):
         for (a,b), wide in zip(sorted((c["start"],c["end"]) for c in beat["clips"]),
                               nearby_clips(sb,index)):
             if wide["start"] < a:
-                extra.append({"start":wide["start"],"end":a})
+                ea = max(floor_lo, wide["start"])
+                eb = min(a, ceil_hi) if ceil_hi > 0.0 else a
+                if eb - ea >= 0.35:
+                    extra.append({"start": ea, "end": eb})
             if wide["end"] > b:
-                extra.append({"start":b,"end":wide["end"]})
-        windows = sorted(windows + candidate_windows(extra, cuts, max_rows=6))
+                ea = max(floor_lo, b)
+                eb = min(wide["end"], ceil_hi) if ceil_hi > 0.0 else wide["end"]
+                if eb - ea >= 0.35:
+                    extra.append({"start": ea, "end": eb})
+        extra_wins = candidate_windows(extra, cuts, max_rows=6)
+        if floor_lo > 0.0 or ceil_hi > 0.0:
+            extra_wins = _clamp_windows_floor(extra_wins, floor_lo, ceil_hi)
+        windows = sorted(windows + extra_wins)
     return windows
 
 
-def _expanded_event_windows(sb, n: int, beat: dict, cuts: list[float], min_lo: float = 0.0) -> list[tuple[float, float]]:
+def _expanded_event_windows(
+    sb, n: int, beat: dict, cuts: list[float], min_lo: float = 0.0, max_hi: float = 0.0,
+) -> list[tuple[float, float]]:
     """Build clean camera-cut windows across unused non-blackout footage in beat n's same-event boundary."""
-    spans = _available_event_spans(sb, n, beat, min_lo=min_lo)
+    spans = _available_event_spans(sb, n, beat, min_lo=min_lo, max_hi=max_hi)
     if not spans:
         return []
     clips = [{"start": a, "end": b} for a, b in spans]
@@ -1475,14 +1545,14 @@ class _SceneProgress:
         return True
 
     @staticmethod
-    def _chosen_fits_timed(chosen, entry, timed, *, safe_end_sec: float = 0.0):
+    def _chosen_fits_timed(chosen, entry, timed, *, safe_end_sec: float = 0.0, min_lo: float = 0.0):
         """Strictly verify saved verified_insert/expanded_vision clips still cover current TTS durations and video bounds."""
         keys = _keys(entry)
         if not isinstance(chosen, list) or len(chosen) != len(keys):
             return False
         cap = float(safe_end_sec or 0.0)
-        used_end = -1.0
         is_fb = bool(entry[1].get("flashback"))
+        used_end = -1.0 if is_fb else max(-1.0, float(min_lo or 0.0))
         for row, k in zip(chosen, keys):
             if not isinstance(row, dict) or row.get("phrase_id") != k or k not in timed:
                 return False
@@ -1508,24 +1578,26 @@ class _SceneProgress:
                         return False
                     if not (a - 1e-3 <= f_val <= b + 1e-3):
                         return False
-                used_end = b
+                if not is_fb:
+                    used_end = b
                 total += b - a
             dur = float(timed[k]["audio_dur"]) + 0.10
             if total < dur * 0.74 - 0.005:
                 return False
         return True
 
-    def restore(self, entry, timed, *, safe_end_sec: float = 0.0):
+    def restore(self, entry, timed, *, safe_end_sec: float = 0.0, min_lo: float = 0.0):
         k_hash = self.key(entry, timed)
         item = self.rows.get(k_hash)
         if item is None or not self._durs_within_jitter(self.durs.get(k_hash), entry, timed):
             return None
         cap = float(safe_end_sec or 0.0)
+        floor_lo = 0.0 if entry[1].get("flashback") else max(0.0, float(min_lo or 0.0))
         if isinstance(item, list):
             try:
                 decoded = decode_edit({"edits": item}, [entry], timed)
-                if cap > 0.0 or any("focus" in c for r in decoded for c in (r.get("clips") or [])):
-                    if not self._chosen_fits_timed(decoded, entry, timed, safe_end_sec=cap):
+                if cap > 0.0 or floor_lo > 0.0 or any("focus" in c for r in decoded for c in (r.get("clips") or [])):
+                    if not self._chosen_fits_timed(decoded, entry, timed, safe_end_sec=cap, min_lo=floor_lo):
                         return None
                 return decoded
             except (ValueError, TypeError, KeyError, IndexError, AttributeError, OverflowError):
@@ -1533,7 +1605,7 @@ class _SceneProgress:
         if isinstance(item, dict) and item.get("kind") == "chosen":
             if item.get("windows") == self._win_sig(entry[3]):
                 chosen = item.get("chosen")
-                if self._chosen_fits_timed(chosen, entry, timed, safe_end_sec=cap):
+                if self._chosen_fits_timed(chosen, entry, timed, safe_end_sec=cap, min_lo=floor_lo):
                     return [dict(r) for r in chosen]
         return None
 
@@ -1566,28 +1638,160 @@ class _SceneProgress:
         self._flush()
 
 
+def _trim_beat_rows_to_floor(
+    beat_rows: list[dict[str, Any]],
+    floor_lo: float,
+    timed: dict[str, Any] | None = None,
+    *,
+    min_clip_span: float = 0.25,
+) -> list[dict[str, Any]] | None:
+    """Safely trim leading source-time overlap (< floor_lo) from a non-flashback beat's rows.
+
+    Returns deep-copied trimmed rows ONLY when every key_shot, reaction_shot, and visual_cue
+    focus stays inside its trimmed clip AND every phrase keeps >= 0.74x spoken coverage.
+    Otherwise returns None so callers re-select clean footage starting >= floor_lo.
+    """
+    if not beat_rows:
+        return None
+    out_rows: list[dict[str, Any]] = []
+    cur_lo = max(0.0, float(floor_lo or 0.0))
+    for row in beat_rows:
+        r_copy = dict(row)
+        if r_copy.get("flashback"):
+            r_copy["clips"] = [dict(c) for c in (r_copy.get("clips") or [])]
+            out_rows.append(r_copy)
+            continue
+        new_clips: list[dict[str, Any]] = []
+        for c in (r_copy.get("clips") or []):
+            a, b = float(c["start"]), float(c["end"])
+            is_marked = bool(c.get("key_shot") or c.get("reaction_shot") or c.get("milestone") == "visual_cue")
+            if b <= cur_lo + min_clip_span:
+                if is_marked:
+                    return None
+                continue
+            c2 = dict(c)
+            if a < cur_lo - 0.001:
+                if is_marked and c2.get("focus") is not None and float(c2["focus"]) < cur_lo - 0.05:
+                    return None
+                a = round(cur_lo, 3)
+                if b - a < min_clip_span:
+                    if is_marked:
+                        return None
+                    continue
+                c2["start"] = a
+                if "focus" in c2 and c2["focus"] is not None:
+                    c2["focus"] = round(max(a, min(b, float(c2["focus"]))), 3)
+            new_clips.append(c2)
+            cur_lo = max(cur_lo, b)
+        if not new_clips:
+            return None
+        pid = str(r_copy.get("phrase_id") or "")
+        if isinstance(timed, dict) and pid in timed:
+            req_dur = float(timed[pid]["audio_dur"]) + 0.10
+            avail = sum(float(c["end"]) - float(c["start"]) for c in new_clips)
+            if avail < req_dur * 0.74 - 0.005:
+                return None
+        r_copy["clips"] = new_clips
+        out_rows.append(r_copy)
+    return out_rows
+
+
+def _has_non_fb_overlap(rows: list[dict[str, Any]], *, min_lo: float = 0.0) -> bool:
+    """Return True if any non-flashback clip starts before min_lo or a preceding non-flashback clip's end."""
+    cur_end = max(0.0, float(min_lo or 0.0))
+    for row in (rows or []):
+        if not isinstance(row, dict) or row.get("flashback"):
+            continue
+        for c in (row.get("clips") or []):
+            a, b = float(c["start"]), float(c["end"])
+            if a < cur_end - 0.001:
+                return True
+            cur_end = max(cur_end, b)
+    return False
+
+
+def _enforce_non_overlapping_beats(
+    rows: list[dict[str, Any]],
+    timed: dict[str, Any] | None = None,
+    *,
+    min_lo: float = 0.0,
+    source: Any = None,
+    ep_num: int = 0,
+    bounds: dict[str, Any] | None = None,
+    strict_raise: bool = False,
+) -> list[dict[str, Any]]:
+    """Enforce strict zero-repeat chronology across non-flashback rows (<= 1ms tolerance matching _matched_shots).
+
+    Safely trims leading margin overlaps when all markers and >= 0.74x spoken durations remain intact.
+    When trimming would lose a marker or drop below spoken duration, raises a targeted recoverable
+    FrameExtractError(insufficient_duration=True, is_eof=False) inside match_storyboard's recovery loop
+    (or ValueError when strict_raise=True at final return).
+    """
+    out: list[dict[str, Any]] = []
+    cur_end = max(0.0, float(min_lo or 0.0))
+    for row in (rows or []):
+        if not isinstance(row, dict) or row.get("flashback"):
+            out.append(row)
+            continue
+        clips = row.get("clips") or []
+        if not clips:
+            out.append(row)
+            continue
+        first_a = min(float(c["start"]) for c in clips)
+        if first_a < cur_end - 0.001:
+            trimmed = _trim_beat_rows_to_floor([row], cur_end, timed)
+            if trimmed is not None:
+                row = trimmed[0]
+            else:
+                pid = str(row.get("phrase_id") or "")
+                if strict_raise or source is None:
+                    raise ValueError(
+                        f"Cụm {pid or '?'} dùng lại khung hình nguồn ({first_a:.3f}s < {cur_end:.3f}s)."
+                    )
+                safe_end = float((bounds or {}).get("safe_end_sec") or 0.0)
+                err = _bounds_eof_error(
+                    source, pid, list(clips), safe_end, ep_num=ep_num, bounds=bounds,
+                    detail=(
+                        f"cụm {pid} chồng khung hình nguồn với cụm trước ({first_a:.2f}s < {cur_end:.2f}s), "
+                        f"cần chọn lại cảnh sạch không trùng"
+                    ),
+                )
+                err.is_eof = False
+                err.failed_phrase_id = pid
+                err.insufficient_duration = True
+                raise err
+        out.append(row)
+        cur_end = max(cur_end, max(float(c["end"]) for c in (row.get("clips") or [])))
+    return out
+
+
 def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *, sb=None, min_lo: float = 0.0, resynth_beat=None, cuts=None, memo=None, ep_num: int = 0, bounds: dict | None = None):
     """Commit good beats once. Ask for missing IDs only, keeping the same row numbers."""
     rows, finished, problems, sheets = {}, {}, {}, {}
     provider = "storyboard"
     safe_end = float((bounds or {}).get("safe_end_sec") or 0.0)
-    if safe_end > 0.0:
+    floor_base = max(0.0, float(min_lo or 0.0))
+    if safe_end > 0.0 or floor_base > 0.0:
         clamped_entries = []
         for entry in entries:
             n, beat, phrases, windows = entry
-            c_wins = _clamp_windows_to_bounds(windows, safe_end)
+            is_fb = bool(beat.get("flashback"))
+            c_wins = list(windows)
+            if not is_fb and floor_base > 0.0:
+                c_wins = _clamp_windows_floor(c_wins, floor_base)
+            if safe_end > 0.0:
+                c_wins = _clamp_windows_to_bounds(c_wins, safe_end)
             if not c_wins and windows and sb is not None:
-                alt_spans = _available_event_spans(sb, n, beat, min_lo=min_lo)
-                c_wins = _clamp_windows_to_bounds(
-                    candidate_windows([{"start": a, "end": b} for a, b in alt_spans], cuts or [], max_rows=12),
-                    safe_end,
-                )
+                alt_spans = _available_event_spans(sb, n, beat, min_lo=(0.0 if is_fb else floor_base))
+                alt_wins = candidate_windows([{"start": a, "end": b} for a, b in alt_spans], cuts or [], max_rows=12)
+                c_wins = _clamp_windows_to_bounds(alt_wins, safe_end) if safe_end > 0.0 else alt_wins
             if c_wins and c_wins != list(windows):
-                print(
-                    f"[WINDOW_EOF_CLAMP ep{ep_num:02d}] Đoạn {n}: đã cắt cửa sổ vượt cuối video về <= {safe_end:.2f}s ({len(c_wins)} hàng).",
-                    flush=True,
-                )
-            elif not c_wins and windows:
+                if safe_end > 0.0 and any(b > safe_end + 1e-3 for _, b in windows):
+                    print(
+                        f"[WINDOW_EOF_CLAMP ep{ep_num:02d}] Đoạn {n}: đã cắt cửa sổ vượt cuối video về <= {safe_end:.2f}s ({len(c_wins)} hàng).",
+                        flush=True,
+                    )
+            elif not c_wins and windows and safe_end > 0.0 and all(a >= safe_end - 0.30 for a, _ in windows):
                 print(
                     f"[WINDOW_EOF_EMPTY ep{ep_num:02d}] Đoạn {n}: toàn bộ cửa sổ ({windows}) nằm sau cuối video ({safe_end:.2f}s).",
                     flush=True,
@@ -1603,13 +1807,23 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
             clamped_entries.append((n, beat, phrases, c_wins))
         entries = clamped_entries
     if memo is not None:
+        memo_lo = floor_base
         for entry in entries:
+            e_n, e_beat = entry[0], entry[1]
+            e_fb = bool(e_beat.get("flashback"))
             try:
-                cached = memo.restore(entry, timed, safe_end_sec=safe_end)
+                cached = memo.restore(entry, timed, safe_end_sec=safe_end, min_lo=(0.0 if e_fb else memo_lo))
             except TypeError:
-                cached = memo.restore(entry, timed)
+                try:
+                    cached = memo.restore(entry, timed, safe_end_sec=safe_end)
+                except TypeError:
+                    cached = memo.restore(entry, timed)
             if cached:
-                finished[entry[0]] = cached
+                finished[e_n] = cached
+                if not e_fb:
+                    c_ends = [float(c["end"]) for b in cached for c in (b.get("clips") or [])]
+                    if c_ends:
+                        memo_lo = max(memo_lo, max(c_ends))
         if finished:
             provider = "scene_progress"
             print(f"[SCENE_RESUME] Khôi phục {len(finished)}/{len(entries)} đoạn đã khớp.", flush=True)
@@ -1664,20 +1878,51 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
               f" đã khớp {len(finished)}/{len(entries)} đoạn.{diag_part}", flush=True)
         if len(finished) == len(entries):
             break
-    running_lo = float(min_lo)
-    for entry in entries:
+    running_lo = floor_base
+    for idx_e, entry in enumerate(entries):
         n, beat, phrases, windows = entry
         is_fb = bool(beat.get("flashback"))
+        # Upper bound from the next later already-finished non-flashback beat in this batch
+        next_fin_lo = 0.0
+        if not is_fb:
+            for later_entry in entries[idx_e + 1:]:
+                ln, lbeat = later_entry[0], later_entry[1]
+                if lbeat.get("flashback") or ln not in finished:
+                    continue
+                l_starts = [float(c["start"]) for b in finished[ln] for c in (b.get("clips") or [])]
+                if l_starts:
+                    next_fin_lo = max(0.0, min(l_starts) - 0.05)
+                    break
         if n in finished:
             if not is_fb:
-                ends = [float(c["end"]) for b in finished[n] for c in b.get("clips") or []]
-                if ends:
-                    running_lo = max(running_lo, max(ends) + 0.05)
-            continue
-        ordered = [rows.get(k,dict(id=k, shots=[], visible="", role="setting")) for k in _keys(entry)]
+                starts = [float(c["start"]) for b in finished[n] for c in (b.get("clips") or [])]
+                if starts and min(starts) < running_lo - 0.001:
+                    trimmed = _trim_beat_rows_to_floor(finished[n], running_lo, timed)
+                    if trimmed is not None:
+                        finished[n] = trimmed
+                    else:
+                        finished.pop(n, None)
+                        print(
+                            f"[SCENE_OVERLAP_EVICT ep{ep_num:02d}] Đoạn {n}: cảnh khớp trước chồng lên mốc {running_lo:.2f}s -> chọn lại từ >= {running_lo:.2f}s.",
+                            flush=True,
+                        )
+            if n in finished:
+                if not is_fb:
+                    ends = [float(c["end"]) for b in finished[n] for c in b.get("clips") or []]
+                    if ends:
+                        running_lo = max(running_lo, max(ends))
+                continue
+        eff_lo = 0.0 if is_fb else running_lo
+        eff_wins = _clamp_windows_floor(windows, eff_lo) if eff_lo > 0.0 else list(windows)
+        if not is_fb and eff_lo > 0.0 and windows and windows[0][0] < eff_lo - 0.001:
+            ordered = [dict(id=k, shots=[], visible="", role="setting") for k in _keys(entry)]
+        else:
+            ordered = [rows.get(k, dict(id=k, shots=[], visible="", role="setting")) for k in _keys(entry)]
         candidate = None
         try:
-            candidate = _fit_phrases(beat, phrases, ordered, windows, timed, context=True)
+            if not eff_wins:
+                raise ValueError(f"Đoạn {n} không còn cửa sổ sau mốc {eff_lo:.2f}s.")
+            candidate = _fit_phrases(beat, phrases, ordered, eff_wins, timed, context=True)
             if (sb is not None and source is not None and Path(source).is_file()
                     and any(row.get("match_method") == "context" for row in candidate)):
                 raise ValueError("Hình bổ trợ chưa được xác minh, cần tìm thêm góc cùng sự kiện.")
@@ -1689,13 +1934,19 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
             exp_sheet_path = sheets.get(n)
             if sb is not None and source is not None and Path(source).is_file():
                 exp_wins = _clamp_windows_to_bounds(
-                    _expanded_event_windows(sb, n, beat, cuts or [], min_lo=running_lo),
+                    _expanded_event_windows(sb, n, beat, cuts or [], min_lo=eff_lo, max_hi=next_fin_lo),
                     safe_end,
                 )
+                if not exp_wins and next_fin_lo > 0.0:
+                    exp_wins = _clamp_windows_to_bounds(
+                        _expanded_event_windows(sb, n, beat, cuts or [], min_lo=eff_lo, max_hi=0.0),
+                        safe_end,
+                    )
                 has_new_angles = bool(
                     exp_wins and (
-                        sum(b - a for a, b in exp_wins) > sum(b - a for a, b in windows) + 0.3
-                        or (len(exp_wins) > len(windows) and sum(b - a for a, b in exp_wins) >= sum(b - a for a, b in windows) - 0.1)
+                        sum(b - a for a, b in exp_wins) > sum(b - a for a, b in eff_wins) + 0.3
+                        or (len(exp_wins) > len(eff_wins) and sum(b - a for a, b in exp_wins) >= sum(b - a for a, b in eff_wins) - 0.1)
+                        or (not eff_wins)
                     )
                 )
                 if has_new_angles:
@@ -1724,7 +1975,7 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
                             for f_row in fitted_exp:
                                 f_row["match_method"] = "expanded_vision"
                             finished[n] = fitted_exp
-                            if memo is not None:
+                            if memo is not None and eff_wins == list(windows):
                                 memo.save_chosen(entry, fitted_exp, timed=timed)
                             print(
                                 f"[SCENE_EXPAND] Đoạn {n}: đã chọn thêm góc quay sau khi kiểm tra hình ({len(exp_wins)} hàng).",
@@ -1739,26 +1990,42 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
             # Tier 2: Strict validated storyboard / unused same-event gap (never crosses neighbors or OP/ED)
             error = exc
             if not rescued:
-                try:
-                    finished[n] = candidate or _review_only(entry, timed, safe_end_sec=safe_end)
+                if candidate is not None and (
+                    is_fb
+                    or next_fin_lo <= 0.0
+                    or max((float(c["end"]) for b in candidate for c in (b.get("clips") or [])), default=0.0) <= next_fin_lo + 0.05
+                ):
+                    finished[n] = candidate
                     rescued = True
-                except ValueError as err_rev:
-                    error = err_rev
-                    if sb is not None:
-                        try:
-                            finished[n] = _rescue_nearby(sb, entry, timed, min_lo=running_lo, safe_end_sec=safe_end)
-                            print(f"[SCENE_RESCUE] Đoạn {n}: đã tự mở rộng cảnh liền kề an toàn (không trùng/không OP-ED).", flush=True)
-                            rescued = True
-                        except ValueError:
-                            pass
+            if not rescued:
+                for try_hi in ([next_fin_lo, 0.0] if next_fin_lo > 0.0 else [0.0]):
+                    try:
+                        finished[n] = _review_only(entry, timed, min_lo=eff_lo, max_hi=try_hi, safe_end_sec=safe_end)
+                        rescued = True
+                        break
+                    except ValueError as err_rev:
+                        error = err_rev
+            if not rescued and sb is not None:
+                for try_hi in ([next_fin_lo, 0.0] if next_fin_lo > 0.0 else [0.0]):
+                    try:
+                        finished[n] = _rescue_nearby(sb, entry, timed, min_lo=eff_lo, max_hi=try_hi, safe_end_sec=safe_end)
+                        print(f"[SCENE_RESCUE] Đoạn {n}: đã tự mở rộng cảnh liền kề an toàn (không trùng/không OP-ED).", flush=True)
+                        rescued = True
+                        break
+                    except ValueError:
+                        pass
 
             # Tier 3 (4/11 beat 20.1 & Firefly 26.4 regression recovery): when real non-blackout footage
             # in this event is physically shorter than spoken audio, tighten/rewrite ONLY this beat grounded
             # in visual evidence + dialogue, re-synthesize ONLY this beat's voice, and re-fit strictly!
             if not rescued and resynth_beat is not None:
-                avail_spans = _available_event_spans(sb, n, beat, min_lo=running_lo)
+                avail_spans = _available_event_spans(sb, n, beat, min_lo=eff_lo, max_hi=next_fin_lo)
                 if safe_end > 0.0:
                     avail_spans = _clamp_windows_to_bounds(avail_spans, safe_end)
+                if (not avail_spans or sum(b - a for a, b in avail_spans) < 1.5) and next_fin_lo > 0.0:
+                    avail_spans = _available_event_spans(sb, n, beat, min_lo=eff_lo, max_hi=0.0)
+                    if safe_end > 0.0:
+                        avail_spans = _clamp_windows_to_bounds(avail_spans, safe_end)
                 avail_sec = sum(b - a for a, b in avail_spans)
                 if avail_spans and avail_sec >= 1.5:
                     target_speech_sec = max(1.4, avail_sec / 0.86 - 0.12)
@@ -1800,7 +2067,7 @@ def _choose_batch(router, entries, source, folder, pool, subs, timed, prompt, *,
         if not is_fb:
             ends = [float(c["end"]) for b in finished[n] for c in b.get("clips") or []]
             if ends:
-                running_lo = max(running_lo, max(ends) + 0.05)
+                running_lo = max(running_lo, max(ends))
     return [b for n, *_ in entries for b in finished[n]], provider
 
 
@@ -1810,15 +2077,16 @@ def _is_valid_chosen_batch(
     timed: dict[str, Any],
     *,
     safe_end_sec: float = 0.0,
+    min_lo: float = 0.0,
 ) -> bool:
-    """Validate an entire cached `edit_*.json` batch against expected IDs, video EOF bounds, focus bounds, and audio durations."""
+    """Validate an entire cached `edit_*.json` batch against expected IDs, video EOF bounds, focus bounds, min_lo, and audio durations."""
     if not isinstance(chosen, list) or not chosen:
         return False
     expected = [k for entry in entries for k in _keys(entry)]
     if len(chosen) != len(expected):
         return False
     cap = float(safe_end_sec or 0.0)
-    used_end = -1.0
+    used_end = max(-1.0, float(min_lo or 0.0))
     for row, exp_k in zip(chosen, expected):
         if not isinstance(row, dict) or row.get("phrase_id") != exp_k or exp_k not in timed:
             return False
@@ -2062,7 +2330,7 @@ def match_storyboard(router, sb, source, work_dir, subs, timed, progress=None, *
     with ThreadPoolExecutor(max_workers=2) as pool:
         for start in range(0, len(sb["beats"]), 4):
             entries = [(n, beat, narration_phrases(beat["text"]),
-                        _source_rows(sb_eff, n-1, cuts, timed))
+                        _source_rows(sb_eff, n-1, cuts, timed, min_lo=committed_end))
                        for n,beat in enumerate(sb["beats"][start:start+4], start+1)]
             cache = folder / f"edit_{start}.json"
             prompt = """Ghép từng cụm lời kể với hình trong bảng B tương ứng. Mỗi hàng là một đoạn nguồn,
@@ -2105,7 +2373,7 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                 try:
                     loaded_obj = json.loads(cache.read_text(encoding="utf-8"))
                     cand_chosen = loaded_obj.get("chosen") if isinstance(loaded_obj, dict) else None
-                    if _is_valid_chosen_batch(cand_chosen, entries, timed, safe_end_sec=safe_end):
+                    if _is_valid_chosen_batch(cand_chosen, entries, timed, safe_end_sec=safe_end, min_lo=committed_end):
                         loaded_chosen = cand_chosen
                 except (OSError, ValueError, TypeError):
                     loaded_chosen = None
@@ -2126,24 +2394,36 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                     sb=sb_eff, min_lo=committed_end, resynth_beat=resynth_beat, cuts=cuts, memo=memo,
                     ep_num=ep_num, bounds=bounds,
                 )
-            if any(b.get("match_method") in ("context", "tightened_evidence") for b in chosen):
+            if (
+                any(b.get("match_method") in ("context", "tightened_evidence") for b in chosen)
+                or _has_non_fb_overlap(chosen, min_lo=committed_end)
+            ):
                 cache.unlink(missing_ok=True)
                 reselected_eof: set[str] = set()
                 while True:
                     try:
-                        try:
-                            chosen = _verify_rescue_shots(
-                                chosen, router, source, folder, pool, subs,
-                                ep_num=ep_num, bounds=bounds, timed=timed,
+                        if _has_non_fb_overlap(chosen, min_lo=committed_end):
+                            chosen = _enforce_non_overlapping_beats(
+                                chosen, timed, min_lo=committed_end, source=source, ep_num=ep_num, bounds=bounds,
                             )
-                        except TypeError:
+                        if any(b.get("match_method") in ("context", "tightened_evidence") for b in chosen):
                             try:
                                 chosen = _verify_rescue_shots(
                                     chosen, router, source, folder, pool, subs,
-                                    ep_num=ep_num, bounds=bounds,
+                                    ep_num=ep_num, bounds=bounds, timed=timed,
                                 )
                             except TypeError:
-                                chosen = _verify_rescue_shots(chosen, router, source, folder, pool, subs)
+                                try:
+                                    chosen = _verify_rescue_shots(
+                                        chosen, router, source, folder, pool, subs,
+                                        ep_num=ep_num, bounds=bounds,
+                                    )
+                                except TypeError:
+                                    chosen = _verify_rescue_shots(chosen, router, source, folder, pool, subs)
+                        if _has_non_fb_overlap(chosen, min_lo=committed_end):
+                            chosen = _enforce_non_overlapping_beats(
+                                chosen, timed, min_lo=committed_end, source=source, ep_num=ep_num, bounds=bounds,
+                            )
                         break
                     except FrameExtractError as fe_exc:
                         failed_pid = str(getattr(fe_exc, "failed_phrase_id", "") or "")
@@ -2186,7 +2466,7 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                                     cand_hi = min(float(c["start"]) for c in b_clips) - pad_sec
                                     if p_hi <= 0.0 or cand_hi < p_hi:
                                         p_hi = cand_hi
-                            sp = _available_event_spans(sb_eff, bad_n, bad_beat, min_lo=p_lo)
+                            sp = _available_event_spans(sb_eff, bad_n, bad_beat, min_lo=p_lo, max_hi=p_hi)
                             if p_hi > 0.0:
                                 sp = _clamp_windows_to_bounds(sp, min(safe_end, p_hi) if safe_end > 0.0 else p_hi)
                             elif safe_end > 0.0:
@@ -2247,25 +2527,37 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                         attempt_rew += 1
                         rewritten_counts[bad_n] = attempt_rew
                         _, bad_beat, _, bad_wins = entry_map[bad_n]
-                        # Compute exact safe lower bound right after previous beat in this batch
-                        prev_end = committed_end
-                        for b_item in chosen:
-                            b_pid = str(b_item.get("phrase_id") or "")
-                            b_num = int(b_pid.split(".")[0]) if b_pid.split(".")[0].isdigit() else 0
-                            if b_num < bad_n and not b_item.get("flashback"):
-                                prev_end = max(prev_end, max((float(c["end"]) for c in b_item.get("clips") or []), default=prev_end) + 0.05)
-                        avail_spans = _available_event_spans(sb_eff, bad_n, bad_beat, min_lo=prev_end)
-                        if safe_end > 0.0:
-                            avail_spans = _clamp_windows_to_bounds(avail_spans, safe_end)
+                        bad_is_fb = bool(bad_beat.get("flashback"))
+                        # Compute exact safe lower and upper bounds between neighboring beats in this batch
+                        prev_end = 0.0 if bad_is_fb else committed_end
+                        next_start = 0.0
+                        if not bad_is_fb:
+                            for b_item in chosen:
+                                b_pid = str(b_item.get("phrase_id") or "")
+                                b_num = int(b_pid.split(".")[0]) if b_pid.split(".")[0].isdigit() else 0
+                                if b_item.get("flashback"):
+                                    continue
+                                b_clips = b_item.get("clips") or []
+                                if not b_clips:
+                                    continue
+                                if b_num < bad_n:
+                                    prev_end = max(prev_end, max(float(c["end"]) for c in b_clips))
+                                elif b_num > bad_n:
+                                    cand_hi = min(float(c["start"]) for c in b_clips)
+                                    if next_start <= 0.0 or cand_hi < next_start:
+                                        next_start = cand_hi
+                        eff_hi = min(safe_end, next_start) if (safe_end > 0.0 and next_start > 0.0) else (next_start or safe_end)
+                        avail_spans = _available_event_spans(sb_eff, bad_n, bad_beat, min_lo=prev_end, max_hi=next_start)
+                        if eff_hi > 0.0:
+                            avail_spans = _clamp_windows_to_bounds(avail_spans, eff_hi)
                         if not avail_spans:
-                            avail_spans = _clamp_windows_to_bounds(list(bad_wins), safe_end) if safe_end > 0.0 else list(bad_wins)
+                            avail_spans = _clamp_windows_floor(list(bad_wins), prev_end, eff_hi)
                         avail_sec = sum(b - a for a, b in avail_spans)
                         if not avail_spans or avail_sec < 1.2:
                             raise
-                        ev_wins = _clamp_windows_to_bounds(
-                            candidate_windows([{"start": a, "end": b} for a, b in avail_spans], cuts or [], max_rows=16) or avail_spans,
-                            safe_end,
-                        )
+                        ev_wins = candidate_windows([{"start": a, "end": b} for a, b in avail_spans], cuts or [], max_rows=16) or avail_spans
+                        if eff_hi > 0.0:
+                            ev_wins = _clamp_windows_to_bounds(ev_wins, eff_hi)
                         ev_sec = sum(b - a for a, b in ev_wins)
                         if ev_sec < 1.2:
                             raise
@@ -2330,15 +2622,23 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
                 b_num = int(b_pid.split(".")[0]) if b_pid.split(".")[0].isdigit() else 0
                 if b_num > 0:
                     by_beat.setdefault(b_num, []).append(b_item)
+            save_lo = committed_end
             for entry in entries:
                 b_list = by_beat.get(entry[0])
+                e_fb = bool(entry[1].get("flashback"))
                 if b_list and not any(b.get("beat_rewritten_for_footage") for b in b_list):
-                    if memo.key(entry) not in memo.rows and memo._chosen_fits_timed(b_list, entry, timed, safe_end_sec=safe_end):
+                    if memo.key(entry) not in memo.rows and memo._chosen_fits_timed(
+                        b_list, entry, timed, safe_end_sec=safe_end, min_lo=(0.0 if e_fb else save_lo),
+                    ):
                         memo.save_chosen(entry, b_list, timed=timed)
+                if b_list and not e_fb:
+                    b_ends = [float(c["end"]) for b in b_list for c in (b.get("clips") or [])]
+                    if b_ends:
+                        save_lo = max(save_lo, max(b_ends))
             if (
                 not cache.exists()
                 and not any(b.get("beat_rewritten_for_footage") for b in chosen)
-                and _is_valid_chosen_batch(chosen, entries, timed, safe_end_sec=safe_end)
+                and _is_valid_chosen_batch(chosen, entries, timed, safe_end_sec=safe_end, min_lo=committed_end)
             ):
                 tmp = cache.with_suffix(".tmp")
                 tmp.write_text(json.dumps({"chosen":chosen}, ensure_ascii=False))
@@ -2346,11 +2646,14 @@ Không tự đánh lại số từ đầu. Các câu không yêu cầu trả l�
             edited.extend(chosen)
             non_fb_ends = [float(c["end"]) for b in chosen if not b.get("flashback") for c in b.get("clips") or []]
             if non_fb_ends:
-                committed_end = max(committed_end, max(non_fb_ends) + 0.05)
+                committed_end = max(committed_end, max(non_fb_ends))
             if progress:
                 progress(entries[-1][0], len(sb["beats"]))
             refits = sum(b.get("match_method") == "refit" for b in chosen)
             verified = sum(b.get("match_method") == "verified_insert" for b in chosen)
             print(f"[SCENE_FIT] Tự cân {refits} cụm, xác minh riêng {verified} cụm.", flush=True)
             print(f"[SCENE_MATCH] {provider} · đoạn {start+1}–{entries[-1][0]} · {len(chosen)} cụm lời", flush=True)
+    edited = _enforce_non_overlapping_beats(
+        edited, timed, min_lo=0.0, source=source, ep_num=ep_num, bounds=bounds, strict_raise=True,
+    )
     return {**sb, "beats": edited, "scene_edit_version": EDIT_VERSION}

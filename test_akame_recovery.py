@@ -5802,6 +5802,416 @@ class TestHardCutAndVisionReactionAuditDec29(unittest.TestCase):
             self.assertFalse(ra.audit_timeline_milestones(timed_sb_lost, verify_source_cuts=False)["passed"])
 
 
+class TestZeroRepeatCrossBeatOverlapAndSelfHealDec29(unittest.TestCase):
+    """Regression suite for Dec 29 production fixes:
+    1) Step 5 cross-beat / cross-batch source-frame overlap ('Cụm 14.1 dùng lại khung hình nguồn.')
+    2) _SceneProgress / _is_valid_chosen_batch / _source_rows min_lo & contiguous-seam preservation
+    3) _enforce_non_overlapping_beats safe trim vs marker-preserving reselect
+    4) pace_sequence boundary seam closure bounds against adjacent single-clip beats
+    5) _sanitize_storyboard_clips sorting, repair_vision_rejected_beats reaction_unverified guard, synth_voice cache check
+    6) self_heal scene_match classification, healthy running server retries_exhausted guard, waiting_llm budget separation,
+       and single post-Python-code-fix resume gate.
+    """
+
+    def test_repro_beat13_rescue_vs_beat14_left_expansion_zero_overlap(self):
+        import re
+        from unittest import mock
+        import scene_editor as se
+        from vendor.recap_builder import _build_shot_plan
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            src = td / "ep09.mkv"
+            src.write_bytes(b"0" * 64)
+            # Beat 1 (bounded on left by Beat 0 at 699.9) has [700, 712] (12s) and needs ~17.5s -> fails AI and rescues rightwards.
+            # Beat 2 has [726, 734] (8s) and needs ~13.5s -> _source_rows expands LEFT into midpoint [719, 726].
+            # Fake router returns valid AI match for Beat 2 using [719, 734] on attempt 1, omits Beat 1.
+            # Previously Beat 1 rescued up to 725.95, colliding with Beat 2's 719.0 -> _build_shot_plan crashed!
+            sb = {
+                "episode": 9,
+                "source_video": str(src),
+                "source_duration": 1440.0,
+                "blackouts": [(0.0, 4.0), (1350.0, 1440.0)],
+                "beats": [
+                    {"text": "Nhân vật đứng sẵn ngay trước cửa phòng tập.", "clips": [{"start": 685.0, "end": 699.9}]},
+                    {"text": "Nhân vật chạy nhanh qua hành lang rồi bật nhảy tránh đòn.", "clips": [{"start": 700.0, "end": 712.0}]},
+                    {"text": "Đối thủ xoay người tung cú đánh mạnh làm vỡ bức tường.", "clips": [{"start": 726.0, "end": 734.0}]},
+                ],
+            }
+            timed = {
+                "1.1": {"phrase_id": "1.1", "text": sb["beats"][0]["text"], "audio_start": 0.0, "audio_dur": 8.0, "audio_end": 8.0},
+                "2.1": {"phrase_id": "2.1", "text": sb["beats"][1]["text"], "audio_start": 8.1, "audio_dur": 17.5, "audio_end": 25.6},
+                "3.1": {"phrase_id": "3.1", "text": sb["beats"][2]["text"], "audio_start": 25.7, "audio_dur": 13.5, "audio_end": 39.2},
+            }
+
+            class _FakeRouter:
+                def generate_json(self, prompt_text, images=None, high_iq=True):
+                    if "Kiểm tra từng hàng hình cho đúng mã B" in prompt_text:
+                        checks = []
+                        for m in re.finditer(r"B(\d+\.\d+)\s*\((\d+)\s*hàng\)", prompt_text):
+                            pid, cnt = m.group(1), int(m.group(2))
+                            checks.append({
+                                "id": pid, "matches": True, "rows": list(range(1, cnt + 1)),
+                                "visible": "Nhân vật di chuyển và ra đòn rõ nét trong đúng cùng một cảnh.",
+                                "key_row": 1, "focus": "middle", "role": "action", "moment": "impact",
+                            })
+                        return {"checks": checks}, "fake"
+                    edits = []
+                    if "1.1" in prompt_text and "MỞ RỘNG GÓC QUAY" not in prompt_text:
+                        edits.append({
+                            "id": "1.1", "role": "setting", "moment": "normal",
+                            "key_row": 1, "visible": "Nhân vật đứng trước cửa phòng tập quan sát đối thủ.",
+                            "shots": [{"row": 1, "focus": "middle"}], "support": [],
+                        })
+                    if "3.1" in prompt_text and "MỞ RỘNG GÓC QUAY" not in prompt_text:
+                        edits.append({
+                            "id": "3.1", "role": "action", "moment": "impact",
+                            "key_row": 2, "visible": "Đối thủ xoay người vung tay đánh vỡ mảng tường.",
+                            "shots": [{"row": 1, "focus": "middle"}, {"row": 2, "focus": "middle"}],
+                            "support": [],
+                        })
+                    return {"edits": edits}, "fake"
+
+            with (
+                mock.patch.object(se, "probe_media_bounds", return_value={"ok": True, "safe_end_sec": 1438.0}),
+                mock.patch.object(se, "camera_cuts", return_value=[]),
+                mock.patch.object(se, "evidence_sheet", side_effect=lambda s, w, n, f, p, **kw: td / f"sh_{n}.jpg"),
+            ):
+                res = se.match_storyboard(_FakeRouter(), sb, src, td, [], timed)
+
+            beats_out = [{**timed[b["phrase_id"]], **b} for b in res["beats"]]
+            b2_end = max(float(c["end"]) for c in beats_out[1]["clips"])
+            b3_start = min(float(c["start"]) for c in beats_out[2]["clips"])
+            self.assertGreaterEqual(b3_start, b2_end - 0.001, f"Overlap leaked: b2_end={b2_end}, b3_start={b3_start}")
+
+            plan_sb = {**sb, "beats": beats_out, "audio_duration": 39.2, "scene_edit_version": se.EDIT_VERSION}
+            se.pace_sequence(plan_sb)
+            plan = _build_shot_plan(plan_sb)
+            self.assertGreaterEqual(len(plan), 3)
+
+    def test_evict_finished_next_beat_when_trim_would_lose_key_focus(self):
+        from unittest import mock
+        import scene_editor as se
+        from vendor.recap_builder import _build_shot_plan
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            src = td / "ep09.mkv"
+            src.write_bytes(b"0" * 64)
+            # Beat 1 is floor-locked at 700.0 by Beat 0 [685, 699.95], has [700, 712] and needs 27.0s (> 19s up to 719)
+            # so Beat 1 MUST expand past 719 up to ~724!
+            # Beat 2 has [726, 742] (16s), gets expanded left to [719, 726], and AI places key_shot focus at 720.1!
+            # Trimming Beat 2 to >= 724 would lose focus=720.1 -> _choose_batch MUST evict Beat 2 and rescue from >= 724!
+            sb = {
+                "episode": 9,
+                "source_video": str(src),
+                "source_duration": 1440.0,
+                "blackouts": [(0.0, 4.0), (1350.0, 1440.0)],
+                "beats": [
+                    {"text": "Cảnh trước kết thúc sát mốc bảy trăm giây.", "clips": [{"start": 685.0, "end": 699.95}]},
+                    {"text": "Nhân vật né loạt đòn dài rồi phản công liên tiếp.", "clips": [{"start": 700.0, "end": 712.0}]},
+                    {"text": "Đòn chốt làm đối thủ lùi hẳn ra sát mép sân.", "clips": [{"start": 726.0, "end": 742.0}]},
+                ],
+            }
+            timed = {
+                "1.1": {"phrase_id": "1.1", "text": sb["beats"][0]["text"], "audio_start": 0.0, "audio_dur": 8.0, "audio_end": 8.0},
+                "2.1": {"phrase_id": "2.1", "text": sb["beats"][1]["text"], "audio_start": 8.1, "audio_dur": 27.0, "audio_end": 35.1},
+                "3.1": {"phrase_id": "3.1", "text": sb["beats"][2]["text"], "audio_start": 35.2, "audio_dur": 10.0, "audio_end": 45.2},
+            }
+            entries = [
+                (2, sb["beats"][1], [sb["beats"][1]["text"]], [(700.0, 712.0)]),
+                (3, sb["beats"][2], [sb["beats"][2]["text"]], [(719.0, 726.0), (726.0, 742.0)]),
+            ]
+
+            class _FakeRouter:
+                def generate_json(self, prompt_text, images=None, high_iq=True):
+                    if "3.1" in prompt_text and "MỞ RỘNG GÓC QUAY" not in prompt_text:
+                        return {
+                            "edits": [{
+                                "id": "3.1", "role": "action", "moment": "impact",
+                                "key_row": 1, "visible": "Cú đánh trúng ngay đầu đoạn mở rộng bên trái.",
+                                "shots": [{"row": 1, "focus": "early"}, {"row": 2, "focus": "middle"}],
+                                "support": [],
+                            }]
+                        }, "fake"
+                    return {"edits": []}, "fake"
+
+            with (
+                mock.patch.object(se, "evidence_sheet", side_effect=lambda s, w, n, f, p, **kw: td / f"sh_{n}.jpg"),
+            ):
+                chosen, _ = se._choose_batch(
+                    _FakeRouter(), entries, src, td, None, [], timed, "prompt",
+                    sb=sb, min_lo=699.95, cuts=[], memo=None, ep_num=9, bounds={"safe_end_sec": 1438.0},
+                )
+
+            b2_end = max(float(c["end"]) for c in chosen[0]["clips"])
+            b3_start = min(float(c["start"]) for c in chosen[1]["clips"])
+            self.assertGreater(b2_end, 719.0)
+            self.assertGreaterEqual(b3_start, b2_end - 0.001)
+            beats_out = [{**timed[b["phrase_id"]], **b} for b in chosen]
+            plan_sb = {**sb, "beats": beats_out, "audio_duration": 45.2, "scene_edit_version": se.EDIT_VERSION}
+            se.pace_sequence(plan_sb)
+            self.assertGreaterEqual(len(_build_shot_plan(plan_sb)), 2)
+
+    def test_cross_batch_overlap_rejects_stale_edit_cache_and_memo_restore(self):
+        import scene_editor as se
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            sb = {
+                "source_duration": 1000.0,
+                "blackouts": [],
+                "beats": [
+                    {"text": "Đoạn trước kết thúc ở bốn trăm lẻ năm giây.", "clips": [{"start": 390.0, "end": 405.0}]},
+                    {"text": "Đoạn sau trong nháp cũ bắt đầu sớm hơn bốn trăm lẻ năm.", "clips": [{"start": 400.0, "end": 414.0}]},
+                ],
+            }
+            timed = {
+                "1.1": {"phrase_id": "1.1", "text": sb["beats"][0]["text"], "audio_dur": 8.0},
+                "2.1": {"phrase_id": "2.1", "text": sb["beats"][1]["text"], "audio_dur": 6.0},
+            }
+            # _source_rows with min_lo=405.0 clamps beat 2 strictly >= 405.0
+            wins_clamped = se._source_rows(sb, 1, [], timed, min_lo=405.0)
+            self.assertTrue(wins_clamped)
+            self.assertGreaterEqual(wins_clamped[0][0], 405.0)
+            # Contiguous seam (min_lo == 400.0 <= exact start 400.0) keeps windows identical to unclamped!
+            wins_exact = se._source_rows(sb, 1, [], timed, min_lo=400.0)
+            self.assertEqual(wins_exact, se._source_rows(sb, 1, [], timed))
+
+            entry2 = (2, sb["beats"][1], [sb["beats"][1]["text"]], [(400.0, 414.0)])
+            stale_chosen = [{
+                "phrase_id": "2.1", "text": sb["beats"][1]["text"], "edit_role": "action", "moment": "normal",
+                "match_method": "direct", "clips": [{"start": 400.0, "end": 412.0, "focus": 406.0}],
+            }]
+            self.assertTrue(se._is_valid_chosen_batch(stale_chosen, [entry2], timed, min_lo=400.0))
+            self.assertFalse(se._is_valid_chosen_batch(stale_chosen, [entry2], timed, min_lo=405.0))
+
+            memo = se._SceneProgress(td / "scene_progress.json", "sig1")
+            memo.save_chosen(entry2, stale_chosen, timed=timed)
+            self.assertIsNotNone(memo.restore(entry2, timed, min_lo=400.0))
+            self.assertIsNone(memo.restore(entry2, timed, min_lo=405.0))
+
+    def test_enforce_non_overlapping_beats_trims_safe_margin_and_raises_on_marker_loss(self):
+        import scene_editor as se
+        from video_profile import FrameExtractError
+
+        timed = {
+            "1.1": {"audio_dur": 4.0},
+            "2.1": {"audio_dur": 5.0},
+        }
+        # Case A: Safe leading trim (key_shot focus=106.0 stays inside [101.5, 110.0], span 8.5s >= 0.74*5.1s)
+        rows_safe = [
+            {"phrase_id": "1.1", "clips": [{"start": 95.0, "end": 101.5, "focus": 98.0, "key_shot": True}]},
+            {"phrase_id": "2.1", "clips": [{"start": 100.0, "end": 110.0, "focus": 106.0, "key_shot": True}]},
+        ]
+        fixed = se._enforce_non_overlapping_beats(rows_safe, timed, min_lo=0.0, source=Path("ep01.mkv"), ep_num=1)
+        self.assertEqual(fixed[1]["clips"][0]["start"], 101.5)
+        self.assertTrue(fixed[1]["clips"][0]["key_shot"])
+        self.assertEqual(fixed[1]["clips"][0]["focus"], 106.0)
+
+        # Case B: Unsafe trim (key_shot focus=100.4 < 101.5) -> MUST NOT drop marker, raises recoverable FrameExtractError!
+        rows_unsafe = [
+            {"phrase_id": "1.1", "clips": [{"start": 95.0, "end": 101.5, "focus": 98.0, "key_shot": True}]},
+            {"phrase_id": "2.1", "clips": [{"start": 100.0, "end": 110.0, "focus": 100.4, "key_shot": True}]},
+        ]
+        with self.assertRaises(FrameExtractError) as ctx:
+            se._enforce_non_overlapping_beats(rows_unsafe, timed, min_lo=0.0, source=Path("ep01.mkv"), ep_num=1)
+        self.assertEqual(getattr(ctx.exception, "failed_phrase_id", ""), "2.1")
+        self.assertTrue(getattr(ctx.exception, "insufficient_duration", False))
+        self.assertFalse(getattr(ctx.exception, "is_eof", True))
+
+    def test_pace_sequence_boundary_seam_closure_respects_adjacent_single_clip_beats(self):
+        import scene_editor as se
+        from vendor.recap_builder import _build_shot_plan
+
+        sb = {
+            "source_video": "ep.mkv",
+            "audio_duration": 8.0,
+            "scene_edit_version": se.EDIT_VERSION,
+            "beats": [
+                {
+                    "phrase_id": "1.1", "edit_role": "dialogue", "moment": "normal",
+                    "audio_start": 0.0, "audio_dur": 2.0, "audio_end": 2.0,
+                    "clips": [{"start": 8.0, "end": 10.5, "focus": 9.5}],
+                },
+                {
+                    "phrase_id": "2.1", "edit_role": "action", "moment": "impact",
+                    "audio_start": 2.0, "audio_dur": 2.0, "audio_end": 4.0,
+                    "clips": [
+                        {"start": 10.5, "end": 12.0, "focus": 11.0},
+                        {"start": 14.0, "end": 18.0, "focus": 14.8, "key_shot": True},
+                    ],
+                },
+                {
+                    "phrase_id": "2.2", "edit_role": "action", "moment": "impact",
+                    "audio_start": 4.0, "audio_dur": 2.0, "audio_end": 6.0,
+                    "clips": [{"start": 18.0, "end": 22.0, "focus": 21.2, "key_shot": True}],
+                },
+                {
+                    "phrase_id": "3.1", "edit_role": "dialogue", "moment": "normal",
+                    "audio_start": 6.0, "audio_dur": 2.0, "audio_end": 8.0,
+                    "clips": [{"start": 21.8, "end": 24.5, "focus": 23.0}],
+                },
+            ],
+        }
+        # Beat 3.1 starts at 21.8 (inside 2.2's orig [18, 22]) after Beat 2.2 finishes at <= 21.8:
+        # ensure seam closure between 2.1 and 2.2 clamps hi_bound by Beat 3.1's actual start!
+        sb["beats"][2]["clips"][0]["end"] = 21.8
+        sb["beats"][2]["clips"][0]["focus"] = 21.0
+        se.pace_sequence(sb)
+        plan = _build_shot_plan(sb)
+        self.assertGreaterEqual(len(plan), 4)
+        for prev_sh, cur_sh in zip(plan, plan[1:]):
+            self.assertGreaterEqual(cur_sh["start"], prev_sh["src_end"] - 0.001)
+
+    def test_sanitize_sorts_unsorted_clips_and_vision_repair_keeps_reaction_unverified(self):
+        from unittest import mock
+        import recap_agent as ra
+
+        # 1) _sanitize_storyboard_clips must sort out-of-order clips within a beat instead of dropping earlier ones
+        sb = {
+            "beats": [{
+                "text": "Hai cảnh đánh nhau nối tiếp nhau rất kịch tính.",
+                "clips": [{"start": 50.0, "end": 58.0}, {"start": 30.0, "end": 42.0}],
+            }]
+        }
+        ra._sanitize_storyboard_clips(sb, duration=1440.0, blackouts=[(0.0, 4.0), (1350.0, 1440.0)])
+        starts = [c["start"] for c in sb["beats"][0]["clips"]]
+        self.assertEqual(starts, [30.0, 50.0])
+
+        # 2) repair_vision_rejected_beats must NOT treat kind="reaction_unverified" as benign outfit even if text has "váy"
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            src = td / "ep.mkv"
+            src.write_bytes(b"fake")
+            timed_sb = {
+                "source_video": str(src),
+                "source_duration": 100.0,
+                "audio_duration": 4.0,
+                "blackouts": [],
+                "beats": [{
+                    "phrase_id": "1.1", "text": "Cô bước vào phòng khiến đối phương đứng hình.",
+                    "edit_role": "action", "moment": "impact", "audio_start": 0.0, "audio_dur": 4.0, "audio_end": 4.0,
+                    "clips": [
+                        {"start": 10.0, "end": 12.0, "focus": 11.0, "key_shot": True},
+                        {"start": 12.0, "end": 14.0, "focus": 13.0, "reaction_shot": True},
+                    ],
+                }],
+            }
+            issues = [{"sec": 13.0, "kind": "reaction_unverified", "reason": "chỉ quay chiếc váy từ xa, không thấy phản ứng nhân vật"}]
+            logs = []
+            with (
+                mock.patch.object(ra, "_detect_blacks_in_span", return_value=[]),
+                mock.patch("builtins.print", side_effect=lambda *a, **kw: logs.append(" ".join(map(str, a)))),
+            ):
+                ra.repair_vision_rejected_beats(timed_sb, issues, src, td / "timed.json")
+            self.assertFalse(any("bad_secs không hợp lệ (count=0)" in ln for ln in logs))
+
+    def test_self_heal_scene_match_classification_retry_budget_and_code_fix_resume(self):
+        from unittest import mock
+        import self_heal as sh
+
+        # 1) Step 5 source-frame reuse must classify as scene_match (NOT visual_qa)
+        c1 = sh.classify_error("Cụm 14.1 dùng lại khung hình nguồn.")
+        self.assertEqual(c1["code"], "scene_match")
+        self.assertFalse(c1["retryable"])
+        c2 = sh.classify_error("Cụm 3.2 có điểm hành động ngoài cảnh.")
+        self.assertEqual(c2["code"], "scene_match")
+
+        # 2) Two prior healthy waiting_llm resumes on Ep 1 & Ep 4 must NOT block a hard-error retry on Ep 8
+        now = 1_800_000_000.0
+        ledger_waiting = [
+            {"server": "s1", "anime": "Sample Series", "ts": now - 7200, "reason": "waiting_llm", "error_class": "llm_503", "completed_eps": 1},
+            {"server": "s1", "anime": "Sample Series", "ts": now - 3600, "reason": "waiting_llm", "error_class": "llm_503", "completed_eps": 4},
+        ]
+        ok, used = sh.can_auto_retry(
+            ledger_waiting, "s1", "Sample Series", now_ts=now, min_backoff_sec=0,
+            is_paused_resume=False, current_completed_eps=8, error_code="timeout",
+        )
+        self.assertTrue(ok)
+        self.assertEqual(used, 0)
+
+        # Bare legacy ledger items (no reason/completed_eps) still enforce MAX_RETRIES_12H=2 strictly
+        ledger_legacy = [
+            {"server": "s2", "anime": "Sample Series", "ts": now - 5000},
+            {"server": "s2", "anime": "Sample Series", "ts": now - 2500},
+        ]
+        ok_leg, used_leg = sh.can_auto_retry(ledger_legacy, "s2", "Sample Series", now_ts=now, min_backoff_sec=0)
+        self.assertFalse(ok_leg)
+        self.assertEqual(used_leg, 2)
+
+        # 3) _GitHubClient.has_python_fix_since only triggers on real non-test .py changes
+        gh = sh._GitHubClient("owner/repo", "tok")
+        with mock.patch.object(gh, "api", return_value={"status": "ahead", "files": [{"filename": "done_history.json"}]}):
+            self.assertFalse(gh.has_python_fix_since("aaa1111", "bbb2222"))
+        with mock.patch.object(gh, "api", return_value={"status": "ahead", "files": [{"filename": "test_akame_recovery.py"}]}):
+            self.assertFalse(gh.has_python_fix_since("aaa1111", "bbb2222"))
+        with mock.patch.object(gh, "api", return_value={"status": "ahead", "files": [{"filename": "scene_editor.py"}]}):
+            self.assertTrue(gh.has_python_fix_since("aaa1111", "bbb2222"))
+        self.assertFalse(gh.has_python_fix_since("aaa1111", "aaa1111"))
+
+        # 4) Web UI gates retries_exhausted red chip so healthy running/done/idle servers never show false alert
+        html = (Path(__file__).resolve().parent / "docs" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('sv.retries_exhausted && svSt !== "running" && svSt !== "done" && svSt !== "idle"', html)
+
+    def test_synth_voice_drops_corrupted_cached_storyboard_timed(self):
+        import hashlib
+        from unittest import mock
+        import recap_agent as ra
+        import local_vision as lv
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            src = td / "ep01.mkv"
+            src.write_bytes(b"0" * 128)
+            sb = {
+                "source_video": str(src),
+                "source_duration": 100.0,
+                "beats": [
+                    {"text": "Đoạn một bắt đầu hành động ngay tại hành lang.", "clips": [{"start": 10.0, "end": 18.0}]},
+                    {"text": "Đoạn hai tiếp tục đuổi theo bóng đen vừa chạy qua.", "clips": [{"start": 20.0, "end": 28.0}]},
+                ],
+            }
+            src_sig = lv.source_signature(src, 1, ra.EDIT_VERSION)
+            voice_input = hashlib.sha256(json.dumps([
+                ra.EDIT_VERSION, ra.PACE_VERSION, "edge", src_sig, [(b.get("text"), b.get("clips"), b.get("is_intro"),
+                b.get("flashback")) for b in sb["beats"]]
+            ], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+            # Pre-populate voice_master.wav (>1MB) + storyboard_timed.json with overlapping shots (17..22 vs 18..23)
+            (td / "voice_master.wav").write_bytes(b"0" * 1_100_000)
+            bad_cached = {
+                "voice_input": voice_input,
+                "source_video": str(src),
+                "audio_duration": 10.0,
+                "scene_edit_version": ra.EDIT_VERSION,
+                "beats": [
+                    {
+                        "phrase_id": "1.1", "text": sb["beats"][0]["text"], "edit_role": "action", "moment": "impact",
+                        "audio_start": 0.0, "audio_dur": 5.0, "audio_end": 5.0,
+                        "clips": [{"start": 10.0, "end": 22.0, "focus": 20.0}],
+                    },
+                    {
+                        "phrase_id": "2.1", "text": sb["beats"][1]["text"], "edit_role": "action", "moment": "impact",
+                        "audio_start": 5.0, "audio_dur": 5.0, "audio_end": 10.0,
+                        "clips": [{"start": 18.0, "end": 28.0, "focus": 19.0}],  # Overlaps 1.1's src_end=22.0!
+                    },
+                ],
+            }
+            (td / "storyboard_timed.json").write_text(json.dumps(bad_cached, ensure_ascii=False), encoding="utf-8")
+            logs = []
+            with (
+                mock.patch("builtins.print", side_effect=lambda *a, **kw: logs.append(" ".join(map(str, a)))),
+                mock.patch.object(ra, "_tighten_voice_clip", side_effect=RuntimeError("STOP_AFTER_CACHE_DROP")),
+                mock.patch("asyncio.run", side_effect=lambda coro: coro.close()),
+            ):
+                with self.assertRaises(RuntimeError) as ctx:
+                    ra.synth_voice(1, sb, td, engine="edge")
+            self.assertIn("STOP_AFTER_CACHE_DROP", str(ctx.exception))
+            self.assertTrue(any("VOICE_CACHE_DROP" in ln for ln in logs), f"Expected VOICE_CACHE_DROP log, got: {logs}")
+
+
+
+
 
 
 

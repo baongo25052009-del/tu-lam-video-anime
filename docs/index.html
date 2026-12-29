@@ -4077,11 +4077,12 @@
         const skipTxt = skipList.slice(0, 2).map(sk => `${sk.anime || "Phim"} (${sk.failures_24h || 0} lỗi/24h · mở lại ${sk.reopen_at_vn || "sau 24h"})`).join(" · ");
         chips.push(`<span style="color:var(--warn-ink)">Tạm giãn chống lặp: <strong>${esc(skipTxt)}</strong></span>`);
       }
-      // Per-server retry exhaustion badge
+      // Per-server retry exhaustion badge (only when server is actually stopped/paused/errored, never when running/done/idle)
       if (d.servers && typeof d.servers === "object") {
         for (const sid of ["s1", "s2"]) {
           const sv = d.servers[sid];
-          if (sv && sv.retries_exhausted) {
+          const svSt = String(sv?.status || "").toLowerCase();
+          if (sv && sv.retries_exhausted && svSt !== "running" && svSt !== "done" && svSt !== "idle") {
             chips.push(`<span style="color:var(--danger-ink)">${sid === "s1" ? "Máy 1" : "Máy 2"}: <strong>Đã hết lượt tự thử (${Number(sv.retries_used || 0)}/${Number(sv.retries_max || 2)})</strong></span>`);
           }
         }

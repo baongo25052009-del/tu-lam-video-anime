@@ -1211,7 +1211,10 @@ def _sanitize_storyboard_clips(
         est_need = max(11.0, (wc / 4.35) * 1.25)
 
         is_fb = bool(b.get("flashback"))
-        clips = b.get("clips") or []
+        clips = sorted(
+            [c for c in (b.get("clips") or []) if isinstance(c, dict)],
+            key=lambda c: float(c.get("start", safe_start_min if is_fb else prev_end)),
+        )
         fixed_clips: list[dict[str, float]] = []
         for c in clips:
             raw_s = float(c.get("start", safe_start_min if is_fb else prev_end))
@@ -2493,9 +2496,16 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
         *([b["verified_adults"]] if b.get("verified_adults") else [])) for b in sb["beats"]]
     ], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     if timed_path.exists() and voice_master.exists() and voice_master.stat().st_size > 1_000_000:
-        cached = json.loads(timed_path.read_text(encoding="utf-8"))
-        if cached.get("voice_input") == voice_input and cached.get("beats") and not _voice_flags(cached):
-            return timed_path
+        try:
+            cached = json.loads(timed_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            cached = {}
+        if isinstance(cached, dict) and cached.get("voice_input") == voice_input and cached.get("beats") and not _voice_flags(cached):
+            try:
+                _build_shot_plan(cached)
+                return timed_path
+            except Exception as exc:
+                print(f"[VOICE_CACHE_DROP ep{ep_num:02d}] Bỏ qua storyboard_timed.json cũ vì shot plan lỗi ({exc}).", flush=True)
 
     draft = sb
     sb = {**draft, "beats": [{**beat, "text": phrase, "phrase_id": f"{n}.{i}"}
@@ -3306,9 +3316,11 @@ def repair_vision_rejected_beats(
         if not isinstance(item, dict):
             continue
         reason_low = str(item.get("reason") or "").lower()
+        item_kind = str(item.get("kind") or "").strip().lower()
         has_hard_safety = any(t in reason_low for t in hard_safety_terms)
         is_benign_outfit = (
-            not has_hard_safety
+            item_kind != "reaction_unverified"
+            and not has_hard_safety
             and any(t in reason_low for t in benign_style_terms)
             and "soi cơ thể" not in reason_low
         )
@@ -4637,22 +4649,30 @@ def repair_lost_milestones(
         ref_clips = ref_map[pid].get("clips") or []
         if not ref_clips:
             continue
-        if not b.get("flashback") and idx > 0:
-            if (idx - 1) in restore_set:
-                p_ref = ref_map[str(t_beats[idx - 1].get("phrase_id") or idx)].get("clips") or t_beats[idx - 1].get("clips") or []
-                prev_end = max((float(c["end"]) for c in p_ref), default=0.0)
-            else:
-                prev_end = max((float(c["end"]) for c in t_beats[idx - 1].get("clips") or []), default=0.0)
-        else:
-            prev_end = 0.0
-        if not b.get("flashback") and idx + 1 < len(t_beats):
-            if (idx + 1) in restore_set:
-                n_ref = ref_map[str(t_beats[idx + 1].get("phrase_id") or idx + 2)].get("clips") or t_beats[idx + 1].get("clips") or []
-                next_start = min((float(c["start"]) for c in n_ref), default=float("inf"))
-            else:
-                next_start = min((float(c["start"]) for c in t_beats[idx + 1].get("clips") or []), default=float("inf"))
-        else:
-            next_start = float("inf")
+        prev_end = 0.0
+        if not b.get("flashback"):
+            for pj in range(idx - 1, -1, -1):
+                if t_beats[pj].get("flashback"):
+                    continue
+                if pj in restore_set:
+                    p_ref = ref_map[str(t_beats[pj].get("phrase_id") or pj + 1)].get("clips") or t_beats[pj].get("clips") or []
+                    prev_end = max((float(c["end"]) for c in p_ref), default=0.0)
+                else:
+                    prev_end = max((float(c["end"]) for c in t_beats[pj].get("clips") or []), default=0.0)
+                if prev_end > 0.0:
+                    break
+        next_start = float("inf")
+        if not b.get("flashback"):
+            for nj in range(idx + 1, len(t_beats)):
+                if t_beats[nj].get("flashback"):
+                    continue
+                if nj in restore_set:
+                    n_ref = ref_map[str(t_beats[nj].get("phrase_id") or nj + 1)].get("clips") or t_beats[nj].get("clips") or []
+                    next_start = min((float(c["start"]) for c in n_ref), default=float("inf"))
+                else:
+                    next_start = min((float(c["start"]) for c in t_beats[nj].get("clips") or []), default=float("inf"))
+                if next_start < float("inf"):
+                    break
         restored = []
         for rc in ref_clips:
             if not isinstance(rc, dict) or "start" not in rc or "end" not in rc:
@@ -4661,7 +4681,7 @@ def repair_lost_milestones(
             if _clip_overlaps_banned(cs, ce, pid):
                 restored = []
                 break
-            if not b.get("flashback") and (cs < prev_end - 0.005 or ce > next_start + 0.005):
+            if not b.get("flashback") and (cs < prev_end - 0.001 or ce > next_start + 0.001):
                 restored = []
                 break
             restored.append(json.loads(json.dumps(rc)))
@@ -4776,7 +4796,8 @@ def repair_lost_milestones(
     if repaired:
         try:
             pace_sequence(trial)
-            after = audit_timeline_milestones(trial)
+            trial_shots = _build_shot_plan(trial)
+            after = audit_timeline_milestones(trial, trial_shots)
             if len(after["issues"]) < len(audit["issues"]):
                 timed_sb["beats"] = trial["beats"]
                 if trial.get("audio_duration") is not None:

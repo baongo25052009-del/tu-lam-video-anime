@@ -241,6 +241,7 @@ def classify_error(raw_err: str, *, status_data: dict[str, Any] | None = None) -
     if any(k in low_clean for k in (
         "chưa xác nhận hình cho cụm", "ghép lời với hình", "thiếu hình khớp",
         "scene_editor", "góc quay cùng sự kiện",
+        "dùng lại khung hình nguồn", "có điểm hành động ngoài cảnh", "có số khung hình không hợp lệ",
     )):
         return {
             "code": "scene_match",
@@ -688,6 +689,28 @@ class _GitHubClient:
             self.last_error = redact_public(str(exc)[:200])
             return False
 
+    def has_python_fix_since(self, base_sha: str, head_sha: str) -> bool:
+        """Return True ONLY if GitHub Compare confirms a non-test .py code file changed from base_sha to head_sha."""
+        b = str(base_sha or "").strip()
+        h = str(head_sha or "").strip()
+        if not b or not h or b == h:
+            return False
+        try:
+            res = self.api("GET", f"/compare/{urllib.parse.quote(b)}...{urllib.parse.quote(h)}")
+            if not isinstance(res, dict):
+                return False
+            if str(res.get("status") or "") not in ("ahead", "diverged"):
+                return False
+            files = res.get("files") or []
+            return any(
+                isinstance(f, dict)
+                and str(f.get("filename") or "").endswith(".py")
+                and not Path(str(f.get("filename") or "")).name.startswith("test_")
+                for f in files
+            )
+        except Exception:
+            return False
+
 
 def _cache_series_group(key: str) -> str:
     """Strip trailing -{run_id} or -{run_id}_{n} suffix from akame-ckpt-v2-* keys to group versions of the same series."""
@@ -879,6 +902,24 @@ def can_auto_retry(
         if len(sb_incident_12h) >= cap_12h:
             return False, len(sb_incident_12h)
         scoped_12h = sb_incident_12h
+    elif not is_paused_resume:
+        hard_12h = [
+            item for item in recent_12h
+            if not (
+                str(item.get("reason") or "").strip().lower() in ("waiting_llm", "checkpoint_paused")
+                and str(item.get("error_class") or "").strip().lower() not in (
+                    "timeout", "frame_extract", "disk_space", "download_stall", "process_killed", "lease_expired",
+                )
+                and (
+                    current_completed_eps is not None
+                    and "completed_eps" in item
+                    and int(item.get("completed_eps") or 0) < int(current_completed_eps)
+                )
+            )
+        ]
+        if len(hard_12h) >= cap_12h:
+            return False, len(hard_12h)
+        scoped_12h = hard_12h
     else:
         if len(recent_12h) >= cap_12h:
             return False, len(recent_12h)
@@ -1397,7 +1438,11 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                     error_fp=err_fp, error_code=diag["code"],
                 )
                 srv_state["retries_used"] = used_now
-                srv_state["retries_exhausted"] = (not _allow_check) and (used_now >= cap_cur or is_paused_cur)
+                srv_state["retries_exhausted"] = (
+                    cur_status not in ("running", "done", "idle")
+                    and (not _allow_check)
+                    and (used_now >= cap_cur or is_paused_cur)
+                )
 
             # Verify remote cache existence against GitHub /actions/caches
             cache_exists = _match_remote_cache(st_data, remote_caches)
@@ -1470,9 +1515,24 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             elif args.auto_retry and len(active) == 0 and latest and retry_candidate_status:
                 upd_ts = _parse_iso(str(latest.get("updated_at") or ""))
                 age_min = (now_ts - upd_ts) / 60.0 if upd_ts > 0 else 9999.0
-                # 48h window for paused/waiting jobs so overnight AI outages never permanently stall a machine!
-                max_age = 2880.0 if is_paused_or_wait else 360.0
+                # 48h window for paused/waiting jobs; 12h window for one-time resume after a confirmed Python code fix
                 err_code = srv_state["error_class"]
+                cur_head_sha = str(os.environ.get("GITHUB_SHA") or "").strip()
+                st_run_id_chk = str(st_data.get("run_id") or "").strip()
+                run_head_sha = (
+                    str(latest.get("head_sha") or "").strip()
+                    if (not st_run_id_chk or latest_id == st_run_id_chk)
+                    else ""
+                )
+                code_fix_retry = (
+                    cur_status == "error"
+                    and err_code in ("scene_match", "visual_qa", "audio_qa")
+                    and bool(cur_head_sha and run_head_sha and cur_head_sha != run_head_sha)
+                    and eff_llm_state == "available"
+                    and hasattr(gh, "has_python_fix_since")
+                    and gh.has_python_fix_since(run_head_sha, cur_head_sha)
+                )
+                max_age = 2880.0 if is_paused_or_wait else (720.0 if code_fix_retry else 360.0)
                 non_retryable_llm = (
                     eff_llm_state in ("auth_error", "permission_error", "model_not_found", "format_error", "unconfigured")
                     or err_code in ("llm_auth", "llm_permission", "llm_404")
@@ -1485,6 +1545,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                         is_paused_or_wait
                         or (err_code in RETRYABLE_CLASSES)
                         or transient_format_ok
+                        or code_fix_retry
                         or (err_code == "youtube_auth" and yt_health["ok"])
                     )
                 )

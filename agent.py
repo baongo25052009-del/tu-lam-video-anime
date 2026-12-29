@@ -3017,6 +3017,10 @@ def cmd_auto(args: argparse.Namespace) -> None:
                     ts_m = re.search(r"mốc\s*([0-9]+(?:\.[0-9]+)?)s", raw_err)
                 if ts_m:
                     extra_err["failed_timestamp"] = round(float(ts_m.group(1)), 3)
+            else:
+                clf_code = str(_clf_err(raw_err, status_data=rep.state).get("code") or "")
+                if clf_code in ("scene_match", "visual_qa", "audio_qa", "storyboard_short", "source_missing", "disk_space"):
+                    extra_err["error_class"] = clf_code
         except Exception:
             pass
         rep.update(friendly, status="error", phase="error", error=friendly, error_summary=friendly, error_detail=raw_err, **extra_err)
