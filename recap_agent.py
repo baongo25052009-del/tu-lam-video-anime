@@ -2324,30 +2324,56 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
                     else:
                         print(f"[SB_LEN_CHUNK_SKIP] applied={applied} total={t_total} cur={cur_total} dups={len(t_dups)}", flush=True)
 
-    # Pass C: Condense overlong unique beats in focused 6-beat chunks if total still exceeds 1750 words
+    # Pass C: Condense overlong unique beats (total > 1750 words OR any single beat > 85 words) in focused 6-beat chunks
     p_texts_pre_c = [str(b.get("text") or "").strip() for b in patched]
     p_dups_pre_c, _ = _find_duplicate_beat_indices(p_texts_pre_c)
     p_empty_pre_c = [i for i, t in enumerate(p_texts_pre_c) if not t]
     p_vf_pre_c = _voice_flags(dict(data, beats=patched))
+    p_total_pre_c = sum(len(t.split()) for t in p_texts_pre_c)
+    p_max_pre_c = max((len(t.split()) for t in p_texts_pre_c), default=0)
     if (
         len(patched) >= 14
         and not p_dups_pre_c
         and not p_empty_pre_c
         and not p_vf_pre_c
-        and sum(len(t.split()) for t in p_texts_pre_c) > 1750
+        and (p_total_pre_c > 1750 or p_max_pre_c > 85)
     ):
         long_idxs = sorted(range(len(patched)), key=lambda idx: len(patched[idx]["text"].split()), reverse=True)
-        for c_start in range(0, min(len(long_idxs), 12), chunk_size):
-            cur_total = sum(len(b["text"].split()) for b in patched)
-            if cur_total <= 1720:
+        for c_start in range(0, min(len(long_idxs), 24), chunk_size):
+            cur_wcs = [len(b["text"].split()) for b in patched]
+            cur_total = sum(cur_wcs)
+            cur_max_w = max(cur_wcs, default=0)
+            if cur_total <= 1700 and cur_max_w <= 85:
                 break
-            batch_idxs = sorted(long_idxs[c_start:c_start + chunk_size])
+            if cur_total <= 1720 and cur_max_w > 85:
+                batch_idxs = sorted([idx for idx in long_idxs if cur_wcs[idx] > 85][:chunk_size])
+            else:
+                batch_idxs = sorted(long_idxs[c_start:c_start + chunk_size])
+            if not batch_idxs:
+                break
             batch_rows = [dict(id=idx + 1, text=patched[idx]["text"], clips=patched[idx]["clips"]) for idx in batch_idxs]
             batch_clips = [c for idx in batch_idxs for c in (patched[idx].get("clips") or [])]
             local_subs = _filter_sub_lines_for_clips(sub_lines, batch_clips)
+            avg_batch = sum(cur_wcs[idx] for idx in batch_idxs) / max(1, len(batch_idxs))
+            if cur_total > 1720:
+                excess = max(60, cur_total - 1640)
+                cut_each = max(12, min(28, round(excess / max(1, len(batch_idxs)) + 4)))
+                target_hi = max(28, min(58, round(avg_batch - cut_each)))
+                target_lo = max(20, target_hi - 12)
+                min_drop = max(8, min(16, cut_each // 2))
+                len_goal = (
+                    f"Toàn tập hiện quá dài ({cur_total} từ > 1750 từ, cần giảm ít nhất {cur_total - 1660} từ). "
+                    f"Hãy rút gọn CHỈ {len(batch_rows)} đoạn sau xuống còn khoảng {target_lo}–{target_hi} từ/đoạn "
+                    f"(BẮT BUỘC ngắn hơn câu cũ ít nhất {min_drop} từ và tối đa 85 từ/đoạn) "
+                )
+            else:
+                len_goal = (
+                    f"Có đoạn vượt quá 85 từ/đoạn (tối đa hiện {cur_max_w} từ). "
+                    f"Hãy rút gọn CHỈ {len(batch_rows)} đoạn sau xuống còn khoảng 54–74 từ/đoạn (tối đa 85 từ/đoạn) "
+                )
             cond_prompt = (
-                f"Toàn tập hiện quá dài ({cur_total} từ > 1750 từ). Hãy rút gọn CHỈ {len(batch_rows)} đoạn sau xuống còn khoảng 50–64 từ/đoạn "
-                "nhưng giữ nguyên toàn bộ bối cảnh mở đầu (ai ở đâu làm gì), diễn biến chính, nhân quả, trọn nhịp hành động (lấy đà -> tung chiêu -> trúng/đỡ/né -> hệ quả) và màn xuất hiện nổi bật/duyên dáng kín đáo của người trưởng thành kèm phản ứng (chỉ lược đoạn lặp/đi đường/lời thừa, không xóa vì trang phục đẹp hay thiếu romance_pair, không bình phẩm). "
+                len_goal
+                + "nhưng giữ nguyên toàn bộ bối cảnh mở đầu (ai ở đâu làm gì), diễn biến chính, nhân quả, trọn nhịp hành động (lấy đà -> tung chiêu -> trúng/đỡ/né -> hệ quả) và màn xuất hiện nổi bật/duyên dáng kín đáo của người trưởng thành kèm phản ứng (chỉ lược đoạn lặp/đi đường/lời thừa, không xóa vì trang phục đẹp hay thiếu romance_pair, không bình phẩm). "
                 'Chỉ trả JSON {"edits":[{"id":...,"text":"..."}]}\n'
                 + json.dumps(batch_rows, ensure_ascii=False) + "\n" + local_subs
             )
@@ -2366,7 +2392,9 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
                     if cid in want_ids:
                         nt = _soften_sensitive_vi(" ".join(ce["text"].split()))
                         nk = _norm_narration_key(nt)
-                        if nt and nk and 1 <= len(nt.split()) <= 85 and not _voice_problem(nt) and nk not in used_keys:
+                        old_wc = len(patched[cid - 1]["text"].split())
+                        new_wc = len(nt.split())
+                        if nt and nk and 1 <= new_wc <= 85 and new_wc < old_wc and not _voice_problem(nt) and nk not in used_keys:
                             trial[cid - 1] = dict(trial[cid - 1], text=nt)
                             used_keys.add(nk)
                             applied += 1
@@ -2406,6 +2434,8 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
         r_code, r_msg = "duplicate_beats", f"Kịch bản còn {len(dup_ids_1b)} đoạn trùng lời (đoạn {dup_ids_1b[:5]}, {p_total} từ)"
     elif p_total > 1750:
         r_code, r_msg = "too_long", f"Lời kể quá dài ({p_total} > 1750 từ)"
+    elif p_max_w > 85:
+        r_code, r_msg = "too_long", f"Lời kể có đoạn vượt quá 85 từ (tối đa {p_max_w} từ, tổng {p_total} từ)"
     elif p_vf:
         r_code, r_msg = "voice_flags", f"Lời kể còn {len(p_vf)} đoạn sai giọng kể ({p_total} từ)"
     elif len(patched) < 14:

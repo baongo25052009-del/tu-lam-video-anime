@@ -6209,6 +6209,74 @@ class TestZeroRepeatCrossBeatOverlapAndSelfHealDec29(unittest.TestCase):
             self.assertIn("STOP_AFTER_CACHE_DROP", str(ctx.exception))
             self.assertTrue(any("VOICE_CACHE_DROP" in ln for ln in logs), f"Expected VOICE_CACHE_DROP log, got: {logs}")
 
+    def test_ensure_story_length_condenses_overlong_32_beats_and_single_over_85_word_beat(self):
+        import re
+        import recap_agent as ra
+
+        # Case 1: 32 unique beats averaging ~59 words each (total ~1888 > 1750, like live Ep 10 at 1878 words).
+        # Old Pass C prompted "50-64 từ/đoạn" (no reduction!) and stopped after 12 beats.
+        # New Pass C must dynamically compute target_hi < avg_batch and condense cleanly <= 1700 words!
+        def _make_beat(i: int, wc: int) -> dict:
+            base = f"Ở diễn biến thứ {i}, nhân vật số {i} lao nhanh qua dãy hành lang dài rồi xoay người tung đòn phản công khiến đối thủ lùi mạnh về phía sau"
+            words = base.split()
+            pad_i = 0
+            while len(words) < wc:
+                pad_i += 1
+                words.append(f"tình_tiết_{i}_{pad_i}")
+            return {
+                "text": " ".join(words[:wc]),
+                "clips": [{"start": 10.0 + i * 35.0, "end": 28.0 + i * 35.0}],
+            }
+
+        data_long = {"beats": [_make_beat(i, 59) for i in range(1, 33)]}  # 32 * 59 = 1888 words
+        seen_prompts = []
+
+        class _CondenseRouter:
+            def generate_json(self, prompt_text, system="", images=None, high_iq=True):
+                seen_prompts.append(prompt_text)
+                if "rút gọn CHỈ" not in prompt_text:
+                    # Simulate Pass 0 full-draft call returning slightly overlong draft so Pass C exercises directly
+                    return {"edits": [dict(id=i + 1, text=b["text"]) for i, b in enumerate(data_long["beats"])]}, "fake"
+                # Parse target_hi from prompt "xuống còn khoảng X–Y từ/đoạn" and condense each requested beat to Y words!
+                m_rng = re.search(r"khoảng\s+(\d+)[–-](\d+)\s+từ/đoạn", prompt_text)
+                target_w = int(m_rng.group(2)) if m_rng else 55
+                j_start = prompt_text.find("\n[{") + 1
+                j_end = prompt_text.rfind("}]") + 2
+                rows = json.loads(prompt_text[j_start:j_end])
+                edits = []
+                for r in rows:
+                    ws = r["text"].split()
+                    edits.append({"id": r["id"], "text": " ".join(ws[: max(24, min(target_w, len(ws) - 10))])})
+                return {"edits": edits}, "fake"
+
+        ra._ensure_story_length(_CondenseRouter(), data_long, "", [])
+        final_total = sum(len(b["text"].split()) for b in data_long["beats"])
+        self.assertLessEqual(final_total, 1750)
+        self.assertGreaterEqual(final_total, 1000)
+        cond_prompts = [p for p in seen_prompts if "rút gọn CHỈ" in p]
+        self.assertTrue(cond_prompts)
+        # Dynamic target_hi MUST be strictly below the 59-word average!
+        m_first = re.search(r"khoảng\s+(\d+)[–-](\d+)\s+từ/đoạn", cond_prompts[0])
+        self.assertIsNotNone(m_first)
+        self.assertLess(int(m_first.group(2)), 59)
+
+        # Case 2: Total <= 1750 (1500 words) but ONE single beat has 92 words (> 85).
+        # Old Pass C didn't run at all and rejected the draft as too_short!
+        data_one_long = {"beats": [_make_beat(1, 92)] + [_make_beat(i, 52) for i in range(2, 29)]}
+
+        class _CondenseOneRouter:
+            def generate_json(self, prompt_text, system="", images=None, high_iq=True):
+                if "rút gọn CHỈ" not in prompt_text:
+                    return {"edits": [dict(id=i + 1, text=b["text"]) for i, b in enumerate(data_one_long["beats"])]}, "fake"
+                j_start = prompt_text.find("\n[{") + 1
+                j_end = prompt_text.rfind("}]") + 2
+                rows = json.loads(prompt_text[j_start:j_end])
+                return {"edits": [{"id": r["id"], "text": " ".join(r["text"].split()[:65])} for r in rows]}, "fake"
+
+        ra._ensure_story_length(_CondenseOneRouter(), data_one_long, "", [])
+        self.assertLessEqual(max(len(b["text"].split()) for b in data_one_long["beats"]), 85)
+
+
 
 
 
