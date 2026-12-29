@@ -3,8 +3,8 @@
   "health_score": 100,
   "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "19:00 29/12/2026",
-  "checked_ts": 1798545628.4,
+  "checked_at": "21:53 29/12/2026",
+  "checked_ts": 1798556007.9,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -15,9 +15,7 @@
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {
-    "overloaded_503": 1
-  },
+  "llm_error_breakdown": {},
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
@@ -61,14 +59,12 @@
     "gemini#k3": {
       "slot": "gemini#k3",
       "key_fp": "e651411e",
-      "state": "overloaded",
+      "state": "available",
       "models": {
         "gemini:gemini-3.5-flash-lite#k3": {
-          "state": "overloaded",
-          "error_code": "overloaded_503",
-          "http_code": 503,
-          "reason_code": "UNAVAILABLE",
-          "retry_at_vn": "19:01:39 29/12/2026",
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
           "source": "live_probe"
         }
       }
@@ -94,11 +90,9 @@
       "source": "live_probe"
     },
     "gemini:gemini-3.5-flash-lite#k3": {
-      "state": "overloaded",
-      "error_code": "overloaded_503",
-      "http_code": 503,
-      "reason_code": "UNAVAILABLE",
-      "retry_at_vn": "19:01:39 29/12/2026",
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
       "source": "live_probe"
     }
   },
@@ -169,43 +163,43 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 19:00 29/12/2026",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#s2). · Khe khác cần chú ý: gemini:gemini-3.5-flash-lite#k3: HTTP 503 (UNAVAILABLE)",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 21:53 29/12/2026",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3, gemini#s2).",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "running",
+      "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
+      "active_runs": 0,
+      "last_conclusion": "success",
       "last_run_id": "52508723059",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
+      "error_class": "llm_503",
+      "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
       "ghost_unlocked": false,
-      "auto_retried": false,
+      "auto_retried": true,
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 0,
-      "retries_max": 2,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 21:51 29/12/2026",
+      "retries_used": 2,
+      "retries_max": 16,
       "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#k1",
       "llm_dedicated": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52508723059",
       "anime": "The Apothecary Diaries Season 3",
-      "percent": 68,
-      "completed_eps": 8,
+      "percent": 75,
+      "completed_eps": 9,
       "checkpoint_kind": "episodes",
       "run_id": "52508723059",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
       "qa_summary": {
-        "checked_eps": 8,
+        "checked_eps": 9,
         "all_passed": true,
         "per_episode": [
           {
@@ -287,17 +281,29 @@
             "vision_state": "passed",
             "asr_status": "passed",
             "narration_passed": true
+          },
+          {
+            "ep": 9,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
           }
         ],
         "audio_state": "passed",
         "visual_state": "passed",
         "vision_state": "passed",
         "asr_ran": true,
-        "asr_ran_eps": 8,
+        "asr_ran_eps": 9,
         "asr_status": "passed",
         "narration_passed": true,
         "last_error": ""
-      }
+      },
+      "scheduled_for_run_id": "52508723059",
+      "scheduled_at_ts": 1798555843.8
     },
     "s2": {
       "label": "Máy chủ 2 (x64)",
@@ -307,7 +313,7 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "52502525938",
+      "last_run_id": "52544386671",
       "error_class": "unknown",
       "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
       "ghost_unlocked": false,
@@ -315,19 +321,19 @@
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 19:00 29/12/2026",
-      "retries_used": 3,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 21:53 29/12/2026",
+      "retries_used": 4,
       "retries_max": 16,
       "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#s2",
       "llm_dedicated": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52502525938",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52544386671",
       "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
       "percent": 62,
       "completed_eps": 7,
       "checkpoint_kind": "episodes",
-      "run_id": "52502525938",
+      "run_id": "52544386671",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
@@ -415,23 +421,23 @@
         "narration_passed": true,
         "last_error": ""
       },
-      "scheduled_for_run_id": "52502525938",
-      "scheduled_at_ts": 1798545628.4
+      "scheduled_for_run_id": "52544386671",
+      "scheduled_at_ts": 1798556007.9
     }
   },
   "recommendations": [],
   "active_leases": [
     {
-      "lease_id": "s1:52508723059:144",
+      "lease_id": "s1:52545580518:147",
       "series_key": "anilist:195516",
       "anime": "The Apothecary Diaries Season 3",
       "server_id": "s1",
       "server": "s1",
-      "owner_run_id": "52508723059",
-      "run_id": "52508723059",
+      "owner_run_id": "52545580518",
+      "run_id": "52545580518",
       "ep_start": 1,
       "ep_end": 12,
-      "expires_at": 1798548091.783
+      "expires_at": 1798558699.774
     }
   ],
   "roles": {
@@ -461,25 +467,11 @@
     }
   },
   "actions_taken": [
-    "Đã tự kích hoạt chạy tiếp 'The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 3/16).",
-    "Đã dọn 2 bản lưu mốc cũ đã bị thay thế (giải phóng 427.7 MB dung lượng cache)."
+    "Đã tự kích hoạt chạy tiếp 'The Apothecary Diaries Season 3' (tập 1–12, chế độ private, resume=true) trên Máy chủ 1 (ARM64) (lần 2/16).",
+    "Đã tự kích hoạt chạy tiếp 'The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 4/16).",
+    "Đã dọn 10 bản lưu mốc cũ đã bị thay thế (giải phóng 1196.9 MB dung lượng cache)."
   ],
   "audit_log": [
-    {
-      "ts": 1798365410.9,
-      "at": "16:57 27/12/2026",
-      "role": "coordinator",
-      "server": "s1",
-      "anime": "The Exiled Heavy Knight Knows How to Game the System",
-      "run_id": "52069124271",
-      "error_class": "waiting_llm",
-      "root_cause": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
-      "action": "auto_retry_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
     {
       "ts": 1798379398.5,
       "at": "20:50 27/12/2026",
@@ -856,12 +848,39 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798555843.8,
+      "at": "21:51 29/12/2026",
+      "role": "coordinator",
+      "server": "s1",
+      "anime": "The Apothecary Diaries Season 3",
+      "run_id": "52508723059",
+      "error_class": "waiting_llm",
+      "root_cause": "Dịch vụ AI đang quá tải tạm thời (503)",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
+    },
+    {
+      "ts": 1798556007.9,
+      "at": "21:53 29/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
+      "run_id": "52544386671",
+      "error_class": "waiting_llm",
+      "root_cause": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {
-    "spirit circle": [
-      1798462026.0
-    ],
     "psyren": [
       1798482056.0
     ],
@@ -871,33 +890,10 @@
     ]
   },
   "failure_counts_24h": {
-    "spirit circle": 1,
     "psyren": 1,
     "chitose is in the ramune bottle": 2
   },
   "retry_ledger": [
-    {
-      "server": "s1",
-      "anime": "The Exiled Heavy Knight Knows How to Game the System",
-      "run_id": "52091355960",
-      "completed_eps": 16,
-      "ts": 1798379398.5,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "20:50 27/12/2026"
-    },
-    {
-      "server": "s2",
-      "anime": "Chitose Is in the Ramune Bottle",
-      "run_id": "52111326759",
-      "completed_eps": 1,
-      "ts": 1798379398.5,
-      "reason": "timeout",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "20:50 27/12/2026"
-    },
     {
       "server": "s1",
       "anime": "The Exiled Heavy Knight Knows How to Game the System",
@@ -1171,6 +1167,32 @@
       "publish_mode": "private",
       "resume": true,
       "at": "19:00 29/12/2026"
+    },
+    {
+      "server": "s1",
+      "anime": "The Apothecary Diaries Season 3",
+      "run_id": "52508723059",
+      "error_class": "llm_503",
+      "failed_ep": 10,
+      "completed_eps": 9,
+      "ts": 1798555843.8,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "21:51 29/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
+      "run_id": "52544386671",
+      "error_class": "unknown",
+      "failed_ep": 8,
+      "completed_eps": 7,
+      "ts": 1798556007.9,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "21:53 29/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -1204,6 +1226,7 @@
     "s1:52424731070",
     "s1:52434967933",
     "s1:52479500861",
+    "s1:52508723059",
     "s2:51109464039",
     "s2:51121032995",
     "s2:51190812755",
@@ -1242,7 +1265,8 @@
     "s2:52460276463",
     "s2:52479513339",
     "s2:52488592924",
-    "s2:52502525938"
+    "s2:52502525938",
+    "s2:52544386671"
   ],
   "seen_failed_run_ids": [
     "50092966206",
