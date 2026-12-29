@@ -1639,6 +1639,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
         st_file = spec["status_file"]
         srv_llm_info = llm_server_readiness.get(sid) if isinstance(llm_server_readiness.get(sid), dict) else {}
         eff_llm_state = str(srv_llm_info.get("state") or llm_state)
+        eff_llm_retry_ts = float(srv_llm_info.get("retry_at_ts") or (0.0 if eff_llm_state == "available" else llm_retry_at_ts))
         eff_llm_retry_vn = str(srv_llm_info.get("retry_at_vn") or ("" if eff_llm_state == "available" else llm_retry_at_vn))
         srv_state: dict[str, Any] = {
             "label": spec["label"],
@@ -1919,7 +1920,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                 st_retry_ts = float(st_data.get("retry_at_ts") or 0.0)
                 eff_wait_ts = max(
                     st_retry_ts,
-                    llm_retry_at_ts if eff_llm_state in ("quota_exhausted", "overloaded") else 0.0,
+                    eff_llm_retry_ts if eff_llm_state in ("quota_exhausted", "overloaded") else 0.0,
                 )
                 # Self-Heal v3: wait short cooldowns (<= 5.5 min) for BOTH overloaded AND short quota_exhausted!
                 if (
@@ -1943,6 +1944,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                             re_llm = check_llm_health(live_probe=True)
                             re_sr = (re_llm.get("server_readiness") or {}).get(sid) or {}
                             eff_llm_state = str(re_sr.get("state") or re_llm.get("state") or eff_llm_state)
+                            eff_llm_retry_ts = float(re_sr.get("retry_at_ts") or (0.0 if eff_llm_state == "available" else re_llm.get("retry_at_ts") or 0.0))
                             eff_llm_retry_vn = str(re_sr.get("retry_at_vn") or "")
                             srv_state["llm_state"] = eff_llm_state
                         except Exception:

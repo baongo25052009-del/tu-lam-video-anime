@@ -561,18 +561,27 @@ def _compute_server_readiness(key_states: dict[str, Any] | None) -> dict[str, di
                 }
         primary = ks[ordered[0]] or {}
         st = str(primary.get("state") or "configured_unverified")
-        # Extract earliest retry timestamp across this server's models if any
-        retry_vn = ""
-        for m in (primary.get("models") or {}).values():
-            if isinstance(m, dict) and m.get("retry_at_vn"):
-                retry_vn = str(m["retry_at_vn"])
-                break
+        # Extract earliest retry timestamp across ALL eligible slots/models for this server
+        best_ts = 0.0
+        best_vn = ""
+        for sl in ordered:
+            for m in ((ks.get(sl) or {}).get("models") or {}).values():
+                if not isinstance(m, dict):
+                    continue
+                rts = float(m.get("retry_at_ts") or 0.0)
+                rvn = str(m.get("retry_at_vn") or "")
+                if rts > 0.0 and (best_ts <= 0.0 or rts < best_ts):
+                    best_ts = rts
+                    best_vn = rvn or _vn_str(rts)
+                elif not best_vn and rvn:
+                    best_vn = rvn
         return {
             "available": False,
             "state": st,
             "slot": ordered[0],
             "key_fp": str(primary.get("key_fp") or ""),
-            "retry_at_vn": retry_vn,
+            "retry_at_ts": round(best_ts, 1) if best_ts > 0.0 else 0.0,
+            "retry_at_vn": best_vn,
             "dedicated": ordered[0] == "gemini#s2",
             "dedicated_configured": s2_configured,
         }
@@ -1271,6 +1280,7 @@ class FreeLLMRouter:
                     "state": rec["state"],
                     "error_code": reason,
                     "http_code": rec["http_code"],
+                    "retry_at_ts": round(float(until), 1) if until > 0 else 0.0,
                     "retry_at_vn": rec["retry_at_vn"],
                     "source": "shared_cooldown",
                 }
@@ -1415,6 +1425,7 @@ class FreeLLMRouter:
                     "error_code": ec,
                     "http_code": exc.code,
                     "reason_code": rc,
+                    "retry_at_ts": round(float(until), 1) if until > 0 else 0.0,
                     "retry_at_vn": rec["retry_at_vn"],
                     "source": "live_probe",
                 }

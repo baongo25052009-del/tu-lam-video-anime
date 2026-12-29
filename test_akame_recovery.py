@@ -7867,6 +7867,116 @@ class TestSelfHealAgentV3Dec29(unittest.TestCase):
             self.assertFalse((ep8_work / "phrases").exists())
             self.assertTrue((ep8_work / "storyboard.json").is_file())
 
+    def test_per_server_short_cooldown_wait_when_other_server_available(self):
+        """Repro live run 52563836486: s2 is globally available (global retry_at_ts=0), while s1 #k1 has 50s 503 -> s1 MUST wait 54s and auto-resume!"""
+        import types
+        import self_heal as sh
+
+        now = 1_800_000_000.0
+        # 1) _compute_server_readiness MUST extract earliest retry_at_ts across all s1 slots (#k1, #k2, #k3)
+        ks = {
+            "gemini#k1": {"state": "overloaded", "key_fp": "aaaa1111", "models": {"gemini:gemini-helium#k1": {"state": "overloaded", "retry_at_ts": now + 50.0, "retry_at_vn": "23:29:20 29/12/2026"}}},
+            "gemini#s2": {"state": "available", "key_fp": "bbbb2222", "models": {"gemini:gemini-helium#s2": {"state": "available"}}},
+            "gemini#k2": {"state": "overloaded", "key_fp": "cccc3333", "models": {"gemini:gemini-helium#k2": {"state": "overloaded", "retry_at_ts": now + 58.0, "retry_at_vn": "23:29:28 29/12/2026"}}},
+        }
+        sr = llm._compute_server_readiness(ks)
+        self.assertTrue(sr["s2"]["available"])
+        self.assertFalse(sr["s1"]["available"])
+        self.assertEqual(sr["s1"]["retry_at_ts"], round(now + 50.0, 1))
+        self.assertEqual(sr["s1"]["retry_at_vn"], "23:29:20 29/12/2026")
+
+        # 2) cmd_auto_heal MUST use s1's per-server retry_at_ts (even though global llm_state=='available', retry_at_ts==0, and s1_status retry_at_ts is stale in the past!)
+        now_iso = sh.datetime.fromtimestamp(now - 300.0, sh.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        dispatched: list[tuple[str, dict]] = []
+        waited: list[float] = []
+        cur_t = [now]
+
+        class _GH:
+            enabled = True
+            last_error = ""
+            repo = "owner/repo"
+            token = "tok"
+            branch = "s2-status"
+
+            def read_json(self, path):
+                if path == "s1_status.json":
+                    return ({
+                        "status": "waiting_llm", "anime": "Apothecary S3", "run_id": "52550431651",
+                        "selected_start": 1, "selected_end": 12, "completed_eps": 9,
+                        "step": 5, "percent": 74, "publish_mode": "private",
+                        "retry_at_ts": now - 3000.0,  # Stale from 1h ago!
+                        "llm_state": "overloaded", "error_summary": "Tạm chờ AI (503)",
+                        "cache_key": "akame-ckpt-v2-c1-deadbeef-e1-12-52550431651",
+                    }, "sha1")
+                if path == "s2_status.json":
+                    return ({"status": "running", "anime": "Cheat Mage", "run_id": "52563951211"}, "sha2")
+                return ({}, "sha0")
+
+            def write_json(self, *a, **kw):
+                return True
+
+            def list_runs(self, wf, per_page=10):
+                if wf == "cloud_agent_1.yml":
+                    return [{"id": 52550431651, "status": "completed", "conclusion": "success", "updated_at": now_iso, "head_sha": "aaa"}]
+                return [{"id": 52563951211, "status": "in_progress", "conclusion": None, "updated_at": now_iso, "head_sha": "bbb"}]
+
+            def list_caches(self, per_page=100):
+                return [{"id": 1, "key": "akame-ckpt-v2-c1-deadbeef-e1-12-52550431651", "size_in_bytes": 50_000_000, "created_at": now_iso}]
+
+            def dispatch_workflow(self, wf, inputs):
+                dispatched.append((wf, dict(inputs)))
+                return True
+
+        probes = [0]
+
+        def fake_probe(live_probe=False):
+            probes[0] += 1
+            if probes[0] == 1:
+                return {
+                    "ok": True, "state": "available", "verified": True, "retry_at_ts": 0.0, "retry_at_vn": "",
+                    "verified_provider": "gemini:gemini-helium#s2",
+                    "server_readiness": sr, "providers": ["gemini-helium"], "detail": "ok",
+                }
+            return {
+                "ok": True, "state": "available", "verified": True, "retry_at_ts": 0.0, "retry_at_vn": "",
+                "verified_provider": "gemini:gemini-helium#k1",
+                "server_readiness": {
+                    "s1": {"available": True, "state": "available", "slot": "gemini#k1", "retry_at_ts": 0.0, "retry_at_vn": ""},
+                    "s2": {"available": True, "state": "available", "slot": "gemini#s2", "retry_at_ts": 0.0, "retry_at_vn": ""},
+                },
+                "providers": ["gemini-helium"], "detail": "ok",
+            }
+
+        class _NoCoord:
+            def __init__(self, *_a, **_kw):
+                self.store = types.SimpleNamespace(read=lambda: ({"leases": []}, None))
+
+            def list_active_leases(self, now_ts=None):
+                return []
+
+        mem_qs = llm.SharedQuotaCoordinator(jc.InMemoryCASStore(), clock=lambda: cur_t[0])
+        args = types.SimpleNamespace(
+            repo="owner/repo", branch="s2-status",
+            auto_retry=True, dry_run=False, live_llm_probe=True, wait_short_cooldown=True, publish=False,
+        )
+        with (
+            patch.object(sh, "_GitHubClient", return_value=_GH()),
+            patch.object(sh, "check_youtube_health", return_value={"ok": True, "channel": "akame review", "error": ""}),
+            patch.object(sh, "check_llm_health", side_effect=fake_probe),
+            patch.object(sh, "SharedQueueCoordinator", _NoCoord),
+            patch.object(sh, "GitHubCASStore", lambda *a, **kw: None),
+            patch.object(llm.SharedQuotaCoordinator, "default", return_value=mem_qs),
+            patch.object(sh.time, "time", side_effect=lambda: cur_t[0]),
+            patch.object(sh.time, "sleep", side_effect=lambda s: (waited.append(s), cur_t.__setitem__(0, cur_t[0] + s))),
+        ):
+            sh.cmd_auto_heal(args)
+        self.assertTrue(waited and 50.0 <= waited[0] <= 58.0, f"s1 must wait ~54s for its own 503 cooldown: {waited}")
+        self.assertEqual(len(dispatched), 1)
+        self.assertEqual(dispatched[0][0], "cloud_agent_1.yml")
+        self.assertEqual(dispatched[0][1]["anime"], "Apothecary S3")
+        self.assertEqual(dispatched[0][1]["resume"], "true")
+
+
 
 
 
