@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "52424731070",
   "run_attempt": "1",
   "anime": "PSYREN",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 4,
-  "completed_eps": 3,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 5,
+  "completed_eps": 4,
   "verified_cached_eps": 2,
-  "newly_built_eps": 1,
+  "newly_built_eps": 2,
   "total_eps": 10,
   "selected_start": 1,
   "selected_end": 10,
@@ -27,15 +27,14 @@
   "series_total_eps": 10,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 47,
-  "avg_ep_sec": 711.2,
-  "eta_sec": 5128,
+  "percent": 48,
+  "avg_ep_sec": 1180.7,
+  "eta_sec": 7234,
   "render_started_ts": 1798508590.6,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4...",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 5 (5/10)...",
   "started_at": "08:41 29/12/2026",
-  "updated_at": "09:18 29/12/2026",
+  "updated_at": "09:26 29/12/2026",
   "logs": [
-    "[08:49:26] Đã khớp hình với lời 28/28 đoạn của Tập 3.",
     "[08:49:39] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 3 (3/10)...",
     "[08:49:49] Đã xuất 1/146 cảnh Full HD 1080p của Tập 3.",
     "[08:50:29] Đã xuất 19/146 cảnh Full HD 1080p của Tập 3.",
@@ -74,7 +73,8 @@
     "[09:16:01] Đã xuất 96/141 cảnh Full HD 1080p của Tập 4.",
     "[09:16:43] Đã xuất 119/141 cảnh Full HD 1080p của Tập 4.",
     "[09:17:18] Đã xuất 141 cảnh Tập 4. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[09:18:04] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4..."
+    "[09:18:04] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4...",
+    "[09:26:53] Đang đọc lời thoại & chụp khung hình Tập 5 (5/10)..."
   ],
   "error": "",
   "error_summary": "",
@@ -87,12 +87,13 @@
   "done_eps": [
     1,
     2,
-    3
+    3,
+    4
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798510684.0,
+  "updated_ts": 1798511213.3,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52424731070:133",
@@ -107,7 +108,7 @@
     3
   ],
   "qa_summary": {
-    "checked_eps": 3,
+    "checked_eps": 4,
     "all_passed": true,
     "per_episode": [
       {
@@ -139,14 +140,24 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 4,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "issues",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "issues",
+        "narration_passed": true
       }
     ],
-    "audio_state": "passed",
+    "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 3,
-    "asr_status": "passed",
+    "asr_ran_eps": 4,
+    "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
   },
