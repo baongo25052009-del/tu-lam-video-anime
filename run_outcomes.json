@@ -1,7 +1,31 @@
 {
   "version": 1,
-  "updated_at": "21:59 29/12/2026",
+  "updated_at": "22:15 29/12/2026",
   "runs": {
+    "52545580518:1": {
+      "run_id": "52545580518",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "The Apothecary Diaries Season 3",
+      "publish_mode": "private",
+      "outcome": "error",
+      "summary": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "total_eps": 12,
+      "updated_at_vn": "22:15 29/12/2026",
+      "updated_ts": 1798557319.0,
+      "checkpoint_verified": false
+    },
     "52546024947:1": {
       "run_id": "52546024947",
       "run_attempt": "1",
@@ -1671,24 +1695,6 @@
       "total_eps": 12,
       "updated_at_vn": "00:51 26/12/2026",
       "updated_ts": 1798221088.2,
-      "checkpoint_verified": true,
-      "artifact_verified": false
-    },
-    "51816431193:1": {
-      "run_id": "51816431193",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 00:27:59 26/12/2026",
-      "done_eps": [
-        1,
-        2
-      ],
-      "total_eps": 12,
-      "updated_at_vn": "00:23 26/12/2026",
-      "updated_ts": 1798219388.2,
       "checkpoint_verified": true,
       "artifact_verified": false
     }
