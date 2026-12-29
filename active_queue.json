@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 1329,
-  "next_fencing_token": 133,
-  "updated_at": "08:41:01 29/12/2026",
+  "version": 1330,
+  "next_fencing_token": 134,
+  "updated_at": "08:41:11 29/12/2026",
   "leases": [
     {
       "lease_id": "s2:52424732602:132",
@@ -27,6 +27,33 @@
       "heartbeat_at": 1798508461.296,
       "expires_at": 1798511161.296,
       "updated_at": "08:41:01 29/12/2026"
+    },
+    {
+      "lease_id": "s1:52424731070:133",
+      "series_key": "anilist:204011",
+      "anilist_id": 204011,
+      "anime": "PSYREN",
+      "aliases": [
+        "PSYREN",
+        "PSYЯEN",
+        "PSYREN -サイレン-",
+        "САЙРЕН"
+      ],
+      "alias_keys": [
+        "psyren::s1p1",
+        "psy_en::s1p1",
+        "untitled::s1p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 10,
+      "owner_run_id": "52424731070",
+      "server_id": "s1",
+      "source_mode": "search",
+      "fencing_token": 133,
+      "acquired_at": 1798508471.318,
+      "heartbeat_at": 1798508471.318,
+      "expires_at": 1798511171.318,
+      "updated_at": "08:41:11 29/12/2026"
     }
   ],
   "alias_registry": {
@@ -36,7 +63,7 @@
     "re_zero_4::s1p1": "anilist:189046",
     "firefly_wedding::s1p1": "anilist:205909",
     "hotaru_no_yomeiri::s1p1": "anilist:205909",
-    "untitled::s1p1": "anilist:219548",
+    "untitled::s1p1": "anilist:204011",
     "les_noces_des_lucioles::s1p1": "anilist:205909",
     "even_the_student_council_has_its_holes::s1p1": "anilist:191656",
     "seitokai_ni_mo_ana_wa_aru::s1p1": "anilist:191656",
