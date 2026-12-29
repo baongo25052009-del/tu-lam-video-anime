@@ -6,7 +6,7 @@
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 4,
+  "current_ep": 6,
   "completed_eps": 3,
   "verified_cached_eps": 2,
   "newly_built_eps": 1,
@@ -20,7 +20,7 @@
     3
   ],
   "missing_eps": [],
-  "downloaded_eps": 5,
+  "downloaded_eps": 6,
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
@@ -28,7 +28,7 @@
   "avg_ep_sec": 628.1,
   "eta_sec": 5803,
   "render_started_ts": 1798535665.7,
-  "message": "Đã tải xong tập 4 (228 MB) — nguồn sẵn sàng 5/12 tập.",
+  "message": "Đã tải xong tập 6 (319 MB) — nguồn sẵn sàng 6/12 tập.",
   "started_at": "16:13 29/12/2026",
   "updated_at": "16:31 29/12/2026",
   "logs": [
@@ -65,7 +65,8 @@
     "[16:28:42] Đang dựng lại tập 3 sau cắt khung đen (vòng 1/2): 126/126 cảnh.",
     "[16:30:34] Đang tải cuốn chiếu 3 tập (Tập 4–6) — đã có 2 tập từ mốc lưu...",
     "[16:31:21] Đã tải xong tập 5 (327 MB) — nguồn sẵn sàng 4/12 tập.",
-    "[16:31:33] Đã tải xong tập 4 (228 MB) — nguồn sẵn sàng 5/12 tập."
+    "[16:31:33] Đã tải xong tập 4 (228 MB) — nguồn sẵn sàng 5/12 tập.",
+    "[16:31:44] Đã tải xong tập 6 (319 MB) — nguồn sẵn sàng 6/12 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -83,7 +84,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798536693.2,
+  "updated_ts": 1798536704.1,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52488592924:142",
