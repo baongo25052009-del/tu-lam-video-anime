@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "downloading",
   "run_id": "52479500861",
   "run_attempt": "1",
   "anime": "The Apothecary Diaries Season 3",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 3,
-  "completed_eps": 2,
+  "step": 1,
+  "step_name": "Tìm & tải phim về",
+  "current_ep": 4,
+  "completed_eps": 3,
   "verified_cached_eps": 0,
-  "newly_built_eps": 2,
+  "newly_built_eps": 3,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -25,14 +25,13 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 37,
-  "avg_ep_sec": 1266.5,
-  "eta_sec": 12815,
+  "avg_ep_sec": 1234.6,
+  "eta_sec": 11262,
   "render_started_ts": 1798532361.2,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
+  "message": "Đang tải cuốn chiếu 3 tập (Tập 4–6) — đã có 0 tập từ mốc lưu...",
   "started_at": "15:14 29/12/2026",
-  "updated_at": "16:19 29/12/2026",
+  "updated_at": "16:21 29/12/2026",
   "logs": [
-    "[15:39:05] Đang đọc giọng Ngọc Huyền cho Tập 2 (2/12)...",
     "[15:40:02] Đã đọc 12/52 cụm lời cho Tập 2.",
     "[15:41:04] Đã đọc 24/52 cụm lời cho Tập 2.",
     "[15:41:59] Đã đọc 36/52 cụm lời cho Tập 2.",
@@ -71,7 +70,8 @@
     "[16:17:15] Đã xuất 62/117 cảnh Full HD 1080p của Tập 3.",
     "[16:17:57] Đã xuất 93/117 cảnh Full HD 1080p của Tập 3.",
     "[16:18:34] Đã xuất 117 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[16:19:25] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3..."
+    "[16:19:25] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
+    "[16:21:13] Đang tải cuốn chiếu 3 tập (Tập 4–6) — đã có 0 tập từ mốc lưu..."
   ],
   "error": "",
   "error_summary": "",
@@ -83,12 +83,13 @@
   "golden_hour_slot": "",
   "done_eps": [
     1,
-    2
+    2,
+    3
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798535965.0,
+  "updated_ts": 1798536073.8,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52479500861:141",
@@ -147,7 +148,7 @@
     }
   ],
   "qa_summary": {
-    "checked_eps": 2,
+    "checked_eps": 3,
     "all_passed": true,
     "per_episode": [
       {
@@ -169,13 +170,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 3,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 2,
+    "asr_ran_eps": 3,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
