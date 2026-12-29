@@ -4,8 +4,8 @@
   "health_score": 90,
   "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "23:28 29/12/2026",
-  "checked_ts": 1798561692.0,
+  "checked_at": "23:37 29/12/2026",
+  "checked_ts": 1798562234.1,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -18,8 +18,8 @@
   ],
   "llm_quota_scope": "",
   "llm_error_breakdown": {
-    "overloaded_503": 2,
-    "quota_rpd_429": 1
+    "quota_rpd_429": 1,
+    "overloaded_503": 2
   },
   "llm_key_states": {
     "gemini#k1": {
@@ -32,7 +32,8 @@
           "error_code": "overloaded_503",
           "http_code": 503,
           "reason_code": "UNAVAILABLE",
-          "retry_at_vn": "23:29:20 29/12/2026",
+          "retry_at_ts": 1798562216.5,
+          "retry_at_vn": "23:36:56 29/12/2026",
           "source": "live_probe"
         }
       }
@@ -60,7 +61,8 @@
           "error_code": "overloaded_503",
           "http_code": 503,
           "reason_code": "UNAVAILABLE",
-          "retry_at_vn": "23:29:28 29/12/2026",
+          "retry_at_ts": 1798562221.9,
+          "retry_at_vn": "23:37:01 29/12/2026",
           "source": "live_probe"
         }
       }
@@ -74,28 +76,38 @@
           "state": "quota_exhausted",
           "error_code": "quota_rpd_429",
           "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
+          "retry_at_ts": 1798612110.7,
           "retry_at_vn": "13:28:30 30/12/2026",
-          "source": "live_probe"
+          "source": "shared_cooldown"
         },
         "gemini:gemini-4-hydrogen#k3": {
           "state": "overloaded",
           "error_code": "overloaded_503",
           "http_code": 503,
           "reason_code": "UNAVAILABLE",
-          "retry_at_vn": "23:29:34 29/12/2026",
+          "retry_at_ts": 1798562224.6,
+          "retry_at_vn": "23:37:04 29/12/2026",
           "source": "live_probe"
         }
       }
     }
   },
   "llm_model_states": {
+    "gemini:gemini-helium#k3": {
+      "state": "quota_exhausted",
+      "error_code": "quota_rpd_429",
+      "http_code": 429,
+      "retry_at_ts": 1798612110.7,
+      "retry_at_vn": "13:28:30 30/12/2026",
+      "source": "shared_cooldown"
+    },
     "gemini:gemini-helium#k1": {
       "state": "overloaded",
       "error_code": "overloaded_503",
       "http_code": 503,
       "reason_code": "UNAVAILABLE",
-      "retry_at_vn": "23:29:20 29/12/2026",
+      "retry_at_ts": 1798562216.5,
+      "retry_at_vn": "23:36:56 29/12/2026",
       "source": "live_probe"
     },
     "gemini:gemini-helium#s2": {
@@ -109,15 +121,8 @@
       "error_code": "overloaded_503",
       "http_code": 503,
       "reason_code": "UNAVAILABLE",
-      "retry_at_vn": "23:29:28 29/12/2026",
-      "source": "live_probe"
-    },
-    "gemini:gemini-helium#k3": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_vn": "13:28:30 30/12/2026",
+      "retry_at_ts": 1798562221.9,
+      "retry_at_vn": "23:37:01 29/12/2026",
       "source": "live_probe"
     },
     "gemini:gemini-4-hydrogen#k3": {
@@ -125,7 +130,8 @@
       "error_code": "overloaded_503",
       "http_code": 503,
       "reason_code": "UNAVAILABLE",
-      "retry_at_vn": "23:29:34 29/12/2026",
+      "retry_at_ts": 1798562224.6,
+      "retry_at_vn": "23:37:04 29/12/2026",
       "source": "live_probe"
     }
   },
@@ -182,7 +188,8 @@
       "state": "overloaded",
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "retry_at_vn": "23:29:20 29/12/2026",
+      "retry_at_ts": 1798562216.5,
+      "retry_at_vn": "23:36:56 29/12/2026",
       "dedicated": false,
       "dedicated_configured": false
     },
@@ -198,7 +205,7 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 23:28 29/12/2026",
+  "scheduled_retry_at_vn": "",
   "llm_detail": "gemini:gemini-helium#s2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#s2). · Khe khác cần chú ý: gemini:gemini-helium#k1: HTTP 503 (UNAVAILABLE); gemini:gemini-helium#k2: HTTP 503 (UNAVAILABLE)",
   "servers": {
     "s1": {
@@ -219,8 +226,8 @@
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": true,
-      "waiting_until_vn": "23:29:20 29/12/2026",
-      "earliest_retry_at_vn": "23:29:20 29/12/2026",
+      "waiting_until_vn": "23:38:15 29/12/2026",
+      "earliest_retry_at_vn": "23:38:15 29/12/2026",
       "scheduled_retry_at_vn": "",
       "retries_used": 3,
       "retries_max": 16,
@@ -346,37 +353,37 @@
     "s2": {
       "label": "Máy chủ 2 (x64)",
       "workflow": "auto_anime.yml",
-      "status": "waiting_llm",
+      "status": "running",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 0,
-      "last_conclusion": "success",
-      "last_run_id": "52550438279",
-      "error_class": "llm_429",
-      "error_summary": "Hết hạn mức AI tạm thời (429)",
+      "active_runs": 1,
+      "last_conclusion": "in_progress",
+      "last_run_id": "52563951211",
+      "error_class": "none",
+      "error_summary": "Không có lỗi",
       "failed_step": "",
       "failure_stage": "",
-      "recovery_playbook": "llm_smart_wait_resume",
-      "recovery_playbook_vi": "Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu",
+      "recovery_playbook": "healthy_monitoring",
+      "recovery_playbook_vi": "Đang theo dõi ổn định",
       "ghost_unlocked": false,
-      "auto_retried": true,
+      "auto_retried": false,
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 23:28 29/12/2026",
-      "retries_used": 6,
-      "retries_max": 16,
+      "scheduled_retry_at_vn": "",
+      "retries_used": 0,
+      "retries_max": 2,
       "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#s2",
       "llm_dedicated": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52550438279",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52563951211",
       "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
       "percent": 63,
-      "step": 5,
+      "step": 4,
       "completed_eps": 7,
       "checkpoint_kind": "episodes",
-      "run_id": "52550438279",
+      "run_id": "52563951211",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
@@ -463,20 +470,31 @@
         "asr_status": "passed",
         "narration_passed": true,
         "last_error": ""
-      },
-      "scheduled_for_run_id": "52550438279",
-      "scheduled_at_ts": 1798561692.0
+      }
     }
   },
   "recommendations": [
     "Máy chủ 1 (ARM64): khóa AI gemini#k1 đang ở trạng thái overloaded."
   ],
-  "active_leases": [],
+  "active_leases": [
+    {
+      "lease_id": "s2:52563951211:151",
+      "series_key": "anilist:207329",
+      "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
+      "server_id": "s2",
+      "server": "s2",
+      "owner_run_id": "52563951211",
+      "run_id": "52563951211",
+      "ep_start": 1,
+      "ep_end": 12,
+      "expires_at": 1798564726.774
+    }
+  ],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 0,
+      "active_leases": 1,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
@@ -499,26 +517,9 @@
     }
   },
   "actions_taken": [
-    "Tạm chờ AI hồi phục trước khi chạy tiếp 'The Apothecary Diaries Season 3' trên Máy chủ 1 (ARM64) (trạng thái AI: overloaded, sớm nhất 23:29:20 29/12/2026, chưa đặt lịch chạy).",
-    "Đã tự kích hoạt [Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu] cho 'The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 6/16).",
-    "Đã dọn 6 bản lưu mốc cũ đã bị thay thế (giải phóng 2672.7 MB dung lượng cache)."
+    "Tạm chờ AI hồi phục trước khi chạy tiếp 'The Apothecary Diaries Season 3' trên Máy chủ 1 (ARM64) (trạng thái AI: overloaded, sớm nhất 23:38:15 29/12/2026, chưa đặt lịch chạy)."
   ],
   "audit_log": [
-    {
-      "ts": 1798406310.7,
-      "at": "04:18 28/12/2026",
-      "role": "coordinator",
-      "server": "s1",
-      "anime": "The Exiled Heavy Knight Knows How to Game the System",
-      "run_id": "52140791324",
-      "error_class": "waiting_llm",
-      "root_cause": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
-      "action": "auto_retry_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
     {
       "ts": 1798416974.4,
       "at": "07:16 28/12/2026",
