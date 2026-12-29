@@ -1,45 +1,9 @@
 {
   "schema_version": 2,
-  "version": 1585,
+  "version": 1586,
   "next_fencing_token": 151,
-  "updated_at": "22:26:51 29/12/2026",
+  "updated_at": "22:32:38 29/12/2026",
   "leases": [
-    {
-      "lease_id": "s1:52550431651:149",
-      "series_key": "anilist:195516",
-      "anilist_id": 195516,
-      "anime": "The Apothecary Diaries Season 3",
-      "aliases": [
-        "The Apothecary Diaries Season 3",
-        "Kusuriya no Hitorigoto 3rd Season",
-        "薬屋のひとりごと 第3期",
-        "Les Carnets de l'Apothicaire Saison 3",
-        "Die Tagebücher der Apothekerin Season 3",
-        "Diários de uma Apotecária 3ª Temporada",
-        "Монолог фармацевта 3",
-        "Los diarios de la boticaria temporada 3",
-        "สืบคดีปริศนา หมอยาตำรับโคมแดง ซีซั่น 3"
-      ],
-      "alias_keys": [
-        "the_apothecary_diaries::s3p1",
-        "kusuriya_no_hitorigoto::s3p1",
-        "3::s1p1",
-        "les_carnets_de_l_apothicaire_saison_3::s1p1",
-        "die_tagebucher_der_apothekerin::s3p1",
-        "diarios_de_uma_apotecaria_3_temporada::s1p1",
-        "los_diarios_de_la_boticaria_temporada_3::s1p1"
-      ],
-      "ep_start": 1,
-      "ep_end": 12,
-      "owner_run_id": "52550431651",
-      "server_id": "s1",
-      "source_mode": "search",
-      "fencing_token": 149,
-      "acquired_at": 1798557519.485,
-      "heartbeat_at": 1798558002.42,
-      "expires_at": 1798560702.42,
-      "updated_at": "22:26:42 29/12/2026"
-    },
     {
       "lease_id": "s2:52550438279:150",
       "series_key": "anilist:207329",
