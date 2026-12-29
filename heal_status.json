@@ -3,8 +3,8 @@
   "health_score": 100,
   "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "13:20 29/12/2026",
-  "checked_ts": 1798525231.8,
+  "checked_at": "14:30 29/12/2026",
+  "checked_ts": 1798529412.8,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -15,21 +15,17 @@
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {
-    "quota_rpd_429": 1
-  },
+  "llm_error_breakdown": {},
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "quota_exhausted",
+      "state": "available",
       "models": {
         "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "quota_exhausted",
-          "error_code": "quota_rpd_429",
-          "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
-          "retry_at_vn": "14:59:59 29/12/2026",
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
           "source": "live_probe"
         }
       }
@@ -76,11 +72,9 @@
   },
   "llm_model_states": {
     "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_vn": "14:59:59 29/12/2026",
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
       "source": "live_probe"
     },
     "gemini:gemini-3.5-flash-lite#s2": {
@@ -152,8 +146,8 @@
     "s1": {
       "available": true,
       "state": "available",
-      "slot": "gemini#k2",
-      "key_fp": "691e6efa",
+      "slot": "gemini#k1",
+      "key_fp": "525634a0",
       "dedicated": false,
       "dedicated_configured": false
     },
@@ -169,8 +163,8 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 13:20 29/12/2026",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#s2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k2, gemini#k3, gemini#s2). · Khe khác cần chú ý: gemini:gemini-3.5-flash-lite#k1: HTTP 429 (RESOURCE_EXHAUSTED)",
+  "scheduled_retry_at_vn": "",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3, gemini#s2).",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -193,7 +187,7 @@
       "retries_max": 2,
       "retries_exhausted": false,
       "llm_state": "available",
-      "llm_slot": "gemini#k2",
+      "llm_slot": "gemini#k1",
       "llm_dedicated": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52454275856",
       "anime": "PSYREN",
@@ -322,46 +316,111 @@
     "s2": {
       "label": "Máy chủ 2 (x64)",
       "workflow": "auto_anime.yml",
-      "status": "error",
+      "status": "running",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 0,
-      "last_conclusion": "failure",
-      "last_run_id": "52460276463",
-      "error_class": "source_missing",
-      "error_summary": "Chưa tìm hoặc tải đủ nguồn phim",
+      "active_runs": 1,
+      "last_conclusion": "in_progress",
+      "last_run_id": "52463559321",
+      "error_class": "none",
+      "error_summary": "Không có lỗi",
       "ghost_unlocked": false,
-      "auto_retried": true,
+      "auto_retried": false,
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 13:20 29/12/2026",
+      "scheduled_retry_at_vn": "",
       "retries_used": 2,
       "retries_max": 2,
-      "retries_exhausted": true,
+      "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#s2",
       "llm_dedicated": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52460276463",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52463559321",
       "anime": "Chitose Is in the Ramune Bottle",
-      "percent": 10,
-      "completed_eps": 1,
+      "percent": 87,
+      "completed_eps": 4,
       "checkpoint_kind": "episodes",
-      "run_id": "52460276463",
+      "run_id": "52463559321",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
-      "scheduled_for_run_id": "52460276463",
-      "scheduled_at_ts": 1798525231.8
+      "qa_summary": {
+        "checked_eps": 4,
+        "all_passed": true,
+        "per_episode": [
+          {
+            "ep": 9,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
+          },
+          {
+            "ep": 10,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
+          },
+          {
+            "ep": 11,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
+          },
+          {
+            "ep": 12,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
+          }
+        ],
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_ran": true,
+        "asr_ran_eps": 4,
+        "asr_status": "passed",
+        "narration_passed": true,
+        "last_error": ""
+      }
     }
   },
   "recommendations": [],
-  "active_leases": [],
+  "active_leases": [
+    {
+      "lease_id": "s2:52463559321:139",
+      "series_key": "anilist:180082",
+      "anime": "Chitose Is in the Ramune Bottle",
+      "server_id": "s2",
+      "server": "s2",
+      "owner_run_id": "52463559321",
+      "run_id": "52463559321",
+      "ep_start": 9,
+      "ep_end": 13,
+      "expires_at": 1798531854.025
+    }
+  ],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 0,
+      "active_leases": 1,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
@@ -373,7 +432,7 @@
     "audio_asr_qa": {
       "name": "QA giọng đọc & âm thanh độc lập",
       "status": "alert",
-      "asr_ran": false,
+      "asr_ran": true,
       "summary": "Phát hiện lỗi âm thanh / lời đọc",
       "rule": "Kiểm tra im lặng, méo tiếng, mất câu cuối & so ASR thực"
     },
@@ -384,25 +443,9 @@
     }
   },
   "actions_taken": [
-    "Đã tự kích hoạt chạy tiếp 'Chitose Is in the Ramune Bottle' (tập 9–13, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 2/2).",
-    "Đã dọn 1 bản lưu mốc cũ đã bị thay thế (giải phóng 74.1 MB dung lượng cache)."
+    "Đã dọn 6 bản lưu mốc cũ đã bị thay thế (giải phóng 2.9 MB dung lượng cache)."
   ],
   "audit_log": [
-    {
-      "ts": 1798339856.0,
-      "at": "09:51 27/12/2026",
-      "role": "coordinator",
-      "server": "s1",
-      "anime": "The Exiled Heavy Knight Knows How to Game the System",
-      "run_id": "52043023558",
-      "error_class": "waiting_llm",
-      "root_cause": "Hết hạn mức AI tạm thời (429)",
-      "action": "auto_retry_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
     {
       "ts": 1798339856.0,
       "at": "09:51 27/12/2026",
@@ -799,17 +842,6 @@
     "chitose is in the ramune bottle": 2
   },
   "retry_ledger": [
-    {
-      "server": "s1",
-      "anime": "The Exiled Heavy Knight Knows How to Game the System",
-      "run_id": "52068124513",
-      "completed_eps": 0,
-      "ts": 1798353014.1,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "13:30 27/12/2026"
-    },
     {
       "server": "s1",
       "anime": "The Exiled Heavy Knight Knows How to Game the System",
