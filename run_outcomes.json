@@ -1,7 +1,27 @@
 {
   "version": 1,
-  "updated_at": "13:05 29/12/2026",
+  "updated_at": "14:35 29/12/2026",
   "runs": {
+    "52463559321:1": {
+      "run_id": "52463559321",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Chitose Is in the Ramune Bottle",
+      "publish_mode": "private",
+      "outcome": "completed_published",
+      "summary": "Hoàn thành Chitose Is in the Ramune Bottle (Tập 9–13) — đã đăng Riêng tư (ID: h5KhnjXSEWo). Chủ kênh mở YouTube Studio kiểm tra trước khi tự quyết định phát hành. Đã full trọn bộ 13/13 tập — đã xóa 822 MB cho nhẹ máy.",
+      "done_eps": [
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "total_eps": 5,
+      "updated_at_vn": "14:35 29/12/2026",
+      "updated_ts": 1798529718.5,
+      "checkpoint_verified": false
+    },
     "52460276463:1": {
       "run_id": "52460276463",
       "run_attempt": "1",
@@ -1687,21 +1707,6 @@
       "total_eps": 21,
       "updated_at_vn": "20:32 25/12/2026",
       "updated_ts": 1798205537.1,
-      "artifact_verified": false,
-      "checkpoint_verified": false
-    },
-    "51792500510:1": {
-      "run_id": "51792500510",
-      "run_attempt": "1",
-      "server_id": "s1",
-      "anime": "GNOSIA",
-      "publish_mode": "private",
-      "outcome": "running",
-      "summary": "Máy chủ đám mây 24/7 đã khởi động xong, bắt đầu xử lý...",
-      "done_eps": [],
-      "total_eps": 21,
-      "updated_at_vn": "20:30 25/12/2026",
-      "updated_ts": 1798205442.0,
       "artifact_verified": false,
       "checkpoint_verified": false
     }
