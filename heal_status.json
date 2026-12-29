@@ -1,10 +1,10 @@
 {
-  "health": "healthy",
-  "health_score": 100,
-  "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
+  "health": "degraded",
+  "health_score": 88,
+  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "09:19 29/12/2026",
-  "checked_ts": 1798510751.8,
+  "checked_at": "09:38 29/12/2026",
+  "checked_ts": 1798511896.2,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -16,7 +16,7 @@
   ],
   "llm_quota_scope": "",
   "llm_error_breakdown": {
-    "network_error": 1
+    "overloaded_503": 1
   },
   "llm_key_states": {
     "gemini#k1": {
@@ -35,14 +35,14 @@
     "gemini#s2": {
       "slot": "gemini#s2",
       "key_fp": "63bbcd42",
-      "state": "untested",
+      "state": "overloaded",
       "models": {
         "gemini:gemini-3.5-flash-lite#s2": {
-          "state": "network_error",
-          "error_code": "network_error",
-          "http_code": 0,
-          "reason_code": "TimeoutError",
-          "source": "live_probe"
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "retry_at_vn": "09:38:32 29/12/2026",
+          "source": "shared_cooldown"
         }
       }
     },
@@ -74,17 +74,17 @@
     }
   },
   "llm_model_states": {
+    "gemini:gemini-3.5-flash-lite#s2": {
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "retry_at_vn": "09:38:32 29/12/2026",
+      "source": "shared_cooldown"
+    },
     "gemini:gemini-3.5-flash-lite#k1": {
       "state": "available",
       "error_code": "none",
       "http_code": 200,
-      "source": "live_probe"
-    },
-    "gemini:gemini-3.5-flash-lite#s2": {
-      "state": "network_error",
-      "error_code": "network_error",
-      "http_code": 0,
-      "reason_code": "TimeoutError",
       "source": "live_probe"
     },
     "gemini:gemini-3.5-flash-lite#k2": {
@@ -168,7 +168,7 @@
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
   "scheduled_retry_at_vn": "",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3). · Khe khác cần chú ý: gemini:gemini-3.5-flash-lite#s2: TimeoutError",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3).",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -195,15 +195,15 @@
       "llm_dedicated": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52424731070",
       "anime": "PSYREN",
-      "percent": 47,
-      "completed_eps": 3,
+      "percent": 52,
+      "completed_eps": 4,
       "checkpoint_kind": "episodes",
       "run_id": "52424731070",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
       "qa_summary": {
-        "checked_eps": 3,
+        "checked_eps": 4,
         "all_passed": true,
         "per_episode": [
           {
@@ -224,83 +224,6 @@
             "visual_state": "passed",
             "vision_state": "passed",
             "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 3,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          }
-        ],
-        "audio_state": "passed",
-        "visual_state": "passed",
-        "vision_state": "passed",
-        "asr_ran": true,
-        "asr_ran_eps": 3,
-        "asr_status": "passed",
-        "narration_passed": true,
-        "last_error": ""
-      }
-    },
-    "s2": {
-      "label": "Máy chủ 2 (x64)",
-      "workflow": "auto_anime.yml",
-      "status": "done",
-      "api_ok": true,
-      "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
-      "last_run_id": "52426438092",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
-      "ghost_unlocked": false,
-      "auto_retried": false,
-      "cache_verified": true,
-      "waiting_until_vn": "",
-      "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 3,
-      "retries_max": 2,
-      "retries_exhausted": true,
-      "llm_state": "available",
-      "llm_slot": "gemini#k2",
-      "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52426438092",
-      "anime": "Spirit Circle",
-      "percent": 100,
-      "completed_eps": 7,
-      "checkpoint_kind": "episodes",
-      "run_id": "52424732602",
-      "dismissed_run_id": "",
-      "source_mode": "search",
-      "publish_mode": "private",
-      "qa_summary": {
-        "checked_eps": 7,
-        "all_passed": true,
-        "per_episode": [
-          {
-            "ep": 1,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 2,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
             "narration_passed": true
           },
           {
@@ -317,40 +240,10 @@
             "ep": 4,
             "status": "passed",
             "passed": true,
-            "audio_state": "passed",
+            "audio_state": "issues",
             "visual_state": "passed",
             "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 5,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 6,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 7,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
+            "asr_status": "issues",
             "narration_passed": true
           }
         ],
@@ -358,15 +251,49 @@
         "visual_state": "passed",
         "vision_state": "passed",
         "asr_ran": true,
-        "asr_ran_eps": 7,
+        "asr_ran_eps": 4,
         "asr_status": "issues",
         "narration_passed": true,
         "last_error": ""
       }
+    },
+    "s2": {
+      "label": "Máy chủ 2 (x64)",
+      "workflow": "auto_anime.yml",
+      "status": "error",
+      "api_ok": true,
+      "api_error": "",
+      "active_runs": 0,
+      "last_conclusion": "failure",
+      "last_run_id": "52426438092",
+      "error_class": "visual_qa",
+      "error_summary": "Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi",
+      "ghost_unlocked": false,
+      "auto_retried": false,
+      "cache_verified": false,
+      "waiting_until_vn": "",
+      "earliest_retry_at_vn": "",
+      "scheduled_retry_at_vn": "",
+      "retries_used": 0,
+      "retries_max": 2,
+      "retries_exhausted": false,
+      "llm_state": "available",
+      "llm_slot": "gemini#k2",
+      "llm_dedicated": false,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52426438092",
+      "anime": "Chitose Is in the Ramune Bottle",
+      "percent": 31,
+      "completed_eps": 0,
+      "checkpoint_kind": "draft_only",
+      "run_id": "52426438092",
+      "dismissed_run_id": "",
+      "source_mode": "search",
+      "publish_mode": "private"
     }
   },
   "recommendations": [
-    "Khóa riêng Máy 2 (gemini#s2) đang tạm untested — đang dùng dự phòng gemini#k2 và tự hồi phục."
+    "Khóa riêng Máy 2 (gemini#s2) đang tạm overloaded — đang dùng dự phòng gemini#k2 và tự hồi phục.",
+    "Máy chủ 2 (x64) lỗi 'Chitose Is in the Ramune Bottle': Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi."
   ],
   "active_leases": [
     {
@@ -379,7 +306,7 @@
       "run_id": "52424731070",
       "ep_start": 1,
       "ep_end": 10,
-      "expires_at": 1798513097.207
+      "expires_at": 1798514543.177
     }
   ],
   "roles": {
@@ -391,14 +318,14 @@
     },
     "editorial_visual_qa": {
       "name": "Biên tập & QA khớp hình",
-      "status": "passed",
-      "summary": "Đã kiểm tra khớp hình đạt",
+      "status": "alert",
+      "summary": "Phát hiện lỗi QA hình ảnh / khớp cảnh",
       "rule": "Khớp từng câu với hình thực · Không lặp hình/OP-ED"
     },
     "audio_asr_qa": {
       "name": "QA giọng đọc & âm thanh độc lập",
       "status": "alert",
-      "asr_ran": true,
+      "asr_ran": false,
       "summary": "Phát hiện lỗi âm thanh / lời đọc",
       "rule": "Kiểm tra im lặng, méo tiếng, mất câu cuối & so ASR thực"
     },
@@ -409,7 +336,7 @@
     }
   },
   "actions_taken": [
-    "Đã dọn 1 bản lưu mốc cũ đã bị thay thế (giải phóng 0.2 MB dung lượng cache)."
+    "Đã kiểm tra YouTube, phản hồi AI trực tiếp, hàng đợi chung, cache và 2 máy chủ."
   ],
   "audit_log": [
     {
@@ -796,11 +723,15 @@
     ],
     "psyren": [
       1798482056.0
+    ],
+    "chitose is in the ramune bottle": [
+      1798511884.0
     ]
   },
   "failure_counts_24h": {
     "spirit circle": 1,
-    "psyren": 1
+    "psyren": 1,
+    "chitose is in the ramune bottle": 1
   },
   "retry_ledger": [
     {
@@ -1126,6 +1057,7 @@
     "52193643776",
     "52202048123",
     "52296135566",
-    "52348987861"
+    "52348987861",
+    "52426438092"
   ]
 }
