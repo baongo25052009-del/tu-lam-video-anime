@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "52424731070",
   "run_attempt": "1",
   "anime": "PSYREN",
@@ -31,11 +31,10 @@
   "avg_ep_sec": 1180.7,
   "eta_sec": 7234,
   "render_started_ts": 1798508590.6,
-  "message": "Đã khớp hình với lời 16/22 đoạn của Tập 5.",
+  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 5 — đã dựng 4/10 tập. Giờ sớm nhất có thể thử lại: 09:40:26 29/12/2026.",
   "started_at": "08:41 29/12/2026",
-  "updated_at": "09:39 29/12/2026",
+  "updated_at": "09:40 29/12/2026",
   "logs": [
-    "[09:00:11] AI đang xem cảnh & viết lời kể 5–6 phút Tập 4 (4/10)...",
     "[09:00:43] Đang đọc giọng Ngọc Huyền cho Tập 4 (4/10)...",
     "[09:01:59] Đã đọc 12/66 cụm lời cho Tập 4.",
     "[09:02:42] Đã đọc 24/66 cụm lời cho Tập 4.",
@@ -74,11 +73,12 @@
     "[09:37:32] Đã khớp hình với lời 4/22 đoạn của Tập 5.",
     "[09:38:24] Đã khớp hình với lời 8/22 đoạn của Tập 5.",
     "[09:38:52] Đã khớp hình với lời 12/22 đoạn của Tập 5.",
-    "[09:39:43] Đã khớp hình với lời 16/22 đoạn của Tập 5."
+    "[09:39:43] Đã khớp hình với lời 16/22 đoạn của Tập 5.",
+    "[09:40:27] Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 5 — đã dựng 4/10 tập. Giờ sớm nhất có thể thử lại: 09:40:26 29/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 09:40:26 29/12/2026",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (overloaded, thử lại sau 09:40:26 29/12/2026):\ngemini:gemini-3.5-flash-lite#k1: HTTP 503 (UNAVAILABLE)\ngemini:gemini-3.5-flash-lite#k2: đang tạm nghỉ (overloaded_503) đến 09:40:26 29/12/2026\ngemini:gemini-3.5-flash-lite#k3: HTTP 503 (UNAVAILABLE)",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -93,7 +93,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798511983.2,
+  "updated_ts": 1798512027.2,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52424731070:133",
@@ -194,5 +194,24 @@
         "gemini:gemini-3.5-flash-lite#k3": 3
       }
     }
+  ],
+  "pause_reason": "overloaded",
+  "llm_state": "overloaded",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {
+    "overloaded_503": 3
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 1798512026.1,
+  "retry_at_vn": "09:40:26 29/12/2026",
+  "earliest_retry_at_vn": "09:40:26 29/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
   ]
 }
