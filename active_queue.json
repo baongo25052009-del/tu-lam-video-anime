@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 1424,
-  "next_fencing_token": 141,
-  "updated_at": "15:17:39 29/12/2026",
+  "version": 1425,
+  "next_fencing_token": 142,
+  "updated_at": "15:17:55 29/12/2026",
   "leases": [
     {
       "lease_id": "s2:52479513339:140",
@@ -38,6 +38,42 @@
       "heartbeat_at": 1798532259.84,
       "expires_at": 1798534959.84,
       "updated_at": "15:17:39 29/12/2026"
+    },
+    {
+      "lease_id": "s1:52479500861:141",
+      "series_key": "anilist:195516",
+      "anilist_id": 195516,
+      "anime": "The Apothecary Diaries Season 3",
+      "aliases": [
+        "The Apothecary Diaries Season 3",
+        "Kusuriya no Hitorigoto 3rd Season",
+        "薬屋のひとりごと 第3期",
+        "Les Carnets de l'Apothicaire Saison 3",
+        "Die Tagebücher der Apothekerin Season 3",
+        "Diários de uma Apotecária 3ª Temporada",
+        "Монолог фармацевта 3",
+        "Los diarios de la boticaria temporada 3",
+        "สืบคดีปริศนา หมอยาตำรับโคมแดง ซีซั่น 3"
+      ],
+      "alias_keys": [
+        "the_apothecary_diaries::s3p1",
+        "kusuriya_no_hitorigoto::s3p1",
+        "3::s1p1",
+        "les_carnets_de_l_apothicaire_saison_3::s1p1",
+        "die_tagebucher_der_apothekerin::s3p1",
+        "diarios_de_uma_apotecaria_3_temporada::s1p1",
+        "los_diarios_de_la_boticaria_temporada_3::s1p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 12,
+      "owner_run_id": "52479500861",
+      "server_id": "s1",
+      "source_mode": "search",
+      "fencing_token": 141,
+      "acquired_at": 1798532275.547,
+      "heartbeat_at": 1798532275.547,
+      "expires_at": 1798534975.547,
+      "updated_at": "15:17:55 29/12/2026"
     }
   ],
   "alias_registry": {
@@ -89,6 +125,13 @@
     "tsuihou_sareta_cheat_fuyo_majutsushi_wa_kimama_na_second_life_wo_ouka_suru_ore_wa_buki_dake_ja_naku_arayuru_mono_ni_kyouka_point_wo_fuyo_dekiru_shi_ore_no_ishi_de_itsudemo_kouka_wo_kaijo_dekiru_kedo_nokotta_hitotachi_daijoubu::s1p1": "anilist:207329",
     "the_exiled_cheating_magician_enjoys_an_unrestrained_second_life_i_can_give_strengthening_points_not_only_to_weapons_but_also_to_everything_and_i_can_unlock_the_effect_at_any_time_of_my_will_but_are_the_rest_okay::s1p1": "anilist:207329",
     "chii_fuyo::s1p1": "anilist:207329",
-    "the_laid_off_cheat_granting_mage_enjoys_a_new_life::s1p1": "anilist:207329"
+    "the_laid_off_cheat_granting_mage_enjoys_a_new_life::s1p1": "anilist:207329",
+    "the_apothecary_diaries::s3p1": "anilist:195516",
+    "kusuriya_no_hitorigoto::s3p1": "anilist:195516",
+    "3::s1p1": "anilist:195516",
+    "les_carnets_de_l_apothicaire_saison_3::s1p1": "anilist:195516",
+    "die_tagebucher_der_apothekerin::s3p1": "anilist:195516",
+    "diarios_de_uma_apotecaria_3_temporada::s1p1": "anilist:195516",
+    "los_diarios_de_la_boticaria_temporada_3::s1p1": "anilist:195516"
   }
 }
