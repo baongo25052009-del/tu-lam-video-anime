@@ -2690,39 +2690,77 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
             for i, e in enumerate(edits, 1)
         )
     )
+    forced_repair_idxs: set[int] = set()
+    partial_extra_ids: list[int] = []
     if not valid_shape:
         got_n = len(edits) if isinstance(edits, list) else type(edits).__name__
         seen_ids: list[int] = []
+        matched_eids: list[int] = []
+        exact_by_id: dict[int, str] = {}
         bad_id_cnt = 0
+        corrupt_cnt = 0
         dup_id_cnt = 0
+        want_set = set(range(1, len(rows) + 1))
         if isinstance(edits, list):
             id_counts: dict[int, int] = {}
             for e in edits:
                 eid = _strict_edit_id(e.get("id")) if isinstance(e, dict) else None
-                if eid is None or not isinstance(e.get("text") if isinstance(e, dict) else None, str):
+                raw_txt = e.get("text") if isinstance(e, dict) else None
+                if eid is None or not isinstance(raw_txt, str):
                     bad_id_cnt += 1
+                    continue
+                if detect_corrupted_narration_text(raw_txt):
+                    corrupt_cnt += 1
                     continue
                 seen_ids.append(eid)
                 id_counts[eid] = id_counts.get(eid, 0) + 1
+                if eid in want_set and eid not in exact_by_id:
+                    matched_eids.append(eid)
+                    exact_by_id[eid] = raw_txt
             dup_id_cnt = sum(1 for c in id_counts.values() if c > 1)
-        want_set = set(range(1, len(rows) + 1))
         missing_ids = sorted(want_set - set(seen_ids))
         extra_ids = sorted(set(seen_ids) - want_set)
-        print(
-            f"[SB_LEN_REJECT] bad_shape got={got_n} want={len(rows)} "
-            f"missing={missing_ids[:6]} extra={extra_ids[:6]} dup_id_cnt={dup_id_cnt} bad={bad_id_cnt} calls={llm_calls}",
-            flush=True,
+        can_salvage_partial_ids = (
+            isinstance(edits, list)
+            and dup_id_cnt == 0
+            and bad_id_cnt == 0
+            and corrupt_cnt == 0
+            and 1 <= len(missing_ids) <= 3
+            and len(extra_ids) <= 3
+            and len(exact_by_id) >= max(len(rows) - 3, int(len(rows) * 0.80))
+            and matched_eids == sorted(matched_eids)
         )
-        raise StoryboardDraftError(
-            f"Kịch bản lời kể sai định dạng/ID (nhận {got_n}/{len(rows)}, thiếu {missing_ids[:4]}, thừa {extra_ids[:4]})",
-            reason_code="bad_shape",
-            word_count=orig_total,
-            beat_count=len(beats),
-            missing_ids=missing_ids[:8],
-            extra_ids=extra_ids[:8],
-        )
-
-    texts = [_soften_sensitive_vi(" ".join(e["text"].split())) for e in edits]
+        if can_salvage_partial_ids:
+            # Keep exact in-order IDs and route ONLY the 1..3 missing/typo IDs through Pass A with exact clips + dialogue.
+            texts = []
+            for i_row in range(1, len(rows) + 1):
+                if i_row in exact_by_id:
+                    texts.append(_soften_sensitive_vi(" ".join(exact_by_id[i_row].split())))
+                else:
+                    forced_repair_idxs.add(i_row - 1)
+                    texts.append(_soften_sensitive_vi(" ".join(str(work_beats[i_row - 1].get("text") or "").split())))
+            partial_extra_ids = extra_ids[:8]
+            print(
+                f"[SB_LEN_PARTIAL_ID] Giữ {len(exact_by_id)}/{len(rows)} đoạn đúng ID, "
+                f"sửa riêng {len(missing_ids)} đoạn thiếu ID {missing_ids} (thừa {extra_ids}).",
+                flush=True,
+            )
+        else:
+            print(
+                f"[SB_LEN_REJECT] bad_shape got={got_n} want={len(rows)} "
+                f"missing={missing_ids[:6]} extra={extra_ids[:6]} dup_id_cnt={dup_id_cnt} bad={bad_id_cnt} calls={llm_calls}",
+                flush=True,
+            )
+            raise StoryboardDraftError(
+                f"Kịch bản lời kể sai định dạng/ID (nhận {got_n}/{len(rows)}, thiếu {missing_ids[:4]}, thừa {extra_ids[:4]})",
+                reason_code="bad_shape",
+                word_count=orig_total,
+                beat_count=len(beats),
+                missing_ids=missing_ids[:8],
+                extra_ids=extra_ids[:8],
+            )
+    else:
+        texts = [_soften_sensitive_vi(" ".join(e["text"].split())) for e in edits]
     updated = [dict(b, text=t) for b, t in zip(work_beats, texts)]
     new_total = sum(len(t.split()) for t in texts)
     max_w = max((len(t.split()) for t in texts), default=0)
@@ -2731,7 +2769,15 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
     empty_idxs = [i for i, t in enumerate(texts) if not t]
     uniq_ok = len(dup_idxs) == 0
     v_flags = _voice_flags(dict(data, beats=updated))
-    if len(updated) >= 14 and 1180 <= new_total <= 1750 and uniq_ok and min_w >= 1 and max_w <= 85 and not v_flags:
+    if (
+        len(updated) >= 14
+        and 1180 <= new_total <= 1750
+        and uniq_ok
+        and min_w >= 1
+        and max_w <= 85
+        and not v_flags
+        and not forced_repair_idxs
+    ):
         data["beats"] = [
             {k: v for k, v in b.items() if k not in ("split_hint_prev", "split_from", "needs_rewrite")}
             for b in updated
@@ -2745,7 +2791,7 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
     _maybe_save_draft(patched)
     chunk_size = 6
 
-    # Pass A: Fix ONLY duplicate / empty / overlong / voice-flagged beats using exact per-clip subtitles!
+    # Pass A: Fix ONLY missing-ID / duplicate / empty / overlong / voice-flagged beats using exact per-clip subtitles!
     if len(patched) >= 14:
         for fix_pass in range(2):
             cur_texts = [str(b.get("text") or "") for b in patched]
@@ -2754,7 +2800,7 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
             cur_over = [i for i, t in enumerate(cur_texts) if len(t.split()) > 85]
             cur_vf = _voice_flags(dict(data, beats=patched))
             cur_v_idxs = [i - 1 for i in cur_vf if 1 <= i <= len(patched)]
-            bad_idxs = sorted(set(cur_dups) | set(cur_empty) | set(cur_over) | set(cur_v_idxs))
+            bad_idxs = sorted(set(cur_dups) | set(cur_empty) | set(cur_over) | set(cur_v_idxs) | set(forced_repair_idxs))
             if not bad_idxs:
                 break
             dup_set = set(cur_dups)
@@ -2766,6 +2812,8 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
                 batch_rows = []
                 for idx in batch_idxs:
                     reasons: list[str] = []
+                    if idx in forced_repair_idxs:
+                        reasons.append("THIẾU ID từ lượt sửa trước — viết lại đúng diễn biến của khoảng clips này")
                     if idx in empty_set:
                         reasons.append("TRỐNG — viết mới diễn biến đúng khoảng clips")
                     if idx in dup_set:
@@ -2787,7 +2835,7 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
                 bad_set_batch = set(batch_idxs)
                 kept_keys = {_norm_narration_key(cur_texts[k]) for k in range(len(cur_texts)) if k not in bad_set_batch and cur_texts[k].strip()}
                 fix_chunk_prompt = (
-                    f"Chỉ sửa đúng {len(batch_rows)} đoạn bị lỗi (trùng ý/rỗng/quá dài/sai giọng kể). "
+                    f"Chỉ sửa đúng {len(batch_rows)} đoạn bị lỗi (thiếu ID/trùng ý/rỗng/quá dài/sai giọng kể). "
                     "Mỗi đoạn mới dài 48–76 từ tiếng Việt (tối đa 85 từ), kể đúng hành động/biểu cảm/lời nói trong chính khoảng clips và thoại dưới đây. "
                     "Nếu sửa đoạn 1–2 hãy giữ rõ ai đang ở đâu làm gì trước khi tới biến cố, gắn vai trò theo hành động và nối nhân quả mượt sang đoạn kế. "
                     "TUYỆT ĐỐI KHÔNG lặp lại nguyên văn hoặc lặp ý bất kỳ đoạn nào khác, không bịa ngoài nguồn, không bình phẩm. "
@@ -2802,8 +2850,11 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
                     applied = 0
                     trial = list(patched)
                     used_new_keys = set(kept_keys)
+                    fixed_ids: list[int] = []
                     for fe in f_edits:
                         if not isinstance(fe, dict) or not isinstance(fe.get("text"), str):
+                            continue
+                        if detect_corrupted_narration_text(fe["text"]):
                             continue
                         fid = _strict_edit_id(fe.get("id"))
                         if fid not in want_ids:
@@ -2814,9 +2865,12 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
                         if nt and nk and 1 <= wc_n <= 85 and not _voice_problem(nt) and nk not in used_new_keys:
                             trial[fid - 1] = dict(trial[fid - 1], text=nt)
                             used_new_keys.add(nk)
+                            fixed_ids.append(fid - 1)
                             applied += 1
                     if applied > 0:
                         patched = trial
+                        for f_idx in fixed_ids:
+                            forced_repair_idxs.discard(f_idx)
                         any_fixed_pass = True
                         _maybe_save_draft(patched)
                         print(f"[SB_DUP_FIX p{fix_pass + 1}] Sửa {applied}/{len(batch_rows)} đoạn trùng/rỗng/lỗi.", flush=True)
@@ -2833,11 +2887,12 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
         and not p_dups_mid
         and not p_empty_mid
         and not p_vf_mid
-        and max((len(t.split()) for t in p_texts_mid), default=0) <= 85
+        and not forced_repair_idxs
         and sum(len(t.split()) for t in p_texts_mid) < 1180
     ):
-        for expand_pass, word_cap in enumerate((58, 68)):
-            if sum(len(b["text"].split()) for b in patched) >= 1140:
+        for expand_pass, word_cap in enumerate((58, 68, 74)):
+            pass_start_total = sum(len(b["text"].split()) for b in patched)
+            if pass_start_total >= (1140 if expand_pass < 2 else 1040):
                 break
             short_idxs = sorted(
                 [idx for idx in range(len(patched)) if len(patched[idx]["text"].split()) < word_cap],
@@ -2855,11 +2910,13 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
                 ]
                 batch_clips = [c for idx in batch_idxs for c in (patched[idx].get("clips") or [])]
                 local_subs = _filter_sub_lines_for_clips(sub_lines, batch_clips)
-                need_each = min(74, max(58, round((1220 - cur_total) / max(1, len(batch_rows)) + sum(len(patched[i]["text"].split()) for i in batch_idxs) / max(1, len(batch_rows)))))
+                need_each = min(72, max(56, round((1220 - cur_total) / max(1, len(batch_rows)) + sum(len(patched[i]["text"].split()) for i in batch_idxs) / max(1, len(batch_rows)))))
+                target_lo = min(68, max(54, need_each - 4))
+                target_hi = min(78, max(target_lo + 8, need_each + 4))
                 chunk_prompt = (
                     f"Toàn tập hiện mới có {cur_total} từ (cần đạt 1100–1380 từ cho 5–6 phút). "
-                    f"Hãy viết mở rộng CHỈ {len(batch_rows)} đoạn sau đây lên khoảng {need_each}–80 từ mỗi đoạn "
-                    f"(tối đa 85 từ/đoạn, BẮT BUỘC dài hơn câu cũ ít nhất +20 từ). "
+                    f"Hãy viết mở rộng CHỈ {len(batch_rows)} đoạn sau đây lên khoảng {target_lo}–{target_hi} từ mỗi đoạn "
+                    f"(tối đa 85 từ/đoạn, BẮT BUỘC dài hơn câu cũ ít nhất +18 từ). "
                     "Kể cụ thể hành động, biểu cảm, lời nói chính và hệ quả có thật trong đúng khoảng clips dưới đây; nếu có đoạn 1–2 hãy giữ nguyên mạch mở bối cảnh -> biến cố -> phản ứng, không kể trước kết quả. "
                     "Không lặp đoạn khác, không bình phẩm, không bịa ngoài nguồn. Chỉ trả JSON "
                     '{"edits":[{"id":...,"text":"..."}]}\n'
@@ -2876,11 +2933,16 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
                     for me in m_edits:
                         if not isinstance(me, dict) or not isinstance(me.get("text"), str):
                             continue
+                        if detect_corrupted_narration_text(me["text"]):
+                            continue
                         mid = _strict_edit_id(me.get("id"))
                         if mid in want_ids:
                             nt = _soften_sensitive_vi(" ".join(me["text"].split()))
                             nk = _norm_narration_key(nt)
-                            if nt and nk and 1 <= len(nt.split()) <= 85 and not _voice_problem(nt) and nk not in used_keys:
+                            old_wc = len(patched[mid - 1]["text"].split())
+                            new_wc = len(nt.split())
+                            # Keep every strictly longer clean beat (up to 98w; Pass C right below trims any beat > 85w cleanly)
+                            if nt and nk and old_wc < new_wc <= 98 and not _voice_problem(nt) and nk not in used_keys:
                                 trial[mid - 1] = dict(trial[mid - 1], text=nt)
                                 used_keys.add(nk)
                                 applied += 1
@@ -2893,6 +2955,8 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
                         print(f"[SB_LEN_CHUNK] Mở rộng +{t_total - cur_total} từ -> {t_total} từ ({applied}/{len(batch_rows)} đoạn).", flush=True)
                     else:
                         print(f"[SB_LEN_CHUNK_SKIP] applied={applied} total={t_total} cur={cur_total} dups={len(t_dups)}", flush=True)
+            if sum(len(b["text"].split()) for b in patched) <= pass_start_total:
+                break
 
     # Pass C: Condense overlong unique beats (total > 1750 words OR any single beat > 85 words) in focused 6-beat chunks
     p_texts_pre_c = [str(b.get("text") or "").strip() for b in patched]
@@ -2906,6 +2970,7 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
         and not p_dups_pre_c
         and not p_empty_pre_c
         and not p_vf_pre_c
+        and not forced_repair_idxs
         and (p_total_pre_c > 1750 or p_max_pre_c > 85)
     ):
         long_idxs = sorted(range(len(patched)), key=lambda idx: len(patched[idx]["text"].split()), reverse=True)
@@ -2937,9 +3002,10 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
                     f"(BẮT BUỘC ngắn hơn câu cũ ít nhất {min_drop} từ và tối đa 85 từ/đoạn) "
                 )
             else:
+                trim_lo, trim_hi = (68, 80) if cur_total <= 1120 else (54, 74)
                 len_goal = (
                     f"Có đoạn vượt quá 85 từ/đoạn (tối đa hiện {cur_max_w} từ). "
-                    f"Hãy rút gọn CHỈ {len(batch_rows)} đoạn sau xuống còn khoảng 54–74 từ/đoạn (tối đa 85 từ/đoạn) "
+                    f"Hãy rút gọn CHỈ {len(batch_rows)} đoạn sau xuống còn khoảng {trim_lo}–{trim_hi} từ/đoạn (tối đa 85 từ/đoạn) "
                 )
             cond_prompt = (
                 len_goal
@@ -2957,6 +3023,8 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
                 used_keys = {_norm_narration_key(b["text"]) for i_b, b in enumerate(patched) if i_b not in set(batch_idxs)}
                 for ce in c_edits:
                     if not isinstance(ce, dict) or not isinstance(ce.get("text"), str):
+                        continue
+                    if detect_corrupted_narration_text(ce["text"]):
                         continue
                     cid = _strict_edit_id(ce.get("id"))
                     if cid in want_ids:
@@ -2983,7 +3051,15 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
     p_empty = [i + 1 for i, t in enumerate(p_texts) if not t]
     p_vf = _voice_flags(dict(data, beats=patched))
     p_uniq_ok = len(p_dups) == 0
-    if len(patched) >= 14 and 1000 <= p_total <= 1750 and p_uniq_ok and not p_empty and p_max_w <= 85 and not p_vf:
+    if (
+        len(patched) >= 14
+        and 1000 <= p_total <= 1750
+        and p_uniq_ok
+        and not p_empty
+        and p_max_w <= 85
+        and not p_vf
+        and not forced_repair_idxs
+    ):
         data["beats"] = [
             {k: v for k, v in b.items() if k not in ("split_hint_prev", "split_from", "needs_rewrite")}
             for b in patched
@@ -2993,11 +3069,21 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
         return
 
     dup_ids_1b = [i + 1 for i in p_dups]
+    missing_rem_1b = sorted(i + 1 for i in forced_repair_idxs)
     print(
         f"[SB_LEN_REJECT] total={p_total} prev_total={orig_total} max_w={p_max_w} uniq={p_uniq_ok} "
-        f"dups={dup_ids_1b} empty={p_empty} voice_flags={len(p_vf)} beats={len(patched)} calls={llm_calls}",
+        f"dups={dup_ids_1b} empty={p_empty} missing_id={missing_rem_1b} voice_flags={len(p_vf)} beats={len(patched)} calls={llm_calls}",
         flush=True,
     )
+    if missing_rem_1b:
+        raise StoryboardDraftError(
+            f"Kịch bản lời kể sai định dạng/ID (chưa sửa được đoạn thiếu ID {missing_rem_1b[:4]}, thừa {partial_extra_ids[:4]})",
+            reason_code="bad_shape",
+            word_count=p_total,
+            beat_count=len(patched),
+            missing_ids=missing_rem_1b[:8],
+            extra_ids=partial_extra_ids[:8],
+        )
     if p_empty:
         r_code, r_msg = "empty_beats", f"Kịch bản còn đoạn rỗng sau tách cảnh ({p_empty[:5]}, {p_total} từ)"
     elif dup_ids_1b:
@@ -3155,8 +3241,13 @@ def _render_nh40_phrase(
     out_wav: Path,
     turn_offset: int = 0,
     max_auto_tries: int = 3,
+    speed: float | None = None,
 ) -> None:
     """Render one phrase strictly in Ngọc Huyền 4.0 with same-voice in-engine retries before ever raising."""
+    from video_profile import VIDEO_PLAYBACK_SPEED
+
+    eff_spd = max(0.75, min(1.50, float(speed if speed is not None else VIDEO_PLAYBACK_SPEED)))
+    af_args = ["-af", f"atempo={eff_spd:.4f}"] if abs(eff_spd - 1.0) > 1e-4 else []
     attempts = [
         (tag, pacing, max_auto_tries, turn_offset),
         ("[kể] ", "chuan", max(4, max_auto_tries), turn_offset + 1),
@@ -3181,7 +3272,7 @@ def _render_nh40_phrase(
             raw_path = out_wav.with_suffix(".raw.wav")
             nh40_sf.write(raw_path, joined, nh40_rate, subtype="PCM_16")
             try:
-                run(["ffmpeg", "-y", "-v", "error", "-i", str(raw_path), "-ac", "1", "-ar", "48000", str(out_wav)], timeout=60)
+                run(["ffmpeg", "-y", "-v", "error", "-i", str(raw_path), *af_args, "-ac", "1", "-ar", "48000", str(out_wav)], timeout=60)
             finally:
                 raw_path.unlink(missing_ok=True)
             if out_wav.is_file() and probe_duration(out_wav) > 0.05:
@@ -3190,6 +3281,105 @@ def _render_nh40_phrase(
             last_exc = exc
             out_wav.unlink(missing_ok=True)
     raise RuntimeError(f"Ngọc Huyền 4.0 thất bại sau {len(attempts)} lượt cùng giọng: {last_exc}")
+
+
+def _extract_single_tighten_text(res_j: Any) -> str | None:
+    """Safely extract a single tightened narration string from dict/list/edits JSON responses."""
+    if isinstance(res_j, dict):
+        val = res_j.get("text")
+        if isinstance(val, str):
+            return val
+        edits = res_j.get("edits")
+        if isinstance(edits, list) and len(edits) == 1 and isinstance(edits[0], dict):
+            ev = edits[0].get("text")
+            if isinstance(ev, str):
+                return ev
+        return None
+    if isinstance(res_j, list) and len(res_j) == 1 and isinstance(res_j[0], dict):
+        val = res_j[0].get("text")
+        if isinstance(val, str):
+            return val
+    return None
+
+
+def _tighten_beat_narration_for_footage(
+    eff_router,
+    beat: dict[str, Any],
+    avail_spans: list[tuple[float, float]],
+    target_sec: float,
+    max_words: int,
+    sub_rows: list[dict],
+    evidence_img: Path | None = None,
+) -> str:
+    """Tighten a single beat narration to fit real visual evidence, with 1 bounded corrective retry."""
+    orig_text = str(beat.get("text") or "").strip()
+    dlg = [
+        str(s.get("text") or "")
+        for s in (sub_rows or [])
+        if any(float(s.get("start", 0)) < hi and float(s.get("end", float(s.get("start", 0)) + 1)) > lo for lo, hi in avail_spans)
+    ]
+    min_words = 3 if int(max_words) <= 6 else 4
+    max_accept = max(min_words, int(max_words) + 4)
+    avail_total = sum(b - a for a, b in avail_spans)
+    imgs = [evidence_img] if (evidence_img is not None and Path(evidence_img).is_file()) else None
+    try:
+        if eff_router.status().get("ready"):
+            last_feedback = ""
+            for attempt in range(2):
+                retry_hint = (
+                    f"\nLƯU Ý SỬA LỖI LƯỢT TRƯỚC: {last_feedback} "
+                    f"Hãy viết lại THẬT GỌN trong {min_words}–{max_words} từ tiếng Việt thuần diễn biến.\n"
+                    if last_feedback
+                    else ""
+                )
+                prompt = (
+                    f"Viết gọn duy nhất đoạn lời kể sau thành 1–2 câu ngắn (TỐI ĐA {max_words} từ tiếng Việt, "
+                    f"đọc gọn trong ~{target_sec:.1f} giây) để khớp sát các hàng hình rõ nét nhất trong ảnh bằng chứng ({avail_total:.1f}s), "
+                    "giữ đúng nhân vật, hành động, đồ vật, biểu cảm mắt thấy ngay trên ảnh và kết câu trọn ý "
+                    "(KHÔNG ngắt lửng, KHÔNG bịa tình tiết, KHÔNG chen câu nói với khán giả hay đùa gượng lúc cao trào, KHÔNG đưa khóa JSON vào text).\n"
+                    "Nếu chi tiết trong lời gốc không xuất hiện rõ trên ảnh bằng chứng, bỏ hẳn chi tiết đó và chỉ kể đúng MỘT diễn biến liên tiếp mắt thấy rõ nhất trên các hàng ảnh.\n"
+                    "Chỉ kể sự việc trong cảnh. Không chèn nhận xét, bài học hay giới thiệu phim."
+                    f"{retry_hint}\n"
+                    f"Lời gốc: {orig_text}\n"
+                    f"Thoại gốc tại cảnh: {' '.join(dlg)[:500]}\n"
+                    'Trả về ĐÚNG JSON: {"text": "..."}'
+                )
+                res_j, _ = eff_router.generate_json(prompt, images=imgs, high_iq=(attempt > 0))
+                raw_cand = _extract_single_tighten_text(res_j)
+                if not isinstance(raw_cand, str) or not raw_cand.strip():
+                    last_feedback = 'Phản hồi vừa rồi không đúng dạng JSON {"text": "..."} hoặc bị rỗng.'
+                    continue
+                if detect_corrupted_narration_text(raw_cand):
+                    last_feedback = "Phản hồi vừa rồi lẫn ký tự/khóa kỹ thuật JSON."
+                    continue
+                cand_txt = _soften_sensitive_vi(re.sub(r"\s{2,}", " ", raw_cand).strip())
+                wc = len(cand_txt.split())
+                if wc > max_accept:
+                    last_feedback = f"Câu vừa viết dài {wc} từ, vượt quá mức tối đa {max_words} từ."
+                    continue
+                if wc < min_words:
+                    last_feedback = f"Câu vừa viết quá cụt ({wc} từ < {min_words} từ)."
+                    continue
+                vp = _voice_problem(cand_txt)
+                if vp:
+                    last_feedback = f"Câu vừa viết bị lỗi giọng kể ({vp})."
+                    continue
+                if cand_txt[-1] not in ".!?…\"'”)":
+                    cand_txt += "."
+                return cand_txt
+    except LLMUnavailableError:
+        raise
+    except Exception as exc:
+        raise LLMUnavailableError(
+            "Không thể kiểm tra lời rút gọn với cảnh nguồn.",
+            state="format_error",
+            retry_after_sec=180,
+        ) from exc
+    raise LLMUnavailableError(
+        "Lời rút gọn chưa đạt. Giữ nguyên bản gốc và chờ thử lại.",
+        state="unverified",
+        retry_after_sec=180,
+    )
 
 
 def synth_voice(
@@ -3215,6 +3405,10 @@ def synth_voice(
         prepare_spoken_text,
         save_series_lexicon,
     )
+    from video_profile import VIDEO_PLAYBACK_SPEED
+
+    eff_playback_speed = max(0.75, min(1.50, float(sb.get("playback_speed") or VIDEO_PLAYBACK_SPEED)))
+    spd_tag = f"{eff_playback_speed:.4f}"
 
     # Hard pre-TTS corruption guard (never synthesize dict/list/metadata leaks!)
     for bi_chk, b_chk in enumerate(sb.get("beats") or [], 1):
@@ -3256,7 +3450,7 @@ def synth_voice(
     source = Path(sb["source_video"])
     src_sig = source_signature(source, ep_num, EDIT_VERSION)
     voice_input = hashlib.sha256(json.dumps([
-        EDIT_VERSION, PACE_VERSION, VOICE_PROFILE_VERSION, PRONUNCIATION_VERSION, lex_sig, engine, src_sig,
+        EDIT_VERSION, PACE_VERSION, VOICE_PROFILE_VERSION, PRONUNCIATION_VERSION, spd_tag, lex_sig, engine, src_sig,
         [(b.get("text"), b.get("clips"), b.get("is_intro"),
           b.get("flashback"), *([b["adult_pair"]] if b.get("adult_pair") else []),
           *([b["verified_adults"]] if b.get("verified_adults") else [])) for b in sb["beats"]]
@@ -3314,12 +3508,12 @@ def synth_voice(
 
     def _synth_edge_beat(idx: int, txt: str) -> Path:
         spoken_txt = _tts_phonetic(txt, eff_lexicon)
-        h = hashlib.sha256(f"edge-v{VOICE_PROFILE_VERSION}|{lex_sig}|{spoken_txt}".encode()).hexdigest()[:12]
+        h = hashlib.sha256(f"edge-v{VOICE_PROFILE_VERSION}|{spd_tag}|{lex_sig}|{spoken_txt}".encode()).hexdigest()[:12]
         wpath = tts_dir / f"b_{idx:04d}_{h}.wav"
         if not wpath.exists():
             mp3_tmp = tts_dir / f"b_{idx:04d}_{h}.mp3"
             asyncio.run(_gen_edge(txt, mp3_tmp))
-            _tighten_voice_clip(mp3_tmp, wpath, tempo=1.14)
+            _tighten_voice_clip(mp3_tmp, wpath, tempo=round(1.14 * eff_playback_speed, 3))
             mp3_tmp.unlink(missing_ok=True)
         return wpath
 
@@ -3346,7 +3540,7 @@ def synth_voice(
         if nh40_reader is not None:
             spoken_k = beat.get("spoken_text") or prepare_spoken_text(txt, eff_lexicon)
             h = hashlib.sha256(
-                f"nh40-v{VOICE_PROFILE_VERSION}|{lex_sig}|{tag}|{pacing_m}|{spoken_k}".encode()
+                f"nh40-v{VOICE_PROFILE_VERSION}|{spd_tag}|{lex_sig}|{tag}|{pacing_m}|{spoken_k}".encode()
             ).hexdigest()[:12]
             cand = tts_dir / f"b_{idx:04d}_{h}.wav"
             try:
@@ -3355,6 +3549,7 @@ def synth_voice(
                         nh40_reader, nh40_plan, nh40_join, nh40_rate, nh40_sf,
                         ep_num=ep_num, phrase_idx=idx, txt=txt, tag=tag, pacing=pacing_m,
                         series_lexicon=eff_lexicon, atomic_spans=atomic_spans, out_wav=cand,
+                        speed=eff_playback_speed,
                     )
                 wpath = cand
             except Exception as exc:
@@ -3369,7 +3564,7 @@ def synth_voice(
     if nh40_fallback_beats and nh40_reader is not None:
         voice_label = f"Ngoc-Huyen-4.0-Anime-Pro (+{nh40_fallback_beats} Edge-TTS)"
 
-    gap = 0.08
+    gap = round(0.08 / eff_playback_speed, 3)
     gap_wav = tts_dir / "gap.wav"
     run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-t", str(gap), str(gap_wav)], timeout=30)
 
@@ -3380,7 +3575,7 @@ def synth_voice(
             tag = "[mở đầu] " if is_first_intro else ""
             spoken_k = prepare_spoken_text(txt, eff_lexicon)
             h = hashlib.sha256(
-                f"nh40-v{VOICE_PROFILE_VERSION}|{lex_sig}|{tag}|chuan|{spoken_k}".encode()
+                f"nh40-v{VOICE_PROFILE_VERSION}|{spd_tag}|{lex_sig}|{tag}|chuan|{spoken_k}".encode()
             ).hexdigest()[:12]
             cand = tts_dir / f"b_{phrase_idx:04d}_{h}.wav"
             try:
@@ -3389,6 +3584,7 @@ def synth_voice(
                         nh40_reader, nh40_plan, nh40_join, nh40_rate, nh40_sf,
                         ep_num=ep_num, phrase_idx=phrase_idx, txt=txt, tag=tag, pacing="chuan",
                         series_lexicon=eff_lexicon, atomic_spans=atomic_spans, out_wav=cand,
+                        speed=eff_playback_speed,
                     )
                 return cand
             except Exception as exc:
@@ -3418,42 +3614,9 @@ def synth_voice(
         sub_rows: list[dict],
         evidence_img: Path | None = None,
     ) -> str:
-        orig_text = str(beat.get("text") or "").strip()
-        dlg = [
-            str(s.get("text") or "")
-            for s in (sub_rows or [])
-            if any(float(s.get("start", 0)) < hi and float(s.get("end", float(s.get("start", 0)) + 1)) > lo for lo, hi in avail_spans)
-        ]
-        try:
-            if eff_router.status().get("ready"):
-                prompt = (
-                    f"Viết gọn duy nhất đoạn lời kể sau thành 1–2 câu ngắn (TỐI ĐA {max_words} từ tiếng Việt, "
-                    f"đọc gọn trong ~{target_sec:.1f} giây) để khớp sát các hàng hình rõ nét nhất trong ảnh bằng chứng ({sum(b-a for a,b in avail_spans):.1f}s), "
-                    "giữ đúng nhân vật, hành động, đồ vật, biểu cảm mắt thấy ngay trên ảnh và kết câu trọn ý "
-                    "(KHÔNG ngắt lửng, KHÔNG bịa tình tiết, KHÔNG chen câu nói với khán giả hay đùa gượng lúc cao trào, KHÔNG đưa khóa JSON vào text).\n"
-                    "Nếu chi tiết trong lời gốc không xuất hiện rõ trên ảnh bằng chứng, bỏ hẳn chi tiết đó và chỉ kể đúng MỘT diễn biến liên tiếp mắt thấy rõ nhất trên các hàng ảnh.\n"
-                    "Chỉ kể sự việc trong cảnh. Không chèn nhận xét, bài học hay giới thiệu phim.\n"
-                    f"Lời gốc: {orig_text}\n"
-                    f"Thoại gốc tại cảnh: {' '.join(dlg)[:500]}\n"
-                    'Trả về ĐÚNG JSON: {"text": "..."}'
-                )
-                imgs = [evidence_img] if (evidence_img is not None and Path(evidence_img).is_file()) else None
-                res_j, _ = eff_router.generate_json(prompt, images=imgs, high_iq=False)
-                raw_cand = res_j.get("text") if isinstance(res_j, dict) else None
-                if isinstance(raw_cand, str) and not detect_corrupted_narration_text(raw_cand):
-                    cand_txt = _soften_sensitive_vi(re.sub(r"\s{2,}", " ", raw_cand).strip())
-                    if cand_txt and 4 <= len(cand_txt.split()) <= max_words + 3:
-                        if not _voice_problem(cand_txt):
-                            if cand_txt[-1] not in ".!?…\"'”)":
-                                cand_txt += "."
-                            return cand_txt
-        except LLMUnavailableError:
-            raise
-        except Exception as exc:
-            raise LLMUnavailableError("Không thể kiểm tra lời rút gọn với cảnh nguồn.",
-                                      state="format_error", retry_after_sec=180) from exc
-        raise LLMUnavailableError("Lời rút gọn chưa đạt. Giữ nguyên bản gốc và chờ thử lại.",
-                                  state="unverified", retry_after_sec=180)
+        return _tighten_beat_narration_for_footage(
+            eff_router, beat, avail_spans, target_sec, max_words, sub_rows, evidence_img=evidence_img
+        )
 
     def _resynth_beat_cb(
         n_beat: int,
@@ -3511,6 +3674,7 @@ def synth_voice(
     if add_reaction_time(sb["beats"], gap) or any_resynthed:
         cur_t = _rebuild_voice_master(sb["beats"])
     sb["scene_edit_version"] = EDIT_VERSION
+    sb["playback_speed"] = round(eff_playback_speed, 4)
     sb["voice"] = voice_label
     sb["voice_profile_version"] = VOICE_PROFILE_VERSION
     sb["voice_input"] = voice_input
@@ -3545,10 +3709,10 @@ def synth_voice(
             print(f"[MILESTONE_REPAIR ep{ep_num:02d}] Đã khôi phục mốc cần giữ cho cụm {fixed_ms}.", flush=True)
     print(f"[PACE ep{ep_num:02d}] {len(plan)} cảnh, {sum(x['frames'] < 24 for x in plan)} dưới 0.8s, "
           f"{sum(bool(b.get('hold_extra')) for b in sb['beats'])} nhịp giữ phản ứng, "
-          f"milestones={'OK' if ms_chk['passed'] else len(ms_chk['issues'])}.", flush=True)
+          f"tốc độ {eff_playback_speed:.2f}x, milestones={'OK' if ms_chk['passed'] else len(ms_chk['issues'])}.", flush=True)
     _save_storyboard(timed_path, sb)
     _write_ass_subs(sb["beats"], work_dir / "narrator.ass")
-    print(f"[VOICE_OK ep{ep_num:02d}] {voice_label} | {cur_t/60:.2f} min", flush=True)
+    print(f"[VOICE_OK ep{ep_num:02d}] {voice_label} ({eff_playback_speed:.2f}x) | {cur_t/60:.2f} min", flush=True)
     return timed_path
 
 
@@ -3562,10 +3726,12 @@ def resynth_defective_phrases(
     attempt: int = 1,
     max_phrases: int = 4,
 ) -> list[str]:
-    """Re-synthesize ONLY ASR-flagged defective phrases using the SAME voice & series lexicon,
+    """Re-synthesize ONLY ASR-flagged defective phrases using the SAME voice, playback speed & series lexicon,
     rebuild voice_master.wav, re-align video timing, and save storyboard_timed.json safely."""
     from pronunciation import extract_atomic_spoken_spans, load_series_lexicon, prepare_spoken_text
+    from video_profile import VIDEO_PLAYBACK_SPEED
 
+    eff_playback_speed = max(0.75, min(1.50, float(timed_sb.get("playback_speed") or VIDEO_PLAYBACK_SPEED)))
     beats = timed_sb.get("beats") or []
     if not beats or not defective_beats:
         return []
@@ -3614,7 +3780,7 @@ def resynth_defective_phrases(
             continue
         spoken_txt = prepare_spoken_text(txt, series_lex, auto_transliterate_unknown=True, sanitize_punct=True)
         beat["spoken_text"] = spoken_txt
-        h = hashlib.sha256(f"repair-a{attempt}|{eff_pid}|{spoken_txt}".encode()).hexdigest()[:10]
+        h = hashlib.sha256(f"repair-a{attempt}|{eff_playback_speed:.4f}|{eff_pid}|{spoken_txt}".encode()).hexdigest()[:10]
         new_wav = tts_dir / f"r_{idx_b:04d}_a{attempt}_{h}.wav"
         old_wav = Path(str(beat.get("audio_file") or ""))
         try:
@@ -3624,12 +3790,12 @@ def resynth_defective_phrases(
                     nh40_reader, nh40_plan, nh40_join, nh40_rate, nh40_sf,
                     ep_num=ep_num, phrase_idx=idx_b, txt=txt, tag=tag, pacing="chuan",
                     series_lexicon=series_lex, atomic_spans=atomic_spans, out_wav=new_wav,
-                    turn_offset=attempt + 1, max_auto_tries=4,
+                    turn_offset=attempt + 1, max_auto_tries=4, speed=eff_playback_speed,
                 )
             else:
                 mp3_tmp = new_wav.with_suffix(".mp3")
                 asyncio.run(_gen_edge_one(txt, mp3_tmp))
-                _tighten_voice_clip(mp3_tmp, new_wav, tempo=1.12)
+                _tighten_voice_clip(mp3_tmp, new_wav, tempo=round(1.12 * eff_playback_speed, 3))
                 mp3_tmp.unlink(missing_ok=True)
             if new_wav.is_file() and probe_duration(new_wav) > 0.05:
                 beat["audio_file"] = str(new_wav)
@@ -3643,8 +3809,10 @@ def resynth_defective_phrases(
         return []
     voice_master = work_dir / "voice_master.wav"
     cur_t = _rebuild_voice_master_files(
-        beats, work_dir, voice_master, base_gap=0.08, ep_num=ep_num, is_nh40=(nh40_reader is not None),
+        beats, work_dir, voice_master, base_gap=round(0.08 / eff_playback_speed, 3),
+        ep_num=ep_num, is_nh40=(nh40_reader is not None),
     )
+    timed_sb["playback_speed"] = round(eff_playback_speed, 4)
     timed_sb["audio_duration"] = cur_t
     # Re-pace video clips cleanly to the updated phrase durations & verify shot plan before saving!
     if timed_sb.get("scene_edit_version"):
@@ -5325,14 +5493,17 @@ def audit_timeline_milestones(
                     ),
                 })
 
+        from video_profile import VIDEO_MIN_SHOT_SPEED, VIDEO_PLAYBACK_SPEED
+
+        max_spd = max(1.0, float(timed_sb.get("playback_speed") or VIDEO_PLAYBACK_SPEED))
         for sh in b_shots:
             if sh.get("phrase_id"):
                 spd = float(sh.get("speed") or 1.0)
-                if spd > 1.001 or spd < 0.72 - 1e-3:
+                if spd > max_spd + 0.002 or spd < VIDEO_MIN_SHOT_SPEED - 1e-3:
                     issues.append({
                         "type": "speed_out_of_range",
                         "phrase_id": pid,
-                        "detail": f"Cụm {pid} tốc độ {spd:.3f}x nằm ngoài [0.72x..1.00x].",
+                        "detail": f"Cụm {pid} tốc độ {spd:.3f}x nằm ngoài [{VIDEO_MIN_SHOT_SPEED:.2f}x..{max_spd:.2f}x].",
                     })
 
     # Cross-beat punchline_of check: punchline sentence MUST start >= 0.85s AFTER actual reveal timestamp!

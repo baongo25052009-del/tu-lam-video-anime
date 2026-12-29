@@ -155,20 +155,31 @@ def _is_action_phase_row(row) -> bool:
     )
 
 
-def _pace_clips(row, duration, *, seam_start: bool = False, seam_end: bool = False):
+def _pace_clips(
+    row,
+    duration,
+    *,
+    seam_start: bool = False,
+    seam_end: bool = False,
+    target_speed: float | None = None,
+):
     """Reserve the key take first. Never extend beyond a verified source window.
 
     Keeps fight combos (wind-up -> strike -> hit/dodge -> reaction), spells, chases,
     reveals, silent visual-humor cues, comedy payoffs, and verified-adult standout moments
     readable on screen without choppy flash-cuts or teleporting across split-sentence seams.
     """
+    from video_profile import VIDEO_PLAYBACK_SPEED
+
+    eff_speed = max(0.75, min(1.50, float(target_speed if target_speed is not None else VIDEO_PLAYBACK_SPEED)))
+    src_duration = duration * eff_speed
     clips = row["clips"]
     spans = [c["end"] - c["start"] for c in clips]
     if len(clips) < 2 or duration <= 0 or min(spans) <= 0:
         # Only trim single-clip beats when matched via scene_editor (phrase_id + edit_role);
         # legacy unmatched beats need full span for _build_shot_plan's 15-frame (0.50s) floor.
         if (clips and row.get("phrase_id") and row.get("edit_role")
-                and duration >= 0.50 and spans[0] > duration):
+                and duration >= 0.50 and spans[0] > src_duration):
             c = clips[0]
             focus = float(c["focus"])
             if not c["start"] <= focus <= c["end"]:
@@ -181,12 +192,12 @@ def _pace_clips(row, duration, *, seam_start: bool = False, seam_end: bool = Fal
                 lead = 0.34
             else:
                 lead = 0.48
-            left = max(c["start"], min(focus - lead * duration, c["end"] - duration))
-            if seam_start and c["start"] <= focus <= c["start"] + duration + 0.001:
+            left = max(c["start"], min(focus - lead * src_duration, c["end"] - src_duration))
+            if seam_start and c["start"] <= focus <= c["start"] + src_duration + 0.001:
                 left = c["start"]
-            elif seam_end and c["end"] - duration - 0.001 <= focus <= c["end"]:
-                left = max(c["start"], c["end"] - duration)
-            return [{**c, "start": left, "end": min(c["end"], left + duration)}]
+            elif seam_end and c["end"] - src_duration - 0.001 <= focus <= c["end"]:
+                left = max(c["start"], c["end"] - src_duration)
+            return [{**c, "start": left, "end": min(c["end"], left + src_duration)}]
         return clips
     peak = next((i for i, c in enumerate(clips) if c.get("key_shot")), None)
     if peak is None:
@@ -204,6 +215,9 @@ def _pace_clips(row, duration, *, seam_start: bool = False, seam_end: bool = Fal
         main_goal, reaction_goal, side_goal = 2.50, 1.35, 1.25
     else:
         main_goal, reaction_goal, side_goal = 2.15, 1.25, 1.20
+    main_src = main_goal * eff_speed
+    reaction_src = reaction_goal * eff_speed
+    side_src = side_goal * eff_speed
 
     def _is_visual_cue(idx: int) -> bool:
         return clips[idx].get("milestone") == "visual_cue"
@@ -234,37 +248,37 @@ def _pace_clips(row, duration, *, seam_start: bool = False, seam_end: bool = Fal
                 or _is_action_neighbor(i)
                 or (seam_start and i == 0)
                 or (seam_end and i == len(clips) - 1)
-                or total - spans[i] < duration):
+                or total - spans[i] < src_duration):
             continue
         projected = spans[i] * duration / total
         crowded = (
             len(keep) > max_cuts
-            or duration < min(main_goal, spans[peak]) + (len(keep) - 1) * side_goal
+            or duration < min(main_goal, spans[peak] / eff_speed) + (len(keep) - 1) * side_goal
         )
-        if crowded or (projected < side_goal and (spans[i] < side_goal or clips[i].get("support_only"))):
+        if crowded or (projected < side_goal and (spans[i] < side_src or clips[i].get("support_only"))):
             keep.remove(i)
             total -= spans[i]
-    if total <= duration + 1e-7:
+    if total <= src_duration + 1e-7:
         return [clips[i] for i in keep]
 
-    # Distribute the remaining time without starving a short, crucial wind-up, visual_cue, impact, or reaction.
+    # Distribute the remaining source time without starving a short, crucial wind-up, visual_cue, impact, or reaction.
     targets = {
         i: min(
             spans[i],
-            main_goal if i == peak else (
-                max(1.25, min(spans[i], 1.85)) if _is_visual_cue(i)
-                else (reaction_goal if important and clips[i].get("reaction_shot")
-                      else (min(spans[i], 1.15) if _is_action_neighbor(i) else side_goal))
+            main_src if i == peak else (
+                max(1.25 * eff_speed, min(spans[i], 1.85 * eff_speed)) if _is_visual_cue(i)
+                else (reaction_src if important and clips[i].get("reaction_shot")
+                      else (min(spans[i], 1.15 * eff_speed) if _is_action_neighbor(i) else side_src))
             ),
         )
         for i in keep
     }
     required = sum(targets.values())
-    if required > duration:
-        factor = duration / required
+    if required > src_duration:
+        factor = src_duration / required
         targets = {i: v * factor for i, v in targets.items()}
     else:
-        remaining = duration - required
+        remaining = src_duration - required
         while remaining > 1e-7:
             active = [i for i in keep if spans[i] - targets[i] > 1e-7]
             if not active:
@@ -343,8 +357,12 @@ def _snapshot_pre_pace_anchors(beats, default_src: str) -> list[dict]:
 
 def pace_sequence(sb):
     """Use exact 30 fps frame boundaries, snapshot pre-pace anchors, and keep continuous action chains seamless."""
+    from video_profile import VIDEO_PLAYBACK_SPEED
+
     beats = sb["beats"]
     default_src = sb.get("source_video", "")
+    target_speed = max(0.75, min(1.50, float(sb.get("playback_speed") or VIDEO_PLAYBACK_SPEED)))
+    sb.setdefault("playback_speed", round(target_speed, 4))
     cont_moms = {"impact", "reveal", "adult_charm", "adult_romance"}
 
     def _is_cont(b):
@@ -394,7 +412,7 @@ def pace_sequence(sb):
         return found
 
     # Solve contiguous multi-beat action chains (single-clip OR internally contiguous multi-clip!)
-    # as ONE unbroken window [W, W + sum(durs)] whenever EVERY beat's focus stays visible at speed=1.0x!
+    # as ONE unbroken window [W, W + sum(durs * spd)] at target_speed (falling back to 1.0x if clip is ultra-tight).
     solved_indices: set[int] = set()
     i_scan = 0
     while i_scan < len(beats):
@@ -420,12 +438,16 @@ def pace_sequence(sb):
                 break
             chain.append(j_scan)
             j_scan += 1
-        if len(chain) >= 2:
+        if len(chain) >= 2 and all(durs[k] >= 0.50 for k in chain):
             c_lo = float(beats[chain[0]]["clips"][0]["start"])
             c_hi = float(beats[chain[-1]]["clips"][-1]["end"])
-            total_t = sum(durs[k] for k in chain)
-            if total_t <= (c_hi - c_lo) + 1e-6 and all(durs[k] >= 0.50 for k in chain):
-                w_lo, w_hi = c_lo, c_hi - total_t
+            speed_trials = [target_speed] + ([1.0] if abs(target_speed - 1.0) > 1e-4 else [])
+            for try_spd in speed_trials:
+                src_durs_k = {k: durs[k] * try_spd for k in chain}
+                total_src = sum(src_durs_k.values())
+                if total_src > (c_hi - c_lo) + 1e-6:
+                    continue
+                w_lo, w_hi = c_lo, c_hi - total_src
                 off = 0.0
                 for k in chain:
                     ck_list = beats[k]["clips"]
@@ -436,15 +458,15 @@ def pace_sequence(sb):
                         first_c = ck_list[0]
                         req_focuses = [float(first_c.get("focus", (float(first_c["start"]) + float(first_c["end"])) * 0.5))]
                     for fk in req_focuses:
-                        w_lo = max(w_lo, fk - off - durs[k])
+                        w_lo = max(w_lo, fk - off - src_durs_k[k])
                         w_hi = min(w_hi, fk - off)
-                    off += durs[k]
+                    off += src_durs_k[k]
                 if w_lo <= w_hi + 1e-6:
                     w_opt = (w_lo + w_hi) / 2.0
                     cur_src_t = w_opt
                     for k in chain:
                         ck_list = beats[k]["clips"]
-                        nxt_src_t = cur_src_t + durs[k]
+                        nxt_src_t = cur_src_t + src_durs_k[k]
                         markers_k = sorted(_beat_markers(ck_list), key=lambda x: x[1])
                         if len(markers_k) >= 2:
                             new_cs = []
@@ -476,6 +498,7 @@ def pace_sequence(sb):
                             beats[k]["clips"] = [{**ck, "start": round(cur_src_t, 4), "end": round(nxt_src_t, 4), "focus": round(max(cur_src_t, min(nxt_src_t, fk)), 4)}]
                         solved_indices.add(k)
                         cur_src_t = nxt_src_t
+                    break
         i_scan = j_scan
 
     for i, row in enumerate(beats):
@@ -493,7 +516,7 @@ def pace_sequence(sb):
             and orig_last[i].get("source", default_src) == orig_first[i + 1].get("source", default_src)
             and abs(float(orig_first[i + 1]["start"]) - float(orig_last[i]["end"])) <= 0.04
         )
-        row["clips"] = _pace_clips(row, durs[i], seam_start=seam_s, seam_end=seam_e)
+        row["clips"] = _pace_clips(row, durs[i], seam_start=seam_s, seam_end=seam_e, target_speed=target_speed)
 
     # Boundary seam closure pass for multi-clip beats with non-contiguous internal cuts:
     # if the touching seam clips stayed within reach of their combined durations while keeping both focuses,

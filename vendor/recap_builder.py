@@ -40,7 +40,9 @@ from video_profile import (  # noqa: E402
     VIDEO_FPS,
     VIDEO_HEIGHT,
     VIDEO_LEVEL,
+    VIDEO_MIN_SHOT_SPEED,
     VIDEO_PIX_FMT,
+    VIDEO_PLAYBACK_SPEED,
     VIDEO_PRESET,
     VIDEO_PROFILE,
     VIDEO_RES_LABEL,
@@ -426,7 +428,7 @@ def _is_seam_pair(cur_beat: dict, nxt_beat: dict, default_src: str) -> bool:
 
 def _matched_shots(
     beat, beat_index, default_source, first_frame, end_frame, first_index, previous,
-    *, seam_start: bool = False, seam_end: bool = False,
+    *, seam_start: bool = False, seam_end: bool = False, target_speed: float = VIDEO_PLAYBACK_SPEED,
 ):
     """Place measured speech over its selected camera takes without jumping past the action."""
     clips = beat["clips"]
@@ -436,10 +438,11 @@ def _matched_shots(
         raise ValueError(f"Cụm {beat.get('phrase_id')} có số khung hình không hợp lệ.")
     fps = 30
     total = sum(spans)
-    if total < frames / fps * 0.72:
+    if total < frames / fps * VIDEO_MIN_SHOT_SPEED:
         raise ValueError(f"Cụm {beat.get('phrase_id')} thiếu hình khớp cho {frames/fps:.1f}s lời đọc thực.")
-    # Preserve real motion where possible. Weight time by the available footage
-    # and round cumulative boundaries, so rounding cannot drift between phrases.
+    eff_target_speed = max(0.75, min(1.50, float(target_speed or VIDEO_PLAYBACK_SPEED)))
+    # Preserve real motion at eff_target_speed (default 1.05x) where footage allows.
+    # Weight time by available footage and round cumulative boundaries so rounding cannot drift between phrases.
     out = []
     cursor = first_frame
     cumulative = 0.0
@@ -450,7 +453,7 @@ def _matched_shots(
         cumulative += span
         stop = max(cursor+1, min(end_frame-(len(clips)-i-1), first_frame+round(frames*cumulative/total)))
         length = (stop-cursor)/fps
-        speed = min(1.0, span/length)
+        speed = min(eff_target_speed, span/length)
         take = min(span, length*speed)
         focus = float(clip["focus"])
         if not clip["start"] <= focus <= clip["end"]:
@@ -508,6 +511,7 @@ def _build_shot_plan(sb: dict) -> list[dict]:
       4. Raises ValueError if a beat lacks enough unique source footage (>= 80% of beat audio duration).
     """
     default_src = sb["source_video"]
+    target_speed = max(0.75, min(1.50, float(sb.get("playback_speed") or VIDEO_PLAYBACK_SPEED)))
     shots: list[dict] = []
     cur_frame = 0
     prev_global_end_by_src: dict[str, float] = {}
@@ -525,7 +529,7 @@ def _build_shot_plan(sb: dict) -> list[dict]:
             seam_e = b_idx + 1 < len(all_beats) and _is_seam_pair(beat, all_beats[b_idx + 1], default_src)
             shots.extend(_matched_shots(beat, b_idx, default_src, cur_frame, target_end_frame,
                                         len(shots), prev_global_end_by_src,
-                                        seam_start=seam_s, seam_end=seam_e))
+                                        seam_start=seam_s, seam_end=seam_e, target_speed=target_speed))
             cur_frame = target_end_frame
             continue
         beat_frames = max(15, target_end_frame - cur_frame)

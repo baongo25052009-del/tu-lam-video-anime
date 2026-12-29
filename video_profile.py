@@ -37,6 +37,10 @@ AUDIO_BITRATE: str = "192k"
 AUDIO_SAMPLE_RATE: int = 48000
 AUDIO_CHANNELS: int = 2
 
+# Canonical output playback speed applied uniformly to both footage and voiceover across both servers
+VIDEO_PLAYBACK_SPEED: float = 1.05
+VIDEO_MIN_SHOT_SPEED: float = 0.72
+
 # Render profile ID is strictly decoupled from upload_build_id (anti-duplicate YouTube ID)
 RENDER_PROFILE_ID: str = "fhd1080p_crf18_v1"
 

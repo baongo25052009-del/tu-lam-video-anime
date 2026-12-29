@@ -391,7 +391,8 @@ class RomanceTimingTests(unittest.TestCase):
         self.assertGreaterEqual(cuts[1]["frames"], 32)
         self.assertTrue(6 <= cuts[0]["start"] < cuts[0]["src_end"] <= 12)
         self.assertTrue(13 <= cuts[1]["start"] < cuts[1]["src_end"] <= 15)
-        self.assertTrue(all(c["speed"] <= 1 for c in cuts))
+        from video_profile import VIDEO_PLAYBACK_SPEED
+        self.assertTrue(all(c["speed"] <= VIDEO_PLAYBACK_SPEED + 1e-3 for c in cuts))
 
     def test_no_extra_hold_without_spare_footage_or_if_episode_is_full(self):
         import scene_editor as e

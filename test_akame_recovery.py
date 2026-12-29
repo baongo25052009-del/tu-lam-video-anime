@@ -1156,11 +1156,12 @@ class EventTimingTests(unittest.TestCase):
         return result
 
     def test_keep_impact_instead_of_four_flash_cuts(self):
+        from video_profile import VIDEO_PLAYBACK_SPEED
         shots = self._plan([3, 3, 3, 3], 2.5, peak=2)
         self.assertEqual(len(shots), 1)
         self.assertEqual(shots[0]["frames"], 75)
         self.assertEqual(shots[0]["focus"], 11.5)
-        self.assertAlmostEqual(shots[0]["speed"], 1)
+        self.assertAlmostEqual(shots[0]["speed"], VIDEO_PLAYBACK_SPEED, places=3)
         self.assertGreater(shots[0]["src_end"] - shots[0]["focus"], 1.25)
 
     def test_emotion_over_long_cutaway_and_short_original_payoff(self):
@@ -4304,7 +4305,8 @@ class TestStoryboardLengthAndDupRecoveryDec28(unittest.TestCase):
         self.assertEqual(len(shots_split), 2)
         seam_gap = shots_split[1]["start"] - shots_split[0]["src_end"]
         self.assertAlmostEqual(seam_gap, 0.0, places=2, msg=f"Action split across 2 sentences must stay seamless: {shots_split}")
-        self.assertTrue(all(s["speed"] <= 1.001 for s in shots_split))
+        from video_profile import VIDEO_MIN_SHOT_SPEED, VIDEO_PLAYBACK_SPEED
+        self.assertTrue(all(s["speed"] <= VIDEO_PLAYBACK_SPEED + 0.002 for s in shots_split))
         ms_split = ra.audit_timeline_milestones(sb_split, shots_split)
         self.assertTrue(ms_split["passed"], ms_split)
         self.assertEqual(ms_split["seam_gaps"], [])
@@ -4346,7 +4348,7 @@ class TestStoryboardLengthAndDupRecoveryDec28(unittest.TestCase):
         self.assertEqual(len(shots_combo), 3, f"Must keep dodge + counter + reaction angles intact: {shots_combo}")
         self.assertTrue(shots_combo[0]["src_end"] <= shots_combo[1]["start"] + 0.001)
         self.assertTrue(shots_combo[1]["src_end"] <= shots_combo[2]["start"] + 0.001)
-        self.assertTrue(all(0.72 <= s["speed"] <= 1.001 for s in shots_combo))
+        self.assertTrue(all(VIDEO_MIN_SHOT_SPEED <= s["speed"] <= VIDEO_PLAYBACK_SPEED + 0.002 for s in shots_combo))
         self.assertTrue(ra.audit_timeline_milestones(sb_combo, shots_combo)["passed"])
 
         # 3) Low-dialogue spell-casting synonym & continuity
@@ -4773,8 +4775,9 @@ class TestAuditFollowupDec28(unittest.TestCase):
         self.assertEqual(len(shots), 3)
         self.assertAlmostEqual(shots[1]["start"] - shots[0]["src_end"], 0.0, places=3)
         self.assertAlmostEqual(shots[2]["start"] - shots[1]["src_end"], 0.0, places=3)
+        from video_profile import VIDEO_PLAYBACK_SPEED
         for sh, want_f in zip(shots, (12.0, 14.5, 17.0)):
-            self.assertAlmostEqual(sh["speed"], 1.0, places=3)
+            self.assertAlmostEqual(sh["speed"], VIDEO_PLAYBACK_SPEED, places=3)
             self.assertLessEqual(sh["start"], want_f + 0.005)
             self.assertGreaterEqual(sh["src_end"], want_f - 0.005)
         audit = ra.audit_timeline_milestones(sb, shots)
@@ -6173,11 +6176,12 @@ class TestZeroRepeatCrossBeatOverlapAndSelfHealDec29(unittest.TestCase):
                 ],
             }
             import pronunciation as pron
+            from video_profile import VIDEO_PLAYBACK_SPEED
             src_sig = lv.source_signature(src, 1, ra.EDIT_VERSION)
             eff_lex = pron.build_series_pronunciation_lexicon(beats=sb["beats"])
             voice_input = hashlib.sha256(json.dumps([
                 ra.EDIT_VERSION, ra.PACE_VERSION, ra.VOICE_PROFILE_VERSION, pron.PRONUNCIATION_VERSION,
-                str(eff_lex.get("signature") or ""), "edge", src_sig, [(b.get("text"), b.get("clips"), b.get("is_intro"),
+                f"{VIDEO_PLAYBACK_SPEED:.4f}", str(eff_lex.get("signature") or ""), "edge", src_sig, [(b.get("text"), b.get("clips"), b.get("is_intro"),
                 b.get("flashback")) for b in sb["beats"]]
             ], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
             # Pre-populate voice_master.wav (>1MB) + storyboard_timed.json with overlapping shots (17..22 vs 18..23)
@@ -6834,3 +6838,276 @@ class TestStoryOpeningVoicePronunciationAndMetadataGuardDec29(unittest.TestCase)
             self.assertIn("A ma mi ya Sa cu ra cô", timed_sb["beats"][1]["spoken_text"])
             self.assertTrue((td / "voice_master.wav").is_file())
             self.assertTrue((td / "storyboard_timed.json").is_file())
+
+    def test_canonical_105x_playback_speed_video_voice_sync_and_real_render(self):
+        import types
+        import numpy as np
+        import recap_agent as ra
+        import scene_editor as se
+        from video_profile import VIDEO_PLAYBACK_SPEED, probe_stream_signature
+
+        # 1) Single source of truth is 1.05x
+        self.assertAlmostEqual(VIDEO_PLAYBACK_SPEED, 1.05, places=4)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            # 2) Verify _render_nh40_phrase applies FFmpeg atempo=1.05 cleanly (2.10s raw -> ~2.00s output)
+            sr = 24000
+            raw_wave = (0.25 * np.sin(2.0 * np.pi * 440.0 * np.arange(int(sr * 2.10)) / sr)).astype(np.float32)
+
+            class _FakeReader:
+                def render(self, part, seed=0, turn=0, max_auto_tries=3):
+                    return raw_wave, 1, 0
+
+            def _fake_plan(txt, dictionary=None, pacing="chuan", atomic_spans=None):
+                return [types.SimpleNamespace(text=txt, pause=0.0)]
+
+            def _fake_join(waves, rate, pauses):
+                return waves[0]
+
+            class _FakeSF:
+                @staticmethod
+                def write(path, data, samplerate, subtype="PCM_16"):
+                    import wave
+                    pcm = (np.clip(data, -1.0, 1.0) * 32767.0).astype(np.int16)
+                    with wave.open(str(path), "wb") as wf:
+                        wf.setnchannels(1)
+                        wf.setsampwidth(2)
+                        wf.setframerate(samplerate)
+                        wf.writeframes(pcm.tobytes())
+
+            out_105 = td / "phrase_105.wav"
+            ra._render_nh40_phrase(
+                _FakeReader(), _fake_plan, _fake_join, sr, _FakeSF,
+                ep_num=1, phrase_idx=0, txt="Cậu bước nhanh qua hành lang dài.", tag="", pacing="chuan",
+                series_lexicon=None, atomic_spans=[], out_wav=out_105,
+            )
+            dur_105 = ra.probe_duration(out_105)
+            self.assertAlmostEqual(dur_105, 2.10 / 1.05, delta=0.04, msg=f"Expected ~2.00s at 1.05x, got {dur_105}")
+
+            # 3) Real FFmpeg 1080p render at 1.05x with 2 beats, verifying exact shot speed, nb_frames, AV sync & frame alignment
+            src_mkv = td / "src.mkv"
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-v", "error",
+                    "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=30:duration=12",
+                    "-f", "lavfi", "-i", "sine=frequency=220:duration=12",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast",
+                    "-c:a", "aac", "-shortest", str(src_mkv),
+                ],
+                check=True,
+            )
+            voice_wav = td / "voice_master.wav"
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-v", "error",
+                    "-f", "lavfi", "-i", "sine=frequency=440:duration=4.0",
+                    "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(voice_wav),
+                ],
+                check=True,
+            )
+            sb = {
+                "source_video": str(src_mkv),
+                "source_duration": 12.0,
+                "audio_duration": 4.0,
+                "scene_edit_version": se.EDIT_VERSION,
+                "beats": [
+                    {
+                        "phrase_id": "1.1", "edit_role": "action", "moment": "impact", "is_intro": True,
+                        "text": "Nhân vật lao tới rút kiếm chặn đòn tấn công đầu tiên.",
+                        "audio_start": 0.0, "audio_dur": 2.0, "audio_end": 2.0,
+                        "clips": [{"start": 1.0, "end": 4.0, "focus": 2.2, "key_shot": True}],
+                    },
+                    {
+                        "phrase_id": "2.1", "edit_role": "reaction", "moment": "reveal", "is_intro": True,
+                        "text": "Đối thủ khựng lại trước luồng ánh sáng vừa bùng lên.",
+                        "audio_start": 2.0, "audio_dur": 2.0, "audio_end": 4.0,
+                        "clips": [{"start": 5.0, "end": 8.0, "focus": 6.4, "reaction_shot": True}],
+                    },
+                ],
+            }
+            se.pace_sequence(sb)
+            plan = ra._build_shot_plan(sb)
+            self.assertEqual(len(plan), 2)
+            for sh in plan:
+                self.assertAlmostEqual(sh["speed"], 1.05, places=3)
+            self.assertTrue(ra.audit_timeline_milestones(sb, plan)["passed"])
+
+            (td / "storyboard_timed.json").write_text(json.dumps(sb, ensure_ascii=False), encoding="utf-8")
+            out_mp4 = td / "ep01_final.mp4"
+            ra.render_episode(1, td, out_mp4, watermark="akame review")
+            sig = probe_stream_signature(out_mp4)
+            self.assertTrue(sig["ok"], sig)
+            self.assertEqual((sig["width"], sig["height"]), (1920, 1080))
+            self.assertAlmostEqual(sig["duration_sec"], 4.0, delta=0.08)
+
+            # 4) Tight clip (exact 1.0x span) falls back smoothly to 1.00x without failing; >1.05x still fails QA!
+            sb_tight = {
+                "source_video": str(src_mkv),
+                "audio_duration": 2.0,
+                "scene_edit_version": se.EDIT_VERSION,
+                "beats": [{
+                    "phrase_id": "1.1", "edit_role": "dialogue", "moment": "normal",
+                    "audio_start": 0.0, "audio_dur": 2.0, "audio_end": 2.0,
+                    "clips": [{"start": 1.0, "end": 3.0, "focus": 2.0}],
+                }],
+            }
+            se.pace_sequence(sb_tight)
+            plan_tight = ra._build_shot_plan(sb_tight)
+            self.assertAlmostEqual(plan_tight[0]["speed"], 1.0, places=3)
+            self.assertTrue(ra.audit_timeline_milestones(sb_tight, plan_tight)["passed"])
+
+            bad_plan = [{**plan[0], "speed": 1.25}, plan[1]]
+            bad_ms = ra.audit_timeline_milestones(sb, bad_plan)
+            self.assertFalse(bad_ms["passed"])
+            self.assertTrue(any(i.get("type") == "speed_out_of_range" for i in bad_ms["issues"]))
+
+    def test_ensure_story_length_salvages_single_id_typo_via_pass_a_and_keeps_strict_bad_shape_guards(self):
+        """Repro live run 52488592924 (18/18, missing=[6], extra=[26]): salvage 17 exact IDs and repair only beat 6."""
+        import recap_agent as ra
+
+        def _beat(i: int, wc: int = 68, prefix: str = "g") -> dict:
+            return {
+                "id": i,
+                "text": " ".join(f"{prefix}{i}_{j}" for j in range(wc)) + ".",
+                "clips": [{"start": i * 60.0, "end": i * 60.0 + 45.0}],
+            }
+
+        # Case 1: 18/18 where beat 6 has typo id=26 -> keeps 17 valid IDs, calls Pass A ONLY for beat 6!
+        data_ok = {"beats": [_beat(i, 42, "orig") for i in range(1, 19)]}
+        pass0_edits = [
+            {"id": (26 if i == 6 else i), "text": " ".join(f"p0_{i}_{j}" for j in range(68)) + "."}
+            for i in range(1, 19)
+        ]
+        seen_prompts = []
+
+        def fake_recover(prompt, **kwargs):
+            seen_prompts.append(prompt)
+            if len(seen_prompts) == 1:
+                return {"edits": pass0_edits}, "mock"
+            # Pass A must request ONLY beat 6 with missing-ID reason
+            self.assertIn("THIẾU ID", prompt)
+            self.assertIn('"id": 6', prompt)
+            return {"edits": [{"id": 6, "text": " ".join(f"fixed6_{j}" for j in range(68)) + "."}]}, "mock"
+
+        mock_r = unittest.mock.Mock()
+        mock_r.generate_json.side_effect = fake_recover
+        ra._ensure_story_length(mock_r, data_ok, "[365s] Thoại đoạn 6.", [])
+        self.assertEqual(len(seen_prompts), 2)
+        self.assertEqual(len(data_ok["beats"]), 18)
+        self.assertTrue(data_ok["beats"][5]["text"].startswith("fixed6_0"))
+        self.assertTrue(data_ok["beats"][0]["text"].startswith("p0_1_0"))
+
+        # Case 2: If Pass A ALSO fails to return beat 6 -> MUST still raise StoryboardDraftError(bad_shape)!
+        data_fail = {"beats": [_beat(i, 42, "orig") for i in range(1, 19)]}
+        mock_fail = unittest.mock.Mock()
+        mock_fail.generate_json.side_effect = [
+            ({"edits": pass0_edits}, "mock"),
+            ({"edits": [{"id": 99, "text": "sai id."}]}, "mock"),
+        ]
+        with self.assertRaises(ra.StoryboardDraftError) as ctx_f:
+            ra._ensure_story_length(mock_fail, data_fail, "[365s] Thoại đoạn 6.", [])
+        self.assertEqual(ctx_f.exception.reason_code, "bad_shape")
+        self.assertEqual(ctx_f.exception.missing_ids, [6])
+
+        # Case 3: Duplicate IDs or corrupted dict metadata in Pass 0 MUST NOT salvage -> immediate bad_shape!
+        data_dup = {"beats": [_beat(i, 42, "orig") for i in range(1, 19)]}
+        dup_edits = [{"id": (5 if i == 6 else i), "text": " ".join(f"d{i}_{j}" for j in range(68)) + "."} for i in range(1, 19)]
+        mock_dup = unittest.mock.Mock()
+        mock_dup.generate_json.return_value = ({"edits": dup_edits}, "mock")
+        with self.assertRaises(ra.StoryboardDraftError) as ctx_d:
+            ra._ensure_story_length(mock_dup, data_dup, "", [])
+        self.assertEqual(ctx_d.exception.reason_code, "bad_shape")
+        self.assertEqual(mock_dup.generate_json.call_count, 1)
+
+    def test_ensure_story_length_expands_short_20_beat_draft_with_overshoot_and_mixed_chunk(self):
+        """Repro live run 52479500861 (795 < 1000 words, 20 beats): keep >85w expansions for Pass C and skip shrunken beats."""
+        import recap_agent as ra
+
+        beats20 = [
+            {
+                "id": i,
+                "text": " ".join(f"sh{i}_{j}" for j in range(40)) + ".",
+                "clips": [{"start": i * 50.0, "end": i * 50.0 + 40.0}],
+            }
+            for i in range(1, 21)
+        ]  # 800 words
+        data = {"beats": beats20}
+        calls = []
+
+        def fake_gen(prompt, **kwargs):
+            calls.append(prompt)
+            if len(calls) == 1:
+                # Pass 0 barely echoes 800 words
+                return {"edits": [{"id": i, "text": beats20[i - 1]["text"]} for i in range(1, 21)]}, "mock"
+            if "mở rộng CHỈ" in prompt:
+                j_start = prompt.find("\n[{") + 1
+                j_end = prompt.rfind("}]") + 2
+                rows = json.loads(prompt[j_start:j_end])
+                edits = []
+                for idx_r, r in enumerate(rows):
+                    if idx_r == 0:
+                        # Beat accidentally shortened -> must be skipped individually without aborting the chunk!
+                        edits.append({"id": r["id"], "text": " ".join(f"short_{r['id']}_{k}" for k in range(28)) + "."})
+                    elif idx_r == 1:
+                        # Beat slightly overshoots 85w (90w <= 98w) -> kept in Pass B, trimmed cleanly by Pass C!
+                        edits.append({"id": r["id"], "text": " ".join(f"ov_{r['id']}_{k}" for k in range(90)) + "."})
+                    else:
+                        edits.append({"id": r["id"], "text": " ".join(f"ex_{r['id']}_{k}" for k in range(74)) + "."})
+                return {"edits": edits}, "mock"
+            if "rút gọn CHỈ" in prompt:
+                j_start = prompt.find("\n[{") + 1
+                j_end = prompt.rfind("}]") + 2
+                rows = json.loads(prompt[j_start:j_end])
+                return {"edits": [{"id": r["id"], "text": " ".join(r["text"].split()[:76]) + "."} for r in rows]}, "mock"
+            return {"edits": []}, "mock"
+
+        mock_r = unittest.mock.Mock()
+        mock_r.generate_json.side_effect = fake_gen
+        ra._ensure_story_length(mock_r, data, "[55s] Thoại gốc.", [])
+        final_wcs = [len(b["text"].split()) for b in data["beats"]]
+        self.assertGreaterEqual(sum(final_wcs), 1000)
+        self.assertLessEqual(max(final_wcs), 85)
+        self.assertTrue(any("rút gọn CHỈ" in p for p in calls), "Expected Pass C to trim >85w Pass B expansion")
+
+    def test_tighten_beat_narration_for_footage_retries_with_feedback_and_guards_metadata(self):
+        """Repro live run 52479513339 ('Lời rút gọn chưa đạt'): retry once with feedback, accept 3w on tight budget, block corrupt."""
+        import recap_agent as ra
+
+        beat = {"text": "Nhân vật xoay người vung kiếm đỡ trọn đòn đánh bất ngờ giữa hành lang tối."}
+        spans = [(10.0, 14.0)]
+
+        # Case 1: Attempt 0 overshoots max_words -> Attempt 1 receives explicit feedback & succeeds
+        seen = []
+        r1 = unittest.mock.Mock()
+        r1.status.return_value = {"ready": True}
+
+        def fake_t1(prompt, **kwargs):
+            seen.append((prompt, kwargs.get("high_iq")))
+            if len(seen) == 1:
+                return {"text": " ".join(f"dai{i}" for i in range(18)) + "."}, "mock"
+            return [{"text": "Cậu xoay người vung kiếm đỡ gọn đòn đánh"}], "mock"
+
+        r1.generate_json.side_effect = fake_t1
+        out1 = ra._tighten_beat_narration_for_footage(r1, beat, spans, 2.5, 8, [])
+        self.assertEqual(len(seen), 2)
+        self.assertIn("vượt quá mức tối đa 8 từ", seen[1][0])
+        self.assertTrue(seen[1][1])
+        self.assertTrue(out1.endswith("."))
+        self.assertLessEqual(len(out1.split()), 12)
+
+        # Case 2: Ultra-tight budget (max_words=5) accepts crisp 3-word sentence
+        r2 = unittest.mock.Mock()
+        r2.status.return_value = {"ready": True}
+        r2.generate_json.return_value = ({"text": "Cậu né đòn."}, "mock")
+        self.assertEqual(ra._tighten_beat_narration_for_footage(r2, beat, spans, 1.2, 5, []), "Cậu né đòn.")
+
+        # Case 3: Corrupted dict leak on both attempts -> MUST reject with LLMUnavailableError(state='unverified')
+        r3 = unittest.mock.Mock()
+        r3.status.return_value = {"ready": True}
+        r3.generate_json.return_value = ({"text": "{'featured_adults': ['A']}"}, "mock")
+        with self.assertRaises(ra.LLMUnavailableError) as ctx3:
+            ra._tighten_beat_narration_for_footage(r3, beat, spans, 2.0, 8, [])
+        self.assertEqual(ctx3.exception.state, "unverified")
+        self.assertEqual(r3.generate_json.call_count, 2)
+
