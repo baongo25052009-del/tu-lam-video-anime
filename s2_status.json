@@ -4,8 +4,8 @@
   "run_id": "52502525938",
   "run_attempt": "1",
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 6,
   "completed_eps": 5,
   "verified_cached_eps": 5,
@@ -31,7 +31,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798540864.1,
-  "message": "Đã đọc 61/61 cụm lời cho Tập 6.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
   "started_at": "17:38 29/12/2026",
   "updated_at": "17:47 29/12/2026",
   "logs": [
@@ -54,7 +54,8 @@
     "[17:46:08] Đã đọc 36/61 cụm lời cho Tập 6.",
     "[17:46:49] Đã đọc 48/61 cụm lời cho Tập 6.",
     "[17:47:24] Đã đọc 60/61 cụm lời cho Tập 6.",
-    "[17:47:31] Đã đọc 61/61 cụm lời cho Tập 6."
+    "[17:47:31] Đã đọc 61/61 cụm lời cho Tập 6.",
+    "[17:47:40] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
@@ -74,7 +75,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798541251.3,
+  "updated_ts": 1798541260.1,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52502525938:143",
