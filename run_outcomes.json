@@ -1,7 +1,24 @@
 {
   "version": 1,
-  "updated_at": "14:35 29/12/2026",
+  "updated_at": "16:08 29/12/2026",
   "runs": {
+    "52479513339:1": {
+      "run_id": "52479513339",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 16:11:32 29/12/2026",
+      "done_eps": [
+        1,
+        2
+      ],
+      "total_eps": 12,
+      "updated_at_vn": "16:08 29/12/2026",
+      "updated_ts": 1798535314.3,
+      "checkpoint_verified": false
+    },
     "52463559321:1": {
       "run_id": "52463559321",
       "run_attempt": "1",
@@ -1695,21 +1712,6 @@
       "updated_ts": 1798205550.5,
       "checkpoint_verified": true,
       "artifact_verified": false
-    },
-    "51792735533:1": {
-      "run_id": "51792735533",
-      "run_attempt": "1",
-      "server_id": "s1",
-      "anime": "GNOSIA",
-      "publish_mode": "private",
-      "outcome": "running",
-      "summary": "Máy chủ đám mây 24/7 đã khởi động xong, bắt đầu xử lý...",
-      "done_eps": [],
-      "total_eps": 21,
-      "updated_at_vn": "20:32 25/12/2026",
-      "updated_ts": 1798205537.1,
-      "artifact_verified": false,
-      "checkpoint_verified": false
     }
   }
 }
