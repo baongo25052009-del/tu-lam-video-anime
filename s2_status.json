@@ -6,7 +6,7 @@
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 2,
+  "current_ep": 3,
   "completed_eps": 5,
   "verified_cached_eps": 5,
   "newly_built_eps": 0,
@@ -31,9 +31,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
   "started_at": "17:38 29/12/2026",
-  "updated_at": "17:39 29/12/2026",
+  "updated_at": "17:40 29/12/2026",
   "logs": [
     "[17:38:27] Đã giữ chỗ The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[17:38:30] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -41,7 +41,8 @@
     "[17:39:25] Đã tải xong tập 6 (319 MB) — nguồn sẵn sàng 6/12 tập.",
     "[17:39:26] Đã sẵn sàng nguồn 6/12 tập (đã xong 5 tập từ mốc lưu).",
     "[17:39:29] Đang xác minh nhanh mốc lưu Tập 1 (1/12)...",
-    "[17:39:47] Đang xác minh nhanh mốc lưu Tập 2 (2/12)..."
+    "[17:39:47] Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
+    "[17:40:06] Đang xác minh nhanh mốc lưu Tập 3 (3/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -61,7 +62,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798540787.0,
+  "updated_ts": 1798540806.4,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52502525938:143",
@@ -76,11 +77,21 @@
     6
   ],
   "qa_summary": {
-    "checked_eps": 1,
+    "checked_eps": 2,
     "all_passed": true,
     "per_episode": [
       {
         "ep": 1,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      },
+      {
+        "ep": 2,
         "status": "passed",
         "passed": true,
         "audio_state": "passed",
@@ -94,7 +105,7 @@
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 1,
+    "asr_ran_eps": 2,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
