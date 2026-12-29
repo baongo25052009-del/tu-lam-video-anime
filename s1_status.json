@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798508590.6,
-  "message": "Đã xuất 128/146 cảnh Full HD 1080p của Tập 3.",
+  "message": "Đã xuất 146 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "08:41 29/12/2026",
-  "updated_at": "08:53 29/12/2026",
+  "updated_at": "08:54 29/12/2026",
   "logs": [
     "[08:41:12] Đã giữ chỗ PSYREN (tập 1–10) — chế độ chỉ đăng riêng tư.",
     "[08:41:14] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -60,7 +60,8 @@
     "[08:51:10] Đã xuất 49/146 cảnh Full HD 1080p của Tập 3.",
     "[08:51:53] Đã xuất 74/146 cảnh Full HD 1080p của Tập 3.",
     "[08:52:36] Đã xuất 102/146 cảnh Full HD 1080p của Tập 3.",
-    "[08:53:18] Đã xuất 128/146 cảnh Full HD 1080p của Tập 3."
+    "[08:53:18] Đã xuất 128/146 cảnh Full HD 1080p của Tập 3.",
+    "[08:54:02] Đã xuất 146 cảnh Tập 3. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -77,7 +78,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798509198.3,
+  "updated_ts": 1798509242.8,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52424731070:133",
