@@ -6,7 +6,7 @@
   "anime": "PSYREN",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 8,
+  "current_ep": 6,
   "completed_eps": 5,
   "verified_cached_eps": 4,
   "newly_built_eps": 1,
@@ -22,7 +22,7 @@
     5
   ],
   "missing_eps": [],
-  "downloaded_eps": 7,
+  "downloaded_eps": 8,
   "series_total_eps": 10,
   "publish_mode": "private",
   "resumable": false,
@@ -30,7 +30,7 @@
   "avg_ep_sec": 723.3,
   "eta_sec": 3767,
   "render_started_ts": 1798512289.4,
-  "message": "Đã tải xong tập 8 (1024 MB) — nguồn sẵn sàng 7/10 tập.",
+  "message": "Đã tải xong tập 6 (1381 MB) — nguồn sẵn sàng 8/10 tập.",
   "started_at": "09:42 29/12/2026",
   "updated_at": "10:05 29/12/2026",
   "logs": [
@@ -70,7 +70,8 @@
     "[09:56:40] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
     "[10:04:31] Đang tải cuốn chiếu 3 tập (Tập 6–8) — đã có 4 tập từ mốc lưu...",
     "[10:05:12] Đã tải xong tập 7 (947 MB) — nguồn sẵn sàng 6/10 tập.",
-    "[10:05:13] Đã tải xong tập 8 (1024 MB) — nguồn sẵn sàng 7/10 tập."
+    "[10:05:13] Đã tải xong tập 8 (1024 MB) — nguồn sẵn sàng 7/10 tập.",
+    "[10:05:20] Đã tải xong tập 6 (1381 MB) — nguồn sẵn sàng 8/10 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -90,7 +91,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798513513.8,
+  "updated_ts": 1798513520.7,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52434967933:135",
