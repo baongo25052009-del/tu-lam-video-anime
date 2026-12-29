@@ -25,7 +25,7 @@
     8
   ],
   "missing_eps": [],
-  "downloaded_eps": 8,
+  "downloaded_eps": 9,
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
@@ -33,11 +33,10 @@
   "avg_ep_sec": 6435.1,
   "eta_sec": 25891,
   "render_started_ts": 1798562028.1,
-  "message": "Đang tải cuốn chiếu 3 tập (Tập 9–11) — đã có 7 tập từ mốc lưu...",
+  "message": "Đã tải xong tập 9 (284 MB) — nguồn sẵn sàng 9/12 tập.",
   "started_at": "23:30 29/12/2026",
-  "updated_at": "01:22 30/12/2026",
+  "updated_at": "01:23 30/12/2026",
   "logs": [
-    "[23:37:59] Đã khớp hình với lời 4/29 đoạn của Tập 8.",
     "[23:38:00] Đã khớp hình với lời 8/29 đoạn của Tập 8.",
     "[23:40:43] Gemini đang quá tải (503). Chờ 19 giây rồi thử lại một lần trên cùng model.",
     "[23:43:08] Gemini đang quá tải (503). Chờ 53 giây rồi thử lại một lần trên cùng model.",
@@ -76,7 +75,8 @@
     "[01:14:43] Đang tự sửa khung lỗi Vision QA tập 8 (vòng 1/3, cụm 27.2, 28.1, 28.2) và dựng lại Full HD 1080p...",
     "[01:14:51] Đang dựng lại tập 8 sau sửa Vision QA (vòng 1/3): 1/130 cảnh.",
     "[01:19:00] Đang dựng lại tập 8 sau sửa Vision QA (vòng 1/3): 130/130 cảnh.",
-    "[01:22:48] Đang tải cuốn chiếu 3 tập (Tập 9–11) — đã có 7 tập từ mốc lưu..."
+    "[01:22:48] Đang tải cuốn chiếu 3 tập (Tập 9–11) — đã có 7 tập từ mốc lưu...",
+    "[01:23:34] Đã tải xong tập 9 (284 MB) — nguồn sẵn sàng 9/12 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -99,7 +99,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798568568.6,
+  "updated_ts": 1798568614.3,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52563951211:151",
