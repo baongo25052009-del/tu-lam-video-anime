@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52625938297",
   "run_attempt": "1",
   "anime": "The Apothecary Diaries Season 3",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 10,
   "completed_eps": 9,
   "verified_cached_eps": 9,
@@ -35,7 +35,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798583007.7,
-  "message": "Đã xuất 159 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
   "started_at": "05:19 30/12/2026",
   "updated_at": "05:48 30/12/2026",
   "logs": [
@@ -75,7 +75,8 @@
     "[05:46:12] Đã xuất 42/159 cảnh Full HD 1080p của Tập 10.",
     "[05:46:53] Đã xuất 83/159 cảnh Full HD 1080p của Tập 10.",
     "[05:47:33] Đã xuất 125/159 cảnh Full HD 1080p của Tập 10.",
-    "[05:48:13] Đã xuất 159 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc."
+    "[05:48:13] Đã xuất 159 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[05:48:59] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10..."
   ],
   "error": "",
   "error_summary": "",
@@ -99,7 +100,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798584493.4,
+  "updated_ts": 1798584539.8,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52625938297:152",
@@ -220,5 +221,24 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 10,
+      "api_calls": 20,
+      "api_successes": 8,
+      "api_failures": 12,
+      "prompt_chars": 176389,
+      "image_count": 72,
+      "image_bytes": 26983679,
+      "response_chars": 27849,
+      "providers_used": {
+        "gemini:gemini-helium#k2": 3,
+        "gemini:gemini-helium#k1": 1,
+        "gemini:gemini-4-hydrogen#k3": 1,
+        "gemini:gemini-4-hydrogen#k1": 1,
+        "gemini:gemini-4-hydrogen#k2": 2
+      }
+    }
+  ]
 }
