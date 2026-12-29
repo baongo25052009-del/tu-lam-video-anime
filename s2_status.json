@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "52463559321",
   "run_attempt": "1",
   "anime": "Chitose Is in the Ramune Bottle",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 12,
-  "completed_eps": 3,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 13,
+  "completed_eps": 4,
   "verified_cached_eps": 1,
-  "newly_built_eps": 2,
+  "newly_built_eps": 3,
   "total_eps": 5,
   "selected_start": 9,
   "selected_end": 13,
@@ -26,15 +26,14 @@
   "series_total_eps": 13,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 74,
+  "percent": 76,
   "avg_ep_sec": 870.0,
-  "eta_sec": 1890,
+  "eta_sec": 1020,
   "render_started_ts": 1798525420.9,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 13 (5/5)...",
   "started_at": "13:21 29/12/2026",
-  "updated_at": "14:12 29/12/2026",
+  "updated_at": "14:13 29/12/2026",
   "logs": [
-    "[13:44:58] Đã đọc 48/58 cụm lời cho Tập 11.",
     "[13:45:27] Đã đọc 58/58 cụm lời cho Tập 11.",
     "[13:45:35] Đang dò chuyển cảnh và chia hình cho 22 đoạn lời.",
     "[13:48:02] Đã khớp hình với lời 4/22 đoạn của Tập 11.",
@@ -73,7 +72,8 @@
     "[14:10:43] Đã xuất 96/134 cảnh Full HD 1080p của Tập 12.",
     "[14:11:24] Đã xuất 127/134 cảnh Full HD 1080p của Tập 12.",
     "[14:11:30] Đã xuất 134 cảnh Tập 12. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[14:12:03] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12..."
+    "[14:12:03] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
+    "[14:13:30] Đang đọc lời thoại & chụp khung hình Tập 13 (5/5)..."
   ],
   "error": "",
   "error_summary": "",
@@ -86,12 +86,13 @@
   "done_eps": [
     9,
     10,
-    11
+    11,
+    12
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798528323.3,
+  "updated_ts": 1798528410.8,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:52463559321:139",
@@ -106,7 +107,7 @@
     10
   ],
   "qa_summary": {
-    "checked_eps": 3,
+    "checked_eps": 4,
     "all_passed": true,
     "per_episode": [
       {
@@ -138,13 +139,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 12,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 3,
+    "asr_ran_eps": 4,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
