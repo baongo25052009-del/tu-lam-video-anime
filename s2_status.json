@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "52488592924",
   "run_attempt": "1",
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
@@ -31,11 +31,10 @@
   "avg_ep_sec": 1237.3,
   "eta_sec": 8811,
   "render_started_ts": 1798535665.7,
-  "message": "Gemini đang quá tải (503). Chờ 63 giây rồi thử lại một lần trên cùng model.",
+  "message": "Tạm dừng tại tập 6 do lỗi kịch bản: Kịch bản lời kể sai định dạng/ID (nhận 18/18, thiếu [6], thừa [26]) (đã dựng 5/12 tập; không phải lỗi 429/mạng/FFmpeg). Thử lại sớm nhất: 17:27:48 29/12/2026.",
   "started_at": "16:13 29/12/2026",
-  "updated_at": "17:21 29/12/2026",
+  "updated_at": "17:22 29/12/2026",
   "logs": [
-    "[16:46:20] Đã xuất 32/103 cảnh Full HD 1080p của Tập 4.",
     "[16:47:01] Đã xuất 59/103 cảnh Full HD 1080p của Tập 4.",
     "[16:47:41] Đã xuất 82/103 cảnh Full HD 1080p của Tập 4.",
     "[16:48:11] Đã xuất 103 cảnh Tập 4. Đang ghép tiếng và đối chiếu hình gốc.",
@@ -74,11 +73,12 @@
     "[17:17:16] AI đang xem cảnh & viết lời kể 5–6 phút Tập 6 (6/12)...",
     "[17:17:29] Gemini đang quá tải (503). Chờ 69 giây rồi thử lại một lần trên cùng model.",
     "[17:19:00] Gemini đang quá tải (503). Chờ 109 giây rồi thử lại một lần trên cùng model.",
-    "[17:21:34] Gemini đang quá tải (503). Chờ 63 giây rồi thử lại một lần trên cùng model."
+    "[17:21:34] Gemini đang quá tải (503). Chờ 63 giây rồi thử lại một lần trên cùng model.",
+    "[17:22:48] Tạm dừng tại tập 6 do lỗi kịch bản: Kịch bản lời kể sai định dạng/ID (nhận 18/18, thiếu [6], thừa [26]) (đã dựng 5/12 tập; không phải lỗi 429/mạng/FFmpeg). Thử lại sớm nhất: 17:27:48 29/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Cần sửa kịch bản (Kịch bản lời kể sai định dạng/ID (nhận 18/18, thiếu [6], thừa [26]))",
+  "error_detail": "Kịch bản lời kể sai định dạng/ID (nhận 18/18, thiếu [6], thừa [26])",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -94,7 +94,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798539694.8,
+  "updated_ts": 1798539768.9,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52488592924:142",
@@ -220,5 +220,28 @@
         "gemini:gemini-3.5-flash-lite#k1": 3
       }
     }
-  ]
+  ],
+  "pause_reason": "storyboard_invalid",
+  "llm_state": "storyboard_invalid",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {},
+  "llm_key_states": {},
+  "retry_at_ts": 1798540068.4,
+  "retry_at_vn": "17:27:48 29/12/2026",
+  "earliest_retry_at_vn": "17:27:48 29/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "error_class": "storyboard_draft",
+  "sb_reason_code": "bad_shape",
+  "sb_word_count": 744,
+  "sb_beat_count": 18,
+  "sb_dup_ids": []
 }
