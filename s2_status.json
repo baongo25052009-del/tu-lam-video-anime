@@ -27,11 +27,11 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 53,
+  "percent": 54,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798540864.1,
-  "message": "Đã xuất 66/88 cảnh Full HD 1080p của Tập 6.",
+  "message": "Đã xuất 88 cảnh Tập 6. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "17:38 29/12/2026",
   "updated_at": "18:00 29/12/2026",
   "logs": [
@@ -65,7 +65,8 @@
     "[17:58:11] Đã xuất 1/88 cảnh Full HD 1080p của Tập 6.",
     "[17:58:56] Đã xuất 23/88 cảnh Full HD 1080p của Tập 6.",
     "[17:59:38] Đã xuất 44/88 cảnh Full HD 1080p của Tập 6.",
-    "[18:00:18] Đã xuất 66/88 cảnh Full HD 1080p của Tập 6."
+    "[18:00:18] Đã xuất 66/88 cảnh Full HD 1080p của Tập 6.",
+    "[18:00:57] Đã xuất 88 cảnh Tập 6. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -85,7 +86,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798542018.2,
+  "updated_ts": 1798542057.6,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52502525938:143",
