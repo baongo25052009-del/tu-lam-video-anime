@@ -35,11 +35,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798583007.7,
-  "message": "Đang dựng lại tập 10 sau sửa Vision QA (vòng 1/3): 1/160 cảnh.",
+  "message": "Đang dựng lại tập 10 sau sửa Vision QA (vòng 1/3): 160/160 cảnh.",
   "started_at": "05:19 30/12/2026",
-  "updated_at": "05:51 30/12/2026",
+  "updated_at": "05:54 30/12/2026",
   "logs": [
-    "[05:19:45] Đã giữ chỗ The Apothecary Diaries Season 3 (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[05:19:49] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
     "[05:20:17] Đang tải cuốn chiếu 1 tập (Tập 10) — đã có 9 tập từ mốc lưu...",
     "[05:20:59] Đã tải xong tập 10 (221 MB) — nguồn sẵn sàng 10/12 tập.",
@@ -78,7 +77,8 @@
     "[05:48:13] Đã xuất 159 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
     "[05:48:59] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
     "[05:51:26] Đang tự sửa khung lỗi Vision QA tập 10 (vòng 1/3, cụm 2.3) và dựng lại Full HD 1080p...",
-    "[05:51:32] Đang dựng lại tập 10 sau sửa Vision QA (vòng 1/3): 1/160 cảnh."
+    "[05:51:32] Đang dựng lại tập 10 sau sửa Vision QA (vòng 1/3): 1/160 cảnh.",
+    "[05:54:14] Đang dựng lại tập 10 sau sửa Vision QA (vòng 1/3): 160/160 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -102,7 +102,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798584692.7,
+  "updated_ts": 1798584854.3,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52625938297:152",
