@@ -31,11 +31,10 @@
   "avg_ep_sec": 1237.9,
   "eta_sec": 10053,
   "render_started_ts": 1798535665.7,
-  "message": "Đã đọc 60/63 cụm lời cho Tập 5.",
+  "message": "Đã đọc 63/63 cụm lời cho Tập 5.",
   "started_at": "16:13 29/12/2026",
   "updated_at": "16:59 29/12/2026",
   "logs": [
-    "[16:26:03] Đang dựng lại tập 3 sau cắt khung đen (vòng 1/2): 1/126 cảnh.",
     "[16:28:42] Đang dựng lại tập 3 sau cắt khung đen (vòng 1/2): 126/126 cảnh.",
     "[16:30:34] Đang tải cuốn chiếu 3 tập (Tập 4–6) — đã có 2 tập từ mốc lưu...",
     "[16:31:21] Đã tải xong tập 5 (327 MB) — nguồn sẵn sàng 4/12 tập.",
@@ -74,7 +73,8 @@
     "[16:58:13] Đã đọc 24/63 cụm lời cho Tập 5.",
     "[16:58:44] Đã đọc 36/63 cụm lời cho Tập 5.",
     "[16:59:16] Đã đọc 48/63 cụm lời cho Tập 5.",
-    "[16:59:44] Đã đọc 60/63 cụm lời cho Tập 5."
+    "[16:59:44] Đã đọc 60/63 cụm lời cho Tập 5.",
+    "[16:59:52] Đã đọc 63/63 cụm lời cho Tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -93,7 +93,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798538384.9,
+  "updated_ts": 1798538392.6,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52488592924:142",
