@@ -1,7 +1,29 @@
 {
   "version": 1,
-  "updated_at": "17:23 29/12/2026",
+  "updated_at": "18:09 29/12/2026",
   "runs": {
+    "52479500861:1": {
+      "run_id": "52479500861",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "The Apothecary Diaries Season 3",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Cần sửa kịch bản (Lời kể còn ngắn (795 < 1000 từ, 20 đoạn). Đã giữ bản nháp tốt nhất trước khi dựng.)",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "total_eps": 12,
+      "updated_at_vn": "18:09 29/12/2026",
+      "updated_ts": 1798542590.8,
+      "checkpoint_verified": false
+    },
     "52488592924:1": {
       "run_id": "52488592924",
       "run_attempt": "1",
@@ -1680,33 +1702,6 @@
       "total_eps": 21,
       "updated_at_vn": "22:10 25/12/2026",
       "updated_ts": 1798211403.0,
-      "checkpoint_verified": true,
-      "artifact_verified": false
-    },
-    "51793632699:1": {
-      "run_id": "51793632699",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 21:33:20 25/12/2026",
-      "done_eps": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11
-      ],
-      "total_eps": 12,
-      "updated_at_vn": "21:28 25/12/2026",
-      "updated_ts": 1798208918.9,
       "checkpoint_verified": true,
       "artifact_verified": false
     }
