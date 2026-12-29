@@ -3,8 +3,8 @@
   "health_score": 88,
   "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "09:51 29/12/2026",
-  "checked_ts": 1798512662.7,
+  "checked_at": "11:20 29/12/2026",
+  "checked_ts": 1798518033.3,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -15,21 +15,18 @@
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {
-    "overloaded_503": 1
-  },
+  "llm_error_breakdown": {},
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "overloaded",
+      "state": "available",
       "models": {
         "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "overloaded",
-          "error_code": "overloaded_503",
-          "http_code": 503,
-          "retry_at_vn": "09:51:45 29/12/2026",
-          "source": "shared_cooldown"
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
+          "source": "live_probe"
         }
       }
     },
@@ -75,11 +72,10 @@
   },
   "llm_model_states": {
     "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "overloaded",
-      "error_code": "overloaded_503",
-      "http_code": 503,
-      "retry_at_vn": "09:51:45 29/12/2026",
-      "source": "shared_cooldown"
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
+      "source": "live_probe"
     },
     "gemini:gemini-3.5-flash-lite#s2": {
       "state": "available",
@@ -150,8 +146,8 @@
     "s1": {
       "available": true,
       "state": "available",
-      "slot": "gemini#k2",
-      "key_fp": "691e6efa",
+      "slot": "gemini#k1",
+      "key_fp": "525634a0",
       "dedicated": false,
       "dedicated_configured": false
     },
@@ -168,7 +164,7 @@
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
   "scheduled_retry_at_vn": "",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#s2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k2, gemini#k3, gemini#s2).",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3, gemini#s2).",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -191,19 +187,19 @@
       "retries_max": 2,
       "retries_exhausted": true,
       "llm_state": "available",
-      "llm_slot": "gemini#k2",
+      "llm_slot": "gemini#k1",
       "llm_dedicated": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52434967933",
       "anime": "PSYREN",
-      "percent": 52,
-      "completed_eps": 4,
+      "percent": 74,
+      "completed_eps": 7,
       "checkpoint_kind": "episodes",
       "run_id": "52434967933",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
       "qa_summary": {
-        "checked_eps": 4,
+        "checked_eps": 7,
         "all_passed": true,
         "per_episode": [
           {
@@ -245,13 +241,43 @@
             "vision_state": "passed",
             "asr_status": "issues",
             "narration_passed": true
+          },
+          {
+            "ep": 5,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "issues",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "issues",
+            "narration_passed": true
+          },
+          {
+            "ep": 6,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
+          },
+          {
+            "ep": 7,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "issues",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "issues",
+            "narration_passed": true
           }
         ],
         "audio_state": "issues",
         "visual_state": "passed",
         "vision_state": "passed",
         "asr_ran": true,
-        "asr_ran_eps": 4,
+        "asr_ran_eps": 7,
         "asr_status": "issues",
         "narration_passed": true,
         "last_error": ""
@@ -305,7 +331,7 @@
       "run_id": "52434967933",
       "ep_start": 1,
       "ep_end": 10,
-      "expires_at": 1798515318.084
+      "expires_at": 1798520613.869
     }
   ],
   "roles": {
@@ -335,7 +361,7 @@
     }
   },
   "actions_taken": [
-    "Đã kiểm tra YouTube, phản hồi AI trực tiếp, hàng đợi chung, cache và 2 máy chủ."
+    "Đã dọn 4 bản lưu mốc cũ đã bị thay thế (giải phóng 2.0 MB dung lượng cache)."
   ],
   "audit_log": [
     {
@@ -733,17 +759,6 @@
     "chitose is in the ramune bottle": 1
   },
   "retry_ledger": [
-    {
-      "server": "s2",
-      "anime": "Fool Night",
-      "run_id": "52046837416",
-      "completed_eps": 1,
-      "ts": 1798343607.0,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "10:53 27/12/2026"
-    },
     {
       "server": "s1",
       "anime": "The Exiled Heavy Knight Knows How to Game the System",
