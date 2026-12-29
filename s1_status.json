@@ -36,9 +36,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798588221.4,
-  "message": "Đã đọc 72/80 cụm lời cho Tập 11.",
+  "message": "Đã đọc 80/80 cụm lời cho Tập 11.",
   "started_at": "06:45 30/12/2026",
-  "updated_at": "06:57 30/12/2026",
+  "updated_at": "06:58 30/12/2026",
   "logs": [
     "[06:45:57] Đã giữ chỗ The Apothecary Diaries Season 3 (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[06:46:01] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -63,7 +63,8 @@
     "[06:55:38] Đã đọc 36/80 cụm lời cho Tập 11.",
     "[06:56:22] Đã đọc 48/80 cụm lời cho Tập 11.",
     "[06:57:01] Đã đọc 60/80 cụm lời cho Tập 11.",
-    "[06:57:53] Đã đọc 72/80 cụm lời cho Tập 11."
+    "[06:57:53] Đã đọc 72/80 cụm lời cho Tập 11.",
+    "[06:58:17] Đã đọc 80/80 cụm lời cho Tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -88,7 +89,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798588673.1,
+  "updated_ts": 1798588698.0,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52639351254:154",
