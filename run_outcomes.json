@@ -1,7 +1,32 @@
 {
   "version": 1,
-  "updated_at": "12:31 29/12/2026",
+  "updated_at": "12:56 29/12/2026",
   "runs": {
+    "52454275856:1": {
+      "run_id": "52454275856",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "PSYREN",
+      "publish_mode": "private",
+      "outcome": "completed_published",
+      "summary": "Hoàn thành PSYREN (Trọn bộ) — đã đăng Riêng tư (ID: YWfZVH3_ki4). Chủ kênh mở YouTube Studio kiểm tra trước khi tự quyết định phát hành. Đã full trọn bộ 10/10 tập — đã xóa 3110 MB cho nhẹ máy.",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "total_eps": 10,
+      "updated_at_vn": "12:56 29/12/2026",
+      "updated_ts": 1798523776.6,
+      "checkpoint_verified": false
+    },
     "52454282250:1": {
       "run_id": "52454282250",
       "run_attempt": "1",
@@ -1674,31 +1699,6 @@
       "total_eps": 0,
       "updated_at_vn": "20:20 25/12/2026",
       "updated_ts": 1798204832.2
-    },
-    "51776239806:1": {
-      "run_id": "51776239806",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 18:56:55 25/12/2026",
-      "done_eps": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9
-      ],
-      "total_eps": 12,
-      "updated_at_vn": "18:54 25/12/2026",
-      "updated_ts": 1798199648.4,
-      "checkpoint_verified": true,
-      "artifact_verified": false
     }
   }
 }
