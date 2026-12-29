@@ -36,7 +36,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798588221.4,
-  "message": "Đã đọc 12/80 cụm lời cho Tập 11.",
+  "message": "Đã đọc 24/80 cụm lời cho Tập 11.",
   "started_at": "06:45 30/12/2026",
   "updated_at": "06:54 30/12/2026",
   "logs": [
@@ -58,7 +58,8 @@
     "[06:50:21] Đang đọc lời thoại & chụp khung hình Tập 11 (11/12)...",
     "[06:51:14] AI đang xem cảnh & viết lời kể 5–6 phút Tập 11 (11/12)...",
     "[06:53:15] Đang đọc giọng Ngọc Huyền cho Tập 11 (11/12)...",
-    "[06:54:10] Đã đọc 12/80 cụm lời cho Tập 11."
+    "[06:54:10] Đã đọc 12/80 cụm lời cho Tập 11.",
+    "[06:54:58] Đã đọc 24/80 cụm lời cho Tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -83,7 +84,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798588450.9,
+  "updated_ts": 1798588498.0,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52639351254:154",
