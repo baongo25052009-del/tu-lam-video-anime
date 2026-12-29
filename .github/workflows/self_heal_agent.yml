@@ -6,6 +6,7 @@ on:
     workflows:
       - "Máy Chủ 1 — Cloud ARM64 24/7 (4 vCPU · 16GB RAM)"
       - "Tự Động Làm Video Anime 24/7"
+      - "Kiểm tra đồng bộ hình, tiếng, hàng đợi, checkpoint 2-runner & giao diện trên hai máy"
     types: [completed]
   schedule:
     - cron: "*/20 * * * *"
@@ -27,7 +28,12 @@ concurrency:
 
 jobs:
   self-heal-doctor:
-    # Run on ALL workflow_run completions (including conclusion == 'success') so checkpoint_paused & waiting_llm runs are resumed safely!
+    # Run on ALL production workflow_run completions (including success for checkpoint_paused/waiting_llm),
+    # and on main CI completions ONLY when event=='push' and conclusion=='success' (never on PRs or failed CI!).
+    if: >-
+      github.event_name != 'workflow_run' ||
+      github.event.workflow_run.name != 'Kiểm tra đồng bộ hình, tiếng, hàng đợi, checkpoint 2-runner & giao diện trên hai máy' ||
+      (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     steps:
