@@ -1,7 +1,29 @@
 {
   "version": 1,
-  "updated_at": "03:35 29/12/2026",
+  "updated_at": "09:18 29/12/2026",
   "runs": {
+    "52424732602:1": {
+      "run_id": "52424732602",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Spirit Circle",
+      "publish_mode": "private",
+      "outcome": "completed_published",
+      "summary": "Hoàn thành Spirit Circle (Tập 1–7) — đã đăng Riêng tư (ID: 5zsXiywyd5Y). Chủ kênh mở YouTube Studio kiểm tra trước khi tự quyết định phát hành.",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "total_eps": 7,
+      "updated_at_vn": "09:18 29/12/2026",
+      "updated_ts": 1798510728.3,
+      "checkpoint_verified": false
+    },
     "52373064494:1": {
       "run_id": "52373064494",
       "run_attempt": "1",
@@ -1685,27 +1707,6 @@
       "total_eps": 21,
       "updated_at_vn": "17:03 25/12/2026",
       "updated_ts": 1798192984.9,
-      "checkpoint_verified": true,
-      "artifact_verified": false
-    },
-    "51759806516:1": {
-      "run_id": "51759806516",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 16:58:18 25/12/2026",
-      "done_eps": [
-        1,
-        2,
-        3,
-        4,
-        5
-      ],
-      "total_eps": 12,
-      "updated_at_vn": "16:53 25/12/2026",
-      "updated_ts": 1798192415.1,
       "checkpoint_verified": true,
       "artifact_verified": false
     }
