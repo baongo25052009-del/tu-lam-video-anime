@@ -36,11 +36,10 @@
   "avg_ep_sec": 1566.7,
   "eta_sec": 6417,
   "render_started_ts": 1798543149.5,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 9 (9/12)...",
+  "message": "Đã xuất 1/106 cảnh Full HD 1080p của Tập 9.",
   "started_at": "18:16 29/12/2026",
   "updated_at": "19:12 29/12/2026",
   "logs": [
-    "[18:39:29] Gemini đang quá tải (503). Chờ 13 giây rồi thử lại một lần trên cùng model.",
     "[18:39:45] Gemini đang quá tải (503). Chờ 91 giây rồi thử lại một lần trên cùng model.",
     "[18:41:22] Đã khớp hình với lời 16/21 đoạn của Tập 8.",
     "[18:41:36] Đã khớp hình với lời 20/21 đoạn của Tập 8.",
@@ -79,7 +78,8 @@
     "[19:11:21] Đã khớp hình với lời 20/23 đoạn của Tập 9.",
     "[19:11:47] Gemini đang quá tải (503). Chờ 23 giây rồi thử lại một lần trên cùng model.",
     "[19:12:16] Đã khớp hình với lời 23/23 đoạn của Tập 9.",
-    "[19:12:25] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 9 (9/12)..."
+    "[19:12:25] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 9 (9/12)...",
+    "[19:12:29] Đã xuất 1/106 cảnh Full HD 1080p của Tập 9."
   ],
   "error": "",
   "error_summary": "",
@@ -102,7 +102,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798546345.1,
+  "updated_ts": 1798546349.1,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52508723059:144",
