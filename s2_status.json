@@ -28,11 +28,10 @@
   "avg_ep_sec": 1090.3,
   "eta_sec": 12143,
   "render_started_ts": 1798532352.4,
-  "message": "Đã xuất 66/129 cảnh Full HD 1080p của Tập 2.",
+  "message": "Đã xuất 100/129 cảnh Full HD 1080p của Tập 2.",
   "started_at": "15:14 29/12/2026",
-  "updated_at": "15:51 29/12/2026",
+  "updated_at": "15:52 29/12/2026",
   "logs": [
-    "[15:25:19] Đã đọc 36/57 cụm lời cho Tập 1.",
     "[15:25:44] Đã đọc 48/57 cụm lời cho Tập 1.",
     "[15:26:05] Đã đọc 57/57 cụm lời cho Tập 1.",
     "[15:26:11] Đang dò chuyển cảnh và chia hình cho 31 đoạn lời.",
@@ -71,7 +70,8 @@
     "[15:50:22] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 2 (2/12)...",
     "[15:50:25] Đã xuất 1/129 cảnh Full HD 1080p của Tập 2.",
     "[15:51:07] Đã xuất 30/129 cảnh Full HD 1080p của Tập 2.",
-    "[15:51:47] Đã xuất 66/129 cảnh Full HD 1080p của Tập 2."
+    "[15:51:47] Đã xuất 66/129 cảnh Full HD 1080p của Tập 2.",
+    "[15:52:29] Đã xuất 100/129 cảnh Full HD 1080p của Tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -87,7 +87,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798534307.2,
+  "updated_ts": 1798534349.7,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52479513339:140",
