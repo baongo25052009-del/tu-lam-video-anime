@@ -1,7 +1,26 @@
 {
   "version": 1,
-  "updated_at": "09:37 29/12/2026",
+  "updated_at": "09:40 29/12/2026",
   "runs": {
+    "52424731070:1": {
+      "run_id": "52424731070",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "PSYREN",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 09:40:26 29/12/2026",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "total_eps": 10,
+      "updated_at_vn": "09:40 29/12/2026",
+      "updated_ts": 1798512028.2,
+      "checkpoint_verified": false
+    },
     "52426438092:1": {
       "run_id": "52426438092",
       "run_attempt": "1",
@@ -1681,27 +1700,6 @@
       "total_eps": 12,
       "updated_at_vn": "18:07 25/12/2026",
       "updated_ts": 1798196855.0,
-      "checkpoint_verified": true,
-      "artifact_verified": false
-    },
-    "51766366190:1": {
-      "run_id": "51766366190",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 17:13:30 25/12/2026",
-      "done_eps": [
-        1,
-        2,
-        3,
-        4,
-        5
-      ],
-      "total_eps": 12,
-      "updated_at_vn": "17:12 25/12/2026",
-      "updated_ts": 1798193570.6,
       "checkpoint_verified": true,
       "artifact_verified": false
     }
