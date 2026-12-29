@@ -31,9 +31,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798540864.1,
-  "message": "Đang dựng lại tập 6 sau sửa Vision QA (vòng 1/3): 1/88 cảnh.",
+  "message": "Đang dựng lại tập 6 sau sửa Vision QA (vòng 1/3): 88/88 cảnh.",
   "started_at": "17:38 29/12/2026",
-  "updated_at": "18:01 29/12/2026",
+  "updated_at": "18:04 29/12/2026",
   "logs": [
     "[17:38:27] Đã giữ chỗ The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[17:38:30] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -69,7 +69,8 @@
     "[18:00:57] Đã xuất 88 cảnh Tập 6. Đang ghép tiếng và đối chiếu hình gốc.",
     "[18:01:37] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6...",
     "[18:01:52] Đang tự sửa khung lỗi Vision QA tập 6 (vòng 1/3, cụm 16.2) và dựng lại Full HD 1080p...",
-    "[18:01:58] Đang dựng lại tập 6 sau sửa Vision QA (vòng 1/3): 1/88 cảnh."
+    "[18:01:58] Đang dựng lại tập 6 sau sửa Vision QA (vòng 1/3): 1/88 cảnh.",
+    "[18:04:45] Đang dựng lại tập 6 sau sửa Vision QA (vòng 1/3): 88/88 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -89,7 +90,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798542118.8,
+  "updated_ts": 1798542285.1,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52502525938:143",
