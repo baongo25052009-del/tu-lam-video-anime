@@ -30,11 +30,10 @@
   "avg_ep_sec": 870.0,
   "eta_sec": 1020,
   "render_started_ts": 1798525420.9,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 13 (5/5)...",
+  "message": "Đã xuất 1/140 cảnh Full HD 1080p của Tập 13.",
   "started_at": "13:21 29/12/2026",
   "updated_at": "14:27 29/12/2026",
   "logs": [
-    "[13:59:37] Đã đọc 24/69 cụm lời cho Tập 12.",
     "[14:00:03] Đã đọc 36/69 cụm lời cho Tập 12.",
     "[14:00:30] Đã đọc 48/69 cụm lời cho Tập 12.",
     "[14:01:00] Đã đọc 60/69 cụm lời cho Tập 12.",
@@ -73,7 +72,8 @@
     "[14:25:32] Đã khớp hình với lời 28/35 đoạn của Tập 13.",
     "[14:26:12] Đã khớp hình với lời 32/35 đoạn của Tập 13.",
     "[14:27:12] Đã khớp hình với lời 35/35 đoạn của Tập 13.",
-    "[14:27:22] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 13 (5/5)..."
+    "[14:27:22] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 13 (5/5)...",
+    "[14:27:26] Đã xuất 1/140 cảnh Full HD 1080p của Tập 13."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +92,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798529242.2,
+  "updated_ts": 1798529246.0,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:52463559321:139",
