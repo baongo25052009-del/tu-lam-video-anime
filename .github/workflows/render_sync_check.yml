@@ -36,8 +36,8 @@ jobs:
           python-version: "3.12"
       - name: Cài FFmpeg và Pillow cho bộ kiểm thử
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=25 -o Acquire::ForceIPv4=true update -qq
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=25 -o Acquire::ForceIPv4=true install -y -qq --no-install-recommends ffmpeg fonts-dejavu-core
           python -m pip install --quiet Pillow PyYAML numpy
       - name: Chạy kiểm thử đồng bộ khung hình, chống trùng 100 cặp, riêng tư, Firefly 26.4, LLM 429/503, Checkpoint & QA
         run: python -m unittest -v test_scene_fit test_render_sync test_self_heal test_p0_p1_p2 test_akame_recovery
@@ -65,8 +65,8 @@ jobs:
           python-version: "3.12"
       - name: Cài FFmpeg
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=25 -o Acquire::ForceIPv4=true update -qq
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=25 -o Acquire::ForceIPv4=true install -y -qq --no-install-recommends ffmpeg
       - name: Tạo clip giả nhỏ & kiểm tra inspect-artifacts (Preview + Rescue + Paused)
         id: stage
         run: |
@@ -173,8 +173,8 @@ jobs:
           python-version: "3.12"
       - name: Cài FFmpeg và Pillow (Runner A)
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=25 -o Acquire::ForceIPv4=true update -qq
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=25 -o Acquire::ForceIPv4=true install -y -qq --no-install-recommends ffmpeg
           python -m pip install --quiet Pillow
       - name: Runner A dựng tập 1 giả, ghi .resolved_ckpt.json & checkpoint_paused
         id: run_a
