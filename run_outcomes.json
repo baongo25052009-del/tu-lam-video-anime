@@ -1,7 +1,32 @@
 {
   "version": 1,
-  "updated_at": "02:01 30/12/2026",
+  "updated_at": "06:12 30/12/2026",
   "runs": {
+    "52625938297:1": {
+      "run_id": "52625938297",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "The Apothecary Diaries Season 3",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 06:13:39 30/12/2026",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "total_eps": 12,
+      "updated_at_vn": "06:12 30/12/2026",
+      "updated_ts": 1798585977.8,
+      "checkpoint_verified": false
+    },
     "52563951211:1": {
       "run_id": "52563951211",
       "run_attempt": "1",
@@ -1687,31 +1712,6 @@
       "total_eps": 12,
       "updated_at_vn": "05:36 26/12/2026",
       "updated_ts": 1798238190.6,
-      "checkpoint_verified": true,
-      "artifact_verified": false
-    },
-    "51835532941:1": {
-      "run_id": "51835532941",
-      "run_attempt": "1",
-      "server_id": "s1",
-      "anime": "GNOSIA",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (AI chạm hạn mức (429)) · sớm nhất 05:08:12 26/12/2026",
-      "done_eps": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9
-      ],
-      "total_eps": 21,
-      "updated_at_vn": "05:08 26/12/2026",
-      "updated_ts": 1798236507.8,
       "checkpoint_verified": true,
       "artifact_verified": false
     }
