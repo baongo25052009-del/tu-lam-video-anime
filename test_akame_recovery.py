@@ -6276,6 +6276,27 @@ class TestZeroRepeatCrossBeatOverlapAndSelfHealDec29(unittest.TestCase):
         ra._ensure_story_length(_CondenseOneRouter(), data_one_long, "", [])
         self.assertLessEqual(max(len(b["text"].split()) for b in data_one_long["beats"]), 85)
 
+    def test_wait_for_short_overload_recovers_expired_sibling_503_deadline(self):
+        import llm_router as lr
+
+        now = [1_800_000_100.0]
+        slept = []
+        with tempfile.TemporaryDirectory() as tmp:
+            qs = lr.SharedQuotaCoordinator(Path(tmp) / "q.json", clock=lambda: now[0])
+            r = lr.FreeLLMRouter(quota_store=qs, sleep_fn=lambda s: (slept.append(s), now.__setitem__(0, now[0] + s)), clock=lambda: now[0])
+            r.render_recovery = True
+            r.render_worker = "s2"
+            # Deadline expired 6s ago while sibling key's HTTP 503 call was in flight -> MUST wait briefly and retry (True!), NOT abort!
+            ok = r.wait_for_short_overload(now[0] - 6.0, {"overloaded_503": 1}, retry_index=0)
+            self.assertTrue(ok)
+            self.assertEqual(len(slept), 1)
+            self.assertGreaterEqual(slept[0], 18.0)
+            self.assertLessEqual(slept[0], 22.0)
+            # Zero or very ancient deadline still returns False
+            self.assertFalse(r.wait_for_short_overload(0.0, {"overloaded_503": 1}))
+            self.assertFalse(r.wait_for_short_overload(now[0] - 300.0, {"overloaded_503": 1}))
+
+
 
 
 

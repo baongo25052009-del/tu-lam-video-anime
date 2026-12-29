@@ -868,15 +868,21 @@ class FreeLLMRouter:
         """Respect server deadlines, stagger runners and reserve time for checkpoints."""
         if not breakdown or set(breakdown) - {"overloaded_503", "overloaded"}:
             return False
-        remaining = float(deadline or 0) - self._clock()
+        dl = float(deadline or 0.0)
+        if dl <= 0.0:
+            return False
+        remaining = dl - self._clock()
         cloud = self.render_recovery and self.render_worker in ("s1", "s2")
-        if not 0 < remaining <= (125 if self.render_recovery else 92):
+        max_rem = 125 if self.render_recovery else 92
+        # If an earlier cooled key already expired while another key's slow 503 HTTP call was in flight
+        # (remaining <= 0, e.g. -6s), DO NOT abort the runner — wait briefly and retry the now-ready key!
+        if not -max_rem <= remaining <= max_rem:
             return False
         if self._overload_waits >= (24 if cloud else 8 if self.render_recovery else 4):
             return False
         backoff = (0, 90, 135, 200)[min(3, max(0, retry_index))] if self.render_recovery else 0
         offset = 18 if cloud and self.render_worker == "s2" else 0
-        delay = max(remaining, backoff) + offset + random.uniform(.5, 2.5)
+        delay = max(max(0.0, remaining), backoff) + offset + random.uniform(.5, 2.5)
         if self._overload_seconds + delay > (1800 if cloud else 600):
             return False
         if self.render_time_left and self.render_time_left() < delay + 180:
@@ -1854,10 +1860,10 @@ class FreeLLMRouter:
             rt_ts = 0.0
         elif saw_503 and not saw_429:
             final_state = "overloaded"
-            rt_ts = earliest_retry_at or (now_end + (min_retry_after or DEFAULT_503_COOLDOWN_SEC))
+            rt_ts = earliest_retry_at if (earliest_retry_at and earliest_retry_at > now_end) else (now_end + (min_retry_after or DEFAULT_503_COOLDOWN_SEC))
         elif saw_429:
             final_state = "quota_exhausted"
-            rt_ts = earliest_retry_at or (now_end + (min_retry_after or DEFAULT_429_COOLDOWN_SEC))
+            rt_ts = earliest_retry_at if (earliest_retry_at and earliest_retry_at > now_end) else (now_end + (min_retry_after or DEFAULT_429_COOLDOWN_SEC))
         elif saw_format:
             final_state = "format_error"
             rt_ts = 0.0
