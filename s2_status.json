@@ -6,7 +6,7 @@
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 3,
+  "current_ep": 4,
   "completed_eps": 7,
   "verified_cached_eps": 7,
   "newly_built_eps": 0,
@@ -33,7 +33,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 4 (4/12)...",
   "started_at": "21:54 29/12/2026",
   "updated_at": "21:56 29/12/2026",
   "logs": [
@@ -44,7 +44,8 @@
     "[21:55:37] Đã sẵn sàng nguồn 8/12 tập (đã xong 7 tập từ mốc lưu).",
     "[21:55:40] Đang xác minh nhanh mốc lưu Tập 1 (1/12)...",
     "[21:56:02] Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
-    "[21:56:26] Đang xác minh nhanh mốc lưu Tập 3 (3/12)..."
+    "[21:56:26] Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
+    "[21:56:49] Đang xác minh nhanh mốc lưu Tập 4 (4/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -66,7 +67,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798556186.6,
+  "updated_ts": 1798556209.7,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52546024947:148",
@@ -81,7 +82,7 @@
     8
   ],
   "qa_summary": {
-    "checked_eps": 2,
+    "checked_eps": 3,
     "all_passed": true,
     "per_episode": [
       {
@@ -103,13 +104,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 3,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 2,
+    "asr_ran_eps": 3,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
