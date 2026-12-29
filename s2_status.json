@@ -33,11 +33,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798562028.1,
-  "message": "Đã xuất 87/134 cảnh Full HD 1080p của Tập 8.",
+  "message": "Đã xuất 108/134 cảnh Full HD 1080p của Tập 8.",
   "started_at": "23:30 29/12/2026",
   "updated_at": "01:09 30/12/2026",
   "logs": [
-    "[23:33:48] Đang đọc giọng Ngọc Huyền cho Tập 8 (8/12)...",
     "[23:34:43] Đã đọc 12/72 cụm lời cho Tập 8.",
     "[23:35:19] Đã đọc 24/72 cụm lời cho Tập 8.",
     "[23:35:57] Đã đọc 36/72 cụm lời cho Tập 8.",
@@ -76,7 +75,8 @@
     "[01:07:14] Đã xuất 26/134 cảnh Full HD 1080p của Tập 8.",
     "[01:07:54] Đã xuất 44/134 cảnh Full HD 1080p của Tập 8.",
     "[01:08:35] Đã xuất 64/134 cảnh Full HD 1080p của Tập 8.",
-    "[01:09:15] Đã xuất 87/134 cảnh Full HD 1080p của Tập 8."
+    "[01:09:15] Đã xuất 87/134 cảnh Full HD 1080p của Tập 8.",
+    "[01:09:57] Đã xuất 108/134 cảnh Full HD 1080p của Tập 8."
   ],
   "error": "",
   "error_summary": "",
@@ -98,7 +98,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798567755.7,
+  "updated_ts": 1798567797.8,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52563951211:151",
