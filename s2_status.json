@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52424732602",
   "run_attempt": "1",
   "anime": "Spirit Circle",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 6,
   "completed_eps": 5,
   "verified_cached_eps": 5,
@@ -31,9 +31,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798507638.3,
-  "message": "Đã xuất 119 cảnh Tập 6. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6...",
   "started_at": "08:24 29/12/2026",
-  "updated_at": "08:47 29/12/2026",
+  "updated_at": "08:48 29/12/2026",
   "logs": [
     "[08:24:58] Đã giữ chỗ Spirit Circle (tập 1–7) — chế độ chỉ đăng riêng tư.",
     "[08:25:01] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -67,7 +67,8 @@
     "[08:45:55] Đã xuất 55/119 cảnh Full HD 1080p của Tập 6.",
     "[08:46:35] Đã xuất 82/119 cảnh Full HD 1080p của Tập 6.",
     "[08:47:16] Đã xuất 112/119 cảnh Full HD 1080p của Tập 6.",
-    "[08:47:38] Đã xuất 119 cảnh Tập 6. Đang ghép tiếng và đối chiếu hình gốc."
+    "[08:47:38] Đã xuất 119 cảnh Tập 6. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[08:48:15] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6..."
   ],
   "error": "",
   "error_summary": "",
@@ -87,7 +88,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798508858.5,
+  "updated_ts": 1798508895.4,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52424732602:132",
@@ -168,5 +169,21 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 6,
+      "api_calls": 37,
+      "api_successes": 31,
+      "api_failures": 6,
+      "prompt_chars": 206682,
+      "image_count": 80,
+      "image_bytes": 19477596,
+      "response_chars": 47138,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 27,
+        "gemini:gemini-3.5-flash-lite#k1": 4
+      }
+    }
+  ]
 }
