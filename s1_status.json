@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52434967933",
   "run_attempt": "1",
   "anime": "PSYREN",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 9,
   "completed_eps": 8,
   "verified_cached_eps": 4,
@@ -35,11 +35,10 @@
   "avg_ep_sec": 1226.5,
   "eta_sec": 2603,
   "render_started_ts": 1798512289.4,
-  "message": "Đã xuất 123 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9...",
   "started_at": "09:42 29/12/2026",
-  "updated_at": "11:44 29/12/2026",
+  "updated_at": "11:45 29/12/2026",
   "logs": [
-    "[11:12:38] Đã khớp hình với lời 12/22 đoạn của Tập 8.",
     "[11:13:41] Đã khớp hình với lời 16/22 đoạn của Tập 8.",
     "[11:15:05] Đã khớp hình với lời 20/22 đoạn của Tập 8.",
     "[11:15:46] Đã khớp hình với lời 22/22 đoạn của Tập 8.",
@@ -78,7 +77,8 @@
     "[11:42:51] Đã xuất 55/123 cảnh Full HD 1080p của Tập 9.",
     "[11:43:32] Đã xuất 73/123 cảnh Full HD 1080p của Tập 9.",
     "[11:44:12] Đã xuất 100/123 cảnh Full HD 1080p của Tập 9.",
-    "[11:44:51] Đã xuất 123 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc."
+    "[11:44:51] Đã xuất 123 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[11:45:36] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9..."
   ],
   "error": "",
   "error_summary": "",
@@ -101,7 +101,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798519491.4,
+  "updated_ts": 1798519536.9,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52434967933:135",
@@ -272,6 +272,21 @@
         "gemini:gemini-3.5-flash-lite#k1": 12,
         "gemini:gemini-3.5-flash-lite#k3": 3,
         "gemini:gemini-3.5-flash-lite#k2": 3
+      }
+    },
+    {
+      "ep": 9,
+      "api_calls": 37,
+      "api_successes": 30,
+      "api_failures": 7,
+      "prompt_chars": 407325,
+      "image_count": 98,
+      "image_bytes": 23615898,
+      "response_chars": 69463,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 21,
+        "gemini:gemini-3.5-flash-lite#k2": 8,
+        "gemini:gemini-3.5-flash-lite#k3": 1
       }
     }
   ]
