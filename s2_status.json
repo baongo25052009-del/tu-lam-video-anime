@@ -30,11 +30,10 @@
   "avg_ep_sec": 870.0,
   "eta_sec": 1890,
   "render_started_ts": 1798525420.9,
-  "message": "Đang dò chuyển cảnh và chia hình cho 20 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/20 đoạn của Tập 12.",
   "started_at": "13:21 29/12/2026",
-  "updated_at": "14:01 29/12/2026",
+  "updated_at": "14:03 29/12/2026",
   "logs": [
-    "[13:34:06] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
     "[13:35:03] Đang tự cắt bỏ khung đen nguồn tập 10 (vòng 1/2, cụm 4.1) và dựng lại Full HD 1080p...",
     "[13:35:08] Đang dựng lại tập 10 sau cắt khung đen (vòng 1/2): 1/122 cảnh.",
     "[13:37:11] Đang dựng lại tập 10 sau cắt khung đen (vòng 1/2): 122/122 cảnh.",
@@ -73,7 +72,8 @@
     "[14:00:30] Đã đọc 48/69 cụm lời cho Tập 12.",
     "[14:01:00] Đã đọc 60/69 cụm lời cho Tập 12.",
     "[14:01:22] Đã đọc 69/69 cụm lời cho Tập 12.",
-    "[14:01:30] Đang dò chuyển cảnh và chia hình cho 20 đoạn lời."
+    "[14:01:30] Đang dò chuyển cảnh và chia hình cho 20 đoạn lời.",
+    "[14:03:50] Đã khớp hình với lời 4/20 đoạn của Tập 12."
   ],
   "error": "",
   "error_summary": "",
@@ -91,7 +91,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798527690.6,
+  "updated_ts": 1798527830.8,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:52463559321:139",
