@@ -256,6 +256,74 @@ def _checked_vision(router, video, work, grids_dir, episode, *, cached=False):
     return {**verdict, "video_sha256": digest, "model": actual_model}
 
 
+def _clean_failed_episode_artifacts(ep_work: Path, ep_mp4: Path | None = None, *, reason: str = "all") -> list[str]:
+    """Surgically clear ONLY poisoned intermediate artifacts of a single failed episode.
+
+    Preserves source video, camera_cuts.json, clean storyboard.json, and NEVER touches finished episodes.
+    """
+    removed: list[str] = []
+    kind = str(reason or "all").strip().lower()
+    ep_d = Path(ep_work)
+    targets_files: list[str] = ["qa_report.json"]
+    targets_dirs: list[str] = []
+    if kind in ("audio", "audio_qa"):
+        targets_files.extend(["voice_master.wav", "storyboard_timed.json", "audio_audit.json"])
+        targets_dirs.append("phrases")
+    elif kind in ("scene", "scene_match", "visual", "visual_qa", "frame", "frame_extract"):
+        targets_files.extend(["scene_progress.json", "storyboard_timed.json", "frame_alignment.json", "edit_audit.json"])
+        targets_dirs.append("scene_evidence")
+    else:
+        targets_files.extend([
+            "scene_progress.json", "storyboard_timed.json", "frame_alignment.json",
+            "edit_audit.json", "audio_audit.json",
+        ])
+        targets_dirs.append("scene_evidence")
+        # If qa_report.json specifically failed audio/ASR QA, also clear voice artifacts so TTS regenerates cleanly.
+        qa_p = ep_d / "qa_report.json"
+        if qa_p.is_file():
+            try:
+                qd = json.loads(qa_p.read_text(encoding="utf-8"))
+                aud_st = str((qd or {}).get("audio_state") or "").lower()
+                aud_ok = ((qd or {}).get("audio") or {}).get("passed")
+                if aud_st in ("failed", "error", "issues") or aud_ok is False:
+                    targets_files.append("voice_master.wav")
+                    targets_dirs.append("phrases")
+            except Exception:
+                pass
+
+    if ep_d.is_dir():
+        for fn in targets_files:
+            fp = ep_d / fn
+            if fp.is_file():
+                try:
+                    fp.unlink()
+                    removed.append(fn)
+                except OSError:
+                    pass
+        if kind not in ("audio", "audio_qa"):
+            for ef in sorted(ep_d.glob("edit_*.json")):
+                try:
+                    ef.unlink()
+                    removed.append(ef.name)
+                except OSError:
+                    pass
+        for dn in targets_dirs:
+            dp = ep_d / dn
+            if dp.is_dir():
+                try:
+                    shutil.rmtree(dp)
+                    removed.append(f"{dn}/")
+                except OSError:
+                    pass
+    if ep_mp4 is not None and Path(ep_mp4).is_file():
+        try:
+            Path(ep_mp4).unlink()
+            removed.append(Path(ep_mp4).name)
+        except OSError:
+            pass
+    return removed
+
+
 def _load_verified_cached_qa(
     ep_work: Path,
     vision_qa_res: dict[str, Any] | None,
@@ -1757,6 +1825,23 @@ def cmd_auto(args: argparse.Namespace) -> None:
                 valid_cached_eps.discard(ep)
 
         unfinished = [e for e in selected_eps if e not in valid_cached_eps]
+        repair_failed_flag = (
+            bool(getattr(args, "repair_failed_ep", False))
+            or str(os.environ.get("AKAME_REPAIR_FAILED_EP", "")).strip().lower() in ("1", "true", "yes")
+        )
+        if repair_failed_flag and unfinished:
+            target_ep = unfinished[0]
+            cleaned = _clean_failed_episode_artifacts(
+                work_root / f"ep{target_ep:02d}",
+                out_dir / f"ep{target_ep:02d}_final.mp4",
+                reason="all",
+            )
+            if cleaned:
+                print(
+                    f"[SELF_HEAL_REPAIR ep{target_ep:02d}] Đã dọn {len(cleaned)} tệp trung gian lỗi của riêng Tập {target_ep} "
+                    f"(giữ nguyên {len(valid_cached_eps)} tập đã xong): {cleaned[:6]}",
+                    flush=True,
+                )
         rep.state["done_eps"] = sorted(valid_cached_eps)
         rep.state["completed_eps"] = len(valid_cached_eps)
         rep.state["verified_cached_eps"] = len(valid_cached_eps)
@@ -3432,6 +3517,7 @@ def main() -> None:
     p_auto.add_argument("--publish-mode", choices=["golden_hour", "public", "private", "preview"], default="private")
     p_auto.add_argument("--no-test-copyright", action="store_true", help="(Giữ tương thích tham số cũ)")
     p_auto.add_argument("--cleanup-raw", action="store_true", help="Xóa file thô sau khi dựng xong từng tập để tránh đầy ổ đĩa")
+    p_auto.add_argument("--repair-failed-ep", action="store_true", help="Tự dọn bản nháp lỗi của riêng tập đang kẹt QA để dựng lại sạch")
     p_auto.add_argument("--time-budget-min", type=int, default=280, help="Ngân sách thời gian (phút) trước khi tự lưu checkpoint an toàn")
     p_auto.set_defaults(func=cmd_auto)
 

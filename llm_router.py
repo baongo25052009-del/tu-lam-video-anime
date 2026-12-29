@@ -146,7 +146,7 @@ def _split_keys_with_hygiene(
     """Read keys in stable priority order, sanitize, deduplicate, respect alias-only disabled backup slots, and return non-secret hygiene metadata."""
     keys: list[str] = []
     hygiene: list[dict[str, Any]] = []
-    seen: set[str] = set()
+    seen: dict[str, dict[str, Any]] = {}
     dup_count = 0
     off_set = {str(x).strip().upper() for x in (disabled_envs or set()) if str(x).strip()}
     for env_name in env_names:
@@ -162,8 +162,11 @@ def _split_keys_with_hygiene(
                 continue
             if cleaned in seen:
                 dup_count += 1
+                owner = seen[cleaned]
+                dup_envs = owner.setdefault("duplicate_envs", [])
+                if env_name not in dup_envs:
+                    dup_envs.append(env_name)
                 continue
-            seen.add(cleaned)
             fmt_ok = True
             key_kind = "standard"
             if provider == "gemini":
@@ -178,7 +181,7 @@ def _split_keys_with_hygiene(
             elif provider == "openrouter":
                 fmt_ok = cleaned.startswith("sk-or-") and len(cleaned) >= 20
             if is_disabled:
-                hygiene.append({
+                entry_dis = {
                     "slot": f"{provider}#{env_name.lower()}",
                     "source_env": env_name,
                     "key_fp": key_fingerprint(cleaned),
@@ -188,7 +191,9 @@ def _split_keys_with_hygiene(
                     "had_whitespace": flags["had_whitespace"],
                     "had_quotes": flags["had_quotes"],
                     "had_bearer_prefix": flags["had_bearer_prefix"],
-                })
+                }
+                seen[cleaned] = entry_dis
+                hygiene.append(entry_dis)
                 continue
             keys.append(cleaned)
             if provider == "gemini" and env_name == "GEMINI_API_KEY_S2":
@@ -201,7 +206,7 @@ def _split_keys_with_hygiene(
                 while f"{provider}#k{k_idx}" in used_k:
                     k_idx += 1
                 slot_name = f"{provider}#k{k_idx}"
-            hygiene.append({
+            entry_en = {
                 "slot": slot_name,
                 "source_env": env_name,
                 "key_fp": key_fingerprint(cleaned),
@@ -211,7 +216,9 @@ def _split_keys_with_hygiene(
                 "had_whitespace": flags["had_whitespace"],
                 "had_quotes": flags["had_quotes"],
                 "had_bearer_prefix": flags["had_bearer_prefix"],
-            })
+            }
+            seen[cleaned] = entry_en
+            hygiene.append(entry_en)
     if dup_count and hygiene:
         hygiene[0]["duplicates_dropped"] = dup_count
     return keys, hygiene
@@ -783,6 +790,77 @@ class SharedQuotaCoordinator:
                 continue
         return []
 
+    def prune_expired(self, now_ts: float | None = None) -> list[str]:
+        """Remove expired cooldown entries (0 < cooldown_until <= now) so stale transient records never linger."""
+        now = float(now_ts if now_ts is not None else self._clock())
+        if self.store is None:
+            provs = self._cache.get("providers") or {}
+            expired = [
+                k for k, v in list(provs.items())
+                if isinstance(v, dict) and 0.0 < float(v.get("cooldown_until") or 0.0) <= now
+            ]
+            for k in expired:
+                provs.pop(k, None)
+            return expired
+        for _ in range(3):
+            try:
+                cur, tok = self.store.read()
+                cur = cur if isinstance(cur, dict) else {}
+                provs = dict(cur.get("providers") or {})
+                expired = [
+                    k for k, v in provs.items()
+                    if isinstance(v, dict) and 0.0 < float(v.get("cooldown_until") or 0.0) <= now
+                ]
+                if not expired:
+                    return []
+                clean_provs = {k: v for k, v in provs.items() if k not in set(expired)}
+                nxt = {
+                    "schema_version": 2,
+                    "version": int(cur.get("version") or 0) + 1,
+                    "updated_at": _vn_str(now),
+                    "slot_fingerprints": dict(cur.get("slot_fingerprints") or {}),
+                    "providers": clean_provs,
+                }
+                self.store.cas_write(nxt, tok, message=f"Self-Heal: dọn {len(expired)} mốc chờ AI đã hết hạn")
+                self._cache = {
+                    "providers": clean_provs,
+                    "slot_fingerprints": nxt["slot_fingerprints"],
+                    "updated_at": nxt["updated_at"],
+                }
+                self._last_sync = now
+                return expired
+            except Exception:
+                continue
+        return []
+
+
+def detect_duplicate_key_fps(
+    hygiene: list[dict[str, Any]] | None = None,
+    slot_fingerprints: dict[str, str] | None = None,
+) -> list[dict[str, Any]]:
+    """Detect distinct Gemini secret slots sharing the exact same key fingerprint (wasting redundancy)."""
+    by_fp: dict[str, list[str]] = {}
+    for h in (hygiene or []):
+        if not isinstance(h, dict) or not h.get("enabled", True):
+            continue
+        fp = str(h.get("key_fp") or "").strip()
+        sl = str(h.get("slot") or "").strip()
+        if fp and sl and sl not in by_fp.get(fp, []):
+            by_fp.setdefault(fp, []).append(sl)
+        for de in (h.get("duplicate_envs") or []):
+            de_s = str(de or "").strip()
+            if fp and de_s and de_s not in by_fp.get(fp, []):
+                by_fp.setdefault(fp, []).append(de_s)
+    for sl, fp in (slot_fingerprints or {}).items():
+        fp_s, sl_s = str(fp or "").strip(), str(sl or "").strip()
+        if fp_s and sl_s and sl_s not in by_fp.get(fp_s, []):
+            by_fp.setdefault(fp_s, []).append(sl_s)
+    return [
+        {"key_fp": fp, "slots": sorted(slots)}
+        for fp, slots in sorted(by_fp.items())
+        if len(slots) >= 2
+    ]
+
 
 # Strongest free-tier Gemini models in strict descending intelligence order (Dec 2026).
 # Both servers always start at the top (gemini-helium) and only step down inside Gemini Free Tier
@@ -878,7 +956,7 @@ class FreeLLMRouter:
 
     def wait_for_short_overload(self, deadline, breakdown, report=None, *, retry_index=0):
         """Respect server deadlines, stagger runners and reserve time for checkpoints."""
-        if not breakdown or set(breakdown) - {"overloaded_503", "overloaded"}:
+        if not breakdown or set(breakdown) - {"overloaded_503", "overloaded", "timeout_error"}:
             return False
         dl = float(deadline or 0.0)
         if dl <= 0.0:
@@ -1130,10 +1208,14 @@ class FreeLLMRouter:
                 res["server_readiness"] = _compute_server_readiness(merged_key_states)
                 return res
             eb = res.get("error_breakdown") or {}
+            pure_block = bool(eb) and set(eb).issubset({"model_404", "permission_403", "quota_rpd_429"})
+            mixed_rpd_overload = (
+                bool(eb.get("quota_rpd_429"))
+                and set(eb).issubset({"model_404", "permission_403", "quota_rpd_429", "overloaded_503", "overloaded", "timeout_error", "network_error"})
+            )
             can_step_down = (
                 tier_idx + 1 < len(tiers)
-                and bool(eb)
-                and set(eb).issubset({"model_404", "permission_403", "quota_rpd_429"})
+                and (pure_block or mixed_rpd_overload)
                 and res.get("state") in ("model_404", "permission_error", "quota_exhausted")
             )
             if not can_step_down:
@@ -1836,10 +1918,14 @@ class FreeLLMRouter:
             except LLMUnavailableError as exc:
                 last_exc = exc
                 eb = exc.error_breakdown or {}
+                pure_block = bool(eb) and set(eb).issubset({"model_404", "permission_403", "quota_rpd_429"})
+                mixed_rpd_overload = (
+                    bool(eb.get("quota_rpd_429"))
+                    and set(eb).issubset({"model_404", "permission_403", "quota_rpd_429", "overloaded_503", "overloaded", "timeout_error"})
+                )
                 can_step_down = (
                     tier_idx + 1 < len(tiers)
-                    and bool(eb)
-                    and set(eb).issubset({"model_404", "permission_403", "quota_rpd_429"})
+                    and (pure_block or mixed_rpd_overload)
                     and exc.state in ("model_404", "permission_error", "quota_exhausted")
                 )
                 if can_step_down:
@@ -1872,9 +1958,11 @@ class FreeLLMRouter:
         saw_429_rpm = False
         saw_429_rpd = False
         saw_503 = False
+        saw_timeout = False
         saw_format = False
         min_retry_after: float | None = None
         earliest_retry_at: float | None = None
+        earliest_503_at: float | None = None
 
         # A cooldown written by the other worker is not a failed network request.
         # Keep separate bounds on idle rounds, actual requests and wall time.
@@ -1907,6 +1995,7 @@ class FreeLLMRouter:
                     round_retry_secs.append(rem)
                     if reason in ("overloaded", "overloaded_503"):
                         saw_503 = True
+                        earliest_503_at = until if earliest_503_at is None else min(earliest_503_at, until)
                     elif reason == "quota_rpd_429":
                         saw_429_rpd = True
                     else:
@@ -1973,30 +2062,54 @@ class FreeLLMRouter:
                         provider_states[name] = {"state": "overloaded", "error_code": "overloaded_503", "retry_after_sec": cls["cooldown_sec"], "retry_at_ts": u, "slot": slot}
                         round_retry_secs.append(cls["cooldown_sec"])
                         earliest_retry_at = u if earliest_retry_at is None else min(earliest_retry_at, u)
+                        earliest_503_at = u if earliest_503_at is None else min(earliest_503_at, u)
                     else:
                         provider_states[name] = {"state": ec, "slot": slot}
                 except Exception as exc:
                     self._metrics["api_failures"] += 1
                     reason = str(exc) if type(exc) is ValueError else type(exc).__name__
-                    ec = "format_error" if isinstance(exc, (ValueError, json.JSONDecodeError)) else "error"
-                    if ec == "format_error":
+                    is_net_to = isinstance(exc, (TimeoutError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, urllib.error.URLError)) or "timed out" in str(exc).lower()
+                    if isinstance(exc, (ValueError, json.JSONDecodeError)):
+                        ec = "format_error"
                         saw_format = True
+                    elif is_net_to:
+                        ec = "timeout_error"
+                        saw_timeout = True
+                        u_to = float(self._clock()) + 20.0
+                        round_retry_secs.append(20.0)
+                        earliest_retry_at = u_to if earliest_retry_at is None else min(earliest_retry_at, u_to)
+                        earliest_503_at = u_to if earliest_503_at is None else min(earliest_503_at, u_to)
+                    else:
+                        ec = "error"
                     breakdown[ec] = breakdown.get(ec, 0) + 1
                     errors.append(f"{name}: {reason[:100]}")
-                    provider_states[name] = {"state": "invalid_response" if isinstance(exc, ValueError) else "error", "slot": slot}
+                    provider_states[name] = {"state": "invalid_response" if isinstance(exc, ValueError) else ec, "slot": slot}
 
             if round_retry_secs:
                 min_retry_after = min(round_retry_secs)
-            if saw_503 and not (saw_429_rpm or saw_429_rpd):
+            # Wait in-process for transient 503/TimeoutError even when a sibling backup key is in quota_rpd_429!
+            has_transient_wait = (
+                (saw_503 or (saw_timeout and self.render_recovery))
+                and not saw_429_rpm
+                and not saw_format
+                and not live_auth_slots
+                and not live_perm_slots
+                and earliest_503_at is not None
+            )
+            if has_transient_wait:
                 if tried_any or not self.render_recovery:
                     overload_calls += 1
                 else:
                     idle_rounds += 1
+                transient_bd = {k: v for k, v in breakdown.items() if k in ("overloaded_503", "overloaded", "timeout_error")}
                 if (overload_calls <= max_retries and idle_rounds <= 4
-                        and self.wait_for_short_overload(earliest_retry_at, breakdown,
+                        and transient_bd
+                        and self.wait_for_short_overload(earliest_503_at, transient_bd,
                                                          retry_index=max(0, overload_calls - 1))):
-                    earliest_retry_at = min_retry_after = None
+                    earliest_retry_at = earliest_503_at = min_retry_after = None
                     saw_503 = False
+                    saw_timeout = False
+                    saw_429_rpd = False
                     breakdown.clear()
                     provider_states.clear()
                     continue
@@ -2020,7 +2133,7 @@ class FreeLLMRouter:
         now_end = float(self._clock())
         superseded_slots = live_auth_slots | live_perm_slots
         other_retryable = any(
-            v.get("slot") not in superseded_slots and ("429" in str(v.get("error_code") or v.get("state") or "") or "503" in str(v.get("error_code") or v.get("state") or "") or v.get("state") in ("quota_exhausted", "overloaded"))
+            v.get("slot") not in superseded_slots and ("429" in str(v.get("error_code") or v.get("state") or "") or "503" in str(v.get("error_code") or v.get("state") or "") or v.get("state") in ("quota_exhausted", "overloaded", "timeout_error"))
             for v in provider_states.values()
         )
         saw_429 = saw_429_rpm or saw_429_rpd
@@ -2031,9 +2144,9 @@ class FreeLLMRouter:
         elif live_perm_slots and not other_retryable:
             final_state = "permission_error"
             rt_ts = 0.0
-        elif saw_503 and not saw_429:
+        elif (saw_503 or saw_timeout) and not saw_429:
             final_state = "overloaded"
-            rt_ts = earliest_retry_at if (earliest_retry_at and earliest_retry_at > now_end) else (now_end + (min_retry_after or DEFAULT_503_COOLDOWN_SEC))
+            rt_ts = earliest_503_at if (earliest_503_at and earliest_503_at > now_end) else (earliest_retry_at if (earliest_retry_at and earliest_retry_at > now_end) else (now_end + (min_retry_after or DEFAULT_503_COOLDOWN_SEC)))
         elif saw_429:
             final_state = "quota_exhausted"
             rt_ts = earliest_retry_at if (earliest_retry_at and earliest_retry_at > now_end) else (now_end + (min_retry_after or DEFAULT_429_COOLDOWN_SEC))

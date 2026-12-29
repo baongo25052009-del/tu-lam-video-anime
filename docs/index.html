@@ -3988,7 +3988,7 @@
       badge.textContent = (staleOverLiveErr
         ? "Lần quét cũ · Máy có lỗi mới"
         : h === "healthy" ? "Ổn định" : (h === "degraded" ? "Có cảnh báo / Chờ hồi phục" : h === "unknown" ? "Chưa rõ (API lỗi)" : "Cần kiểm tra")) + scoreTxt;
-      if (sub && d.checked_at) sub.textContent = `Lần quét gần nhất: ${d.checked_at} · Tự quét mỗi 1 giờ & sau mỗi lượt chạy`;
+      if (sub && d.checked_at) sub.textContent = `Lần quét gần nhất: ${d.checked_at} · Tự quét mỗi 10 phút & sau mỗi lượt chạy`;
       sum.textContent = staleOverLiveErr
         ? `Ảnh chụp Self-Heal lúc ${d.checked_at || "trước đó"} báo ổn định, nhưng ${liveAlerts.map(sv => `Máy ${sv.slot} (${sv.live.status === "waiting_llm" ? "đang chờ AI" : "bị lỗi"})`).join(" & ")} có lỗi mới hơn — xem thẻ máy phía trên.`
         : (d.headline || "Đã hoàn tất kiểm tra hệ thống.");
@@ -3997,12 +3997,15 @@
         ? `<span style="color:var(--ok-ink)">YouTube: <strong>${esc(d.youtube_channel || "Kết nối tốt")}</strong></span>`
         : `<span style="color:var(--danger-ink)">YouTube: <strong>Lỗi xác thực (tự chuyển preview)</strong></span>`);
       const provList = Array.isArray(d.llm_providers) ? d.llm_providers : [];
-      const provTxt = provList.length ? ` (${provList.join(", ")})` : "";
+      const activeModel = String(d.active_llm_model || "").trim();
+      const provTxt = activeModel ? ` (${activeModel})` : (provList.length ? ` (${provList.join(", ")})` : "");
       const llmSt = String(d.llm_state || (d.llm_ready ? "configured_unverified" : "unconfigured"));
       const isAuthState = llmSt === "auth_error" || llmSt === "permission_error";
       const earliestVn = isAuthState ? "" : String(d.earliest_retry_at_vn || d.llm_retry_at_vn || "");
       const schedVn = String(d.scheduled_retry_at_vn || "");
-      const scopeTag = d.llm_quota_scope === "day" ? " · theo ngày" : (d.llm_quota_scope === "minute" ? " · theo phút" : "");
+      const scopeTag = (d.llm_quota_scope === "day" || d.llm_quota_scope === "rpd")
+        ? " · theo ngày"
+        : ((d.llm_quota_scope === "minute" || d.llm_quota_scope === "rpm") ? " · theo phút" : (d.llm_quota_scope === "mixed" ? " · phút & ngày" : ""));
       const llmRetry = earliestVn ? ` · sớm nhất ${esc(earliestVn)} (${esc(schedVn || "chưa đặt lịch")})` : "";
       if (llmSt === "available") {
         chips.push(`<span style="color:var(--ok-ink)">Dịch vụ AI: <strong>Đã xác minh phản hồi${esc(provTxt)}</strong></span>`);
@@ -4071,19 +4074,33 @@
         const hasAq = hygList.some(k => k && k.key_kind === "aq_auth");
         chips.push(`<span style="color:var(--warn-ink)">Chẩn đoán 401: <strong>${hasAq ? "Khóa AQ. đúng định dạng & header x-goog-api-key" : "Header x-goog-api-key đúng"} · Google báo ACCESS_TOKEN_TYPE_UNSUPPORTED — hãy tạo khóa mới trên dự án mới ở AI Studio (không đổi tên khóa) rồi cập nhật GEMINI_API_KEY</strong></span>`);
       }
+      // Duplicate key fingerprint warning across slots
+      const dupKeys = Array.isArray(d.duplicate_key_slots) ? d.duplicate_key_slots : [];
+      if (dupKeys.length) {
+        const dupTxt = dupKeys.slice(0, 2).map(x => (x.slots || []).join(" & ")).filter(Boolean).join("; ");
+        if (dupTxt) {
+          chips.push(`<span style="color:var(--warn-ink)">Trùng khóa dự phòng: <strong>${esc(dupTxt)} đang dùng chung 1 khóa</strong></span>`);
+        }
+      }
       // Cron cooldown / skip details with exact reopen_at_vn
       const skipList = Array.isArray(d.cron_skip_details) ? d.cron_skip_details : [];
       if (skipList.length) {
         const skipTxt = skipList.slice(0, 2).map(sk => `${sk.anime || "Phim"} (${sk.failures_24h || 0} lỗi/24h · mở lại ${sk.reopen_at_vn || "sau 24h"})`).join(" · ");
         chips.push(`<span style="color:var(--warn-ink)">Tạm giãn chống lặp: <strong>${esc(skipTxt)}</strong></span>`);
       }
-      // Per-server retry exhaustion badge (only when server is actually stopped/paused/errored, never when running/done/idle)
+      // Per-server recovery playbook, failed-step forensics & retry exhaustion badge
       if (d.servers && typeof d.servers === "object") {
         for (const sid of ["s1", "s2"]) {
           const sv = d.servers[sid];
           const svSt = String(sv?.status || "").toLowerCase();
+          const tag = sid === "s1" ? "Máy 1" : "Máy 2";
+          if (sv && sv.recovery_playbook && sv.recovery_playbook !== "healthy_monitoring" && svSt !== "running" && svSt !== "done" && svSt !== "idle") {
+            const pbVi = String(sv.recovery_playbook_vi || sv.recovery_playbook);
+            const stepNote = sv.failed_step ? ` · bước: ${sv.failed_step}` : "";
+            chips.push(`<span style="color:var(--ok-ink)">Kịch bản tự sửa ${tag}: <strong>${esc(pbVi + stepNote)}</strong></span>`);
+          }
           if (sv && sv.retries_exhausted && svSt !== "running" && svSt !== "done" && svSt !== "idle") {
-            chips.push(`<span style="color:var(--danger-ink)">${sid === "s1" ? "Máy 1" : "Máy 2"}: <strong>Đã hết lượt tự thử (${Number(sv.retries_used || 0)}/${Number(sv.retries_max || 2)})</strong></span>`);
+            chips.push(`<span style="color:var(--danger-ink)">${tag}: <strong>Đã hết lượt tự thử (${Number(sv.retries_used || 0)}/${Number(sv.retries_max || 2)})</strong></span>`);
           }
         }
       }

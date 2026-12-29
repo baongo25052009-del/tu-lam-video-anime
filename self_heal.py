@@ -55,14 +55,23 @@ SERVER_SPECS = [
 RETRYABLE_CLASSES = {
     "llm_429", "llm_503", "timeout", "transient", "lease_expired",
     "frame_extract", "storyboard_short", "download_stall", "disk_space", "process_killed",
+    "infra_setup", "network_transient", "tts_transient",
+}
+QA_SELF_REPAIR_CLASSES = {"visual_qa", "scene_match", "audio_qa"}
+INFRA_FAST_CLASSES = {
+    "infra_setup", "network_transient", "tts_transient", "timeout",
+    "download_stall", "disk_space", "process_killed", "lease_expired",
 }
 MAX_RETRIES_12H = 2
+MAX_INFRA_RETRIES_12H = 4
+MAX_QA_SELF_REPAIR_12H = 1
 MAX_STORYBOARD_RETRIES_12H = 2
 MAX_PAUSED_RESUMES_12H = 16
 MAX_STALLED_RESUMES_12H = 4
-MAX_REPAIR_ROUNDS_24H = 5
+MAX_REPAIR_ROUNDS_24H = 6
 MAX_PAUSED_ROUNDS_24H = 30
-MIN_RETRY_BACKOFF_SEC = 20 * 60
+MIN_RETRY_BACKOFF_SEC = 5 * 60
+MIN_INFRA_BACKOFF_SEC = 2 * 60
 MIN_PAUSED_BACKOFF_SEC = 3 * 60
 GHOST_GRACE_SEC = 300
 MAX_CRON_FAILS_24H = 3
@@ -274,15 +283,6 @@ def classify_error(raw_err: str, *, status_data: dict[str, Any] | None = None) -
             "retryable": True,
             "summary": "Dịch vụ AI đang quá tải tạm thời (503)",
         }
-    if any(k in low_clean for k in (
-        "copyrightblockederror", "dính bản quyền", "blocked_vn", "blocked_some",
-        "content id", "bị chặn bản quyền", "bản quyền youtube", "rejected", "giới hạn lãnh thổ",
-    )):
-        return {
-            "code": "youtube_restriction",
-            "retryable": False,
-            "summary": "YouTube báo từ chối hoặc giới hạn lãnh thổ — kiểm tra trong Studio",
-        }
     if any(k in low_clean for k in ("no space left on device", "enospc", "ổ đĩa đầy")):
         return {
             "code": "disk_space",
@@ -303,19 +303,29 @@ def classify_error(raw_err: str, *, status_data: dict[str, Any] | None = None) -
         }
     if any(k in low_clean for k in (
         "chưa đạt kiểm tra chất lượng", "không đạt kiểm tra hình ảnh", "khung hình đen",
-        "màn hình tối đen", "màn hình đen", "đen kịt", "vision_rejected", "lệch hình câu", "giải mã toàn tệp",
-        "độ phân giải", "luồng phụ đề", "visual_state", "khung hình",
+        "màn hình tối đen", "màn hình đen", "đen kịt", "vision_rejected", "vision_qa", "visual qa",
+        "lệch hình câu", "giải mã toàn tệp", "độ phân giải", "luồng phụ đề", "visual_state", "khung hình",
     )):
         return {
             "code": "visual_qa",
             "retryable": False,
             "summary": "Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi",
         }
-    if any(k in low_clean for k in ("qa âm thanh", "im lặng kéo dài", "cắt câu cuối", "asr", "lệch tiếng")):
+    if any(k in low_clean for k in ("qa âm thanh", "im lặng kéo dài", "cắt câu cuối", "asr", "lệch tiếng", "audio_qa")):
         return {
             "code": "audio_qa",
             "retryable": False,
             "summary": "Lỗi kiểm tra âm thanh/giọng đọc (Audio QA)",
+        }
+    if any(k in low_clean for k in (
+        "copyrightblockederror", "dính bản quyền", "blocked_vn", "blocked_some",
+        "content id", "bị chặn bản quyền", "bản quyền youtube", "giới hạn lãnh thổ",
+        "upload_rejected", "rejectionreason", "youtube rejected",
+    )) or ("rejected" in low_clean and not any(k in low_clean for k in ("vision", "visual", "scene", "storyboard", "beat"))):
+        return {
+            "code": "youtube_restriction",
+            "retryable": False,
+            "summary": "YouTube báo từ chối hoặc giới hạn lãnh thổ — kiểm tra trong Studio",
         }
     if any(k in low_clean for k in ("aria2c lỗi", "bt-stop-timeout", "download timeout", "tải nguồn bị ngắt")):
         return {
@@ -340,6 +350,35 @@ def classify_error(raw_err: str, *, status_data: dict[str, Any] | None = None) -
             "code": "lease_expired",
             "retryable": True,
             "summary": "Phiên giữ chỗ hết hạn khi dựng tập dài — tự nối tiếp nếu không trùng máy khác",
+        }
+    if any(k in low_clean for k in (
+        "apt-get", "dpkg", "pip install", "failed to fetch", "temporary failure resolving",
+        "runner has received a shutdown", "the operation was canceled", "setup-python",
+        "cache restore", "no such package",
+    )):
+        return {
+            "code": "infra_setup",
+            "retryable": True,
+            "summary": "Lỗi hạ tầng/cài gói tạm thời trên runner GitHub — tự khôi phục nhanh",
+        }
+    if any(k in low_clean for k in (
+        "edge_tts", "noaudioreceived", "wsserverhandshakeerror", "clientconnectorerror",
+        "speech.platform.bing.com",
+    )):
+        return {
+            "code": "tts_transient",
+            "retryable": True,
+            "summary": "Lỗi kết nối tạm dịch vụ giọng đọc Edge-TTS — tự thử lại giữ nguyên kịch bản",
+        }
+    if any(k in low_clean for k in (
+        "timeouterror", "remotedisconnected", "incompleteread", "connectionreseterror",
+        "connectionabortederror", "sslerror", "urlerror", "chunkedencodingerror",
+        "brokenpipeerror", "read timed out", "timeout_error",
+    )):
+        return {
+            "code": "network_transient",
+            "retryable": True,
+            "summary": "Đứt kết nối / quá giờ phản hồi mạng tạm thời — tự nối tiếp từ mốc lưu",
         }
     if any(k in low_clean for k in (
         "timeout", "timed out", "connection reset", "connection aborted",
@@ -716,6 +755,83 @@ class _GitHubClient:
         except Exception:
             return False
 
+    def list_run_jobs(self, run_id: str) -> list[dict[str, Any]] | None:
+        """Fetch GitHub Actions jobs + step conclusions for a run to pinpoint exact failure stage."""
+        if not run_id:
+            return None
+        try:
+            res = self.api("GET", f"/actions/runs/{urllib.parse.quote(str(run_id))}/jobs?per_page=20")
+            if not isinstance(res, dict) or "jobs" not in res:
+                return None
+            return list(res.get("jobs") or [])
+        except Exception as exc:
+            self.last_error = redact_public(str(exc)[:200])
+            return None
+
+
+def inspect_failed_run(
+    gh: Any,
+    latest_run: dict[str, Any] | None,
+    st_data: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Deep step-level forensics on a failed/cancelled/timed-out workflow run.
+
+    Detects setup/infra failures (apt-get, pip, checkout, cache/restore) even when they crashed
+    before updating s1_status.json / s2_status.json, preventing stale-status misdiagnosis.
+    """
+    out: dict[str, Any] = {
+        "failed_job": "",
+        "failed_step": "",
+        "failure_stage": "unknown",
+        "infra_failure": False,
+        "status_stale": False,
+    }
+    if not isinstance(latest_run, dict):
+        return out
+    rid = str(latest_run.get("id") or "").strip()
+    concl = str(latest_run.get("conclusion") or "").strip().lower()
+    st_rid = str((st_data or {}).get("run_id") or "").strip()
+    if rid and st_rid and rid != st_rid and concl in ("failure", "timed_out", "cancelled"):
+        out["status_stale"] = True
+    if not rid or concl not in ("failure", "timed_out", "cancelled") or not hasattr(gh, "list_run_jobs"):
+        return out
+    jobs = gh.list_run_jobs(rid)
+    if not jobs:
+        return out
+    for job in jobs:
+        if not isinstance(job, dict):
+            continue
+        j_concl = str(job.get("conclusion") or "").lower()
+        if j_concl not in ("failure", "timed_out", "cancelled"):
+            continue
+        out["failed_job"] = str(job.get("name") or "")[:120]
+        for step in (job.get("steps") or []):
+            if not isinstance(step, dict):
+                continue
+            s_concl = str(step.get("conclusion") or "").lower()
+            if s_concl not in ("failure", "timed_out", "cancelled"):
+                continue
+            sname = str(step.get("name") or "").strip()
+            out["failed_step"] = sname[:120]
+            low = sname.lower()
+            if any(k in low for k in (
+                "set up job", "checkout", "tải mã nguồn", "setup-python", "cài python",
+                "cài ffmpeg", "cài thư viện", "apt-get", "pip", "khôi phục điểm dừng",
+                "khôi phục bản nháp", "cache/restore", "chuẩn bị khóa", "kiểm tra nhanh",
+            )):
+                out["failure_stage"] = "setup_infra"
+                out["infra_failure"] = True
+            elif any(k in low for k in ("lưu điểm dừng", "lưu bản nháp", "lưu bản xem trước", "lưu gói cứu hộ", "upload-artifact", "cache/save")):
+                out["failure_stage"] = "cache_or_artifact"
+                out["infra_failure"] = True
+            elif any(k in low for k in ("chạy agent", "tự chạy a -> z", "preflight", "kiểm tra trước khi dựng")):
+                out["failure_stage"] = "agent_runtime"
+            else:
+                out["failure_stage"] = "other"
+            break
+        break
+    return out
+
 
 def _cache_series_group(key: str) -> str:
     """Strip trailing -{run_id} or -{run_id}_{n} suffix from akame-ckpt-v2-* keys to group versions of the same series."""
@@ -861,20 +977,35 @@ def can_auto_retry(
     *,
     is_paused_resume: bool = False,
     current_completed_eps: int | None = None,
+    current_step: int | None = None,
+    current_percent: int | None = None,
     error_fp: str = "",
     error_code: str = "",
+    is_qa_self_repair: bool = False,
+    code_fix_retry: bool = False,
 ) -> tuple[bool, int]:
     """Strictly cap auto-retries per (server, anime) in 12h + backoff spacing + 24h global cap.
 
-    Hard error retries stay capped at MAX_RETRIES_12H (2/12h); storyboard draft errors stay capped at
-    MAX_STORYBOARD_RETRIES_12H (2/12h, never 16); healthy progressing multi-episode continuations allow
-    up to MAX_PAUSED_RESUMES_12H (16/12h), while strictly stopping stalled zero-progress loops.
+    - Infra/network/TTS transient errors allow up to MAX_INFRA_RETRIES_12H (4/12h) with 2m fast backoff.
+    - QA targeted single-episode self-repair allows MAX_QA_SELF_REPAIR_12H (1/ep, or 2 after a Python code fix).
+    - Storyboard draft errors stay capped at MAX_STORYBOARD_RETRIES_12H (2/12h, never 16).
+    - Hard error retries stay capped at MAX_RETRIES_12H (2/12h).
+    - Healthy progressing multi-episode OR intra-episode (step/percent advancing) continuations allow up to
+      MAX_PAUSED_RESUMES_12H (16/12h), while strictly stopping zero-progress stalled loops at MAX_STALLED_RESUMES_12H (4).
     """
     now = now_ts if now_ts is not None else time.time()
     akey = (anime or "").strip().lower()
-    is_sb = (str(error_code or "").strip().lower() in ("storyboard_short", "storyboard_draft", "storyboard_invalid"))
+    err_low = str(error_code or "").strip().lower()
+    is_sb = err_low in ("storyboard_short", "storyboard_draft", "storyboard_invalid")
+    is_infra_fast = err_low in ("infra_setup", "network_transient", "tts_transient")
     if is_sb:
         cap_12h = MAX_STORYBOARD_RETRIES_12H
+        cap_24h = MAX_PAUSED_ROUNDS_24H
+    elif is_qa_self_repair:
+        cap_12h = 2 if code_fix_retry else MAX_QA_SELF_REPAIR_12H
+        cap_24h = MAX_PAUSED_ROUNDS_24H
+    elif is_infra_fast and not is_paused_resume:
+        cap_12h = MAX_INFRA_RETRIES_12H
         cap_24h = MAX_PAUSED_ROUNDS_24H
     else:
         cap_12h = MAX_PAUSED_RESUMES_12H if is_paused_resume else MAX_RETRIES_12H
@@ -882,7 +1013,11 @@ def can_auto_retry(
     eff_backoff = (
         min_backoff_sec
         if min_backoff_sec is not None
-        else (MIN_PAUSED_BACKOFF_SEC if is_paused_resume else MIN_RETRY_BACKOFF_SEC)
+        else (
+            MIN_INFRA_BACKOFF_SEC
+            if is_infra_fast
+            else (MIN_PAUSED_BACKOFF_SEC if is_paused_resume else MIN_RETRY_BACKOFF_SEC)
+        )
     )
     recent_12h = [
         item for item in (ledger or [])
@@ -907,6 +1042,22 @@ def can_auto_retry(
         if len(sb_incident_12h) >= cap_12h:
             return False, len(sb_incident_12h)
         scoped_12h = sb_incident_12h
+    elif is_qa_self_repair:
+        qa_incident_12h = [
+            item for item in recent_12h
+            if (
+                str(item.get("error_class") or "").strip().lower() in QA_SELF_REPAIR_CLASSES
+                or str(item.get("playbook") or "").strip().lower() == "qa_targeted_episode_rebuild"
+            )
+            and (
+                current_completed_eps is None
+                or "completed_eps" not in item
+                or int(item.get("completed_eps") or 0) >= int(current_completed_eps)
+            )
+        ]
+        if len(qa_incident_12h) >= cap_12h:
+            return False, len(qa_incident_12h)
+        scoped_12h = qa_incident_12h
     elif not is_paused_resume:
         hard_12h = [
             item for item in recent_12h
@@ -914,6 +1065,7 @@ def can_auto_retry(
                 str(item.get("reason") or "").strip().lower() in ("waiting_llm", "checkpoint_paused")
                 and str(item.get("error_class") or "").strip().lower() not in (
                     "timeout", "frame_extract", "disk_space", "download_stall", "process_killed", "lease_expired",
+                    "infra_setup", "network_transient", "tts_transient",
                 )
             )
         ]
@@ -940,10 +1092,26 @@ def can_auto_retry(
         if same_fp_24h:
             return False, len(scoped_12h)
     if is_paused_resume and not is_sb and current_completed_eps is not None:
-        stalled_12h = [
-            item for item in recent_12h
-            if "completed_eps" in item and int(item.get("completed_eps") or 0) == int(current_completed_eps)
-        ]
+        stalled_12h = []
+        for item in recent_12h:
+            if "completed_eps" not in item or int(item.get("completed_eps") or 0) != int(current_completed_eps):
+                continue
+            # If intra-episode step/percent telemetry shows genuine forward progress, do NOT treat as stalled!
+            if (
+                current_step is not None
+                and "step" in item
+                and (
+                    int(item.get("step") or 0) < int(current_step)
+                    or (
+                        current_percent is not None
+                        and "percent" in item
+                        and int(item.get("step") or 0) == int(current_step)
+                        and int(item.get("percent") or 0) + 2 <= int(current_percent)
+                    )
+                )
+            ):
+                continue
+            stalled_12h.append(item)
         if len(stalled_12h) >= MAX_STALLED_RESUMES_12H:
             return False, len(scoped_12h)
     recent_24h_all = [
@@ -958,6 +1126,126 @@ def can_auto_retry(
         if 0 <= (now - last_ts) < eff_backoff:
             return False, len(scoped_12h)
     return True, len(scoped_12h)
+
+
+def plan_recovery_playbook(
+    *,
+    cur_status: str,
+    err_code: str,
+    eff_llm_state: str,
+    yt_ok: bool,
+    infra_failure: bool = False,
+    code_fix_retry: bool = False,
+    src_mode: str = "search",
+) -> dict[str, Any]:
+    """Select the exact autonomous Self-Heal v3 recovery playbook for a server failure/pause state."""
+    st = str(cur_status or "idle").strip().lower()
+    ec = str(err_code or "none").strip().lower()
+    llm_st = str(eff_llm_state or "").strip().lower()
+    is_paused = st in ("checkpoint_paused", "waiting_llm")
+
+    if st in ("running", "done", "idle"):
+        return {
+            "playbook": "healthy_monitoring",
+            "label_vi": "Đang theo dõi ổn định",
+            "retryable": False,
+            "repair_failed_ep": False,
+            "is_qa_self_repair": False,
+            "wait_ai": False,
+        }
+    if src_mode == "links":
+        return {
+            "playbook": "manual_links_required",
+            "label_vi": "Nguồn link tay — cần chạy lại từ nguồn gốc",
+            "retryable": False,
+            "repair_failed_ep": False,
+            "is_qa_self_repair": False,
+            "wait_ai": False,
+        }
+    if llm_st in ("auth_error", "permission_error", "model_not_found", "format_error", "unconfigured") or ec in ("llm_auth", "llm_permission", "llm_404"):
+        return {
+            "playbook": "manual_action_required",
+            "label_vi": "Lỗi khóa/quyền AI — cần chủ kênh kiểm tra Secrets",
+            "retryable": False,
+            "repair_failed_ep": False,
+            "is_qa_self_repair": False,
+            "wait_ai": False,
+        }
+    if ec in ("upload_uncertain", "youtube_restriction", "youtube_quota"):
+        return {
+            "playbook": "manual_action_required",
+            "label_vi": "Dừng an toàn chống đăng trùng / bản quyền — chờ chủ kênh duyệt",
+            "retryable": False,
+            "repair_failed_ep": False,
+            "is_qa_self_repair": False,
+            "wait_ai": False,
+        }
+    if infra_failure or ec in INFRA_FAST_CLASSES:
+        return {
+            "playbook": "infra_fast_retry",
+            "label_vi": "Khôi phục nhanh lỗi hạ tầng/mạng/giọng (giữ nguyên mốc lưu)",
+            "retryable": True,
+            "repair_failed_ep": ec == "frame_extract",
+            "is_qa_self_repair": False,
+            "wait_ai": False,
+        }
+    if is_paused or ec in ("llm_429", "llm_503", "storyboard_short") or (ec == "llm_format" and llm_st == "available"):
+        return {
+            "playbook": "llm_smart_wait_resume",
+            "label_vi": "Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu",
+            "retryable": True,
+            "repair_failed_ep": False,
+            "is_qa_self_repair": False,
+            "wait_ai": True,
+        }
+    if ec in QA_SELF_REPAIR_CLASSES and llm_st == "available":
+        return {
+            "playbook": "qa_targeted_episode_rebuild",
+            "label_vi": (
+                "Nối tiếp bản vá mã nguồn & dựng lại tập lỗi QA"
+                if code_fix_retry
+                else "Tự dọn bản nháp lỗi & dựng lại sạch riêng tập lỗi QA (giữ nguyên tập đã xong)"
+            ),
+            "retryable": True,
+            "repair_failed_ep": True,
+            "is_qa_self_repair": True,
+            "wait_ai": False,
+        }
+    if code_fix_retry:
+        return {
+            "playbook": "code_fix_resume",
+            "label_vi": "Tự nối tiếp trên bản vá mã nguồn mới",
+            "retryable": True,
+            "repair_failed_ep": False,
+            "is_qa_self_repair": False,
+            "wait_ai": False,
+        }
+    if ec == "youtube_auth" and yt_ok:
+        return {
+            "playbook": "youtube_auto_recover",
+            "label_vi": "YouTube OAuth đã hồi phục — tự nối tiếp",
+            "retryable": True,
+            "repair_failed_ep": False,
+            "is_qa_self_repair": False,
+            "wait_ai": False,
+        }
+    if ec == "transient":
+        return {
+            "playbook": "infra_fast_retry",
+            "label_vi": "Thử lại sự cố tạm thời từ mốc lưu",
+            "retryable": True,
+            "repair_failed_ep": False,
+            "is_qa_self_repair": False,
+            "wait_ai": False,
+        }
+    return {
+        "playbook": "manual_action_required",
+        "label_vi": "Cần kiểm tra chi tiết lỗi trước khi chạy lại",
+        "retryable": False,
+        "repair_failed_ep": False,
+        "is_qa_self_repair": False,
+        "wait_ai": False,
+    }
 
 
 def plan_schedule_resume(
@@ -1308,18 +1596,42 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
     server_qa_summaries: list[dict[str, Any]] = []
     active_cache_prefixes: set[str] = set()
     dispatched_any_vn = ""
+    duplicate_key_slots: list[dict[str, Any]] = []
+    active_llm_model = ""
+    for m_key, m_info in llm_model_states.items():
+        if isinstance(m_info, dict) and m_info.get("state") == "available" and m_key.startswith("gemini:") and "#" in m_key:
+            active_llm_model = m_key.split(":", 1)[1].split("#", 1)[0]
+            break
+    if not active_llm_model:
+        vp = str(llm_health.get("verified_provider") or "")
+        if vp.startswith("gemini:") and "#" in vp:
+            active_llm_model = vp.split(":", 1)[1].split("#", 1)[0]
 
-    # Prune retired/unconfigured slots (e.g. removed backup keys stuck in 401/400) from shared llm_quota_state.json
-    if gh.enabled and not args.dry_run and llm_key_hygiene:
-        active_slots = {str(h.get("slot") or "") for h in llm_key_hygiene if h.get("enabled") and h.get("slot")}
-        if active_slots:
-            try:
-                from llm_router import SharedQuotaCoordinator
-                pruned = SharedQuotaCoordinator.default().prune_stale_slots(active_slots)
+    # Prune retired/unconfigured slots AND expired cooldown entries from shared llm_quota_state.json + detect duplicate keys
+    q_slot_fps: dict[str, str] | None = None
+    if gh.enabled and not args.dry_run:
+        try:
+            from llm_router import SharedQuotaCoordinator
+            sq = SharedQuotaCoordinator.default()
+            active_slots = {str(h.get("slot") or "") for h in llm_key_hygiene if h.get("enabled") and h.get("slot")}
+            if active_slots:
+                pruned = sq.prune_stale_slots(active_slots)
                 if pruned:
                     actions_taken.append(f"Đã dọn {len(pruned)} khe khóa AI cũ không còn cấu hình ({', '.join(pruned[:3])}).")
-            except Exception:
-                pass
+            pruned_exp = sq.prune_expired(now_ts=now_ts)
+            if pruned_exp:
+                actions_taken.append(f"Đã dọn {len(pruned_exp)} mốc chờ AI đã hết hạn khỏi bộ nhớ chung.")
+            q_st = sq.read_state(force=False) or {}
+            if isinstance(q_st, dict) and isinstance(q_st.get("slot_fingerprints"), dict):
+                q_slot_fps = q_st["slot_fingerprints"]
+        except Exception:
+            pass
+    if llm_key_hygiene or q_slot_fps:
+        try:
+            from llm_router import detect_duplicate_key_fps
+            duplicate_key_slots = detect_duplicate_key_fps(llm_key_hygiene, q_slot_fps)
+        except Exception:
+            pass
 
     for spec in SERVER_SPECS:
         sid = spec["id"]
@@ -1339,6 +1651,10 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             "last_run_id": "",
             "error_class": "none",
             "error_summary": "",
+            "failed_step": "",
+            "failure_stage": "",
+            "recovery_playbook": "healthy_monitoring",
+            "recovery_playbook_vi": "Đang theo dõi ổn định",
             "ghost_unlocked": False,
             "auto_retried": False,
             "cache_verified": None,
@@ -1393,6 +1709,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             srv_state["status"] = cur_status
             srv_state["anime"] = str(st_data.get("anime") or "")
             srv_state["percent"] = int(st_data.get("percent") or 0)
+            srv_state["step"] = int(st_data.get("step") or 0)
             srv_state["completed_eps"] = int(st_data.get("completed_eps") or 0)
             srv_state["checkpoint_kind"] = str(st_data.get("checkpoint_kind") or ("episodes" if srv_state["completed_eps"] > 0 else "none"))
             srv_state["run_id"] = str(st_data.get("run_id") or "")
@@ -1418,13 +1735,41 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                 srv_state["qa_summary"] = qa_sum
                 server_qa_summaries.append(qa_sum)
 
+            # Deep step-level forensics on failed/cancelled/timed-out runs (catches setup/apt-get/cache crashes!)
+            forensics = inspect_failed_run(gh, latest, st_data) if (latest and len(active) == 0) else {
+                "failed_job": "", "failed_step": "", "failure_stage": "", "infra_failure": False, "status_stale": False,
+            }
+            if forensics.get("failed_step"):
+                srv_state["failed_step"] = str(forensics["failed_step"])
+            if forensics.get("failure_stage") and forensics["failure_stage"] != "unknown":
+                srv_state["failure_stage"] = str(forensics["failure_stage"])
+            if forensics.get("infra_failure") and cur_status not in ("idle", "done", "running"):
+                srv_state["error_class"] = "infra_setup"
+                srv_state["error_summary"] = (
+                    f"Lỗi hạ tầng runner ở bước '{forensics['failed_step']}' — Agent tự khôi phục nhanh"
+                    if forensics.get("failed_step")
+                    else "Lỗi hạ tầng/cài gói tạm thời trên runner — Agent tự khôi phục nhanh"
+                )
+            elif forensics.get("status_stale") and forensics.get("infra_failure") and cur_status not in ("idle", "done"):
+                srv_state["error_class"] = "infra_setup"
+
             # Report exact retry usage for this server+anime so UI never guesses!
             anime_nm_cur = str(st_data.get("anime") or "").strip()
             is_paused_cur = cur_status in ("checkpoint_paused", "waiting_llm")
+            err_cur_cls = str(srv_state["error_class"] or "none")
+            is_qa_cur = err_cur_cls in QA_SELF_REPAIR_CLASSES and eff_llm_state == "available"
             cap_cur = (
                 MAX_STORYBOARD_RETRIES_12H
-                if diag["code"] == "storyboard_short"
-                else (MAX_PAUSED_RESUMES_12H if is_paused_cur else MAX_RETRIES_12H)
+                if err_cur_cls == "storyboard_short"
+                else (
+                    MAX_INFRA_RETRIES_12H
+                    if err_cur_cls in ("infra_setup", "network_transient", "tts_transient") and not is_paused_cur
+                    else (
+                        MAX_QA_SELF_REPAIR_12H
+                        if is_qa_cur
+                        else (MAX_PAUSED_RESUMES_12H if is_paused_cur else MAX_RETRIES_12H)
+                    )
+                )
             )
             srv_state["retries_max"] = cap_cur
             for pk in ("cache_prefix", "draft_cache_prefix", "cache_key", "draft_cache_key"):
@@ -1434,8 +1779,12 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             if anime_nm_cur:
                 _allow_check, used_now = can_auto_retry(
                     retry_ledger, sid, anime_nm_cur, now_ts=now_ts, min_backoff_sec=0,
-                    is_paused_resume=is_paused_cur, current_completed_eps=srv_state["completed_eps"],
-                    error_fp=err_fp, error_code=diag["code"],
+                    is_paused_resume=is_paused_cur,
+                    current_completed_eps=srv_state["completed_eps"],
+                    current_step=srv_state["step"] or None,
+                    current_percent=srv_state["percent"],
+                    error_fp=err_fp, error_code=err_cur_cls,
+                    is_qa_self_repair=is_qa_cur,
                 )
                 srv_state["retries_used"] = used_now
                 srv_state["retries_exhausted"] = (
@@ -1467,7 +1816,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                     cur_status = st_data["status"]
                     srv_state["status"] = cur_status
                     srv_state["ghost_unlocked"] = True
-                    srv_state["error_class"] = "timeout"
+                    srv_state["error_class"] = "infra_setup" if forensics.get("infra_failure") else "timeout"
                     srv_state["error_summary"] = "Phiên chạy trước đã ngắt — đã mở khóa sau khi đối chiếu run_id"
                     actions_taken.append(f"Đã mở khóa trạng thái kẹt trên {spec['label']} ({st_data.get('anime') or 'không rõ phim'})")
                     audit_log.append({
@@ -1494,7 +1843,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                 if akey:
                     failure_events.setdefault(akey, []).append(_parse_iso(str(latest.get("updated_at") or "")) or now_ts)
 
-            # 3. Autonomous self-healing retry for transient / frame_extract / checkpoint_paused / waiting_llm (P0 private/preview ONLY!)
+            # 3. Autonomous Self-Heal v3 Playbook Engine (P0 private/preview ONLY!)
             # CRITICAL GUARD: NEVER resurrect jobs deleted by the owner (status == 'idle' or dismissed_run_id match)!
             dismissed_id = str(st_data.get("dismissed_run_id") or "").strip()
             st_rid = str(st_data.get("run_id") or "").strip()
@@ -1505,7 +1854,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             is_paused_or_wait = cur_status in ("checkpoint_paused", "waiting_llm")
             retry_candidate_status = (
                 not is_dismissed_or_idle
-                and (srv_state["last_conclusion"] in ("failure", "timed_out") or is_paused_or_wait or cur_status == "error")
+                and (srv_state["last_conclusion"] in ("failure", "timed_out", "cancelled") or is_paused_or_wait or cur_status == "error")
             )
             run_retry_key = f"{sid}:{latest_id}" if latest_id else ""
             if is_dismissed_or_idle and cur_status == "idle" and dismissed_id:
@@ -1515,7 +1864,6 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             elif args.auto_retry and len(active) == 0 and latest and retry_candidate_status:
                 upd_ts = _parse_iso(str(latest.get("updated_at") or ""))
                 age_min = (now_ts - upd_ts) / 60.0 if upd_ts > 0 else 9999.0
-                # 48h window for paused/waiting jobs; 12h window for one-time resume after a confirmed Python code fix
                 err_code = srv_state["error_class"]
                 cur_head_sha = str(os.environ.get("GITHUB_SHA") or "").strip()
                 st_run_id_chk = str(st_data.get("run_id") or "").strip()
@@ -1534,25 +1882,25 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                         or (err_code == "source_missing" and gh.has_python_fix_since(run_head_sha, cur_head_sha, only_files=("anime_finder.py",)))
                     )
                 )
-                max_age = 2880.0 if is_paused_or_wait else (720.0 if code_fix_retry else 360.0)
+                anime_nm = str(st_data.get("anime") or "").strip()
+                src_mode = str(st_data.get("source_mode") or "search").strip().lower()
+                pb = plan_recovery_playbook(
+                    cur_status=cur_status,
+                    err_code=err_code,
+                    eff_llm_state=eff_llm_state,
+                    yt_ok=bool(yt_health["ok"]),
+                    infra_failure=bool(forensics.get("infra_failure")),
+                    code_fix_retry=code_fix_retry,
+                    src_mode=src_mode,
+                )
+                srv_state["recovery_playbook"] = pb["playbook"]
+                srv_state["recovery_playbook_vi"] = pb["label_vi"]
+                max_age = 2880.0 if is_paused_or_wait else (720.0 if (code_fix_retry or pb["is_qa_self_repair"]) else 360.0)
                 non_retryable_llm = (
                     eff_llm_state in ("auth_error", "permission_error", "model_not_found", "format_error", "unconfigured")
                     or err_code in ("llm_auth", "llm_permission", "llm_404")
                 )
-                # Transient per-episode JSON format error is safe to retry ONLY if this server's LIVE probe passed!
-                transient_format_ok = (err_code == "llm_format" and eff_llm_state == "available")
-                retryable_now = (
-                    not non_retryable_llm
-                    and (
-                        is_paused_or_wait
-                        or (err_code in RETRYABLE_CLASSES)
-                        or transient_format_ok
-                        or code_fix_retry
-                        or (err_code == "youtube_auth" and yt_health["ok"])
-                    )
-                )
-                anime_nm = str(st_data.get("anime") or "").strip()
-                src_mode = str(st_data.get("source_mode") or "search").strip().lower()
+                retryable_now = bool(pb["retryable"])
 
                 # Strictly block retrying the same run_id twice!
                 if retryable_now and run_retry_key and run_retry_key in retried_run_ids:
@@ -1573,12 +1921,13 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                     st_retry_ts,
                     llm_retry_at_ts if eff_llm_state in ("quota_exhausted", "overloaded") else 0.0,
                 )
+                # Self-Heal v3: wait short cooldowns (<= 5.5 min) for BOTH overloaded AND short quota_exhausted!
                 if (
                     retryable_now
                     and getattr(args, "wait_short_cooldown", False)
                     and not args.dry_run
-                    and (is_llm_blocked or eff_llm_state == "overloaded")
-                    and eff_llm_state in ("available", "overloaded")
+                    and (is_llm_blocked or eff_llm_state in ("overloaded", "quota_exhausted"))
+                    and eff_llm_state in ("available", "overloaded", "quota_exhausted")
                     and 0.0 < (eff_wait_ts - now_ts) <= 330.0
                     and src_mode != "links"
                 ):
@@ -1589,7 +1938,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                     )
                     time.sleep(wait_s)
                     now_ts = time.time()
-                    if eff_llm_state == "overloaded":
+                    if eff_llm_state in ("overloaded", "quota_exhausted"):
                         try:
                             re_llm = check_llm_health(live_probe=True)
                             re_sr = (re_llm.get("server_readiness") or {}).get(sid) or {}
@@ -1640,17 +1989,30 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                         actions_taken.append(f"Bỏ qua tự thử lại '{anime_nm}' trên {spec['label']} vì máy khác đang giữ chỗ.")
 
                 if age_min <= max_age and retryable_now and anime_nm:
+                    is_qa_rep = bool(pb["is_qa_self_repair"])
                     cap_eff = (
                         MAX_STORYBOARD_RETRIES_12H
                         if err_code == "storyboard_short"
-                        else (MAX_PAUSED_RESUMES_12H if is_paused_or_wait else MAX_RETRIES_12H)
+                        else (
+                            (2 if code_fix_retry else MAX_QA_SELF_REPAIR_12H)
+                            if is_qa_rep
+                            else (
+                                MAX_INFRA_RETRIES_12H
+                                if err_code in ("infra_setup", "network_transient", "tts_transient") and not is_paused_or_wait
+                                else (MAX_PAUSED_RESUMES_12H if is_paused_or_wait else MAX_RETRIES_12H)
+                            )
+                        )
                     )
                     allowed, used = can_auto_retry(
                         retry_ledger, sid, anime_nm, now_ts=now_ts,
                         is_paused_resume=is_paused_or_wait,
                         current_completed_eps=srv_state["completed_eps"],
+                        current_step=srv_state["step"] or None,
+                        current_percent=srv_state["percent"],
                         error_fp=err_fp,
                         error_code=err_code,
+                        is_qa_self_repair=is_qa_rep,
+                        code_fix_retry=code_fix_retry,
                     )
                     srv_state["retries_used"] = used
                     srv_state["retries_max"] = cap_eff
@@ -1658,7 +2020,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                     if not allowed:
                         fp_note = f" / cùng lỗi xác định '{err_fp}'" if err_fp else ""
                         actions_taken.append(
-                            f"Đã dùng {used}/{cap_eff} lượt tự thử cho '{anime_nm}' trên {spec['label']} (hoặc chạm ngưỡng dừng khi chưa tăng số tập{fp_note}) — không tự chạy thêm."
+                            f"Đã dùng {used}/{cap_eff} lượt tự thử cho '{anime_nm}' trên {spec['label']} (hoặc chạm ngưỡng dừng khi chưa tiến thêm{fp_note}) — không tự chạy thêm."
                         )
                     else:
                         # Fresh re-check right before dispatch to prevent racing against a manual Resume click!
@@ -1679,6 +2041,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                             if not yt_health["ok"]:
                                 pub_m = "preview"
                             use_resume = "true" if _resume_inputs(st_data, remote_caches) else "false"
+                            use_repair_ep = "true" if pb["repair_failed_ep"] else "false"
                             inputs = {
                                 "mode": "remake" if pub_m in ("private", "golden_hour") and st_data.get("remake_of_marker") else "manual",
                                 "anime": anime_nm,
@@ -1687,6 +2050,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                                 "publish_mode": pub_m,
                                 "auto_upload": "false" if pub_m == "preview" else "true",
                                 "resume": use_resume,
+                                **({"repair_failed_ep": "true"} if use_repair_ep == "true" else {}),
                                 **({"seasons": seasons_str} if seasons_str else {}),
                             }
                             dispatched = True if args.dry_run else gh.dispatch_workflow(wf, inputs)
@@ -1706,18 +2070,24 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                                     "anime": anime_nm,
                                     "run_id": latest_id,
                                     "error_class": err_code,
+                                    "playbook": pb["playbook"],
                                     "failed_ep": int(st_data.get("failed_ep") or st_data.get("current_ep") or 0),
                                     "completed_eps": int(srv_state["completed_eps"] or 0),
+                                    "step": int(srv_state["step"] or 0),
+                                    "percent": int(srv_state["percent"] or 0),
                                     "ts": round(now_ts, 1),
                                     "reason": cur_status if is_paused_or_wait else err_code,
                                     **({"error_fingerprint": err_fp} if err_fp else {}),
+                                    **({"failed_step": srv_state["failed_step"]} if srv_state.get("failed_step") else {}),
                                     "publish_mode": pub_m,
                                     "resume": use_resume == "true",
+                                    "repair_failed_ep": use_repair_ep == "true",
                                     "at": now_label,
                                 })
+                                repair_tag = ", repair_failed_ep=true" if use_repair_ep == "true" else ""
                                 actions_taken.append(
-                                    f"Đã tự kích hoạt chạy tiếp '{anime_nm}' (tập {ep_s}–{ep_e or 'hết'}, chế độ {pub_m}, resume={use_resume}) trên {spec['label']} "
-                                    f"(lần {used + 1}/{cap_eff})."
+                                    f"Đã tự kích hoạt [{pb['label_vi']}] cho '{anime_nm}' (tập {ep_s}–{ep_e or 'hết'}, chế độ {pub_m}, resume={use_resume}{repair_tag}) "
+                                    f"trên {spec['label']} (lần {used + 1}/{cap_eff})."
                                 )
                                 audit_log.append({
                                     "ts": round(now_ts, 1),
@@ -1727,21 +2097,29 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                                     "anime": anime_nm,
                                     "run_id": latest_id,
                                     "error_class": cur_status if is_paused_or_wait else err_code,
+                                    "playbook": pb["playbook"],
                                     "root_cause": srv_state["error_summary"],
-                                    "action": f"auto_retry_resume ({pub_m}, resume={use_resume})",
-                                    "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+                                    "action": f"{pb['playbook']} ({pub_m}, resume={use_resume}{repair_tag})",
+                                    "regression_note": "Giữ riêng tư/xem trước, giữ nguyên tập đã xong & chống trùng nút Tiếp tục",
                                     "rollback_state": {"resume": False},
                                 })
         servers_report[sid] = srv_state
 
-    # Reap confirmed-dead or expired leases ONLY when GitHub API succeeded cleanly
+    # Reap confirmed-dead OR expired leases ONLY when GitHub API succeeded cleanly
     reaped_leases: list[dict[str, Any]] = []
     if coord is not None and all_apis_ok and not args.dry_run:
         try:
-            for le in active_leases:
+            raw_q, _ = coord.store.read() if hasattr(coord, "store") else (None, None)
+            all_leases_raw = list((raw_q or {}).get("leases") or []) if isinstance(raw_q, dict) else list(active_leases)
+            for le in all_leases_raw:
+                if not isinstance(le, dict):
+                    continue
                 l_rid = str(le.get("owner_run_id") or le.get("run_id") or "")
                 l_id = str(le.get("lease_id") or "")
-                if l_id and l_rid and l_rid in confirmed_dead_run_ids and l_rid not in active_run_ids_all:
+                l_exp = float(le.get("expires_at") or 0.0)
+                is_dead_run = bool(l_rid and l_rid in confirmed_dead_run_ids and l_rid not in active_run_ids_all)
+                is_expired_lease = bool(l_exp > 0.0 and l_exp < now_ts and (not l_rid or l_rid not in active_run_ids_all))
+                if l_id and (is_dead_run or is_expired_lease):
                     if coord.release_lease(
                         l_id,
                         owner_run_id=l_rid,
@@ -1749,7 +2127,8 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                         confirmed_dead=True,
                     ):
                         reaped_leases.append({"lease_id": l_id, "series_key": le.get("series_key"), "run_id": l_rid, "anime": le.get("anime")})
-                        actions_taken.append(f"Đã giải phóng khóa hàng đợi đã chết ({le.get('anime')} · run {l_rid}).")
+                        why_reap = "đã kết thúc" if is_dead_run else "hết hạn giữ chỗ"
+                        actions_taken.append(f"Đã giải phóng khóa hàng đợi {why_reap} ({le.get('anime')} · run {l_rid}).")
             active_leases = coord.list_active_leases(now_ts=now_ts)
         except Exception as exc:
             actions_taken.append(f"Bỏ qua dọn hàng đợi do lỗi tạm: {redact_public(str(exc)[:100])}")
@@ -1790,7 +2169,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
         headline = "Phản hồi AI sai định dạng JSON/ảnh khi kiểm tra mẫu — đang tạm dừng để tránh dựng hỏng."
     elif llm_state == "quota_exhausted":
         health = "degraded"
-        scope_vi = "theo ngày (RPD)" if llm_quota_scope == "day" else ("theo phút (RPM)" if llm_quota_scope == "minute" else "tạm thời")
+        scope_vi = "theo ngày (RPD)" if llm_quota_scope in ("day", "rpd") else ("theo phút (RPM)" if llm_quota_scope in ("minute", "rpm") else "tạm thời")
         headline = (
             f"Dịch vụ AI đang hết hạn mức {scope_vi} (429)"
             + (f" — giờ sớm nhất có thể thử lại: {llm_retry_at_vn} (chưa đặt lịch chạy)." if llm_retry_at_vn else " — đang tạm chờ hồi phục.")
@@ -1814,7 +2193,8 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
         headline = "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu."
     else:
         health = "healthy"
-        headline = f"Hệ thống ổn định · YouTube ({yt_health.get('channel') or 'OK'}) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư."
+        m_tag = f" ({active_llm_model})" if active_llm_model else ""
+        headline = f"Hệ thống ổn định · YouTube ({yt_health.get('channel') or 'OK'}) & AI{m_tag} đã xác minh phản hồi · Chế độ chỉ đăng riêng tư."
 
     if not actions_taken:
         actions_taken.append("Đã kiểm tra YouTube, phản hồi AI trực tiếp, hàng đợi chung, cache và 2 máy chủ.")
@@ -1886,7 +2266,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
     elif llm_state in ("quota_exhausted", "overloaded", "format_error"):
         health_score -= 18
         recommendations.append(
-            f"AI đang tạm {llm_state}" + (f" (dự kiến hồi phục {llm_retry_at_vn})." if llm_retry_at_vn else " — Agent sẽ tự quét lại mỗi giờ.")
+            f"AI đang tạm {llm_state}" + (f" (dự kiến hồi phục {llm_retry_at_vn})." if llm_retry_at_vn else " — Agent tự quét mỗi 10 phút.")
         )
     s2_llm = llm_server_readiness.get("s2") if isinstance(llm_server_readiness.get("s2"), dict) else {}
     s2_has_dedicated = bool(s2_llm.get("dedicated") or s2_llm.get("dedicated_configured") or ("gemini#s2" in llm_key_states))
@@ -1896,6 +2276,10 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
         s2_ks = llm_key_states.get("gemini#s2") or {}
         s2_st = str(s2_ks.get("state") or "tạm bận")
         recommendations.append(f"Khóa riêng Máy 2 (gemini#s2) đang tạm {s2_st} — đang dùng dự phòng {s2_llm.get('slot', 'gemini#k1')} và tự hồi phục.")
+    for dup in duplicate_key_slots[:2]:
+        slots_txt = " & ".join(dup.get("slots") or [])
+        if slots_txt:
+            recommendations.append(f"Phát hiện khóa trùng lặp giữa {slots_txt} (cùng dự án) — nên thay bằng khóa từ dự án Google khác để tăng hạn mức thật.")
     for sid, sv in servers_report.items():
         s_llm = llm_server_readiness.get(sid) if isinstance(llm_server_readiness.get(sid), dict) else {}
         if s_llm and not s_llm.get("available") and s_llm.get("state") not in ("", "configured_unverified"):
@@ -1907,6 +2291,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
     health_score = max(0, min(100, health_score))
 
     payload: dict[str, Any] = {
+        "agent_version": "v3",
         "health": health,
         "health_score": health_score,
         "headline": redact_public(headline),
@@ -1919,12 +2304,14 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
         "llm_state": llm_state,
         "llm_configured": llm_configured,
         "llm_ready": llm_state == "available",
+        "active_llm_model": active_llm_model,
         "llm_providers": list(llm_health.get("providers") or []),
         "llm_quota_scope": llm_quota_scope,
         "llm_error_breakdown": llm_error_breakdown,
         "llm_key_states": llm_key_states,
         "llm_model_states": llm_model_states,
         "llm_key_hygiene": llm_key_hygiene,
+        "duplicate_key_slots": duplicate_key_slots,
         "server_llm": llm_server_readiness,
         "llm_retry_at_ts": llm_retry_at_ts,
         "llm_retry_at_vn": llm_retry_at_vn,

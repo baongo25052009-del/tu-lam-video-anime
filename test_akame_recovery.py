@@ -7429,4 +7429,444 @@ class TestStoryOpeningVoicePronunciationAndMetadataGuardDec29(unittest.TestCase)
             self.assertEqual(res2["beats"][2]["text"], fresh_clean[2]["text"])
 
 
+class TestSelfHealAgentV3Dec29(unittest.TestCase):
+    """Regression suite for Self-Heal Doctor Agent v3 + In-Runner LLM Recovery (Dec 29)."""
+
+    def test_timeout_plus_503_rpd_sibling_isolation_tier_stepdown_prune_and_dup_keys(self):
+        """Repro live s1 #52550431651 (TimeoutError+503) and s2 #52550438279 (sibling RPD 429 + 503)."""
+        now = [1_800_000_000.0]
+        slept: list[float] = []
+
+        def fake_sleep(sec: float):
+            slept.append(sec)
+            now[0] += float(sec)
+
+        # Case 1 (s1 #52550431651): #k1 hits HTTP 503 and #k2 raises TimeoutError ->
+        # wait_for_short_overload MUST recover in-process on retry #2 instead of aborting!
+        env_2k = {"GEMINI_API_KEY": "AIzaKeyPrimaryS1_0001", "GEMINI_API_KEYS": "AIzaKeyBackupTwo_0002"}
+        with patch.dict(os.environ, env_2k, clear=True):
+            qs1 = llm.SharedQuotaCoordinator(jc.InMemoryCASStore(), clock=lambda: now[0])
+            r1 = llm.FreeLLMRouter(quota_store=qs1, sleep_fn=fake_sleep, clock=lambda: now[0], server_id="s1")
+            r1.render_recovery = True
+            r1.render_worker = "s1"
+            r1._ollama_alive = lambda: False
+            calls1: list[tuple[str, str]] = []
+
+            def fake_call_1(key, model, system, prompt, imgs, wj, timeout=120):
+                calls1.append((key, model))
+                if len(calls1) == 1:
+                    raise urllib.error.HTTPError(
+                        "https://api", 503, "Unavailable", {"Retry-After": "35"},
+                        io.BytesIO(b'{"error":{"status":"UNAVAILABLE"}}'),
+                    )
+                if len(calls1) == 2:
+                    raise TimeoutError("timed out reading response")
+                return '{"ok":true}'
+
+            with patch.object(r1, "_call_gemini", side_effect=fake_call_1):
+                res1, prov1 = r1.generate_json("test", high_iq=True)
+            self.assertEqual(res1, {"ok": True})
+            self.assertIn("gemini-helium", prov1)
+            self.assertGreaterEqual(len(slept), 1, "Must wait in-process on TimeoutError+503")
+
+        # Case 2 (s2 #52550438279): #k1 is in 14h quota_rpd_429 while #s2 gets one 503 ->
+        # earliest_503_at MUST stay decoupled from #k1's RPD cooldown so #s2 waits ~50s and succeeds on Helium!
+        slept.clear()
+        env_s2 = {"GEMINI_API_KEY_S2": "AIzaKeyServer2_0001", "GEMINI_API_KEY": "AIzaKeyBackupRPD_0002"}
+        with patch.dict(os.environ, env_s2, clear=True):
+            qs2 = llm.SharedQuotaCoordinator(jc.InMemoryCASStore(), clock=lambda: now[0])
+            k1_fp = llm.key_fingerprint(env_s2["GEMINI_API_KEY"])
+            qs2.record_failure(
+                "gemini:gemini-helium#k1",
+                state="quota_exhausted",
+                error_code="quota_rpd_429",
+                cooldown_sec=50000.0,
+                http_code=429,
+                reason_code="RPD_EXHAUSTED",
+                key_fp=k1_fp,
+            )
+            r2 = llm.FreeLLMRouter(quota_store=qs2, sleep_fn=fake_sleep, clock=lambda: now[0], server_id="s2")
+            r2.render_recovery = True
+            r2.render_worker = "s2"
+            r2._ollama_alive = lambda: False
+            s2_hits = [0]
+
+            def fake_call_2(key, model, system, prompt, imgs, wj, timeout=120):
+                s2_hits[0] += 1
+                if s2_hits[0] == 1:
+                    raise urllib.error.HTTPError(
+                        "https://api", 503, "Unavailable", {"Retry-After": "45"},
+                        io.BytesIO(b'{"error":{"status":"UNAVAILABLE"}}'),
+                    )
+                return '{"ok":true}'
+
+            with patch.object(r2, "_call_gemini", side_effect=fake_call_2):
+                res2, prov2 = r2.generate_json("test", high_iq=True)
+            self.assertEqual(res2, {"ok": True})
+            self.assertEqual(prov2, "gemini:gemini-helium#s2")
+            self.assertEqual(s2_hits[0], 2)
+            self.assertTrue(slept and slept[0] < 120.0, f"Should wait short 503 on #s2, not 14h RPD: {slept}")
+
+        # Case 3: Mixed exhaustion (#k1 RPD 429 + #s2 persistent 503) -> steps down to gemini-4-hydrogen!
+        slept.clear()
+        with patch.dict(os.environ, env_s2, clear=True):
+            qs3 = llm.SharedQuotaCoordinator(jc.InMemoryCASStore(), clock=lambda: now[0])
+            qs3.record_failure(
+                "gemini:gemini-helium#k1",
+                state="quota_exhausted",
+                error_code="quota_rpd_429",
+                cooldown_sec=50000.0,
+                http_code=429,
+                reason_code="RPD_EXHAUSTED",
+                key_fp=llm.key_fingerprint(env_s2["GEMINI_API_KEY"]),
+            )
+            r3 = llm.FreeLLMRouter(quota_store=qs3, sleep_fn=fake_sleep, clock=lambda: now[0], server_id="s2")
+            r3.render_recovery = False  # 1 short retry then step down
+            r3._ollama_alive = lambda: False
+            tried_models: list[str] = []
+
+            def fake_call_3(key, model, system, prompt, imgs, wj, timeout=120):
+                tried_models.append(model)
+                if model == "gemini-helium":
+                    raise urllib.error.HTTPError(
+                        "https://api", 503, "Unavailable", {"Retry-After": "120"},
+                        io.BytesIO(b'{"error":{"status":"UNAVAILABLE"}}'),
+                    )
+                return '{"ok":true}'
+
+            with patch.object(r3, "_call_gemini", side_effect=fake_call_3):
+                res3, prov3 = r3.generate_json("test", high_iq=True)
+            self.assertEqual(res3, {"ok": True})
+            self.assertEqual(prov3, "gemini:gemini-4-hydrogen#s2")
+            self.assertIn("gemini-helium", tried_models)
+            self.assertIn("gemini-4-hydrogen", tried_models)
+
+        # Case 4: prune_expired removes expired cooldowns while keeping active cooldowns & auth_error;
+        # detect_duplicate_key_fps flags #k2 and #k3 sharing the same fingerprint.
+        store4 = jc.InMemoryCASStore()
+        store4.cas_write({
+            "version": 1,
+            "providers": {
+                "gemini:gemini-helium#k1": {"state": "overloaded", "cooldown_until": now[0] - 60.0, "key_fp": "1111aaaa"},
+                "gemini:gemini-helium#s2": {"state": "quota_exhausted", "cooldown_until": now[0] + 600.0, "key_fp": "2222bbbb"},
+                "gemini:gemini-helium#k2": {"state": "auth_error", "cooldown_until": 0.0, "key_fp": "e651411e"},
+                "gemini:gemini-helium#k3": {"state": "available", "cooldown_until": 0.0, "key_fp": "e651411e"},
+            },
+        }, None, "seed")
+        qs4 = llm.SharedQuotaCoordinator(store4, clock=lambda: now[0])
+        pruned = qs4.prune_expired(now_ts=now[0])
+        self.assertEqual(pruned, ["gemini:gemini-helium#k1"])
+        st4 = qs4.read_state(force=True)["providers"]
+        self.assertNotIn("gemini:gemini-helium#k1", st4)
+        self.assertIn("gemini:gemini-helium#s2", st4)
+        self.assertIn("gemini:gemini-helium#k2", st4)
+
+        dups = llm.detect_duplicate_key_fps(
+            None,
+            {"gemini#k1": "1111aaaa", "gemini#k2": "e651411e", "gemini#k3": "e651411e"},
+        )
+        self.assertEqual(len(dups), 1)
+        self.assertEqual(dups[0]["slots"], ["gemini#k2", "gemini#k3"])
+        self.assertEqual(dups[0]["key_fp"], "e651411e")
+
+    def test_self_heal_v3_forensics_playbooks_intra_ep_progress_and_e2e_repair(self):
+        """Test Self-Heal v3 step forensics, new error classes, playbooks, intra-episode progress, short 429 wait, and QA self-repair."""
+        import types
+        import self_heal as sh
+
+        # 1) New transient error classes classify as retryable=True while scene_match stays retryable=False
+        self.assertEqual(sh.classify_error("apt-get failed: Temporary failure resolving archive.ubuntu.com")["code"], "infra_setup")
+        self.assertTrue(sh.classify_error("apt-get failed: dpkg was interrupted")["retryable"])
+        self.assertEqual(sh.classify_error("edge_tts.exceptions.NoAudioReceived: no audio was received")["code"], "tts_transient")
+        self.assertTrue(sh.classify_error("WSServerHandshakeError during TTS")["retryable"])
+        self.assertEqual(sh.classify_error("RemoteDisconnected: Remote end closed connection")["code"], "network_transient")
+        self.assertTrue(sh.classify_error("urllib.error.URLError: Temporary failure in name resolution")["retryable"])
+        self.assertEqual(sh.classify_error("Cụm 14.1 dùng lại khung hình nguồn.")["code"], "scene_match")
+        self.assertFalse(sh.classify_error("Cụm 14.1 dùng lại khung hình nguồn.")["retryable"])
+
+        # 2) inspect_failed_run detects setup_infra crash even when status JSON is stale from a previous run
+        gh_fake = sh._GitHubClient("owner/repo", "tok")
+        fake_jobs = [{
+            "name": "Dựng Anime (ARM64)",
+            "conclusion": "failure",
+            "steps": [
+                {"name": "Tải mã nguồn", "conclusion": "success"},
+                {"name": "Cài FFmpeg & công cụ nền", "conclusion": "failure"},
+            ],
+        }]
+        with patch.object(gh_fake, "list_run_jobs", return_value=fake_jobs):
+            fx = sh.inspect_failed_run(
+                gh_fake,
+                {"id": 99999, "conclusion": "failure"},
+                {"run_id": "88888", "status": "waiting_llm"},
+            )
+        self.assertTrue(fx["infra_failure"])
+        self.assertTrue(fx["status_stale"])
+        self.assertEqual(fx["failure_stage"], "setup_infra")
+        self.assertEqual(fx["failed_step"], "Cài FFmpeg & công cụ nền")
+
+        # 3) plan_recovery_playbook picks exact autonomous strategy
+        pb_qa = sh.plan_recovery_playbook(
+            cur_status="error", err_code="visual_qa", eff_llm_state="available", yt_ok=True,
+        )
+        self.assertEqual(pb_qa["playbook"], "qa_targeted_episode_rebuild")
+        self.assertTrue(pb_qa["retryable"])
+        self.assertTrue(pb_qa["repair_failed_ep"])
+        self.assertTrue(pb_qa["is_qa_self_repair"])
+
+        pb_inf = sh.plan_recovery_playbook(
+            cur_status="error", err_code="infra_setup", eff_llm_state="available", yt_ok=True, infra_failure=True,
+        )
+        self.assertEqual(pb_inf["playbook"], "infra_fast_retry")
+        self.assertTrue(pb_inf["retryable"])
+
+        pb_auth = sh.plan_recovery_playbook(
+            cur_status="waiting_llm", err_code="llm_429", eff_llm_state="auth_error", yt_ok=True,
+        )
+        self.assertEqual(pb_auth["playbook"], "manual_action_required")
+        self.assertFalse(pb_auth["retryable"])
+
+        pb_dup = sh.plan_recovery_playbook(
+            cur_status="error", err_code="upload_uncertain", eff_llm_state="available", yt_ok=True,
+        )
+        self.assertEqual(pb_dup["playbook"], "manual_action_required")
+        self.assertFalse(pb_dup["retryable"])
+
+        # 4) can_auto_retry intra-episode progress: advancing step/percent within Ep 8 is ALLOWED,
+        # while 4 pauses stuck on identical (completed_eps=7, step=5, percent=68) IS BLOCKED!
+        now = 1_800_000_000.0
+        ledger_progressing = [
+            {"server": "s2", "anime": "Long Ep Anime", "ts": now - 7200, "completed_eps": 7, "step": 2, "percent": 60, "reason": "waiting_llm"},
+            {"server": "s2", "anime": "Long Ep Anime", "ts": now - 5400, "completed_eps": 7, "step": 3, "percent": 62, "reason": "waiting_llm"},
+            {"server": "s2", "anime": "Long Ep Anime", "ts": now - 3600, "completed_eps": 7, "step": 4, "percent": 65, "reason": "waiting_llm"},
+            {"server": "s2", "anime": "Long Ep Anime", "ts": now - 1800, "completed_eps": 7, "step": 5, "percent": 68, "reason": "waiting_llm"},
+        ]
+        ok_prog, _ = sh.can_auto_retry(
+            ledger_progressing, "s2", "Long Ep Anime", now_ts=now, min_backoff_sec=0,
+            is_paused_resume=True, current_completed_eps=7, current_step=5, current_percent=72,
+        )
+        self.assertTrue(ok_prog, "Genuine intra-episode progress must NOT trip stalled resume cap")
+
+        ledger_stuck = [
+            {"server": "s2", "anime": "Long Ep Anime", "ts": now - 7200 + i * 1200, "completed_eps": 7, "step": 5, "percent": 68, "reason": "waiting_llm"}
+            for i in range(4)
+        ]
+        ok_stuck, _ = sh.can_auto_retry(
+            ledger_stuck, "s2", "Long Ep Anime", now_ts=now, min_backoff_sec=0,
+            is_paused_resume=True, current_completed_eps=7, current_step=5, current_percent=68,
+        )
+        self.assertFalse(ok_stuck, "4 pauses stuck at exact same (ep, step, percent) MUST stop")
+
+        # 5) End-to-end cmd_auto_heal mock:
+        #    - s1 has visual_qa error -> dispatches qa_targeted_episode_rebuild with repair_failed_ep="true"
+        #    - s2 has waiting_llm with 45s short quota_exhausted -> waits & re-probes live AI & dispatches!
+        #    - expired lease in active_queue.json is reaped cleanly!
+        #    - heal_status.json publishes agent_version="v3", active_llm_model, duplicate_key_slots, recovery_playbook!
+        now_iso = sh.datetime.fromtimestamp(now - 60.0, sh.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        dispatched: list[tuple[str, dict]] = []
+        written_files: dict[str, dict] = {}
+        reaped_ids: list[str] = []
+        waited_secs: list[float] = []
+
+        class _FakeGH:
+            enabled = True
+            last_error = ""
+            repo = "owner/repo"
+            token = "tok"
+            branch = "s2-status"
+
+            def read_json(self, path):
+                if path == "heal_status.json":
+                    return ({}, "sha_h")
+                if path == "s1_status.json":
+                    return ({
+                        "status": "error", "anime": "Apothecary S3", "run_id": "1001",
+                        "selected_start": 1, "selected_end": 12, "completed_eps": 9,
+                        "step": 6, "percent": 82, "publish_mode": "private",
+                        "error_summary": "Visual QA phát hiện cảnh lệch lời ở tập 10",
+                        "error_detail": "vision_qa rejected beat 12",
+                        "cache_key": "akame-ckpt-v2-c1-deadbeef-e1-12-1001",
+                    }, "sha_s1")
+                if path == "s2_status.json":
+                    return ({
+                        "status": "waiting_llm", "anime": "Cheat Mage", "run_id": "2002",
+                        "selected_start": 1, "selected_end": 12, "completed_eps": 7,
+                        "step": 5, "percent": 68, "publish_mode": "private",
+                        "retry_at_ts": now + 45.0,
+                        "llm_state": "quota_exhausted",
+                        "error_summary": "Tạm dừng chờ AI (429)",
+                        "cache_key": "akame-ckpt-v2-c2-cafebabe-e1-12-2002",
+                    }, "sha_s2")
+                if path == "llm_quota_state.json":
+                    return ({"version": 1, "providers": {}}, "sha_q")
+                return (None, None)
+
+            def write_json(self, path, data, msg, sha=None):
+                written_files[path] = data
+                return True
+
+            def list_runs(self, wf, per_page=10):
+                if wf == "cloud_agent_1.yml":
+                    return [{"id": 1001, "status": "completed", "conclusion": "failure", "updated_at": now_iso, "head_sha": "aaa"}]
+                return [{"id": 2002, "status": "completed", "conclusion": "success", "updated_at": now_iso, "head_sha": "bbb"}]
+
+            def list_run_jobs(self, rid):
+                return [{"name": "Run", "conclusion": "failure", "steps": [{"name": "Chạy Agent dựng phim", "conclusion": "failure"}]}]
+
+            def list_caches(self, per_page=100):
+                return [
+                    {"id": 11, "key": "akame-ckpt-v2-c1-deadbeef-e1-12-1001", "size_in_bytes": 50_000_000, "created_at": now_iso},
+                    {"id": 22, "key": "akame-ckpt-v2-c2-cafebabe-e1-12-2002", "size_in_bytes": 40_000_000, "created_at": now_iso},
+                ]
+
+            def dispatch_workflow(self, wf, inputs):
+                dispatched.append((wf, dict(inputs)))
+                return True
+
+        class _FakeCoord:
+            def __init__(self, *_a, **_kw):
+                self.leases = [{
+                    "lease_id": "lease_expired_1", "owner_run_id": "777",
+                    "anime": "Old Stuck Anime", "series_key": "old-stuck",
+                    "expires_at": now - 600.0, "fencing_token": 1,
+                }]
+                self.store = types.SimpleNamespace(read=lambda: ({"leases": list(self.leases)}, "sha_aq"))
+
+            def list_active_leases(self, now_ts=None):
+                return []
+
+            def release_lease(self, lease_id, **kw):
+                reaped_ids.append(lease_id)
+                self.leases = [l for l in self.leases if l["lease_id"] != lease_id]
+                return True
+
+        llm_calls = [0]
+
+        def fake_llm_health(live_probe=False):
+            llm_calls[0] += 1
+            if llm_calls[0] == 1:
+                return {
+                    "ok": False, "state": "quota_exhausted", "verified": True,
+                    "quota_scope": "rpd", "verified_provider": "gemini:gemini-helium#k1",
+                    "retry_at_ts": now + 45.0, "retry_at_vn": "23:00 29/12/2026",
+                    "key_states": {
+                        "gemini#k1": {"state": "available"},
+                        "gemini#s2": {"state": "quota_exhausted"},
+                    },
+                    "key_hygiene": [
+                        {"slot": "gemini#k1", "enabled": True, "key_fp": "1111aaaa"},
+                        {"slot": "gemini#k2", "enabled": True, "key_fp": "e651411e"},
+                        {"slot": "gemini#k3", "enabled": True, "key_fp": "e651411e"},
+                    ],
+                    "model_states": {
+                        "gemini:gemini-helium#k1": {"state": "available"},
+                    },
+                    "server_readiness": {
+                        "s1": {"available": True, "state": "available", "slot": "gemini#k1"},
+                        "s2": {"available": False, "state": "quota_exhausted", "slot": "gemini#s2", "retry_at_ts": now + 45.0, "retry_at_vn": "23:00 29/12/2026"},
+                    },
+                    "providers": ["gemini-helium"], "detail": "ok",
+                }
+            # After 49s short wait, s2 recovers!
+            return {
+                "ok": True, "state": "available", "verified": True,
+                "verified_provider": "gemini:gemini-helium#s2",
+                "server_readiness": {
+                    "s1": {"available": True, "state": "available", "slot": "gemini#k1"},
+                    "s2": {"available": True, "state": "available", "slot": "gemini#s2"},
+                },
+                "providers": ["gemini-helium"], "detail": "ok",
+            }
+
+        cur_t = [now]
+
+        def fake_sleep_heal(sec: float):
+            waited_secs.append(sec)
+            cur_t[0] += sec
+
+        mem_qs = llm.SharedQuotaCoordinator(jc.InMemoryCASStore(), clock=lambda: cur_t[0])
+        args = types.SimpleNamespace(
+            repo="owner/repo", branch="s2-status",
+            auto_retry=True, dry_run=False, live_llm_probe=True, wait_short_cooldown=True, publish=True,
+        )
+        with (
+            patch.object(sh, "_GitHubClient", return_value=_FakeGH()),
+            patch.object(sh, "check_youtube_health", return_value={"ok": True, "channel": "akame review", "error": ""}),
+            patch.object(sh, "check_llm_health", side_effect=fake_llm_health),
+            patch.object(sh, "SharedQueueCoordinator", _FakeCoord),
+            patch.object(sh, "GitHubCASStore", lambda *a, **kw: None),
+            patch.object(llm.SharedQuotaCoordinator, "default", return_value=mem_qs),
+            patch.object(sh.time, "time", side_effect=lambda: cur_t[0]),
+            patch.object(sh.time, "sleep", side_effect=fake_sleep_heal),
+        ):
+            rc = sh.cmd_auto_heal(args)
+        self.assertIn(rc, (0, None))
+        self.assertEqual(sh.classify_error("vision_rejected at ep10")["code"], "visual_qa")
+        self.assertEqual(reaped_ids, ["lease_expired_1"], "Expired lease must be reaped")
+        self.assertTrue(waited_secs and 40.0 <= waited_secs[0] <= 60.0, f"Must wait ~49s for short quota_exhausted: {waited_secs}")
+
+        by_wf = {wf: inp for wf, inp in dispatched}
+        self.assertIn("cloud_agent_1.yml", by_wf)
+        self.assertEqual(by_wf["cloud_agent_1.yml"].get("repair_failed_ep"), "true")
+        self.assertEqual(by_wf["cloud_agent_1.yml"].get("resume"), "true")
+        self.assertEqual(by_wf["cloud_agent_1.yml"].get("publish_mode"), "private")
+        self.assertIn("auto_anime.yml", by_wf)
+        self.assertEqual(by_wf["auto_anime.yml"].get("resume"), "true")
+        self.assertEqual(by_wf["auto_anime.yml"].get("publish_mode"), "private")
+        self.assertNotIn("repair_failed_ep", by_wf["auto_anime.yml"])
+
+        hs = written_files.get("heal_status.json") or {}
+        self.assertEqual(hs.get("agent_version"), "v3")
+        self.assertEqual(hs.get("active_llm_model"), "gemini-helium")
+        self.assertEqual(len(hs.get("duplicate_key_slots") or []), 1)
+        self.assertEqual(hs["servers"]["s1"]["recovery_playbook"], "qa_targeted_episode_rebuild")
+        self.assertEqual(hs["servers"]["s2"]["recovery_playbook"], "llm_smart_wait_resume")
+
+    def test_clean_failed_episode_artifacts_surgical_preservation(self):
+        """_clean_failed_episode_artifacts clears ONLY poisoned intermediate artifacts, preserving finished eps & clean drafts."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out = root / "out"
+            out.mkdir()
+            ep1_done = out / "ep01_final.mp4"
+            ep1_done.write_bytes(b"finished-ep1")
+            ep8_mp4 = out / "ep08_final.mp4"
+            ep8_mp4.write_bytes(b"broken-ep8")
+
+            ep8_work = root / "ep08"
+            ep8_work.mkdir()
+            for fn in ("source.mkv", "camera_cuts.json", "storyboard.json", "voice_master.wav",
+                       "scene_progress.json", "storyboard_timed.json", "edit_0.json", "edit_1.json"):
+                (ep8_work / fn).write_bytes(b"x")
+            (ep8_work / "qa_report.json").write_text(json.dumps({"audio_state": "passed", "visual_state": "failed"}), encoding="utf-8")
+            (ep8_work / "scene_evidence").mkdir()
+            (ep8_work / "scene_evidence" / "f1.jpg").write_bytes(b"img")
+            (ep8_work / "phrases").mkdir()
+            (ep8_work / "phrases" / "p1.wav").write_bytes(b"wav")
+
+            # Visual QA failure -> cleans scene/edit/timed/qa/ep8_mp4, KEEPS source, camera_cuts, storyboard, clean voice_master & ep01_final!
+            removed = agent._clean_failed_episode_artifacts(ep8_work, ep8_mp4, reason="all")
+            self.assertIn("qa_report.json", removed)
+            self.assertIn("scene_progress.json", removed)
+            self.assertIn("edit_0.json", removed)
+            self.assertIn("scene_evidence/", removed)
+            self.assertIn("ep08_final.mp4", removed)
+            self.assertFalse(ep8_mp4.exists())
+            self.assertTrue(ep1_done.is_file(), "Finished episodes MUST NEVER be touched")
+            self.assertTrue((ep8_work / "source.mkv").is_file())
+            self.assertTrue((ep8_work / "camera_cuts.json").is_file())
+            self.assertTrue((ep8_work / "storyboard.json").is_file())
+            self.assertTrue((ep8_work / "voice_master.wav").is_file(), "Healthy voice_master preserved on visual-only failure")
+
+            # Audio QA failure -> ALSO cleans voice_master.wav and phrases/ so TTS regenerates cleanly!
+            (ep8_work / "qa_report.json").write_text(json.dumps({"audio_state": "failed", "audio": {"passed": False}}), encoding="utf-8")
+            removed_aud = agent._clean_failed_episode_artifacts(ep8_work, None, reason="all")
+            self.assertIn("voice_master.wav", removed_aud)
+            self.assertIn("phrases/", removed_aud)
+            self.assertFalse((ep8_work / "voice_master.wav").exists())
+            self.assertFalse((ep8_work / "phrases").exists())
+            self.assertTrue((ep8_work / "storyboard.json").is_file())
+
+
+
 

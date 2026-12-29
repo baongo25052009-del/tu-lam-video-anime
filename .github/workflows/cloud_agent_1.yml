@@ -40,6 +40,10 @@ on:
         description: "Gộp nhiều phần liền mạch (trống = 1 phần | from_s1 | all | id1,id2,...)"
         required: false
         default: ""
+      repair_failed_ep:
+        description: "Tự dọn bản nháp lỗi của riêng tập đang kẹt QA để dựng lại sạch (giữ nguyên tập đã xong)"
+        required: false
+        default: "false"
 
 permissions:
   contents: write
@@ -220,6 +224,8 @@ jobs:
           IN_EP_END: ${{ steps.prep.outputs.ep_end }}
           IN_SEASONS: ${{ steps.prep.outputs.seasons }}
           IN_URLS: ${{ github.event.inputs.urls }}
+          IN_REPAIR_EP: ${{ github.event.inputs.repair_failed_ep }}
+          AKAME_REPAIR_FAILED_EP: ${{ github.event.inputs.repair_failed_ep }}
           IN_PUB_MODE: ${{ steps.preflight.outputs.effective_publish_mode || steps.prep.outputs.publish_mode }}
         run: |
           mkdir -p /tmp/akame_cloud1_work /tmp/akame_cloud1_ckpt /tmp/akame_cloud1_draft /tmp/akame_pending_publish
@@ -235,6 +241,10 @@ jobs:
           MODE_FLAG=""
           if [ "${IN_MODE:-manual}" = "check_new_eps" ]; then
             MODE_FLAG="--check-new-eps"
+          fi
+          REPAIR_FLAG=""
+          if [ "${IN_REPAIR_EP:-false}" = "true" ]; then
+            REPAIR_FLAG="--repair-failed-ep"
           fi
           python3 agent.py auto \
             --anime "$IN_ANIME" \
@@ -255,7 +265,7 @@ jobs:
             --config studio_config.json \
             --time-budget-min 275 \
             --cleanup-raw \
-            $UP_FLAG $MODE_FLAG
+            $UP_FLAG $MODE_FLAG $REPAIR_FLAG
 
       - name: Kiểm tra tệp thực tế (preview · rescue · checkpoint tập hoàn chỉnh · bản nháp · paused)
         id: artifacts_check
