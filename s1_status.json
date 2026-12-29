@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "52625938297",
   "run_attempt": "1",
   "anime": "The Apothecary Diaries Season 3",
@@ -37,11 +37,10 @@
   "avg_ep_sec": 1937.1,
   "eta_sec": 4024,
   "render_started_ts": 1798583007.7,
-  "message": "Gemini đang quá tải (503). Chờ 202 giây rồi thử lại một lần trên cùng model.",
+  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 11 — đã dựng 10/12 tập. Giờ sớm nhất có thể thử lại: 06:13:39 30/12/2026.",
   "started_at": "05:19 30/12/2026",
-  "updated_at": "06:09 30/12/2026",
+  "updated_at": "06:12 30/12/2026",
   "logs": [
-    "[05:22:22] Đang xác minh nhanh mốc lưu Tập 6 (6/12)...",
     "[05:22:42] Đang xác minh nhanh mốc lưu Tập 7 (7/12)...",
     "[05:22:57] Đang xác minh nhanh mốc lưu Tập 8 (8/12)...",
     "[05:23:11] Đang xác minh nhanh mốc lưu Tập 9 (9/12)...",
@@ -80,11 +79,12 @@
     "[06:01:47] Gemini đang quá tải (503). Chờ 2 giây rồi thử lại một lần trên cùng model.",
     "[06:02:06] Gemini đang quá tải (503). Chờ 91 giây rồi thử lại một lần trên cùng model.",
     "[06:06:42] Gemini đang quá tải (503). Chờ 136 giây rồi thử lại một lần trên cùng model.",
-    "[06:09:12] Gemini đang quá tải (503). Chờ 202 giây rồi thử lại một lần trên cùng model."
+    "[06:09:12] Gemini đang quá tải (503). Chờ 202 giây rồi thử lại một lần trên cùng model.",
+    "[06:12:56] Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 11 — đã dựng 10/12 tập. Giờ sớm nhất có thể thử lại: 06:13:39 30/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 06:13:39 30/12/2026",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (overloaded, thử lại sau 06:13:39 30/12/2026):\ngemini:gemini-3.8-flash#k1: HTTP 503 (UNAVAILABLE)\ngemini:gemini-3.8-flash#k2: HTTP 503 (UNAVAILABLE)\ngemini:gemini-3.8-flash#k3: HTTP 503 (UNAVAILABLE)",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -105,7 +105,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798585752.8,
+  "updated_ts": 1798585976.7,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52625938297:152",
@@ -255,5 +255,20 @@
         "gemini:gemini-4-hydrogen#k2": 2
       }
     }
+  ],
+  "pause_reason": "overloaded",
+  "llm_state": "overloaded",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {
+    "overloaded_503": 3
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 1798586019.9,
+  "retry_at_vn": "06:13:39 30/12/2026",
+  "earliest_retry_at_vn": "06:13:39 30/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    11,
+    12
   ]
 }
