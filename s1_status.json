@@ -6,7 +6,7 @@
   "anime": "PSYREN",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 5,
+  "current_ep": 6,
   "completed_eps": 9,
   "verified_cached_eps": 9,
   "newly_built_eps": 0,
@@ -35,7 +35,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 5 (5/10)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 6 (6/10)...",
   "started_at": "12:11 29/12/2026",
   "updated_at": "12:14 29/12/2026",
   "logs": [
@@ -48,7 +48,8 @@
     "[12:12:58] Đang xác minh nhanh mốc lưu Tập 2 (2/10)...",
     "[12:13:23] Đang xác minh nhanh mốc lưu Tập 3 (3/10)...",
     "[12:13:49] Đang xác minh nhanh mốc lưu Tập 4 (4/10)...",
-    "[12:14:14] Đang xác minh nhanh mốc lưu Tập 5 (5/10)..."
+    "[12:14:14] Đang xác minh nhanh mốc lưu Tập 5 (5/10)...",
+    "[12:14:36] Đang xác minh nhanh mốc lưu Tập 6 (6/10)..."
   ],
   "error": "",
   "error_summary": "",
@@ -72,7 +73,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798521254.0,
+  "updated_ts": 1798521276.5,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52454275856:137",
@@ -87,7 +88,7 @@
     10
   ],
   "qa_summary": {
-    "checked_eps": 4,
+    "checked_eps": 5,
     "all_passed": true,
     "per_episode": [
       {
@@ -129,13 +130,23 @@
         "vision_state": "passed",
         "asr_status": "issues",
         "narration_passed": true
+      },
+      {
+        "ep": 5,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "issues",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "issues",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 4,
+    "asr_ran_eps": 5,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
