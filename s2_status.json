@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798535665.7,
-  "message": "Đã xuất 59/126 cảnh Full HD 1080p của Tập 3.",
+  "message": "Đã xuất 96/126 cảnh Full HD 1080p của Tập 3.",
   "started_at": "16:13 29/12/2026",
-  "updated_at": "16:22 29/12/2026",
+  "updated_at": "16:23 29/12/2026",
   "logs": [
     "[16:13:09] Đã giữ chỗ The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[16:13:11] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -56,7 +56,8 @@
     "[16:21:16] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 3 (3/12)...",
     "[16:21:25] Đã xuất 1/126 cảnh Full HD 1080p của Tập 3.",
     "[16:22:06] Đã xuất 30/126 cảnh Full HD 1080p của Tập 3.",
-    "[16:22:47] Đã xuất 59/126 cảnh Full HD 1080p của Tập 3."
+    "[16:22:47] Đã xuất 59/126 cảnh Full HD 1080p của Tập 3.",
+    "[16:23:32] Đã xuất 96/126 cảnh Full HD 1080p của Tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -73,7 +74,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798536167.1,
+  "updated_ts": 1798536212.1,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52488592924:142",
