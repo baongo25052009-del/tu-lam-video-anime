@@ -3,8 +3,8 @@
   "health_score": 100,
   "headline": "Hệ thống ổn định · YouTube (akame review) & AI đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "14:30 29/12/2026",
-  "checked_ts": 1798529412.8,
+  "checked_at": "16:11 29/12/2026",
+  "checked_ts": 1798535513.2,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -163,23 +163,23 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 16:11 29/12/2026",
   "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3, gemini#s2).",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "done",
+      "status": "running",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 0,
-      "last_conclusion": "success",
-      "last_run_id": "52454275856",
+      "active_runs": 1,
+      "last_conclusion": "in_progress",
+      "last_run_id": "52479500861",
       "error_class": "none",
       "error_summary": "Không có lỗi",
       "ghost_unlocked": false,
       "auto_retried": false,
-      "cache_verified": true,
+      "cache_verified": false,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
       "scheduled_retry_at_vn": "",
@@ -189,17 +189,17 @@
       "llm_state": "available",
       "llm_slot": "gemini#k1",
       "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52454275856",
-      "anime": "PSYREN",
-      "percent": 100,
-      "completed_eps": 10,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52479500861",
+      "anime": "The Apothecary Diaries Season 3",
+      "percent": 35,
+      "completed_eps": 2,
       "checkpoint_kind": "episodes",
-      "run_id": "52454275856",
+      "run_id": "52479500861",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
       "qa_summary": {
-        "checked_eps": 10,
+        "checked_eps": 2,
         "all_passed": true,
         "per_episode": [
           {
@@ -221,94 +221,14 @@
             "vision_state": "passed",
             "asr_status": "passed",
             "narration_passed": true
-          },
-          {
-            "ep": 3,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 4,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
-          },
-          {
-            "ep": 5,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
-          },
-          {
-            "ep": 6,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 7,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
-          },
-          {
-            "ep": 8,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 9,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 10,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "issues",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "issues",
-            "narration_passed": true
           }
         ],
-        "audio_state": "issues",
+        "audio_state": "passed",
         "visual_state": "passed",
         "vision_state": "passed",
         "asr_ran": true,
-        "asr_ran_eps": 10,
-        "asr_status": "issues",
+        "asr_ran_eps": 2,
+        "asr_status": "passed",
         "narration_passed": true,
         "last_error": ""
       }
@@ -316,41 +236,41 @@
     "s2": {
       "label": "Máy chủ 2 (x64)",
       "workflow": "auto_anime.yml",
-      "status": "running",
+      "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
-      "last_run_id": "52463559321",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
+      "active_runs": 0,
+      "last_conclusion": "success",
+      "last_run_id": "52479513339",
+      "error_class": "unknown",
+      "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
       "ghost_unlocked": false,
-      "auto_retried": false,
+      "auto_retried": true,
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 2,
-      "retries_max": 2,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 16:11 29/12/2026",
+      "retries_used": 1,
+      "retries_max": 16,
       "retries_exhausted": false,
       "llm_state": "available",
       "llm_slot": "gemini#s2",
       "llm_dedicated": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52463559321",
-      "anime": "Chitose Is in the Ramune Bottle",
-      "percent": 87,
-      "completed_eps": 4,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52479513339",
+      "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
+      "percent": 35,
+      "completed_eps": 2,
       "checkpoint_kind": "episodes",
-      "run_id": "52463559321",
+      "run_id": "52479513339",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
       "qa_summary": {
-        "checked_eps": 4,
+        "checked_eps": 2,
         "all_passed": true,
         "per_episode": [
           {
-            "ep": 9,
+            "ep": 1,
             "status": "passed",
             "passed": true,
             "audio_state": "passed",
@@ -360,27 +280,7 @@
             "narration_passed": true
           },
           {
-            "ep": 10,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 11,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 12,
+            "ep": 2,
             "status": "passed",
             "passed": true,
             "audio_state": "passed",
@@ -394,26 +294,28 @@
         "visual_state": "passed",
         "vision_state": "passed",
         "asr_ran": true,
-        "asr_ran_eps": 4,
+        "asr_ran_eps": 2,
         "asr_status": "passed",
         "narration_passed": true,
         "last_error": ""
-      }
+      },
+      "scheduled_for_run_id": "52479513339",
+      "scheduled_at_ts": 1798535513.2
     }
   },
   "recommendations": [],
   "active_leases": [
     {
-      "lease_id": "s2:52463559321:139",
-      "series_key": "anilist:180082",
-      "anime": "Chitose Is in the Ramune Bottle",
-      "server_id": "s2",
-      "server": "s2",
-      "owner_run_id": "52463559321",
-      "run_id": "52463559321",
-      "ep_start": 9,
-      "ep_end": 13,
-      "expires_at": 1798531854.025
+      "lease_id": "s1:52479500861:141",
+      "series_key": "anilist:195516",
+      "anime": "The Apothecary Diaries Season 3",
+      "server_id": "s1",
+      "server": "s1",
+      "owner_run_id": "52479500861",
+      "run_id": "52479500861",
+      "ep_start": 1,
+      "ep_end": 12,
+      "expires_at": 1798537865.941
     }
   ],
   "roles": {
@@ -431,9 +333,9 @@
     },
     "audio_asr_qa": {
       "name": "QA giọng đọc & âm thanh độc lập",
-      "status": "alert",
+      "status": "passed",
       "asr_ran": true,
-      "summary": "Phát hiện lỗi âm thanh / lời đọc",
+      "summary": "Đã so ASR & kiểm âm thanh đạt",
       "rule": "Kiểm tra im lặng, méo tiếng, mất câu cuối & so ASR thực"
     },
     "growth_analyst": {
@@ -443,6 +345,7 @@
     }
   },
   "actions_taken": [
+    "Đã tự kích hoạt chạy tiếp 'The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 1/16).",
     "Đã dọn 6 bản lưu mốc cũ đã bị thay thế (giải phóng 2.9 MB dung lượng cache)."
   ],
   "audit_log": [
@@ -822,6 +725,21 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798535513.2,
+      "at": "16:11 29/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
+      "run_id": "52479513339",
+      "error_class": "waiting_llm",
+      "root_cause": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
+      "action": "auto_retry_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {
@@ -1096,6 +1014,19 @@
       "publish_mode": "private",
       "resume": true,
       "at": "13:20 29/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
+      "run_id": "52479513339",
+      "error_class": "unknown",
+      "failed_ep": 3,
+      "completed_eps": 2,
+      "ts": 1798535513.2,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "at": "16:11 29/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -1163,7 +1094,8 @@
     "s2:52346482026",
     "s2:52426438092",
     "s2:52454282250",
-    "s2:52460276463"
+    "s2:52460276463",
+    "s2:52479513339"
   ],
   "seen_failed_run_ids": [
     "50092966206",
