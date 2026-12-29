@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "downloading",
+  "phase": "rendering",
   "run_id": "52424731070",
   "run_attempt": "1",
   "anime": "PSYREN",
-  "step": 1,
-  "step_name": "Tìm & tải phim về",
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
   "current_ep": 4,
   "completed_eps": 3,
   "verified_cached_eps": 2,
@@ -17,18 +17,21 @@
   "found_eps": [
     1,
     2,
-    3
+    3,
+    4,
+    5,
+    6
   ],
   "missing_eps": [],
   "downloaded_eps": 6,
   "series_total_eps": 10,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 40,
+  "percent": 41,
   "avg_ep_sec": 711.2,
   "eta_sec": 5128,
   "render_started_ts": 1798508590.6,
-  "message": "Đã tải xong tập 4 (1380 MB) — nguồn sẵn sàng 6/10 tập.",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 4 (4/10)...",
   "started_at": "08:41 29/12/2026",
   "updated_at": "08:58 29/12/2026",
   "logs": [
@@ -66,7 +69,8 @@
     "[08:57:07] Đang tải cuốn chiếu 3 tập (Tập 4–6) — đã có 2 tập từ mốc lưu...",
     "[08:58:06] Đã tải xong tập 6 (1381 MB) — nguồn sẵn sàng 4/10 tập.",
     "[08:58:20] Đã tải xong tập 5 (1381 MB) — nguồn sẵn sàng 5/10 tập.",
-    "[08:58:33] Đã tải xong tập 4 (1380 MB) — nguồn sẵn sàng 6/10 tập."
+    "[08:58:33] Đã tải xong tập 4 (1380 MB) — nguồn sẵn sàng 6/10 tập.",
+    "[08:58:35] Đang đọc lời thoại & chụp khung hình Tập 4 (4/10)..."
   ],
   "error": "",
   "error_summary": "",
@@ -84,7 +88,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798509513.7,
+  "updated_ts": 1798509515.1,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52424731070:133",
