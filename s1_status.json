@@ -35,11 +35,10 @@
   "avg_ep_sec": 1226.5,
   "eta_sec": 2603,
   "render_started_ts": 1798512289.4,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 9 (9/10)...",
+  "message": "Gemini đang quá tải (503). Chờ 54 giây rồi thử lại một lần trên cùng model.",
   "started_at": "09:42 29/12/2026",
-  "updated_at": "11:25 29/12/2026",
+  "updated_at": "11:26 29/12/2026",
   "logs": [
-    "[10:45:29] Đã khớp hình với lời 31/31 đoạn của Tập 7.",
     "[10:45:43] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 7 (7/10)...",
     "[10:45:48] Đã xuất 1/160 cảnh Full HD 1080p của Tập 7.",
     "[10:46:29] Đã xuất 26/160 cảnh Full HD 1080p của Tập 7.",
@@ -78,7 +77,8 @@
     "[11:23:06] Đã tải xong tập 10 (1309 MB) — nguồn sẵn sàng 9/10 tập.",
     "[11:23:27] Đã tải xong tập 9 (1280 MB) — nguồn sẵn sàng 10/10 tập.",
     "[11:23:28] Đang đọc lời thoại & chụp khung hình Tập 9 (9/10)...",
-    "[11:25:28] AI đang xem cảnh & viết lời kể 5–6 phút Tập 9 (9/10)..."
+    "[11:25:28] AI đang xem cảnh & viết lời kể 5–6 phút Tập 9 (9/10)...",
+    "[11:26:05] Gemini đang quá tải (503). Chờ 54 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -101,7 +101,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798518328.5,
+  "updated_ts": 1798518365.5,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52434967933:135",
