@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798510949.7,
-  "message": "Đã dừng ở bước Cắt ghép dựng video do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "message": "Đã dừng ở bước Cắt ghép dựng video do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật. • Mốc lưu — Chỉ lưu bản nháp (0 tập hoàn chỉnh) trên máy chủ.",
   "started_at": "09:20 29/12/2026",
   "updated_at": "09:37 29/12/2026",
   "logs": [
@@ -71,7 +71,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798511872.1,
+  "updated_ts": 1798511877.8,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:52426438092:134",
@@ -83,5 +83,10 @@
   "legacy_cache_prefix": "akame-c2-1c3b80fda5c5-",
   "legacy_cache_prefix_all": "akame-c2-82f4a7196ac5-",
   "restored_draft_eps": [],
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "checkpoint_verified": false,
+  "draft_cache_saved": true,
+  "checkpoint_kind": "draft_only"
 }
