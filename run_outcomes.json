@@ -1,7 +1,30 @@
 {
   "version": 1,
-  "updated_at": "06:42 30/12/2026",
+  "updated_at": "06:51 30/12/2026",
   "runs": {
+    "52640017417:1": {
+      "run_id": "52640017417",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm dừng trước khi tải phim vì dịch vụ AI quá tải (503). Giờ sớm nhất có thể thử lại: 06:51:42 30/12/2026.",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "total_eps": 12,
+      "updated_at_vn": "06:51 30/12/2026",
+      "updated_ts": 1798588289.8,
+      "checkpoint_verified": true
+    },
     "52634904853:1": {
       "run_id": "52634904853",
       "run_attempt": "1",
@@ -1687,32 +1710,6 @@
       "updated_at_vn": "06:55 26/12/2026",
       "updated_ts": 1798242901.5,
       "checkpoint_verified": false,
-      "artifact_verified": false
-    },
-    "51858511551:1": {
-      "run_id": "51858511551",
-      "run_attempt": "1",
-      "server_id": "s1",
-      "anime": "GNOSIA",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (AI chạm hạn mức (429) và quá tải (503)) · sớm nhất 06:13:38 26/12/2026",
-      "done_eps": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10
-      ],
-      "total_eps": 21,
-      "updated_at_vn": "06:12 26/12/2026",
-      "updated_ts": 1798240377.0,
-      "checkpoint_verified": true,
       "artifact_verified": false
     }
   }
