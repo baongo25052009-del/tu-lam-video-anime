@@ -31,11 +31,10 @@
   "avg_ep_sec": 628.1,
   "eta_sec": 5803,
   "render_started_ts": 1798535665.7,
-  "message": "Đang tự sửa khung lỗi Vision QA tập 4 (vòng 1/3, cụm 5.1, 5.2) và dựng lại Full HD 1080p...",
+  "message": "Đang dựng lại tập 4 sau sửa Vision QA (vòng 1/3): 1/101 cảnh.",
   "started_at": "16:13 29/12/2026",
-  "updated_at": "16:48 29/12/2026",
+  "updated_at": "16:49 29/12/2026",
   "logs": [
-    "[16:18:26] Đã khớp hình với lời 16/23 đoạn của Tập 3.",
     "[16:20:05] Đã khớp hình với lời 20/23 đoạn của Tập 3.",
     "[16:21:06] Đã khớp hình với lời 23/23 đoạn của Tập 3.",
     "[16:21:16] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 3 (3/12)...",
@@ -74,7 +73,8 @@
     "[16:47:41] Đã xuất 82/103 cảnh Full HD 1080p của Tập 4.",
     "[16:48:11] Đã xuất 103 cảnh Tập 4. Đang ghép tiếng và đối chiếu hình gốc.",
     "[16:48:42] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4...",
-    "[16:48:58] Đang tự sửa khung lỗi Vision QA tập 4 (vòng 1/3, cụm 5.1, 5.2) và dựng lại Full HD 1080p..."
+    "[16:48:58] Đang tự sửa khung lỗi Vision QA tập 4 (vòng 1/3, cụm 5.1, 5.2) và dựng lại Full HD 1080p...",
+    "[16:49:04] Đang dựng lại tập 4 sau sửa Vision QA (vòng 1/3): 1/101 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -92,7 +92,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798537739.0,
+  "updated_ts": 1798537744.3,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52488592924:142",
