@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52454275856",
   "run_attempt": "1",
   "anime": "PSYREN",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 10,
   "completed_eps": 9,
   "verified_cached_eps": 9,
@@ -35,11 +35,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798521379.7,
-  "message": "Đã xuất 150 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
   "started_at": "12:11 29/12/2026",
-  "updated_at": "12:38 29/12/2026",
+  "updated_at": "12:39 29/12/2026",
   "logs": [
-    "[12:11:45] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
     "[12:11:53] Đang tải cuốn chiếu 1 tập (Tập 10) — đã có 9 tập từ mốc lưu...",
     "[12:12:33] Đã tải xong tập 10 (1309 MB) — nguồn sẵn sàng 10/10 tập.",
     "[12:12:35] Đã sẵn sàng nguồn 10/10 tập (đã xong 9 tập từ mốc lưu).",
@@ -78,7 +77,8 @@
     "[12:36:50] Đã xuất 88/150 cảnh Full HD 1080p của Tập 10.",
     "[12:37:31] Đã xuất 112/150 cảnh Full HD 1080p của Tập 10.",
     "[12:38:11] Đã xuất 125/150 cảnh Full HD 1080p của Tập 10.",
-    "[12:38:51] Đã xuất 150 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc."
+    "[12:38:51] Đã xuất 150 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[12:39:41] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10..."
   ],
   "error": "",
   "error_summary": "",
@@ -102,7 +102,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798522731.0,
+  "updated_ts": 1798522781.0,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52454275856:137",
@@ -223,5 +223,22 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 10,
+      "api_calls": 26,
+      "api_successes": 21,
+      "api_failures": 5,
+      "prompt_chars": 221878,
+      "image_count": 74,
+      "image_bytes": 19187545,
+      "response_chars": 54838,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 9,
+        "gemini:gemini-3.5-flash-lite#k3": 10,
+        "gemini:gemini-3.5-flash-lite#k2": 2
+      }
+    }
+  ]
 }
