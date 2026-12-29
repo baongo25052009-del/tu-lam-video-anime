@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "downloading",
   "run_id": "52434967933",
   "run_attempt": "1",
   "anime": "PSYREN",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 8,
-  "completed_eps": 7,
+  "step": 1,
+  "step_name": "Tìm & tải phim về",
+  "current_ep": 9,
+  "completed_eps": 8,
   "verified_cached_eps": 4,
-  "newly_built_eps": 3,
+  "newly_built_eps": 4,
   "total_eps": 10,
   "selected_start": 1,
   "selected_end": 10,
@@ -31,13 +31,12 @@
   "resumable": false,
   "percent": 74,
   "avg_ep_sec": 1226.5,
-  "eta_sec": 3829,
+  "eta_sec": 2603,
   "render_started_ts": 1798512289.4,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
+  "message": "Đang tải cuốn chiếu 2 tập (Tập 9–10) — đã có 4 tập từ mốc lưu...",
   "started_at": "09:42 29/12/2026",
-  "updated_at": "11:20 29/12/2026",
+  "updated_at": "11:22 29/12/2026",
   "logs": [
-    "[10:41:15] Đã khớp hình với lời 12/31 đoạn của Tập 7.",
     "[10:42:09] Đã khớp hình với lời 16/31 đoạn của Tập 7.",
     "[10:42:50] Đã khớp hình với lời 20/31 đoạn của Tập 7.",
     "[10:43:35] Đã khớp hình với lời 24/31 đoạn của Tập 7.",
@@ -76,7 +75,8 @@
     "[11:18:48] Đã xuất 91/124 cảnh Full HD 1080p của Tập 8.",
     "[11:19:31] Đã xuất 116/124 cảnh Full HD 1080p của Tập 8.",
     "[11:19:56] Đã xuất 124 cảnh Tập 8. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[11:20:40] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8..."
+    "[11:20:40] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
+    "[11:22:43] Đang tải cuốn chiếu 2 tập (Tập 9–10) — đã có 4 tập từ mốc lưu..."
   ],
   "error": "",
   "error_summary": "",
@@ -93,12 +93,13 @@
     4,
     5,
     6,
-    7
+    7,
+    8
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798518040.5,
+  "updated_ts": 1798518163.9,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52434967933:135",
@@ -113,7 +114,7 @@
     5
   ],
   "qa_summary": {
-    "checked_eps": 7,
+    "checked_eps": 8,
     "all_passed": true,
     "per_episode": [
       {
@@ -185,13 +186,23 @@
         "vision_state": "passed",
         "asr_status": "issues",
         "narration_passed": true
+      },
+      {
+        "ep": 8,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 7,
+    "asr_ran_eps": 8,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
