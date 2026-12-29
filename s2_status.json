@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "downloading",
   "run_id": "52563951211",
   "run_attempt": "1",
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 8,
-  "completed_eps": 7,
+  "step": 1,
+  "step_name": "Tìm & tải phim về",
+  "current_ep": 9,
+  "completed_eps": 8,
   "verified_cached_eps": 7,
-  "newly_built_eps": 0,
+  "newly_built_eps": 1,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -30,14 +30,13 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 65,
-  "avg_ep_sec": null,
-  "eta_sec": null,
+  "avg_ep_sec": 6435.1,
+  "eta_sec": 25891,
   "render_started_ts": 1798562028.1,
-  "message": "Đang dựng lại tập 8 sau sửa Vision QA (vòng 1/3): 130/130 cảnh.",
+  "message": "Đang tải cuốn chiếu 3 tập (Tập 9–11) — đã có 7 tập từ mốc lưu...",
   "started_at": "23:30 29/12/2026",
-  "updated_at": "01:19 30/12/2026",
+  "updated_at": "01:22 30/12/2026",
   "logs": [
-    "[23:37:58] Đang dò chuyển cảnh và chia hình cho 29 đoạn lời.",
     "[23:37:59] Đã khớp hình với lời 4/29 đoạn của Tập 8.",
     "[23:38:00] Đã khớp hình với lời 8/29 đoạn của Tập 8.",
     "[23:40:43] Gemini đang quá tải (503). Chờ 19 giây rồi thử lại một lần trên cùng model.",
@@ -76,7 +75,8 @@
     "[01:11:34] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
     "[01:14:43] Đang tự sửa khung lỗi Vision QA tập 8 (vòng 1/3, cụm 27.2, 28.1, 28.2) và dựng lại Full HD 1080p...",
     "[01:14:51] Đang dựng lại tập 8 sau sửa Vision QA (vòng 1/3): 1/130 cảnh.",
-    "[01:19:00] Đang dựng lại tập 8 sau sửa Vision QA (vòng 1/3): 130/130 cảnh."
+    "[01:19:00] Đang dựng lại tập 8 sau sửa Vision QA (vòng 1/3): 130/130 cảnh.",
+    "[01:22:48] Đang tải cuốn chiếu 3 tập (Tập 9–11) — đã có 7 tập từ mốc lưu..."
   ],
   "error": "",
   "error_summary": "",
@@ -93,12 +93,13 @@
     4,
     5,
     6,
-    7
+    7,
+    8
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798568340.6,
+  "updated_ts": 1798568568.6,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52563951211:151",
@@ -113,7 +114,7 @@
     8
   ],
   "qa_summary": {
-    "checked_eps": 7,
+    "checked_eps": 8,
     "all_passed": true,
     "per_episode": [
       {
@@ -185,13 +186,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 8,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 7,
+    "asr_ran_eps": 8,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
