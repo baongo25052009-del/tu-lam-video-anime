@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52479500861",
   "run_attempt": "1",
   "anime": "The Apothecary Diaries Season 3",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798532361.2,
-  "message": "Đã xuất 106 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
   "started_at": "15:14 29/12/2026",
   "updated_at": "15:34 29/12/2026",
   "logs": [
@@ -59,7 +59,8 @@
     "[15:32:04] Đã xuất 26/106 cảnh Full HD 1080p của Tập 1.",
     "[15:32:45] Đã xuất 56/106 cảnh Full HD 1080p của Tập 1.",
     "[15:33:26] Đã xuất 86/106 cảnh Full HD 1080p của Tập 1.",
-    "[15:34:00] Đã xuất 106 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc."
+    "[15:34:00] Đã xuất 106 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[15:34:35] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1..."
   ],
   "error": "",
   "error_summary": "",
@@ -73,7 +74,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798533241.0,
+  "updated_ts": 1798533275.6,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52479500861:141",
@@ -85,5 +86,21 @@
   "legacy_cache_prefix": "akame-c1-fc8924e64710-",
   "legacy_cache_prefix_all": "akame-c1-c90e7109cfea-",
   "restored_draft_eps": [],
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 1,
+      "api_calls": 19,
+      "api_successes": 17,
+      "api_failures": 2,
+      "prompt_chars": 265523,
+      "image_count": 66,
+      "image_bytes": 19867559,
+      "response_chars": 53451,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 16,
+        "gemini:gemini-3.5-flash-lite#k3": 1
+      }
+    }
+  ]
 }
