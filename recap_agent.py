@@ -2724,6 +2724,10 @@ def synth_voice(ep_num: int, sb: dict[str, Any], work_dir: Path, engine: str = "
     sb["voice_input"] = voice_input
     sb["audio_duration"] = cur_t
     pre_pace_beats = json.loads(json.dumps(sb["beats"], ensure_ascii=False))
+    try:
+        _save_storyboard(work_dir / "pre_pace_beats.json", {"version": 1, "beats": pre_pace_beats})
+    except Exception:
+        pass
     pace_sequence(sb)
     plan = _build_shot_plan(sb)  # Hard zero-repeat verification!
     ms_chk = audit_timeline_milestones(sb, plan)
@@ -3065,6 +3069,166 @@ def _subtract_intervals(base_spans: list[tuple[float, float]], bad_spans: list[t
     return [(round(a, 3), round(b, 3)) for a, b in segs if b - a >= min_len]
 
 
+def _is_clean_point(ts: float, bad_spans: list[tuple[float, float]], blackouts: list[tuple[float, float]], *, tol: float = 0.02) -> bool:
+    for lo, hi in bad_spans:
+        if lo - tol <= ts <= hi + tol:
+            return False
+    for lo, hi in blackouts:
+        if lo - tol <= ts <= hi + tol:
+            return False
+    return True
+
+
+def _extract_beat_markers(beat: dict[str, Any]) -> dict[str, Any]:
+    clips = beat.get("clips") or []
+    key_c = next((c for c in clips if isinstance(c, dict) and c.get("key_shot")), None)
+    rx_c = next((c for c in clips if isinstance(c, dict) and c.get("reaction_shot")), None)
+    cue_c = next((c for c in clips if isinstance(c, dict) and c.get("milestone") == "visual_cue"), None)
+    return {
+        "key_focus": float(key_c.get("focus", (float(key_c["start"]) + float(key_c["end"])) * 0.5)) if key_c else None,
+        "rx_focus": float(rx_c.get("focus", (float(rx_c["start"]) + float(rx_c["end"])) * 0.5)) if rx_c else None,
+        "cue_focus": float(cue_c.get("focus", (float(cue_c["start"]) + float(cue_c["end"])) * 0.5)) if cue_c else None,
+    }
+
+
+def _restore_beat_markers_clean(
+    clips: list[dict[str, Any]],
+    markers: dict[str, Any],
+    bad_spans: list[tuple[float, float]],
+    blackouts: list[tuple[float, float]],
+    pid_key: str,
+) -> tuple[bool, list[dict[str, Any]], dict[str, Any]]:
+    """Preserve key_shot, visual_cue, and reaction_shot on surviving clean clips.
+
+    If a reaction_shot or key_shot focus was inside a banned/black span, NEVER re-insert it:
+    select a verified clean replacement strictly outside bad_spans/blackouts (reaction MUST stay
+    at/after key_shot). Return (False, [], {}) when a required marker cannot be kept or safely replaced.
+    """
+    if not clips:
+        return False, [], {}
+    out = [{k: v for k, v in c.items() if k not in ("key_shot", "reaction_shot", "milestone")} for c in clips]
+    anchor_updates: dict[str, Any] = {}
+    orig_k = markers.get("key_focus")
+    orig_rx = markers.get("rx_focus")
+    orig_cue = markers.get("cue_focus")
+
+    # 1) Key shot placement
+    key_idx = max(range(len(out)), key=lambda i: float(out[i]["end"]) - float(out[i]["start"]))
+    if orig_k is not None:
+        if _is_clean_point(orig_k, bad_spans, blackouts):
+            hit_k = next((i for i, c in enumerate(out) if float(c["start"]) - 0.015 <= orig_k <= float(c["end"]) + 0.015), None)
+            if hit_k is not None:
+                key_idx = hit_k
+                out[key_idx]["focus"] = round(max(float(out[key_idx]["start"]), min(float(out[key_idx]["end"]), orig_k)), 3)
+            else:
+                new_kf = round((float(out[key_idx]["start"]) + float(out[key_idx]["end"])) * 0.5, 3)
+                if not _is_clean_point(new_kf, bad_spans, blackouts):
+                    return False, [], {}
+                out[key_idx]["focus"] = new_kf
+                anchor_updates["key_focus"] = new_kf
+                out[key_idx]["key_replaced_from"] = round(orig_k, 3)
+        else:
+            new_kf = round((float(out[key_idx]["start"]) + float(out[key_idx]["end"])) * 0.5, 3)
+            if not _is_clean_point(new_kf, bad_spans, blackouts):
+                return False, [], {}
+            out[key_idx]["focus"] = new_kf
+            anchor_updates["key_focus"] = new_kf
+            out[key_idx]["key_replaced_from"] = round(orig_k, 3)
+    out[key_idx]["key_shot"] = True
+    key_f = float(out[key_idx].get("focus", (float(out[key_idx]["start"]) + float(out[key_idx]["end"])) * 0.5))
+
+    # 2) Visual cue placement
+    if orig_cue is not None:
+        if _is_clean_point(orig_cue, bad_spans, blackouts):
+            hit_c = next((i for i, c in enumerate(out) if float(c["start"]) - 0.015 <= orig_cue <= float(c["end"]) + 0.015), None)
+            if hit_c is None:
+                return False, [], {}
+            out[hit_c]["milestone"] = "visual_cue"
+            out[hit_c]["focus"] = round(max(float(out[hit_c]["start"]), min(float(out[hit_c]["end"]), orig_cue)), 3)
+        else:
+            # Cannot fabricate a visual_cue joke evidence frame after banning the original cue!
+            return False, [], {}
+
+    # 3) Reaction shot placement (MUST stay clean and at/after key_shot!)
+    if orig_rx is not None:
+        placed_rx = False
+        if _is_clean_point(orig_rx, bad_spans, blackouts):
+            hit_r = next(
+                (i for i, c in enumerate(out)
+                 if i >= key_idx and float(c["start"]) - 0.015 <= orig_rx <= float(c["end"]) + 0.015
+                 and not c.get("key_shot")),
+                None,
+            )
+            if hit_r is not None:
+                out[hit_r]["reaction_shot"] = True
+                out[hit_r]["focus"] = round(max(float(out[hit_r]["start"]), min(float(out[hit_r]["end"]), orig_rx)), 3)
+                placed_rx = True
+            else:
+                # If orig_rx lies inside the same surviving clean clip as key_shot and after key_f, split cleanly!
+                kc = out[key_idx]
+                ka, kb = float(kc["start"]), float(kc["end"])
+                if ka - 0.015 <= orig_rx <= kb + 0.015 and orig_rx > key_f + 0.15 and kb - max(ka + 0.45, key_f + 0.15) >= 0.45:
+                    split_t = round(max(ka + 0.45, min(kb - 0.45, (key_f + orig_rx) * 0.5)), 3)
+                    k_part = {**kc, "end": split_t, "focus": round(max(ka, min(split_t, key_f)), 3), "key_shot": True}
+                    r_part = {k: v for k, v in kc.items() if k != "key_shot"}
+                    r_part.update({"start": split_t, "end": kb, "focus": round(max(split_t, min(kb, orig_rx)), 3), "reaction_shot": True})
+                    out[key_idx : key_idx + 1] = [k_part, r_part]
+                    placed_rx = True
+        if not placed_rx:
+            # Original reaction focus was banned/excised (or fell outside surviving spans):
+            # pick a verified clean same-event replacement strictly AFTER key_shot, NEVER re-inserting orig_rx!
+            later_clean = [
+                i for i in range(key_idx + 1, len(out))
+                if not out[i].get("key_shot")
+                and (float(out[i]["end"]) - float(out[i]["start"])) >= 0.45
+                and _is_clean_point((float(out[i]["start"]) + float(out[i]["end"])) * 0.5, bad_spans, blackouts)
+            ]
+            if later_clean:
+                ri = later_clean[0]
+                rf = round((float(out[ri]["start"]) + float(out[ri]["end"])) * 0.5, 3)
+                out[ri]["reaction_shot"] = True
+                out[ri]["focus"] = rf
+                out[ri]["reaction_replaced_from"] = round(orig_rx, 3)
+                out[ri]["reaction_reason"] = "vision_excised"
+                anchor_updates["reaction_focus"] = rf
+                anchor_updates["reaction_replaced_from"] = round(orig_rx, 3)
+                placed_rx = True
+            else:
+                # Split a long clean key clip into [key_part, rx_part] if both parts have safe clean duration >= 0.55s
+                kc = out[key_idx]
+                ka, kb = float(kc["start"]), float(kc["end"])
+                if kb - ka >= 1.20 and kb - max(ka + 0.55, key_f + 0.10) >= 0.55:
+                    split_t = round(max(ka + 0.55, min(kb - 0.55, max(key_f + 0.25, (ka + kb) * 0.55))), 3)
+                    rf = round((split_t + kb) * 0.5, 3)
+                    if _is_clean_point(rf, bad_spans, blackouts) and abs(rf - orig_rx) > 0.05:
+                        k_part = {**kc, "end": split_t, "focus": round(max(ka, min(split_t, key_f)), 3), "key_shot": True}
+                        r_part = {k: v for k, v in kc.items() if k != "key_shot"}
+                        r_part.update({
+                            "start": split_t, "end": kb, "focus": rf, "reaction_shot": True,
+                            "reaction_replaced_from": round(orig_rx, 3), "reaction_reason": "vision_excised",
+                        })
+                        out[key_idx : key_idx + 1] = [k_part, r_part]
+                        anchor_updates["reaction_focus"] = rf
+                        anchor_updates["reaction_replaced_from"] = round(orig_rx, 3)
+                        placed_rx = True
+        if not placed_rx:
+            print(f"[QA_VISION_REPAIR_REACTION_MISSING] cụm {pid_key}: không còn cảnh phản ứng sạch sau key_shot thay cho {orig_rx:.2f}s.", flush=True)
+            return False, [], {}
+    return True, out, anchor_updates
+
+
+def _update_anchor_fields(sb: dict[str, Any], pid_key: str, updates: dict[str, Any]) -> None:
+    if not updates:
+        return
+    anchors = sb.get("pre_pace_anchors")
+    if not isinstance(anchors, list):
+        return
+    for anc in anchors:
+        if isinstance(anc, dict) and str(anc.get("phrase_id") or "") == pid_key:
+            anc.update(updates)
+            return
+
+
 def repair_vision_rejected_beats(
     timed_sb: dict[str, Any],
     vision_issues: list[dict[str, Any]] | None,
@@ -3208,12 +3372,21 @@ def repair_vision_rejected_beats(
         except Exception:
             saved_sidecar_map = {}
 
+    ms_before = audit_timeline_milestones(timed_sb, verify_source_cuts=False)
+    ms_before_keys = {
+        (str(x.get("type") or ""), str(x.get("phrase_id") or ""))
+        for x in (ms_before.get("issues") or [])
+    }
+    modified_pids: set[str] = set()
+    anchor_updates_applied = False
+
     for bi, src_marks in sorted(offending_src_ts.items()):
         beat = beats[bi]
         clips = beat.get("clips") or []
         if not clips:
             continue
         pid_key = str(beat.get("phrase_id") or bi + 1)
+        orig_markers = _extract_beat_markers(beat)
         is_fb = bool(beat.get("flashback"))
         audio_dur = float(beat.get("audio_dur") or 0.0)
         min_needed = (audio_dur + 0.10) * 0.74 - 0.005
@@ -3260,32 +3433,29 @@ def repair_vision_rejected_beats(
             orig_focus = float(c.get("focus") or ((c0 + c1) / 2.0))
             if not kept:
                 continue
-            was_key = bool(c.get("key_shot"))
-            was_rx = bool(c.get("reaction_shot"))
-            best_focus_i = min(
-                range(len(kept)),
-                key=lambda k_i: (0 if kept[k_i][0] <= orig_focus <= kept[k_i][1] else 1,
-                                 abs((kept[k_i][0] + kept[k_i][1]) * 0.5 - orig_focus)),
-            )
-            for idx_k, (ka, kb) in enumerate(kept):
-                piece = {k: v for k, v in c.items() if k not in ("start", "end", "focus", "key_shot", "reaction_shot")}
+            for ka, kb in kept:
+                piece = {k: v for k, v in c.items() if k not in ("start", "end", "focus", "key_shot", "reaction_shot", "milestone")}
                 piece["start"] = ka
                 piece["end"] = kb
                 piece["focus"] = round(max(ka, min(kb, orig_focus if ka <= orig_focus <= kb else (ka + kb) / 2.0)), 3)
-                if was_key and idx_k == best_focus_i:
-                    piece["key_shot"] = True
-                elif was_rx and idx_k == best_focus_i:
-                    piece["reaction_shot"] = True
                 trimmed_clips.append(piece)
 
         if trimmed_clips and sum(float(x["end"]) - float(x["start"]) for x in trimmed_clips) >= min_needed:
-            beat["clips"] = trimmed_clips
-            if not exact_black_only:
-                dedup_bad = _merge_excised_spans(bad_spans)[:24]
-                beat["_excised_bad_spans"] = dedup_bad
-                saved_sidecar_map[pid_key] = dedup_bad
-            repaired_pids.append(pid_key)
-            continue
+            mk_ok, trimmed_marked, mk_updates = _restore_beat_markers_clean(
+                trimmed_clips, orig_markers, bad_spans, blackouts, pid_key,
+            )
+            if mk_ok:
+                beat["clips"] = trimmed_marked
+                if mk_updates:
+                    _update_anchor_fields(trial_sb, pid_key, mk_updates)
+                    anchor_updates_applied = True
+                if not exact_black_only:
+                    dedup_bad = _merge_excised_spans(bad_spans)[:24]
+                    beat["_excised_bad_spans"] = dedup_bad
+                    saved_sidecar_map[pid_key] = dedup_bad
+                repaired_pids.append(pid_key)
+                modified_pids.add(pid_key)
+                continue
 
         # Attempt B: Expand into unused, non-black, zero-overlap same-event margin strictly between neighbor beats
         prev_idx: int | None = None
@@ -3447,16 +3617,24 @@ def repair_vision_rejected_beats(
                                     if acc_nb >= nb_goal:
                                         break
                                 if nb_pick and acc_nb >= n_keep_min:
-                                    nb_pick[0]["key_shot"] = True
-                                    nb["clips"] = nb_pick
-                                    clean_pool = bi_pick
-                                    borrowed_prev_trim = None
-                                    borrowed_next_trim = None
-                                    shifted_ok = True
-                                    print(
-                                        f"[QA_VISION_REPAIR_SHIFT] cụm {pid_key}: dịch sang {bi_acc:.2f}s cảnh sáng kế tiếp và dời cụm {nb.get('phrase_id')} ({acc_nb:.2f}s, không chồng lấp).",
-                                        flush=True,
+                                    nb_pid = str(nb.get("phrase_id") or next_idx + 1)
+                                    nb_mk_ok, nb_marked, nb_mk_upd = _restore_beat_markers_clean(
+                                        nb_pick, _extract_beat_markers(nb), bad_spans, blackouts, nb_pid,
                                     )
+                                    if nb_mk_ok:
+                                        nb["clips"] = nb_marked
+                                        if nb_mk_upd:
+                                            _update_anchor_fields(trial_sb, nb_pid, nb_mk_upd)
+                                            anchor_updates_applied = True
+                                        modified_pids.add(nb_pid)
+                                        clean_pool = bi_pick
+                                        borrowed_prev_trim = None
+                                        borrowed_next_trim = None
+                                        shifted_ok = True
+                                        print(
+                                            f"[QA_VISION_REPAIR_SHIFT] cụm {pid_key}: dịch sang {bi_acc:.2f}s cảnh sáng kế tiếp và dời cụm {nb.get('phrase_id')} ({acc_nb:.2f}s, không chồng lấp).",
+                                            flush=True,
+                                        )
             if not shifted_ok and next_start > prev_end:
                 alt_pool = _subtract_intervals([(prev_end, next_start)], blackouts + bad_spans, min_len=0.45)
                 alt_blk: list[tuple[float, float]] = []
@@ -3488,19 +3666,27 @@ def repair_vision_rejected_beats(
             if acc >= goal_dur:
                 break
         picked_spans = [clean_pool[i] for i in sorted(picked_idx)]
-        longest_i = max(range(len(picked_spans)), key=lambda i: picked_spans[i][1] - picked_spans[i][0])
         repl_clips: list[dict[str, Any]] = []
-        for idx_p, (pa, pb) in enumerate(picked_spans):
+        for pa, pb in picked_spans:
             if len(picked_spans) == 1 and (pb - pa) > goal_dur + 2.0:
-                left_t = max(pa, min(mid_anchor - goal_dur * 0.5, pb - goal_dur))
+                # Preserve BOTH clean key_focus and clean reaction_focus whenever both fit in goal_dur!
+                clean_pts = [
+                    float(pt) for pt in (orig_markers.get("key_focus"), orig_markers.get("cue_focus"), orig_markers.get("rx_focus"))
+                    if pt is not None and _is_clean_point(float(pt), bad_spans, blackouts) and pa <= float(pt) <= pb
+                ]
+                pref_t = ((min(clean_pts) + max(clean_pts)) * 0.5) if clean_pts else mid_anchor
+                left_t = max(pa, min(pref_t - goal_dur * 0.5, pb - goal_dur))
                 pa, pb = round(left_t, 3), round(min(pb, left_t + goal_dur), 3)
-            piece = {"start": pa, "end": pb, "focus": round((pa + pb) / 2.0, 3)}
-            if idx_p == longest_i:
-                piece["key_shot"] = True
-            repl_clips.append(piece)
+            repl_clips.append({"start": pa, "end": pb, "focus": round((pa + pb) / 2.0, 3)})
         if repl_clips and sum(float(x["end"]) - float(x["start"]) for x in repl_clips) >= min_needed:
-            new_lo = min(float(x["start"]) for x in repl_clips)
-            new_hi = max(float(x["end"]) for x in repl_clips)
+            mk_ok, repl_marked, mk_updates = _restore_beat_markers_clean(
+                repl_clips, orig_markers, bad_spans, blackouts, pid_key,
+            )
+            if not mk_ok:
+                print(f"[QA_VISION_REPAIR_SKIP] cụm {pid_key}: từ chối thay thế vì làm mất mốc key/reaction/visual_cue.", flush=True)
+                continue
+            new_lo = min(float(x["start"]) for x in repl_marked)
+            new_hi = max(float(x["end"]) for x in repl_marked)
             if borrowed_prev_trim is not None and prev_idx is not None:
                 last_pc = beats[prev_idx]["clips"][-1]
                 if float(last_pc["end"]) > new_lo - 0.06:
@@ -3511,12 +3697,16 @@ def repair_vision_rejected_beats(
                 if float(first_nc["start"]) < new_hi + 0.06:
                     first_nc["start"] = round(new_hi + 0.06, 3)
                     first_nc["focus"] = round(max(float(first_nc["start"]), min(float(first_nc["end"]), float(first_nc.get("focus") or first_nc["start"]))), 3)
-            beat["clips"] = repl_clips
+            beat["clips"] = repl_marked
+            if mk_updates:
+                _update_anchor_fields(trial_sb, pid_key, mk_updates)
+                anchor_updates_applied = True
             if not exact_black_only:
                 dedup_bad = _merge_excised_spans(bad_spans)[:24]
                 beat["_excised_bad_spans"] = dedup_bad
                 saved_sidecar_map[pid_key] = dedup_bad
             repaired_pids.append(pid_key)
+            modified_pids.add(pid_key)
 
     if not repaired_pids:
         return []
@@ -3526,7 +3716,23 @@ def repair_vision_rejected_beats(
     except Exception as exc:
         print(f"[QA_VISION_REPAIR_ERR] không dựng lại được shot plan ({type(exc).__name__}: {exc}).", flush=True)
         return []
+    ms_after = audit_timeline_milestones(trial_sb, verify_source_cuts=False)
+    new_ms_regressions = [
+        x for x in (ms_after.get("issues") or [])
+        if (str(x.get("type") or ""), str(x.get("phrase_id") or "")) not in ms_before_keys
+        and (
+            str(x.get("phrase_id") or "") in modified_pids
+            or str(x.get("cue_phrase_id") or "") in modified_pids
+            or str(x.get("type") or "") in ("missing_reaction_shot", "missing_key_shot", "missing_milestone", "reaction_before_key", "action_seam_gap")
+        )
+    ]
+    if new_ms_regressions:
+        desc = "; ".join(str(x.get("detail") or x.get("type")) for x in new_ms_regressions[:3])
+        print(f"[QA_VISION_REPAIR_MILESTONE_BLOCK] chặn sửa Vision QA trước khi dựng lại vì phát sinh lỗi mốc: {desc}", flush=True)
+        return []
     timed_sb["beats"] = trial_sb["beats"]
+    if anchor_updates_applied and isinstance(trial_sb.get("pre_pace_anchors"), list):
+        timed_sb["pre_pace_anchors"] = trial_sb["pre_pace_anchors"]
     _save_storyboard(timed_sb_path, timed_sb)
     if not exact_black_only and saved_sidecar_map:
         try:
@@ -3707,14 +3913,86 @@ def _cue_reveal_time(shot: dict[str, Any], focus: float) -> float:
     return float(shot["timeline_start"]) + (clamped - float(shot["start"])) / spd
 
 
+_HARD_CUT_CACHE: dict[tuple[str, float, float, float], tuple[float, float] | None] = {}
+
+
+def load_phrase_reference_beats(work_dir: Path | None, timed_sb: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """Load true phrase_id-keyed pre-pace reference beats (NEVER raw beat-level storyboard.json IDs!)."""
+    if work_dir is not None:
+        ref_path = Path(work_dir) / "pre_pace_beats.json"
+        if ref_path.is_file():
+            try:
+                raw = json.loads(ref_path.read_text(encoding="utf-8"))
+                beats = raw.get("beats") if isinstance(raw, dict) else raw
+                if isinstance(beats, list) and beats and all(isinstance(b, dict) and b.get("phrase_id") for b in beats):
+                    return beats
+            except Exception:
+                pass
+    # Legacy fallback: only return phrase-level beats that carry real phrase_id values, never raw id=8.
+    return []
+
+
+def _detect_hard_cut_in_span(
+    source_video: Path,
+    lo: float,
+    hi: float,
+    *,
+    threshold: float = 0.28,
+) -> tuple[float, float] | None:
+    """Probe a short source span with FFmpeg to verify whether a REAL hard camera cut exists inside (lo+0.04, hi-0.04)."""
+    span = float(hi) - float(lo)
+    if span <= 0.12:
+        return None
+    src = Path(source_video)
+    if not src.is_file():
+        return None
+    cache_key = (str(src.resolve()), round(float(lo), 2), round(float(hi), 2), round(float(threshold), 2))
+    if cache_key in _HARD_CUT_CACHE:
+        return _HARD_CUT_CACHE[cache_key]
+    best: tuple[float, float] | None = None
+    try:
+        res = subprocess.run(
+            [
+                "ffmpeg", "-hide_banner", "-nostats", "-loglevel", "info",
+                "-ss", f"{max(0.0, float(lo)):.3f}", "-i", str(src), "-t", f"{span:.3f}",
+                "-an", "-sn",
+                "-vf", f"scale=160:-2,select='gt(scene,{threshold:.2f})',metadata=print:file=-",
+                "-fps_mode", "vfr", "-f", "null", "-",
+            ],
+            capture_output=True, text=True, timeout=20,
+        )
+        if res.returncode == 0 and res.stdout:
+            cur_pts: float | None = None
+            for line in res.stdout.splitlines():
+                m_pts = re.search(r"pts_time:([\d.]+)", line)
+                if m_pts:
+                    cur_pts = float(m_pts.group(1))
+                    continue
+                m_sc = re.search(r"lavfi\.scene_score=([\d.]+)", line)
+                if m_sc and cur_pts is not None:
+                    sc = float(m_sc.group(1))
+                    if 0.04 < cur_pts < span - 0.04 and sc >= threshold:
+                        abs_t = float(lo) + cur_pts
+                        if best is None or sc > best[1]:
+                            best = (round(abs_t, 3), round(sc, 3))
+    except Exception:
+        best = None
+    if len(_HARD_CUT_CACHE) > 256:
+        _HARD_CUT_CACHE.clear()
+    _HARD_CUT_CACHE[cache_key] = best
+    return best
+
+
 def audit_timeline_milestones(
     timed_sb: dict[str, Any],
     planned_shots: list[dict[str, Any]] | None = None,
+    *,
+    verify_source_cuts: bool = True,
 ) -> dict[str, Any]:
     """Verify key_shot, reaction_shot, visual_cue reveal timing, pre-pace anchors, seams, and natural speed."""
     beats = [b for b in ((timed_sb or {}).get("beats") or []) if isinstance(b, dict)]
     if not beats:
-        return {"passed": True, "issues": [], "shot_count": 0, "seam_gaps": []}
+        return {"passed": True, "issues": [], "shot_count": 0, "seam_gaps": [], "justified_cuts": []}
     if planned_shots is None:
         try:
             shots = _build_shot_plan(timed_sb)
@@ -3727,6 +4005,7 @@ def audit_timeline_milestones(
                 "issues": [{"type": "non_monotonic_cut", "phrase_id": bad_pid, "detail": str(exc)}],
                 "shot_count": 0,
                 "seam_gaps": [],
+                "justified_cuts": [],
             }
     else:
         shots = planned_shots
@@ -3742,6 +4021,7 @@ def audit_timeline_milestones(
 
     issues: list[dict[str, Any]] = []
     seam_gaps: list[dict[str, Any]] = []
+    justified_cuts: list[dict[str, Any]] = []
     cue_reveal_by_pid: dict[str, float] = {}
     cue_shot_by_pid: dict[str, dict[str, Any]] = {}
     default_src = str((timed_sb or {}).get("source_video") or "")
@@ -3979,14 +4259,35 @@ def audit_timeline_milestones(
                 orig_gap = abs(float(cb["clips"][0]["start"]) - float(pb["clips"][-1]["end"])) if (pb.get("clips") and cb.get("clips")) else 999.0
             actual_gap = float(sh["start"]) - float(prev["src_end"])
             if p_cont and c_cont and orig_gap <= 0.04 and actual_gap > 0.05:
-                gap_obj = {"from": p_pid, "to": c_pid, "gap_sec": round(actual_gap, 3)}
-                seam_gaps.append(gap_obj)
-                if has_anchors:
-                    issues.append({
-                        "type": "action_seam_gap",
-                        "phrase_id": c_pid,
-                        "detail": f"Pha hành động giữa cụm {p_pid} và {c_pid} bị nhảy mất {actual_gap:.2f}s (nguồn gốc liền mạch).",
+                gap_lo = float(prev["src_end"])
+                gap_hi = float(sh["start"])
+                marker_err_types = {"missing_key_shot", "missing_reaction_shot", "missing_milestone", "reaction_before_key"}
+                pair_has_marker_issue = any(
+                    str(x.get("phrase_id") or "") in (p_pid, c_pid) and str(x.get("type") or "") in marker_err_types
+                    for x in issues
+                )
+                cut_info = None
+                if verify_source_cuts and not pair_has_marker_issue and src and Path(src).is_file():
+                    cut_info = _detect_hard_cut_in_span(Path(src), gap_lo, gap_hi, threshold=0.28)
+                if cut_info is not None:
+                    justified_cuts.append({
+                        "from": p_pid,
+                        "to": c_pid,
+                        "gap_sec": round(actual_gap, 3),
+                        "cut_ts": cut_info[0],
+                        "scene_score": cut_info[1],
                     })
+                else:
+                    gap_obj = {"from": p_pid, "to": c_pid, "gap_sec": round(actual_gap, 3)}
+                    seam_gaps.append(gap_obj)
+                    if has_anchors:
+                        issues.append({
+                            "type": "action_seam_gap",
+                            "phrase_id": c_pid,
+                            "from_phrase_id": p_pid,
+                            "gap_sec": round(actual_gap, 3),
+                            "detail": f"Pha hành động giữa cụm {p_pid} và {c_pid} bị nhảy mất {actual_gap:.2f}s (nguồn gốc liền mạch).",
+                        })
         prev_by_src[src] = sh
 
     return {
@@ -3994,6 +4295,7 @@ def audit_timeline_milestones(
         "issues": issues,
         "shot_count": len(shots),
         "seam_gaps": seam_gaps,
+        "justified_cuts": justified_cuts,
     }
 
 
@@ -4040,32 +4342,109 @@ def repair_lost_milestones(
     }
     if not bad_pids and not cue_pids_to_hold:
         return []
-    ref_map = {str(b.get("phrase_id") or idx + 1): b for idx, b in enumerate(reference_beats or []) if isinstance(b, dict)}
+    if reference_beats is None and work_dir is not None:
+        reference_beats = load_phrase_reference_beats(work_dir, timed_sb)
+    ref_map = {
+        str(b.get("phrase_id")): b
+        for b in (reference_beats or [])
+        if isinstance(b, dict) and b.get("phrase_id")
+    }
+    blackouts = [
+        (float(x), float(y))
+        for x, y in (timed_sb.get("blackouts") or [])
+        if isinstance(x, (list, tuple)) and len(x) == 2 and float(y) > float(x)
+    ]
+    banned_by_pid: dict[str, list[tuple[float, float]]] = {}
+    if work_dir is not None:
+        ex_p = Path(work_dir) / "vision_excised.json"
+        if ex_p.is_file():
+            try:
+                raw_ex = json.loads(ex_p.read_text(encoding="utf-8"))
+                bp_ex = raw_ex.get("by_phrase") if isinstance(raw_ex, dict) else None
+                if isinstance(bp_ex, dict):
+                    for k_ex, v_ex in bp_ex.items():
+                        if isinstance(v_ex, list):
+                            banned_by_pid.setdefault(str(k_ex), []).extend(
+                                (float(p[0]), float(p[1]))
+                                for p in v_ex
+                                if isinstance(p, (list, tuple)) and len(p) == 2 and float(p[1]) > float(p[0])
+                            )
+            except Exception:
+                pass
     trial = json.loads(json.dumps(timed_sb, ensure_ascii=False))
     t_beats = trial["beats"]
+    for idx_b, tb in enumerate(t_beats):
+        tb_pid = str(tb.get("phrase_id") or idx_b + 1)
+        for pair in (tb.get("_excised_bad_spans") or []):
+            if isinstance(pair, (list, tuple)) and len(pair) == 2 and float(pair[1]) > float(pair[0]):
+                banned_by_pid.setdefault(tb_pid, []).append((float(pair[0]), float(pair[1])))
     repaired: list[str] = []
     voice_changed = False
 
-    # 1) Restore missing/out-of-order/stripped-label clips from reference_beats strictly inside neighbor bounds
-    for idx, b in enumerate(t_beats):
+    def _clip_overlaps_banned(cs: float, ce: float, pid_chk: str) -> bool:
+        for ba, bb in banned_by_pid.get(pid_chk, ()):
+            if cs < bb and ce > ba:
+                return True
+        for ba, bb in blackouts:
+            if cs < bb and ce > ba:
+                return True
+        return False
+
+    seam_restore_pids: set[str] = set()
+    for x in audit["issues"]:
+        if x.get("type") == "action_seam_gap":
+            if x.get("from_phrase_id"):
+                seam_restore_pids.add(str(x["from_phrase_id"]))
+            if x.get("phrase_id"):
+                seam_restore_pids.add(str(x["phrase_id"]))
+    restore_pids = bad_pids | seam_restore_pids
+
+    # 1) Restore missing/out-of-order/stripped-label/seam clips from phrase-keyed reference_beats
+    #    strictly inside outer neighbor bounds AND NEVER re-inserting banned Vision QA frames!
+    restore_indices = [
+        idx for idx, b in enumerate(t_beats)
+        if str(b.get("phrase_id") or idx + 1) in restore_pids
+        and str(b.get("phrase_id") or idx + 1) in ref_map
+    ]
+    restore_set = set(restore_indices)
+    for idx in restore_indices:
+        b = t_beats[idx]
         pid = str(b.get("phrase_id") or idx + 1)
-        if pid in bad_pids and pid in ref_map:
-            ref_clips = ref_map[pid].get("clips") or []
-            if ref_clips:
-                prev_end = max((float(c["end"]) for c in t_beats[idx - 1].get("clips") or []), default=0.0) if (idx > 0 and not b.get("flashback")) else 0.0
-                next_start = min((float(c["start"]) for c in t_beats[idx + 1].get("clips") or []), default=float("inf")) if (idx + 1 < len(t_beats) and not b.get("flashback")) else float("inf")
+        ref_clips = ref_map[pid].get("clips") or []
+        if not ref_clips:
+            continue
+        if not b.get("flashback") and idx > 0:
+            if (idx - 1) in restore_set:
+                p_ref = ref_map[str(t_beats[idx - 1].get("phrase_id") or idx)].get("clips") or t_beats[idx - 1].get("clips") or []
+                prev_end = max((float(c["end"]) for c in p_ref), default=0.0)
+            else:
+                prev_end = max((float(c["end"]) for c in t_beats[idx - 1].get("clips") or []), default=0.0)
+        else:
+            prev_end = 0.0
+        if not b.get("flashback") and idx + 1 < len(t_beats):
+            if (idx + 1) in restore_set:
+                n_ref = ref_map[str(t_beats[idx + 1].get("phrase_id") or idx + 2)].get("clips") or t_beats[idx + 1].get("clips") or []
+                next_start = min((float(c["start"]) for c in n_ref), default=float("inf"))
+            else:
+                next_start = min((float(c["start"]) for c in t_beats[idx + 1].get("clips") or []), default=float("inf"))
+        else:
+            next_start = float("inf")
+        restored = []
+        for rc in ref_clips:
+            if not isinstance(rc, dict) or "start" not in rc or "end" not in rc:
+                continue
+            cs, ce = float(rc["start"]), float(rc["end"])
+            if _clip_overlaps_banned(cs, ce, pid):
                 restored = []
-                for rc in ref_clips:
-                    if not isinstance(rc, dict) or "start" not in rc or "end" not in rc:
-                        continue
-                    cs, ce = float(rc["start"]), float(rc["end"])
-                    if not b.get("flashback") and (cs < prev_end - 0.005 or ce > next_start + 0.005):
-                        restored = []
-                        break
-                    restored.append(json.loads(json.dumps(rc)))
-                if restored:
-                    t_beats[idx]["clips"] = restored
-                    repaired.append(pid)
+                break
+            if not b.get("flashback") and (cs < prev_end - 0.005 or ce > next_start + 0.005):
+                restored = []
+                break
+            restored.append(json.loads(json.dumps(rc)))
+        if restored:
+            t_beats[idx]["clips"] = restored
+            if pid not in repaired:
+                repaired.append(pid)
 
     # 2) Locally delay punchline / expose visual_cue >= 0.85s after ACTUAL reveal moment when spare footage allows
     for idx, b in enumerate(t_beats):
@@ -4108,6 +4487,67 @@ def repair_lost_milestones(
             if pid not in repaired:
                 repaired.append(pid)
 
+    # 2b) Bridge recoverable single-motion action_seam_gap with bounded hold_extra (<=3.5s total, <=1.8s/beat)
+    #     and re-sync voice_master.wav so wind-up -> strike -> reaction stay unbroken. Huge unverified jumps still fail!
+    pid_idx_map = {str(b.get("phrase_id") or i + 1): i for i, b in enumerate(t_beats)}
+    for x in audit["issues"]:
+        if x.get("type") != "action_seam_gap":
+            continue
+        p_pid = str(x.get("from_phrase_id") or "")
+        c_pid = str(x.get("phrase_id") or "")
+        gap_s = float(x.get("gap_sec") or 0.0)
+        if not (p_pid in pid_idx_map and c_pid in pid_idx_map):
+            continue
+        p_i, c_i = pid_idx_map[p_pid], pid_idx_map[c_pid]
+        p_clips_cur = timed_sb["beats"][p_i].get("clips") or []
+        c_clips_cur = timed_sb["beats"][c_i].get("clips") or []
+        p_clips = t_beats[p_i].get("clips") or []
+        c_clips = t_beats[c_i].get("clips") or []
+        if not (p_clips and c_clips and p_clips_cur and c_clips_cur):
+            continue
+        dur_p = (
+            float(t_beats[p_i + 1]["audio_start"]) - float(t_beats[p_i]["audio_start"])
+            if p_i + 1 < len(t_beats) else float(t_beats[p_i].get("audio_dur") or 0.0)
+        )
+        dur_c = (
+            float(t_beats[c_i + 1]["audio_start"]) - float(t_beats[c_i]["audio_start"])
+            if c_i + 1 < len(t_beats) else max(0.0, float(trial.get("audio_duration") or 0.0) - float(t_beats[c_i]["audio_start"]))
+        )
+        p_mk = _extract_beat_markers(t_beats[p_i])
+        c_mk = _extract_beat_markers(t_beats[c_i])
+        f_p = p_mk.get("key_focus") or float(p_clips[-1].get("focus", (float(p_clips[-1]["start"]) + float(p_clips[-1]["end"])) * 0.5))
+        f_c = c_mk.get("key_focus") or float(c_clips[0].get("focus", (float(c_clips[0]["start"]) + float(c_clips[0]["end"])) * 0.5))
+        if f_c > f_p:
+            focus_shortfall = max(0.0, (f_c - f_p) - (dur_p + dur_c))
+            need_add = round(max(0.0, focus_shortfall + 0.12), 2)
+        else:
+            need_add = round(gap_s + 0.08, 2)
+        if not (0.05 < need_add <= 3.50):
+            continue
+        tot_now = float(trial.get("audio_duration") or t_beats[-1].get("audio_end") or 0.0)
+        if tot_now + need_add > 360.0:
+            continue
+        # Measure banned overlap against the actual missing trimmed gap [bridge_lo, bridge_hi]
+        bridge_lo = float(p_clips_cur[-1]["end"])
+        bridge_hi = float(c_clips_cur[0]["start"])
+        if bridge_hi <= bridge_lo or _clip_overlaps_banned(bridge_lo, bridge_hi, p_pid) or _clip_overlaps_banned(bridge_lo, bridge_hi, c_pid):
+            continue
+        # Also verify the trial clips themselves stay contiguous or span the gap without leaving an unbridged hole
+        if float(c_clips[0]["start"]) - float(p_clips[-1]["end"]) > gap_s + 0.05:
+            continue
+        add_p = round(min(1.80, need_add * 0.5), 2)
+        add_c = round(min(1.80, need_add - add_p), 2)
+        if add_p + add_c < need_add - 0.05:
+            continue
+        # Apply p_i then c_i (note c_i shifts after p_i!)
+        _shift_cue_beat_audio(t_beats, p_i, add_p, trial)
+        if add_c > 0.02:
+            _shift_cue_beat_audio(t_beats, c_i, add_c, trial)
+        voice_changed = True
+        for tag in (p_pid, c_pid):
+            if tag not in repaired:
+                repaired.append(tag)
+
     applied_any = False
     if repaired:
         try:
@@ -4120,6 +4560,8 @@ def repair_lost_milestones(
                 if trial.get("pre_pace_anchors"):
                     timed_sb["pre_pace_anchors"] = trial["pre_pace_anchors"]
                 applied_any = True
+            else:
+                voice_changed = False
         except Exception:
             applied_any = False
             voice_changed = False

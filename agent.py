@@ -34,6 +34,7 @@ from recap_agent import (
     build_youtube_metadata,
     cached_story,
     generate_episode_storyboard,
+    load_phrase_reference_beats,
     render_episode,
     repair_lost_milestones,
     review_narration,
@@ -2218,7 +2219,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
                         ep_mp4=ep_mp4,
                         actual_ep=actual_ep,
                         watermark=args.watermark,
-                        reference_beats=(sb_cached.get("beats") if isinstance(sb_cached, dict) else None),
+                        reference_beats=load_phrase_reference_beats(ep_work, t_sb),
                         render_fn=render_episode,
                     )
                     if ms_rerendered:

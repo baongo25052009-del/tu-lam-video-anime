@@ -5168,6 +5168,385 @@ class TestAuditFollowupDec28(unittest.TestCase):
             self.assertFalse(did_rr4)
 
 
+class TestProdFailuresDec29(unittest.TestCase):
+    def test_multiclip_contiguous_action_chain_preserves_seam_and_markers(self):
+        import recap_agent as ra
+        import scene_editor as se
+
+        # Multi-clip internally contiguous action chain (24.2 has 2 clips, 24.3 has 2 clips touching at 105.0s)
+        sb = {
+            "source_video": "synth.mkv",
+            "audio_duration": 6.0,
+            "scene_edit_version": 8,
+            "beats": [
+                {
+                    "phrase_id": "24.2", "edit_role": "action", "moment": "impact",
+                    "text": "Lao tới lấy đà rồi tung đòn.",
+                    "audio_start": 0.0, "audio_end": 3.0, "audio_dur": 3.0,
+                    "clips": [
+                        {"start": 100.0, "end": 102.5, "focus": 102.0, "key_shot": True},
+                        {"start": 102.5, "end": 105.0, "focus": 104.2, "reaction_shot": True},
+                    ],
+                },
+                {
+                    "phrase_id": "24.3", "edit_role": "action", "moment": "impact",
+                    "text": "Đòn va chạm đẩy đối thủ bật lùi.",
+                    "audio_start": 3.0, "audio_end": 6.0, "audio_dur": 3.0,
+                    "clips": [
+                        {"start": 105.0, "end": 107.5, "focus": 105.8, "key_shot": True},
+                        {"start": 107.5, "end": 110.0, "focus": 108.5},
+                    ],
+                },
+            ],
+        }
+        se.pace_sequence(sb)
+        shots = ra._build_shot_plan(sb)
+        s_242 = [x for x in shots if x["phrase_id"] == "24.2"]
+        s_243 = [x for x in shots if x["phrase_id"] == "24.3"]
+        self.assertAlmostEqual(s_243[0]["start"] - s_242[-1]["src_end"], 0.0, places=3)
+        audit = ra.audit_timeline_milestones(sb, shots, verify_source_cuts=False)
+        self.assertTrue(audit["passed"], audit)
+        self.assertEqual(audit["seam_gaps"], [])
+
+        # Multi-clip beat with non-contiguous internal cut must STILL protect & close touching boundary seam
+        sb_nc = {
+            "source_video": "synth.mkv",
+            "audio_duration": 6.0,
+            "scene_edit_version": 8,
+            "beats": [
+                {
+                    "phrase_id": "24.2", "edit_role": "action", "moment": "impact",
+                    "text": "Góc nhìn xa rồi áp sát liên tiếp.",
+                    "audio_start": 0.0, "audio_end": 3.0, "audio_dur": 3.0,
+                    "clips": [
+                        {"start": 80.0, "end": 82.0, "focus": 81.0, "key_shot": True},
+                        {"start": 102.0, "end": 105.0, "focus": 103.5},
+                    ],
+                },
+                {
+                    "phrase_id": "24.3", "edit_role": "action", "moment": "impact",
+                    "text": "Tiếp tục cùng cú vung tay liền mạch.",
+                    "audio_start": 3.0, "audio_end": 6.0, "audio_dur": 3.0,
+                    "clips": [
+                        {"start": 105.0, "end": 108.5, "focus": 106.0, "key_shot": True},
+                    ],
+                },
+            ],
+        }
+        se.pace_sequence(sb_nc)
+        shots_nc = ra._build_shot_plan(sb_nc)
+        s2 = [x for x in shots_nc if x["phrase_id"] == "24.2"]
+        s3 = [x for x in shots_nc if x["phrase_id"] == "24.3"]
+        self.assertAlmostEqual(s3[0]["start"] - s2[-1]["src_end"], 0.0, places=3)
+        audit_nc = ra.audit_timeline_milestones(sb_nc, shots_nc, verify_source_cuts=False)
+        self.assertTrue(audit_nc["passed"], audit_nc)
+
+    def test_action_seam_gap_distinguishes_hard_cut_vs_single_motion_and_bridges_bounded_hold(self):
+        import recap_agent as ra
+        import scene_editor as se
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            # 1) Video WITH a genuine hard cut (red -> blue at 6.0s)
+            vid_cut = td / "hardcut.mp4"
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error",
+                "-f", "lavfi", "-i", "color=c=red:s=160x90:r=24:d=6",
+                "-f", "lavfi", "-i", "color=c=blue:s=160x90:r=24:d=8",
+                "-filter_complex", "[0:v][1:v]concat=n=2:v=1:a=0[v]",
+                "-map", "[v]", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(vid_cut),
+            ], check=True, timeout=30)
+            sb_cut = {
+                "source_video": str(vid_cut),
+                "audio_duration": 5.0,
+                "scene_edit_version": 8,
+                "beats": [
+                    {
+                        "phrase_id": "24.2", "edit_role": "action", "moment": "impact",
+                        "text": "Góc lấy đà ban đầu.",
+                        "audio_start": 0.0, "audio_end": 2.5, "audio_dur": 2.5,
+                        "clips": [{"start": 0.0, "end": 6.0, "focus": 1.2, "key_shot": True}],
+                    },
+                    {
+                        "phrase_id": "24.3", "edit_role": "action", "moment": "impact",
+                        "text": "Chuyển góc sang hậu quả cú đánh.",
+                        "audio_start": 2.5, "audio_end": 5.0, "audio_dur": 2.5,
+                        "clips": [{"start": 6.0, "end": 14.0, "focus": 11.8, "key_shot": True}],
+                    },
+                ],
+            }
+            se.pace_sequence(sb_cut)
+            aud_cut = ra.audit_timeline_milestones(sb_cut, verify_source_cuts=True)
+            self.assertTrue(aud_cut["passed"], aud_cut)
+            self.assertEqual(aud_cut["seam_gaps"], [])
+            self.assertTrue(aud_cut["justified_cuts"])
+            self.assertAlmostEqual(aud_cut["justified_cuts"][0]["cut_ts"], 6.0, delta=0.15)
+            self.assertGreaterEqual(aud_cut["justified_cuts"][0]["scene_score"], 0.28)
+
+            # 2) Video WITHOUT any hard cut (continuous testsrc2!) with huge ~8.5s gap MUST still fail strictly!
+            vid_nocut = td / "nocut.mp4"
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error",
+                "-f", "lavfi", "-i", "testsrc2=size=160x90:rate=24:duration=15",
+                "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(vid_nocut),
+            ], check=True, timeout=30)
+            sb_huge = {
+                "source_video": str(vid_nocut),
+                "audio_duration": 5.0,
+                "scene_edit_version": 8,
+                "beats": [
+                    {
+                        "phrase_id": "24.2", "edit_role": "action", "moment": "impact",
+                        "text": "Đầu chuyển động liên tục.",
+                        "audio_start": 0.0, "audio_end": 2.5, "audio_dur": 2.5,
+                        "clips": [{"start": 0.0, "end": 6.5, "focus": 1.0, "key_shot": True}],
+                    },
+                    {
+                        "phrase_id": "24.3", "edit_role": "action", "moment": "impact",
+                        "text": "Cuối cùng một chuyển động.",
+                        "audio_start": 2.5, "audio_end": 5.0, "audio_dur": 2.5,
+                        "clips": [{"start": 6.5, "end": 14.0, "focus": 12.6, "key_shot": True}],
+                    },
+                ],
+            }
+            se.pace_sequence(sb_huge)
+            aud_huge = ra.audit_timeline_milestones(sb_huge, verify_source_cuts=True)
+            self.assertFalse(aud_huge["passed"], aud_huge)
+            self.assertEqual(aud_huge["justified_cuts"], [])
+            self.assertIn("action_seam_gap", {x["type"] for x in aud_huge["issues"]})
+            # Refuse to fake-pass or insert 8.5s dead silence
+            self.assertEqual(ra.repair_lost_milestones(sb_huge), [])
+            self.assertFalse(ra.audit_timeline_milestones(sb_huge, verify_source_cuts=True)["passed"])
+
+            # 3) Recoverable single-motion gap (~2.4s) -> bounded hold_extra + rebuilt voice_master.wav passes with synced tone onset!
+            wd_fix = td / "bridge"
+            (wd_fix / "tts").mkdir(parents=True)
+            w1 = _make_sine_wav(wd_fix / "tts" / "p1.wav", 440.0, 2.0)
+            w2 = _make_sine_wav(wd_fix / "tts" / "p2.wav", 1000.0, 2.0)
+            sb_rec = {
+                "source_video": str(vid_nocut),
+                "audio_duration": 4.16,
+                "scene_edit_version": 8,
+                "beats": [
+                    {
+                        "phrase_id": "24.2", "edit_role": "action", "moment": "impact",
+                        "text": "Lao lên vung kiếm.",
+                        "audio_file": str(w1), "audio_start": 0.0, "audio_end": 2.0, "audio_dur": 2.0,
+                        "clips": [{"start": 2.0, "end": 6.0, "focus": 2.6, "key_shot": True}],
+                    },
+                    {
+                        "phrase_id": "24.3", "edit_role": "action", "moment": "impact",
+                        "text": "Kiếm chạm mục tiêu.",
+                        "audio_file": str(w2), "audio_start": 2.08, "audio_end": 4.08, "audio_dur": 2.0,
+                        "clips": [{"start": 6.0, "end": 11.0, "focus": 8.6, "key_shot": True}],
+                    },
+                ],
+            }
+            ref_rec = json.loads(json.dumps(sb_rec["beats"]))
+            (wd_fix / "pre_pace_beats.json").write_text(json.dumps({"version": 1, "beats": ref_rec}), encoding="utf-8")
+            se.pace_sequence(sb_rec)
+            self.assertFalse(ra.audit_timeline_milestones(sb_rec, verify_source_cuts=True)["passed"])
+            fixed = ra.repair_lost_milestones(sb_rec, work_dir=wd_fix, base_gap=0.08, ep_num=3)
+            self.assertTrue({"24.2", "24.3"}.issubset(set(fixed)), fixed)
+            self.assertTrue(sb_rec.get("_voice_rebuilt"))
+            aud_after = ra.audit_timeline_milestones(sb_rec, verify_source_cuts=True)
+            self.assertTrue(aud_after["passed"], aud_after)
+            self.assertEqual(aud_after["seam_gaps"], [])
+            onset_1000, _ = _measure_tone_onset_and_presence(wd_fix / "voice_master.wav", 1000.0)
+            self.assertIsNotNone(onset_1000)
+            self.assertAlmostEqual(onset_1000, sb_rec["beats"][1]["audio_start"], delta=0.05)
+
+    def test_vision_repair_preserves_clean_reaction_and_replaces_banned_reaction_without_reinserting(self):
+        import recap_agent as ra
+        import scene_editor as se
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            src = td / "spirit_ep6_synth.mp4"
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error",
+                "-f", "lavfi", "-i", "testsrc2=size=160x90:rate=24:duration=20",
+                "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(src),
+            ], check=True, timeout=30)
+
+            # Case A: Defect hits early part (t=1.2s of video -> src ~1.2s), clean reaction at 6.5s MUST survive!
+            sb_a = {
+                "source_video": str(src),
+                "source_duration": 20.0,
+                "audio_duration": 6.0,
+                "scene_edit_version": 8,
+                "blackouts": [],
+                "beats": [
+                    {
+                        "phrase_id": "8.2", "edit_role": "action", "moment": "impact",
+                        "text": "Hai người va chạm ngay trước sân.",
+                        "audio_start": 0.0, "audio_end": 2.0, "audio_dur": 2.0,
+                        "clips": [{"start": 0.5, "end": 2.5, "focus": 1.5, "key_shot": True}],
+                    },
+                    {
+                        "phrase_id": "8.3", "edit_role": "reaction", "moment": "reveal",
+                        "text": "Cô sững người khi thấy dấu ấn.",
+                        "audio_start": 2.0, "audio_end": 6.0, "audio_dur": 4.0,
+                        "clips": [
+                            {"start": 2.6, "end": 5.5, "focus": 4.2, "key_shot": True},
+                            {"start": 5.5, "end": 8.2, "focus": 6.9, "reaction_shot": True},
+                        ],
+                    },
+                ],
+            }
+            se.pace_sequence(sb_a)
+            p_a = td / "sb_a.json"
+            p_a.write_text(json.dumps(sb_a), encoding="utf-8")
+            rep_a = ra.repair_vision_rejected_beats(
+                sb_a, [{"sec": 2.1, "reason": "mờ nhoè chuyển cảnh"}], src, p_a, allow_safety_excise=True,
+            )
+            self.assertIn("8.3", rep_a)
+            self.assertTrue(any(c.get("reaction_shot") for c in sb_a["beats"][1]["clips"]))
+            rx_a = next(c for c in sb_a["beats"][1]["clips"] if c.get("reaction_shot"))
+            self.assertAlmostEqual(rx_a["focus"], 6.9, delta=0.05)
+            self.assertTrue(ra.audit_timeline_milestones(sb_a, verify_source_cuts=False)["passed"])
+
+            # Case B: Vision QA rejects the reaction timestamp itself (~6.9s)! Must NOT re-insert 6.9s; pick clean replacement after key_shot!
+            sb_b = {
+                "source_video": str(src),
+                "source_duration": 20.0,
+                "audio_duration": 6.0,
+                "scene_edit_version": 8,
+                "blackouts": [],
+                "beats": [
+                    {
+                        "phrase_id": "8.2", "edit_role": "action", "moment": "impact",
+                        "text": "Tình huống trước cú phản ứng.",
+                        "audio_start": 0.0, "audio_end": 2.0, "audio_dur": 2.0,
+                        "clips": [{"start": 0.5, "end": 2.5, "focus": 1.5, "key_shot": True}],
+                    },
+                    {
+                        "phrase_id": "8.3", "edit_role": "reaction", "moment": "reveal",
+                        "text": "Khoảnh khắc phản ứng bị lỗi khung gốc.",
+                        "audio_start": 2.0, "audio_end": 6.0, "audio_dur": 4.0,
+                        "clips": [
+                            {"start": 2.6, "end": 5.2, "focus": 4.0, "key_shot": True},
+                            {"start": 5.2, "end": 8.0, "focus": 6.9, "reaction_shot": True},
+                        ],
+                    },
+                ],
+            }
+            se.pace_sequence(sb_b)
+            # Timeline sec for src 6.9 inside 8.3 (starts at 2.0, src 2.6..8.0) -> ~5.0s..5.5s
+            shots_b = ra._build_shot_plan(sb_b)
+            rx_sh_b = next(sh for sh in shots_b if sh["phrase_id"] == "8.3" and sh.get("reaction_shot"))
+            bad_tl = round(rx_sh_b["timeline_start"] + (6.9 - rx_sh_b["start"]) / max(0.2, rx_sh_b["speed"]), 2)
+            p_b = td / "sb_b.json"
+            p_b.write_text(json.dumps(sb_b), encoding="utf-8")
+            rep_b = ra.repair_vision_rejected_beats(
+                sb_b, [{"sec": bad_tl, "reason": "mờ nhoè khung phản ứng"}], src, p_b, allow_safety_excise=True,
+            )
+            self.assertIn("8.3", rep_b)
+            rx_new = next((c for c in sb_b["beats"][1]["clips"] if c.get("reaction_shot")), None)
+            self.assertIsNotNone(rx_new)
+            self.assertGreater(abs(rx_new["focus"] - 6.9), 0.5, f"banned 6.9s must not be re-inserted: {rx_new}")
+            self.assertEqual(rx_new.get("reaction_reason"), "vision_excised")
+            self.assertAlmostEqual(rx_new.get("reaction_replaced_from"), 6.9, delta=0.05)
+            # Verify the banned interval does not overlap ANY clip in 8.3
+            excised_saved = json.loads((td / "vision_excised.json").read_text(encoding="utf-8"))["by_phrase"]["8.3"]
+            for c in sb_b["beats"][1]["clips"]:
+                for ea, eb in excised_saved:
+                    self.assertFalse(c["start"] < eb and c["end"] > ea, (c, excised_saved))
+            self.assertTrue(ra.audit_timeline_milestones(sb_b, verify_source_cuts=False)["passed"])
+
+            # Case C: Unrepairable banned reaction (tight neighbor bounds leave no clean reaction span) -> abort immediately!
+            sb_c = {
+                "source_video": str(src),
+                "source_duration": 10.0,
+                "audio_duration": 4.2,
+                "scene_edit_version": 8,
+                "blackouts": [(7.5, 10.0)],
+                "beats": [
+                    {
+                        "phrase_id": "8.2", "edit_role": "action", "moment": "impact",
+                        "text": "Đòn sát bên.",
+                        "audio_start": 0.0, "audio_end": 2.0, "audio_dur": 2.0,
+                        "clips": [{"start": 0.2, "end": 4.9, "focus": 2.5, "key_shot": True}],
+                    },
+                    {
+                        "phrase_id": "8.3", "edit_role": "reaction", "moment": "reveal",
+                        "text": "Cảnh phản ứng duy nhất bị khóa.",
+                        "audio_start": 2.0, "audio_end": 4.2, "audio_dur": 2.2,
+                        "clips": [
+                            {"start": 5.0, "end": 6.1, "focus": 5.5, "key_shot": True},
+                            {"start": 6.1, "end": 7.4, "focus": 6.8, "reaction_shot": True},
+                        ],
+                    },
+                ],
+            }
+            se.pace_sequence(sb_c)
+            p_c = td / "sb_c.json"
+            p_c.write_text(json.dumps(sb_c), encoding="utf-8")
+            rep_c = ra.repair_vision_rejected_beats(
+                sb_c, [{"sec": 3.5, "reason": "credit logo"}], src, p_c, allow_safety_excise=True,
+            )
+            self.assertEqual(rep_c, [])
+
+    def test_phrase_reference_beats_resume_and_never_reinsert_vision_excised_frame(self):
+        import checkpoint_utils as ckpt
+        import recap_agent as ra
+        import scene_editor as se
+
+        self.assertIn("pre_pace_beats.json", ckpt._WORK_SYNC_FILES)
+        self.assertIn("pre_pace_beats.json", ckpt._DRAFT_SYNC_FILES)
+        agent_src = Path("agent.py").read_text(encoding="utf-8")
+        self.assertIn("reference_beats=load_phrase_reference_beats(ep_work, t_sb)", agent_src)
+        self.assertNotIn('reference_beats=(sb_cached.get("beats") if isinstance(sb_cached, dict) else None)', agent_src)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            proj = td / "proj"
+            ep_work = proj / "work" / "ep06"
+            ep_work.mkdir(parents=True)
+            draft_dir = td / "draft"
+
+            # Legacy draft missing pre_pace_beats.json must NOT fall back to raw beat-level storyboard.json (id=8 != 8.3)
+            (ep_work / "storyboard.json").write_text(json.dumps({"beats": [{"id": 8, "clips": [{"start": 360.0, "end": 370.0}]}]}), encoding="utf-8")
+            self.assertEqual(ra.load_phrase_reference_beats(ep_work, {}), [])
+
+            # Phrase-keyed pre_pace_beats.json syncs cleanly via sync_draft_to_ckpt and loads back on resume
+            ref_beats = [
+                {
+                    "phrase_id": "8.3", "edit_role": "reaction", "moment": "reveal",
+                    "text": "Phản ứng.",
+                    "audio_start": 0.0, "audio_end": 3.0, "audio_dur": 3.0,
+                    "clips": [
+                        {"start": 364.0, "end": 366.5, "focus": 365.2, "key_shot": True},
+                        {"start": 366.5, "end": 369.5, "focus": 368.06, "reaction_shot": True},
+                    ],
+                },
+            ]
+            (ep_work / "pre_pace_beats.json").write_text(json.dumps({"version": 1, "beats": ref_beats}), encoding="utf-8")
+            ok_sync = ckpt.sync_draft_to_ckpt(proj, draft_dir, 6, anime_name="TestShow")
+            self.assertTrue(ok_sync)
+            self.assertTrue((draft_dir / "work" / "ep06" / "pre_pace_beats.json").is_file())
+            loaded = ra.load_phrase_reference_beats(draft_dir / "work" / "ep06", {})
+            self.assertEqual([b["phrase_id"] for b in loaded], ["8.3"])
+
+            # repair_lost_milestones MUST NOT re-insert 368.06s when vision_excised.json bans [366.5, 369.5]!
+            timed_sb = {
+                "source_video": "synth.mkv",
+                "audio_duration": 3.0,
+                "scene_edit_version": 8,
+                "beats": json.loads(json.dumps(ref_beats)),
+            }
+            se.pace_sequence(timed_sb)
+            # Simulate stripped reaction_shot + banned 368.06s span
+            timed_sb["beats"][0]["clips"] = [{"start": 364.0, "end": 367.0, "focus": 365.2, "key_shot": True}]
+            (ep_work / "vision_excised.json").write_text(json.dumps({"by_phrase": {"8.3": [[366.5, 369.5]]}}), encoding="utf-8")
+            repaired = ra.repair_lost_milestones(timed_sb, work_dir=ep_work, ep_num=6)
+            self.assertEqual(repaired, [])
+            for c in timed_sb["beats"][0]["clips"]:
+                self.assertFalse(c["start"] <= 368.06 <= c["end"])
+            self.assertFalse(ra.audit_timeline_milestones(timed_sb, verify_source_cuts=False)["passed"])
+
+
+
 
 
 

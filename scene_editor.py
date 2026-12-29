@@ -227,11 +227,14 @@ def _pace_clips(row, duration, *, seam_start: bool = False, seam_end: bool = Fal
     max_cuts = max(base_cap, min(len(spans), 1 + neighbor_cnt + cue_cnt + (1 if has_reaction else 0))) if (is_action_phase or cue_cnt) else base_cap
 
     keep = list(range(len(spans)))
-    # Protect the marked payoff, visual_cue reveal, paired reaction, and direct contiguous action angles.
+    # Protect the marked payoff, visual_cue reveal, paired reaction, direct contiguous action angles, and active seam edges.
     total = sum(spans)
     for i in sorted(keep, key=lambda i: (not clips[i].get("support_only"), spans[i], -abs(i - peak))):
         if (i == peak or _is_visual_cue(i) or (important and clips[i].get("reaction_shot"))
-                or _is_action_neighbor(i) or total - spans[i] < duration):
+                or _is_action_neighbor(i)
+                or (seam_start and i == 0)
+                or (seam_end and i == len(clips) - 1)
+                or total - spans[i] < duration):
             continue
         projected = spans[i] * duration / total
         crowded = (
@@ -370,15 +373,35 @@ def pace_sequence(sb):
     orig_first = [b["clips"][0] if b.get("clips") else None for b in beats]
     orig_last = [b["clips"][-1] if b.get("clips") else None for b in beats]
 
-    # Solve contiguous multi-beat single-clip action chains as ONE unbroken window [W, W + sum(durs)]
-    # whenever a feasible placement keeps EVERY beat's focus strictly visible at speed=1.0x!
+    def _clips_contiguous(clips):
+        if not clips:
+            return False
+        src0 = clips[0].get("source", default_src)
+        for idx_c in range(1, len(clips)):
+            if clips[idx_c].get("source", default_src) != src0:
+                return False
+            if abs(float(clips[idx_c]["start"]) - float(clips[idx_c - 1]["end"])) > 0.04:
+                return False
+        return True
+
+    def _beat_markers(clips):
+        found = []
+        for ck in clips:
+            if ck.get("key_shot"):
+                found.append(("key_shot", float(ck.get("focus", (float(ck["start"]) + float(ck["end"])) * 0.5)), ck))
+            elif ck.get("reaction_shot"):
+                found.append(("reaction_shot", float(ck.get("focus", (float(ck["start"]) + float(ck["end"])) * 0.5)), ck))
+        return found
+
+    # Solve contiguous multi-beat action chains (single-clip OR internally contiguous multi-clip!)
+    # as ONE unbroken window [W, W + sum(durs)] whenever EVERY beat's focus stays visible at speed=1.0x!
     solved_indices: set[int] = set()
     i_scan = 0
     while i_scan < len(beats):
         b0 = beats[i_scan]
-        if (not _is_cont(b0) or len(b0.get("clips") or []) != 1
+        if (not _is_cont(b0) or not _clips_contiguous(b0.get("clips") or [])
                 or not (b0.get("phrase_id") and b0.get("edit_role"))
-                or b0["clips"][0].get("milestone") == "visual_cue"):
+                or any(c.get("milestone") == "visual_cue" for c in (b0.get("clips") or []))):
             i_scan += 1
             continue
         chain = [i_scan]
@@ -386,11 +409,11 @@ def pace_sequence(sb):
         while j_scan < len(beats):
             bj = beats[j_scan]
             bp = beats[j_scan - 1]
-            if (not _is_cont(bj) or len(bj.get("clips") or []) != 1
+            if (not _is_cont(bj) or not _clips_contiguous(bj.get("clips") or [])
                     or not (bj.get("phrase_id") and bj.get("edit_role"))
-                    or bj["clips"][0].get("milestone") == "visual_cue"):
+                    or any(c.get("milestone") == "visual_cue" for c in (bj.get("clips") or []))):
                 break
-            c_prev, c_cur = bp["clips"][0], bj["clips"][0]
+            c_prev, c_cur = bp["clips"][-1], bj["clips"][0]
             if c_prev.get("source", default_src) != c_cur.get("source", default_src):
                 break
             if abs(float(c_cur["start"]) - float(c_prev["end"])) > 0.04:
@@ -399,28 +422,58 @@ def pace_sequence(sb):
             j_scan += 1
         if len(chain) >= 2:
             c_lo = float(beats[chain[0]]["clips"][0]["start"])
-            c_hi = float(beats[chain[-1]]["clips"][0]["end"])
+            c_hi = float(beats[chain[-1]]["clips"][-1]["end"])
             total_t = sum(durs[k] for k in chain)
-            all_have_room = total_t <= (c_hi - c_lo) + 1e-6 and all(
-                durs[k] >= 0.50 and (float(beats[k]["clips"][0]["end"]) - float(beats[k]["clips"][0]["start"])) >= durs[k] - 1e-6
-                for k in chain
-            )
-            if all_have_room:
+            if total_t <= (c_hi - c_lo) + 1e-6 and all(durs[k] >= 0.50 for k in chain):
                 w_lo, w_hi = c_lo, c_hi - total_t
                 off = 0.0
                 for k in chain:
-                    ck = beats[k]["clips"][0]
-                    fk = float(ck.get("focus", (float(ck["start"]) + float(ck["end"])) * 0.5))
-                    w_lo = max(w_lo, fk - off - durs[k])
-                    w_hi = min(w_hi, fk - off)
+                    ck_list = beats[k]["clips"]
+                    markers_k = _beat_markers(ck_list)
+                    if markers_k:
+                        req_focuses = [fk for _, fk, _ in markers_k]
+                    else:
+                        first_c = ck_list[0]
+                        req_focuses = [float(first_c.get("focus", (float(first_c["start"]) + float(first_c["end"])) * 0.5))]
+                    for fk in req_focuses:
+                        w_lo = max(w_lo, fk - off - durs[k])
+                        w_hi = min(w_hi, fk - off)
                     off += durs[k]
                 if w_lo <= w_hi + 1e-6:
                     w_opt = (w_lo + w_hi) / 2.0
                     cur_src_t = w_opt
                     for k in chain:
-                        ck = beats[k]["clips"][0]
+                        ck_list = beats[k]["clips"]
                         nxt_src_t = cur_src_t + durs[k]
-                        beats[k]["clips"] = [{**ck, "start": round(cur_src_t, 4), "end": round(nxt_src_t, 4)}]
+                        markers_k = sorted(_beat_markers(ck_list), key=lambda x: x[1])
+                        if len(markers_k) >= 2:
+                            new_cs = []
+                            splits = [cur_src_t]
+                            for m_i in range(len(markers_k) - 1):
+                                f_a, f_b = markers_k[m_i][1], markers_k[m_i + 1][1]
+                                mid_ab = (f_a + f_b) / 2.0
+                                splits.append(max(splits[-1] + 0.05, min(nxt_src_t - 0.05, mid_ab)))
+                            splits.append(nxt_src_t)
+                            for m_i, (kind_m, fk_m, meta_m) in enumerate(markers_k):
+                                piece = {x: v for x, v in meta_m.items() if x not in ("key_shot", "reaction_shot", "start", "end", "focus")}
+                                piece["start"] = round(splits[m_i], 4)
+                                piece["end"] = round(splits[m_i + 1], 4)
+                                piece["focus"] = round(max(piece["start"], min(piece["end"], fk_m)), 4)
+                                piece[kind_m] = True
+                                new_cs.append(piece)
+                            beats[k]["clips"] = new_cs
+                        elif len(markers_k) == 1:
+                            kind_m, fk_m, meta_m = markers_k[0]
+                            piece = {x: v for x, v in meta_m.items() if x not in ("key_shot", "reaction_shot", "start", "end", "focus")}
+                            piece["start"] = round(cur_src_t, 4)
+                            piece["end"] = round(nxt_src_t, 4)
+                            piece["focus"] = round(max(piece["start"], min(piece["end"], fk_m)), 4)
+                            piece[kind_m] = True
+                            beats[k]["clips"] = [piece]
+                        else:
+                            ck = ck_list[0]
+                            fk = float(ck.get("focus", (float(ck["start"]) + float(ck["end"])) * 0.5))
+                            beats[k]["clips"] = [{**ck, "start": round(cur_src_t, 4), "end": round(nxt_src_t, 4), "focus": round(max(cur_src_t, min(nxt_src_t, fk)), 4)}]
                         solved_indices.add(k)
                         cur_src_t = nxt_src_t
         i_scan = j_scan
@@ -441,6 +494,43 @@ def pace_sequence(sb):
             and abs(float(orig_first[i + 1]["start"]) - float(orig_last[i]["end"])) <= 0.04
         )
         row["clips"] = _pace_clips(row, durs[i], seam_start=seam_s, seam_end=seam_e)
+
+    # Boundary seam closure pass for multi-clip beats with non-contiguous internal cuts:
+    # if the touching seam clips stayed within reach of their combined durations while keeping both focuses,
+    # slide them together to 0.000s gap without altering speed or dropping markers.
+    for i in range(1, len(beats)):
+        if (i - 1 in solved_indices) and (i in solved_indices):
+            continue
+        if not (_is_cont(beats[i - 1]) and _is_cont(beats[i])):
+            continue
+        if orig_last[i - 1] is None or orig_first[i] is None:
+            continue
+        if orig_last[i - 1].get("source", default_src) != orig_first[i].get("source", default_src):
+            continue
+        if abs(float(orig_first[i]["start"]) - float(orig_last[i - 1]["end"])) > 0.04:
+            continue
+        pc = beats[i - 1]["clips"][-1]
+        cc = beats[i]["clips"][0]
+        gap_now = float(cc["start"]) - float(pc["end"])
+        if gap_now <= 0.04:
+            continue
+        take_p = float(pc["end"]) - float(pc["start"])
+        take_c = float(cc["end"]) - float(cc["start"])
+        fp = float(pc.get("focus", (float(pc["start"]) + float(pc["end"])) * 0.5))
+        fc = float(cc.get("focus", (float(cc["start"]) + float(cc["end"])) * 0.5))
+        lo_bound = float(orig_last[i - 1]["start"])
+        if len(beats[i - 1]["clips"]) > 1:
+            lo_bound = max(lo_bound, float(beats[i - 1]["clips"][-2]["end"]))
+        hi_bound = float(orig_first[i]["end"])
+        if len(beats[i]["clips"]) > 1:
+            hi_bound = min(hi_bound, float(beats[i]["clips"][1]["start"]))
+        w_lo = max(lo_bound, fp - take_p, fc - take_p - take_c)
+        w_hi = min(hi_bound - take_p - take_c, fp, fc - take_p)
+        if take_p + take_c <= (hi_bound - lo_bound) + 1e-6 and w_lo <= w_hi + 1e-6:
+            ws = (w_lo + w_hi) / 2.0
+            seam_pt = ws + take_p
+            pc["start"], pc["end"] = round(ws, 4), round(seam_pt, 4)
+            cc["start"], cc["end"] = round(seam_pt, 4), round(seam_pt + take_c, 4)
     sb["pace_version"] = PACE_VERSION
 
 
