@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "52563951211",
   "run_attempt": "1",
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
@@ -36,11 +36,10 @@
   "avg_ep_sec": 6435.1,
   "eta_sec": 25891,
   "render_started_ts": 1798562028.1,
-  "message": "Đã khớp hình với lời 16/29 đoạn của Tập 9.",
+  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 9 — đã dựng 8/12 tập. Giờ sớm nhất có thể thử lại: 02:01:57 30/12/2026.",
   "started_at": "23:30 29/12/2026",
-  "updated_at": "01:52 30/12/2026",
+  "updated_at": "02:01 30/12/2026",
   "logs": [
-    "[00:53:03] Đã khớp hình với lời 16/29 đoạn của Tập 8.",
     "[00:54:22] Gemini đang quá tải (503). Chờ 77 giây rồi thử lại một lần trên cùng model.",
     "[00:56:02] Gemini đang quá tải (503). Chờ 67 giây rồi thử lại một lần trên cùng model.",
     "[00:58:59] Đã khớp hình với lời 20/29 đoạn của Tập 8.",
@@ -79,11 +78,12 @@
     "[01:41:17] Đã khớp hình với lời 8/29 đoạn của Tập 9.",
     "[01:43:50] Đã khớp hình với lời 12/29 đoạn của Tập 9.",
     "[01:51:40] Gemini đang quá tải (503). Chờ 19 giây rồi thử lại một lần trên cùng model.",
-    "[01:52:23] Đã khớp hình với lời 16/29 đoạn của Tập 9."
+    "[01:52:23] Đã khớp hình với lời 16/29 đoạn của Tập 9.",
+    "[02:01:16] Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 9 — đã dựng 8/12 tập. Giờ sớm nhất có thể thử lại: 02:01:57 30/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 02:01:57 30/12/2026",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (overloaded, thử lại sau 02:01:57 30/12/2026):\ngemini:gemini-3.6-flash#s2: HTTP 503 (UNAVAILABLE)\ngemini:gemini-3.6-flash#k1: HTTP 503 (UNAVAILABLE)\ngemini:gemini-3.6-flash#k2: HTTP 503 (UNAVAILABLE)\ngemini:gemini-3.6-flash#k1: HTTP 503 (UNAVAILABLE)",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -102,7 +102,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798570343.6,
+  "updated_ts": 1798570876.2,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52563951211:151",
@@ -233,5 +233,22 @@
         "gemini:gemini-4-hydrogen#k1": 2
       }
     }
+  ],
+  "pause_reason": "overloaded",
+  "llm_state": "overloaded",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {
+    "overloaded_503": 4
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 1798570917.4,
+  "retry_at_vn": "02:01:57 30/12/2026",
+  "earliest_retry_at_vn": "02:01:57 30/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    9,
+    10,
+    11,
+    12
   ]
 }
