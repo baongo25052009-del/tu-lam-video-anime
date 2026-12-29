@@ -35,11 +35,10 @@
   "avg_ep_sec": 1226.5,
   "eta_sec": 2603,
   "render_started_ts": 1798512289.4,
-  "message": "Đã xuất 100/123 cảnh Full HD 1080p của Tập 9.",
+  "message": "Đã xuất 123 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "09:42 29/12/2026",
   "updated_at": "11:44 29/12/2026",
   "logs": [
-    "[11:11:39] Đã khớp hình với lời 8/22 đoạn của Tập 8.",
     "[11:12:38] Đã khớp hình với lời 12/22 đoạn của Tập 8.",
     "[11:13:41] Đã khớp hình với lời 16/22 đoạn của Tập 8.",
     "[11:15:05] Đã khớp hình với lời 20/22 đoạn của Tập 8.",
@@ -78,7 +77,8 @@
     "[11:42:09] Đã xuất 35/123 cảnh Full HD 1080p của Tập 9.",
     "[11:42:51] Đã xuất 55/123 cảnh Full HD 1080p của Tập 9.",
     "[11:43:32] Đã xuất 73/123 cảnh Full HD 1080p của Tập 9.",
-    "[11:44:12] Đã xuất 100/123 cảnh Full HD 1080p của Tập 9."
+    "[11:44:12] Đã xuất 100/123 cảnh Full HD 1080p của Tập 9.",
+    "[11:44:51] Đã xuất 123 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -101,7 +101,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798519452.8,
+  "updated_ts": 1798519491.4,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52434967933:135",
