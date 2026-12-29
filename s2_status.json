@@ -31,7 +31,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798507638.3,
-  "message": "Đã đọc 60/69 cụm lời cho Tập 6.",
+  "message": "Đã đọc 69/69 cụm lời cho Tập 6.",
   "started_at": "08:24 29/12/2026",
   "updated_at": "08:31 29/12/2026",
   "logs": [
@@ -50,7 +50,8 @@
     "[08:29:01] Đã đọc 24/69 cụm lời cho Tập 6.",
     "[08:29:44] Đã đọc 36/69 cụm lời cho Tập 6.",
     "[08:30:27] Đã đọc 48/69 cụm lời cho Tập 6.",
-    "[08:31:01] Đã đọc 60/69 cụm lời cho Tập 6."
+    "[08:31:01] Đã đọc 60/69 cụm lời cho Tập 6.",
+    "[08:31:30] Đã đọc 69/69 cụm lời cho Tập 6."
   ],
   "error": "",
   "error_summary": "",
@@ -70,7 +71,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798507861.0,
+  "updated_ts": 1798507890.0,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52424732602:132",
