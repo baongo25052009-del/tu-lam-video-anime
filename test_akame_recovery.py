@@ -7111,3 +7111,38 @@ class TestStoryOpeningVoicePronunciationAndMetadataGuardDec29(unittest.TestCase)
         self.assertEqual(ctx3.exception.state, "unverified")
         self.assertEqual(r3.generate_json.call_count, 2)
 
+    def test_voice_problem_matches_vague_subject_and_rewrite_voice_word_bounds(self):
+        """Repro live run 52502525938 Ep 8: report 'cac nhan vat' in forbidden_exact & accept clean 22-85w rewrites."""
+        import recap_agent as ra
+
+        matches = ra._voice_problem_matches("Giữa đại sảnh lúc này, các nhân vật đứng lặng nhìn thanh kiếm phát sáng.")
+        self.assertTrue(any("cac nhan vat" in m.lower() for m in matches), matches)
+
+        # Beat 1: 78 words (flagged by 'các nhân vật') -> clean 28-word rewrite MUST be accepted (previously < 78*0.45=35!)
+        long_bad = " ".join(f"tu{i}" for i in range(74)) + " các nhân vật đứng dậy."
+        # Beat 2: 32 words (flagged by 'các nhân vật') -> clean 68-word rewrite MUST be accepted (previously > max(32*1.45+6, 60)=60!)
+        short_bad = " ".join(f"ngan{i}" for i in range(28)) + " các nhân vật tiến lên."
+        sb = {
+            "beats": [
+                {"id": 1, "text": long_bad, "clips": [{"start": 10.0, "end": 40.0}]},
+                {"id": 2, "text": short_bad, "clips": [{"start": 40.0, "end": 75.0}]},
+            ]
+        }
+        seen_prompts = []
+        clean_28 = " ".join(f"sachA{i}" for i in range(28)) + "."
+        clean_68 = " ".join(f"sachB{i}" for i in range(68)) + "."
+
+        def fake_rw(prompt, **kwargs):
+            seen_prompts.append(prompt)
+            return {"edits": [{"id": 1, "text": clean_28}, {"id": 2, "text": clean_68}]}, "mock"
+
+        mock_r = unittest.mock.Mock()
+        mock_r.generate_json.side_effect = fake_rw
+        ra._rewrite_voice(mock_r, sb, [], [])
+        self.assertEqual(len(seen_prompts), 1)
+        self.assertIn("cac nhan vat", seen_prompts[0])
+        self.assertEqual(sb["beats"][0]["text"], clean_28)
+        self.assertEqual(sb["beats"][1]["text"], clean_68)
+        self.assertEqual(ra._voice_flags(sb), {})
+
+

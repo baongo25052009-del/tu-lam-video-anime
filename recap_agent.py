@@ -557,11 +557,10 @@ def _voice_problem_matches(text: str) -> list[str]:
         s = m.group(0).strip()
         if s and s not in hits:
             hits.append(s)
-    for pat in (_RAW_ENGLISH_LEAK_RE, _VAGUE_SUBJECT_RE):
-        for m in pat.finditer(text or ""):
-            s = m.group(0).strip()
-            if s and s not in hits:
-                hits.append(s)
+    for m in _RAW_ENGLISH_LEAK_RE.finditer(text or ""):
+        s = m.group(0).strip()
+        if s and s not in hits:
+            hits.append(s)
     if _CLIMAX_CUE_RE.search(text or "") and _INAPPROPRIATE_JOKE_RE.search(text or ""):
         for m in _INAPPROPRIATE_JOKE_RE.finditer(text or ""):
             s = m.group(0).strip()
@@ -569,7 +568,7 @@ def _voice_problem_matches(text: str) -> list[str]:
                 hits.append(s)
     folded = unicodedata.normalize("NFD", (text or "").casefold().replace("đ", "d"))
     folded = "".join(c for c in folded if not unicodedata.combining(c))
-    for pat_f in (_BROKEN_COLLOCATION_RE, _STIFF_REPORTAGE_RE):
+    for pat_f in (_BROKEN_COLLOCATION_RE, _VAGUE_SUBJECT_RE, _STIFF_REPORTAGE_RE):
         for m in pat_f.finditer(folded):
             s = m.group(0).strip()
             if s and s not in hits:
@@ -751,8 +750,8 @@ def _rewrite_voice(
         orig_str = beats[i - 1].get("text") if isinstance(beats[i - 1].get("text"), str) else ""
         original = len(orig_str.split())
         w_cnt = len(text.split())
-        lo_w = max(8, original * 0.45) if original >= 8 else 10
-        hi_w = min(85, max(original * 1.45 + 6, 60)) if original >= 8 else 75
+        lo_w = max(8, min(22, int(original * 0.45))) if original >= 8 else 8
+        hi_w = 85
         prob = _voice_problem(text)
         if lo_w <= w_cnt <= hi_w and text[-1] in '.!?…"”' and text not in seen and not prob:
             beats[i - 1]["text"] = text
@@ -2420,10 +2419,16 @@ def generate_episode_storyboard(
             data["beats"] = non_empty
             print(f"[SB_TRIM_TAIL ep{ep_num:02d}] Bỏ {dropped_n} beat dư cuối tập thiếu hình nguồn (giữ {len(non_empty)} beat sạch).", flush=True)
     post_logic = _collect_local_logic_flags(data)
-    if (sb_repaired_in_loop or post_logic) and (_voice_flags(data) or post_logic) and all(b.get("clips") for b in data["beats"]):
+    rem_vf = _voice_flags(data)
+    if (rem_vf or post_logic) and all(b.get("clips") for b in data["beats"]):
+        rem_matches: list[str] = []
+        for idx_f in sorted(rem_vf)[:5]:
+            if 1 <= idx_f <= len(data["beats"]):
+                rem_matches.extend(_voice_problem_matches(str(data["beats"][idx_f - 1].get("text") or ""))[:2])
+        match_note = f" (xóa sạch các cụm: {rem_matches[:6]})" if rem_matches else ""
         _rewrite_voice(
             router, data, subs, img_sample,
-            prev_feedback="vẫn còn từ/cụm trong forbidden_exact hoặc lỗi mở đầu/nhân quả/lặp sự việc sau vòng mở rộng kịch bản",
+            prev_feedback=f"vẫn còn từ/cụm trong forbidden_exact{match_note} hoặc lỗi mở đầu/nhân quả/lặp sự việc",
             extra_flags=post_logic,
             is_opening_ep=is_opening_ep,
         )
