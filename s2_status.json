@@ -1,12 +1,12 @@
 {
   "status": "running",
-  "phase": "verifying_cache",
+  "phase": "rendering",
   "run_id": "52424732602",
   "run_attempt": "1",
   "anime": "Spirit Circle",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
-  "current_ep": 5,
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
+  "current_ep": 6,
   "completed_eps": 5,
   "verified_cached_eps": 5,
   "newly_built_eps": 0,
@@ -27,13 +27,13 @@
   "series_total_eps": 18,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 69,
+  "percent": 72,
   "avg_ep_sec": null,
   "eta_sec": null,
-  "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 5 (5/7)...",
+  "render_started_ts": 1798507638.3,
+  "message": "Đang đọc giọng Ngọc Huyền cho Tập 6 (6/7)...",
   "started_at": "08:24 29/12/2026",
-  "updated_at": "08:26 29/12/2026",
+  "updated_at": "08:27 29/12/2026",
   "logs": [
     "[08:24:58] Đã giữ chỗ Spirit Circle (tập 1–7) — chế độ chỉ đăng riêng tư.",
     "[08:25:01] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -44,7 +44,8 @@
     "[08:25:54] Đang xác minh nhanh mốc lưu Tập 2 (2/7)...",
     "[08:26:16] Đang xác minh nhanh mốc lưu Tập 3 (3/7)...",
     "[08:26:38] Đang xác minh nhanh mốc lưu Tập 4 (4/7)...",
-    "[08:26:54] Đang xác minh nhanh mốc lưu Tập 5 (5/7)..."
+    "[08:26:54] Đang xác minh nhanh mốc lưu Tập 5 (5/7)...",
+    "[08:27:18] Đang đọc giọng Ngọc Huyền cho Tập 6 (6/7)..."
   ],
   "error": "",
   "error_summary": "",
@@ -64,7 +65,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798507614.7,
+  "updated_ts": 1798507638.3,
   "series_key": "anilist:219548",
   "anilist_id": 219548,
   "lease_id": "s2:52424732602:132",
@@ -79,7 +80,7 @@
     6
   ],
   "qa_summary": {
-    "checked_eps": 4,
+    "checked_eps": 5,
     "all_passed": true,
     "per_episode": [
       {
@@ -121,18 +122,29 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 5,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 4,
+    "asr_ran_eps": 5,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "draft_local_ready": true
 }
