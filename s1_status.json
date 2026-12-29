@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52479500861",
   "run_attempt": "1",
   "anime": "The Apothecary Diaries Season 3",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 6,
   "completed_eps": 5,
   "verified_cached_eps": 0,
@@ -31,11 +31,10 @@
   "avg_ep_sec": 1164.5,
   "eta_sec": 8302,
   "render_started_ts": 1798532361.2,
-  "message": "Đã xuất 120 cảnh Tập 6. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6...",
   "started_at": "15:14 29/12/2026",
   "updated_at": "17:15 29/12/2026",
   "logs": [
-    "[16:45:52] Đang đọc giọng Ngọc Huyền cho Tập 5 (5/12)...",
     "[16:46:45] Đã đọc 12/56 cụm lời cho Tập 5.",
     "[16:47:44] Đã đọc 24/56 cụm lời cho Tập 5.",
     "[16:48:36] Đã đọc 36/56 cụm lời cho Tập 5.",
@@ -74,7 +73,8 @@
     "[17:13:24] Đã xuất 36/120 cảnh Full HD 1080p của Tập 6.",
     "[17:14:08] Đã xuất 70/120 cảnh Full HD 1080p của Tập 6.",
     "[17:14:52] Đã xuất 102/120 cảnh Full HD 1080p của Tập 6.",
-    "[17:15:25] Đã xuất 120 cảnh Tập 6. Đang ghép tiếng và đối chiếu hình gốc."
+    "[17:15:25] Đã xuất 120 cảnh Tập 6. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[17:15:58] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 6..."
   ],
   "error": "",
   "error_summary": "",
@@ -94,7 +94,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798539325.0,
+  "updated_ts": 1798539358.8,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52479500861:141",
@@ -179,6 +179,21 @@
         "gemini:gemini-3.5-flash-lite#k2": 21,
         "gemini:gemini-3.5-flash-lite#k1": 12,
         "gemini:gemini-3.5-flash-lite#k3": 5
+      }
+    },
+    {
+      "ep": 6,
+      "api_calls": 10,
+      "api_successes": 8,
+      "api_failures": 2,
+      "prompt_chars": 136595,
+      "image_count": 37,
+      "image_bytes": 11529083,
+      "response_chars": 39835,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 6,
+        "gemini:gemini-3.5-flash-lite#k2": 1,
+        "gemini:gemini-3.5-flash-lite#k3": 1
       }
     }
   ],
