@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "52434967933",
   "run_attempt": "1",
   "anime": "PSYREN",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 7,
-  "completed_eps": 6,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 8,
+  "completed_eps": 7,
   "verified_cached_eps": 4,
-  "newly_built_eps": 2,
+  "newly_built_eps": 3,
   "total_eps": 10,
   "selected_start": 1,
   "selected_end": 10,
@@ -29,15 +29,14 @@
   "series_total_eps": 10,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 67,
+  "percent": 69,
   "avg_ep_sec": 1226.5,
-  "eta_sec": 5056,
+  "eta_sec": 3829,
   "render_started_ts": 1798512289.4,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7...",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 8 (8/10)...",
   "started_at": "09:42 29/12/2026",
-  "updated_at": "10:51 29/12/2026",
+  "updated_at": "11:00 29/12/2026",
   "logs": [
-    "[10:20:08] Đã khớp hình với lời 20/22 đoạn của Tập 6.",
     "[10:20:40] Đã khớp hình với lời 22/22 đoạn của Tập 6.",
     "[10:20:50] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 6 (6/10)...",
     "[10:20:55] Đã xuất 1/128 cảnh Full HD 1080p của Tập 6.",
@@ -76,7 +75,8 @@
     "[10:49:13] Đã xuất 123/160 cảnh Full HD 1080p của Tập 7.",
     "[10:49:54] Đã xuất 148/160 cảnh Full HD 1080p của Tập 7.",
     "[10:50:15] Đã xuất 160 cảnh Tập 7. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[10:51:02] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7..."
+    "[10:51:02] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 7...",
+    "[11:00:44] Đang đọc lời thoại & chụp khung hình Tập 8 (8/10)..."
   ],
   "error": "",
   "error_summary": "",
@@ -92,12 +92,13 @@
     3,
     4,
     5,
-    6
+    6,
+    7
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798516262.9,
+  "updated_ts": 1798516844.1,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52434967933:135",
@@ -112,7 +113,7 @@
     5
   ],
   "qa_summary": {
-    "checked_eps": 6,
+    "checked_eps": 7,
     "all_passed": true,
     "per_episode": [
       {
@@ -174,13 +175,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 7,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "issues",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "issues",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 6,
+    "asr_ran_eps": 7,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
