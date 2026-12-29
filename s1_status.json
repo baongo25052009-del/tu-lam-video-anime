@@ -4,12 +4,12 @@
   "run_id": "52454275856",
   "run_attempt": "1",
   "anime": "PSYREN",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
+  "step": 7,
+  "step_name": "Ghép đầy đủ & đăng YouTube",
   "current_ep": 10,
-  "completed_eps": 9,
+  "completed_eps": 10,
   "verified_cached_eps": 9,
-  "newly_built_eps": 0,
+  "newly_built_eps": 1,
   "total_eps": 10,
   "selected_start": 1,
   "selected_end": 10,
@@ -31,15 +31,14 @@
   "series_total_eps": 10,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 88,
-  "avg_ep_sec": null,
-  "eta_sec": null,
+  "percent": 91,
+  "avg_ep_sec": 1413.8,
+  "eta_sec": 120,
   "render_started_ts": 1798521379.7,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
+  "message": "Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
   "started_at": "12:11 29/12/2026",
-  "updated_at": "12:39 29/12/2026",
+  "updated_at": "12:49 29/12/2026",
   "logs": [
-    "[12:11:53] Đang tải cuốn chiếu 1 tập (Tập 10) — đã có 9 tập từ mốc lưu...",
     "[12:12:33] Đã tải xong tập 10 (1309 MB) — nguồn sẵn sàng 10/10 tập.",
     "[12:12:35] Đã sẵn sàng nguồn 10/10 tập (đã xong 9 tập từ mốc lưu).",
     "[12:12:37] Đang xác minh nhanh mốc lưu Tập 1 (1/10)...",
@@ -78,7 +77,8 @@
     "[12:37:31] Đã xuất 112/150 cảnh Full HD 1080p của Tập 10.",
     "[12:38:11] Đã xuất 125/150 cảnh Full HD 1080p của Tập 10.",
     "[12:38:51] Đã xuất 150 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[12:39:41] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10..."
+    "[12:39:41] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 10...",
+    "[12:49:43] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)..."
   ],
   "error": "",
   "error_summary": "",
@@ -97,12 +97,13 @@
     6,
     7,
     8,
-    9
+    9,
+    10
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798522781.0,
+  "updated_ts": 1798523383.6,
   "series_key": "anilist:204011",
   "anilist_id": 204011,
   "lease_id": "s1:52454275856:137",
@@ -117,7 +118,7 @@
     10
   ],
   "qa_summary": {
-    "checked_eps": 9,
+    "checked_eps": 10,
     "all_passed": true,
     "per_episode": [
       {
@@ -209,13 +210,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 10,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "issues",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "issues",
+        "narration_passed": true
       }
     ],
     "audio_state": "issues",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 9,
+    "asr_ran_eps": 10,
     "asr_status": "issues",
     "narration_passed": true,
     "last_error": ""
