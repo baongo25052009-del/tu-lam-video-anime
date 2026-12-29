@@ -33,11 +33,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798562028.1,
-  "message": "Đang tự sửa khung lỗi Vision QA tập 8 (vòng 1/3, cụm 27.2, 28.1, 28.2) và dựng lại Full HD 1080p...",
+  "message": "Đang dựng lại tập 8 sau sửa Vision QA (vòng 1/3): 1/130 cảnh.",
   "started_at": "23:30 29/12/2026",
   "updated_at": "01:14 30/12/2026",
   "logs": [
-    "[23:37:09] Đã đọc 60/72 cụm lời cho Tập 8.",
     "[23:37:46] Đã đọc 72/72 cụm lời cho Tập 8.",
     "[23:37:58] Đang dò chuyển cảnh và chia hình cho 29 đoạn lời.",
     "[23:37:59] Đã khớp hình với lời 4/29 đoạn của Tập 8.",
@@ -76,7 +75,8 @@
     "[01:10:39] Đã xuất 129/134 cảnh Full HD 1080p của Tập 8.",
     "[01:10:47] Đã xuất 134 cảnh Tập 8. Đang ghép tiếng và đối chiếu hình gốc.",
     "[01:11:34] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 8...",
-    "[01:14:43] Đang tự sửa khung lỗi Vision QA tập 8 (vòng 1/3, cụm 27.2, 28.1, 28.2) và dựng lại Full HD 1080p..."
+    "[01:14:43] Đang tự sửa khung lỗi Vision QA tập 8 (vòng 1/3, cụm 27.2, 28.1, 28.2) và dựng lại Full HD 1080p...",
+    "[01:14:51] Đang dựng lại tập 8 sau sửa Vision QA (vòng 1/3): 1/130 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -98,7 +98,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798568083.0,
+  "updated_ts": 1798568091.4,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52563951211:151",
