@@ -33,11 +33,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798562028.1,
-  "message": "Gemini đang quá tải (503). Chờ 67 giây rồi thử lại một lần trên cùng model.",
+  "message": "Đã khớp hình với lời 20/29 đoạn của Tập 8.",
   "started_at": "23:30 29/12/2026",
-  "updated_at": "00:56 30/12/2026",
+  "updated_at": "00:58 30/12/2026",
   "logs": [
-    "[23:30:26] Đang tải cuốn chiếu 1 tập (Tập 8) — đã có 7 tập từ mốc lưu...",
     "[23:30:58] Đã tải xong tập 8 (260 MB) — nguồn sẵn sàng 8/12 tập.",
     "[23:30:59] Đã sẵn sàng nguồn 8/12 tập (đã xong 7 tập từ mốc lưu).",
     "[23:31:02] Đang xác minh nhanh mốc lưu Tập 1 (1/12)...",
@@ -76,7 +75,8 @@
     "[00:49:55] Gemini đang quá tải (503). Chờ 155 giây rồi thử lại một lần trên cùng model.",
     "[00:53:03] Đã khớp hình với lời 16/29 đoạn của Tập 8.",
     "[00:54:22] Gemini đang quá tải (503). Chờ 77 giây rồi thử lại một lần trên cùng model.",
-    "[00:56:02] Gemini đang quá tải (503). Chờ 67 giây rồi thử lại một lần trên cùng model."
+    "[00:56:02] Gemini đang quá tải (503). Chờ 67 giây rồi thử lại một lần trên cùng model.",
+    "[00:58:59] Đã khớp hình với lời 20/29 đoạn của Tập 8."
   ],
   "error": "",
   "error_summary": "",
@@ -98,7 +98,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798566962.0,
+  "updated_ts": 1798567139.7,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52563951211:151",
