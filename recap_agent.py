@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -2826,7 +2827,13 @@ def build_qa_grids(video_mp4: Path, qa_dir: Path, ep_num: int) -> list[Path]:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def ai_vision_qa(router: FreeLLMRouter, grids: list[Path], ep_num: int) -> dict[str, Any]:
+def ai_vision_qa(
+    router: FreeLLMRouter,
+    grids: list[Path],
+    ep_num: int,
+    *,
+    pending_reaction_checks: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """Ask free Vision LLM to inspect rendered frames. NEVER claims passed=True when skipped or errored."""
     st = router.status()
     if not st.get("configured"):
@@ -2842,8 +2849,30 @@ def ai_vision_qa(router: FreeLLMRouter, grids: list[Path], ep_num: int) -> dict[
         "Không ghi các ô đạt vào issues. Nếu không lỗi, passed=true và issues=[]. "
         'Trả JSON {"passed":false,"issues":[{"ts":"MM:SS","reason":"...","kind":"defect"}]}'
     )
+    rx_checks_req = [
+        c for c in (pending_reaction_checks or [])
+        if isinstance(c, dict) and c.get("pid") and c.get("ts")
+    ]
+    qa_images = list(grids)
+    if rx_checks_req:
+        lines = []
+        for idx_rx, c in enumerate(rx_checks_req[:4], 1):
+            fp_rx = Path(str(c["frame_path"])) if c.get("frame_path") else None
+            if fp_rx is not None and fp_rx.is_file():
+                qa_images.append(fp_rx)
+                img_note = f"ảnh phụ #{len(qa_images) - len(grids)} đính kèm"
+            else:
+                img_note = "khung trên lưới"
+            lines.append(
+                f"{c['pid']} lúc {c['ts']} ({img_note}, cần biểu cảm phản ứng khớp: \"{str(c.get('text') or '')[:90]}\")"
+            )
+        prompt += (
+            f"\nKIỂM THÊM KHUNG PHẢN ỨNG THAY THẾ: {'; '.join(lines)}. "
+            'Nếu khung ở mốc đó KHÔNG thể hiện đúng phản ứng/biểu cảm hoặc không đủ bằng chứng thì ghi ok=false. '
+            'Thêm trường "reaction_checks":[{"pid":"...","ok":true,"note":"..."}] vào JSON.'
+        )
     try:
-        res, prov = router.generate_json(prompt, images=grids, high_iq=False)
+        res, prov = router.generate_json(prompt, images=qa_images, high_iq=False)
         if not isinstance(res, dict):
             return {"passed": False, "status": "error", "error": "Vision QA trả định dạng không hợp lệ", "issues": []}
         if type(res.get("passed")) is not bool or not isinstance(res.get("issues"), list):
@@ -2875,7 +2904,7 @@ def ai_vision_qa(router: FreeLLMRouter, grids: list[Path], ep_num: int) -> dict[
             )
             review, _ = router.generate_json(
                 prompt + extra_warn + "Xác minh lại độc lập từng ô. Thêm trường checked bằng số ô thực sự đã xem.",
-                images=grids, high_iq=True,
+                images=qa_images, high_iq=True,
             )
             if (isinstance(review, dict) and review.get("checked") == 32
                     and type(review.get("passed")) is bool and isinstance(review.get("issues"), list)):
@@ -2884,6 +2913,8 @@ def ai_vision_qa(router: FreeLLMRouter, grids: list[Path], ep_num: int) -> dict[
         res["passed"] = passed_flag
         res["status"] = "passed" if passed_flag else "failed"
         res["provider"] = prov
+        if rx_checks_req and not isinstance(res.get("reaction_checks"), list):
+            res["reaction_checks"] = []
         print(f"[VISION_QA ep{ep_num:02d}] via {prov}: status={res['status']} issues={len(res.get('issues') or [])}", flush=True)
         return res
     except LLMUnavailableError:
@@ -3190,8 +3221,11 @@ def _restore_beat_markers_clean(
                 out[ri]["focus"] = rf
                 out[ri]["reaction_replaced_from"] = round(orig_rx, 3)
                 out[ri]["reaction_reason"] = "vision_excised"
+                out[ri]["reaction_verified"] = False
+                out[ri]["reaction_needs_vision_verify"] = True
                 anchor_updates["reaction_focus"] = rf
                 anchor_updates["reaction_replaced_from"] = round(orig_rx, 3)
+                anchor_updates["reaction_verified"] = False
                 placed_rx = True
             else:
                 # Split a long clean key clip into [key_part, rx_part] if both parts have safe clean duration >= 0.55s
@@ -3206,10 +3240,12 @@ def _restore_beat_markers_clean(
                         r_part.update({
                             "start": split_t, "end": kb, "focus": rf, "reaction_shot": True,
                             "reaction_replaced_from": round(orig_rx, 3), "reaction_reason": "vision_excised",
+                            "reaction_verified": False, "reaction_needs_vision_verify": True,
                         })
                         out[key_idx : key_idx + 1] = [k_part, r_part]
                         anchor_updates["reaction_focus"] = rf
                         anchor_updates["reaction_replaced_from"] = round(orig_rx, 3)
+                        anchor_updates["reaction_verified"] = False
                         placed_rx = True
         if not placed_rx:
             print(f"[QA_VISION_REPAIR_REACTION_MISSING] cụm {pid_key}: không còn cảnh phản ứng sạch sau key_shot thay cho {orig_rx:.2f}s.", flush=True)
@@ -3372,7 +3408,7 @@ def repair_vision_rejected_beats(
         except Exception:
             saved_sidecar_map = {}
 
-    ms_before = audit_timeline_milestones(timed_sb, verify_source_cuts=False)
+    ms_before = audit_timeline_milestones(timed_sb, verify_source_cuts=False, require_verified_reaction=False)
     ms_before_keys = {
         (str(x.get("type") or ""), str(x.get("phrase_id") or ""))
         for x in (ms_before.get("issues") or [])
@@ -3716,7 +3752,7 @@ def repair_vision_rejected_beats(
     except Exception as exc:
         print(f"[QA_VISION_REPAIR_ERR] không dựng lại được shot plan ({type(exc).__name__}: {exc}).", flush=True)
         return []
-    ms_after = audit_timeline_milestones(trial_sb, verify_source_cuts=False)
+    ms_after = audit_timeline_milestones(trial_sb, verify_source_cuts=False, require_verified_reaction=False)
     new_ms_regressions = [
         x for x in (ms_after.get("issues") or [])
         if (str(x.get("type") or ""), str(x.get("phrase_id") or "")) not in ms_before_keys
@@ -3913,23 +3949,180 @@ def _cue_reveal_time(shot: dict[str, Any], focus: float) -> float:
     return float(shot["timeline_start"]) + (clamped - float(shot["start"])) / spd
 
 
-_HARD_CUT_CACHE: dict[tuple[str, float, float, float], tuple[float, float] | None] = {}
+_HARD_CUT_CACHE: dict[tuple[Any, ...], tuple[float, float] | None] = {}
+
+
+def _is_valid_phrase_ref_beat(b: Any, allowed_pids: set[str] | None = None) -> bool:
+    if not isinstance(b, dict):
+        return False
+    pid = str(b.get("phrase_id") or "").strip()
+    if not pid or "." not in pid:
+        return False
+    if allowed_pids is not None and pid not in allowed_pids:
+        return False
+    clips = b.get("clips")
+    if not isinstance(clips, list) or not clips:
+        return False
+    for c in clips:
+        if not isinstance(c, dict):
+            return False
+        try:
+            a, e = float(c["start"]), float(c["end"])
+        except (KeyError, TypeError, ValueError):
+            return False
+        if not (math.isfinite(a) and math.isfinite(e) and a >= 0.0 and e > a):
+            return False
+    return True
 
 
 def load_phrase_reference_beats(work_dir: Path | None, timed_sb: dict[str, Any] | None = None) -> list[dict[str, Any]]:
-    """Load true phrase_id-keyed pre-pace reference beats (NEVER raw beat-level storyboard.json IDs!)."""
-    if work_dir is not None:
-        ref_path = Path(work_dir) / "pre_pace_beats.json"
-        if ref_path.is_file():
-            try:
-                raw = json.loads(ref_path.read_text(encoding="utf-8"))
-                beats = raw.get("beats") if isinstance(raw, dict) else raw
-                if isinstance(beats, list) and beats and all(isinstance(b, dict) and b.get("phrase_id") for b in beats):
-                    return beats
-            except Exception:
-                pass
-    # Legacy fallback: only return phrase-level beats that carry real phrase_id values, never raw id=8.
-    return []
+    """Load true phrase_id-keyed pre-pace reference beats (NEVER raw beat-level storyboard.json IDs!).
+
+    Priority:
+      1) pre_pace_beats.json (canonical snapshot taken right before pace_sequence)
+      2) Legacy phrase-level recovery from scene_evidence/*/edit_*.json or scene_progress.json ('chosen')
+    Returns [] honestly if no valid phrase-level evidence exists.
+    """
+    if work_dir is None:
+        return []
+    wd = Path(work_dir)
+    ref_path = wd / "pre_pace_beats.json"
+    if ref_path.is_file():
+        try:
+            raw = json.loads(ref_path.read_text(encoding="utf-8"))
+            beats = raw.get("beats") if isinstance(raw, dict) else raw
+            if isinstance(beats, list) and beats and all(isinstance(b, dict) and b.get("phrase_id") for b in beats):
+                return beats
+        except Exception:
+            pass
+
+    allowed_pids: set[str] | None = None
+    if isinstance(timed_sb, dict) and isinstance(timed_sb.get("beats"), list) and timed_sb["beats"]:
+        p_set = {str(b.get("phrase_id") or "").strip() for b in timed_sb["beats"] if isinstance(b, dict) and b.get("phrase_id")}
+        if p_set:
+            allowed_pids = p_set
+
+    by_pid: dict[str, dict[str, Any]] = {}
+    # Legacy fallback A: scene_evidence/*/edit_*.json (newest first)
+    ev_dir = wd / "scene_evidence"
+    if ev_dir.is_dir():
+        try:
+            edit_files = sorted(ev_dir.glob("*/edit_*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+            for ef in edit_files[:40]:
+                try:
+                    raw_ef = json.loads(ef.read_text(encoding="utf-8"))
+                except Exception:
+                    continue
+                if not isinstance(raw_ef, list):
+                    continue
+                for row in raw_ef:
+                    if _is_valid_phrase_ref_beat(row, allowed_pids):
+                        pid = str(row["phrase_id"]).strip()
+                        by_pid.setdefault(pid, row)
+        except Exception:
+            pass
+
+    # Legacy fallback B: scene_progress.json 'chosen' phrase entries
+    sp_path = wd / "scene_progress.json"
+    if sp_path.is_file():
+        try:
+            raw_sp = json.loads(sp_path.read_text(encoding="utf-8"))
+            sp_rows = raw_sp.get("rows") if isinstance(raw_sp, dict) else None
+            if isinstance(sp_rows, dict):
+                for item in sp_rows.values():
+                    if isinstance(item, dict) and item.get("kind") == "chosen" and isinstance(item.get("chosen"), list):
+                        for row in item["chosen"]:
+                            if _is_valid_phrase_ref_beat(row, allowed_pids):
+                                pid = str(row["phrase_id"]).strip()
+                                by_pid.setdefault(pid, row)
+        except Exception:
+            pass
+
+    if not by_pid:
+        return []
+    if isinstance(timed_sb, dict) and isinstance(timed_sb.get("beats"), list):
+        ordered = [by_pid[str(b.get("phrase_id") or "").strip()] for b in timed_sb["beats"] if str(b.get("phrase_id") or "").strip() in by_pid]
+        if ordered:
+            return ordered
+    return list(by_pid.values())
+
+
+def _file_cache_fingerprint(src: Path) -> tuple[Any, ...]:
+    """Identify a file by path, inode, size, mtime_ns, and head/tail content digest (safe across same-path overwrites)."""
+    resolved = src.resolve()
+    st = resolved.stat()
+    h = hashlib.blake2b(digest_size=16)
+    with resolved.open("rb") as fh:
+        h.update(fh.read(4096))
+        if st.st_size > 4096:
+            fh.seek(max(0, st.st_size - 4096))
+            h.update(fh.read(4096))
+    return (str(resolved), st.st_ino, st.st_size, st.st_mtime_ns, h.hexdigest())
+
+
+def _rgb_mad(a: bytes, b: bytes) -> float:
+    return sum(abs(x - y) for x, y in zip(a, b)) / len(a)
+
+
+def _rgb_avg(frames: list[bytes]) -> bytes:
+    n = len(frames)
+    fsz = len(frames[0])
+    return bytes(sum(f[j] for f in frames) // n for j in range(fsz))
+
+
+def _verify_persistent_cut(src: Path, cut_t: float) -> bool:
+    """Verify a scene-score spike at cut_t is a REAL persistent scene change, NOT a 1-3 frame flash or brief glow."""
+    fps = 15
+    w0 = max(0.0, float(cut_t) - 0.60)
+    wdur = 1.20
+    try:
+        rv = subprocess.run(
+            [
+                "ffmpeg", "-v", "error", "-threads", "1",
+                "-ss", f"{w0:.3f}", "-i", str(src), "-t", f"{wdur:.3f}",
+                "-an", "-sn", "-vf", f"fps={fps},scale=32:18",
+                "-f", "rawvideo", "-pix_fmt", "rgb24", "-",
+            ],
+            capture_output=True, timeout=8,
+        )
+    except Exception:
+        return False
+    if rv.returncode != 0 or not rv.stdout:
+        return False
+    fsz = 32 * 18 * 3
+    pre: list[bytes] = []
+    post: list[bytes] = []
+    for i in range(len(rv.stdout) // fsz):
+        buf = rv.stdout[i * fsz : (i + 1) * fsz]
+        t = w0 + i / fps
+        luma = sum(0.299 * buf[j] + 0.587 * buf[j + 1] + 0.114 * buf[j + 2] for j in range(0, fsz, 3)) / (32 * 18)
+        # Skip pure white / pure black flash frames so 1-3 frame impact flashes never mimic a new shot
+        if luma >= 235.0 or luma <= 20.0:
+            continue
+        if t <= cut_t - 0.14:
+            pre.append(buf)
+        elif t >= cut_t + 0.18:
+            post.append(buf)
+    # Never accept a cut when pre/post evidence is missing (e.g. truncated/EOF/obscured by long flash)
+    if len(pre) < 3 or len(post) < 3:
+        return False
+    pre_rep = _rgb_avg(pre)
+    post_rep = _rgb_avg(post)
+    pre_spread = max((_rgb_mad(f, pre_rep) for f in pre), default=0.0)
+    post_spread = max((_rgb_mad(f, post_rep) for f in post), default=0.0)
+    base_motion = max(pre_spread, post_spread, 1.0)
+    jump = _rgb_mad(pre_rep, post_rep)
+    if jump < max(36.0, 2.8 * base_motion):
+        return False
+    if _rgb_mad(pre[-1], post[0]) < max(32.0, 2.2 * base_motion):
+        return False
+    # Every frame across >=0.2s..0.55s after any flash must stay cleanly in the NEW scene (never flash-and-return!)
+    for f in post:
+        d_pre = _rgb_mad(f, pre_rep)
+        d_post = _rgb_mad(f, post_rep)
+        if d_pre < max(32.0, 2.2 * base_motion) or d_post > 0.65 * d_pre:
+            return False
+    return True
 
 
 def _detect_hard_cut_in_span(
@@ -3939,27 +4132,35 @@ def _detect_hard_cut_in_span(
     *,
     threshold: float = 0.28,
 ) -> tuple[float, float] | None:
-    """Probe a short source span with FFmpeg to verify whether a REAL hard camera cut exists inside (lo+0.04, hi-0.04)."""
+    """Probe a bounded source span (<=15s) to verify a REAL persistent camera cut exists inside (lo+0.04, hi-0.04).
+
+    Never trusts a single scene_score spike: clusters spikes and verifies persistent RGB change across
+    >=3 clean frames before and >=3 clean frames after (ignoring 1-3 frame white/black flashes and brief glows).
+    """
     span = float(hi) - float(lo)
-    if span <= 0.12:
+    if span <= 0.12 or span > 15.0:
         return None
     src = Path(source_video)
     if not src.is_file():
         return None
-    cache_key = (str(src.resolve()), round(float(lo), 2), round(float(hi), 2), round(float(threshold), 2))
+    try:
+        fp = _file_cache_fingerprint(src)
+    except OSError:
+        return None
+    cache_key = (fp, round(float(lo), 2), round(float(hi), 2), round(float(threshold), 2))
     if cache_key in _HARD_CUT_CACHE:
         return _HARD_CUT_CACHE[cache_key]
-    best: tuple[float, float] | None = None
+    raw_hits: list[tuple[float, float]] = []
     try:
         res = subprocess.run(
             [
-                "ffmpeg", "-hide_banner", "-nostats", "-loglevel", "info",
+                "ffmpeg", "-hide_banner", "-nostats", "-loglevel", "info", "-threads", "1",
                 "-ss", f"{max(0.0, float(lo)):.3f}", "-i", str(src), "-t", f"{span:.3f}",
                 "-an", "-sn",
-                "-vf", f"scale=160:-2,select='gt(scene,{threshold:.2f})',metadata=print:file=-",
+                "-vf", f"scale=128:-2,select='gt(scene,{threshold:.2f})',metadata=print:file=-",
                 "-fps_mode", "vfr", "-f", "null", "-",
             ],
-            capture_output=True, text=True, timeout=20,
+            capture_output=True, text=True, timeout=15,
         )
         if res.returncode == 0 and res.stdout:
             cur_pts: float | None = None
@@ -3972,11 +4173,25 @@ def _detect_hard_cut_in_span(
                 if m_sc and cur_pts is not None:
                     sc = float(m_sc.group(1))
                     if 0.04 < cur_pts < span - 0.04 and sc >= threshold:
-                        abs_t = float(lo) + cur_pts
-                        if best is None or sc > best[1]:
-                            best = (round(abs_t, 3), round(sc, 3))
+                        raw_hits.append((float(lo) + cur_pts, sc))
     except Exception:
-        best = None
+        raw_hits = []
+
+    # Cluster adjacent spikes (e.g., 2-frame white flash emits enter + exit spikes <= 0.18s apart)
+    clusters: list[tuple[float, float]] = []
+    for abs_t, sc in sorted(raw_hits):
+        if clusters and abs_t - clusters[-1][0] <= 0.18:
+            if sc > clusters[-1][1]:
+                clusters[-1] = (clusters[-1][0], sc)
+        else:
+            clusters.append((abs_t, sc))
+
+    best: tuple[float, float] | None = None
+    # Strictly cap per-seam CPU: verify at most 6 highest-score distinct clusters
+    for abs_t, sc in sorted(clusters, key=lambda x: (-x[1], x[0]))[:6]:
+        if _verify_persistent_cut(src, abs_t):
+            best = (round(abs_t, 3), round(sc, 3))
+            break
     if len(_HARD_CUT_CACHE) > 256:
         _HARD_CUT_CACHE.clear()
     _HARD_CUT_CACHE[cache_key] = best
@@ -3988,6 +4203,7 @@ def audit_timeline_milestones(
     planned_shots: list[dict[str, Any]] | None = None,
     *,
     verify_source_cuts: bool = True,
+    require_verified_reaction: bool = True,
 ) -> dict[str, Any]:
     """Verify key_shot, reaction_shot, visual_cue reveal timing, pre-pace anchors, seams, and natural speed."""
     beats = [b for b in ((timed_sb or {}).get("beats") or []) if isinstance(b, dict)]
@@ -4138,6 +4354,14 @@ def audit_timeline_milestones(
                         "type": "reaction_before_key",
                         "phrase_id": pid,
                         "detail": f"Cụm {pid} đặt phản ứng trước đòn/khoảnh khắc chính.",
+                    })
+            if require_verified_reaction and matched_rx_shot is not None and rx_clips:
+                rc0 = rx_clips[0]
+                if rc0.get("reaction_replaced_from") is not None and rc0.get("reaction_verified") is not True:
+                    issues.append({
+                        "type": "unverified_reaction_replacement",
+                        "phrase_id": pid,
+                        "detail": f"Cụm {pid} dùng khung phản ứng thay thế ({r_focus:.2f}s thay cho {float(rc0['reaction_replaced_from']):.2f}s) nhưng chưa được Vision QA xác nhận đúng phản ứng.",
                     })
             if matched_rx_shot is not None and matched_cue_shot is not None and pid in cue_reveal_by_pid:
                 gap_cue_rx = float(matched_rx_shot["timeline_start"]) - cue_reveal_by_pid[pid]

@@ -90,12 +90,64 @@ def _evaluate_episode_milestones(
     return ms_audit, did_rerender
 
 
+def _collect_pending_reaction_checks(work: Path) -> tuple[Path | None, dict | None, list[dict]]:
+    tsb_path = Path(work) / "storyboard_timed.json"
+    if not tsb_path.is_file():
+        return None, None, []
+    try:
+        t_sb = json.loads(tsb_path.read_text(encoding="utf-8"))
+    except Exception:
+        return tsb_path, None, []
+    beats = t_sb.get("beats") if isinstance(t_sb, dict) else None
+    if not isinstance(beats, list):
+        return tsb_path, t_sb, []
+    pending: list[dict] = []
+    plan_by_pid: dict[str, list[dict]] = {}
+    has_any = any(
+        isinstance(c, dict) and c.get("reaction_shot") and c.get("reaction_needs_vision_verify") and c.get("reaction_verified") is not True
+        for b in beats if isinstance(b, dict)
+        for c in (b.get("clips") or [])
+    )
+    if not has_any:
+        return tsb_path, t_sb, []
+    try:
+        from recap_agent import _build_shot_plan
+        for sh in _build_shot_plan(t_sb):
+            plan_by_pid.setdefault(str(sh.get("phrase_id") or ""), []).append(sh)
+    except Exception:
+        pass
+    for idx, b in enumerate(beats):
+        if not isinstance(b, dict):
+            continue
+        pid = str(b.get("phrase_id") or idx + 1)
+        for c in (b.get("clips") or []):
+            if not (isinstance(c, dict) and c.get("reaction_shot") and c.get("reaction_needs_vision_verify") and c.get("reaction_verified") is not True):
+                continue
+            rf = float(c.get("focus", (float(c["start"]) + float(c["end"])) * 0.5))
+            sec_tl = float(b.get("audio_start") or 0.0)
+            for sh in plan_by_pid.get(pid, ()):
+                if sh.get("reaction_shot") or (float(sh["start"]) - 0.015 <= rf <= float(sh["src_end"]) + 0.015):
+                    spd = max(0.2, float(sh.get("speed") or 1.0))
+                    sec_tl = float(sh["timeline_start"]) + max(0.0, rf - float(sh["start"])) / spd
+                    break
+            mm, ss = divmod(max(0, int(round(sec_tl))), 60)
+            pending.append({
+                "pid": pid,
+                "ts": f"{mm:02d}:{ss:02d}",
+                "sec": round(sec_tl, 2),
+                "text": str(b.get("text") or "")[:120],
+            })
+            break
+    return tsb_path, t_sb, pending
+
+
 def _checked_vision(router, video, work, grids_dir, episode, *, cached=False):
     """A skipped check never authorizes a completed episode. Bind results to the actual file."""
     import hashlib
     with video.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
-    if cached:
+    tsb_path, t_sb, pending_rx = _collect_pending_reaction_checks(work)
+    if cached and not pending_rx:
         try:
             prior = json.loads((work / "qa_report.json").read_text(encoding="utf-8"))["vision"]
             if (prior.get("video_sha256") == digest and prior.get("model") == PRODUCTION_MODEL
@@ -107,7 +159,35 @@ def _checked_vision(router, video, work, grids_dir, episode, *, cached=False):
     grids = build_qa_grids(video, grids_dir, episode)
     if not grids or not all(Path(path).is_file() for path in grids):
         raise ValueError("Không có ảnh kiểm tra video sau khi dựng.")
-    verdict = ai_vision_qa(router, grids, episode)
+    temp_rx_imgs: list[Path] = []
+    if pending_rx:
+        import subprocess as _sp
+        rx_dir = Path(grids_dir) / f"_rx_verify_ep{episode:02d}"
+        rx_dir.mkdir(parents=True, exist_ok=True)
+        for req in pending_rx[:4]:
+            safe_pid = re.sub(r"[^0-9A-Za-z._-]", "_", str(req["pid"]))
+            out_jpg = rx_dir / f"rx_{safe_pid}.jpg"
+            try:
+                _sp.run(
+                    [
+                        "ffmpeg", "-y", "-v", "error", "-threads", "1",
+                        "-ss", f"{max(0.0, float(req['sec'])):.3f}", "-i", str(video),
+                        "-frames:v", "1", "-vf", "scale=320:-2", "-q:v", "4", str(out_jpg),
+                    ],
+                    capture_output=True, timeout=12,
+                )
+                if out_jpg.is_file() and out_jpg.stat().st_size > 200:
+                    req["frame_path"] = str(out_jpg)
+                    temp_rx_imgs.append(out_jpg)
+            except Exception:
+                pass
+        try:
+            verdict = ai_vision_qa(router, grids, episode, pending_reaction_checks=pending_rx)
+        finally:
+            for _jp in temp_rx_imgs:
+                _jp.unlink(missing_ok=True)
+    else:
+        verdict = ai_vision_qa(router, grids, episode)
     if (not isinstance(verdict, dict) or verdict.get("status") not in ("passed", "failed")
             or type(verdict.get("passed")) is not bool or not isinstance(verdict.get("issues"), list)):
         raise LLMUnavailableError("Chưa xác minh được hình ảnh. Chờ Gemini kiểm tra lại.",
@@ -125,6 +205,41 @@ def _checked_vision(router, video, work, grids_dir, episode, *, cached=False):
                              + " | ".join(reasons[:4]))
         err.issues = list(verdict["issues"])
         raise err
+    if pending_rx and t_sb is not None and tsb_path is not None:
+        rx_res = {
+            str(r.get("pid") or "").strip(): r
+            for r in (verdict.get("reaction_checks") or [])
+            if isinstance(r, dict) and r.get("pid")
+        }
+        unverified_issues = []
+        updated_any = False
+        for req in pending_rx:
+            pid = req["pid"]
+            rec = rx_res.get(pid)
+            if isinstance(rec, dict) and rec.get("ok") is True:
+                for b in (t_sb.get("beats") or []):
+                    if isinstance(b, dict) and str(b.get("phrase_id") or "") == pid:
+                        for c in (b.get("clips") or []):
+                            if isinstance(c, dict) and c.get("reaction_shot") and c.get("reaction_needs_vision_verify"):
+                                c["reaction_verified"] = True
+                                c["reaction_verified_sha"] = digest
+                                c.pop("reaction_needs_vision_verify", None)
+                                updated_any = True
+                for anc in (t_sb.get("pre_pace_anchors") or []):
+                    if isinstance(anc, dict) and str(anc.get("phrase_id") or "") == pid:
+                        anc["reaction_verified"] = True
+            else:
+                note = str((rec or {}).get("note") or "Vision QA chưa xác nhận đúng khung phản ứng thay thế").strip()
+                unverified_issues.append({"ts": req["ts"], "sec": req["sec"], "reason": note, "kind": "reaction_unverified"})
+        if updated_any:
+            tsb_path.write_text(json.dumps(t_sb, indent=2, ensure_ascii=False), encoding="utf-8")
+        if unverified_issues:
+            err = VisionRejected(
+                f"Tập {episode} chưa xác nhận được khung phản ứng thay thế ({len(unverified_issues)} cụm). "
+                + " | ".join(f"{x['ts']} {x['reason'][:100]}" for x in unverified_issues[:3])
+            )
+            err.issues = unverified_issues
+            raise err
     return {**verdict, "video_sha256": digest, "model": PRODUCTION_MODEL}
 
 

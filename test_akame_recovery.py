@@ -5452,7 +5452,13 @@ class TestProdFailuresDec29(unittest.TestCase):
             for c in sb_b["beats"][1]["clips"]:
                 for ea, eb in excised_saved:
                     self.assertFalse(c["start"] < eb and c["end"] > ea, (c, excised_saved))
-            self.assertTrue(ra.audit_timeline_milestones(sb_b, verify_source_cuts=False)["passed"])
+            # Before Vision QA runs, replacement passes structural check but MUST FAIL strict reaction verification!
+            self.assertTrue(ra.audit_timeline_milestones(sb_b, verify_source_cuts=False, require_verified_reaction=False)["passed"])
+            unv_b = ra.audit_timeline_milestones(sb_b, verify_source_cuts=False)
+            self.assertFalse(unv_b["passed"], unv_b)
+            self.assertIn("unverified_reaction_replacement", {x["type"] for x in unv_b["issues"]})
+            self.assertFalse(rx_new.get("reaction_verified"))
+            self.assertTrue(rx_new.get("reaction_needs_vision_verify"))
 
             # Case C: Unrepairable banned reaction (tight neighbor bounds leave no clean reaction span) -> abort immediately!
             sb_c = {
@@ -5544,6 +5550,257 @@ class TestProdFailuresDec29(unittest.TestCase):
             for c in timed_sb["beats"][0]["clips"]:
                 self.assertFalse(c["start"] <= 368.06 <= c["end"])
             self.assertFalse(ra.audit_timeline_milestones(timed_sb, verify_source_cuts=False)["passed"])
+
+
+class TestHardCutAndVisionReactionAuditDec29(unittest.TestCase):
+    def test_exact_white_flash_repro_and_variants_rejected_while_real_cuts_accepted(self):
+        import recap_agent as ra
+        import scene_editor as se
+
+        def _make_vid(path: Path, args: list[str]) -> Path:
+            subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", *args, "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(path)],
+                check=True, timeout=30,
+            )
+            return path
+
+        def _make_sb(src: Path) -> dict:
+            return {
+                "source_video": str(src),
+                "audio_duration": 5.0,
+                "scene_edit_version": 8,
+                "beats": [
+                    {
+                        "phrase_id": "24.2", "edit_role": "action", "moment": "impact",
+                        "text": "Lao lên ra đòn.",
+                        "audio_start": 0.0, "audio_end": 2.42, "audio_dur": 2.42,
+                        "clips": [{"start": 100.0, "end": 108.0, "focus": 102.0, "key_shot": True}],
+                    },
+                    {
+                        "phrase_id": "24.3", "edit_role": "action", "moment": "impact",
+                        "text": "Cú chạm ngay sau đó.",
+                        "audio_start": 2.5, "audio_end": 4.92, "audio_dur": 2.42,
+                        "clips": [{"start": 108.0, "end": 116.0, "focus": 112.97, "key_shot": True}],
+                    },
+                ],
+            }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            # 1) EXACT user repro: 2 white flash frames at [108, 108.035] -> MUST FAIL action_seam_gap!
+            p_repro = _make_vid(
+                td / "repro_white_2f.mp4",
+                ["-f", "lavfi", "-i", "testsrc2=size=160x90:rate=30:duration=120",
+                 "-vf", "drawbox=x=0:y=0:w=iw:h=ih:color=white:t=fill:enable='between(t,108,108.035)'"],
+            )
+            sb_repro = _make_sb(p_repro)
+            se.pace_sequence(sb_repro)
+            aud_repro = ra.audit_timeline_milestones(sb_repro, verify_source_cuts=True)
+            self.assertFalse(aud_repro["passed"], aud_repro)
+            self.assertEqual(aud_repro["justified_cuts"], [])
+            self.assertIn("action_seam_gap", {x["type"] for x in aud_repro["issues"]})
+
+            # 2) 3-frame white flash, 3-frame black flash, brief glow returning, continuous no-cut -> ALL rejected!
+            for label, vf in [
+                ("white_3f", "drawbox=x=0:y=0:w=iw:h=ih:color=white:t=fill:enable='between(t,108,108.09)'"),
+                ("black_3f", "drawbox=x=0:y=0:w=iw:h=ih:color=black:t=fill:enable='between(t,108,108.09)'"),
+                ("glow_return", "eq=brightness=0.55:enable='between(t,108,108.13)'"),
+                ("nocut", "null"),
+            ]:
+                vp = _make_vid(
+                    td / f"{label}.mp4",
+                    ["-f", "lavfi", "-i", "testsrc2=size=160x90:rate=30:duration=120", "-vf", vf],
+                )
+                self.assertIsNone(ra._detect_hard_cut_in_span(vp, 103.5, 111.97), f"{label} falsely accepted as hard cut")
+
+            # 3) Real persistent cut (negate from 108s onwards) -> ACCEPTED!
+            p_neg = _make_vid(
+                td / "negate_108.mp4",
+                ["-f", "lavfi", "-i", "testsrc2=size=160x90:rate=30:duration=120", "-vf", "negate=enable='gte(t,108)'"],
+            )
+            sb_neg = _make_sb(p_neg)
+            se.pace_sequence(sb_neg)
+            aud_neg = ra.audit_timeline_milestones(sb_neg, verify_source_cuts=True)
+            self.assertTrue(aud_neg["passed"], aud_neg)
+            self.assertTrue(aud_neg["justified_cuts"])
+            self.assertAlmostEqual(aud_neg["justified_cuts"][0]["cut_ts"], 108.0, delta=0.15)
+
+            # 4) White flash at 106s THEN real cut (negate) at 109s -> rejects 106s, accepts 109s!
+            p_fc = _make_vid(
+                td / "flash106_cut109.mp4",
+                ["-f", "lavfi", "-i", "testsrc2=size=160x90:rate=30:duration=120",
+                 "-vf", "drawbox=x=0:y=0:w=iw:h=ih:color=white:t=fill:enable='between(t,106,106.05)',negate=enable='gte(t,109)'"],
+            )
+            fc_res = ra._detect_hard_cut_in_span(p_fc, 103.5, 111.97)
+            self.assertIsNotNone(fc_res)
+            self.assertAlmostEqual(fc_res[0], 109.0, delta=0.20)
+
+            # 5) 2-frame white flash AT 108s transitioning straight INTO negate from 108.067s -> ACCEPTED!
+            p_fcut = _make_vid(
+                td / "flash_into_cut.mp4",
+                ["-f", "lavfi", "-i", "testsrc2=size=160x90:rate=30:duration=120",
+                 "-vf", "drawbox=x=0:y=0:w=iw:h=ih:color=white:t=fill:enable='between(t,108,108.035)',negate=enable='gte(t,108.067)'"],
+            )
+            fcut_res = ra._detect_hard_cut_in_span(p_fcut, 103.5, 111.97)
+            self.assertIsNotNone(fcut_res)
+            self.assertAlmostEqual(fcut_res[0], 108.0, delta=0.20)
+
+            # 6) Truncated EOF (cut right at end with <3 post frames) -> MUST return None (never pass on missing data!)
+            p_eof = _make_vid(
+                td / "eof_cut.mp4",
+                ["-f", "lavfi", "-i", "color=c=red:s=160x90:r=30:d=5.0",
+                 "-f", "lavfi", "-i", "color=c=blue:s=160x90:r=30:d=0.10",
+                 "-filter_complex", "[0:v][1:v]concat=n=2:v=1:a=0[v]", "-map", "[v]"],
+            )
+            self.assertIsNone(ra._detect_hard_cut_in_span(p_eof, 2.0, 5.10))
+
+            # 7) Cache invalidation when file is replaced at the SAME path!
+            import shutil
+            same_path = td / "same_slot.mp4"
+            shutil.copy2(p_repro, same_path)
+            self.assertIsNone(ra._detect_hard_cut_in_span(same_path, 103.5, 111.97))
+            shutil.copy2(p_neg, same_path)
+            replaced_res = ra._detect_hard_cut_in_span(same_path, 103.5, 111.97)
+            self.assertIsNotNone(replaced_res)
+            self.assertAlmostEqual(replaced_res[0], 108.0, delta=0.15)
+
+    def test_replaced_reaction_routed_into_existing_vision_qa_and_verified(self):
+        from unittest.mock import patch
+        import agent
+        import recap_agent as ra
+        import scene_editor as se
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            vid = td / "ep06.mp4"
+            subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=24:duration=6",
+                 "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(vid)],
+                check=True, timeout=30,
+            )
+            grid = td / "grid.jpg"
+            grid.write_bytes(b"\xff\xd8\xff\xd9")
+            sb = {
+                "source_video": str(vid),
+                "audio_duration": 4.0,
+                "scene_edit_version": 8,
+                "beats": [
+                    {
+                        "phrase_id": "8.3", "edit_role": "reaction", "moment": "reveal",
+                        "text": "Cô sững người khi thấy dấu ấn.",
+                        "audio_start": 0.0, "audio_end": 4.0, "audio_dur": 4.0,
+                        "clips": [
+                            {"start": 0.2, "end": 2.0, "focus": 1.0, "key_shot": True},
+                            {"start": 2.0, "end": 4.2, "focus": 3.2, "reaction_shot": True,
+                             "reaction_replaced_from": 1.5, "reaction_reason": "vision_excised",
+                             "reaction_verified": False, "reaction_needs_vision_verify": True},
+                        ],
+                    },
+                ],
+            }
+            se.pace_sequence(sb)
+            (td / "storyboard_timed.json").write_text(json.dumps(sb, ensure_ascii=False), encoding="utf-8")
+
+            # Must FAIL strict milestone audit before Vision QA verifies
+            self.assertIn("unverified_reaction_replacement", {x["type"] for x in ra.audit_timeline_milestones(sb, verify_source_cuts=False)["issues"]})
+
+            class _FakeRouter:
+                def __init__(self, payload):
+                    self.payload = payload
+                    self.calls = []
+                def status(self):
+                    return {"configured": True}
+                def generate_json(self, prompt, images=None, high_iq=False):
+                    self.calls.append((prompt, list(images or [])))
+                    return dict(self.payload), "fake-vision"
+
+            # 1) Omitting reaction_checks or returning ok=False -> VisionRejected!
+            r_bad = _FakeRouter({"passed": True, "issues": [], "reaction_checks": [{"pid": "8.3", "ok": False, "note": "Chỉ thấy cảnh nền"}]})
+            with patch.object(agent, "build_qa_grids", return_value=[grid]):
+                with self.assertRaises(agent.VisionRejected):
+                    agent._checked_vision(r_bad, vid, td, td, 6, cached=False)
+            # Verified: exact single Vision QA call received the extra extracted reaction JPEG frame!
+            self.assertEqual(len(r_bad.calls), 1)
+            self.assertEqual(len(r_bad.calls[0][1]), 2)
+            self.assertIn("8.3", r_bad.calls[0][0])
+
+            # 2) Confirming ok=True in the single existing Vision QA pass marks reaction_verified=True & passes audit!
+            r_ok = _FakeRouter({"passed": True, "issues": [], "reaction_checks": [{"pid": "8.3", "ok": True, "note": "Đúng biểu cảm"}]})
+            with patch.object(agent, "build_qa_grids", return_value=[grid]):
+                verdict = agent._checked_vision(r_ok, vid, td, td, 6, cached=True)
+            self.assertTrue(verdict["passed"])
+            self.assertEqual(len(r_ok.calls), 1)
+            saved_sb = json.loads((td / "storyboard_timed.json").read_text(encoding="utf-8"))
+            rx_c = next(c for c in saved_sb["beats"][0]["clips"] if c.get("reaction_shot"))
+            self.assertTrue(rx_c.get("reaction_verified"))
+            self.assertNotIn("reaction_needs_vision_verify", rx_c)
+            self.assertTrue(ra.audit_timeline_milestones(saved_sb, verify_source_cuts=False)["passed"])
+
+    def test_legacy_draft_recovers_from_edit_or_scene_progress_or_fails_honestly(self):
+        import recap_agent as ra
+        import scene_editor as se
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            timed_sb = {
+                "source_video": "synth.mkv",
+                "audio_duration": 4.0,
+                "scene_edit_version": 8,
+                "beats": [
+                    {"phrase_id": "8.3", "text": "Phản ứng.", "audio_start": 0.0, "audio_end": 4.0, "audio_dur": 4.0,
+                     "clips": [{"start": 364.0, "end": 366.5, "focus": 365.2, "key_shot": True}]},
+                ],
+            }
+            # 1) No pre_pace_beats.json, no edit_*.json, no scene_progress.json (only raw storyboard.json) -> []
+            (td / "storyboard.json").write_text(json.dumps({"beats": [{"id": 8, "clips": [{"start": 360.0, "end": 370.0}]}]}), encoding="utf-8")
+            self.assertEqual(ra.load_phrase_reference_beats(td, timed_sb), [])
+
+            # 2) Legacy scene_progress.json with 'chosen' phrase entry -> safely recovered!
+            chosen_ref = [
+                {"phrase_id": "8.3", "clips": [
+                    {"start": 364.0, "end": 366.5, "focus": 365.2, "key_shot": True},
+                    {"start": 366.5, "end": 369.5, "focus": 368.06, "reaction_shot": True},
+                ]}
+            ]
+            (td / "scene_progress.json").write_text(
+                json.dumps({"signature": "legacy", "rows": {"k1": {"kind": "chosen", "chosen": chosen_ref}}}),
+                encoding="utf-8",
+            )
+            rec_sp = ra.load_phrase_reference_beats(td, timed_sb)
+            self.assertEqual([b["phrase_id"] for b in rec_sp], ["8.3"])
+
+            # 3) Legacy scene_evidence/*/edit_*.json takes precedence over scene_progress.json
+            ev_sub = td / "scene_evidence" / "sig1"
+            ev_sub.mkdir(parents=True)
+            edit_ref = [
+                {"phrase_id": "8.3", "edit_role": "reaction", "moment": "reveal", "audio_start": 0.0, "audio_end": 4.0, "audio_dur": 4.0, "clips": [
+                    {"start": 364.0, "end": 366.5, "focus": 365.2, "key_shot": True},
+                    {"start": 366.5, "end": 369.2, "focus": 368.06, "reaction_shot": True},
+                ]}
+            ]
+            (ev_sub / "edit_4.json").write_text(json.dumps(edit_ref), encoding="utf-8")
+            rec_ev = ra.load_phrase_reference_beats(td, timed_sb)
+            self.assertAlmostEqual(rec_ev[0]["clips"][-1]["end"], 369.2, places=2)
+
+            # 4) Safely restores lost reaction_shot when NOT banned, and refuses when vision_excised.json bans 368.06s!
+            timed_sb_lost = {
+                "source_video": "synth.mkv",
+                "audio_duration": 4.0,
+                "scene_edit_version": 8,
+                "beats": json.loads(json.dumps(edit_ref)),
+            }
+            se.pace_sequence(timed_sb_lost)
+            timed_sb_lost["beats"][0]["clips"] = [{"start": 364.0, "end": 367.0, "focus": 365.2, "key_shot": True}]
+            fixed_ok = ra.repair_lost_milestones(timed_sb_lost, work_dir=td, ep_num=6)
+            self.assertIn("8.3", fixed_ok)
+            self.assertTrue(ra.audit_timeline_milestones(timed_sb_lost, verify_source_cuts=False)["passed"])
+
+            # Now ban [366.5, 369.5] -> MUST refuse to restore and audit MUST stay failed!
+            timed_sb_lost["beats"][0]["clips"] = [{"start": 364.0, "end": 367.0, "focus": 365.2, "key_shot": True}]
+            (td / "vision_excised.json").write_text(json.dumps({"by_phrase": {"8.3": [[366.5, 369.5]]}}), encoding="utf-8")
+            self.assertEqual(ra.repair_lost_milestones(timed_sb_lost, work_dir=td, ep_num=6), [])
+            self.assertFalse(ra.audit_timeline_milestones(timed_sb_lost, verify_source_cuts=False)["passed"])
+
 
 
 
