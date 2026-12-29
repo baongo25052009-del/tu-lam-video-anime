@@ -30,11 +30,10 @@
   "avg_ep_sec": 963.8,
   "eta_sec": 120,
   "render_started_ts": 1798525420.9,
-  "message": "Đang đối soát & đăng 1 bản Riêng tư duy nhất lên YouTube để test (tắt thông báo, không tự công khai)...",
+  "message": "Đang đọc lại đúng kênh, chế độ riêng tư & giới hạn lãnh thổ từ YouTube...",
   "started_at": "13:21 29/12/2026",
-  "updated_at": "14:33 29/12/2026",
+  "updated_at": "14:34 29/12/2026",
   "logs": [
-    "[14:06:36] Đã khớp hình với lời 12/20 đoạn của Tập 12.",
     "[14:07:35] Đã khớp hình với lời 16/20 đoạn của Tập 12.",
     "[14:08:30] Đã khớp hình với lời 20/20 đoạn của Tập 12.",
     "[14:08:38] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 12 (4/5)...",
@@ -73,7 +72,8 @@
     "[14:30:24] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 13...",
     "[14:31:48] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
     "[14:33:38] Đang viết tiêu đề & mô tả YouTube trung thực, cuốn hút...",
-    "[14:33:43] Đang đối soát & đăng 1 bản Riêng tư duy nhất lên YouTube để test (tắt thông báo, không tự công khai)..."
+    "[14:33:43] Đang đối soát & đăng 1 bản Riêng tư duy nhất lên YouTube để test (tắt thông báo, không tự công khai)...",
+    "[14:34:13] Đang đọc lại đúng kênh, chế độ riêng tư & giới hạn lãnh thổ từ YouTube..."
   ],
   "error": "",
   "error_summary": "",
@@ -93,7 +93,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798529623.0,
+  "updated_ts": 1798529653.5,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:52463559321:139",
