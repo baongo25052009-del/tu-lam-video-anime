@@ -6,7 +6,7 @@
   "anime": "The Apothecary Diaries Season 3",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 6,
+  "current_ep": 7,
   "completed_eps": 9,
   "verified_cached_eps": 9,
   "newly_built_eps": 0,
@@ -35,7 +35,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 6 (6/12)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 7 (7/12)...",
   "started_at": "21:52 29/12/2026",
   "updated_at": "21:54 29/12/2026",
   "logs": [
@@ -49,7 +49,8 @@
     "[21:53:36] Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
     "[21:53:52] Đang xác minh nhanh mốc lưu Tập 4 (4/12)...",
     "[21:54:11] Đang xác minh nhanh mốc lưu Tập 5 (5/12)...",
-    "[21:54:26] Đang xác minh nhanh mốc lưu Tập 6 (6/12)..."
+    "[21:54:26] Đang xác minh nhanh mốc lưu Tập 6 (6/12)...",
+    "[21:54:43] Đang xác minh nhanh mốc lưu Tập 7 (7/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -73,7 +74,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798556066.3,
+  "updated_ts": 1798556083.7,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52545580518:147",
@@ -88,7 +89,7 @@
     10
   ],
   "qa_summary": {
-    "checked_eps": 5,
+    "checked_eps": 6,
     "all_passed": true,
     "per_episode": [
       {
@@ -140,13 +141,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 6,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 5,
+    "asr_ran_eps": 6,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
