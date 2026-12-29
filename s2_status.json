@@ -24,12 +24,13 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
+  "message": "Gemini đang quá tải (503). Chờ 63 giây rồi thử lại một lần trên cùng model.",
   "started_at": "22:18 29/12/2026",
-  "updated_at": "22:18 29/12/2026",
+  "updated_at": "22:19 29/12/2026",
   "logs": [
     "[22:18:49] Đã giữ chỗ The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life (tập 1–12) — chế độ chỉ đăng riêng tư.",
-    "[22:18:53] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
+    "[22:18:53] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
+    "[22:19:12] Gemini đang quá tải (503). Chờ 63 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -51,7 +52,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798557533.4,
+  "updated_ts": 1798557552.2,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52550438279:150",
