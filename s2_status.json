@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "error",
+  "phase": "error",
   "run_id": "52426438092",
   "run_attempt": "1",
   "anime": "Chitose Is in the Ramune Bottle",
@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798510949.7,
-  "message": "Đã khớp hình với lời 25/25 đoạn của Tập 9.",
+  "message": "Đã dừng ở bước Cắt ghép dựng video do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
   "started_at": "09:20 29/12/2026",
   "updated_at": "09:37 29/12/2026",
   "logs": [
@@ -56,11 +56,12 @@
     "[09:35:21] Đã khớp hình với lời 16/25 đoạn của Tập 9.",
     "[09:36:00] Đã khớp hình với lời 20/25 đoạn của Tập 9.",
     "[09:37:21] Đã khớp hình với lời 24/25 đoạn của Tập 9.",
-    "[09:37:43] Đã khớp hình với lời 25/25 đoạn của Tập 9."
+    "[09:37:43] Đã khớp hình với lời 25/25 đoạn của Tập 9.",
+    "[09:37:52] Đã dừng ở bước Cắt ghép dựng video do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Cắt ghép dựng video do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_summary": "Đã dừng ở bước Cắt ghép dựng video do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_detail": "Cụm 14.1 dùng lại khung hình nguồn.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -70,7 +71,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798511863.3,
+  "updated_ts": 1798511872.1,
   "series_key": "anilist:180082",
   "anilist_id": 180082,
   "lease_id": "s2:52426438092:134",
