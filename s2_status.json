@@ -25,15 +25,14 @@
   "series_total_eps": 25,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 27,
+  "percent": 28,
   "avg_ep_sec": 2797.6,
   "eta_sec": 64494,
   "render_started_ts": 1798648591.7,
-  "message": "Gemini đang quá tải (503). Chờ 52 giây rồi thử lại một lần trên cùng model.",
+  "message": "Đã khớp hình với lời 28/31 đoạn của Phần 1 · Tập 3.",
   "started_at": "23:33 30/12/2026",
-  "updated_at": "01:22 31/12/2026",
+  "updated_at": "01:23 31/12/2026",
   "logs": [
-    "[00:46:33] Đang dò chuyển cảnh và chia hình cho 28 đoạn lời.",
     "[00:49:14] Đã khớp hình với lời 4/28 đoạn của Phần 1 · Tập 2.",
     "[00:49:43] Đã khớp hình với lời 8/28 đoạn của Phần 1 · Tập 2.",
     "[00:50:41] Đã khớp hình với lời 12/28 đoạn của Phần 1 · Tập 2.",
@@ -72,7 +71,8 @@
     "[01:19:28] Đã khớp hình với lời 20/31 đoạn của Phần 1 · Tập 3.",
     "[01:20:08] Gemini đang quá tải (503). Chờ 66 giây rồi thử lại một lần trên cùng model.",
     "[01:21:23] Đã khớp hình với lời 24/31 đoạn của Phần 1 · Tập 3.",
-    "[01:22:25] Gemini đang quá tải (503). Chờ 52 giây rồi thử lại một lần trên cùng model."
+    "[01:22:25] Gemini đang quá tải (503). Chờ 52 giây rồi thử lại một lần trên cùng model.",
+    "[01:23:39] Đã khớp hình với lời 28/31 đoạn của Phần 1 · Tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -106,7 +106,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798654945.1,
+  "updated_ts": 1798655019.8,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52792573031:172",
