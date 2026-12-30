@@ -29,11 +29,10 @@
   "avg_ep_sec": 2797.6,
   "eta_sec": 67292,
   "render_started_ts": 1798648591.7,
-  "message": "Đã xuất 96/145 cảnh Full HD 1080p của Phần 1 · Tập 2.",
+  "message": "Đã xuất 131/145 cảnh Full HD 1080p của Phần 1 · Tập 2.",
   "started_at": "23:33 30/12/2026",
-  "updated_at": "00:58 31/12/2026",
+  "updated_at": "00:59 31/12/2026",
   "logs": [
-    "[00:10:18] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
     "[00:11:02] Đang tự sửa khung lỗi Vision QA tập 1 (vòng 1/3, cụm 1.1) và dựng lại Full HD 1080p...",
     "[00:11:07] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 1/125 cảnh.",
     "[00:13:28] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 125/125 cảnh.",
@@ -72,7 +71,8 @@
     "[00:56:20] Đã xuất 1/145 cảnh Full HD 1080p của Phần 1 · Tập 2.",
     "[00:57:01] Đã xuất 31/145 cảnh Full HD 1080p của Phần 1 · Tập 2.",
     "[00:57:42] Đã xuất 65/145 cảnh Full HD 1080p của Phần 1 · Tập 2.",
-    "[00:58:23] Đã xuất 96/145 cảnh Full HD 1080p của Phần 1 · Tập 2."
+    "[00:58:23] Đã xuất 96/145 cảnh Full HD 1080p của Phần 1 · Tập 2.",
+    "[00:59:04] Đã xuất 131/145 cảnh Full HD 1080p của Phần 1 · Tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -105,7 +105,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798653503.1,
+  "updated_ts": 1798653544.1,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52792573031:172",
