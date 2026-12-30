@@ -37,11 +37,10 @@
   "avg_ep_sec": 3029.5,
   "eta_sec": 9239,
   "render_started_ts": 1798599139.6,
-  "message": "Gemini đang quá tải (503). Chờ 79 giây rồi thử lại một lần trên cùng model.",
+  "message": "Đã khớp hình với lời 20/32 đoạn của Tập 10.",
   "started_at": "09:48 30/12/2026",
-  "updated_at": "11:22 30/12/2026",
+  "updated_at": "11:24 30/12/2026",
   "logs": [
-    "[10:25:26] Đã khớp hình với lời 24/29 đoạn của Tập 9.",
     "[10:29:44] Gemini đang quá tải (503). Chờ 38 giây rồi thử lại một lần trên cùng model.",
     "[10:31:14] Đã khớp hình với lời 28/29 đoạn của Tập 9.",
     "[10:31:39] Gemini đang quá tải (503). Chờ 76 giây rồi thử lại một lần trên cùng model.",
@@ -80,7 +79,8 @@
     "[11:16:08] Đã khớp hình với lời 8/32 đoạn của Tập 10.",
     "[11:18:53] Đã khớp hình với lời 12/32 đoạn của Tập 10.",
     "[11:21:08] Đã khớp hình với lời 16/32 đoạn của Tập 10.",
-    "[11:22:08] Gemini đang quá tải (503). Chờ 79 giây rồi thử lại một lần trên cùng model."
+    "[11:22:08] Gemini đang quá tải (503). Chờ 79 giây rồi thử lại một lần trên cùng model.",
+    "[11:24:45] Đã khớp hình với lời 20/32 đoạn của Tập 10."
   ],
   "error": "",
   "error_summary": "",
@@ -104,7 +104,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798604528.2,
+  "updated_ts": 1798604685.6,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52665639770:156",
