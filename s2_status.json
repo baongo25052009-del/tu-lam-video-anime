@@ -29,11 +29,10 @@
   "avg_ep_sec": 2797.6,
   "eta_sec": 67292,
   "render_started_ts": 1798648591.7,
-  "message": "Đã đọc 48/80 cụm lời cho Phần 1 · Tập 2.",
+  "message": "Đã đọc 60/80 cụm lời cho Phần 1 · Tập 2.",
   "started_at": "23:33 30/12/2026",
-  "updated_at": "00:44 31/12/2026",
+  "updated_at": "00:45 31/12/2026",
   "logs": [
-    "[23:40:24] Đang dò chuyển cảnh và chia hình cho 28 đoạn lời.",
     "[23:43:12] Gemini đang quá tải (503). Chờ 77 giây rồi thử lại một lần trên cùng model.",
     "[23:44:40] Gemini đang quá tải (503). Chờ 109 giây rồi thử lại một lần trên cùng model.",
     "[23:49:33] Gemini đang quá tải (503). Chờ 78 giây rồi thử lại một lần trên cùng model.",
@@ -72,7 +71,8 @@
     "[00:41:50] Đã đọc 12/80 cụm lời cho Phần 1 · Tập 2.",
     "[00:42:36] Đã đọc 24/80 cụm lời cho Phần 1 · Tập 2.",
     "[00:43:39] Đã đọc 36/80 cụm lời cho Phần 1 · Tập 2.",
-    "[00:44:29] Đã đọc 48/80 cụm lời cho Phần 1 · Tập 2."
+    "[00:44:29] Đã đọc 48/80 cụm lời cho Phần 1 · Tập 2.",
+    "[00:45:06] Đã đọc 60/80 cụm lời cho Phần 1 · Tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -105,7 +105,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798652669.6,
+  "updated_ts": 1798652706.4,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52792573031:172",
