@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798646059.4,
-  "message": "Gemini đang quá tải (503). Chờ 53 giây rồi thử lại một lần trên cùng model.",
+  "message": "Gemini đang quá tải (503). Chờ 109 giây rồi thử lại một lần trên cùng model.",
   "started_at": "22:43 30/12/2026",
-  "updated_at": "22:56 30/12/2026",
+  "updated_at": "22:57 30/12/2026",
   "logs": [
     "[22:43:40] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[22:47:41] Đã giữ chỗ độc quyền: The Detective Is Already Dead · gộp Phần 1–2 (tập 1–25).",
@@ -42,7 +42,8 @@
     "[22:54:16] Đã sẵn sàng nguồn 3/25 tập (đã xong 0 tập từ mốc lưu).",
     "[22:54:19] Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 1 (1/25)...",
     "[22:55:29] AI đang xem cảnh & viết lời kể 5–6 phút Phần 1 · Tập 1 (1/25)...",
-    "[22:56:02] Gemini đang quá tải (503). Chờ 53 giây rồi thử lại một lần trên cùng model."
+    "[22:56:02] Gemini đang quá tải (503). Chờ 53 giây rồi thử lại một lần trên cùng model.",
+    "[22:57:09] Gemini đang quá tải (503). Chờ 109 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -73,7 +74,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798646162.3,
+  "updated_ts": 1798646229.9,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52783464410:171",
