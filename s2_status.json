@@ -36,11 +36,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798608257.6,
-  "message": "Gemini đang quá tải (503). Chờ 76 giây rồi thử lại một lần trên cùng model.",
+  "message": "Đang tự sửa khung lỗi Vision QA tập 11 (vòng 2/3, cụm 4.1) và dựng lại Full HD 1080p...",
   "started_at": "12:18 30/12/2026",
-  "updated_at": "13:45 30/12/2026",
+  "updated_at": "13:47 30/12/2026",
   "logs": [
-    "[12:26:36] Đã đọc 36/65 cụm lời cho Tập 11.",
     "[12:27:16] Đã đọc 48/65 cụm lời cho Tập 11.",
     "[12:27:58] Đã đọc 60/65 cụm lời cho Tập 11.",
     "[12:28:15] Đã đọc 65/65 cụm lời cho Tập 11.",
@@ -79,7 +78,8 @@
     "[13:40:26] Đang tự sửa khung lỗi Vision QA tập 11 (vòng 1/3, cụm 4.1) và dựng lại Full HD 1080p...",
     "[13:40:29] Đang dựng lại tập 11 sau sửa Vision QA (vòng 1/3): 1/130 cảnh.",
     "[13:44:50] Đang dựng lại tập 11 sau sửa Vision QA (vòng 1/3): 130/130 cảnh.",
-    "[13:45:48] Gemini đang quá tải (503). Chờ 76 giây rồi thử lại một lần trên cùng model."
+    "[13:45:48] Gemini đang quá tải (503). Chờ 76 giây rồi thử lại một lần trên cùng model.",
+    "[13:47:23] Đang tự sửa khung lỗi Vision QA tập 11 (vòng 2/3, cụm 4.1) và dựng lại Full HD 1080p..."
   ],
   "error": "",
   "error_summary": "",
@@ -104,7 +104,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798613148.4,
+  "updated_ts": 1798613243.6,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52685453714:159",
