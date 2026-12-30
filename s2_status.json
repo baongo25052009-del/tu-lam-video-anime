@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798614543.5,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 1 (1/12)...",
+  "message": "Đã xuất 1/150 cảnh Full HD 1080p của Tập 1.",
   "started_at": "14:04 30/12/2026",
   "updated_at": "14:45 30/12/2026",
   "logs": [
@@ -60,7 +60,8 @@
     "[14:40:04] Gemini đang quá tải (503). Chờ 37 giây rồi thử lại một lần trên cùng model.",
     "[14:41:39] Đã khớp hình với lời 24/28 đoạn của Tập 1.",
     "[14:44:55] Đã khớp hình với lời 28/28 đoạn của Tập 1.",
-    "[14:45:06] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 1 (1/12)..."
+    "[14:45:06] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 1 (1/12)...",
+    "[14:45:14] Đã xuất 1/150 cảnh Full HD 1080p của Tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -74,7 +75,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798616706.4,
+  "updated_ts": 1798616714.2,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52687945938:161",
