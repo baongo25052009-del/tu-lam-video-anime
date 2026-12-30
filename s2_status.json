@@ -6,7 +6,7 @@
   "anime": "The Detective Is Already Dead",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 1,
+  "current_ep": 3,
   "completed_eps": 0,
   "verified_cached_eps": 0,
   "newly_built_eps": 0,
@@ -16,7 +16,7 @@
   "source_verified": false,
   "found_eps": [],
   "missing_eps": [],
-  "downloaded_eps": 0,
+  "downloaded_eps": 1,
   "series_total_eps": 25,
   "publish_mode": "private",
   "resumable": false,
@@ -24,14 +24,15 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang tải cuốn chiếu 3 tập (Tập 1–3) — đã có 0 tập từ mốc lưu...",
+  "message": "Đã tải xong tập 3 (210 MB) — nguồn sẵn sàng 1/25 tập.",
   "started_at": "22:43 30/12/2026",
-  "updated_at": "22:47 30/12/2026",
+  "updated_at": "22:51 30/12/2026",
   "logs": [
     "[22:43:40] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[22:47:41] Đã giữ chỗ độc quyền: The Detective Is Already Dead · gộp Phần 1–2 (tập 1–25).",
     "[22:47:43] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
-    "[22:47:51] Đang tải cuốn chiếu 3 tập (Tập 1–3) — đã có 0 tập từ mốc lưu..."
+    "[22:47:51] Đang tải cuốn chiếu 3 tập (Tập 1–3) — đã có 0 tập từ mốc lưu...",
+    "[22:51:38] Đã tải xong tập 3 (210 MB) — nguồn sẵn sàng 1/25 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -62,7 +63,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798645671.8,
+  "updated_ts": 1798645898.8,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52783464410:171",
