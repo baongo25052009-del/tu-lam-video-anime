@@ -26,9 +26,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798648591.7,
-  "message": "Đang dựng lại tập 1 sau sửa Vision QA (vòng 3/3): 1/122 cảnh.",
+  "message": "Đang dựng lại tập 1 sau sửa Vision QA (vòng 3/3): 122/122 cảnh.",
   "started_at": "23:33 30/12/2026",
-  "updated_at": "00:19 31/12/2026",
+  "updated_at": "00:21 31/12/2026",
   "logs": [
     "[23:33:49] Đang lập lộ trình gộp nhiều phần cho The Detective Is Already Dead (128712,152677)...",
     "[23:33:52] Đã giữ chỗ The Detective Is Already Dead (Phần 1–2 · 25 tập) — chế độ chỉ đăng riêng tư.",
@@ -68,7 +68,8 @@
     "[00:15:41] Đang dựng lại tập 1 sau sửa Vision QA (vòng 2/3): 1/122 cảnh.",
     "[00:17:56] Đang dựng lại tập 1 sau sửa Vision QA (vòng 2/3): 122/122 cảnh.",
     "[00:19:36] Đang tự sửa khung lỗi Vision QA tập 1 (vòng 3/3, cụm 1.1) và dựng lại Full HD 1080p...",
-    "[00:19:41] Đang dựng lại tập 1 sau sửa Vision QA (vòng 3/3): 1/122 cảnh."
+    "[00:19:41] Đang dựng lại tập 1 sau sửa Vision QA (vòng 3/3): 1/122 cảnh.",
+    "[00:21:57] Đang dựng lại tập 1 sau sửa Vision QA (vòng 3/3): 122/122 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -99,7 +100,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798651181.1,
+  "updated_ts": 1798651317.3,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52792573031:172",
