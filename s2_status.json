@@ -36,9 +36,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798623398.0,
-  "message": "Đang đọc giọng Ngọc Huyền cho Tập 11 (11/12)...",
+  "message": "Đã đọc 12/80 cụm lời cho Tập 11.",
   "started_at": "16:30 30/12/2026",
-  "updated_at": "16:36 30/12/2026",
+  "updated_at": "16:37 30/12/2026",
   "logs": [
     "[16:31:02] Đã giữ chỗ The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[16:31:06] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -55,7 +55,8 @@
     "[16:35:36] Đang xác minh nhanh mốc lưu Tập 8 (8/12)...",
     "[16:35:55] Đang xác minh nhanh mốc lưu Tập 9 (9/12)...",
     "[16:36:16] Đang xác minh nhanh mốc lưu Tập 10 (10/12)...",
-    "[16:36:38] Đang đọc giọng Ngọc Huyền cho Tập 11 (11/12)..."
+    "[16:36:38] Đang đọc giọng Ngọc Huyền cho Tập 11 (11/12)...",
+    "[16:37:39] Đã đọc 12/80 cụm lời cho Tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -80,7 +81,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798623398.0,
+  "updated_ts": 1798623459.1,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52721440824:165",
