@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 1943,
-  "next_fencing_token": 177,
-  "updated_at": "06:25:39 31/12/2026",
+  "version": 1944,
+  "next_fencing_token": 178,
+  "updated_at": "06:28:49 31/12/2026",
   "leases": [
     {
       "lease_id": "s1:52856703142:176",
@@ -54,6 +54,33 @@
       "heartbeat_at": 1798673139.945,
       "expires_at": 1798675839.945,
       "updated_at": "06:25:39 31/12/2026"
+    },
+    {
+      "lease_id": "s2:52861650788:177",
+      "series_key": "anilist:213805",
+      "anilist_id": 213805,
+      "anime": "The Ramparts of Ice Season 2",
+      "aliases": [
+        "The Ramparts of Ice Season 2",
+        "Koori no Jouheki 2nd Season",
+        "氷の城壁 第2期",
+        "ปราการน้ำแข็งแห่งหัวใจ ซีซั่น 2"
+      ],
+      "alias_keys": [
+        "the_ramparts_of_ice::s2p1",
+        "koori_no_jouheki::s2p1",
+        "2::s1p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 13,
+      "owner_run_id": "52861650788",
+      "server_id": "s2",
+      "source_mode": "search",
+      "fencing_token": 177,
+      "acquired_at": 1798673329.47,
+      "heartbeat_at": 1798673329.47,
+      "expires_at": 1798676029.47,
+      "updated_at": "06:28:49 31/12/2026"
     }
   ],
   "alias_registry": {
@@ -94,7 +121,7 @@
     "blue_box::s2p1": "anilist:189123",
     "ao_no_hako::s2p1": "anilist:189123",
     "untitled::s2p1": "anilist:152677",
-    "2::s1p1": "anilist:152677",
+    "2::s1p1": "anilist:213805",
     "full_clearing_another_world_under_a_goddess_with_zero_believers::s1p1": "anilist:205896",
     "shinja_zero_no_megami_sama_to_hajimeru_isekai_kouryaku::s1p1": "anilist:205896",
     "clear_the_world_like_a_game_with_the_zero_believer_goddess::s1p1": "anilist:205896",
@@ -116,6 +143,8 @@
     "the_detective_is_already_dead::s2p1": "anilist:152677",
     "tantei_wa_mou_shindeiru::s2p1": "anilist:152677",
     "la_detective_esta_muerta_2::s1p1": "anilist:152677",
-    "tanmoshi_2::s1p1": "anilist:152677"
+    "tanmoshi_2::s1p1": "anilist:152677",
+    "the_ramparts_of_ice::s2p1": "anilist:213805",
+    "koori_no_jouheki::s2p1": "anilist:213805"
   }
 }
