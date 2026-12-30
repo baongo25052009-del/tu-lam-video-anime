@@ -17,18 +17,19 @@
   "found_eps": [],
   "missing_eps": [],
   "downloaded_eps": 0,
-  "series_total_eps": 0,
+  "series_total_eps": 50,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 5,
+  "percent": 7,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang lập lộ trình gộp nhiều phần cho Shangri-La Frontier (151970,176508)...",
+  "message": "Đã giữ chỗ Shangri-La Frontier (Phần 1–2 · 50 tập) — chế độ test riêng tư → hẹn giờ vàng VN.",
   "started_at": "05:53 31/12/2026",
   "updated_at": "05:53 31/12/2026",
   "logs": [
-    "[05:53:27] Đang lập lộ trình gộp nhiều phần cho Shangri-La Frontier (151970,176508)..."
+    "[05:53:27] Đang lập lộ trình gộp nhiều phần cho Shangri-La Frontier (151970,176508)...",
+    "[05:53:34] Đã giữ chỗ Shangri-La Frontier (Phần 1–2 · 50 tập) — chế độ test riêng tư → hẹn giờ vàng VN."
   ],
   "error": "",
   "error_summary": "",
@@ -39,8 +40,25 @@
   "private_only_policy": false,
   "golden_hour_slot": "auto",
   "done_eps": [],
-  "seasons": "",
-  "season_range_label": "",
-  "season_plan": [],
-  "updated_ts": 1798671208.0
+  "seasons": "151970,176508",
+  "season_range_label": "Phần 1–2",
+  "season_plan": [
+    {
+      "season_num": 1,
+      "anilist_id": 151970,
+      "title": "Shangri-La Frontier",
+      "global_start": 1,
+      "global_end": 25,
+      "ep_count": 25
+    },
+    {
+      "season_num": 2,
+      "anilist_id": 176508,
+      "title": "Shangri-La Frontier Season 2",
+      "global_start": 26,
+      "global_end": 50,
+      "ep_count": 25
+    }
+  ],
+  "updated_ts": 1798671214.5
 }
