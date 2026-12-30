@@ -6,7 +6,7 @@
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 1,
+  "current_ep": 2,
   "completed_eps": 10,
   "verified_cached_eps": 10,
   "newly_built_eps": 0,
@@ -37,7 +37,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 1 (1/12)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
   "started_at": "15:36 30/12/2026",
   "updated_at": "15:38 30/12/2026",
   "logs": [
@@ -47,7 +47,8 @@
     "[15:37:55] Đã tải xong tập 11 (1437 MB) — nguồn sẵn sàng 11/12 tập.",
     "[15:38:03] Đã tải xong tập 12 (1436 MB) — nguồn sẵn sàng 12/12 tập.",
     "[15:38:04] Đã sẵn sàng nguồn 12/12 tập (đã xong 10 tập từ mốc lưu).",
-    "[15:38:07] Đang xác minh nhanh mốc lưu Tập 1 (1/12)..."
+    "[15:38:07] Đang xác minh nhanh mốc lưu Tập 1 (1/12)...",
+    "[15:38:29] Đang xác minh nhanh mốc lưu Tập 2 (2/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -72,7 +73,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798619887.1,
+  "updated_ts": 1798619909.0,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52713083163:163",
@@ -83,5 +84,32 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c2-c00f030a0bd3ab23-e1-12-52713083163",
   "legacy_cache_prefix": "akame-c2-bec1d8b05956-",
   "legacy_cache_prefix_all": "akame-c2-db4e9a19803c-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "qa_summary": {
+    "checked_eps": 1,
+    "all_passed": true,
+    "per_episode": [
+      {
+        "ep": 1,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      }
+    ],
+    "audio_state": "passed",
+    "visual_state": "passed",
+    "vision_state": "passed",
+    "asr_ran": true,
+    "asr_ran_eps": 1,
+    "asr_status": "passed",
+    "narration_passed": true,
+    "last_error": ""
+  },
+  "checkpoint_kind": "episodes",
+  "checkpoint_local_ready": true,
+  "checkpoint_verified": false
 }
