@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "qa",
+  "status": "error",
+  "phase": "error",
   "run_id": "52665639770",
   "run_attempt": "1",
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
@@ -37,11 +37,10 @@
   "avg_ep_sec": 3288.6,
   "eta_sec": 6727,
   "render_started_ts": 1798599139.6,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11...",
+  "message": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
   "started_at": "09:48 30/12/2026",
-  "updated_at": "12:10 30/12/2026",
+  "updated_at": "12:12 30/12/2026",
   "logs": [
-    "[11:31:13] Đã khớp hình với lời 28/32 đoạn của Tập 10.",
     "[11:35:04] Đã khớp hình với lời 32/32 đoạn của Tập 10.",
     "[11:35:12] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 10 (10/12)...",
     "[11:35:17] Đã xuất 1/141 cảnh Full HD 1080p của Tập 10.",
@@ -80,11 +79,12 @@
     "[12:08:33] Đã xuất 82/134 cảnh Full HD 1080p của Tập 11.",
     "[12:09:14] Đã xuất 103/134 cảnh Full HD 1080p của Tập 11.",
     "[12:09:52] Đã xuất 134 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[12:10:24] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11..."
+    "[12:10:24] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11...",
+    "[12:12:01] Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
+  "error_summary": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
+  "error_detail": "Tập 11 chưa đạt kiểm tra chất lượng (Cụm 7.1 tốc độ 0.716x nằm ngoài [0.72x..1.05x].). Giữ lại để xử lý trước khi ghép.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -105,7 +105,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798607424.9,
+  "updated_ts": 1798607522.0,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52665639770:156",
@@ -120,8 +120,8 @@
     9
   ],
   "qa_summary": {
-    "checked_eps": 10,
-    "all_passed": true,
+    "checked_eps": 11,
+    "all_passed": false,
     "per_episode": [
       {
         "ep": 1,
@@ -222,16 +222,29 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 11,
+        "status": "failed",
+        "passed": false,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true,
+        "issues": [
+          "Cụm 7.1 tốc độ 0.716x nằm ngoài [0.72x..1.05x]."
+        ]
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 10,
+    "asr_ran_eps": 11,
     "asr_status": "passed",
     "narration_passed": true,
-    "last_error": ""
+    "last_error": "Cụm 7.1 tốc độ 0.716x nằm ngoài [0.72x..1.05x]."
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
@@ -288,5 +301,6 @@
         "gemini:gemini-3.5-flash-lite#s2": 13
       }
     }
-  ]
+  ],
+  "error_class": "visual_qa"
 }
