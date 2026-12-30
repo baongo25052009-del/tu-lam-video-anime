@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798673519.2,
-  "message": "Đã khớp hình với lời 4/28 đoạn của Phần 1 · Tập 1.",
+  "message": "Đã khớp hình với lời 8/28 đoạn của Phần 1 · Tập 1.",
   "started_at": "06:26 31/12/2026",
-  "updated_at": "06:43 31/12/2026",
+  "updated_at": "06:44 31/12/2026",
   "logs": [
     "[06:26:18] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[06:28:53] Đã giữ chỗ độc quyền: The Ramparts of Ice · gộp Phần 1–2 (tập 1–27).",
@@ -51,7 +51,8 @@
     "[06:40:23] Đã đọc 72/75 cụm lời cho Phần 1 · Tập 1.",
     "[06:40:34] Đã đọc 75/75 cụm lời cho Phần 1 · Tập 1.",
     "[06:40:48] Đang dò chuyển cảnh và chia hình cho 28 đoạn lời.",
-    "[06:43:26] Đã khớp hình với lời 4/28 đoạn của Phần 1 · Tập 1."
+    "[06:43:26] Đã khớp hình với lời 4/28 đoạn của Phần 1 · Tập 1.",
+    "[06:44:18] Đã khớp hình với lời 8/28 đoạn của Phần 1 · Tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -82,7 +83,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798674206.6,
+  "updated_ts": 1798674258.6,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52861650788:178",
