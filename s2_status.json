@@ -32,11 +32,10 @@
   "avg_ep_sec": 1539.8,
   "eta_sec": 32485,
   "render_started_ts": 1798648591.7,
-  "message": "Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 5 (5/25)...",
+  "message": "Đã đọc 12/45 cụm lời cho Phần 1 · Tập 5.",
   "started_at": "23:33 30/12/2026",
-  "updated_at": "02:01 31/12/2026",
+  "updated_at": "02:02 31/12/2026",
   "logs": [
-    "[01:25:10] Đã xuất 33/112 cảnh Full HD 1080p của Phần 1 · Tập 3.",
     "[01:25:50] Đã xuất 61/112 cảnh Full HD 1080p của Phần 1 · Tập 3.",
     "[01:26:30] Đã xuất 88/112 cảnh Full HD 1080p của Phần 1 · Tập 3.",
     "[01:27:08] Đã xuất 112 cảnh Phần 1 · Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
@@ -75,7 +74,8 @@
     "[01:58:08] Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 5 (5/25)...",
     "[01:59:19] AI đang xem cảnh & viết lời kể 5–6 phút Phần 1 · Tập 5 (5/25)...",
     "[02:00:29] Gemini đang quá tải (503). Chờ 34 giây rồi thử lại một lần trên cùng model.",
-    "[02:01:35] Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 5 (5/25)..."
+    "[02:01:35] Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 5 (5/25)...",
+    "[02:02:19] Đã đọc 12/45 cụm lời cho Phần 1 · Tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -111,7 +111,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798657295.1,
+  "updated_ts": 1798657339.1,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52792573031:172",
