@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798612967.2,
-  "message": "Đang tự sửa khung lỗi Vision QA tập 1 (vòng 1/3, cụm 17.3, 28.4) và dựng lại Full HD 1080p...",
+  "message": "Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 1/168 cảnh.",
   "started_at": "13:20 30/12/2026",
   "updated_at": "14:20 30/12/2026",
   "logs": [
@@ -68,7 +68,8 @@
     "[14:18:08] Đã xuất 145/171 cảnh Full HD 1080p của Phần 1 · Tập 1.",
     "[14:18:45] Đã xuất 171 cảnh Phần 1 · Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
     "[14:19:48] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
-    "[14:20:49] Đang tự sửa khung lỗi Vision QA tập 1 (vòng 1/3, cụm 17.3, 28.4) và dựng lại Full HD 1080p..."
+    "[14:20:49] Đang tự sửa khung lỗi Vision QA tập 1 (vòng 1/3, cụm 17.3, 28.4) và dựng lại Full HD 1080p...",
+    "[14:20:58] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 1/168 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -99,7 +100,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798615249.1,
+  "updated_ts": 1798615258.3,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52693591363:160",
