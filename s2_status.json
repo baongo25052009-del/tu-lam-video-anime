@@ -4,8 +4,8 @@
   "run_id": "52792573031",
   "run_attempt": "1",
   "anime": "The Detective Is Already Dead",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 3,
   "completed_eps": 2,
   "verified_cached_eps": 0,
@@ -29,11 +29,10 @@
   "avg_ep_sec": 2797.6,
   "eta_sec": 64494,
   "render_started_ts": 1798648591.7,
-  "message": "Đã đọc 54/54 cụm lời cho Phần 1 · Tập 3.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 31 đoạn lời.",
   "started_at": "23:33 30/12/2026",
-  "updated_at": "01:11 31/12/2026",
+  "updated_at": "01:12 31/12/2026",
   "logs": [
-    "[00:34:41] Đã tải xong tập 2 (185 MB) — nguồn sẵn sàng 4/25 tập.",
     "[00:34:43] Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 2 (2/25)...",
     "[00:35:55] AI đang xem cảnh & viết lời kể 5–6 phút Phần 1 · Tập 2 (2/25)...",
     "[00:36:02] Gemini đang quá tải (503). Chờ 78 giây rồi thử lại một lần trên cùng model.",
@@ -72,7 +71,8 @@
     "[01:09:42] Đã đọc 24/54 cụm lời cho Phần 1 · Tập 3.",
     "[01:10:37] Đã đọc 36/54 cụm lời cho Phần 1 · Tập 3.",
     "[01:11:31] Đã đọc 48/54 cụm lời cho Phần 1 · Tập 3.",
-    "[01:11:55] Đã đọc 54/54 cụm lời cho Phần 1 · Tập 3."
+    "[01:11:55] Đã đọc 54/54 cụm lời cho Phần 1 · Tập 3.",
+    "[01:12:06] Đang dò chuyển cảnh và chia hình cho 31 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
@@ -106,7 +106,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798654315.5,
+  "updated_ts": 1798654326.4,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52792573031:172",
