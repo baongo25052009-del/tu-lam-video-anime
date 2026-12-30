@@ -1,11 +1,11 @@
 {
   "agent_version": "v3",
-  "health": "healthy",
-  "health_score": 100,
-  "headline": "Hệ thống ổn định · YouTube (akame review) & AI (gemini-3.5-flash-lite) đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
+  "health": "degraded",
+  "health_score": 88,
+  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "12:34 30/12/2026",
-  "checked_ts": 1798608822.8,
+  "checked_at": "12:48 30/12/2026",
+  "checked_ts": 1798609629.6,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -29,7 +29,7 @@
           "error_code": "quota_rpd_429",
           "http_code": 429,
           "reason_code": "RESOURCE_EXHAUSTED",
-          "retry_at_ts": 1798617599.9,
+          "retry_at_ts": 1798617599.6,
           "retry_at_vn": "14:59:59 30/12/2026",
           "source": "live_probe"
         },
@@ -37,7 +37,7 @@
           "state": "quota_exhausted",
           "error_code": "quota_rpd_429",
           "http_code": 429,
-          "retry_at_ts": 1798617599.6,
+          "retry_at_ts": 1798617599.5,
           "retry_at_vn": "14:59:59 30/12/2026",
           "source": "shared_cooldown"
         },
@@ -51,12 +51,12 @@
           "source": "live_probe"
         },
         "gemini:gemini-3.6-flash#k1": {
-          "state": "quota_exhausted",
-          "error_code": "quota_rpd_429",
-          "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
-          "retry_at_ts": 1798617599.4,
-          "retry_at_vn": "14:59:59 30/12/2026",
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "reason_code": "UNAVAILABLE",
+          "retry_at_ts": 1798609719.5,
+          "retry_at_vn": "12:48:39 30/12/2026",
           "source": "live_probe"
         },
         "gemini:gemini-3.5-flash-lite#k1": {
@@ -122,7 +122,7 @@
           "error_code": "quota_rpd_429",
           "http_code": 429,
           "reason_code": "RESOURCE_EXHAUSTED",
-          "retry_at_ts": 1798617599.4,
+          "retry_at_ts": 1798617599.9,
           "retry_at_vn": "14:59:59 30/12/2026",
           "source": "live_probe"
         },
@@ -131,26 +131,24 @@
           "error_code": "quota_rpd_429",
           "http_code": 429,
           "reason_code": "RESOURCE_EXHAUSTED",
-          "retry_at_ts": 1798617599.2,
+          "retry_at_ts": 1798617599.5,
           "retry_at_vn": "14:59:59 30/12/2026",
           "source": "live_probe"
         },
         "gemini:gemini-3.8-flash#k2": {
-          "state": "quota_exhausted",
-          "error_code": "quota_rpd_429",
-          "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
-          "retry_at_ts": 1798617599.7,
-          "retry_at_vn": "14:59:59 30/12/2026",
+          "state": "network_error",
+          "error_code": "network_error",
+          "http_code": 0,
+          "reason_code": "TimeoutError",
           "source": "live_probe"
         },
         "gemini:gemini-3.6-flash#k2": {
-          "state": "quota_exhausted",
-          "error_code": "quota_rpd_429",
-          "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
-          "retry_at_ts": 1798617599.0,
-          "retry_at_vn": "14:59:59 30/12/2026",
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "reason_code": "UNAVAILABLE",
+          "retry_at_ts": 1798609724.5,
+          "retry_at_vn": "12:48:44 30/12/2026",
           "source": "live_probe"
         },
         "gemini:gemini-3.5-flash-lite#k2": {
@@ -229,7 +227,7 @@
       "error_code": "quota_rpd_429",
       "http_code": 429,
       "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_ts": 1798617599.9,
+      "retry_at_ts": 1798617599.6,
       "retry_at_vn": "14:59:59 30/12/2026",
       "source": "live_probe"
     },
@@ -238,7 +236,7 @@
       "error_code": "quota_rpd_429",
       "http_code": 429,
       "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_ts": 1798617599.4,
+      "retry_at_ts": 1798617599.9,
       "retry_at_vn": "14:59:59 30/12/2026",
       "source": "live_probe"
     },
@@ -246,7 +244,7 @@
       "state": "quota_exhausted",
       "error_code": "quota_rpd_429",
       "http_code": 429,
-      "retry_at_ts": 1798617599.6,
+      "retry_at_ts": 1798617599.5,
       "retry_at_vn": "14:59:59 30/12/2026",
       "source": "shared_cooldown"
     },
@@ -271,7 +269,7 @@
       "error_code": "quota_rpd_429",
       "http_code": 429,
       "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_ts": 1798617599.2,
+      "retry_at_ts": 1798617599.5,
       "retry_at_vn": "14:59:59 30/12/2026",
       "source": "live_probe"
     },
@@ -301,12 +299,10 @@
       "source": "live_probe"
     },
     "gemini:gemini-3.8-flash#k2": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_ts": 1798617599.7,
-      "retry_at_vn": "14:59:59 30/12/2026",
+      "state": "network_error",
+      "error_code": "network_error",
+      "http_code": 0,
+      "reason_code": "TimeoutError",
       "source": "live_probe"
     },
     "gemini:gemini-3.6-flash#s2": {
@@ -326,21 +322,21 @@
       "source": "shared_cooldown"
     },
     "gemini:gemini-3.6-flash#k1": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_ts": 1798617599.4,
-      "retry_at_vn": "14:59:59 30/12/2026",
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "reason_code": "UNAVAILABLE",
+      "retry_at_ts": 1798609719.5,
+      "retry_at_vn": "12:48:39 30/12/2026",
       "source": "live_probe"
     },
     "gemini:gemini-3.6-flash#k2": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_ts": 1798617599.0,
-      "retry_at_vn": "14:59:59 30/12/2026",
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "reason_code": "UNAVAILABLE",
+      "retry_at_ts": 1798609724.5,
+      "retry_at_vn": "12:48:44 30/12/2026",
       "source": "live_probe"
     },
     "gemini:gemini-3.5-flash-lite#k1": {
@@ -442,18 +438,18 @@
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "running",
+      "status": "error",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
-      "last_run_id": "52685447232",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
-      "failed_step": "",
-      "failure_stage": "",
-      "recovery_playbook": "healthy_monitoring",
-      "recovery_playbook_vi": "Đang theo dõi ổn định",
+      "active_runs": 0,
+      "last_conclusion": "failure",
+      "last_run_id": "52689174198",
+      "error_class": "unknown",
+      "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
+      "failed_step": "Chạy Agent Đám Mây 1 (ARM64 4 vCPU · 16GB RAM · Full HD 1080p)",
+      "failure_stage": "agent_runtime",
+      "recovery_playbook": "manual_action_required",
+      "recovery_playbook_vi": "Cần kiểm tra chi tiết lỗi trước khi chạy lại",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": false,
@@ -466,16 +462,16 @@
       "llm_state": "available",
       "llm_slot": "gemini#k1",
       "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52685447232",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52689174198",
       "anime": "Shangri-La Frontier",
-      "percent": 10,
+      "percent": 5,
       "step": 1,
       "completed_eps": 0,
       "checkpoint_kind": "none",
-      "run_id": "52685447232",
+      "run_id": "52689174198",
       "dismissed_run_id": "",
       "source_mode": "search",
-      "publish_mode": "private"
+      "publish_mode": "golden_hour"
     },
     "s2": {
       "label": "Máy chủ 2 (x64)",
@@ -483,9 +479,9 @@
       "status": "running",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
-      "last_run_id": "52685453714",
+      "active_runs": 2,
+      "last_conclusion": "pending",
+      "last_run_id": "52687945938",
       "error_class": "none",
       "error_summary": "Không có lỗi",
       "failed_step": "",
@@ -504,7 +500,7 @@
       "llm_state": "available",
       "llm_slot": "gemini#s2",
       "llm_dedicated": true,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52685453714",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52687945938",
       "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
       "percent": 80,
       "step": 5,
@@ -630,20 +626,10 @@
       }
     }
   },
-  "recommendations": [],
+  "recommendations": [
+    "Máy chủ 1 (ARM64) lỗi 'Shangri-La Frontier': Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật."
+  ],
   "active_leases": [
-    {
-      "lease_id": "s1:52685447232:158",
-      "series_key": "anilist:151970",
-      "anime": "Shangri-La Frontier",
-      "server_id": "s1",
-      "server": "s1",
-      "owner_run_id": "52685447232",
-      "run_id": "52685447232",
-      "ep_start": 1,
-      "ep_end": 50,
-      "expires_at": 1798611545.265
-    },
     {
       "lease_id": "s2:52685453714:159",
       "series_key": "anilist:207329",
@@ -654,15 +640,15 @@
       "run_id": "52685453714",
       "ep_start": 1,
       "ep_end": 12,
-      "expires_at": 1798611550.704
+      "expires_at": 1798612032.046
     }
   ],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 2,
-      "reaped_this_scan": 0
+      "active_leases": 1,
+      "reaped_this_scan": 1
     },
     "editorial_visual_qa": {
       "name": "Biên tập & QA khớp hình",
@@ -684,7 +670,7 @@
     }
   },
   "actions_taken": [
-    "Đã kiểm tra YouTube, phản hồi AI trực tiếp, hàng đợi chung, cache và 2 máy chủ."
+    "Đã giải phóng khóa hàng đợi đã kết thúc (Shangri-La Frontier · run 52685447232)."
   ],
   "audit_log": [
     {
@@ -1082,12 +1068,16 @@
     ],
     "the laid-off cheat-granting mage enjoys a second lease on life": [
       1798607545.0
+    ],
+    "shangri-la frontier": [
+      1798609619.0
     ]
   },
   "failure_counts_24h": {
     "chitose is in the ramune bottle": 1,
     "the apothecary diaries season 3": 1,
-    "the laid-off cheat-granting mage enjoys a second lease on life": 1
+    "the laid-off cheat-granting mage enjoys a second lease on life": 1,
+    "shangri-la frontier": 1
   },
   "retry_ledger": [
     {
@@ -1612,6 +1602,7 @@
     "52426438092",
     "52460276463",
     "52545580518",
-    "52665639770"
+    "52665639770",
+    "52689174198"
   ]
 }
