@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "error",
   "phase": "downloading",
   "run_id": "52685028441",
   "run_attempt": "1",
@@ -24,7 +24,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang tải cuốn chiếu 3 tập (Tập 1–3) — đã có 0 tập từ mốc lưu...",
+  "message": "Phiên chạy trước đã kết thúc bất thường (Run 52685028441 đã kết thúc (cancelled) nhưng tệp trạng thái vẫn kẹt 'running'.) — Agent đã mở khóa an toàn.",
   "started_at": "12:15 30/12/2026",
   "updated_at": "12:16 30/12/2026",
   "logs": [
@@ -33,8 +33,8 @@
     "[12:15:29] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
     "[12:15:51] Đang tải cuốn chiếu 3 tập (Tập 1–3) — đã có 0 tập từ mốc lưu..."
   ],
-  "error": "",
-  "error_summary": "",
+  "error": "Phiên chạy trước đã kết thúc bất thường (Run 52685028441 đã kết thúc (cancelled) nhưng tệp trạng thái vẫn kẹt 'running'.) — Agent đã mở khóa an toàn.",
+  "error_summary": "Phiên chạy trước đã kết thúc bất thường (Run 52685028441 đã kết thúc (cancelled) nhưng tệp trạng thái vẫn kẹt 'running'.) — Agent đã mở khóa an toàn.",
   "error_detail": "",
   "youtube_url": "",
   "source_mode": "search",
@@ -62,7 +62,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798607763.8,
+  "updated_ts": 1798607781.7,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52685028441:157",
