@@ -5,7 +5,7 @@
   "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
   "checked_at": "12:48 30/12/2026",
-  "checked_ts": 1798609629.6,
+  "checked_ts": 1798609696.8,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -17,7 +17,9 @@
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {},
+  "llm_error_breakdown": {
+    "overloaded_503": 1
+  },
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
@@ -28,10 +30,9 @@
           "state": "quota_exhausted",
           "error_code": "quota_rpd_429",
           "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
           "retry_at_ts": 1798617599.6,
           "retry_at_vn": "14:59:59 30/12/2026",
-          "source": "live_probe"
+          "source": "shared_cooldown"
         },
         "gemini:gemini-4-hydrogen#k1": {
           "state": "quota_exhausted",
@@ -45,19 +46,17 @@
           "state": "quota_exhausted",
           "error_code": "quota_rpd_429",
           "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
           "retry_at_ts": 1798617599.1,
           "retry_at_vn": "14:59:59 30/12/2026",
-          "source": "live_probe"
+          "source": "shared_cooldown"
         },
         "gemini:gemini-3.6-flash#k1": {
           "state": "overloaded",
           "error_code": "overloaded_503",
           "http_code": 503,
-          "reason_code": "UNAVAILABLE",
           "retry_at_ts": 1798609719.5,
           "retry_at_vn": "12:48:39 30/12/2026",
-          "source": "live_probe"
+          "source": "shared_cooldown"
         },
         "gemini:gemini-3.5-flash-lite#k1": {
           "state": "available",
@@ -70,7 +69,7 @@
     "gemini#s2": {
       "slot": "gemini#s2",
       "key_fp": "63bbcd42",
-      "state": "available",
+      "state": "overloaded",
       "models": {
         "gemini:gemini-helium#s2": {
           "state": "quota_exhausted",
@@ -105,9 +104,12 @@
           "source": "shared_cooldown"
         },
         "gemini:gemini-3.5-flash-lite#s2": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "reason_code": "UNAVAILABLE",
+          "retry_at_ts": 1798609771.1,
+          "retry_at_vn": "12:49:31 30/12/2026",
           "source": "live_probe"
         }
       }
@@ -121,35 +123,34 @@
           "state": "quota_exhausted",
           "error_code": "quota_rpd_429",
           "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
           "retry_at_ts": 1798617599.9,
           "retry_at_vn": "14:59:59 30/12/2026",
-          "source": "live_probe"
+          "source": "shared_cooldown"
         },
         "gemini:gemini-4-hydrogen#k2": {
           "state": "quota_exhausted",
           "error_code": "quota_rpd_429",
           "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
           "retry_at_ts": 1798617599.5,
           "retry_at_vn": "14:59:59 30/12/2026",
-          "source": "live_probe"
+          "source": "shared_cooldown"
         },
         "gemini:gemini-3.8-flash#k2": {
-          "state": "network_error",
-          "error_code": "network_error",
-          "http_code": 0,
-          "reason_code": "TimeoutError",
+          "state": "quota_exhausted",
+          "error_code": "quota_rpd_429",
+          "http_code": 429,
+          "reason_code": "RESOURCE_EXHAUSTED",
+          "retry_at_ts": 1798617599.0,
+          "retry_at_vn": "14:59:59 30/12/2026",
           "source": "live_probe"
         },
         "gemini:gemini-3.6-flash#k2": {
           "state": "overloaded",
           "error_code": "overloaded_503",
           "http_code": 503,
-          "reason_code": "UNAVAILABLE",
           "retry_at_ts": 1798609724.5,
           "retry_at_vn": "12:48:44 30/12/2026",
-          "source": "live_probe"
+          "source": "shared_cooldown"
         },
         "gemini:gemini-3.5-flash-lite#k2": {
           "state": "available",
@@ -206,12 +207,28 @@
     }
   },
   "llm_model_states": {
+    "gemini:gemini-helium#k1": {
+      "state": "quota_exhausted",
+      "error_code": "quota_rpd_429",
+      "http_code": 429,
+      "retry_at_ts": 1798617599.6,
+      "retry_at_vn": "14:59:59 30/12/2026",
+      "source": "shared_cooldown"
+    },
     "gemini:gemini-helium#s2": {
       "state": "quota_exhausted",
       "error_code": "quota_rpd_429",
       "http_code": 429,
       "retry_at_ts": 1798613148.3,
       "retry_at_vn": "13:45:48 30/12/2026",
+      "source": "shared_cooldown"
+    },
+    "gemini:gemini-helium#k2": {
+      "state": "quota_exhausted",
+      "error_code": "quota_rpd_429",
+      "http_code": 429,
+      "retry_at_ts": 1798617599.9,
+      "retry_at_vn": "14:59:59 30/12/2026",
       "source": "shared_cooldown"
     },
     "gemini:gemini-helium#k3": {
@@ -221,24 +238,6 @@
       "retry_at_ts": 1798612110.7,
       "retry_at_vn": "13:28:30 30/12/2026",
       "source": "shared_cooldown"
-    },
-    "gemini:gemini-helium#k1": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_ts": 1798617599.6,
-      "retry_at_vn": "14:59:59 30/12/2026",
-      "source": "live_probe"
-    },
-    "gemini:gemini-helium#k2": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_ts": 1798617599.9,
-      "retry_at_vn": "14:59:59 30/12/2026",
-      "source": "live_probe"
     },
     "gemini:gemini-4-hydrogen#k1": {
       "state": "quota_exhausted",
@@ -256,6 +255,14 @@
       "retry_at_vn": "14:59:59 30/12/2026",
       "source": "shared_cooldown"
     },
+    "gemini:gemini-4-hydrogen#k2": {
+      "state": "quota_exhausted",
+      "error_code": "quota_rpd_429",
+      "http_code": 429,
+      "retry_at_ts": 1798617599.5,
+      "retry_at_vn": "14:59:59 30/12/2026",
+      "source": "shared_cooldown"
+    },
     "gemini:gemini-4-hydrogen#k3": {
       "state": "quota_exhausted",
       "error_code": "quota_rpd_429",
@@ -264,14 +271,13 @@
       "retry_at_vn": "14:59:59 30/12/2026",
       "source": "shared_cooldown"
     },
-    "gemini:gemini-4-hydrogen#k2": {
+    "gemini:gemini-3.8-flash#k1": {
       "state": "quota_exhausted",
       "error_code": "quota_rpd_429",
       "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_ts": 1798617599.5,
+      "retry_at_ts": 1798617599.1,
       "retry_at_vn": "14:59:59 30/12/2026",
-      "source": "live_probe"
+      "source": "shared_cooldown"
     },
     "gemini:gemini-3.8-flash#s2": {
       "state": "quota_exhausted",
@@ -289,21 +295,22 @@
       "retry_at_vn": "14:59:59 30/12/2026",
       "source": "shared_cooldown"
     },
-    "gemini:gemini-3.8-flash#k1": {
+    "gemini:gemini-3.8-flash#k2": {
       "state": "quota_exhausted",
       "error_code": "quota_rpd_429",
       "http_code": 429,
       "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_ts": 1798617599.1,
+      "retry_at_ts": 1798617599.0,
       "retry_at_vn": "14:59:59 30/12/2026",
       "source": "live_probe"
     },
-    "gemini:gemini-3.8-flash#k2": {
-      "state": "network_error",
-      "error_code": "network_error",
-      "http_code": 0,
-      "reason_code": "TimeoutError",
-      "source": "live_probe"
+    "gemini:gemini-3.6-flash#k1": {
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "retry_at_ts": 1798609719.5,
+      "retry_at_vn": "12:48:39 30/12/2026",
+      "source": "shared_cooldown"
     },
     "gemini:gemini-3.6-flash#s2": {
       "state": "quota_exhausted",
@@ -311,6 +318,14 @@
       "http_code": 429,
       "retry_at_ts": 1798617599.6,
       "retry_at_vn": "14:59:59 30/12/2026",
+      "source": "shared_cooldown"
+    },
+    "gemini:gemini-3.6-flash#k2": {
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "retry_at_ts": 1798609724.5,
+      "retry_at_vn": "12:48:44 30/12/2026",
       "source": "shared_cooldown"
     },
     "gemini:gemini-3.6-flash#k3": {
@@ -321,24 +336,6 @@
       "retry_at_vn": "14:59:59 30/12/2026",
       "source": "shared_cooldown"
     },
-    "gemini:gemini-3.6-flash#k1": {
-      "state": "overloaded",
-      "error_code": "overloaded_503",
-      "http_code": 503,
-      "reason_code": "UNAVAILABLE",
-      "retry_at_ts": 1798609719.5,
-      "retry_at_vn": "12:48:39 30/12/2026",
-      "source": "live_probe"
-    },
-    "gemini:gemini-3.6-flash#k2": {
-      "state": "overloaded",
-      "error_code": "overloaded_503",
-      "http_code": 503,
-      "reason_code": "UNAVAILABLE",
-      "retry_at_ts": 1798609724.5,
-      "retry_at_vn": "12:48:44 30/12/2026",
-      "source": "live_probe"
-    },
     "gemini:gemini-3.5-flash-lite#k1": {
       "state": "available",
       "error_code": "none",
@@ -346,9 +343,12 @@
       "source": "live_probe"
     },
     "gemini:gemini-3.5-flash-lite#s2": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "reason_code": "UNAVAILABLE",
+      "retry_at_ts": 1798609771.1,
+      "retry_at_vn": "12:49:31 30/12/2026",
       "source": "live_probe"
     },
     "gemini:gemini-3.5-flash-lite#k2": {
@@ -423,9 +423,9 @@
     "s2": {
       "available": true,
       "state": "available",
-      "slot": "gemini#s2",
-      "key_fp": "63bbcd42",
-      "dedicated": true,
+      "slot": "gemini#k2",
+      "key_fp": "691e6efa",
+      "dedicated": false,
       "dedicated_configured": true
     }
   },
@@ -433,7 +433,7 @@
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
   "scheduled_retry_at_vn": "",
-  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3, gemini#s2).",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3). · Khe khác cần chú ý: gemini:gemini-3.5-flash-lite#s2: HTTP 503 (UNAVAILABLE)",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -498,8 +498,8 @@
       "retries_max": 2,
       "retries_exhausted": false,
       "llm_state": "available",
-      "llm_slot": "gemini#s2",
-      "llm_dedicated": true,
+      "llm_slot": "gemini#k2",
+      "llm_dedicated": false,
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52687945938",
       "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
       "percent": 80,
@@ -627,6 +627,7 @@
     }
   },
   "recommendations": [
+    "Khóa riêng Máy 2 (gemini#s2) đang tạm overloaded — đang dùng dự phòng gemini#k2 và tự hồi phục.",
     "Máy chủ 1 (ARM64) lỗi 'Shangri-La Frontier': Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật."
   ],
   "active_leases": [
@@ -648,7 +649,7 @@
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
       "active_leases": 1,
-      "reaped_this_scan": 1
+      "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
       "name": "Biên tập & QA khớp hình",
@@ -670,7 +671,7 @@
     }
   },
   "actions_taken": [
-    "Đã giải phóng khóa hàng đợi đã kết thúc (Shangri-La Frontier · run 52685447232)."
+    "Đã kiểm tra YouTube, phản hồi AI trực tiếp, hàng đợi chung, cache và 2 máy chủ."
   ],
   "audit_log": [
     {
