@@ -1,7 +1,26 @@
 {
   "version": 1,
-  "updated_at": "02:18 31/12/2026",
+  "updated_at": "06:06 31/12/2026",
   "runs": {
+    "52856706619:1": {
+      "run_id": "52856706619",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "The Detective Is Already Dead",
+      "publish_mode": "private",
+      "outcome": "error",
+      "summary": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "total_eps": 25,
+      "updated_at_vn": "06:06 31/12/2026",
+      "updated_ts": 1798671970.0,
+      "checkpoint_verified": false
+    },
     "52792573031:1": {
       "run_id": "52792573031",
       "run_attempt": "1",
@@ -1666,21 +1685,6 @@
       "updated_at_vn": "09:19 27/12/2026",
       "updated_ts": 1798337945.0,
       "checkpoint_verified": true,
-      "artifact_verified": false
-    },
-    "52043027037:1": {
-      "run_id": "52043027037",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Fool Night",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (AI chạm hạn mức (429)) · sớm nhất 09:21:02 27/12/2026",
-      "done_eps": [],
-      "total_eps": 12,
-      "updated_at_vn": "09:18 27/12/2026",
-      "updated_ts": 1798337935.3,
-      "checkpoint_verified": false,
       "artifact_verified": false
     }
   }
