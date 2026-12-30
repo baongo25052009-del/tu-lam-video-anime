@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798646059.4,
-  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 1 — đã dựng 0/25 tập. Giờ sớm nhất có thể thử lại: 23:31:03 30/12/2026.",
+  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 1 — đã dựng 0/25 tập. Giờ sớm nhất có thể thử lại: 23:31:03 30/12/2026. • Mốc lưu — Chỉ lưu bản nháp (0 tập hoàn chỉnh) trên máy chủ.",
   "started_at": "22:43 30/12/2026",
-  "updated_at": "23:30 30/12/2026",
+  "updated_at": "23:31 30/12/2026",
   "logs": [
     "[22:43:40] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[22:47:41] Đã giữ chỗ độc quyền: The Detective Is Already Dead · gộp Phần 1–2 (tập 1–25).",
@@ -83,7 +83,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798648255.1,
+  "updated_ts": 1798648261.8,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52783464410:171",
@@ -137,5 +137,8 @@
     23,
     24,
     25
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
