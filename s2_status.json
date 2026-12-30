@@ -4,8 +4,8 @@
   "run_id": "52713083163",
   "run_attempt": "1",
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 11,
   "completed_eps": 10,
   "verified_cached_eps": 10,
@@ -37,9 +37,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798620134.6,
-  "message": "Gemini đang quá tải (503). Chờ 59 giây rồi thử lại một lần trên cùng model.",
+  "message": "Đang đọc giọng Ngọc Huyền cho Tập 11 (11/12)...",
   "started_at": "15:36 30/12/2026",
-  "updated_at": "15:51 30/12/2026",
+  "updated_at": "15:56 30/12/2026",
   "logs": [
     "[15:36:57] Đã giữ chỗ The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[15:37:02] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -59,7 +59,8 @@
     "[15:41:46] Đang xác minh nhanh mốc lưu Tập 10 (10/12)...",
     "[15:42:14] Đang đọc lời thoại & chụp khung hình Tập 11 (11/12)...",
     "[15:43:45] AI đang xem cảnh & viết lời kể 5–6 phút Tập 11 (11/12)...",
-    "[15:51:42] Gemini đang quá tải (503). Chờ 59 giây rồi thử lại một lần trên cùng model."
+    "[15:51:42] Gemini đang quá tải (503). Chờ 59 giây rồi thử lại một lần trên cùng model.",
+    "[15:56:38] Đang đọc giọng Ngọc Huyền cho Tập 11 (11/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -84,7 +85,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798620703.0,
+  "updated_ts": 1798620998.6,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52713083163:163",
@@ -212,5 +213,6 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "draft_local_ready": true
 }
