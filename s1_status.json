@@ -4,8 +4,8 @@
   "run_id": "52792566944",
   "run_attempt": "1",
   "anime": "Shangri-La Frontier",
-  "step": 4,
-  "step_name": "Đọc giọng Ngọc Huyền",
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798649355.5,
-  "message": "Đã đọc 73/73 cụm lời cho Phần 1 · Tập 1.",
+  "message": "Đang dò chuyển cảnh và chia hình cho 28 đoạn lời.",
   "started_at": "23:33 30/12/2026",
   "updated_at": "23:55 30/12/2026",
   "logs": [
@@ -43,7 +43,8 @@
     "[23:53:17] Đã đọc 48/73 cụm lời cho Phần 1 · Tập 1.",
     "[23:54:17] Đã đọc 60/73 cụm lời cho Phần 1 · Tập 1.",
     "[23:55:16] Đã đọc 72/73 cụm lời cho Phần 1 · Tập 1.",
-    "[23:55:21] Đã đọc 73/73 cụm lời cho Phần 1 · Tập 1."
+    "[23:55:21] Đã đọc 73/73 cụm lời cho Phần 1 · Tập 1.",
+    "[23:55:33] Đang dò chuyển cảnh và chia hình cho 28 đoạn lời."
   ],
   "error": "",
   "error_summary": "",
@@ -74,7 +75,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798649721.2,
+  "updated_ts": 1798649733.3,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52792566944:173",
