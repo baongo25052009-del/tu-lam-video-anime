@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798643330.8,
-  "message": "Gemini đang quá tải (503). Chờ 40 giây rồi thử lại một lần trên cùng model.",
+  "message": "Gemini đang quá tải (503). Chờ 92 giây rồi thử lại một lần trên cùng model.",
   "started_at": "21:53 30/12/2026",
   "updated_at": "22:29 30/12/2026",
   "logs": [
@@ -66,7 +66,8 @@
     "[22:21:10] Gemini đang quá tải (503). Chờ 92 giây rồi thử lại một lần trên cùng model.",
     "[22:22:48] Gemini đang quá tải (503). Chờ 137 giây rồi thử lại một lần trên cùng model.",
     "[22:25:09] Gemini đang quá tải (503). Chờ 201 giây rồi thử lại một lần trên cùng model.",
-    "[22:29:11] Gemini đang quá tải (503). Chờ 40 giây rồi thử lại một lần trên cùng model."
+    "[22:29:11] Gemini đang quá tải (503). Chờ 40 giây rồi thử lại một lần trên cùng model.",
+    "[22:29:54] Gemini đang quá tải (503). Chờ 92 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -97,7 +98,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798644551.4,
+  "updated_ts": 1798644594.5,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52774361452:168",
