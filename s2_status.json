@@ -30,7 +30,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798671374.3,
-  "message": "Đã xuất 63/82 cảnh Full HD 1080p của Phần 1 · Tập 5.",
+  "message": "Đã xuất 82 cảnh Phần 1 · Tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "05:53 31/12/2026",
   "updated_at": "06:04 31/12/2026",
   "logs": [
@@ -59,7 +59,8 @@
     "[06:02:55] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Phần 1 · Tập 5 (5/25)...",
     "[06:03:00] Đã xuất 1/82 cảnh Full HD 1080p của Phần 1 · Tập 5.",
     "[06:03:40] Đã xuất 23/82 cảnh Full HD 1080p của Phần 1 · Tập 5.",
-    "[06:04:21] Đã xuất 63/82 cảnh Full HD 1080p của Phần 1 · Tập 5."
+    "[06:04:21] Đã xuất 63/82 cảnh Full HD 1080p của Phần 1 · Tập 5.",
+    "[06:04:45] Đã xuất 82 cảnh Phần 1 · Tập 5. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -95,7 +96,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798671861.8,
+  "updated_ts": 1798671885.7,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52856706619:175",
