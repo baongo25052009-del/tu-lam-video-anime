@@ -75,6 +75,11 @@ MIN_INFRA_BACKOFF_SEC = 2 * 60
 MIN_PAUSED_BACKOFF_SEC = 3 * 60
 GHOST_GRACE_SEC = 300
 MAX_CRON_FAILS_24H = 3
+STALL_WARN_MIN = 40.0
+STALL_CRITICAL_MIN = 70.0
+STALL_DL_WARN_MIN = 50.0
+STALL_DL_CRITICAL_MIN = 90.0
+CACHE_LIMIT_MB = 10240.0
 
 _SECRET_PATTERNS = [
     re.compile(r"gh[pousr]_[A-Za-z0-9_]{12,}"),
@@ -389,6 +394,15 @@ def classify_error(raw_err: str, *, status_data: dict[str, Any] | None = None) -
             "code": "timeout",
             "retryable": True,
             "summary": "Chạm ngưỡng thời gian hoặc lỗi mạng tạm thời",
+        }
+    if any(k in low_clean for k in (
+        "syntaxerror:", "indentationerror:", "importerror:", "modulenotfounderror:",
+        "attributeerror:", "nameerror:", "unboundlocalerror:",
+    )):
+        return {
+            "code": "code_bug",
+            "retryable": False,
+            "summary": "Lỗi mã nguồn Python (cần vá code trước khi chạy tiếp)",
         }
     return {
         "code": "transient" if "exit" in low_clean or "subprocess" in low_clean else "unknown",
@@ -768,23 +782,236 @@ class _GitHubClient:
             self.last_error = redact_public(str(exc)[:200])
             return None
 
+    def cancel_run(self, run_id: str) -> bool:
+        """Cancel a verified critically stalled GitHub Actions run so its always() checkpoint step can save progress."""
+        rid = str(run_id or "").strip()
+        if not rid:
+            return False
+        try:
+            self.api("POST", f"/actions/runs/{urllib.parse.quote(rid)}/cancel")
+            return True
+        except Exception as exc:
+            self.last_error = redact_public(str(exc)[:200])
+            return False
+
+    def fetch_job_log_tail(self, job_id: str | int, max_bytes: int = 65536, timeout: int = 15) -> str:
+        """Fetch ONLY the sanitized tail of a failed GitHub Actions job log (zero secret leakage)."""
+        jid = str(job_id or "").strip()
+        if not jid or not self.enabled:
+            return ""
+        url = f"https://api.github.com/repos/{self.repo}/actions/jobs/{urllib.parse.quote(jid)}/logs"
+        headers = {
+            "Authorization": f"Bearer {self.token}",
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "AkameSelfHeal/4.0",
+        }
+        try:
+            # Handle 302 redirect manually so Bearer token is NEVER forwarded to Azure Blob Storage!
+            class _NoRedirect(urllib.request.HTTPRedirectHandler):
+                def redirect_request(self, req, fp, code, msg, hdrs, newurl):
+                    return None
+
+            opener = urllib.request.build_opener(_NoRedirect())
+            raw = b""
+            try:
+                with opener.open(urllib.request.Request(url, headers=headers, method="GET"), timeout=timeout) as resp:
+                    raw = resp.read(524288)
+            except urllib.error.HTTPError as redir:
+                loc = redir.headers.get("Location") if redir.code in (301, 302, 303, 307, 308) and redir.headers else None
+                if not loc:
+                    return ""
+                req2 = urllib.request.Request(loc, headers={"User-Agent": "AkameSelfHeal/4.0"}, method="GET")
+                with urllib.request.urlopen(req2, timeout=timeout) as resp2:
+                    buf = bytearray()
+                    while True:
+                        chunk = resp2.read(65536)
+                        if not chunk:
+                            break
+                        buf.extend(chunk)
+                        if len(buf) > max_bytes * 2:
+                            del buf[:-max_bytes]
+                    raw = bytes(buf[-max_bytes:])
+            if len(raw) > max_bytes:
+                raw = raw[-max_bytes:]
+            return redact_public(raw.decode("utf-8", errors="replace"))
+        except Exception as exc:
+            self.last_error = redact_public(str(exc)[:180])
+            return ""
+
+
+_GH_TS_PREFIX_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z\s+")
+
+
+def analyze_log_tail_cause(tail_text: str) -> dict[str, str]:
+    """Extract a redacted 1-line root cause & error class from a failed GitHub Actions job log tail."""
+    if not tail_text or not str(tail_text).strip():
+        return {"error_class": "", "summary": "", "root_cause_excerpt": ""}
+    safe_text = redact_public(str(tail_text))
+    lines = [_GH_TS_PREFIX_RE.sub("", ln).strip() for ln in safe_text.splitlines()[-120:]]
+    lines = [ln for ln in lines if ln]
+    if not lines:
+        return {"error_class": "", "summary": "", "root_cause_excerpt": ""}
+
+    rules: list[tuple[str, str, tuple[str, ...]]] = [
+        ("process_killed", "Tiến trình bị ngắt do hết RAM (OOM/137) — Agent tự nối tiếp từ mốc lưu",
+         ("exit code 137", "sigkill", "out of memory", "memoryerror", "##[error]the process", "killed")),
+        ("disk_space", "Đầy ổ đĩa tạm (ENOSPC) — Agent tự dọn /tmp và nối tiếp",
+         ("no space left on device", "enospc", "ổ đĩa đầy")),
+        ("tts_transient", "Lỗi kết nối tạm Edge-TTS — Agent tự nối tiếp giữ nguyên kịch bản",
+         ("noaudioreceived", "wsserverhandshakeerror", "speech.platform.bing.com", "clientconnectorerror")),
+        ("infra_setup", "Lỗi hạ tầng / mạng tải gói trên runner GitHub — Agent tự khôi phục nhanh",
+         ("failed to fetch", "temporary failure resolving", "apt-get", "dpkg", "runner has received a shutdown", "pip install", "hash sum mismatch")),
+        ("frame_extract", "Lỗi FFmpeg tách khung hình — Agent tự xử lý có giới hạn",
+         ("frameextracterror", "_frames/", "trích xuất được khung hình")),
+        ("download_stall", "Tải nguồn phim bị nghẽn tạm thời — Agent tự thử lại",
+         ("aria2c lỗi", "bt-stop-timeout", "download timeout", "tải nguồn bị ngắt")),
+        ("code_bug", "Lỗi mã nguồn Python (cần vá code trước khi chạy tiếp)",
+         ("syntaxerror:", "indentationerror:", "importerror:", "modulenotfounderror:", "attributeerror:", "nameerror:", "unboundlocalerror:")),
+        ("network_transient", "Đứt kết nối / quá giờ mạng tạm thời — Agent tự nối tiếp từ mốc lưu",
+         ("remotedisconnected", "incompleteread", "connectionreseterror", "connectionabortederror", "sslerror", "read timed out", "timeouterror")),
+        ("llm_auth", "Lỗi xác thực khóa AI (HTTP 401) — cần kiểm tra/cập nhật khóa",
+         ("auth_401", "api_key_invalid", "401 unauthorized")),
+        ("llm_503", "Dịch vụ AI đang quá tải tạm thời (503)",
+         ("overloaded_503", "http 503", "service unavailable")),
+        ("llm_429", "Hết hạn mức AI (429)",
+         ("quota_rpd_429", "quota_rpm_429", "resource_exhausted", "http 429")),
+    ]
+    for code, summary, needles in rules:
+        for ln in reversed(lines):
+            low = ln.lower()
+            if any(n in low for n in needles):
+                # Avoid false match on generic "killed" inside harmless messages unless accompanied by exit/signal/process
+                if code == "process_killed" and "killed" in low and not any(
+                    tok in low for tok in ("137", "sigkill", "oom", "memory", "process", "ffmpeg", "python", "killed\b", "exit")
+                ):
+                    if not re.search(r"\bkilled\b", low):
+                        continue
+                return {
+                    "error_class": code,
+                    "summary": summary,
+                    "root_cause_excerpt": redact_public(ln)[:180],
+                }
+    # Fallback: grab last ##[error] line if present for observability without guessing a retryable class
+    for ln in reversed(lines):
+        if "##[error]" in ln or "error:" in ln.lower() or "exception:" in ln.lower():
+            return {"error_class": "", "summary": "", "root_cause_excerpt": redact_public(ln.replace("##[error]", "").strip())[:180]}
+    return {"error_class": "", "summary": "", "root_cause_excerpt": ""}
+
+
+def detect_stalled_run(
+    st_data: dict[str, Any] | None,
+    active_run: dict[str, Any] | None,
+    now_ts: float | None = None,
+) -> dict[str, Any]:
+    """Detect genuinely hung/deadlocked in_progress runners with generous phase-aware thresholds.
+
+    NEVER flags queued/waiting runs or healthy long downloads/renders.
+    Only marks level='critical' (should_cancel=True) when an in_progress run has zero status heartbeat
+    progress for >= 70 min (or >= 90 min during downloading).
+    """
+    out: dict[str, Any] = {
+        "level": "ok",
+        "silent_min": 0.0,
+        "phase": "",
+        "run_id": "",
+        "reason": "",
+        "should_cancel": False,
+    }
+    if not isinstance(active_run, dict):
+        return out
+    r_status = str(active_run.get("status") or "").strip().lower()
+    rid = str(active_run.get("id") or "").strip()
+    out["run_id"] = rid
+    if r_status != "in_progress" or not rid:
+        return out
+    now = float(now_ts if now_ts is not None else time.time())
+    started_ts = _parse_iso(str(active_run.get("run_started_at") or active_run.get("created_at") or ""))
+    st = st_data if isinstance(st_data, dict) else {}
+    same_run = bool(str(st.get("run_id") or "").strip() == rid)
+    if same_run:
+        phase = str(st.get("phase") or "running").strip().lower()
+        upd_ts = float(st.get("updated_ts") or 0.0) or _parse_vn_str(str(st.get("updated_at") or ""))
+        last_hb = max(upd_ts, started_ts) if upd_ts > 0 else started_ts
+    else:
+        phase = "booting"
+        last_hb = started_ts
+    out["phase"] = phase
+    if last_hb <= 0.0 or last_hb > now:
+        return out
+    silent_min = round((now - last_hb) / 60.0, 1)
+    out["silent_min"] = silent_min
+    warn_thr = STALL_DL_WARN_MIN if phase == "downloading" else STALL_WARN_MIN
+    crit_thr = STALL_DL_CRITICAL_MIN if phase == "downloading" else STALL_CRITICAL_MIN
+    if silent_min >= crit_thr:
+        out["level"] = "critical"
+        out["should_cancel"] = True
+        out["reason"] = f"Run #{rid} treo quá {silent_min:.0f} phút không cập nhật ở pha '{phase}' (ngưỡng {crit_thr:.0f}p) — hủy an toàn để lưu mốc & nối tiếp."
+    elif silent_min >= warn_thr:
+        out["level"] = "warning"
+        out["should_cancel"] = False
+        out["reason"] = f"Run #{rid} chậm phản hồi {silent_min:.0f} phút ở pha '{phase}' — đang tiếp tục theo dõi (chưa hủy)."
+    return out
+
+
+def compute_cache_telemetry(
+    remote_caches: list[dict[str, Any]] | None,
+    *,
+    freed_mb: float = 0.0,
+    deleted_count: int = 0,
+    deleted_keys: list[str] | None = None,
+) -> dict[str, Any]:
+    """Compute GitHub Actions 10 GB repo cache usage telemetry for Doctor v4 dashboard & high-water alerts."""
+    if remote_caches is None:
+        return {
+            "available": False,
+            "used_mb": 0.0,
+            "limit_mb": CACHE_LIMIT_MB,
+            "used_pct": 0.0,
+            "cache_count": 0,
+            "freed_mb": round(float(freed_mb), 1),
+            "deleted_count": int(deleted_count),
+            "health": "unknown",
+        }
+    del_set = set(deleted_keys or [])
+    kept = [c for c in remote_caches if str(c.get("key") or "") not in del_set]
+    used_bytes = sum(int(c.get("size_in_bytes") or 0) for c in kept)
+    used_mb = round(used_bytes / (1024 * 1024), 1)
+    used_pct = round(min(100.0, (used_mb / CACHE_LIMIT_MB) * 100.0), 1) if CACHE_LIMIT_MB > 0 else 0.0
+    health = "critical" if used_pct >= 88.0 else ("warn" if used_pct >= 75.0 else "ok")
+    return {
+        "available": True,
+        "used_mb": used_mb,
+        "limit_mb": CACHE_LIMIT_MB,
+        "used_pct": used_pct,
+        "cache_count": len(kept),
+        "freed_mb": round(float(freed_mb), 1),
+        "deleted_count": int(deleted_count),
+        "health": health,
+    }
+
 
 def inspect_failed_run(
     gh: Any,
     latest_run: dict[str, Any] | None,
     st_data: dict[str, Any] | None,
+    *,
+    current_error_class: str = "",
 ) -> dict[str, Any]:
-    """Deep step-level forensics on a failed/cancelled/timed-out workflow run.
+    """Deep step-level + redacted log-tail forensics on a failed/cancelled/timed-out workflow run.
 
-    Detects setup/infra failures (apt-get, pip, checkout, cache/restore) even when they crashed
-    before updating s1_status.json / s2_status.json, preventing stale-status misdiagnosis.
+    Detects setup/infra failures (apt-get, pip, checkout, cache/restore) AND hidden Python/OOM/ENOSPC/TTS
+    crashes even when they died before updating s1_status.json / s2_status.json.
     """
     out: dict[str, Any] = {
         "failed_job": "",
+        "failed_job_id": "",
         "failed_step": "",
         "failure_stage": "unknown",
         "infra_failure": False,
         "status_stale": False,
+        "log_error_class": "",
+        "log_summary": "",
+        "root_cause_excerpt": "",
     }
     if not isinstance(latest_run, dict):
         return out
@@ -805,6 +1032,7 @@ def inspect_failed_run(
         if j_concl not in ("failure", "timed_out", "cancelled"):
             continue
         out["failed_job"] = str(job.get("name") or "")[:120]
+        out["failed_job_id"] = str(job.get("id") or "").strip()
         for step in (job.get("steps") or []):
             if not isinstance(step, dict):
                 continue
@@ -830,6 +1058,23 @@ def inspect_failed_run(
                 out["failure_stage"] = "other"
             break
         break
+    # Fetch sanitized log tail ONLY when status is stale, error is unknown/transient, or error_detail is blank
+    cur_ec = str(current_error_class or "").strip().lower()
+    has_detail = bool(str((st_data or {}).get("error_detail") or "").strip())
+    need_log_tail = bool(
+        out["failed_job_id"]
+        and hasattr(gh, "fetch_job_log_tail")
+        and (out["status_stale"] or cur_ec in ("", "none", "unknown", "transient") or not has_detail)
+    )
+    if need_log_tail:
+        tail = gh.fetch_job_log_tail(out["failed_job_id"])
+        if tail:
+            diag_tail = analyze_log_tail_cause(tail)
+            out["log_error_class"] = diag_tail["error_class"]
+            out["log_summary"] = diag_tail["summary"]
+            out["root_cause_excerpt"] = diag_tail["root_cause_excerpt"]
+            if diag_tail["error_class"] == "infra_setup":
+                out["infra_failure"] = True
     return out
 
 
@@ -854,8 +1099,8 @@ def prune_superseded_caches(
       - For every series prefix group, ALWAYS keeps the newest cache AND the largest cache.
       - Only deletes older caches from the SAME prefix that are strictly smaller-or-equal to a kept cache,
         plus tiny (<5 MB) expired CI test caches (e1-2) older than 2 hours.
-      - If total repo cache still exceeds 5.5 GB, prunes inactive (non-active-prefix) checkpoints >48h old
-        (largest & oldest first, stopping at <=4.0 GB).
+      - Stage 3 (>5.5 GB): prunes inactive (non-active-prefix) checkpoints >48h old down to <=4.0 GB.
+      - Stage 4 (>7.5 GB critical guard): prunes inactive (non-active-prefix) checkpoints >24h old down to <=5.5 GB.
     """
     if not remote_caches:
         return {"deleted_count": 0, "freed_mb": 0.0, "deleted_keys": []}
@@ -911,6 +1156,26 @@ def prune_superseded_caches(
                 inactive_old.append((int(c.get("size_in_bytes") or 0), age_h, c))
         for _, _, c in sorted(inactive_old, key=lambda tup: (tup[0], tup[1]), reverse=True):
             if remaining_bytes <= int(4.0 * 1024**3):
+                break
+            cid = int(c["id"])
+            to_delete[cid] = c
+            remaining_bytes -= int(c.get("size_in_bytes") or 0)
+
+    # 4. Critical high-water guard (>7.5 GB): prune inactive non-active-prefix checkpoints >24h old down to <=5.5 GB
+    if remaining_bytes > int(7.5 * 1024**3):
+        inactive_24h = []
+        for c in remote_caches:
+            cid = int(c.get("id") or 0)
+            key = str(c.get("key") or "")
+            if not cid or cid in to_delete or not key.startswith("akame-ckpt-v2-"):
+                continue
+            if any(key.startswith(p) for p in act):
+                continue
+            age_h = (now - _parse_iso(str(c.get("created_at") or ""))) / 3600.0
+            if age_h >= 24.0:
+                inactive_24h.append((int(c.get("size_in_bytes") or 0), age_h, c))
+        for _, _, c in sorted(inactive_24h, key=lambda tup: (tup[0], tup[1]), reverse=True):
+            if remaining_bytes <= int(5.5 * 1024**3):
                 break
             cid = int(c["id"])
             to_delete[cid] = c
@@ -1564,6 +1829,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
 
     seen_run_ids = set(str(x) for x in (prev_heal.get("seen_failed_run_ids") or [])[-80:])
     retried_run_ids = set(str(x) for x in (prev_heal.get("retried_run_ids") or [])[-80:])
+    cancelled_stalled_run_ids = set(str(x) for x in (prev_heal.get("cancelled_stalled_run_ids") or [])[-40:])
     servers_report: dict[str, Any] = {}
     active_run_ids_all: set[str] = set()
     confirmed_dead_run_ids: set[str] = set()
@@ -1654,6 +1920,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             "error_summary": "",
             "failed_step": "",
             "failure_stage": "",
+            "root_cause_excerpt": "",
             "recovery_playbook": "healthy_monitoring",
             "recovery_playbook_vi": "Đang theo dõi ổn định",
             "ghost_unlocked": False,
@@ -1667,7 +1934,10 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             "retries_exhausted": False,
             "llm_state": eff_llm_state,
             "llm_slot": str(srv_llm_info.get("slot") or ""),
+            "llm_active_model": str(srv_llm_info.get("active_model") or (active_llm_model if eff_llm_state == "available" else "")),
+            "llm_helium_retry_at_vn": str(srv_llm_info.get("helium_retry_at_vn") or ""),
             "llm_dedicated": bool(srv_llm_info.get("dedicated")),
+            "stall_watch": {"level": "ok", "silent_min": 0.0, "phase": "", "run_id": "", "reason": "", "should_cancel": False},
         }
         if not gh.enabled:
             servers_report[sid] = srv_state
@@ -1736,14 +2006,53 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                 srv_state["qa_summary"] = qa_sum
                 server_qa_summaries.append(qa_sum)
 
-            # Deep step-level forensics on failed/cancelled/timed-out runs (catches setup/apt-get/cache crashes!)
-            forensics = inspect_failed_run(gh, latest, st_data) if (latest and len(active) == 0) else {
-                "failed_job": "", "failed_step": "", "failure_stage": "", "infra_failure": False, "status_stale": False,
+            # Live Hung-Runner Heartbeat Watchdog (when an in_progress run freezes silently past critical threshold)
+            if active:
+                stall_info = detect_stalled_run(st_data, active[0], now_ts=now_ts)
+                srv_state["stall_watch"] = stall_info
+                if (
+                    stall_info["level"] == "critical"
+                    and stall_info["should_cancel"]
+                    and args.auto_retry
+                    and not args.dry_run
+                    and stall_info["run_id"]
+                    and stall_info["run_id"] not in cancelled_stalled_run_ids
+                    and hasattr(gh, "cancel_run")
+                ):
+                    if gh.cancel_run(stall_info["run_id"]):
+                        cancelled_stalled_run_ids.add(stall_info["run_id"])
+                        srv_state["stall_cancelled"] = True
+                        actions_taken.append(
+                            f"Đã hủy an toàn phiên treo trên {spec['label']} (run #{stall_info['run_id']}, "
+                            f"im lặng {stall_info['silent_min']:.0f}p ở pha {stall_info['phase']}) để lưu mốc & nối tiếp."
+                        )
+                        audit_log.append({
+                            "ts": round(now_ts, 1),
+                            "at": _vn_str(),
+                            "role": "coordinator",
+                            "server": sid,
+                            "anime": str(st_data.get("anime") or ""),
+                            "run_id": stall_info["run_id"],
+                            "error_class": "stalled_runner",
+                            "playbook": "stall_cancel_recover",
+                            "root_cause": stall_info["reason"],
+                            "action": "stall_cancel_recover",
+                            "regression_note": "Chỉ hủy in_progress im lặng vượt ngưỡng an toàn (70p/90p) để kịp lưu cache",
+                            "rollback_state": {"phase": stall_info["phase"], "silent_min": stall_info["silent_min"]},
+                        })
+
+            # Deep step-level + redacted log-tail forensics on failed/cancelled/timed-out runs
+            forensics = inspect_failed_run(gh, latest, st_data, current_error_class=diag["code"]) if (latest and len(active) == 0) else {
+                "failed_job": "", "failed_job_id": "", "failed_step": "", "failure_stage": "",
+                "infra_failure": False, "status_stale": False, "log_error_class": "", "log_summary": "", "root_cause_excerpt": "",
             }
             if forensics.get("failed_step"):
                 srv_state["failed_step"] = str(forensics["failed_step"])
             if forensics.get("failure_stage") and forensics["failure_stage"] != "unknown":
                 srv_state["failure_stage"] = str(forensics["failure_stage"])
+            if forensics.get("root_cause_excerpt"):
+                srv_state["root_cause_excerpt"] = redact_public(str(forensics["root_cause_excerpt"]))[:180]
+            log_ec = str(forensics.get("log_error_class") or "").strip().lower()
             if forensics.get("infra_failure") and cur_status not in ("idle", "done", "running"):
                 srv_state["error_class"] = "infra_setup"
                 srv_state["error_summary"] = (
@@ -1753,6 +2062,12 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                 )
             elif forensics.get("status_stale") and forensics.get("infra_failure") and cur_status not in ("idle", "done"):
                 srv_state["error_class"] = "infra_setup"
+            elif log_ec and cur_status not in ("idle", "done", "running") and (
+                forensics.get("status_stale") or srv_state["error_class"] in ("none", "unknown", "transient")
+            ):
+                srv_state["error_class"] = log_ec
+                if forensics.get("log_summary"):
+                    srv_state["error_summary"] = str(forensics["log_summary"])
 
             # Report exact retry usage for this server+anime so UI never guesses!
             anime_nm_cur = str(st_data.get("anime") or "").strip()
@@ -1817,8 +2132,11 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                     cur_status = st_data["status"]
                     srv_state["status"] = cur_status
                     srv_state["ghost_unlocked"] = True
-                    srv_state["error_class"] = "infra_setup" if forensics.get("infra_failure") else "timeout"
-                    srv_state["error_summary"] = "Phiên chạy trước đã ngắt — đã mở khóa sau khi đối chiếu run_id"
+                    srv_state["error_class"] = log_ec or ("infra_setup" if forensics.get("infra_failure") else "timeout")
+                    srv_state["error_summary"] = (
+                        forensics.get("log_summary")
+                        or "Phiên chạy trước đã ngắt — đã mở khóa sau khi đối chiếu run_id"
+                    )
                     actions_taken.append(f"Đã mở khóa trạng thái kẹt trên {spec['label']} ({st_data.get('anime') or 'không rõ phim'})")
                     audit_log.append({
                         "ts": round(now_ts, 1),
@@ -1844,7 +2162,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                 if akey:
                     failure_events.setdefault(akey, []).append(_parse_iso(str(latest.get("updated_at") or "")) or now_ts)
 
-            # 3. Autonomous Self-Heal v3 Playbook Engine (P0 private/preview ONLY!)
+            # 3. Autonomous Self-Heal v4 Playbook Engine (P0 private/preview ONLY!)
             # CRITICAL GUARD: NEVER resurrect jobs deleted by the owner (status == 'idle' or dismissed_run_id match)!
             dismissed_id = str(st_data.get("dismissed_run_id") or "").strip()
             st_rid = str(st_data.get("run_id") or "").strip()
@@ -1879,7 +2197,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                     and eff_llm_state == "available"
                     and hasattr(gh, "has_python_fix_since")
                     and (
-                        (err_code in ("scene_match", "visual_qa", "audio_qa") and gh.has_python_fix_since(run_head_sha, cur_head_sha))
+                        (err_code in ("scene_match", "visual_qa", "audio_qa", "code_bug") and gh.has_python_fix_since(run_head_sha, cur_head_sha))
                         or (err_code == "source_missing" and gh.has_python_fix_since(run_head_sha, cur_head_sha, only_files=("anime_finder.py",)))
                     )
                 )
@@ -2136,6 +2454,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             actions_taken.append(f"Bỏ qua dọn hàng đợi do lỗi tạm: {redact_public(str(exc)[:100])}")
 
     # Safely prune superseded duplicate checkpoint caches so 10 GB repo limit never evicts active progress
+    prune_res: dict[str, Any] = {"deleted_count": 0, "freed_mb": 0.0, "deleted_keys": []}
     if gh.enabled and all_apis_ok and remote_caches and not args.dry_run:
         try:
             prune_res = prune_superseded_caches(
@@ -2147,6 +2466,16 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                 )
         except Exception:
             pass
+    cache_telemetry = compute_cache_telemetry(
+        remote_caches,
+        freed_mb=float(prune_res.get("freed_mb") or 0.0),
+        deleted_count=int(prune_res.get("deleted_count") or 0),
+        deleted_keys=list(prune_res.get("deleted_keys") or []),
+    )
+    auto_recovered_24h = sum(
+        1 for it in retry_ledger
+        if isinstance(it, dict) and (now_ts - float(it.get("ts") or 0.0)) <= 24 * 3600
+    )
 
     if not all_apis_ok:
         health = "unknown"
@@ -2282,18 +2611,28 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
         slots_txt = " & ".join(dup.get("slots") or [])
         if slots_txt:
             recommendations.append(f"Phát hiện khóa trùng lặp giữa {slots_txt} (cùng dự án) — nên thay bằng khóa từ dự án Google khác để tăng hạn mức thật.")
+    if cache_telemetry.get("available") and cache_telemetry.get("health") in ("warn", "critical"):
+        health_score -= 8 if cache_telemetry["health"] == "critical" else 4
+        recommendations.append(
+            f"Bộ nhớ mốc lưu GitHub Cache đang ở {cache_telemetry['used_mb'] / 1024:.1f}/{cache_telemetry['limit_mb'] / 1024:.0f} GB "
+            f"({cache_telemetry['used_pct']:.0f}%) — Agent tự ưu tiên dọn bản cũ khi vượt ngưỡng."
+        )
     for sid, sv in servers_report.items():
         s_llm = llm_server_readiness.get(sid) if isinstance(llm_server_readiness.get(sid), dict) else {}
         if s_llm and not s_llm.get("available") and s_llm.get("state") not in ("", "configured_unverified"):
             health_score -= 10
             recommendations.append(f"{sv.get('label', sid)}: khóa AI {s_llm.get('slot', '')} đang ở trạng thái {s_llm.get('state')}.")
+        sw = sv.get("stall_watch") if isinstance(sv.get("stall_watch"), dict) else {}
+        if sw.get("level") in ("warning", "critical") and sw.get("reason"):
+            health_score -= 10 if sw["level"] == "critical" else 4
+            recommendations.append(f"{sv.get('label', sid)}: {sw['reason']}")
         if sv.get("status") == "error" and not sv.get("auto_retried") and not int(sv.get("active_runs") or 0):
             health_score -= 12
             recommendations.append(f"{sv.get('label', sid)} lỗi '{sv.get('anime') or 'tác vụ trước'}': {sv.get('error_summary') or 'xem chi tiết kỹ thuật'}.")
     health_score = max(0, min(100, health_score))
 
     payload: dict[str, Any] = {
-        "agent_version": "v3",
+        "agent_version": "v4",
         "health": health,
         "health_score": health_score,
         "headline": redact_public(headline),
@@ -2320,6 +2659,8 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
         "earliest_retry_at_vn": llm_retry_at_vn,
         "scheduled_retry_at_vn": dispatched_any_vn,
         "llm_detail": redact_public(llm_detail),
+        "cache_telemetry": cache_telemetry,
+        "auto_recovered_24h": auto_recovered_24h,
         "servers": servers_report,
         "recommendations": [redact_public(r) for r in recommendations[:6]],
         "active_leases": [
@@ -2345,6 +2686,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
         "retry_ledger": retry_ledger[-30:],
         "retried_run_ids": sorted(retried_run_ids)[-80:],
         "seen_failed_run_ids": sorted(seen_run_ids)[-80:],
+        "cancelled_stalled_run_ids": sorted(cancelled_stalled_run_ids)[-40:],
     }
 
     if args.publish and gh.enabled and not args.dry_run:

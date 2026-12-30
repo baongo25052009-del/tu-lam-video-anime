@@ -7816,7 +7816,7 @@ class TestSelfHealAgentV3Dec29(unittest.TestCase):
         self.assertNotIn("repair_failed_ep", by_wf["auto_anime.yml"])
 
         hs = written_files.get("heal_status.json") or {}
-        self.assertEqual(hs.get("agent_version"), "v3")
+        self.assertIn(hs.get("agent_version"), ("v3", "v4"))
         self.assertEqual(hs.get("active_llm_model"), "gemini-helium")
         self.assertEqual(len(hs.get("duplicate_key_slots") or []), 1)
         self.assertEqual(hs["servers"]["s1"]["recovery_playbook"], "qa_targeted_episode_rebuild")
@@ -8248,6 +8248,403 @@ class TestCastBibleCharacterIntroAndPlotClarityDec30(unittest.TestCase):
             self.assertIn("Lahan", saved_st["introduced_characters"])
             self.assertEqual(saved_st["canonical_aliases"].get("mieu mieu"), "Maomao")
             self.assertTrue(any("Maomao phát hiện lô thảo dược" in s for s in saved_st["episode_summaries"]))
+
+
+class TestSelfHealAgentV4Dec30(unittest.TestCase):
+    """Regression suite for Self-Heal Doctor Agent v4 + production bug fixes discovered 30/12/2026."""
+
+    def test_canonical_gemini_slot_mapping_prevents_s1_s2_fingerprint_pingpong(self):
+        import llm_router as lr
+        from job_coordinator import InMemoryCASStore
+
+        env = {
+            "GEMINI_API_KEY": "AQ.PrimaryKeyServerOne111111111111111",
+            "GEMINI_API_KEY_S2": "AQ.DedicatedKeyServerTwo222222222222",
+            "GEMINI_BACKUP_KEY_1": "AQ.BackupKeyOne333333333333333333333",
+            "GEMINI_BACKUP_KEY_2": "AQ.BackupKeyTwo444444444444444444444",
+            "GEMINI_BACKUP_KEY_3": "",
+            "GEMINI_API_KEYS": "",
+            "GOOGLE_API_KEY": "",
+            "AKAME_DISABLED_GEMINI_SLOTS": "",
+        }
+        with unittest.mock.patch.dict(os.environ, env, clear=False):
+            r_s1 = lr.FreeLLMRouter(quota_store=lr.SharedQuotaCoordinator(InMemoryCASStore()), server_id="s1")
+            r_s2 = lr.FreeLLMRouter(quota_store=lr.SharedQuotaCoordinator(InMemoryCASStore()), server_id="s2")
+            r_sh = lr.FreeLLMRouter(quota_store=lr.SharedQuotaCoordinator(InMemoryCASStore()), server_id="")
+
+            map_s1 = {sl: lr.key_fingerprint(k) for sl, k in r_s1.gemini_key_slots}
+            map_s2 = {sl: lr.key_fingerprint(k) for sl, k in r_s2.gemini_key_slots}
+            map_sh = {sl: lr.key_fingerprint(k) for sl, k in r_sh.gemini_key_slots}
+
+            # Every server MUST agree 100% on slot -> fingerprint mapping!
+            self.assertEqual(map_s1["k1"], lr.key_fingerprint(env["GEMINI_API_KEY"]))
+            self.assertEqual(map_s1["k2"], lr.key_fingerprint(env["GEMINI_BACKUP_KEY_1"]))
+            self.assertEqual(map_s1["k3"], lr.key_fingerprint(env["GEMINI_BACKUP_KEY_2"]))
+            self.assertEqual(map_s2["s2"], lr.key_fingerprint(env["GEMINI_API_KEY_S2"]))
+            self.assertEqual(map_s2["k1"], map_s1["k1"])
+            self.assertEqual(map_s2["k2"], map_s1["k2"])
+            self.assertEqual(map_s2["k3"], map_s1["k3"])
+            self.assertEqual(map_sh["k1"], map_s1["k1"])
+            self.assertEqual(map_sh["s2"], map_s2["s2"])
+            self.assertEqual(map_sh["k2"], map_s1["k2"])
+            self.assertEqual(map_sh["k3"], map_s1["k3"])
+            # Order on s2 remains s2 -> k2 -> k3 -> k1 (backups before s1's #k1)
+            self.assertEqual([sl for sl, _ in r_s2.gemini_key_slots], ["s2", "k2", "k3", "k1"])
+            # Zero duplicate fingerprints across slots!
+            self.assertEqual(lr.detect_duplicate_key_fps(r_s2.key_hygiene), [])
+
+            # Shared quota store: s1 cools #k1 for RPD, then s2 cools #k2 -> #k1 cooldown MUST stay intact!
+            shared = InMemoryCASStore()
+            q1 = lr.SharedQuotaCoordinator(shared)
+            q2 = lr.SharedQuotaCoordinator(shared)
+            q1.record_failure("gemini:gemini-helium#k1", state="quota_exhausted", error_code="quota_rpd_429", cooldown_sec=3600, key_fp=map_s1["k1"])
+            q2.record_failure("gemini:gemini-helium#k2", state="quota_exhausted", error_code="quota_rpd_429", cooldown_sec=3600, key_fp=map_s2["k2"])
+            cooled, _, reason = q1.is_cooled_down("gemini:gemini-helium#k1", key_fp=map_s1["k1"])
+            self.assertTrue(cooled)
+            self.assertEqual(reason, "quota_rpd_429")
+
+        # Disabling GEMINI_BACKUP_KEY_1 MUST NOT shift GEMINI_BACKUP_KEY_2 from #k3 into #k2!
+        with unittest.mock.patch.dict(os.environ, {**env, "AKAME_DISABLED_GEMINI_SLOTS": "GEMINI_BACKUP_KEY_1"}, clear=False):
+            r_dis = lr.FreeLLMRouter(quota_store=lr.SharedQuotaCoordinator(InMemoryCASStore()), server_id="s1")
+            slots_dis = {sl: lr.key_fingerprint(k) for sl, k in r_dis.gemini_key_slots}
+            self.assertNotIn("k2", slots_dis)
+            self.assertEqual(slots_dis["k3"], lr.key_fingerprint(env["GEMINI_BACKUP_KEY_2"]))
+
+    def test_record_success_deduplicates_noop_github_commits(self):
+        import llm_router as lr
+        from job_coordinator import InMemoryCASStore
+
+        store = InMemoryCASStore()
+        writes = []
+        orig_write = store.cas_write
+
+        def counting_write(data, expected_token, message=""):
+            writes.append(message)
+            return orig_write(data, expected_token, message=message)
+
+        store.cas_write = counting_write  # type: ignore[assignment]
+        q = lr.SharedQuotaCoordinator(store)
+        fp = "1122aabb"
+        # First success writes once; 10 consecutive successes on same available slot write ZERO extra commits!
+        q.record_success("gemini:gemini-3.5-flash-lite#k1", key_fp=fp)
+        for _ in range(10):
+            q.record_success("gemini:gemini-3.5-flash-lite#k1", key_fp=fp)
+        self.assertEqual(len(writes), 1, f"Expected 1 commit, got {len(writes)}: {writes}")
+
+        # After a failure, recovery DOES commit immediately, and subsequent successes dedup again!
+        q.record_failure("gemini:gemini-3.5-flash-lite#k1", state="overloaded", error_code="overloaded_503", cooldown_sec=60, key_fp=fp)
+        q.record_success("gemini:gemini-3.5-flash-lite#k1", key_fp=fp)
+        q.record_success("gemini:gemini-3.5-flash-lite#k1", key_fp=fp)
+        self.assertEqual(len(writes), 3)
+
+    def test_matched_shots_frame_rebalance_and_1frame_quantization_no_false_0716x_fail(self):
+        import recap_agent as ra
+        from vendor.recap_builder import _build_shot_plan
+        from video_profile import VIDEO_MIN_SHOT_SPEED
+
+        # Case 1: Rebalanceable multi-clip rounding (0.7200x feasible via integer frame transfer)
+        sb_rebal = {
+            "source_video": "ep11.mkv",
+            "playback_speed": 1.05,
+            "audio_duration": 4.0,
+            "beats": [
+                {
+                    "phrase_id": "7.1",
+                    "edit_role": "action",
+                    "moment": "normal",
+                    "audio_start": 0.0,
+                    "audio_end": 4.0,
+                    "clips": [
+                        {"start": 100.0, "end": 101.08, "focus": 100.5},  # 1.08s -> max 45 frames at 0.72x
+                        {"start": 102.0, "end": 103.85, "focus": 103.0},  # 1.85s -> max 77 frames at 0.72x
+                    ],
+                }
+            ],
+        }
+        shots1 = _build_shot_plan(sb_rebal)
+        self.assertTrue(all(s["speed"] >= VIDEO_MIN_SHOT_SPEED - 1e-6 for s in shots1), f"Rebalanced speeds: {[s['speed'] for s in shots1]}")
+        aud1 = ra.audit_timeline_milestones(sb_rebal, shots1)
+        self.assertTrue(aud1["passed"], f"Rebalanced beat must pass: {aud1['issues']}")
+
+        # Case 2: Irreducible 1-frame 30fps quantization (repro live S2 Run 52665639770 Ep 11 0.716x!)
+        # spans=[1.07, 1.55], total=2.62s >= 109/30 * 0.72 = 2.616s; floor(1.07*30/0.72)+floor(1.55*30/0.72)=44+64=108 < 109
+        sb_quant = {
+            "source_video": "ep11.mkv",
+            "playback_speed": 1.05,
+            "audio_duration": 109 / 30.0,
+            "beats": [
+                {
+                    "phrase_id": "7.1",
+                    "edit_role": "action",
+                    "moment": "normal",
+                    "audio_start": 0.0,
+                    "audio_end": 109 / 30.0,
+                    "clips": [
+                        {"start": 200.0, "end": 201.07, "focus": 200.5},
+                        {"start": 202.0, "end": 203.55, "focus": 202.8},
+                    ],
+                }
+            ],
+        }
+        shots2 = _build_shot_plan(sb_quant)
+        self.assertGreaterEqual(min(s["speed"] for s in shots2), 0.715)
+        aud2 = ra.audit_timeline_milestones(sb_quant, shots2)
+        self.assertTrue(aud2["passed"], f"Irreducible 1-frame quantization on valid beat must pass: {aud2['issues']}")
+
+        # Case 3: Genuinely slow shot (0.68x) MUST STILL FAIL strictly!
+        bad_shots = [
+            {
+                "beat_index": 0, "phrase_id": "7.1", "source": "ep11.mkv",
+                "start": 200.0, "src_end": 202.0, "clip_span": 2.0, "focus": 201.0,
+                "speed": 0.68, "frames": 88, "timeline_start": 0.0, "timeline_end": 88 / 30.0, "render_dur": 88 / 30.0,
+            }
+        ]
+        aud3 = ra.audit_timeline_milestones(sb_quant, bad_shots)
+        self.assertFalse(aud3["passed"])
+        self.assertTrue(any(i.get("type") == "speed_out_of_range" for i in aud3["issues"]))
+
+    def test_log_tail_forensics_secret_redaction_and_code_bug_handling(self):
+        import self_heal as sh
+
+        # 1) OOM / exit 137 with leaked secret token in log -> classified as process_killed & token REDACTED!
+        oom_log = (
+            "2026-12-30T05:10:01Z Running ffmpeg with key AQ.SuperSecretTokenLeak9999999999999\n"
+            "2026-12-30T05:10:05Z ##[error]The process '/usr/bin/python3' failed with exit code 137 (OOM) ghp_SecretToken1234567890abcdef\n"
+        )
+        d_oom = sh.analyze_log_tail_cause(oom_log)
+        self.assertEqual(d_oom["error_class"], "process_killed")
+        self.assertNotIn("ghp_SecretToken", d_oom["root_cause_excerpt"])
+        self.assertNotIn("AQ.SuperSecret", d_oom["root_cause_excerpt"])
+        self.assertIn("[REDACTED]", d_oom["root_cause_excerpt"])
+
+        # 2) Edge-TTS outage in log tail -> tts_transient
+        d_tts = sh.analyze_log_tail_cause("2026-12-30T05:11:00Z edge_tts.exceptions.NoAudioReceived: No audio was received.")
+        self.assertEqual(d_tts["error_class"], "tts_transient")
+
+        # 3) Python SyntaxError -> code_bug (NO blind retry; ONLY resumes when code_fix_retry=True!)
+        d_bug = sh.analyze_log_tail_cause("2026-12-30T05:12:00Z SyntaxError: invalid syntax in recap_agent.py")
+        self.assertEqual(d_bug["error_class"], "code_bug")
+        pb_no_fix = sh.plan_recovery_playbook(cur_status="error", err_code="code_bug", eff_llm_state="available", yt_ok=True, code_fix_retry=False)
+        self.assertFalse(pb_no_fix["retryable"])
+        self.assertEqual(pb_no_fix["playbook"], "manual_action_required")
+        pb_with_fix = sh.plan_recovery_playbook(cur_status="error", err_code="code_bug", eff_llm_state="available", yt_ok=True, code_fix_retry=True)
+        self.assertTrue(pb_with_fix["retryable"])
+        self.assertEqual(pb_with_fix["playbook"], "code_fix_resume")
+
+    def test_hung_runner_heartbeat_watchdog_warning_and_critical_cancel(self):
+        import self_heal as sh
+
+        now = 1_800_000_000.0
+        # Queued run is NEVER considered stalled
+        q_res = sh.detect_stalled_run({"run_id": "101", "phase": "rendering", "updated_ts": now - 9000}, {"id": "101", "status": "queued"}, now_ts=now)
+        self.assertEqual(q_res["level"], "ok")
+        self.assertFalse(q_res["should_cancel"])
+
+        # Healthy rendering run (5 min silent) -> ok
+        ok_res = sh.detect_stalled_run({"run_id": "102", "phase": "rendering", "updated_ts": now - 300}, {"id": "102", "status": "in_progress"}, now_ts=now)
+        self.assertEqual(ok_res["level"], "ok")
+        self.assertFalse(ok_res["should_cancel"])
+
+        # Long download (55 min silent) -> warning ONLY (does NOT cancel before 90 min!)
+        dl_warn = sh.detect_stalled_run({"run_id": "103", "phase": "downloading", "updated_ts": now - 55 * 60}, {"id": "103", "status": "in_progress"}, now_ts=now)
+        self.assertEqual(dl_warn["level"], "warning")
+        self.assertFalse(dl_warn["should_cancel"])
+
+        # Stuck download (95 min silent) -> critical & should_cancel=True
+        dl_crit = sh.detect_stalled_run({"run_id": "103", "phase": "downloading", "updated_ts": now - 95 * 60}, {"id": "103", "status": "in_progress"}, now_ts=now)
+        self.assertEqual(dl_crit["level"], "critical")
+        self.assertTrue(dl_crit["should_cancel"])
+
+        # Deadlocked FFmpeg render (75 min silent) -> critical & should_cancel=True
+        ren_crit = sh.detect_stalled_run({"run_id": "104", "phase": "rendering", "updated_ts": now - 75 * 60}, {"id": "104", "status": "in_progress"}, now_ts=now)
+        self.assertEqual(ren_crit["level"], "critical")
+        self.assertTrue(ren_crit["should_cancel"])
+
+    def test_in_runner_disk_self_healer_and_repair_scope_classifier(self):
+        import shutil
+        import agent
+        from llm_router import LLMUnavailableError
+        from job_coordinator import LeaseLostError
+
+        # 1) Disk self-healer frees finished ep01 raw + scene_evidence while keeping ep01_final.mp4, storyboard.json, & current ep02 raw!
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp)
+            raw_dir = proj / "raw"
+            work_ep1 = proj / "work" / "ep01"
+            work_ep2 = proj / "work" / "ep02"
+            out_dir = proj / "out"
+            for d in (raw_dir, work_ep1 / "scene_evidence", work_ep2 / "scene_evidence", out_dir):
+                d.mkdir(parents=True, exist_ok=True)
+            ep1_raw = raw_dir / "ep01.mkv"
+            ep2_raw = raw_dir / "ep02.mkv"
+            ep1_raw.write_bytes(b"A" * (2 * 1024 * 1024))
+            ep2_raw.write_bytes(b"B" * (2 * 1024 * 1024))
+            (work_ep1 / "scene_evidence" / "sheet1.jpg").write_bytes(b"C" * (1024 * 1024))
+            (work_ep1 / "storyboard.json").write_text('{"beats":[]}', encoding="utf-8")
+            (work_ep1 / "qa_report.json").write_text('{"passed":true}', encoding="utf-8")
+            (out_dir / "ep01_final.mp4").write_bytes(b"FINAL_MP4")
+
+            fake_usage = shutil._ntuple_diskusage(total=20 * 1024**3, used=18 * 1024**3, free=2 * 1024**3)
+            with unittest.mock.patch("agent.shutil.disk_usage", return_value=fake_usage), \
+                 unittest.mock.patch("self_heal.clean_tmp_disk", return_value=[]):
+                rec = agent._reclaim_disk_space_if_needed(
+                    proj, raw_dir, {1: ep1_raw, 2: ep2_raw}, done_eps={1}, current_ep=2, min_free_gb=5.5,
+                )
+            self.assertGreaterEqual(rec["freed_mb"], 2.9)
+            self.assertFalse(ep1_raw.exists(), "Finished ep01 raw MKV must be evicted under disk pressure")
+            self.assertFalse((work_ep1 / "scene_evidence").exists(), "Finished ep01 scene_evidence/ must be evicted")
+            self.assertTrue(ep2_raw.exists(), "Current ep02 raw MKV MUST be preserved!")
+            self.assertTrue((out_dir / "ep01_final.mp4").exists(), "Finished ep01_final.mp4 MUST be preserved!")
+            self.assertTrue((work_ep1 / "storyboard.json").exists(), "Finished ep01 storyboard.json MUST be preserved!")
+
+        # 2) Repair scope classifier
+        self.assertEqual(agent._classify_in_runner_repair_scope(RuntimeError("NoAudioReceived from edge_tts")), "audio")
+        self.assertEqual(agent._classify_in_runner_repair_scope(RuntimeError("FrameExtractError: _frames/frame_100.jpg")), "scene")
+        self.assertIsNone(agent._classify_in_runner_repair_scope(LLMUnavailableError("429", state="quota_exhausted")))
+        self.assertIsNone(agent._classify_in_runner_repair_scope(LeaseLostError("lost")))
+        self.assertEqual(agent._classify_in_runner_repair_scope(None, {"audio_state": "failed", "visual_state": "passed", "vision_state": "passed"}, ms_ok=True, nar_ok=True), "audio")
+        self.assertEqual(agent._classify_in_runner_repair_scope(None, {"audio_state": "passed", "visual_state": "failed", "vision_state": "passed"}, ms_ok=True, nar_ok=True), "scene")
+
+    def test_cmd_auto_heal_v4_end_to_end_log_forensics_stall_cancel_and_cache_telemetry(self):
+        import argparse
+        import time
+        import self_heal as sh
+        from datetime import datetime, timezone
+
+        now = time.time()
+        iso_recent = datetime.fromtimestamp(now - 90, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        iso_started_90m = datetime.fromtimestamp(now - 90 * 60, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        iso_old_30h = datetime.fromtimestamp(now - 30 * 3600, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        cancelled_ids: list[str] = []
+        dispatched: list[tuple[str, dict]] = []
+        deleted_cache_ids: list[int] = []
+        written_files: dict[str, dict] = {}
+
+        class FakeGHV4:
+            enabled = True
+            repo = "owner/repo"
+            token = "tok"
+            branch = "s2-status"
+            last_error = ""
+
+            def read_json(self, path):
+                if path == "heal_status.json":
+                    return {"retry_ledger": [{"server": "s1", "anime": "Prev", "ts": now - 3600}], "audit_log": []}, "sha0"
+                if path == "s1_status.json":
+                    # S1 has an active in_progress run stuck for 78 minutes in rendering!
+                    return {
+                        "status": "running", "phase": "rendering", "anime": "Stuck S1 Show", "run_id": "9001",
+                        "updated_ts": now - 78 * 60, "selected_start": 1, "selected_end": 12, "completed_eps": 4,
+                        "cache_prefix": "akame-ckpt-v2-c1-1111aaaa-",
+                    }, "sha1"
+                if path == "s2_status.json":
+                    # S2 crashed with OOM (exit 137) before updating s2_status.json (status_stale=True, error_detail blank!)
+                    return {
+                        "status": "error", "anime": "OOM S2 Show", "run_id": "8999",
+                        "selected_start": 1, "selected_end": 12, "completed_eps": 6, "step": 5, "percent": 55,
+                        "publish_mode": "private", "source_mode": "search", "resumable": True,
+                        "cache_prefix": "akame-ckpt-v2-c2-2222bbbb-", "error_detail": "",
+                    }, "sha2"
+                return None, None
+
+            def write_json(self, path, payload, msg, sha=None):
+                written_files[path] = payload
+                return True
+
+            def list_runs(self, wf, per_page=10):
+                if wf == "cloud_agent_1.yml":
+                    return [{"id": 9001, "status": "in_progress", "conclusion": None, "updated_at": iso_recent, "run_started_at": iso_started_90m, "html_url": "https://gh/9001"}]
+                return [{"id": 9002, "status": "completed", "conclusion": "failure", "updated_at": iso_recent, "html_url": "https://gh/9002"}]
+
+            def list_run_jobs(self, run_id):
+                if str(run_id) == "9002":
+                    return [{"id": 77002, "name": "auto-anime", "conclusion": "failure", "steps": [{"name": "Tự chạy A -> Z", "conclusion": "failure"}]}]
+                return []
+
+            def fetch_job_log_tail(self, job_id):
+                if str(job_id) == "77002":
+                    return "2026-12-30T05:15:00Z ##[error]The process failed with exit code 137 (OOM) key=AQ.SecretLeak123456789012345"
+                return ""
+
+            def cancel_run(self, run_id):
+                cancelled_ids.append(str(run_id))
+                return True
+
+            def list_caches(self):
+                # 8.2 GB total (>7.5 GB Stage 4 threshold): active caches protected, inactive 30h-old 3.5 GB cache pruned!
+                return [
+                    {"id": 1, "key": "akame-ckpt-v2-c1-1111aaaa-e1-12-9001", "size_in_bytes": int(2.2 * 1024**3), "created_at": iso_recent},
+                    {"id": 2, "key": "akame-ckpt-v2-c2-2222bbbb-e1-12-8999", "size_in_bytes": int(2.5 * 1024**3), "created_at": iso_recent},
+                    {"id": 3, "key": "akame-ckpt-v2-c2-9999dead-e1-12-7000", "size_in_bytes": int(3.5 * 1024**3), "created_at": iso_old_30h},
+                ]
+
+            def delete_cache(self, cid):
+                deleted_cache_ids.append(int(cid))
+                return True
+
+            def dispatch_workflow(self, wf, inputs, ref="main"):
+                dispatched.append((wf, dict(inputs)))
+                return True
+
+        class FakeCoord:
+            def __init__(self, *_a, **_kw):
+                self.store = unittest.mock.Mock()
+                self.store.read.return_value = ({"leases": []}, "tok")
+
+            def list_active_leases(self, now_ts=None):
+                return []
+
+        fake_llm = {
+            "ready": True, "state": "available", "configured": True, "available": True,
+            "providers": ["gemini"], "quota_scope": "", "error_breakdown": {},
+            "key_states": {
+                "gemini#k1": {"state": "available", "key_fp": "1111aaaa", "models": {"gemini:gemini-helium#k1": {"state": "available"}}},
+                "gemini#s2": {"state": "available", "key_fp": "2222bbbb", "models": {"gemini:gemini-3.8-flash#s2": {"state": "available"}}},
+            },
+            "model_states": {
+                "gemini:gemini-helium#k1": {"state": "available"},
+                "gemini:gemini-3.8-flash#s2": {"state": "available"},
+            },
+            "server_readiness": {
+                "s1": {"available": True, "state": "available", "slot": "gemini#k1", "active_model": "gemini-helium", "dedicated": False},
+                "s2": {"available": True, "state": "available", "slot": "gemini#s2", "active_model": "gemini-3.8-flash", "dedicated": True},
+            },
+            "key_hygiene": [
+                {"slot": "gemini#k1", "enabled": True, "key_fp": "1111aaaa"},
+                {"slot": "gemini#s2", "enabled": True, "key_fp": "2222bbbb"},
+            ],
+            "retry_at_ts": 0.0, "retry_at_vn": "", "detail": "OK",
+        }
+        ns = argparse.Namespace(auto_retry=True, dry_run=False, publish=True, wait_short_cooldown=False)
+        with unittest.mock.patch.object(sh, "_GitHubClient", return_value=FakeGHV4()), \
+             unittest.mock.patch.object(sh, "SharedQueueCoordinator", FakeCoord), \
+             unittest.mock.patch.object(sh, "check_youtube_health", return_value={"ok": True, "channel": "akame review", "error": ""}), \
+             unittest.mock.patch.object(sh, "check_llm_health", return_value=fake_llm), \
+             unittest.mock.patch.object(sh, "repair_json_files", return_value=[]):
+            sh.cmd_auto_heal(ns)
+
+        # 1) S1 critically stalled run 9001 cancelled safely!
+        self.assertEqual(cancelled_ids, ["9001"])
+        # 2) S2 hidden OOM (exit 137) caught via log tail -> classified process_killed & auto-dispatched private+resume!
+        self.assertEqual(len(dispatched), 1)
+        self.assertEqual(dispatched[0][0], "auto_anime.yml")
+        self.assertEqual(dispatched[0][1]["resume"], "true")
+        self.assertEqual(dispatched[0][1]["publish_mode"], "private")
+        # 3) Stage 4 cache guard pruned ONLY the 3.5 GB inactive 30h-old cache (#3), NEVER active caches (#1, #2)!
+        self.assertEqual(deleted_cache_ids, [3])
+        # 4) Doctor v4 payload fields verified!
+        hs = written_files.get("heal_status.json") or {}
+        self.assertEqual(hs.get("agent_version"), "v4")
+        self.assertEqual(hs.get("auto_recovered_24h"), 2)
+        self.assertIn("9001", hs.get("cancelled_stalled_run_ids") or [])
+        self.assertEqual(hs["servers"]["s1"]["llm_active_model"], "gemini-helium")
+        self.assertEqual(hs["servers"]["s2"]["llm_active_model"], "gemini-3.8-flash")
+        self.assertEqual(hs["servers"]["s2"]["error_class"], "process_killed")
+        self.assertNotIn("AQ.SecretLeak", hs["servers"]["s2"]["root_cause_excerpt"])
+        self.assertTrue(hs["cache_telemetry"]["available"])
+        self.assertEqual(hs["cache_telemetry"]["deleted_count"], 1)
+        self.assertGreater(hs["cache_telemetry"]["freed_mb"], 3000.0)
+
 
 
 

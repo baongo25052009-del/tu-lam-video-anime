@@ -6059,15 +6059,29 @@ def audit_timeline_milestones(
         from video_profile import VIDEO_MIN_SHOT_SPEED, VIDEO_PLAYBACK_SPEED
 
         max_spd = max(1.0, float(timed_sb.get("playback_speed") or VIDEO_PLAYBACK_SPEED))
-        for sh in b_shots:
-            if sh.get("phrase_id"):
-                spd = float(sh.get("speed") or 1.0)
-                if spd > max_spd + 0.002 or spd < VIDEO_MIN_SHOT_SPEED - 1e-3:
-                    issues.append({
-                        "type": "speed_out_of_range",
-                        "phrase_id": pid,
-                        "detail": f"Cụm {pid} tốc độ {spd:.3f}x nằm ngoài [{VIDEO_MIN_SHOT_SPEED:.2f}x..{max_spd:.2f}x].",
-                    })
+        matched_b_shots = [sh for sh in b_shots if sh.get("phrase_id")]
+        beat_span_sum = sum(float(sh.get("clip_span") or 0.0) for sh in matched_b_shots)
+        beat_dur_sum = sum(float(sh.get("render_dur") or 0.0) for sh in matched_b_shots)
+        beat_avg_ok = beat_dur_sum > 0 and (beat_span_sum / beat_dur_sum) >= VIDEO_MIN_SHOT_SPEED - 1e-3
+        for sh in matched_b_shots:
+            spd = float(sh.get("speed") or 1.0)
+            sh_frames = int(sh.get("frames") or round(float(sh.get("render_dur") or 0.0) * 30))
+            sh_span = float(sh.get("clip_span") or 0.0)
+            # Only waive an irreducible 1-frame 30fps integer-rounding deficit (e.g. 0.716x vs 0.72x)
+            # when the beat as a whole has >= VIDEO_MIN_SHOT_SPEED footage and 1 fewer frame >= VIDEO_MIN_SHOT_SPEED.
+            one_frame_quant = (
+                beat_avg_ok
+                and sh_frames >= 2
+                and sh_span > 0
+                and spd >= VIDEO_MIN_SHOT_SPEED - 0.015
+                and (sh_span / ((sh_frames - 1) / 30.0)) >= VIDEO_MIN_SHOT_SPEED - 1e-4
+            )
+            if spd > max_spd + 0.002 or (spd < VIDEO_MIN_SHOT_SPEED - 1e-3 and not one_frame_quant):
+                issues.append({
+                    "type": "speed_out_of_range",
+                    "phrase_id": pid,
+                    "detail": f"Cụm {pid} tốc độ {spd:.3f}x nằm ngoài [{VIDEO_MIN_SHOT_SPEED:.2f}x..{max_spd:.2f}x].",
+                })
 
     # Cross-beat punchline_of check: punchline sentence MUST start >= 0.85s AFTER actual reveal timestamp!
     for b_idx, beat in enumerate(beats):

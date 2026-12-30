@@ -200,8 +200,23 @@ def _split_keys_with_hygiene(
                 slot_name = "gemini#s2"
             elif provider == "gemini" and env_name == "GEMINI_API_KEY":
                 slot_name = "gemini#k1"
+            elif provider == "gemini" and env_name == "GEMINI_BACKUP_KEY_1":
+                slot_name = "gemini#k2"
+            elif provider == "gemini" and env_name == "GEMINI_BACKUP_KEY_2":
+                slot_name = "gemini#k3"
+            elif provider == "gemini" and env_name == "GEMINI_BACKUP_KEY_3":
+                slot_name = "gemini#k4"
             else:
                 used_k = {h["slot"] for h in hygiene if h.get("enabled")}
+                # Reserve canonical slots for any populated Gemini env vars appearing later in env_names
+                # so s2 (which tries backups before GEMINI_API_KEY) never collides with or steals #k1/#k2/#k3/#k4!
+                if provider == "gemini":
+                    if "GEMINI_API_KEY" in env_names and os.environ.get("GEMINI_API_KEY", "").strip():
+                        used_k.add("gemini#k1")
+                    for b_idx in (1, 2, 3):
+                        b_env = f"GEMINI_BACKUP_KEY_{b_idx}"
+                        if b_env in env_names and b_env not in off_set and os.environ.get(b_env, "").strip():
+                            used_k.add(f"gemini#k{b_idx + 1}")
                 k_idx = 1
                 while f"{provider}#k{k_idx}" in used_k:
                     k_idx += 1
@@ -544,21 +559,49 @@ def _compute_server_readiness(key_states: dict[str, Any] | None) -> dict[str, di
     """Derive independent AI readiness for Máy 1 (s1: #k1 + backups) and Máy 2 (s2: #s2 dedicated, else #k1/backups)."""
     ks = key_states or {}
 
+    def _slot_active_model(slot_info: dict[str, Any]) -> tuple[str, str]:
+        mods = slot_info.get("models") if isinstance(slot_info.get("models"), dict) else {}
+        best_model = ""
+        helium_vn = ""
+        for m_name, m_info in mods.items():
+            if not isinstance(m_info, dict):
+                continue
+            model_id = m_name.split(":", 1)[1].split("#", 1)[0] if (":" in m_name and "#" in m_name) else m_name
+            if model_id == PRODUCTION_MODEL and str(m_info.get("state") or "") != "available" and m_info.get("retry_at_vn"):
+                helium_vn = str(m_info.get("retry_at_vn") or "")
+        for cand in PRODUCTION_MODEL_LADDER:
+            for m_name, m_info in mods.items():
+                if not isinstance(m_info, dict):
+                    continue
+                model_id = m_name.split(":", 1)[1].split("#", 1)[0] if (":" in m_name and "#" in m_name) else m_name
+                if model_id == cand and str(m_info.get("state") or "") == "available":
+                    best_model = cand
+                    break
+            if best_model:
+                break
+        return best_model, helium_vn
+
     def _eval(preferred_slots: list[str], fallback_slots: list[str], *, check_s2: bool = False) -> dict[str, Any]:
         ordered = [s for s in preferred_slots + fallback_slots if s in ks]
         s2_configured = bool(check_s2 and "gemini#s2" in ks)
         if not ordered:
-            return {"available": False, "state": "unconfigured", "slot": "", "dedicated": False, "dedicated_configured": s2_configured}
+            return {"available": False, "state": "unconfigured", "slot": "", "active_model": "", "dedicated": False, "dedicated_configured": s2_configured}
         for s in ordered:
-            if str((ks[s] or {}).get("state") or "") == "available":
-                return {
+            s_info = ks[s] or {}
+            if str(s_info.get("state") or "") == "available":
+                act_m, hel_vn = _slot_active_model(s_info)
+                out_ok = {
                     "available": True,
                     "state": "available",
                     "slot": s,
-                    "key_fp": str((ks[s] or {}).get("key_fp") or ""),
+                    "key_fp": str(s_info.get("key_fp") or ""),
+                    "active_model": act_m,
                     "dedicated": s == "gemini#s2",
                     "dedicated_configured": s2_configured,
                 }
+                if hel_vn and act_m != PRODUCTION_MODEL:
+                    out_ok["helium_retry_at_vn"] = hel_vn
+                return out_ok
         primary = ks[ordered[0]] or {}
         st = str(primary.get("state") or "configured_unverified")
         # Extract earliest retry timestamp across ALL eligible slots/models for this server
@@ -580,6 +623,7 @@ def _compute_server_readiness(key_states: dict[str, Any] | None) -> dict[str, di
             "state": st,
             "slot": ordered[0],
             "key_fp": str(primary.get("key_fp") or ""),
+            "active_model": "",
             "retry_at_ts": round(best_ts, 1) if best_ts > 0.0 else 0.0,
             "retry_at_vn": best_vn,
             "dedicated": ordered[0] == "gemini#s2",
@@ -696,6 +740,17 @@ class SharedQuotaCoordinator:
 
     def record_success(self, provider_name: str, *, key_fp: str = "") -> None:
         now = float(self._clock())
+        slot_key = _key_slot_of(provider_name)
+        prev = (self._cache.get("providers") or {}).get(provider_name)
+        prev_slot_fp = str((self._cache.get("slot_fingerprints") or {}).get(slot_key) or "").strip()
+        already_clean = (
+            self._last_sync > 0.0
+            and isinstance(prev, dict)
+            and str(prev.get("state") or "") == "available"
+            and str(prev.get("error_code") or "") == "none"
+            and float(prev.get("cooldown_until") or 0.0) <= 0.0
+            and (not key_fp or (str(prev.get("key_fp") or "").strip() == key_fp and prev_slot_fp == key_fp))
+        )
         entry = {
             "state": "available",
             "error_code": "none",
@@ -708,7 +763,10 @@ class SharedQuotaCoordinator:
         }
         self._cache.setdefault("providers", {})[provider_name] = entry
         if key_fp:
-            self._cache.setdefault("slot_fingerprints", {})[_key_slot_of(provider_name)] = key_fp
+            self._cache.setdefault("slot_fingerprints", {})[slot_key] = key_fp
+        if already_clean:
+            # Avoid pushing redundant no-op GitHub commits on every successful LLM call
+            return
         self._persist_update(provider_name, entry, key_fp=key_fp)
 
     def _persist_update(self, provider_name: str, entry: dict[str, Any], *, key_fp: str = "") -> None:

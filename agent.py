@@ -324,6 +324,138 @@ def _clean_failed_episode_artifacts(ep_work: Path, ep_mp4: Path | None = None, *
     return removed
 
 
+def _reclaim_disk_space_if_needed(
+    proj: Path,
+    raw_dir: Path,
+    raw_by_ep: dict[int, Path],
+    done_eps: set[int],
+    *,
+    current_ep: int,
+    min_free_gb: float = 5.5,
+) -> dict[str, Any]:
+    """Proactively reclaim disk space inside long multi-season runs before ENOSPC can crash FFmpeg/aria2c.
+
+    ONLY evicts raw source MKVs and transient frame/evidence dirs belonging to ALREADY-COMPLETED episodes
+    (never touches current_ep, upcoming episodes, final epXX_final.mp4, or storyboard/QA metadata).
+    """
+    proj_p = Path(proj)
+    try:
+        free_gb_before = shutil.disk_usage(proj_p if proj_p.exists() else Path("/tmp")).free / (1024 ** 3)
+    except Exception:
+        return {"freed_mb": 0.0, "removed": [], "free_gb_before": 0.0, "free_gb_after": 0.0}
+    if free_gb_before >= min_free_gb:
+        return {
+            "freed_mb": 0.0,
+            "removed": [],
+            "free_gb_before": round(free_gb_before, 2),
+            "free_gb_after": round(free_gb_before, 2),
+        }
+    removed: list[str] = []
+    freed_bytes = 0
+    work_root = proj_p / "work"
+    # 1. Remove raw source video files of already-finished episodes (except current_ep)
+    for ep in sorted(int(e) for e in done_eps if int(e) != int(current_ep)):
+        rp = raw_by_ep.get(ep)
+        if rp is not None and Path(rp).is_file():
+            try:
+                sz = Path(rp).stat().st_size
+                Path(rp).unlink()
+                freed_bytes += sz
+                removed.append(f"raw:{Path(rp).name}")
+            except OSError:
+                pass
+        # 2. Remove heavy transient image folders of already-finished episodes (keep JSON/QA/MP4 intact!)
+        ep_d = work_root / f"ep{ep:02d}"
+        for heavy_dir in ("scene_evidence", "frames", "sheets"):
+            hd = ep_d / heavy_dir
+            if hd.is_dir():
+                try:
+                    sz = sum(f.stat().st_size for f in hd.rglob("*") if f.is_file())
+                    shutil.rmtree(hd, ignore_errors=True)
+                    freed_bytes += sz
+                    removed.append(f"work:ep{ep:02d}/{heavy_dir}/")
+                except OSError:
+                    pass
+    # 3. Also evict any stale sibling /tmp/akame_* dirs
+    try:
+        from self_heal import clean_tmp_disk
+        for act in clean_tmp_disk(keep_workdir=str(proj_p), min_free_gb=min_free_gb):
+            removed.append(act)
+    except Exception:
+        pass
+    try:
+        free_gb_after = shutil.disk_usage(proj_p if proj_p.exists() else Path("/tmp")).free / (1024 ** 3)
+    except Exception:
+        free_gb_after = free_gb_before
+    return {
+        "freed_mb": round(freed_bytes / (1024 * 1024), 1),
+        "removed": removed,
+        "free_gb_before": round(free_gb_before, 2),
+        "free_gb_after": round(free_gb_after, 2),
+    }
+
+
+def _classify_in_runner_repair_scope(
+    exc: Exception | None = None,
+    qa_full: dict[str, Any] | None = None,
+    *,
+    ms_ok: bool = True,
+    nar_ok: bool = True,
+) -> str | None:
+    """Decide whether a single-episode failure is safely repairable in-runner (max 1 try) and return cleanup scope.
+
+    Returns 'audio' | 'scene' | 'all' for transient TTS/frame/QA glitches, or None for quota/auth/lease/unknown bugs.
+    """
+    if exc is not None:
+        non_retryable: tuple[type[BaseException], ...] = (KeyboardInterrupt, SystemExit)
+        try:
+            from llm_router import LLMUnavailableError as _LUE
+            non_retryable = non_retryable + (_LUE,)
+        except Exception:
+            pass
+        try:
+            from job_coordinator import LeaseLostError as _LLE
+            non_retryable = non_retryable + (_LLE,)
+        except Exception:
+            pass
+        try:
+            from recap_agent import UploadUncertainError as _UUE
+            non_retryable = non_retryable + (_UUE,)
+        except Exception:
+            pass
+        if isinstance(exc, non_retryable):
+            return None
+        cls_nm = type(exc).__name__.lower()
+        low = str(exc).lower()
+        if any(k in cls_nm or k in low for k in (
+            "noaudioreceived", "wsserverhandshakeerror", "clientconnectorerror",
+            "edge_tts", "speech.platform.bing.com", "giọng đọc",
+        )):
+            return "audio"
+        if any(k in cls_nm or k in low for k in (
+            "frameextracterror", "_frames/", "tách khung hình", "tốc độ",
+            "thiếu hình khớp", "chưa xác nhận hình", "dùng lại khung hình nguồn",
+            "có điểm hành động ngoài cảnh", "scene_editor",
+        )):
+            return "scene"
+        if "chưa đạt kiểm tra chất lượng" in low:
+            return "all"
+        return None
+    if isinstance(qa_full, dict):
+        aud_st = str(qa_full.get("audio_state") or "").lower()
+        vis_st = str(qa_full.get("visual_state") or "").lower()
+        vision_st = str(qa_full.get("vision_state") or "").lower()
+        aud_bad = aud_st in ("failed", "error", "issues")
+        vis_bad = vis_st in ("failed", "error", "issues") or vision_st in ("failed", "error") or (not ms_ok)
+        if aud_bad and not vis_bad and nar_ok:
+            return "audio"
+        if vis_bad and not aud_bad and nar_ok:
+            return "scene"
+        if aud_bad or vis_bad:
+            return "all"
+    return None
+
+
 def _load_verified_cached_qa(
     ep_work: Path,
     vision_qa_res: dict[str, Any] | None,
@@ -2098,6 +2230,7 @@ def cmd_auto(args: argparse.Namespace) -> None:
             except Exception:
                 return False
 
+        in_runner_qa_repaired_eps: set[int] = set()
         for pos_idx, actual_ep in enumerate(found_eps, 1):
             cur_ep_working = actual_ep
             ep_meta = ep_plan_map.get(actual_ep) if ep_plan_map else None
@@ -2120,6 +2253,16 @@ def cmd_auto(args: argparse.Namespace) -> None:
 
             already_built = (actual_ep in valid_cached_eps) and verify_mp4_integrity(ep_mp4, min_duration_sec=5.0)["ok"]
             if not already_built:
+                disk_rec = _reclaim_disk_space_if_needed(
+                    proj, raw_dir, raw_by_ep, valid_cached_eps.union(done_eps_actual),
+                    current_ep=actual_ep, min_free_gb=5.5,
+                )
+                if disk_rec.get("removed"):
+                    print(
+                        f"[DISK_SELF_HEAL ep{actual_ep:02d}] Đã tự giải phóng {disk_rec['freed_mb']} MB "
+                        f"({len(disk_rec['removed'])} mục cũ, trống {disk_rec['free_gb_before']} -> {disk_rec['free_gb_after']} GB).",
+                        flush=True,
+                    )
                 vpath_cand = raw_by_ep.get(actual_ep) if raw_urls else _ensure_ep_downloaded(actual_ep)
                 if vpath_cand is None or not Path(vpath_cand).is_file():
                     if actual_ep not in missing_eps:
@@ -2376,29 +2519,48 @@ def cmd_auto(args: argparse.Namespace) -> None:
                             fraction = 0.59 + 0.20 * done / max(1, total)
                         rep.update(msg, step=4 if stage == "voice" else 5, percent=int(round(_lo + _sp * fraction)), ep_now=_ep, phase="rendering")
 
-                    synth_voice(
-                        actual_ep, sb_cached, ep_work, engine=args.voice, router=router, progress=report_edit,
-                        series_lexicon=series_lexicon, anime_info=ep_anime_info,
-                    )
-                    t_sb_pre = ep_work / "storyboard_timed.json"
-                    if (ep_work / "vision_excised.json").is_file() and t_sb_pre.is_file() and vpath.is_file():
-                        try:
-                            pre_tsb = json.loads(t_sb_pre.read_text(encoding="utf-8"))
-                            pre_rep = apply_saved_vision_excisions(pre_tsb, vpath, t_sb_pre, orig_sb=sb_cached)
-                            if pre_rep:
-                                print(f"[QA_VISION_PRE_EXCISE ep{actual_ep:02d}] Đã tự áp dụng lại mốc cắt khung lỗi lượt trước ({', '.join(pre_rep[:4])}).", flush=True)
-                        except Exception:
-                            pass
-                    _sync_active_draft(actual_ep)
-
-                    rep.update(f"Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) {ep_lbl} ({pos_idx}/{total_eps})...", step=5, percent=int(round(ep_lo + ep_span * 0.80)), ep_now=actual_ep, phase="rendering")
-
                     def shot_progress(done, total, _ep=actual_ep, _lbl=ep_lbl, _lo=ep_lo, _sp=ep_span):
                         message = (f"Đã xuất {done}/{total} cảnh Full HD 1080p của {_lbl}."
                                    if done < total else f"Đã xuất {total} cảnh {_lbl}. Đang ghép tiếng và đối chiếu hình gốc.")
                         rep.update(message, step=5, percent=int(round(_lo + _sp * (0.80 + 0.14 * done / max(1, total)))), ep_now=_ep, phase="rendering")
 
-                    render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark, progress=shot_progress)
+                    for _build_try in range(2):
+                        try:
+                            synth_voice(
+                                actual_ep, sb_cached, ep_work, engine=args.voice, router=router, progress=report_edit,
+                                series_lexicon=series_lexicon, anime_info=ep_anime_info,
+                            )
+                            t_sb_pre = ep_work / "storyboard_timed.json"
+                            if (ep_work / "vision_excised.json").is_file() and t_sb_pre.is_file() and vpath.is_file():
+                                try:
+                                    pre_tsb = json.loads(t_sb_pre.read_text(encoding="utf-8"))
+                                    pre_rep = apply_saved_vision_excisions(pre_tsb, vpath, t_sb_pre, orig_sb=sb_cached)
+                                    if pre_rep:
+                                        print(f"[QA_VISION_PRE_EXCISE ep{actual_ep:02d}] Đã tự áp dụng lại mốc cắt khung lỗi lượt trước ({', '.join(pre_rep[:4])}).", flush=True)
+                                except Exception:
+                                    pass
+                            _sync_active_draft(actual_ep)
+
+                            rep.update(f"Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) {ep_lbl} ({pos_idx}/{total_eps})...", step=5, percent=int(round(ep_lo + ep_span * 0.80)), ep_now=actual_ep, phase="rendering")
+                            render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark, progress=shot_progress)
+                            break
+                        except LLMUnavailableError:
+                            raise
+                        except Exception as build_exc:
+                            rep_scope = _classify_in_runner_repair_scope(build_exc)
+                            rem_b = time_budget_sec - (time.monotonic() - run_start_mono)
+                            if _build_try == 0 and rep_scope and rem_b > 1200.0:
+                                cleaned_b = _clean_failed_episode_artifacts(ep_work, ep_mp4, reason=rep_scope)
+                                msg_sh = (
+                                    f"Tự sửa nhanh lỗi tạm ({rep_scope}) {ep_lbl} ngay trên máy (1/1) — "
+                                    f"đã dọn {len(cleaned_b)} tệp trung gian lỗi, giữ nguyên kịch bản & tập đã xong."
+                                )
+                                print(f"[IN_RUNNER_SELF_HEAL ep{actual_ep:02d}] {msg_sh} | cause={_redact_public(str(build_exc)[:160])}", flush=True)
+                                rep.update(msg_sh, step=4 if rep_scope == "audio" else 5, ep_now=actual_ep, phase="rendering")
+                                if rep_scope == "audio":
+                                    time.sleep(3.0)
+                                continue
+                            raise
                 except LLMUnavailableError as llm_exc:
                     pause_for_ai(llm_exc)
                     break
@@ -2679,6 +2841,105 @@ def cmd_auto(args: argparse.Namespace) -> None:
             if pos_idx == 1:
                 story_excerpt = " ".join(str(b.get("text") or "") for b in (t_sb.get("beats") or [])
                                          if float(b.get("audio_start") or 0) < 45)[:1150]
+
+            if not ep_qa_passed and not already_built and vpath.is_file() and sb_cached and actual_ep not in in_runner_qa_repaired_eps:
+                qa_rep_scope = _classify_in_runner_repair_scope(None, qa_full, ms_ok=ms_ok, nar_ok=nar_ok)
+                rem_qa_b = time_budget_sec - (time.monotonic() - run_start_mono)
+                if qa_rep_scope and rem_qa_b > 1200.0:
+                    in_runner_qa_repaired_eps.add(actual_ep)
+                    cleaned_q = _clean_failed_episode_artifacts(ep_work, ep_mp4, reason=qa_rep_scope)
+                    msg_qsh = (
+                        f"Tập {actual_ep} chưa đạt QA ({qa_rep_scope}) — tự dọn {len(cleaned_q)} tệp trung gian "
+                        "và dựng lại sạch 1 lần ngay trên máy (giữ nguyên kịch bản & tập đã xong)..."
+                    )
+                    print(f"[IN_RUNNER_QA_REPAIR ep{actual_ep:02d}] {msg_qsh}", flush=True)
+                    rep.update(msg_qsh, step=6, ep_now=actual_ep, phase="qa")
+                    qa_rebuilt_aborted = False
+                    try:
+                        synth_voice(
+                            actual_ep, sb_cached, ep_work, engine=args.voice, router=router,
+                            series_lexicon=series_lexicon, anime_info=ep_anime_info,
+                        )
+                        render_episode(actual_ep, ep_work, ep_mp4, watermark=args.watermark)
+                        vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids", actual_ep)
+                        t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else sb_cached
+                        ms_audit, ms_rerendered_2 = _evaluate_episode_milestones(
+                            t_sb,
+                            already_built=False,
+                            ep_work=ep_work,
+                            ep_mp4=ep_mp4,
+                            actual_ep=actual_ep,
+                            watermark=args.watermark,
+                            reference_beats=load_phrase_reference_beats(ep_work, t_sb),
+                            render_fn=render_episode,
+                        )
+                        if ms_rerendered_2:
+                            vision_qa_res = _checked_vision(router, ep_mp4, ep_work, out_dir / "qa_grids", actual_ep)
+                            t_sb = json.loads(t_sb_p.read_text(encoding="utf-8")) if t_sb_p.exists() else t_sb
+                        audit = analyze_episode_audio(ep_mp4, t_sb, ep_work / "audio_audit.json")
+                        nar_audit = audit_narration_quality(
+                            t_sb, is_opening_ep=ep_is_opening, video_mp4=ep_mp4,
+                            story_state=prev_story_state_for_ep if not ep_is_opening else None,
+                        )
+                        qa_full = run_full_qa(
+                            ep_mp4, t_sb, ep_work / "frame_alignment.json",
+                            run_asr="auto", narration_qa=nar_audit, vision_qa=vision_qa_res,
+                        )
+                        qa_full["milestones"] = ms_audit
+                        qa_full["narration"] = nar_audit
+                        qa_full["vision"] = vision_qa_res
+                        qa_full["video_sha256"] = str(vision_qa_res.get("video_sha256") or "")
+                        qa_full["edit_version"] = EDIT_VERSION
+                        qa_full["model"] = str(vision_qa_res.get("model") or PRODUCTION_MODEL)
+                        (ep_work / "qa_report.json").write_text(json.dumps(qa_full, indent=2, ensure_ascii=False), encoding="utf-8")
+                        qa_err_str = ""
+                        nar_ok = isinstance(nar_audit, dict) and nar_audit.get("passed") is True
+                        ms_ok = isinstance(ms_audit, dict) and ms_audit.get("passed") is True
+                        vis_st = str(qa_full.get("vision_state") or vision_qa_res.get("status") or "not_run")
+                        vis_failed = vis_st != "passed"
+                        ep_qa_passed = bool(qa_full.get("passed")) and nar_ok and ms_ok and not vis_failed
+                        ep_qa_status = "failed" if not ep_qa_passed else (
+                            "passed" if (qa_full.get("asr_ran") and vis_st == "passed") else "passed_partial"
+                        )
+                        qa_fail_reasons = [] if ep_qa_passed else [_redact_public(r)[:180] for r in collect_qa_failure_reasons(qa_full)[:6]]
+                        if qa_reports_all and qa_reports_all[-1].get("ep") == actual_ep:
+                            qa_reports_all[-1] = {
+                                "ep": actual_ep,
+                                "status": ep_qa_status,
+                                "passed": ep_qa_passed,
+                                "audio_state": qa_full.get("audio_state", "error"),
+                                "visual_state": qa_full.get("visual_state", "error"),
+                                "vision_state": vis_st,
+                                "asr_ran": bool(qa_full.get("asr_ran")),
+                                "asr_status": qa_full.get("asr_status", "not_run"),
+                                "narration_passed": nar_ok,
+                                "narration_issues": len(nar_audit.get("issues") or []),
+                                "issues": qa_fail_reasons,
+                                "error": "; ".join(qa_fail_reasons[:2]) if not ep_qa_passed else "",
+                            }
+                            asr_ran_cnt = sum(1 for q in qa_reports_all if q["asr_ran"])
+                            rep.state["qa_summary"]["all_passed"] = all(q["passed"] for q in qa_reports_all)
+                            rep.state["qa_summary"]["per_episode"][-1] = {
+                                "ep": actual_ep, "status": ep_qa_status, "passed": ep_qa_passed,
+                                "audio_state": qa_full.get("audio_state", "error"),
+                                "visual_state": qa_full.get("visual_state", "error"),
+                                "vision_state": vis_st, "asr_status": qa_full.get("asr_status", "not_run"),
+                                "narration_passed": nar_ok,
+                                **({"issues": qa_fail_reasons} if qa_fail_reasons else {}),
+                            }
+                            rep.state["qa_summary"]["last_error"] = "; ".join(qa_fail_reasons[:3]) if qa_fail_reasons else ""
+                        if ep_qa_passed:
+                            print(f"[IN_RUNNER_QA_REPAIR ep{actual_ep:02d}] Đã tự sửa & vượt qua toàn bộ QA thành công ngay trên máy!", flush=True)
+                    except VisionRejected as vr_exc2:
+                        pause_for_ai(LLMUnavailableError(str(vr_exc2), state="vision_rejected", retry_after_sec=300))
+                        qa_rebuilt_aborted = True
+                    except LLMUnavailableError as llm_exc2:
+                        pause_for_ai(llm_exc2)
+                        qa_rebuilt_aborted = True
+                    except Exception as qr_exc:
+                        print(f"[IN_RUNNER_QA_REPAIR_ERR ep{actual_ep:02d}] {_redact_public(str(qr_exc)[:180])}", flush=True)
+                    if qa_rebuilt_aborted:
+                        break
 
             if not ep_qa_passed:
                 _sync_active_draft(actual_ep)

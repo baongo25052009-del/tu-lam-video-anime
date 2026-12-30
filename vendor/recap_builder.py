@@ -442,19 +442,52 @@ def _matched_shots(
         raise ValueError(f"Cụm {beat.get('phrase_id')} thiếu hình khớp cho {frames/fps:.1f}s lời đọc thực.")
     eff_target_speed = max(0.75, min(1.50, float(target_speed or VIDEO_PLAYBACK_SPEED)))
     # Preserve real motion at eff_target_speed (default 1.05x) where footage allows.
-    # Weight time by available footage and round cumulative boundaries so rounding cannot drift between phrases.
+    # Weight time by available footage and rebalance integer frame boundaries so 30fps rounding
+    # never pushes an individual clip below VIDEO_MIN_SHOT_SPEED when sibling clips have headroom.
+    frame_counts: list[int] = []
+    c_cur = first_frame
+    cumulative = 0.0
+    for i, span in enumerate(spans):
+        cumulative += span
+        stop = max(c_cur + 1, min(end_frame - (len(clips) - i - 1), first_frame + round(frames * cumulative / total)))
+        frame_counts.append(stop - c_cur)
+        c_cur = stop
+    if len(clips) > 1:
+        for _ in range(len(clips) * 3):
+            worst_i = min(range(len(clips)), key=lambda idx: spans[idx] / (frame_counts[idx] / fps))
+            worst_spd = spans[worst_i] / (frame_counts[worst_i] / fps)
+            if worst_spd >= VIDEO_MIN_SHOT_SPEED or frame_counts[worst_i] <= 1:
+                break
+            donors = [
+                idx for idx in range(len(clips))
+                if idx != worst_i and (spans[idx] / ((frame_counts[idx] + 1) / fps)) >= VIDEO_MIN_SHOT_SPEED
+            ]
+            if donors:
+                best_j = max(donors, key=lambda idx: spans[idx] / ((frame_counts[idx] + 1) / fps))
+                frame_counts[worst_i] -= 1
+                frame_counts[best_j] += 1
+                continue
+            # Even when sum(floor(span*30/0.72)) == frames - 1, maximize minimum clip speed across the beat.
+            best_j = max(
+                (idx for idx in range(len(clips)) if idx != worst_i),
+                key=lambda idx: spans[idx] / ((frame_counts[idx] + 1) / fps),
+            )
+            if (spans[best_j] / ((frame_counts[best_j] + 1) / fps)) > worst_spd + 1e-4:
+                frame_counts[worst_i] -= 1
+                frame_counts[best_j] += 1
+            else:
+                break
+
     out = []
     cursor = first_frame
-    cumulative = 0.0
     is_flashback = bool(beat.get("flashback"))
     mom = str(beat.get("moment") or "").strip().lower()
     role = str(beat.get("edit_role") or "").strip().lower()
-    for i, (clip, span) in enumerate(zip(clips, spans)):
-        cumulative += span
-        stop = max(cursor+1, min(end_frame-(len(clips)-i-1), first_frame+round(frames*cumulative/total)))
-        length = (stop-cursor)/fps
-        speed = min(eff_target_speed, span/length)
-        take = min(span, length*speed)
+    for i, (clip, span, fc) in enumerate(zip(clips, spans, frame_counts)):
+        stop = cursor + fc
+        length = fc / fps
+        speed = min(eff_target_speed, span / length)
+        take = min(span, length * speed)
         focus = float(clip["focus"])
         if not clip["start"] <= focus <= clip["end"]:
             raise ValueError(f"Cụm {beat.get('phrase_id')} có điểm hành động ngoài cảnh.")

@@ -4026,7 +4026,7 @@
       } else {
         chips.push(`<span style="color:var(--danger-ink)">Dịch vụ AI: <strong>Chưa có khóa hợp lệ</strong></span>`);
       }
-      // Independent per-server AI readiness chips (Máy 1 #k1 vs Máy 2 #s2)
+      // Independent per-server AI readiness chips (Máy 1 #k1 vs Máy 2 #s2 + active Gemini model tier)
       const srvLlm = d.server_llm && typeof d.server_llm === "object" ? d.server_llm : null;
       if (srvLlm && (srvLlm.s1 || srvLlm.s2)) {
         const lblMap = {
@@ -4040,7 +4040,8 @@
           if (!info) continue;
           const st = String(info.state || "unknown");
           const ded = info.dedicated ? " · khóa riêng" : "";
-          parts.push(`${tag} (${info.slot || sid}${ded}): ${lblMap[st] || st}`);
+          const modTag = info.active_model ? ` · ${info.active_model}` : "";
+          parts.push(`${tag} (${info.slot || sid}${ded}${modTag}): ${lblMap[st] || st}`);
         }
         if (parts.length) {
           chips.push(`<span>AI từng máy: <strong>${esc(parts.join(" | "))}</strong></span>`);
@@ -4059,6 +4060,19 @@
           return `${slot}: ${lbl}`;
         }).join(" · ");
         chips.push(`<span>Khóa AI: <strong>${esc(ksSummary)}</strong></span>`);
+      }
+      // Self-Heal v4: Repo cache quota telemetry & 24h auto-recovery stats
+      const ct = d.cache_telemetry && typeof d.cache_telemetry === "object" ? d.cache_telemetry : null;
+      if (ct && ct.available) {
+        const usedGb = (Number(ct.used_mb || 0) / 1024).toFixed(1);
+        const limGb = (Number(ct.limit_mb || 10240) / 1024).toFixed(0);
+        const pctC = Math.round(Number(ct.used_pct || 0));
+        const clr = ct.health === "critical" ? "var(--danger-ink)" : (ct.health === "warn" ? "var(--warn-ink)" : "var(--ok-ink)");
+        const freedTag = Number(ct.freed_mb || 0) > 0 ? ` · vừa dọn ${Number(ct.freed_mb).toFixed(0)} MB` : "";
+        chips.push(`<span style="color:${clr}">Bộ nhớ mốc lưu: <strong>${esc(`${usedGb}/${limGb} GB (${pctC}% · ${Number(ct.cache_count || 0)} mốc${freedTag})`)}</strong></span>`);
+      }
+      if (Number(d.auto_recovered_24h || 0) > 0) {
+        chips.push(`<span style="color:var(--ok-ink)">Tự sửa lỗi 24h: <strong>${Number(d.auto_recovered_24h)} lượt</strong></span>`);
       }
       // Redacted key-hygiene warnings (whitespace/quotes/Bearer/format — zero secret chars)
       const hygList = Array.isArray(d.llm_key_hygiene) ? d.llm_key_hygiene : [];
@@ -4088,16 +4102,22 @@
         const skipTxt = skipList.slice(0, 2).map(sk => `${sk.anime || "Phim"} (${sk.failures_24h || 0} lỗi/24h · mở lại ${sk.reopen_at_vn || "sau 24h"})`).join(" · ");
         chips.push(`<span style="color:var(--warn-ink)">Tạm giãn chống lặp: <strong>${esc(skipTxt)}</strong></span>`);
       }
-      // Per-server recovery playbook, failed-step forensics & retry exhaustion badge
+      // Per-server recovery playbook, failed-step/log-tail forensics, stall watchdog & retry exhaustion badge
       if (d.servers && typeof d.servers === "object") {
         for (const sid of ["s1", "s2"]) {
           const sv = d.servers[sid];
           const svSt = String(sv?.status || "").toLowerCase();
           const tag = sid === "s1" ? "Máy 1" : "Máy 2";
+          const sw = sv && sv.stall_watch && typeof sv.stall_watch === "object" ? sv.stall_watch : null;
+          if (sw && (sw.level === "warning" || sw.level === "critical") && sw.reason) {
+            const swClr = sw.level === "critical" ? "var(--danger-ink)" : "var(--warn-ink)";
+            chips.push(`<span style="color:${swClr}">Giám sát treo ${tag}: <strong>${esc(sw.reason)}</strong></span>`);
+          }
           if (sv && sv.recovery_playbook && sv.recovery_playbook !== "healthy_monitoring" && svSt !== "running" && svSt !== "done" && svSt !== "idle") {
             const pbVi = String(sv.recovery_playbook_vi || sv.recovery_playbook);
             const stepNote = sv.failed_step ? ` · bước: ${sv.failed_step}` : "";
-            chips.push(`<span style="color:var(--ok-ink)">Kịch bản tự sửa ${tag}: <strong>${esc(pbVi + stepNote)}</strong></span>`);
+            const causeNote = sv.root_cause_excerpt ? ` · dấu vết: ${String(sv.root_cause_excerpt).slice(0, 96)}` : "";
+            chips.push(`<span style="color:var(--ok-ink)">Kịch bản tự sửa ${tag}: <strong>${esc(pbVi + stepNote + causeNote)}</strong></span>`);
           }
           if (sv && sv.retries_exhausted && svSt !== "running" && svSt !== "done" && svSt !== "idle") {
             chips.push(`<span style="color:var(--danger-ink)">${tag}: <strong>Đã hết lượt tự thử (${Number(sv.retries_used || 0)}/${Number(sv.retries_max || 2)})</strong></span>`);
