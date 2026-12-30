@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52639351254",
   "run_attempt": "1",
   "anime": "The Apothecary Diaries Season 3",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 12,
   "completed_eps": 11,
   "verified_cached_eps": 10,
@@ -37,11 +37,10 @@
   "avg_ep_sec": 3238.5,
   "eta_sec": 3388,
   "render_started_ts": 1798588221.4,
-  "message": "Đã xuất 117 cảnh Tập 12. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
   "started_at": "06:45 30/12/2026",
-  "updated_at": "08:06 30/12/2026",
+  "updated_at": "08:07 30/12/2026",
   "logs": [
-    "[07:26:48] Gemini đang quá tải (503). Chờ 202 giây rồi thử lại một lần trên cùng model.",
     "[07:32:25] Đã khớp hình với lời 12/30 đoạn của Tập 11.",
     "[07:33:10] Gemini đang quá tải (503). Chờ 59 giây rồi thử lại một lần trên cùng model.",
     "[07:34:17] Gemini đang quá tải (503). Chờ 92 giây rồi thử lại một lần trên cùng model.",
@@ -80,7 +79,8 @@
     "[08:04:27] Đã xuất 30/117 cảnh Full HD 1080p của Tập 12.",
     "[08:05:08] Đã xuất 60/117 cảnh Full HD 1080p của Tập 12.",
     "[08:05:48] Đã xuất 86/117 cảnh Full HD 1080p của Tập 12.",
-    "[08:06:33] Đã xuất 117 cảnh Tập 12. Đang ghép tiếng và đối chiếu hình gốc."
+    "[08:06:33] Đã xuất 117 cảnh Tập 12. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[08:07:27] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12..."
   ],
   "error": "",
   "error_summary": "",
@@ -106,7 +106,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798592793.2,
+  "updated_ts": 1798592847.3,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52639351254:154",
@@ -264,6 +264,21 @@
         "gemini:gemini-4-hydrogen#k2": 1,
         "gemini:gemini-3.6-flash#k3": 3,
         "gemini:gemini-3.5-flash-lite#k1": 5
+      }
+    },
+    {
+      "ep": 12,
+      "api_calls": 17,
+      "api_successes": 14,
+      "api_failures": 3,
+      "prompt_chars": 213877,
+      "image_count": 54,
+      "image_bytes": 14335086,
+      "response_chars": 45475,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k3": 5,
+        "gemini:gemini-3.5-flash-lite#k1": 7,
+        "gemini:gemini-3.5-flash-lite#k2": 2
       }
     }
   ]
