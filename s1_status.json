@@ -30,7 +30,7 @@
   "render_started_ts": 1798608861.5,
   "message": "Đang dò chuyển cảnh và chia hình cho 23 đoạn lời.",
   "started_at": "12:17 30/12/2026",
-  "updated_at": "12:42 30/12/2026",
+  "updated_at": "12:43 30/12/2026",
   "logs": [
     "[12:17:59] Đang lập lộ trình gộp nhiều phần cho Shangri-La Frontier (151970,176508)...",
     "[12:18:02] Đã giữ chỗ Shangri-La Frontier (Phần 1–2 · 50 tập) — chế độ chỉ đăng riêng tư.",
@@ -79,7 +79,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798609370.0,
+  "updated_ts": 1798609397.1,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52685447232:158",
@@ -91,5 +91,7 @@
   "legacy_cache_prefix": "",
   "legacy_cache_prefix_all": "",
   "restored_draft_eps": [],
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false
 }
