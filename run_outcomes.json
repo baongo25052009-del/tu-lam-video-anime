@@ -1,7 +1,22 @@
 {
   "version": 1,
-  "updated_at": "12:16 30/12/2026",
+  "updated_at": "12:43 30/12/2026",
   "runs": {
+    "52685447232:1": {
+      "run_id": "52685447232",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "Shangri-La Frontier",
+      "publish_mode": "private",
+      "outcome": "running",
+      "summary": "Đang dò chuyển cảnh và chia hình cho 23 đoạn lời.",
+      "done_eps": [],
+      "total_eps": 50,
+      "updated_at_vn": "12:43 30/12/2026",
+      "updated_ts": 1798609398.7,
+      "artifact_verified": false,
+      "checkpoint_verified": false
+    },
     "52685028441:1": {
       "run_id": "52685028441",
       "run_attempt": "1",
@@ -1676,26 +1691,6 @@
       "total_eps": 0,
       "updated_at_vn": "12:52 26/12/2026",
       "updated_ts": 1798264361.1
-    },
-    "51896327232:1": {
-      "run_id": "51896327232",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 12:57:17 26/12/2026",
-      "done_eps": [
-        1,
-        2,
-        3,
-        4
-      ],
-      "total_eps": 12,
-      "updated_at_vn": "12:52 26/12/2026",
-      "updated_ts": 1798264350.4,
-      "checkpoint_verified": true,
-      "artifact_verified": false
     }
   }
 }
