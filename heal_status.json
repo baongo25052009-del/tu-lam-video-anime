@@ -2,42 +2,35 @@
   "agent_version": "v4",
   "health": "healthy",
   "health_score": 100,
-  "headline": "Hệ thống ổn định · YouTube (akame review) & AI (gemini-4-hydrogen) đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
+  "headline": "Hệ thống ổn định · YouTube (akame review) & AI (gemini-helium) đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "16:29 30/12/2026",
-  "checked_ts": 1798622958.3,
+  "checked_at": "16:57 30/12/2026",
+  "checked_ts": 1798624600.7,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
   "llm_state": "available",
   "llm_configured": true,
   "llm_ready": true,
-  "active_llm_model": "gemini-4-hydrogen",
+  "active_llm_model": "gemini-helium",
   "llm_providers": [
     "gemini"
   ],
   "llm_quota_scope": "",
   "llm_error_breakdown": {
-    "network_error": 2
+    "overloaded_503": 1,
+    "quota_rpd_429": 1
   },
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "untested",
+      "state": "available",
       "models": {
         "gemini:gemini-helium#k1": {
-          "state": "network_error",
-          "error_code": "network_error",
-          "http_code": 0,
-          "reason_code": "TimeoutError",
-          "source": "live_probe"
-        },
-        "gemini:gemini-4-hydrogen#k1": {
-          "state": "network_error",
-          "error_code": "network_error",
-          "http_code": 0,
-          "reason_code": "TimeoutError",
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
           "source": "live_probe"
         }
       }
@@ -45,20 +38,12 @@
     "gemini#s2": {
       "slot": "gemini#s2",
       "key_fp": "63bbcd42",
-      "state": "untested",
+      "state": "available",
       "models": {
         "gemini:gemini-helium#s2": {
-          "state": "network_error",
-          "error_code": "network_error",
-          "http_code": 0,
-          "reason_code": "TimeoutError",
-          "source": "live_probe"
-        },
-        "gemini:gemini-4-hydrogen#s2": {
-          "state": "network_error",
-          "error_code": "network_error",
-          "http_code": 0,
-          "reason_code": "TimeoutError",
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
           "source": "live_probe"
         }
       }
@@ -66,20 +51,15 @@
     "gemini#k2": {
       "slot": "gemini#k2",
       "key_fp": "691e6efa",
-      "state": "available",
+      "state": "overloaded",
       "models": {
         "gemini:gemini-helium#k2": {
-          "state": "network_error",
-          "error_code": "network_error",
-          "http_code": 0,
-          "reason_code": "TimeoutError",
-          "source": "live_probe"
-        },
-        "gemini:gemini-4-hydrogen#k2": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
-          "source": "live_probe"
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "retry_at_ts": 1798624651.2,
+          "retry_at_vn": "16:57:31 30/12/2026",
+          "source": "shared_cooldown"
         }
       }
     },
@@ -106,6 +86,14 @@
     }
   },
   "llm_model_states": {
+    "gemini:gemini-helium#k2": {
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "retry_at_ts": 1798624651.2,
+      "retry_at_vn": "16:57:31 30/12/2026",
+      "source": "shared_cooldown"
+    },
     "gemini:gemini-helium#k3": {
       "state": "quota_exhausted",
       "error_code": "quota_rpd_429",
@@ -115,41 +103,12 @@
       "source": "shared_cooldown"
     },
     "gemini:gemini-helium#k1": {
-      "state": "network_error",
-      "error_code": "network_error",
-      "http_code": 0,
-      "reason_code": "TimeoutError",
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
       "source": "live_probe"
     },
     "gemini:gemini-helium#s2": {
-      "state": "network_error",
-      "error_code": "network_error",
-      "http_code": 0,
-      "reason_code": "TimeoutError",
-      "source": "live_probe"
-    },
-    "gemini:gemini-helium#k2": {
-      "state": "network_error",
-      "error_code": "network_error",
-      "http_code": 0,
-      "reason_code": "TimeoutError",
-      "source": "live_probe"
-    },
-    "gemini:gemini-4-hydrogen#k1": {
-      "state": "network_error",
-      "error_code": "network_error",
-      "http_code": 0,
-      "reason_code": "TimeoutError",
-      "source": "live_probe"
-    },
-    "gemini:gemini-4-hydrogen#s2": {
-      "state": "network_error",
-      "error_code": "network_error",
-      "http_code": 0,
-      "reason_code": "TimeoutError",
-      "source": "live_probe"
-    },
-    "gemini:gemini-4-hydrogen#k2": {
       "state": "available",
       "error_code": "none",
       "http_code": 200,
@@ -213,38 +172,38 @@
     "s1": {
       "available": true,
       "state": "available",
-      "slot": "gemini#k2",
-      "key_fp": "691e6efa",
-      "active_model": "gemini-4-hydrogen",
+      "slot": "gemini#k1",
+      "key_fp": "525634a0",
+      "active_model": "gemini-helium",
       "dedicated": false,
       "dedicated_configured": false
     },
     "s2": {
       "available": true,
       "state": "available",
-      "slot": "gemini#k2",
-      "key_fp": "691e6efa",
-      "active_model": "gemini-4-hydrogen",
-      "dedicated": false,
+      "slot": "gemini#s2",
+      "key_fp": "63bbcd42",
+      "active_model": "gemini-helium",
+      "dedicated": true,
       "dedicated_configured": true
     }
   },
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 16:29 30/12/2026",
-  "llm_detail": "gemini:gemini-4-hydrogen#k2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k2, gemini#k3). · Khe khác cần chú ý: gemini:gemini-4-hydrogen#k1: TimeoutError; gemini:gemini-4-hydrogen#s2: TimeoutError",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 16:57 30/12/2026",
+  "llm_detail": "gemini:gemini-helium#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#s2).",
   "cache_telemetry": {
     "available": true,
-    "used_mb": 2908.8,
+    "used_mb": 3879.5,
     "limit_mb": 10240.0,
-    "used_pct": 28.4,
-    "cache_count": 12,
-    "freed_mb": 972.8,
-    "deleted_count": 7,
+    "used_pct": 37.9,
+    "cache_count": 13,
+    "freed_mb": 0.1,
+    "deleted_count": 1,
     "health": "ok"
   },
-  "auto_recovered_24h": 18,
+  "auto_recovered_24h": 19,
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -272,22 +231,22 @@
       "retries_max": 2,
       "retries_exhausted": false,
       "llm_state": "available",
-      "llm_slot": "gemini#k2",
-      "llm_active_model": "gemini-4-hydrogen",
+      "llm_slot": "gemini#k1",
+      "llm_active_model": "gemini-helium",
       "llm_helium_retry_at_vn": "",
       "llm_dedicated": false,
       "stall_watch": {
         "level": "ok",
-        "silent_min": 5.0,
-        "phase": "downloading",
+        "silent_min": 0.1,
+        "phase": "rendering",
         "run_id": "52719974010",
         "reason": "",
         "should_cancel": false
       },
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52719974010",
       "anime": "Shangri-La Frontier",
-      "percent": 10,
-      "step": 1,
+      "percent": 21,
+      "step": 5,
       "completed_eps": 0,
       "checkpoint_kind": "none",
       "run_id": "52719974010",
@@ -303,9 +262,9 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "52713083163",
-      "error_class": "llm_format",
-      "error_summary": "Phản hồi JSON/ảnh từ AI sai định dạng",
+      "last_run_id": "52721440824",
+      "error_class": "llm_429",
+      "error_summary": "Hết hạn mức AI theo ngày (429 RPD)",
       "failed_step": "",
       "failure_stage": "",
       "root_cause_excerpt": "",
@@ -316,15 +275,15 @@
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 16:29 30/12/2026",
-      "retries_used": 5,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 16:57 30/12/2026",
+      "retries_used": 6,
       "retries_max": 16,
       "retries_exhausted": false,
       "llm_state": "available",
-      "llm_slot": "gemini#k2",
-      "llm_active_model": "gemini-4-hydrogen",
+      "llm_slot": "gemini#s2",
+      "llm_active_model": "gemini-helium",
       "llm_helium_retry_at_vn": "",
-      "llm_dedicated": false,
+      "llm_dedicated": true,
       "stall_watch": {
         "level": "ok",
         "silent_min": 0.0,
@@ -333,13 +292,13 @@
         "reason": "",
         "should_cancel": false
       },
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52713083163",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52721440824",
       "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
       "percent": 80,
       "step": 5,
       "completed_eps": 10,
       "checkpoint_kind": "episodes",
-      "run_id": "52713083163",
+      "run_id": "52721440824",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
@@ -457,13 +416,11 @@
         "narration_passed": true,
         "last_error": ""
       },
-      "scheduled_for_run_id": "52713083163",
-      "scheduled_at_ts": 1798622958.3
+      "scheduled_for_run_id": "52721440824",
+      "scheduled_at_ts": 1798624600.7
     }
   },
-  "recommendations": [
-    "Khóa riêng Máy 2 (gemini#s2) đang tạm untested — đang dùng dự phòng gemini#k2 và tự hồi phục."
-  ],
+  "recommendations": [],
   "active_leases": [
     {
       "lease_id": "s1:52719974010:164",
@@ -475,7 +432,7 @@
       "run_id": "52719974010",
       "ep_start": 1,
       "ep_end": 50,
-      "expires_at": 1798625191.135
+      "expires_at": 1798627117.46
     }
   ],
   "roles": {
@@ -505,26 +462,10 @@
     }
   },
   "actions_taken": [
-    "Đã dọn 6 mốc chờ AI đã hết hạn khỏi bộ nhớ chung.",
-    "Đã tự kích hoạt [Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu] cho 'The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 5/16).",
-    "Đã dọn 7 bản lưu mốc cũ đã bị thay thế (giải phóng 972.8 MB dung lượng cache)."
+    "Đã tự kích hoạt [Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu] cho 'The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 6/16).",
+    "Đã dọn 1 bản lưu mốc cũ đã bị thay thế (giải phóng 0.1 MB dung lượng cache)."
   ],
   "audit_log": [
-    {
-      "ts": 1798487584.7,
-      "at": "02:53 29/12/2026",
-      "role": "coordinator",
-      "server": "s2",
-      "anime": "Spirit Circle",
-      "run_id": "52346482026",
-      "error_class": "waiting_llm",
-      "root_cause": "Dịch vụ AI đang quá tải tạm thời (503)",
-      "action": "auto_retry_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
     {
       "ts": 1798512052.0,
       "at": "09:41 29/12/2026",
@@ -912,6 +853,22 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798624600.7,
+      "at": "16:57 30/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
+      "run_id": "52721440824",
+      "error_class": "waiting_llm",
+      "playbook": "llm_smart_wait_resume",
+      "root_cause": "Hết hạn mức AI theo ngày (429 RPD)",
+      "action": "llm_smart_wait_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, giữ nguyên tập đã xong & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {
@@ -933,19 +890,6 @@
     "shangri-la frontier": 2
   },
   "retry_ledger": [
-    {
-      "server": "s2",
-      "anime": "Spirit Circle",
-      "run_id": "52307054938",
-      "error_class": "visual_qa",
-      "failed_ep": 2,
-      "completed_eps": 1,
-      "ts": 1798468613.7,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "21:36 28/12/2026"
-    },
     {
       "server": "s1",
       "anime": "Full Clearing Another World under a Goddess with Zero Believers",
@@ -1370,10 +1314,26 @@
       "resume": true,
       "repair_failed_ep": false,
       "at": "16:29 30/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
+      "run_id": "52721440824",
+      "error_class": "llm_429",
+      "playbook": "llm_smart_wait_resume",
+      "failed_ep": 11,
+      "completed_eps": 10,
+      "step": 5,
+      "percent": 80,
+      "ts": 1798624600.7,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "repair_failed_ep": false,
+      "at": "16:57 30/12/2026"
     }
   ],
   "retried_run_ids": [
-    "s1:51323172211",
     "s1:51364387197",
     "s1:51792500510",
     "s1:51792953220",
@@ -1452,7 +1412,8 @@
     "s2:52634904853",
     "s2:52640017417",
     "s2:52665639770",
-    "s2:52713083163"
+    "s2:52713083163",
+    "s2:52721440824"
   ],
   "seen_failed_run_ids": [
     "50092966206",
