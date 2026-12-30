@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "14:27 30/12/2026",
+  "updated_at": "14:28 30/12/2026",
   "runs": {
     "52693591363:1": {
       "run_id": "52693591363",
@@ -12,8 +12,10 @@
       "summary": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
       "done_eps": [],
       "total_eps": 50,
-      "updated_at_vn": "14:27 30/12/2026",
-      "updated_ts": 1798615675.9
+      "updated_at_vn": "14:28 30/12/2026",
+      "updated_ts": 1798615682.2,
+      "artifact_verified": false,
+      "checkpoint_verified": false
     },
     "52685453714:1": {
       "run_id": "52685453714",
