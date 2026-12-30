@@ -30,9 +30,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798671374.3,
-  "message": "Đã đọc 36/45 cụm lời cho Phần 1 · Tập 5.",
+  "message": "Đã đọc 45/45 cụm lời cho Phần 1 · Tập 5.",
   "started_at": "05:53 31/12/2026",
-  "updated_at": "05:59 31/12/2026",
+  "updated_at": "06:00 31/12/2026",
   "logs": [
     "[05:53:25] Đang lập lộ trình gộp nhiều phần cho The Detective Is Already Dead (128712,152677)...",
     "[05:53:28] Đã giữ chỗ The Detective Is Already Dead (Phần 1–2 · 25 tập) — chế độ chỉ đăng riêng tư.",
@@ -47,7 +47,8 @@
     "[05:56:14] Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 5 (5/25)...",
     "[05:57:15] Đã đọc 12/45 cụm lời cho Phần 1 · Tập 5.",
     "[05:58:27] Đã đọc 24/45 cụm lời cho Phần 1 · Tập 5.",
-    "[05:59:19] Đã đọc 36/45 cụm lời cho Phần 1 · Tập 5."
+    "[05:59:19] Đã đọc 36/45 cụm lời cho Phần 1 · Tập 5.",
+    "[06:00:06] Đã đọc 45/45 cụm lời cho Phần 1 · Tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -83,7 +84,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798671559.4,
+  "updated_ts": 1798671606.0,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52856706619:175",
