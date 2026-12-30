@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798614543.5,
-  "message": "Đã xuất 21/150 cảnh Full HD 1080p của Tập 1.",
+  "message": "Đã xuất 48/150 cảnh Full HD 1080p của Tập 1.",
   "started_at": "14:04 30/12/2026",
-  "updated_at": "14:45 30/12/2026",
+  "updated_at": "14:46 30/12/2026",
   "logs": [
     "[14:04:37] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[14:07:34] Đã giữ chỗ độc quyền: The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life (tập 1–12).",
@@ -62,7 +62,8 @@
     "[14:44:55] Đã khớp hình với lời 28/28 đoạn của Tập 1.",
     "[14:45:06] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 1 (1/12)...",
     "[14:45:14] Đã xuất 1/150 cảnh Full HD 1080p của Tập 1.",
-    "[14:45:57] Đã xuất 21/150 cảnh Full HD 1080p của Tập 1."
+    "[14:45:57] Đã xuất 21/150 cảnh Full HD 1080p của Tập 1.",
+    "[14:46:39] Đã xuất 48/150 cảnh Full HD 1080p của Tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -76,7 +77,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798616757.2,
+  "updated_ts": 1798616799.3,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52687945938:161",
