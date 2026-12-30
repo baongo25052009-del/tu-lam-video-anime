@@ -4,8 +4,8 @@
   "run_id": "52693591363",
   "run_attempt": "1",
   "anime": "Shangri-La Frontier",
-  "step": 1,
-  "step_name": "Tìm & tải phim về",
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -27,8 +27,8 @@
   "percent": 20,
   "avg_ep_sec": null,
   "eta_sec": null,
-  "render_started_ts": null,
-  "message": "Đã sẵn sàng nguồn 3/50 tập (đã xong 0 tập từ mốc lưu).",
+  "render_started_ts": 1798612967.2,
+  "message": "Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 1 (1/50)...",
   "started_at": "13:20 30/12/2026",
   "updated_at": "13:42 30/12/2026",
   "logs": [
@@ -39,7 +39,8 @@
     "[13:31:16] Đã tải xong tập 2 (635 MB) — nguồn sẵn sàng 1/50 tập.",
     "[13:31:21] Đã tải xong tập 3 (611 MB) — nguồn sẵn sàng 2/50 tập.",
     "[13:42:44] Đã tải xong tập 1 (548 MB) — nguồn sẵn sàng 3/50 tập.",
-    "[13:42:45] Đã sẵn sàng nguồn 3/50 tập (đã xong 0 tập từ mốc lưu)."
+    "[13:42:45] Đã sẵn sàng nguồn 3/50 tập (đã xong 0 tập từ mốc lưu).",
+    "[13:42:47] Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 1 (1/50)..."
   ],
   "error": "",
   "error_summary": "",
@@ -70,7 +71,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798612965.1,
+  "updated_ts": 1798612967.3,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52693591363:160",
