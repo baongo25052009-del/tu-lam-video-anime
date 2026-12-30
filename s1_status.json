@@ -4,12 +4,12 @@
   "run_id": "52639351254",
   "run_attempt": "1",
   "anime": "The Apothecary Diaries Season 3",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
+  "step": 7,
+  "step_name": "Ghép đầy đủ & đăng YouTube",
   "current_ep": 12,
-  "completed_eps": 11,
+  "completed_eps": 12,
   "verified_cached_eps": 10,
-  "newly_built_eps": 1,
+  "newly_built_eps": 2,
   "total_eps": 12,
   "selected_start": 1,
   "selected_end": 12,
@@ -33,15 +33,14 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 88,
+  "percent": 91,
   "avg_ep_sec": 3238.5,
-  "eta_sec": 3388,
+  "eta_sec": 120,
   "render_started_ts": 1798588221.4,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
+  "message": "Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)...",
   "started_at": "06:45 30/12/2026",
-  "updated_at": "08:07 30/12/2026",
+  "updated_at": "08:09 30/12/2026",
   "logs": [
-    "[07:32:25] Đã khớp hình với lời 12/30 đoạn của Tập 11.",
     "[07:33:10] Gemini đang quá tải (503). Chờ 59 giây rồi thử lại một lần trên cùng model.",
     "[07:34:17] Gemini đang quá tải (503). Chờ 92 giây rồi thử lại một lần trên cùng model.",
     "[07:36:49] Đã khớp hình với lời 16/30 đoạn của Tập 11.",
@@ -80,7 +79,8 @@
     "[08:05:08] Đã xuất 60/117 cảnh Full HD 1080p của Tập 12.",
     "[08:05:48] Đã xuất 86/117 cảnh Full HD 1080p của Tập 12.",
     "[08:06:33] Đã xuất 117 cảnh Tập 12. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[08:07:27] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12..."
+    "[08:07:27] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 12...",
+    "[08:09:10] Đang ghép video & thiết kế 3 phương án ảnh bìa chuyên nghiệp (chấm điện thoại 192×108)..."
   ],
   "error": "",
   "error_summary": "",
@@ -101,12 +101,13 @@
     8,
     9,
     10,
-    11
+    11,
+    12
   ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798592847.3,
+  "updated_ts": 1798592950.6,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52639351254:154",
@@ -121,7 +122,7 @@
     11
   ],
   "qa_summary": {
-    "checked_eps": 11,
+    "checked_eps": 12,
     "all_passed": true,
     "per_episode": [
       {
@@ -233,13 +234,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 12,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 11,
+    "asr_ran_eps": 12,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
