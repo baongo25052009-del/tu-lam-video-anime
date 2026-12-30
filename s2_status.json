@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52861650788",
   "run_attempt": "1",
   "anime": "The Ramparts of Ice",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798673519.2,
-  "message": "Đã xuất 147 cảnh Phần 1 · Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
   "started_at": "06:26 31/12/2026",
-  "updated_at": "06:53 31/12/2026",
+  "updated_at": "06:54 31/12/2026",
   "logs": [
     "[06:26:18] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[06:28:53] Đã giữ chỗ độc quyền: The Ramparts of Ice · gộp Phần 1–2 (tập 1–27).",
@@ -66,7 +66,8 @@
     "[06:51:26] Đã xuất 89/147 cảnh Full HD 1080p của Phần 1 · Tập 1.",
     "[06:52:09] Đã xuất 108/147 cảnh Full HD 1080p của Phần 1 · Tập 1.",
     "[06:52:51] Đã xuất 127/147 cảnh Full HD 1080p của Phần 1 · Tập 1.",
-    "[06:53:23] Đã xuất 147 cảnh Phần 1 · Tập 1. Đang ghép tiếng và đối chiếu hình gốc."
+    "[06:53:23] Đã xuất 147 cảnh Phần 1 · Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[06:54:00] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1..."
   ],
   "error": "",
   "error_summary": "",
@@ -97,7 +98,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798674803.5,
+  "updated_ts": 1798674840.5,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52861650788:178",
@@ -109,5 +110,22 @@
   "legacy_cache_prefix": "",
   "legacy_cache_prefix_all": "",
   "restored_draft_eps": [],
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 1,
+      "api_calls": 28,
+      "api_successes": 22,
+      "api_failures": 6,
+      "prompt_chars": 275793,
+      "image_count": 68,
+      "image_bytes": 18071848,
+      "response_chars": 59864,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k2": 3,
+        "gemini:gemini-3.5-flash-lite#s2": 15,
+        "gemini:gemini-3.5-flash-lite#k3": 4
+      }
+    }
+  ]
 }
