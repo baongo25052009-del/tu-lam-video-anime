@@ -1,36 +1,44 @@
 {
   "agent_version": "v4",
-  "health": "healthy",
+  "health": "degraded",
   "health_score": 100,
-  "headline": "Hệ thống ổn định · YouTube (akame review) & AI (gemini-helium) đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
+  "headline": "AI đã cấu hình nhưng chưa xác minh được phản hồi trực tiếp — không tự khẳng định AI sẵn sàng.",
   "policy": "private_only_test",
-  "checked_at": "16:57 30/12/2026",
-  "checked_ts": 1798624600.7,
+  "checked_at": "18:01 30/12/2026",
+  "checked_ts": 1798628417.9,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
-  "llm_state": "available",
+  "llm_state": "configured_unverified",
   "llm_configured": true,
-  "llm_ready": true,
-  "active_llm_model": "gemini-helium",
+  "llm_ready": false,
+  "active_llm_model": "",
   "llm_providers": [
     "gemini"
   ],
   "llm_quota_scope": "",
   "llm_error_breakdown": {
-    "overloaded_503": 1,
-    "quota_rpd_429": 1
+    "network_error": 4
   },
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "available",
+      "state": "configured_unverified",
       "models": {
         "gemini:gemini-helium#k1": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
+          "state": "quota_exhausted",
+          "error_code": "quota_rpd_429",
+          "http_code": 429,
+          "retry_at_ts": 1798676604.2,
+          "retry_at_vn": "07:23:24 31/12/2026",
+          "source": "shared_cooldown"
+        },
+        "gemini:gemini-4-hydrogen#k1": {
+          "state": "network_error",
+          "error_code": "network_error",
+          "http_code": 0,
+          "reason_code": "TimeoutError",
           "source": "live_probe"
         }
       }
@@ -38,12 +46,20 @@
     "gemini#s2": {
       "slot": "gemini#s2",
       "key_fp": "63bbcd42",
-      "state": "available",
+      "state": "configured_unverified",
       "models": {
         "gemini:gemini-helium#s2": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
+          "state": "network_error",
+          "error_code": "network_error",
+          "http_code": 0,
+          "reason_code": "TimeoutError",
+          "source": "live_probe"
+        },
+        "gemini:gemini-4-hydrogen#s2": {
+          "state": "network_error",
+          "error_code": "network_error",
+          "http_code": 0,
+          "reason_code": "TimeoutError",
           "source": "live_probe"
         }
       }
@@ -51,22 +67,29 @@
     "gemini#k2": {
       "slot": "gemini#k2",
       "key_fp": "691e6efa",
-      "state": "overloaded",
+      "state": "configured_unverified",
       "models": {
         "gemini:gemini-helium#k2": {
-          "state": "overloaded",
-          "error_code": "overloaded_503",
-          "http_code": 503,
-          "retry_at_ts": 1798624651.2,
-          "retry_at_vn": "16:57:31 30/12/2026",
+          "state": "quota_exhausted",
+          "error_code": "quota_rpd_429",
+          "http_code": 429,
+          "retry_at_ts": 1798677667.7,
+          "retry_at_vn": "07:41:07 31/12/2026",
           "source": "shared_cooldown"
+        },
+        "gemini:gemini-4-hydrogen#k2": {
+          "state": "network_error",
+          "error_code": "network_error",
+          "http_code": 0,
+          "reason_code": "TimeoutError",
+          "source": "live_probe"
         }
       }
     },
     "gemini#k3": {
       "slot": "gemini#k3",
       "key_fp": "e651411e",
-      "state": "available",
+      "state": "configured_unverified",
       "models": {
         "gemini:gemini-helium#k3": {
           "state": "quota_exhausted",
@@ -77,21 +100,30 @@
           "source": "shared_cooldown"
         },
         "gemini:gemini-4-hydrogen#k3": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
+          "state": "network_error",
+          "error_code": "network_error",
+          "http_code": 0,
+          "reason_code": "TimeoutError",
           "source": "live_probe"
         }
       }
     }
   },
   "llm_model_states": {
+    "gemini:gemini-helium#k1": {
+      "state": "quota_exhausted",
+      "error_code": "quota_rpd_429",
+      "http_code": 429,
+      "retry_at_ts": 1798676604.2,
+      "retry_at_vn": "07:23:24 31/12/2026",
+      "source": "shared_cooldown"
+    },
     "gemini:gemini-helium#k2": {
-      "state": "overloaded",
-      "error_code": "overloaded_503",
-      "http_code": 503,
-      "retry_at_ts": 1798624651.2,
-      "retry_at_vn": "16:57:31 30/12/2026",
+      "state": "quota_exhausted",
+      "error_code": "quota_rpd_429",
+      "http_code": 429,
+      "retry_at_ts": 1798677667.7,
+      "retry_at_vn": "07:41:07 31/12/2026",
       "source": "shared_cooldown"
     },
     "gemini:gemini-helium#k3": {
@@ -102,22 +134,39 @@
       "retry_at_vn": "06:13:43 31/12/2026",
       "source": "shared_cooldown"
     },
-    "gemini:gemini-helium#k1": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
+    "gemini:gemini-helium#s2": {
+      "state": "network_error",
+      "error_code": "network_error",
+      "http_code": 0,
+      "reason_code": "TimeoutError",
       "source": "live_probe"
     },
-    "gemini:gemini-helium#s2": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
+    "gemini:gemini-4-hydrogen#k1": {
+      "state": "network_error",
+      "error_code": "network_error",
+      "http_code": 0,
+      "reason_code": "TimeoutError",
+      "source": "live_probe"
+    },
+    "gemini:gemini-4-hydrogen#s2": {
+      "state": "network_error",
+      "error_code": "network_error",
+      "http_code": 0,
+      "reason_code": "TimeoutError",
+      "source": "live_probe"
+    },
+    "gemini:gemini-4-hydrogen#k2": {
+      "state": "network_error",
+      "error_code": "network_error",
+      "http_code": 0,
+      "reason_code": "TimeoutError",
       "source": "live_probe"
     },
     "gemini:gemini-4-hydrogen#k3": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
+      "state": "network_error",
+      "error_code": "network_error",
+      "http_code": 0,
+      "reason_code": "TimeoutError",
       "source": "live_probe"
     }
   },
@@ -170,20 +219,24 @@
   "duplicate_key_slots": [],
   "server_llm": {
     "s1": {
-      "available": true,
-      "state": "available",
+      "available": false,
+      "state": "configured_unverified",
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "active_model": "gemini-helium",
+      "active_model": "",
+      "retry_at_ts": 1798672423.9,
+      "retry_at_vn": "06:13:43 31/12/2026",
       "dedicated": false,
       "dedicated_configured": false
     },
     "s2": {
-      "available": true,
-      "state": "available",
+      "available": false,
+      "state": "configured_unverified",
       "slot": "gemini#s2",
       "key_fp": "63bbcd42",
-      "active_model": "gemini-helium",
+      "active_model": "",
+      "retry_at_ts": 1798672423.9,
+      "retry_at_vn": "06:13:43 31/12/2026",
       "dedicated": true,
       "dedicated_configured": true
     }
@@ -191,8 +244,8 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 16:57 30/12/2026",
-  "llm_detail": "gemini:gemini-helium#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#s2).",
+  "scheduled_retry_at_vn": "",
+  "llm_detail": "Đã cấu hình AI nhưng chưa xác minh được phản hồi trực tiếp (gemini:gemini-4-hydrogen#k1: TimeoutError · gemini:gemini-4-hydrogen#s2: TimeoutError · gemini:gemini-4-hydrogen#k2: TimeoutError · gemini:gemini-4-hydrogen#k3: TimeoutError).",
   "cache_telemetry": {
     "available": true,
     "used_mb": 3879.5,
@@ -203,52 +256,52 @@
     "deleted_count": 1,
     "health": "ok"
   },
-  "auto_recovered_24h": 19,
+  "auto_recovered_24h": 18,
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "running",
+      "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
+      "active_runs": 0,
+      "last_conclusion": "success",
       "last_run_id": "52719974010",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
+      "error_class": "llm_503",
+      "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
       "failed_step": "",
       "failure_stage": "",
       "root_cause_excerpt": "",
-      "recovery_playbook": "healthy_monitoring",
-      "recovery_playbook_vi": "Đang theo dõi ổn định",
+      "recovery_playbook": "llm_smart_wait_resume",
+      "recovery_playbook_vi": "Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu",
       "ghost_unlocked": false,
       "auto_retried": false,
       "cache_verified": false,
-      "waiting_until_vn": "",
-      "earliest_retry_at_vn": "",
+      "waiting_until_vn": "06:13:43 31/12/2026",
+      "earliest_retry_at_vn": "06:13:43 31/12/2026",
       "scheduled_retry_at_vn": "",
       "retries_used": 3,
-      "retries_max": 2,
+      "retries_max": 16,
       "retries_exhausted": false,
-      "llm_state": "available",
+      "llm_state": "configured_unverified",
       "llm_slot": "gemini#k1",
-      "llm_active_model": "gemini-helium",
+      "llm_active_model": "",
       "llm_helium_retry_at_vn": "",
       "llm_dedicated": false,
       "stall_watch": {
         "level": "ok",
-        "silent_min": 0.1,
-        "phase": "rendering",
-        "run_id": "52719974010",
+        "silent_min": 0.0,
+        "phase": "",
+        "run_id": "",
         "reason": "",
         "should_cancel": false
       },
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52719974010",
       "anime": "Shangri-La Frontier",
       "percent": 21,
-      "step": 5,
+      "step": 6,
       "completed_eps": 0,
-      "checkpoint_kind": "none",
+      "checkpoint_kind": "draft_only",
       "run_id": "52719974010",
       "dismissed_run_id": "",
       "source_mode": "search",
@@ -262,26 +315,26 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "52721440824",
-      "error_class": "llm_429",
-      "error_summary": "Hết hạn mức AI theo ngày (429 RPD)",
+      "last_run_id": "52725878900",
+      "error_class": "network_transient",
+      "error_summary": "Đứt kết nối / quá giờ phản hồi mạng tạm thời — tự nối tiếp từ mốc lưu",
       "failed_step": "",
       "failure_stage": "",
       "root_cause_excerpt": "",
-      "recovery_playbook": "llm_smart_wait_resume",
-      "recovery_playbook_vi": "Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu",
+      "recovery_playbook": "infra_fast_retry",
+      "recovery_playbook_vi": "Khôi phục nhanh lỗi hạ tầng/mạng/giọng (giữ nguyên mốc lưu)",
       "ghost_unlocked": false,
-      "auto_retried": true,
+      "auto_retried": false,
       "cache_verified": true,
-      "waiting_until_vn": "",
-      "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 16:57 30/12/2026",
-      "retries_used": 6,
+      "waiting_until_vn": "06:13:43 31/12/2026",
+      "earliest_retry_at_vn": "06:13:43 31/12/2026",
+      "scheduled_retry_at_vn": "",
+      "retries_used": 5,
       "retries_max": 16,
       "retries_exhausted": false,
-      "llm_state": "available",
+      "llm_state": "configured_unverified",
       "llm_slot": "gemini#s2",
-      "llm_active_model": "gemini-helium",
+      "llm_active_model": "",
       "llm_helium_retry_at_vn": "",
       "llm_dedicated": true,
       "stall_watch": {
@@ -292,167 +345,38 @@
         "reason": "",
         "should_cancel": false
       },
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52721440824",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52725878900",
       "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-      "percent": 80,
-      "step": 5,
+      "percent": 7,
+      "step": 1,
       "completed_eps": 10,
       "checkpoint_kind": "episodes",
-      "run_id": "52721440824",
+      "run_id": "52725878900",
       "dismissed_run_id": "",
       "source_mode": "search",
-      "publish_mode": "private",
-      "qa_summary": {
-        "checked_eps": 10,
-        "all_passed": true,
-        "per_episode": [
-          {
-            "ep": 1,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 2,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 3,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 4,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 5,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 6,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 7,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 8,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 9,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 10,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          }
-        ],
-        "audio_state": "passed",
-        "visual_state": "passed",
-        "vision_state": "passed",
-        "asr_ran": true,
-        "asr_ran_eps": 10,
-        "asr_status": "passed",
-        "narration_passed": true,
-        "last_error": ""
-      },
-      "scheduled_for_run_id": "52721440824",
-      "scheduled_at_ts": 1798624600.7
+      "publish_mode": "private"
     }
   },
   "recommendations": [],
-  "active_leases": [
-    {
-      "lease_id": "s1:52719974010:164",
-      "series_key": "anilist:151970",
-      "anime": "Shangri-La Frontier",
-      "server_id": "s1",
-      "server": "s1",
-      "owner_run_id": "52719974010",
-      "run_id": "52719974010",
-      "ep_start": 1,
-      "ep_end": 50,
-      "expires_at": 1798627117.46
-    }
-  ],
+  "active_leases": [],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 1,
+      "active_leases": 0,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
       "name": "Biên tập & QA khớp hình",
-      "status": "passed",
-      "summary": "Đã kiểm tra khớp hình đạt",
+      "status": "not_run",
+      "summary": "Chưa chạy QA hình ở lượt gần nhất",
       "rule": "Khớp từng câu với hình thực · Không lặp hình/OP-ED"
     },
     "audio_asr_qa": {
       "name": "QA giọng đọc & âm thanh độc lập",
-      "status": "passed",
-      "asr_ran": true,
-      "summary": "Đã so ASR & kiểm âm thanh đạt",
+      "status": "not_run",
+      "asr_ran": false,
+      "summary": "Chưa chạy QA âm thanh / ASR ở lượt gần nhất",
       "rule": "Kiểm tra im lặng, méo tiếng, mất câu cuối & so ASR thực"
     },
     "growth_analyst": {
@@ -462,25 +386,12 @@
     }
   },
   "actions_taken": [
-    "Đã tự kích hoạt [Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu] cho 'The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 6/16).",
+    "Đã dọn 2 mốc chờ AI đã hết hạn khỏi bộ nhớ chung.",
+    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Shangri-La Frontier' trên Máy chủ 1 (ARM64) (trạng thái AI: configured_unverified, sớm nhất 06:13:43 31/12/2026, chưa đặt lịch chạy).",
+    "Tạm chờ AI hồi phục trước khi chạy tiếp 'The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life' trên Máy chủ 2 (x64) (trạng thái AI: configured_unverified, sớm nhất 06:13:43 31/12/2026, chưa đặt lịch chạy).",
     "Đã dọn 1 bản lưu mốc cũ đã bị thay thế (giải phóng 0.1 MB dung lượng cache)."
   ],
   "audit_log": [
-    {
-      "ts": 1798512052.0,
-      "at": "09:41 29/12/2026",
-      "role": "coordinator",
-      "server": "s1",
-      "anime": "PSYREN",
-      "run_id": "52424731070",
-      "error_class": "waiting_llm",
-      "root_cause": "Dịch vụ AI đang quá tải tạm thời (503)",
-      "action": "auto_retry_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
     {
       "ts": 1798520988.6,
       "at": "12:10 29/12/2026",
