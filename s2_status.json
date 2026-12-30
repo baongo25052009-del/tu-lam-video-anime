@@ -6,7 +6,7 @@
   "anime": "The Detective Is Already Dead",
   "step": 1,
   "step_name": "Tìm & tải phim về",
-  "current_ep": 5,
+  "current_ep": 7,
   "completed_eps": 4,
   "verified_cached_eps": 0,
   "newly_built_eps": 4,
@@ -21,7 +21,7 @@
     4
   ],
   "missing_eps": [],
-  "downloaded_eps": 5,
+  "downloaded_eps": 6,
   "series_total_eps": 25,
   "publish_mode": "private",
   "resumable": false,
@@ -29,11 +29,10 @@
   "avg_ep_sec": 1539.8,
   "eta_sec": 32485,
   "render_started_ts": 1798648591.7,
-  "message": "Đã tải xong tập 5 (213 MB) — nguồn sẵn sàng 5/25 tập.",
+  "message": "Đã tải xong tập 7 (208 MB) — nguồn sẵn sàng 6/25 tập.",
   "started_at": "23:33 30/12/2026",
   "updated_at": "01:57 31/12/2026",
   "logs": [
-    "[01:21:23] Đã khớp hình với lời 24/31 đoạn của Phần 1 · Tập 3.",
     "[01:22:25] Gemini đang quá tải (503). Chờ 52 giây rồi thử lại một lần trên cùng model.",
     "[01:23:39] Đã khớp hình với lời 28/31 đoạn của Phần 1 · Tập 3.",
     "[01:24:13] Đã khớp hình với lời 31/31 đoạn của Phần 1 · Tập 3.",
@@ -72,7 +71,8 @@
     "[01:49:18] Đang dựng lại tập 4 sau cắt khung đen (vòng 1/2): 1/115 cảnh.",
     "[01:51:50] Đang dựng lại tập 4 sau cắt khung đen (vòng 1/2): 115/115 cảnh.",
     "[01:54:04] Đang tải cuốn chiếu 3 tập (Tập 5–7) — đã có 0 tập từ mốc lưu...",
-    "[01:57:42] Đã tải xong tập 5 (213 MB) — nguồn sẵn sàng 5/25 tập."
+    "[01:57:42] Đã tải xong tập 5 (213 MB) — nguồn sẵn sàng 5/25 tập.",
+    "[01:57:46] Đã tải xong tập 7 (208 MB) — nguồn sẵn sàng 6/25 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -108,7 +108,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798657062.3,
+  "updated_ts": 1798657066.1,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52792573031:172",
