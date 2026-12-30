@@ -36,11 +36,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798608257.6,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 11 (11/12)...",
+  "message": "Đã xuất 1/130 cảnh Full HD 1080p của Tập 11.",
   "started_at": "12:18 30/12/2026",
   "updated_at": "13:29 30/12/2026",
   "logs": [
-    "[12:20:10] Đã sẵn sàng nguồn 11/12 tập (đã xong 10 tập từ mốc lưu).",
     "[12:20:13] Đang xác minh nhanh mốc lưu Tập 1 (1/12)...",
     "[12:20:34] Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
     "[12:20:59] Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
@@ -79,7 +78,8 @@
     "[13:25:08] Đã khớp hình với lời 28/32 đoạn của Tập 11.",
     "[13:26:02] Gemini đang quá tải (503). Chờ 76 giây rồi thử lại một lần trên cùng model.",
     "[13:29:14] Đã khớp hình với lời 32/32 đoạn của Tập 11.",
-    "[13:29:25] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 11 (11/12)..."
+    "[13:29:25] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 11 (11/12)...",
+    "[13:29:28] Đã xuất 1/130 cảnh Full HD 1080p của Tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -104,7 +104,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798612165.2,
+  "updated_ts": 1798612168.1,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52685453714:159",
