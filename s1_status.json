@@ -26,9 +26,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798618137.2,
-  "message": "Đã khớp hình với lời 20/28 đoạn của Phần 1 · Tập 1.",
+  "message": "Đã khớp hình với lời 24/28 đoạn của Phần 1 · Tập 1.",
   "started_at": "14:55 30/12/2026",
-  "updated_at": "15:54 30/12/2026",
+  "updated_at": "15:59 30/12/2026",
   "logs": [
     "[14:55:02] Đang lập lộ trình gộp nhiều phần cho Shangri-La Frontier (151970,176508)...",
     "[14:55:05] Đã giữ chỗ Shangri-La Frontier (Phần 1–2 · 50 tập) — chế độ test riêng tư → hẹn giờ vàng VN.",
@@ -56,7 +56,8 @@
     "[15:39:33] Gemini đang quá tải (503). Chờ 137 giây rồi thử lại một lần trên cùng model.",
     "[15:44:51] Gemini đang quá tải (503). Chờ 202 giây rồi thử lại một lần trên cùng model.",
     "[15:51:23] Gemini đang quá tải (503). Chờ 61 giây rồi thử lại một lần trên cùng model.",
-    "[15:54:57] Đã khớp hình với lời 20/28 đoạn của Phần 1 · Tập 1."
+    "[15:54:57] Đã khớp hình với lời 20/28 đoạn của Phần 1 · Tập 1.",
+    "[15:59:19] Đã khớp hình với lời 24/28 đoạn của Phần 1 · Tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -87,7 +88,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798620897.5,
+  "updated_ts": 1798621159.2,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52706819682:162",
