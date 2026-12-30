@@ -61,5 +61,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798609606.9
+  "updated_ts": 1798609612.9,
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false
 }
