@@ -1,73 +1,35 @@
 {
   "agent_version": "v4",
-  "health": "degraded",
-  "health_score": 88,
-  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
+  "health": "healthy",
+  "health_score": 100,
+  "headline": "Hệ thống ổn định · YouTube (akame review) & AI (gemini-helium) đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "13:09 30/12/2026",
-  "checked_ts": 1798610954.0,
+  "checked_at": "13:18 30/12/2026",
+  "checked_ts": 1798611505.3,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
   "llm_state": "available",
   "llm_configured": true,
   "llm_ready": true,
-  "active_llm_model": "gemini-4-hydrogen",
+  "active_llm_model": "gemini-helium",
   "llm_providers": [
     "gemini"
   ],
   "llm_quota_scope": "",
   "llm_error_breakdown": {
-    "quota_rpd_429": 3
+    "quota_rpd_429": 2
   },
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "overloaded",
+      "state": "available",
       "models": {
         "gemini:gemini-helium#k1": {
-          "state": "quota_exhausted",
-          "error_code": "quota_rpd_429",
-          "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
-          "retry_at_ts": 1798617599.5,
-          "retry_at_vn": "14:59:59 30/12/2026",
-          "source": "live_probe"
-        },
-        "gemini:gemini-4-hydrogen#k1": {
-          "state": "quota_exhausted",
-          "error_code": "quota_rpd_429",
-          "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
-          "retry_at_ts": 1798617599.0,
-          "retry_at_vn": "14:59:59 30/12/2026",
-          "source": "live_probe"
-        },
-        "gemini:gemini-3.8-flash#k1": {
-          "state": "quota_exhausted",
-          "error_code": "quota_rpd_429",
-          "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
-          "retry_at_ts": 1798617599.8,
-          "retry_at_vn": "14:59:59 30/12/2026",
-          "source": "live_probe"
-        },
-        "gemini:gemini-3.6-flash#k1": {
-          "state": "quota_exhausted",
-          "error_code": "quota_rpd_429",
-          "http_code": 429,
-          "retry_at_ts": 1798617599.1,
-          "retry_at_vn": "14:59:59 30/12/2026",
-          "source": "shared_cooldown"
-        },
-        "gemini:gemini-3.5-flash-lite#k1": {
-          "state": "overloaded",
-          "error_code": "overloaded_503",
-          "http_code": 503,
-          "reason_code": "UNAVAILABLE",
-          "retry_at_ts": 1798611027.3,
-          "retry_at_vn": "13:10:27 30/12/2026",
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
           "source": "live_probe"
         }
       }
@@ -123,15 +85,6 @@
       "state": "available",
       "models": {
         "gemini:gemini-helium#k2": {
-          "state": "quota_exhausted",
-          "error_code": "quota_rpd_429",
-          "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
-          "retry_at_ts": 1798617599.9,
-          "retry_at_vn": "14:59:59 30/12/2026",
-          "source": "live_probe"
-        },
-        "gemini:gemini-4-hydrogen#k2": {
           "state": "available",
           "error_code": "none",
           "http_code": 200,
@@ -203,21 +156,15 @@
       "source": "shared_cooldown"
     },
     "gemini:gemini-helium#k1": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_ts": 1798617599.5,
-      "retry_at_vn": "14:59:59 30/12/2026",
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
       "source": "live_probe"
     },
     "gemini:gemini-helium#k2": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_ts": 1798617599.9,
-      "retry_at_vn": "14:59:59 30/12/2026",
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
       "source": "live_probe"
     },
     "gemini:gemini-4-hydrogen#s2": {
@@ -236,21 +183,6 @@
       "retry_at_vn": "14:59:59 30/12/2026",
       "source": "shared_cooldown"
     },
-    "gemini:gemini-4-hydrogen#k1": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_ts": 1798617599.0,
-      "retry_at_vn": "14:59:59 30/12/2026",
-      "source": "live_probe"
-    },
-    "gemini:gemini-4-hydrogen#k2": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
-      "source": "live_probe"
-    },
     "gemini:gemini-3.8-flash#s2": {
       "state": "quota_exhausted",
       "error_code": "quota_rpd_429",
@@ -264,23 +196,6 @@
       "error_code": "quota_rpd_429",
       "http_code": 429,
       "retry_at_ts": 1798617599.8,
-      "retry_at_vn": "14:59:59 30/12/2026",
-      "source": "shared_cooldown"
-    },
-    "gemini:gemini-3.8-flash#k1": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_ts": 1798617599.8,
-      "retry_at_vn": "14:59:59 30/12/2026",
-      "source": "live_probe"
-    },
-    "gemini:gemini-3.6-flash#k1": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "retry_at_ts": 1798617599.1,
       "retry_at_vn": "14:59:59 30/12/2026",
       "source": "shared_cooldown"
     },
@@ -299,15 +214,6 @@
       "retry_at_ts": 1798617599.8,
       "retry_at_vn": "14:59:59 30/12/2026",
       "source": "shared_cooldown"
-    },
-    "gemini:gemini-3.5-flash-lite#k1": {
-      "state": "overloaded",
-      "error_code": "overloaded_503",
-      "http_code": 503,
-      "reason_code": "UNAVAILABLE",
-      "retry_at_ts": 1798611027.3,
-      "retry_at_vn": "13:10:27 30/12/2026",
-      "source": "live_probe"
     },
     "gemini:gemini-3.5-flash-lite#s2": {
       "state": "available",
@@ -373,12 +279,11 @@
     "s1": {
       "available": true,
       "state": "available",
-      "slot": "gemini#k2",
-      "key_fp": "691e6efa",
-      "active_model": "gemini-4-hydrogen",
+      "slot": "gemini#k1",
+      "key_fp": "525634a0",
+      "active_model": "gemini-helium",
       "dedicated": false,
-      "dedicated_configured": false,
-      "helium_retry_at_vn": "14:59:59 30/12/2026"
+      "dedicated_configured": false
     },
     "s2": {
       "available": true,
@@ -394,19 +299,19 @@
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "",
-  "llm_detail": "gemini:gemini-4-hydrogen#k2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k2). · Khe khác cần chú ý: gemini:gemini-4-hydrogen#k1: HTTP 429 (RESOURCE_EXHAUSTED)",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 13:18 30/12/2026",
+  "llm_detail": "gemini:gemini-helium#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2).",
   "cache_telemetry": {
     "available": true,
-    "used_mb": 2910.1,
+    "used_mb": 2911.0,
     "limit_mb": 10240.0,
     "used_pct": 28.4,
-    "cache_count": 13,
+    "cache_count": 15,
     "freed_mb": 0.0,
     "deleted_count": 0,
     "health": "ok"
   },
-  "auto_recovered_24h": 17,
+  "auto_recovered_24h": 18,
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -417,26 +322,26 @@
       "active_runs": 0,
       "last_conclusion": "failure",
       "last_run_id": "52689174198",
-      "error_class": "unknown",
-      "error_summary": "Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật",
+      "error_class": "lease_conflict",
+      "error_summary": "Khóa hàng chờ của phiên cũ chưa kịp giải phóng — tự nối tiếp sau khi dọn khóa cũ",
       "failed_step": "Chạy Agent Đám Mây 1 (ARM64 4 vCPU · 16GB RAM · Full HD 1080p)",
       "failure_stage": "agent_runtime",
-      "root_cause_excerpt": "RuntimeError: 'Shangri-La Frontier' (tập 1–50) đang được s1 xử lý (run 52685447232, tập 1–50).",
-      "recovery_playbook": "manual_action_required",
-      "recovery_playbook_vi": "Cần kiểm tra chi tiết lỗi trước khi chạy lại",
+      "root_cause_excerpt": "",
+      "recovery_playbook": "infra_fast_retry",
+      "recovery_playbook_vi": "Khôi phục nhanh lỗi hạ tầng/mạng/giọng (giữ nguyên mốc lưu)",
       "ghost_unlocked": false,
-      "auto_retried": false,
+      "auto_retried": true,
       "cache_verified": false,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 1,
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 13:18 30/12/2026",
+      "retries_used": 2,
       "retries_max": 2,
-      "retries_exhausted": false,
+      "retries_exhausted": true,
       "llm_state": "available",
-      "llm_slot": "gemini#k2",
-      "llm_active_model": "gemini-4-hydrogen",
-      "llm_helium_retry_at_vn": "14:59:59 30/12/2026",
+      "llm_slot": "gemini#k1",
+      "llm_active_model": "gemini-helium",
+      "llm_helium_retry_at_vn": "",
       "llm_dedicated": false,
       "stall_watch": {
         "level": "ok",
@@ -455,7 +360,9 @@
       "run_id": "52689174198",
       "dismissed_run_id": "",
       "source_mode": "search",
-      "publish_mode": "golden_hour"
+      "publish_mode": "golden_hour",
+      "scheduled_for_run_id": "52689174198",
+      "scheduled_at_ts": 1798611505.3
     },
     "s2": {
       "label": "Máy chủ 2 (x64)",
@@ -497,7 +404,7 @@
       },
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52687945938",
       "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-      "percent": 80,
+      "percent": 81,
       "step": 5,
       "completed_eps": 10,
       "checkpoint_kind": "episodes",
@@ -621,9 +528,7 @@
       }
     }
   },
-  "recommendations": [
-    "Máy chủ 1 (ARM64) lỗi 'Shangri-La Frontier': Sự cố xử lý chưa rõ — xem chi tiết kỹ thuật."
-  ],
+  "recommendations": [],
   "active_leases": [
     {
       "lease_id": "s2:52685453714:159",
@@ -635,7 +540,7 @@
       "run_id": "52685453714",
       "ep_start": 1,
       "ep_end": 12,
-      "expires_at": 1798613475.716
+      "expires_at": 1798613957.205
     }
   ],
   "roles": {
@@ -665,7 +570,7 @@
     }
   },
   "actions_taken": [
-    "Đã kiểm tra YouTube, phản hồi AI trực tiếp, hàng đợi chung, cache và 2 máy chủ."
+    "Đã tự kích hoạt [Khôi phục nhanh lỗi hạ tầng/mạng/giọng (giữ nguyên mốc lưu)] cho 'Shangri-La Frontier' (tập 1–50, chế độ golden_hour, resume=false) trên Máy chủ 1 (ARM64) (lần 2/2)."
   ],
   "audit_log": [
     {
@@ -1048,6 +953,22 @@
       "playbook": "qa_targeted_episode_rebuild",
       "root_cause": "Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi",
       "action": "qa_targeted_episode_rebuild (private, resume=true, repair_failed_ep=true)",
+      "regression_note": "Giữ riêng tư/xem trước, giữ nguyên tập đã xong & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
+    },
+    {
+      "ts": 1798611505.3,
+      "at": "13:18 30/12/2026",
+      "role": "coordinator",
+      "server": "s1",
+      "anime": "Shangri-La Frontier",
+      "run_id": "52689174198",
+      "error_class": "lease_conflict",
+      "playbook": "infra_fast_retry",
+      "root_cause": "Khóa hàng chờ của phiên cũ chưa kịp giải phóng — tự nối tiếp sau khi dọn khóa cũ",
+      "action": "infra_fast_retry (golden_hour, resume=false)",
       "regression_note": "Giữ riêng tư/xem trước, giữ nguyên tập đã xong & chống trùng nút Tiếp tục",
       "rollback_state": {
         "resume": false
@@ -1479,10 +1400,27 @@
       "resume": true,
       "repair_failed_ep": true,
       "at": "12:16 30/12/2026"
+    },
+    {
+      "server": "s1",
+      "anime": "Shangri-La Frontier",
+      "run_id": "52689174198",
+      "error_class": "lease_conflict",
+      "playbook": "infra_fast_retry",
+      "failed_ep": 0,
+      "completed_eps": 0,
+      "step": 1,
+      "percent": 5,
+      "ts": 1798611505.3,
+      "reason": "lease_conflict",
+      "failed_step": "Chạy Agent Đám Mây 1 (ARM64 4 vCPU · 16GB RAM · Full HD 1080p)",
+      "publish_mode": "golden_hour",
+      "resume": false,
+      "repair_failed_ep": false,
+      "at": "13:18 30/12/2026"
     }
   ],
   "retried_run_ids": [
-    "s1:51108911706",
     "s1:51121024691",
     "s1:51315648389",
     "s1:51323172211",
@@ -1516,6 +1454,7 @@
     "s1:52550431651",
     "s1:52625938297",
     "s1:52685028441",
+    "s1:52689174198",
     "s2:51109464039",
     "s2:51121032995",
     "s2:51190812755",
