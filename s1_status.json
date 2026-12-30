@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798623413.9,
-  "message": "Đã xuất 149/168 cảnh Full HD 1080p của Phần 1 · Tập 1.",
+  "message": "Đã xuất 168 cảnh Phần 1 · Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "16:21 30/12/2026",
   "updated_at": "17:21 30/12/2026",
   "logs": [
@@ -66,7 +66,8 @@
     "[17:19:02] Đã xuất 95/168 cảnh Full HD 1080p của Phần 1 · Tập 1.",
     "[17:19:45] Đã xuất 112/168 cảnh Full HD 1080p của Phần 1 · Tập 1.",
     "[17:20:26] Đã xuất 129/168 cảnh Full HD 1080p của Phần 1 · Tập 1.",
-    "[17:21:07] Đã xuất 149/168 cảnh Full HD 1080p của Phần 1 · Tập 1."
+    "[17:21:07] Đã xuất 149/168 cảnh Full HD 1080p của Phần 1 · Tập 1.",
+    "[17:21:49] Đã xuất 168 cảnh Phần 1 · Tập 1. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -97,7 +98,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798626067.9,
+  "updated_ts": 1798626109.4,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52719974010:164",
