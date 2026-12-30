@@ -2,60 +2,64 @@
   "agent_version": "v3",
   "health": "healthy",
   "health_score": 100,
-  "headline": "Hệ thống ổn định · YouTube (akame review) & AI (gemini-3.6-flash) đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
+  "headline": "Hệ thống ổn định · YouTube (akame review) & AI (gemini-3.5-flash-lite) đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "06:48 30/12/2026",
-  "checked_ts": 1798588124.1,
+  "checked_at": "09:47 30/12/2026",
+  "checked_ts": 1798598813.7,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
   "llm_state": "available",
   "llm_configured": true,
   "llm_ready": true,
-  "active_llm_model": "gemini-3.6-flash",
+  "active_llm_model": "gemini-3.5-flash-lite",
   "llm_providers": [
     "gemini"
   ],
   "llm_quota_scope": "",
-  "llm_error_breakdown": {
-    "network_error": 2
-  },
+  "llm_error_breakdown": {},
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "untested",
+      "state": "available",
       "models": {
         "gemini:gemini-helium#k1": {
           "state": "quota_exhausted",
           "error_code": "quota_rpd_429",
           "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
-          "retry_at_ts": 1798617599.8,
+          "retry_at_ts": 1798617599.2,
           "retry_at_vn": "14:59:59 30/12/2026",
-          "source": "live_probe"
+          "source": "shared_cooldown"
         },
         "gemini:gemini-4-hydrogen#k1": {
           "state": "quota_exhausted",
           "error_code": "quota_rpd_429",
           "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
-          "retry_at_ts": 1798617599.1,
+          "retry_at_ts": 1798617599.9,
           "retry_at_vn": "14:59:59 30/12/2026",
-          "source": "live_probe"
+          "source": "shared_cooldown"
         },
         "gemini:gemini-3.8-flash#k1": {
-          "state": "network_error",
-          "error_code": "network_error",
-          "http_code": 0,
-          "reason_code": "TimeoutError",
-          "source": "live_probe"
+          "state": "quota_exhausted",
+          "error_code": "quota_rpd_429",
+          "http_code": 429,
+          "retry_at_ts": 1798617599.9,
+          "retry_at_vn": "14:59:59 30/12/2026",
+          "source": "shared_cooldown"
         },
         "gemini:gemini-3.6-flash#k1": {
-          "state": "network_error",
-          "error_code": "network_error",
-          "http_code": 0,
-          "reason_code": "TimeoutError",
+          "state": "quota_exhausted",
+          "error_code": "quota_rpd_429",
+          "http_code": 429,
+          "retry_at_ts": 1798617599.7,
+          "retry_at_vn": "14:59:59 30/12/2026",
+          "source": "shared_cooldown"
+        },
+        "gemini:gemini-3.5-flash-lite#k1": {
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
           "source": "live_probe"
         }
       }
@@ -63,7 +67,7 @@
     "gemini#s2": {
       "slot": "gemini#s2",
       "key_fp": "63bbcd42",
-      "state": "untested",
+      "state": "available",
       "models": {
         "gemini:gemini-helium#s2": {
           "state": "quota_exhausted",
@@ -90,10 +94,18 @@
           "source": "shared_cooldown"
         },
         "gemini:gemini-3.6-flash#s2": {
-          "state": "network_error",
-          "error_code": "network_error",
-          "http_code": 0,
-          "reason_code": "TimeoutError",
+          "state": "overloaded",
+          "error_code": "overloaded_503",
+          "http_code": 503,
+          "reason_code": "UNAVAILABLE",
+          "retry_at_ts": 1798598877.3,
+          "retry_at_vn": "09:47:57 30/12/2026",
+          "source": "live_probe"
+        },
+        "gemini:gemini-3.5-flash-lite#s2": {
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
           "source": "live_probe"
         }
       }
@@ -107,30 +119,35 @@
           "state": "quota_exhausted",
           "error_code": "quota_rpd_429",
           "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
-          "retry_at_ts": 1798617599.3,
+          "retry_at_ts": 1798617599.5,
           "retry_at_vn": "14:59:59 30/12/2026",
-          "source": "live_probe"
+          "source": "shared_cooldown"
         },
         "gemini:gemini-4-hydrogen#k2": {
           "state": "quota_exhausted",
           "error_code": "quota_rpd_429",
           "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
-          "retry_at_ts": 1798617599.7,
+          "retry_at_ts": 1798617599.8,
           "retry_at_vn": "14:59:59 30/12/2026",
-          "source": "live_probe"
+          "source": "shared_cooldown"
         },
         "gemini:gemini-3.8-flash#k2": {
           "state": "quota_exhausted",
           "error_code": "quota_rpd_429",
           "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
-          "retry_at_ts": 1798617599.4,
+          "retry_at_ts": 1798617599.6,
           "retry_at_vn": "14:59:59 30/12/2026",
-          "source": "live_probe"
+          "source": "shared_cooldown"
         },
         "gemini:gemini-3.6-flash#k2": {
+          "state": "quota_exhausted",
+          "error_code": "quota_rpd_429",
+          "http_code": 429,
+          "retry_at_ts": 1798617599.4,
+          "retry_at_vn": "14:59:59 30/12/2026",
+          "source": "shared_cooldown"
+        },
+        "gemini:gemini-3.5-flash-lite#k2": {
           "state": "available",
           "error_code": "none",
           "http_code": 200,
@@ -160,15 +177,22 @@
           "source": "shared_cooldown"
         },
         "gemini:gemini-3.8-flash#k3": {
-          "state": "overloaded",
-          "error_code": "overloaded_503",
-          "http_code": 503,
-          "reason_code": "UNAVAILABLE",
-          "retry_at_ts": 1798587857.1,
-          "retry_at_vn": "06:44:17 30/12/2026",
-          "source": "live_probe"
+          "state": "quota_exhausted",
+          "error_code": "quota_rpd_429",
+          "http_code": 429,
+          "retry_at_ts": 1798617599.8,
+          "retry_at_vn": "14:59:59 30/12/2026",
+          "source": "shared_cooldown"
         },
         "gemini:gemini-3.6-flash#k3": {
+          "state": "quota_exhausted",
+          "error_code": "quota_rpd_429",
+          "http_code": 429,
+          "retry_at_ts": 1798617599.8,
+          "retry_at_vn": "14:59:59 30/12/2026",
+          "source": "shared_cooldown"
+        },
+        "gemini:gemini-3.5-flash-lite#k3": {
           "state": "available",
           "error_code": "none",
           "http_code": 200,
@@ -178,12 +202,28 @@
     }
   },
   "llm_model_states": {
+    "gemini:gemini-helium#k1": {
+      "state": "quota_exhausted",
+      "error_code": "quota_rpd_429",
+      "http_code": 429,
+      "retry_at_ts": 1798617599.2,
+      "retry_at_vn": "14:59:59 30/12/2026",
+      "source": "shared_cooldown"
+    },
     "gemini:gemini-helium#s2": {
       "state": "quota_exhausted",
       "error_code": "quota_rpd_429",
       "http_code": 429,
       "retry_at_ts": 1798613148.3,
       "retry_at_vn": "13:45:48 30/12/2026",
+      "source": "shared_cooldown"
+    },
+    "gemini:gemini-helium#k2": {
+      "state": "quota_exhausted",
+      "error_code": "quota_rpd_429",
+      "http_code": 429,
+      "retry_at_ts": 1798617599.5,
+      "retry_at_vn": "14:59:59 30/12/2026",
       "source": "shared_cooldown"
     },
     "gemini:gemini-helium#k3": {
@@ -194,29 +234,27 @@
       "retry_at_vn": "13:28:30 30/12/2026",
       "source": "shared_cooldown"
     },
-    "gemini:gemini-helium#k1": {
+    "gemini:gemini-4-hydrogen#k1": {
       "state": "quota_exhausted",
       "error_code": "quota_rpd_429",
       "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_ts": 1798617599.8,
+      "retry_at_ts": 1798617599.9,
       "retry_at_vn": "14:59:59 30/12/2026",
-      "source": "live_probe"
-    },
-    "gemini:gemini-helium#k2": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_ts": 1798617599.3,
-      "retry_at_vn": "14:59:59 30/12/2026",
-      "source": "live_probe"
+      "source": "shared_cooldown"
     },
     "gemini:gemini-4-hydrogen#s2": {
       "state": "quota_exhausted",
       "error_code": "quota_rpd_429",
       "http_code": 429,
       "retry_at_ts": 1798617599.1,
+      "retry_at_vn": "14:59:59 30/12/2026",
+      "source": "shared_cooldown"
+    },
+    "gemini:gemini-4-hydrogen#k2": {
+      "state": "quota_exhausted",
+      "error_code": "quota_rpd_429",
+      "http_code": 429,
+      "retry_at_ts": 1798617599.8,
       "retry_at_vn": "14:59:59 30/12/2026",
       "source": "shared_cooldown"
     },
@@ -228,23 +266,13 @@
       "retry_at_vn": "14:59:59 30/12/2026",
       "source": "shared_cooldown"
     },
-    "gemini:gemini-4-hydrogen#k1": {
+    "gemini:gemini-3.8-flash#k1": {
       "state": "quota_exhausted",
       "error_code": "quota_rpd_429",
       "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_ts": 1798617599.1,
+      "retry_at_ts": 1798617599.9,
       "retry_at_vn": "14:59:59 30/12/2026",
-      "source": "live_probe"
-    },
-    "gemini:gemini-4-hydrogen#k2": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_ts": 1798617599.7,
-      "retry_at_vn": "14:59:59 30/12/2026",
-      "source": "live_probe"
+      "source": "shared_cooldown"
     },
     "gemini:gemini-3.8-flash#s2": {
       "state": "quota_exhausted",
@@ -254,52 +282,74 @@
       "retry_at_vn": "14:59:59 30/12/2026",
       "source": "shared_cooldown"
     },
-    "gemini:gemini-3.8-flash#k1": {
-      "state": "network_error",
-      "error_code": "network_error",
-      "http_code": 0,
-      "reason_code": "TimeoutError",
-      "source": "live_probe"
-    },
     "gemini:gemini-3.8-flash#k2": {
       "state": "quota_exhausted",
       "error_code": "quota_rpd_429",
       "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "retry_at_ts": 1798617599.4,
+      "retry_at_ts": 1798617599.6,
       "retry_at_vn": "14:59:59 30/12/2026",
-      "source": "live_probe"
+      "source": "shared_cooldown"
     },
     "gemini:gemini-3.8-flash#k3": {
+      "state": "quota_exhausted",
+      "error_code": "quota_rpd_429",
+      "http_code": 429,
+      "retry_at_ts": 1798617599.8,
+      "retry_at_vn": "14:59:59 30/12/2026",
+      "source": "shared_cooldown"
+    },
+    "gemini:gemini-3.6-flash#k1": {
+      "state": "quota_exhausted",
+      "error_code": "quota_rpd_429",
+      "http_code": 429,
+      "retry_at_ts": 1798617599.7,
+      "retry_at_vn": "14:59:59 30/12/2026",
+      "source": "shared_cooldown"
+    },
+    "gemini:gemini-3.6-flash#k2": {
+      "state": "quota_exhausted",
+      "error_code": "quota_rpd_429",
+      "http_code": 429,
+      "retry_at_ts": 1798617599.4,
+      "retry_at_vn": "14:59:59 30/12/2026",
+      "source": "shared_cooldown"
+    },
+    "gemini:gemini-3.6-flash#k3": {
+      "state": "quota_exhausted",
+      "error_code": "quota_rpd_429",
+      "http_code": 429,
+      "retry_at_ts": 1798617599.8,
+      "retry_at_vn": "14:59:59 30/12/2026",
+      "source": "shared_cooldown"
+    },
+    "gemini:gemini-3.6-flash#s2": {
       "state": "overloaded",
       "error_code": "overloaded_503",
       "http_code": 503,
       "reason_code": "UNAVAILABLE",
-      "retry_at_ts": 1798587857.1,
-      "retry_at_vn": "06:44:17 30/12/2026",
+      "retry_at_ts": 1798598877.3,
+      "retry_at_vn": "09:47:57 30/12/2026",
       "source": "live_probe"
     },
-    "gemini:gemini-3.6-flash#k1": {
-      "state": "network_error",
-      "error_code": "network_error",
-      "http_code": 0,
-      "reason_code": "TimeoutError",
-      "source": "live_probe"
-    },
-    "gemini:gemini-3.6-flash#s2": {
-      "state": "network_error",
-      "error_code": "network_error",
-      "http_code": 0,
-      "reason_code": "TimeoutError",
-      "source": "live_probe"
-    },
-    "gemini:gemini-3.6-flash#k2": {
+    "gemini:gemini-3.5-flash-lite#k1": {
       "state": "available",
       "error_code": "none",
       "http_code": 200,
       "source": "live_probe"
     },
-    "gemini:gemini-3.6-flash#k3": {
+    "gemini:gemini-3.5-flash-lite#s2": {
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
+      "source": "live_probe"
+    },
+    "gemini:gemini-3.5-flash-lite#k2": {
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
+      "source": "live_probe"
+    },
+    "gemini:gemini-3.5-flash-lite#k3": {
       "state": "available",
       "error_code": "none",
       "http_code": 200,
@@ -357,65 +407,65 @@
     "s1": {
       "available": true,
       "state": "available",
-      "slot": "gemini#k2",
-      "key_fp": "691e6efa",
+      "slot": "gemini#k1",
+      "key_fp": "525634a0",
       "dedicated": false,
       "dedicated_configured": false
     },
     "s2": {
       "available": true,
       "state": "available",
-      "slot": "gemini#k2",
-      "key_fp": "691e6efa",
-      "dedicated": false,
+      "slot": "gemini#s2",
+      "key_fp": "63bbcd42",
+      "dedicated": true,
       "dedicated_configured": true
     }
   },
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 06:48 30/12/2026",
-  "llm_detail": "gemini:gemini-3.6-flash#k2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k2, gemini#k3). · Khe khác cần chú ý: gemini:gemini-3.6-flash#k1: TimeoutError; gemini:gemini-3.6-flash#s2: TimeoutError",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 09:47 30/12/2026",
+  "llm_detail": "gemini:gemini-3.5-flash-lite#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k2, gemini#k3, gemini#s2).",
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
       "workflow": "cloud_agent_1.yml",
-      "status": "waiting_llm",
+      "status": "done",
       "api_ok": true,
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "52625938297",
-      "error_class": "llm_503",
-      "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
+      "last_run_id": "52639351254",
+      "error_class": "none",
+      "error_summary": "Không có lỗi",
       "failed_step": "",
       "failure_stage": "",
-      "recovery_playbook": "llm_smart_wait_resume",
-      "recovery_playbook_vi": "Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu",
+      "recovery_playbook": "healthy_monitoring",
+      "recovery_playbook_vi": "Đang theo dõi ổn định",
       "ghost_unlocked": false,
-      "auto_retried": true,
+      "auto_retried": false,
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 06:44 30/12/2026",
-      "retries_used": 4,
-      "retries_max": 16,
+      "scheduled_retry_at_vn": "",
+      "retries_used": 1,
+      "retries_max": 2,
       "retries_exhausted": false,
       "llm_state": "available",
-      "llm_slot": "gemini#k2",
+      "llm_slot": "gemini#k1",
       "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52625938297",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52639351254",
       "anime": "The Apothecary Diaries Season 3",
-      "percent": 79,
-      "step": 3,
-      "completed_eps": 10,
+      "percent": 100,
+      "step": 7,
+      "completed_eps": 12,
       "checkpoint_kind": "episodes",
-      "run_id": "52625938297",
+      "run_id": "52639351254",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
       "qa_summary": {
-        "checked_eps": 10,
+        "checked_eps": 12,
         "all_passed": true,
         "per_episode": [
           {
@@ -517,19 +567,37 @@
             "vision_state": "passed",
             "asr_status": "passed",
             "narration_passed": true
+          },
+          {
+            "ep": 11,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
+          },
+          {
+            "ep": 12,
+            "status": "passed",
+            "passed": true,
+            "audio_state": "passed",
+            "visual_state": "passed",
+            "vision_state": "passed",
+            "asr_status": "passed",
+            "narration_passed": true
           }
         ],
         "audio_state": "passed",
         "visual_state": "passed",
         "vision_state": "passed",
         "asr_ran": true,
-        "asr_ran_eps": 10,
+        "asr_ran_eps": 12,
         "asr_status": "passed",
         "narration_passed": true,
         "last_error": ""
-      },
-      "scheduled_for_run_id": "52625938297",
-      "scheduled_at_ts": 1798587770.8
+      }
     },
     "s2": {
       "label": "Máy chủ 2 (x64)",
@@ -539,9 +607,9 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "52634904853",
-      "error_class": "scene_match",
-      "error_summary": "Lỗi khớp cảnh với lời đọc bước 5 (Editorial/Visual QA)",
+      "last_run_id": "52640017417",
+      "error_class": "llm_503",
+      "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
       "failed_step": "",
       "failure_stage": "",
       "recovery_playbook": "llm_smart_wait_resume",
@@ -551,149 +619,40 @@
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 06:48 30/12/2026",
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 09:47 30/12/2026",
       "retries_used": 6,
       "retries_max": 16,
       "retries_exhausted": false,
       "llm_state": "available",
-      "llm_slot": "gemini#k2",
-      "llm_dedicated": false,
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52634904853",
+      "llm_slot": "gemini#s2",
+      "llm_dedicated": true,
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52640017417",
       "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-      "percent": 69,
-      "step": 5,
+      "percent": 7,
+      "step": 1,
       "completed_eps": 8,
       "checkpoint_kind": "episodes",
-      "run_id": "52625944595",
+      "run_id": "52640017417",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
-      "qa_summary": {
-        "checked_eps": 8,
-        "all_passed": true,
-        "per_episode": [
-          {
-            "ep": 1,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 2,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 3,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 4,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 5,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 6,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 7,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 8,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          }
-        ],
-        "audio_state": "passed",
-        "visual_state": "passed",
-        "vision_state": "passed",
-        "asr_ran": true,
-        "asr_ran_eps": 8,
-        "asr_status": "passed",
-        "narration_passed": true,
-        "last_error": ""
-      },
-      "scheduled_for_run_id": "52634904853",
-      "scheduled_at_ts": 1798588124.1
+      "scheduled_for_run_id": "52640017417",
+      "scheduled_at_ts": 1798598813.7
     }
   },
-  "recommendations": [
-    "Khóa riêng Máy 2 (gemini#s2) đang tạm untested — đang dùng dự phòng gemini#k2 và tự hồi phục."
-  ],
-  "active_leases": [
-    {
-      "lease_id": "s1:52639351254:154",
-      "series_key": "anilist:195516",
-      "anime": "The Apothecary Diaries Season 3",
-      "server_id": "s1",
-      "server": "s1",
-      "owner_run_id": "52639351254",
-      "run_id": "52639351254",
-      "ep_start": 1,
-      "ep_end": 12,
-      "expires_at": 1798590821.729
-    }
-  ],
+  "recommendations": [],
+  "active_leases": [],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 1,
+      "active_leases": 0,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
       "name": "Biên tập & QA khớp hình",
-      "status": "alert",
-      "summary": "Phát hiện lỗi QA hình ảnh / khớp cảnh",
+      "status": "passed",
+      "summary": "Đã kiểm tra khớp hình đạt",
       "rule": "Khớp từng câu với hình thực · Không lặp hình/OP-ED"
     },
     "audio_asr_qa": {
@@ -710,44 +669,9 @@
     }
   },
   "actions_taken": [
-    "Đã dọn 1 mốc chờ AI đã hết hạn khỏi bộ nhớ chung.",
-    "Đã tự kích hoạt [Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu] cho 'The Apothecary Diaries Season 3' (tập 1–12, chế độ private, resume=true) trên Máy chủ 1 (ARM64) (lần 4/16).",
-    "Đã tự kích hoạt [Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu] cho 'The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 6/16).",
-    "Đã dọn 3 bản lưu mốc cũ đã bị thay thế (giải phóng 701.3 MB dung lượng cache)."
+    "Đã tự kích hoạt [Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu] cho 'The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life' (tập 1–12, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 6/16)."
   ],
   "audit_log": [
-    {
-      "ts": 1798459911.0,
-      "at": "19:11 28/12/2026",
-      "role": "coordinator",
-      "server": "s2",
-      "anime": "Spirit Circle",
-      "run_id": "52290120618",
-      "error_class": "waiting_llm",
-      "root_cause": "Bản nháp lời kể hoặc xác nhận hình chưa đủ chuẩn — đã giữ nháp để tự nối tiếp",
-      "action": "auto_retry_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, đối chiếu cache & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
-    {
-      "ts": 1798462037.0,
-      "at": "19:47 28/12/2026",
-      "role": "coordinator",
-      "server": "s2",
-      "anime": "Spirit Circle",
-      "run_id": "52296135566",
-      "error_class": "ghost_running",
-      "root_cause": "Run 52296135566 đã kết thúc (failure) nhưng tệp trạng thái vẫn kẹt 'running'.",
-      "action": "ghost_unlock",
-      "regression_note": "Đã đối chiếu run_id & grace period trước khi mở khóa",
-      "rollback_state": {
-        "status": "running",
-        "run_id": "52296135566",
-        "percent": 26
-      }
-    },
     {
       "ts": 1798462037.0,
       "at": "19:47 28/12/2026",
@@ -1127,11 +1051,26 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798598813.7,
+      "at": "09:47 30/12/2026",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
+      "run_id": "52640017417",
+      "error_class": "waiting_llm",
+      "playbook": "llm_smart_wait_resume",
+      "root_cause": "Dịch vụ AI đang quá tải tạm thời (503)",
+      "action": "llm_smart_wait_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, giữ nguyên tập đã xong & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {
     "chitose is in the ramune bottle": [
-      1798511884.0,
       1798524326.0
     ],
     "the apothecary diaries season 3": [
@@ -1139,32 +1078,10 @@
     ]
   },
   "failure_counts_24h": {
-    "chitose is in the ramune bottle": 2,
+    "chitose is in the ramune bottle": 1,
     "the apothecary diaries season 3": 1
   },
   "retry_ledger": [
-    {
-      "server": "s1",
-      "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-      "run_id": "52190460435",
-      "completed_eps": 0,
-      "ts": 1798416974.4,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "07:16 28/12/2026"
-    },
-    {
-      "server": "s1",
-      "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-      "run_id": "52193643776",
-      "completed_eps": 1,
-      "ts": 1798421075.7,
-      "reason": "timeout",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "08:24 28/12/2026"
-    },
     {
       "server": "s2",
       "anime": "Spirit Circle",
@@ -1520,6 +1437,23 @@
       "resume": true,
       "repair_failed_ep": false,
       "at": "06:48 30/12/2026"
+    },
+    {
+      "server": "s2",
+      "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
+      "run_id": "52640017417",
+      "error_class": "llm_503",
+      "playbook": "llm_smart_wait_resume",
+      "failed_ep": 0,
+      "completed_eps": 8,
+      "step": 1,
+      "percent": 7,
+      "ts": 1798598813.7,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "repair_failed_ep": false,
+      "at": "09:47 30/12/2026"
     }
   ],
   "retried_run_ids": [
@@ -1600,7 +1534,8 @@
     "s2:52546024947",
     "s2:52550438279",
     "s2:52563951211",
-    "s2:52634904853"
+    "s2:52634904853",
+    "s2:52640017417"
   ],
   "seen_failed_run_ids": [
     "50092966206",
