@@ -1,7 +1,20 @@
 {
   "version": 1,
-  "updated_at": "12:43 30/12/2026",
+  "updated_at": "12:46 30/12/2026",
   "runs": {
+    "52689174198:1": {
+      "run_id": "52689174198",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "Shangri-La Frontier",
+      "publish_mode": "golden_hour",
+      "outcome": "error",
+      "summary": "'Shangri-La Frontier' (tập 1–50) đang được s1 xử lý (run 52685447232, tập 1–50).",
+      "done_eps": [],
+      "total_eps": 50,
+      "updated_at_vn": "12:46 30/12/2026",
+      "updated_ts": 1798609605.2
+    },
     "52685447232:1": {
       "run_id": "52685447232",
       "run_attempt": "1",
@@ -1678,19 +1691,6 @@
       "updated_ts": 1798267143.1,
       "checkpoint_verified": true,
       "artifact_verified": false
-    },
-    "51901053465:1": {
-      "run_id": "51901053465",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "publish_mode": "private",
-      "outcome": "skipped_cron",
-      "summary": "Đang tạm chờ AI cho 'Super Psychic Policeman Chojo' đến 12:57:17 26/12/2026 — giữ nguyên tiến độ, không đổi sang phim khác.",
-      "done_eps": [],
-      "total_eps": 0,
-      "updated_at_vn": "12:52 26/12/2026",
-      "updated_ts": 1798264361.1
     }
   }
 }
