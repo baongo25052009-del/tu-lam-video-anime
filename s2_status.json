@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52665639770",
   "run_attempt": "1",
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 11,
   "completed_eps": 10,
   "verified_cached_eps": 8,
@@ -37,11 +37,10 @@
   "avg_ep_sec": 3288.6,
   "eta_sec": 6727,
   "render_started_ts": 1798599139.6,
-  "message": "Đã xuất 134 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11...",
   "started_at": "09:48 30/12/2026",
-  "updated_at": "12:09 30/12/2026",
+  "updated_at": "12:10 30/12/2026",
   "logs": [
-    "[11:29:06] Đã khớp hình với lời 24/32 đoạn của Tập 10.",
     "[11:31:13] Đã khớp hình với lời 28/32 đoạn của Tập 10.",
     "[11:35:04] Đã khớp hình với lời 32/32 đoạn của Tập 10.",
     "[11:35:12] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 10 (10/12)...",
@@ -80,7 +79,8 @@
     "[12:07:52] Đã xuất 59/134 cảnh Full HD 1080p của Tập 11.",
     "[12:08:33] Đã xuất 82/134 cảnh Full HD 1080p của Tập 11.",
     "[12:09:14] Đã xuất 103/134 cảnh Full HD 1080p của Tập 11.",
-    "[12:09:52] Đã xuất 134 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc."
+    "[12:09:52] Đã xuất 134 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[12:10:24] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11..."
   ],
   "error": "",
   "error_summary": "",
@@ -105,7 +105,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798607392.5,
+  "updated_ts": 1798607424.9,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52665639770:156",
@@ -271,6 +271,21 @@
         "gemini:gemini-helium#k1": 1,
         "gemini:gemini-3.8-flash#k1": 1,
         "gemini:gemini-3.5-flash-lite#k2": 1
+      }
+    },
+    {
+      "ep": 11,
+      "api_calls": 187,
+      "api_successes": 20,
+      "api_failures": 167,
+      "prompt_chars": 1716996,
+      "image_count": 514,
+      "image_bytes": 103068445,
+      "response_chars": 49370,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k1": 6,
+        "gemini:gemini-3.6-flash#k1": 1,
+        "gemini:gemini-3.5-flash-lite#s2": 13
       }
     }
   ]
