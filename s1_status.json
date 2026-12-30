@@ -20,16 +20,27 @@
   "series_total_eps": 0,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 2,
+  "percent": 5,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Máy chủ đám mây 24/7 đã khởi động xong, bắt đầu xử lý...",
+  "message": "Đang lập lộ trình gộp nhiều phần cho Shangri-La Frontier (151970,176508)...",
   "started_at": "23:33 30/12/2026",
   "updated_at": "23:33 30/12/2026",
-  "logs": [],
+  "logs": [
+    "[23:33:58] Đang lập lộ trình gộp nhiều phần cho Shangri-La Frontier (151970,176508)..."
+  ],
   "error": "",
   "error_summary": "",
   "error_detail": "",
-  "youtube_url": ""
+  "youtube_url": "",
+  "source_mode": "search",
+  "urls_count": 0,
+  "private_only_policy": false,
+  "golden_hour_slot": "auto",
+  "done_eps": [],
+  "seasons": "",
+  "season_range_label": "",
+  "season_plan": [],
+  "updated_ts": 1798648438.3
 }
