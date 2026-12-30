@@ -36,11 +36,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798608257.6,
-  "message": "Đã khớp hình với lời 28/32 đoạn của Tập 11.",
+  "message": "Gemini đang quá tải (503). Chờ 76 giây rồi thử lại một lần trên cùng model.",
   "started_at": "12:18 30/12/2026",
-  "updated_at": "13:25 30/12/2026",
+  "updated_at": "13:26 30/12/2026",
   "logs": [
-    "[12:18:13] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
     "[12:19:41] Đang tải cuốn chiếu 1 tập (Tập 11) — đã có 10 tập từ mốc lưu...",
     "[12:20:09] Đã tải xong tập 11 (1437 MB) — nguồn sẵn sàng 11/12 tập.",
     "[12:20:10] Đã sẵn sàng nguồn 11/12 tập (đã xong 10 tập từ mốc lưu).",
@@ -79,7 +78,8 @@
     "[13:17:12] Đã khớp hình với lời 20/32 đoạn của Tập 11.",
     "[13:20:42] Gemini đang quá tải (503). Chờ 40 giây rồi thử lại một lần trên cùng model.",
     "[13:22:03] Đã khớp hình với lời 24/32 đoạn của Tập 11.",
-    "[13:25:08] Đã khớp hình với lời 28/32 đoạn của Tập 11."
+    "[13:25:08] Đã khớp hình với lời 28/32 đoạn của Tập 11.",
+    "[13:26:02] Gemini đang quá tải (503). Chờ 76 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -104,7 +104,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798611908.0,
+  "updated_ts": 1798611962.7,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52685453714:159",
