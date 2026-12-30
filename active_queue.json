@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 1944,
+  "version": 1945,
   "next_fencing_token": 178,
-  "updated_at": "06:28:49 31/12/2026",
+  "updated_at": "06:28:51 31/12/2026",
   "leases": [
     {
       "lease_id": "s1:52856703142:176",
@@ -54,33 +54,6 @@
       "heartbeat_at": 1798673139.945,
       "expires_at": 1798675839.945,
       "updated_at": "06:25:39 31/12/2026"
-    },
-    {
-      "lease_id": "s2:52861650788:177",
-      "series_key": "anilist:213805",
-      "anilist_id": 213805,
-      "anime": "The Ramparts of Ice Season 2",
-      "aliases": [
-        "The Ramparts of Ice Season 2",
-        "Koori no Jouheki 2nd Season",
-        "氷の城壁 第2期",
-        "ปราการน้ำแข็งแห่งหัวใจ ซีซั่น 2"
-      ],
-      "alias_keys": [
-        "the_ramparts_of_ice::s2p1",
-        "koori_no_jouheki::s2p1",
-        "2::s1p1"
-      ],
-      "ep_start": 1,
-      "ep_end": 13,
-      "owner_run_id": "52861650788",
-      "server_id": "s2",
-      "source_mode": "search",
-      "fencing_token": 177,
-      "acquired_at": 1798673329.47,
-      "heartbeat_at": 1798673329.47,
-      "expires_at": 1798676029.47,
-      "updated_at": "06:28:49 31/12/2026"
     }
   ],
   "alias_registry": {
