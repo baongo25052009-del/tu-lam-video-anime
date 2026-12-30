@@ -4,8 +4,8 @@
   "run_id": "52685447232",
   "run_attempt": "1",
   "anime": "Shangri-La Frontier",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -24,13 +24,13 @@
   "series_total_eps": 50,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 20,
+  "percent": 21,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798608861.5,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Phần 1 · Tập 1 (1/50)...",
+  "message": "Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 1 (1/50)...",
   "started_at": "12:17 30/12/2026",
-  "updated_at": "12:36 30/12/2026",
+  "updated_at": "12:38 30/12/2026",
   "logs": [
     "[12:17:59] Đang lập lộ trình gộp nhiều phần cho Shangri-La Frontier (151970,176508)...",
     "[12:18:02] Đã giữ chỗ Shangri-La Frontier (Phần 1–2 · 50 tập) — chế độ chỉ đăng riêng tư.",
@@ -41,7 +41,8 @@
     "[12:34:18] Đã tải xong tập 1 (548 MB) — nguồn sẵn sàng 3/50 tập.",
     "[12:34:19] Đã sẵn sàng nguồn 3/50 tập (đã xong 0 tập từ mốc lưu).",
     "[12:34:21] Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 1 (1/50)...",
-    "[12:36:56] AI đang xem cảnh & viết lời kể 5–6 phút Phần 1 · Tập 1 (1/50)..."
+    "[12:36:56] AI đang xem cảnh & viết lời kể 5–6 phút Phần 1 · Tập 1 (1/50)...",
+    "[12:38:39] Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 1 (1/50)..."
   ],
   "error": "",
   "error_summary": "",
@@ -72,7 +73,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798609016.4,
+  "updated_ts": 1798609119.3,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52685447232:158",
@@ -83,5 +84,6 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c1-7fb6728814ba40f2-e1-50-52685447232",
   "legacy_cache_prefix": "",
   "legacy_cache_prefix_all": "",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "draft_local_ready": true
 }
