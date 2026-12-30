@@ -26,9 +26,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798652113.3,
-  "message": "Đã xuất 142/156 cảnh Full HD 1080p của Phần 1 · Tập 1.",
+  "message": "Đã xuất 156 cảnh Phần 1 · Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "00:28 31/12/2026",
-  "updated_at": "01:00 31/12/2026",
+  "updated_at": "01:01 31/12/2026",
   "logs": [
     "[00:28:25] Đang lập lộ trình gộp nhiều phần cho Shangri-La Frontier (151970,176508)...",
     "[00:28:33] Đã giữ chỗ Shangri-La Frontier (Phần 1–2 · 50 tập) — chế độ test riêng tư → hẹn giờ vàng VN.",
@@ -63,7 +63,8 @@
     "[00:58:41] Đã xuất 65/156 cảnh Full HD 1080p của Phần 1 · Tập 1.",
     "[00:59:22] Đã xuất 93/156 cảnh Full HD 1080p của Phần 1 · Tập 1.",
     "[01:00:03] Đã xuất 115/156 cảnh Full HD 1080p của Phần 1 · Tập 1.",
-    "[01:00:45] Đã xuất 142/156 cảnh Full HD 1080p của Phần 1 · Tập 1."
+    "[01:00:45] Đã xuất 142/156 cảnh Full HD 1080p của Phần 1 · Tập 1.",
+    "[01:01:17] Đã xuất 156 cảnh Phần 1 · Tập 1. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -94,7 +95,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798653645.5,
+  "updated_ts": 1798653677.1,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52802356057:174",
