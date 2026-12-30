@@ -26,11 +26,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798643330.8,
-  "message": "Đang tự sửa khung lỗi Vision QA tập 1 (vòng 3/3, cụm 28.4) và dựng lại Full HD 1080p...",
+  "message": "Đang dựng lại tập 1 sau sửa Vision QA (vòng 3/3): 1/167 cảnh.",
   "started_at": "21:53 30/12/2026",
   "updated_at": "23:11 30/12/2026",
   "logs": [
-    "[22:13:49] Đang dò chuyển cảnh và chia hình cho 28 đoạn lời.",
     "[22:13:50] Đã khớp hình với lời 4/28 đoạn của Phần 1 · Tập 1.",
     "[22:13:51] Đã khớp hình với lời 8/28 đoạn của Phần 1 · Tập 1.",
     "[22:13:52] Đã khớp hình với lời 12/28 đoạn của Phần 1 · Tập 1.",
@@ -69,7 +68,8 @@
     "[22:57:34] Gemini đang quá tải (503). Chờ 92 giây rồi thử lại một lần trên cùng model.",
     "[22:59:22] Gemini đang quá tải (503). Chờ 136 giây rồi thử lại một lần trên cùng model.",
     "[23:02:04] Gemini đang quá tải (503). Chờ 201 giây rồi thử lại một lần trên cùng model.",
-    "[23:11:46] Đang tự sửa khung lỗi Vision QA tập 1 (vòng 3/3, cụm 28.4) và dựng lại Full HD 1080p..."
+    "[23:11:46] Đang tự sửa khung lỗi Vision QA tập 1 (vòng 3/3, cụm 28.4) và dựng lại Full HD 1080p...",
+    "[23:11:53] Đang dựng lại tập 1 sau sửa Vision QA (vòng 3/3): 1/167 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -100,7 +100,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798647106.4,
+  "updated_ts": 1798647113.8,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52774361452:168",
