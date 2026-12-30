@@ -4,8 +4,8 @@
   "run_id": "52687945938",
   "run_attempt": "1",
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798614543.5,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/12)...",
+  "message": "Đang đọc giọng Ngọc Huyền cho Tập 1 (1/12)...",
   "started_at": "14:04 30/12/2026",
-  "updated_at": "14:15 30/12/2026",
+  "updated_at": "14:18 30/12/2026",
   "logs": [
     "[14:04:37] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[14:07:34] Đã giữ chỗ độc quyền: The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life (tập 1–12).",
@@ -41,7 +41,8 @@
     "[14:08:59] Đã tải xong tập 2 (249 MB) — nguồn sẵn sàng 3/12 tập.",
     "[14:09:00] Đã sẵn sàng nguồn 3/12 tập (đã xong 0 tập từ mốc lưu).",
     "[14:09:03] Đang đọc lời thoại & chụp khung hình Tập 1 (1/12)...",
-    "[14:15:00] AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/12)..."
+    "[14:15:00] AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/12)...",
+    "[14:18:15] Đang đọc giọng Ngọc Huyền cho Tập 1 (1/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -55,7 +56,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798614900.1,
+  "updated_ts": 1798615095.3,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52687945938:161",
@@ -66,5 +67,6 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c2-c00f030a0bd3ab23-e1-12-52687945938",
   "legacy_cache_prefix": "akame-c2-bec1d8b05956-",
   "legacy_cache_prefix_all": "akame-c2-db4e9a19803c-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "draft_local_ready": true
 }
