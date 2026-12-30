@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "version": 6991,
-  "updated_at": "10:16:14 30/12/2026",
+  "version": 6992,
+  "updated_at": "10:16:58 30/12/2026",
   "slot_fingerprints": {
     "gemini#k1": "525634a0",
     "gemini#s2": "63bbcd42",
@@ -107,7 +107,7 @@
       "key_fp": "63bbcd42",
       "cooldown_until": 0.0,
       "retry_at_vn": "",
-      "updated_at": "10:10:11 30/12/2026"
+      "updated_at": "10:16:58 30/12/2026"
     },
     "gemini:gemini-helium#k2": {
       "state": "quota_exhausted",
