@@ -17,18 +17,19 @@
   "found_eps": [],
   "missing_eps": [],
   "downloaded_eps": 0,
-  "series_total_eps": 0,
+  "series_total_eps": 25,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 5,
+  "percent": 7,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang lập lộ trình gộp nhiều phần cho The Detective Is Already Dead (128712,152677)...",
+  "message": "Đã giữ chỗ The Detective Is Already Dead (Phần 1–2 · 25 tập) — chế độ chỉ đăng riêng tư.",
   "started_at": "05:53 31/12/2026",
   "updated_at": "05:53 31/12/2026",
   "logs": [
-    "[05:53:25] Đang lập lộ trình gộp nhiều phần cho The Detective Is Already Dead (128712,152677)..."
+    "[05:53:25] Đang lập lộ trình gộp nhiều phần cho The Detective Is Already Dead (128712,152677)...",
+    "[05:53:28] Đã giữ chỗ The Detective Is Already Dead (Phần 1–2 · 25 tập) — chế độ chỉ đăng riêng tư."
   ],
   "error": "",
   "error_summary": "",
@@ -39,8 +40,25 @@
   "private_only_policy": true,
   "golden_hour_slot": "",
   "done_eps": [],
-  "seasons": "",
-  "season_range_label": "",
-  "season_plan": [],
-  "updated_ts": 1798671206.0
+  "seasons": "128712,152677",
+  "season_range_label": "Phần 1–2",
+  "season_plan": [
+    {
+      "season_num": 1,
+      "anilist_id": 128712,
+      "title": "The Detective Is Already Dead",
+      "global_start": 1,
+      "global_end": 12,
+      "ep_count": 12
+    },
+    {
+      "season_num": 2,
+      "anilist_id": 152677,
+      "title": "The Detective Is Already Dead Season 2",
+      "global_start": 13,
+      "global_end": 25,
+      "ep_count": 13
+    }
+  ],
+  "updated_ts": 1798671209.0
 }
