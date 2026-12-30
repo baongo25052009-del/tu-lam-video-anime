@@ -1,63 +1,9 @@
 {
   "schema_version": 2,
-  "version": 1928,
+  "version": 1929,
   "next_fencing_token": 175,
-  "updated_at": "02:14:22 31/12/2026",
-  "leases": [
-    {
-      "lease_id": "s2:52792573031:172",
-      "series_key": "anilist:128712",
-      "extra_series_keys": [
-        "anilist:128712",
-        "anilist:152677"
-      ],
-      "anilist_id": 128712,
-      "anime": "The Detective Is Already Dead",
-      "aliases": [
-        "The Detective Is Already Dead",
-        "Tantei wa Mou, Shindeiru.",
-        "探偵はもう、死んでいる。",
-        "La detective esta muerta.",
-        "Tanmoshi",
-        "侦探已经，死了",
-        "侦探已死",
-        "นักสืบตายแล้ว",
-        "Детектив уже мёртв",
-        "Si Detektif Sudah Mati",
-        "The Detective Is Already Dead Season 2",
-        "Tantei wa Mou, Shindeiru. Season 2",
-        "探偵はもう、死んでいる。Season2",
-        "La detective esta muerta. 2",
-        "Tanmoshi 2",
-        "นักสืบตายเเล้ว ภาค 2",
-        "たんもし 2"
-      ],
-      "alias_keys": [
-        "the_detective_is_already_dead::s1p1",
-        "tantei_wa_mou_shindeiru::s1p1",
-        "untitled::s1p1",
-        "la_detective_esta_muerta::s1p1",
-        "tanmoshi::s1p1",
-        "si_detektif_sudah_mati::s1p1",
-        "the_detective_is_already_dead::s2p1",
-        "tantei_wa_mou_shindeiru::s2p1",
-        "untitled::s2p1",
-        "la_detective_esta_muerta_2::s1p1",
-        "tanmoshi_2::s1p1",
-        "2::s1p1"
-      ],
-      "ep_start": 1,
-      "ep_end": 25,
-      "owner_run_id": "52792573031",
-      "server_id": "s2",
-      "source_mode": "search",
-      "fencing_token": 172,
-      "acquired_at": 1798648431.217,
-      "heartbeat_at": 1798658062.184,
-      "expires_at": 1798660762.184,
-      "updated_at": "02:14:22 31/12/2026"
-    }
-  ],
+  "updated_at": "02:18:24 31/12/2026",
+  "leases": [],
   "alias_registry": {
     "re_zero_starting_life_in_another_world::s4p1": "anilist:189046",
     "re_zero_kara_hajimeru_isekai_seikatsu::s4p1": "anilist:189046",
