@@ -26,9 +26,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798623413.9,
-  "message": "Đã đọc 48/73 cụm lời cho Phần 1 · Tập 1.",
+  "message": "Đã đọc 60/73 cụm lời cho Phần 1 · Tập 1.",
   "started_at": "16:21 30/12/2026",
-  "updated_at": "16:40 30/12/2026",
+  "updated_at": "16:41 30/12/2026",
   "logs": [
     "[16:21:29] Đang lập lộ trình gộp nhiều phần cho Shangri-La Frontier (151970,176508)...",
     "[16:21:32] Đã giữ chỗ Shangri-La Frontier (Phần 1–2 · 50 tập) — chế độ test riêng tư → hẹn giờ vàng VN.",
@@ -40,7 +40,8 @@
     "[16:38:08] Đã đọc 12/73 cụm lời cho Phần 1 · Tập 1.",
     "[16:39:20] Đã đọc 24/73 cụm lời cho Phần 1 · Tập 1.",
     "[16:40:13] Đã đọc 36/73 cụm lời cho Phần 1 · Tập 1.",
-    "[16:40:57] Đã đọc 48/73 cụm lời cho Phần 1 · Tập 1."
+    "[16:40:57] Đã đọc 48/73 cụm lời cho Phần 1 · Tập 1.",
+    "[16:41:57] Đã đọc 60/73 cụm lời cho Phần 1 · Tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -71,7 +72,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798623657.2,
+  "updated_ts": 1798623717.1,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52719974010:164",
