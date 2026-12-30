@@ -1,7 +1,21 @@
 {
   "version": 1,
-  "updated_at": "17:00 30/12/2026",
+  "updated_at": "17:59 30/12/2026",
   "runs": {
+    "52719974010:1": {
+      "run_id": "52719974010",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "Shangri-La Frontier",
+      "publish_mode": "golden_hour",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 18:00:14 30/12/2026",
+      "done_eps": [],
+      "total_eps": 50,
+      "updated_at_vn": "17:59 30/12/2026",
+      "updated_ts": 1798628395.6,
+      "checkpoint_verified": false
+    },
     "52725878900:1": {
       "run_id": "52725878900",
       "run_attempt": "1",
@@ -1646,29 +1660,6 @@
       "total_eps": 12,
       "updated_at_vn": "02:48 27/12/2026",
       "updated_ts": 1798314508.4,
-      "checkpoint_verified": true,
-      "artifact_verified": false
-    },
-    "51969080152:1": {
-      "run_id": "51969080152",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 22:45:42 26/12/2026",
-      "done_eps": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7
-      ],
-      "total_eps": 12,
-      "updated_at_vn": "22:42 26/12/2026",
-      "updated_ts": 1798299776.6,
       "checkpoint_verified": true,
       "artifact_verified": false
     }
