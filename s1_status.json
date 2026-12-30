@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798623413.9,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
+  "message": "Gemini đang quá tải (503). Chờ 61 giây rồi thử lại một lần trên cùng model.",
   "started_at": "16:21 30/12/2026",
   "updated_at": "17:23 30/12/2026",
   "logs": [
@@ -68,7 +68,8 @@
     "[17:20:26] Đã xuất 129/168 cảnh Full HD 1080p của Phần 1 · Tập 1.",
     "[17:21:07] Đã xuất 149/168 cảnh Full HD 1080p của Phần 1 · Tập 1.",
     "[17:21:49] Đã xuất 168 cảnh Phần 1 · Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[17:23:16] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1..."
+    "[17:23:16] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
+    "[17:23:32] Gemini đang quá tải (503). Chờ 61 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -99,7 +100,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798626196.1,
+  "updated_ts": 1798626212.9,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52719974010:164",
