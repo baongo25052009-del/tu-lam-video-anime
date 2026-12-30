@@ -29,11 +29,10 @@
   "avg_ep_sec": 2797.6,
   "eta_sec": 64494,
   "render_started_ts": 1798648591.7,
-  "message": "Đã đọc 12/54 cụm lời cho Phần 1 · Tập 3.",
+  "message": "Đã đọc 24/54 cụm lời cho Phần 1 · Tập 3.",
   "started_at": "23:33 30/12/2026",
-  "updated_at": "01:08 31/12/2026",
+  "updated_at": "01:09 31/12/2026",
   "logs": [
-    "[00:21:57] Đang dựng lại tập 1 sau sửa Vision QA (vòng 3/3): 122/122 cảnh.",
     "[00:24:39] Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 0 tập từ mốc lưu...",
     "[00:28:22] Đã tải xong tập 3 (210 MB) — nguồn sẵn sàng 2/25 tập.",
     "[00:28:30] Đã tải xong tập 4 (229 MB) — nguồn sẵn sàng 3/25 tập.",
@@ -72,7 +71,8 @@
     "[01:04:03] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
     "[01:05:21] Gemini đang quá tải (503). Chờ 109 giây rồi thử lại một lần trên cùng model.",
     "[01:08:13] Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 3 (3/25)...",
-    "[01:08:59] Đã đọc 12/54 cụm lời cho Phần 1 · Tập 3."
+    "[01:08:59] Đã đọc 12/54 cụm lời cho Phần 1 · Tập 3.",
+    "[01:09:42] Đã đọc 24/54 cụm lời cho Phần 1 · Tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -106,7 +106,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798654140.0,
+  "updated_ts": 1798654182.9,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52792573031:172",
