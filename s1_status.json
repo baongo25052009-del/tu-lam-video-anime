@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52693591363",
   "run_attempt": "1",
   "anime": "Shangri-La Frontier",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798612967.2,
-  "message": "Đã xuất 171 cảnh Phần 1 · Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
   "started_at": "13:20 30/12/2026",
-  "updated_at": "14:18 30/12/2026",
+  "updated_at": "14:19 30/12/2026",
   "logs": [
     "[13:20:08] Đang lập lộ trình gộp nhiều phần cho Shangri-La Frontier (151970,176508)...",
     "[13:20:11] Đã giữ chỗ Shangri-La Frontier (Phần 1–2 · 50 tập) — chế độ test riêng tư → hẹn giờ vàng VN.",
@@ -66,7 +66,8 @@
     "[14:16:44] Đã xuất 94/171 cảnh Full HD 1080p của Phần 1 · Tập 1.",
     "[14:17:25] Đã xuất 120/171 cảnh Full HD 1080p của Phần 1 · Tập 1.",
     "[14:18:08] Đã xuất 145/171 cảnh Full HD 1080p của Phần 1 · Tập 1.",
-    "[14:18:45] Đã xuất 171 cảnh Phần 1 · Tập 1. Đang ghép tiếng và đối chiếu hình gốc."
+    "[14:18:45] Đã xuất 171 cảnh Phần 1 · Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[14:19:48] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1..."
   ],
   "error": "",
   "error_summary": "",
@@ -97,7 +98,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798615125.1,
+  "updated_ts": 1798615188.5,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52693591363:160",
@@ -109,5 +110,27 @@
   "legacy_cache_prefix": "",
   "legacy_cache_prefix_all": "",
   "restored_draft_eps": [],
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 1,
+      "api_calls": 48,
+      "api_successes": 17,
+      "api_failures": 31,
+      "prompt_chars": 1084264,
+      "image_count": 181,
+      "image_bytes": 55501344,
+      "response_chars": 71705,
+      "providers_used": {
+        "gemini:gemini-3.8-flash#k2": 1,
+        "gemini:gemini-4-hydrogen#k1": 2,
+        "gemini:gemini-3.5-flash-lite#k3": 1,
+        "gemini:gemini-3.5-flash-lite#k1": 6,
+        "gemini:gemini-3.5-flash-lite#k2": 4,
+        "gemini:gemini-3.6-flash#k1": 1,
+        "gemini:gemini-helium#k1": 1,
+        "gemini:gemini-3.6-flash#k2": 1
+      }
+    }
+  ]
 }
