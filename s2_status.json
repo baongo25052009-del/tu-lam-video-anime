@@ -29,11 +29,10 @@
   "avg_ep_sec": 1539.8,
   "eta_sec": 34025,
   "render_started_ts": 1798648591.7,
-  "message": "Đã khớp hình với lời 20/23 đoạn của Phần 1 · Tập 4.",
+  "message": "Đã khớp hình với lời 23/23 đoạn của Phần 1 · Tập 4.",
   "started_at": "23:33 30/12/2026",
-  "updated_at": "01:43 31/12/2026",
+  "updated_at": "01:44 31/12/2026",
   "logs": [
-    "[01:10:37] Đã đọc 36/54 cụm lời cho Phần 1 · Tập 3.",
     "[01:11:31] Đã đọc 48/54 cụm lời cho Phần 1 · Tập 3.",
     "[01:11:55] Đã đọc 54/54 cụm lời cho Phần 1 · Tập 3.",
     "[01:12:06] Đang dò chuyển cảnh và chia hình cho 31 đoạn lời.",
@@ -72,7 +71,8 @@
     "[01:41:28] Đã khớp hình với lời 8/23 đoạn của Phần 1 · Tập 4.",
     "[01:42:18] Đã khớp hình với lời 12/23 đoạn của Phần 1 · Tập 4.",
     "[01:42:52] Đã khớp hình với lời 16/23 đoạn của Phần 1 · Tập 4.",
-    "[01:43:40] Đã khớp hình với lời 20/23 đoạn của Phần 1 · Tập 4."
+    "[01:43:40] Đã khớp hình với lời 20/23 đoạn của Phần 1 · Tập 4.",
+    "[01:44:16] Đã khớp hình với lời 23/23 đoạn của Phần 1 · Tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -107,7 +107,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798656220.2,
+  "updated_ts": 1798656256.0,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52792573031:172",
