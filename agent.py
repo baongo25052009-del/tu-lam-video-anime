@@ -456,6 +456,61 @@ def _classify_in_runner_repair_scope(
     return None
 
 
+def _reclaim_dead_same_server_lease(
+    coord: Any,
+    conflict: dict[str, Any] | None,
+    *,
+    server_id: str,
+    owner_run_id: str,
+) -> bool:
+    """Safely release an orphaned lease held ONLY by an older confirmed-completed run on the SAME server.
+
+    NEVER touches a lease held by another server, and NEVER touches a run unless GitHub Actions
+    explicitly confirms status == 'completed'.
+    """
+    if not isinstance(conflict, dict):
+        return False
+    c_srv = str(conflict.get("server_id") or conflict.get("server") or "").strip().lower()
+    my_srv = str(server_id or "").strip().lower()
+    c_rid = str(conflict.get("owner_run_id") or conflict.get("run_id") or "").strip()
+    c_lid = str(conflict.get("lease_id") or "").strip()
+    if not c_srv or c_srv != my_srv or not c_rid or not c_lid or c_rid == str(owner_run_id or "").strip():
+        return False
+    import os
+    repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    tok = os.environ.get("GITHUB_TOKEN", "").strip()
+    if not repo or not tok:
+        return False
+    try:
+        import urllib.parse
+        import urllib.request
+
+        url = f"https://api.github.com/repos/{repo}/actions/runs/{urllib.parse.quote(c_rid)}"
+        req = urllib.request.Request(
+            url,
+            headers={
+                "Authorization": f"Bearer {tok}",
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "AkameLeaseHeal/1.0",
+            },
+            method="GET",
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            run_obj = json.loads(resp.read().decode("utf-8", "replace"))
+        if not isinstance(run_obj, dict) or str(run_obj.get("status") or "").strip().lower() != "completed":
+            return False
+        return bool(
+            coord.release_lease(
+                c_lid,
+                owner_run_id=c_rid,
+                fencing_token=int(conflict.get("fencing_token") or 0) or None,
+                confirmed_dead=True,
+            )
+        )
+    except Exception:
+        return False
+
+
 def _load_verified_cached_qa(
     ep_work: Path,
     vision_qa_res: dict[str, Any] | None,

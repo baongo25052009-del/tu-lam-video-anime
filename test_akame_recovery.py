@@ -8645,6 +8645,50 @@ class TestSelfHealAgentV4Dec30(unittest.TestCase):
         self.assertEqual(hs["cache_telemetry"]["deleted_count"], 1)
         self.assertGreater(hs["cache_telemetry"]["freed_mb"], 3000.0)
 
+    def test_lease_conflict_classification_and_same_server_zombie_takeover(self):
+        import agent
+        import self_heal as sh
+        from job_coordinator import InMemoryCASStore, SharedQueueCoordinator
+
+        # 1) Exact live S1 error from run 52689174198 classifies cleanly as retryable lease_conflict!
+        err_txt = "'Shangri-La Frontier' (tập 1–50) đang được s1 xử lý (run 52685447232, tập 1–50)."
+        c1 = sh.classify_error(err_txt)
+        self.assertEqual(c1["code"], "lease_conflict")
+        self.assertTrue(c1["retryable"])
+        lt = sh.analyze_log_tail_cause(f"2026-12-30T05:46:46Z RuntimeError: {err_txt}")
+        self.assertEqual(lt["error_class"], "lease_conflict")
+        pb = sh.plan_recovery_playbook(cur_status="error", err_code="lease_conflict", eff_llm_state="available", yt_ok=True)
+        self.assertTrue(pb["retryable"])
+        self.assertEqual(pb["playbook"], "infra_fast_retry")
+
+        # 2) _reclaim_dead_same_server_lease: ONLY reclaims same-server confirmed-completed lease, NEVER cross-server or live!
+        coord = SharedQueueCoordinator(InMemoryCASStore())
+        old_acq = coord.acquire_lease(anime="Shangri-La Frontier", owner_run_id="52685447232", server_id="s1", ep_start=1, ep_end=50)
+        self.assertTrue(old_acq.acquired)
+        # Cross-server (s2 trying to steal s1's lease) MUST be refused!
+        self.assertFalse(agent._reclaim_dead_same_server_lease(coord, old_acq.lease, server_id="s2", owner_run_id="99999"))
+
+        class _FakeResp:
+            def __init__(self, payload: dict):
+                self._b = json.dumps(payload).encode("utf-8")
+            def read(self):
+                return self._b
+            def __enter__(self):
+                return self
+            def __exit__(self, *_a):
+                return False
+
+        with unittest.mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "o/r", "GITHUB_TOKEN": "t"}, clear=False):
+            # Still in_progress -> MUST refuse takeover!
+            with unittest.mock.patch("urllib.request.urlopen", return_value=_FakeResp({"status": "in_progress"})):
+                self.assertFalse(agent._reclaim_dead_same_server_lease(coord, old_acq.lease, server_id="s1", owner_run_id="52689174198"))
+            # Confirmed completed -> cleanly releases zombie lease and allows new run to acquire!
+            with unittest.mock.patch("urllib.request.urlopen", return_value=_FakeResp({"status": "completed"})):
+                self.assertTrue(agent._reclaim_dead_same_server_lease(coord, old_acq.lease, server_id="s1", owner_run_id="52689174198"))
+        new_acq = coord.acquire_lease(anime="Shangri-La Frontier", owner_run_id="52689174198", server_id="s1", ep_start=1, ep_end=50)
+        self.assertTrue(new_acq.acquired)
+
+
 
 
 

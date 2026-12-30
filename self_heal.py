@@ -53,14 +53,14 @@ SERVER_SPECS = [
 ]
 
 RETRYABLE_CLASSES = {
-    "llm_429", "llm_503", "timeout", "transient", "lease_expired",
+    "llm_429", "llm_503", "timeout", "transient", "lease_expired", "lease_conflict",
     "frame_extract", "storyboard_short", "download_stall", "disk_space", "process_killed",
     "infra_setup", "network_transient", "tts_transient",
 }
 QA_SELF_REPAIR_CLASSES = {"visual_qa", "scene_match", "audio_qa"}
 INFRA_FAST_CLASSES = {
     "infra_setup", "network_transient", "tts_transient", "timeout",
-    "download_stall", "disk_space", "process_killed", "lease_expired",
+    "download_stall", "disk_space", "process_killed", "lease_expired", "lease_conflict",
 }
 MAX_RETRIES_12H = 2
 MAX_INFRA_RETRIES_12H = 4
@@ -198,6 +198,8 @@ def classify_error(raw_err: str, *, status_data: dict[str, Any] | None = None) -
         return {"code": "source_missing", "retryable": False, "summary": "Chưa tìm hoặc tải đủ nguồn phim"}
     if err_cls_st == "process_killed":
         return {"code": "process_killed", "retryable": True, "summary": "Tiến trình bị ngắt do RAM — tự tiếp tục từ mốc lưu"}
+    if err_cls_st == "lease_conflict":
+        return {"code": "lease_conflict", "retryable": True, "summary": "Khóa hàng chờ của phiên cũ chưa kịp giải phóng — tự nối tiếp sau khi dọn khóa cũ"}
     if err_cls_st == "lease_expired":
         return {"code": "lease_expired", "retryable": True, "summary": "Phiên giữ chỗ hết hạn khi dựng tập dài — tự nối tiếp nếu không trùng máy khác"}
 
@@ -355,6 +357,12 @@ def classify_error(raw_err: str, *, status_data: dict[str, Any] | None = None) -
             "code": "lease_expired",
             "retryable": True,
             "summary": "Phiên giữ chỗ hết hạn khi dựng tập dài — tự nối tiếp nếu không trùng máy khác",
+        }
+    if "trùng hàng chờ" in low_clean or re.search(r"đang được\s+s[12]\s+xử lý\s*\(run\s+\d+", low_clean):
+        return {
+            "code": "lease_conflict",
+            "retryable": True,
+            "summary": "Khóa hàng chờ của phiên cũ chưa kịp giải phóng — tự nối tiếp sau khi dọn khóa cũ",
         }
     if any(k in low_clean for k in (
         "apt-get", "dpkg", "pip install", "failed to fetch", "temporary failure resolving",
@@ -865,6 +873,8 @@ def analyze_log_tail_cause(tail_text: str) -> dict[str, str]:
          ("frameextracterror", "_frames/", "trích xuất được khung hình")),
         ("download_stall", "Tải nguồn phim bị nghẽn tạm thời — Agent tự thử lại",
          ("aria2c lỗi", "bt-stop-timeout", "download timeout", "tải nguồn bị ngắt")),
+        ("lease_conflict", "Khóa hàng chờ của phiên cũ chưa kịp giải phóng — Agent tự dọn khóa cũ và nối tiếp",
+         ("trùng hàng chờ", "đang được s1 xử lý", "đang được s2 xử lý")),
         ("code_bug", "Lỗi mã nguồn Python (cần vá code trước khi chạy tiếp)",
          ("syntaxerror:", "indentationerror:", "importerror:", "modulenotfounderror:", "attributeerror:", "nameerror:", "unboundlocalerror:")),
         ("network_transient", "Đứt kết nối / quá giờ mạng tạm thời — Agent tự nối tiếp từ mốc lưu",
@@ -1899,6 +1909,51 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
         except Exception:
             pass
 
+    # Pre-fetch runs for all servers & reap confirmed-dead / expired leases BEFORE auto-retry playbooks
+    # so a dead predecessor's zombie lease NEVER blocks same-scan recovery!
+    runs_by_srv: dict[str, list[dict[str, Any]] | None] = {}
+    pre_all_apis_ok = bool(gh.enabled)
+    if gh.enabled:
+        for spec_pre in SERVER_SPECS:
+            r_pre = gh.list_runs(spec_pre["workflow"], per_page=10)
+            runs_by_srv[spec_pre["id"]] = r_pre
+            if r_pre is None:
+                pre_all_apis_ok = False
+            else:
+                for r in r_pre:
+                    r_st = str(r.get("status") or "")
+                    if r.get("id"):
+                        if r_st in ("in_progress", "queued", "waiting", "pending"):
+                            active_run_ids_all.add(str(r["id"]))
+                        elif r_st == "completed":
+                            confirmed_dead_run_ids.add(str(r["id"]))
+    reaped_leases: list[dict[str, Any]] = []
+    if coord is not None and pre_all_apis_ok and not args.dry_run:
+        try:
+            raw_q, _ = coord.store.read() if hasattr(coord, "store") else (None, None)
+            all_leases_raw = list((raw_q or {}).get("leases") or []) if isinstance(raw_q, dict) else list(active_leases)
+            for le in all_leases_raw:
+                if not isinstance(le, dict):
+                    continue
+                l_rid = str(le.get("owner_run_id") or le.get("run_id") or "")
+                l_id = str(le.get("lease_id") or "")
+                l_exp = float(le.get("expires_at") or 0.0)
+                is_dead_run = bool(l_rid and l_rid in confirmed_dead_run_ids and l_rid not in active_run_ids_all)
+                is_expired_lease = bool(l_exp > 0.0 and l_exp < now_ts and (not l_rid or l_rid not in active_run_ids_all))
+                if l_id and (is_dead_run or is_expired_lease):
+                    if coord.release_lease(
+                        l_id,
+                        owner_run_id=l_rid,
+                        fencing_token=int(le.get("fencing_token") or 0) or None,
+                        confirmed_dead=True,
+                    ):
+                        reaped_leases.append({"lease_id": l_id, "series_key": le.get("series_key"), "run_id": l_rid, "anime": le.get("anime")})
+                        why_reap = "đã kết thúc" if is_dead_run else "hết hạn giữ chỗ"
+                        actions_taken.append(f"Đã giải phóng khóa hàng đợi {why_reap} ({le.get('anime')} · run {l_rid}).")
+            active_leases = coord.list_active_leases(now_ts=now_ts)
+        except Exception as exc:
+            actions_taken.append(f"Bỏ qua dọn hàng đợi do lỗi tạm: {redact_public(str(exc)[:100])}")
+
     for spec in SERVER_SPECS:
         sid = spec["id"]
         wf = spec["workflow"]
@@ -1944,7 +1999,7 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
             all_apis_ok = False
             continue
 
-        runs = gh.list_runs(wf, per_page=10)
+        runs = runs_by_srv.get(sid)
         if runs is None:
             # CRITICAL P1 FIX: NEVER treat API error as idle (0 active runs)!
             all_apis_ok = False
@@ -1961,12 +2016,6 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
         srv_state["api_ok"] = True
         active = [r for r in runs if str(r.get("status") or "") in ("in_progress", "queued", "waiting", "pending")]
         srv_state["active_runs"] = len(active)
-        for r in active:
-            if r.get("id"):
-                active_run_ids_all.add(str(r["id"]))
-        for r in runs:
-            if str(r.get("status") or "") == "completed" and r.get("id"):
-                confirmed_dead_run_ids.add(str(r["id"]))
 
         latest = runs[0] if runs else None
         if latest:
@@ -2424,34 +2473,6 @@ def cmd_auto_heal(args: argparse.Namespace) -> None:
                                     "rollback_state": {"resume": False},
                                 })
         servers_report[sid] = srv_state
-
-    # Reap confirmed-dead OR expired leases ONLY when GitHub API succeeded cleanly
-    reaped_leases: list[dict[str, Any]] = []
-    if coord is not None and all_apis_ok and not args.dry_run:
-        try:
-            raw_q, _ = coord.store.read() if hasattr(coord, "store") else (None, None)
-            all_leases_raw = list((raw_q or {}).get("leases") or []) if isinstance(raw_q, dict) else list(active_leases)
-            for le in all_leases_raw:
-                if not isinstance(le, dict):
-                    continue
-                l_rid = str(le.get("owner_run_id") or le.get("run_id") or "")
-                l_id = str(le.get("lease_id") or "")
-                l_exp = float(le.get("expires_at") or 0.0)
-                is_dead_run = bool(l_rid and l_rid in confirmed_dead_run_ids and l_rid not in active_run_ids_all)
-                is_expired_lease = bool(l_exp > 0.0 and l_exp < now_ts and (not l_rid or l_rid not in active_run_ids_all))
-                if l_id and (is_dead_run or is_expired_lease):
-                    if coord.release_lease(
-                        l_id,
-                        owner_run_id=l_rid,
-                        fencing_token=int(le.get("fencing_token") or 0) or None,
-                        confirmed_dead=True,
-                    ):
-                        reaped_leases.append({"lease_id": l_id, "series_key": le.get("series_key"), "run_id": l_rid, "anime": le.get("anime")})
-                        why_reap = "đã kết thúc" if is_dead_run else "hết hạn giữ chỗ"
-                        actions_taken.append(f"Đã giải phóng khóa hàng đợi {why_reap} ({le.get('anime')} · run {l_rid}).")
-            active_leases = coord.list_active_leases(now_ts=now_ts)
-        except Exception as exc:
-            actions_taken.append(f"Bỏ qua dọn hàng đợi do lỗi tạm: {redact_public(str(exc)[:100])}")
 
     # Safely prune superseded duplicate checkpoint caches so 10 GB repo limit never evicts active progress
     prune_res: dict[str, Any] = {"deleted_count": 0, "freed_mb": 0.0, "deleted_keys": []}
