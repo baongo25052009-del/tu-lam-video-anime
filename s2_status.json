@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798673519.2,
-  "message": "Đã xuất 127/147 cảnh Full HD 1080p của Phần 1 · Tập 1.",
+  "message": "Đã xuất 147 cảnh Phần 1 · Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "06:26 31/12/2026",
-  "updated_at": "06:52 31/12/2026",
+  "updated_at": "06:53 31/12/2026",
   "logs": [
     "[06:26:18] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[06:28:53] Đã giữ chỗ độc quyền: The Ramparts of Ice · gộp Phần 1–2 (tập 1–27).",
@@ -65,7 +65,8 @@
     "[06:50:41] Đã xuất 65/147 cảnh Full HD 1080p của Phần 1 · Tập 1.",
     "[06:51:26] Đã xuất 89/147 cảnh Full HD 1080p của Phần 1 · Tập 1.",
     "[06:52:09] Đã xuất 108/147 cảnh Full HD 1080p của Phần 1 · Tập 1.",
-    "[06:52:51] Đã xuất 127/147 cảnh Full HD 1080p của Phần 1 · Tập 1."
+    "[06:52:51] Đã xuất 127/147 cảnh Full HD 1080p của Phần 1 · Tập 1.",
+    "[06:53:23] Đã xuất 147 cảnh Phần 1 · Tập 1. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -96,7 +97,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798674771.3,
+  "updated_ts": 1798674803.5,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52861650788:178",
