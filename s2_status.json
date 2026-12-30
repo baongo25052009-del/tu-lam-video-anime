@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "qa",
+  "status": "error",
+  "phase": "error",
   "run_id": "52687945938",
   "run_attempt": "1",
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798614543.5,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
+  "message": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
   "started_at": "14:04 30/12/2026",
-  "updated_at": "14:50 30/12/2026",
+  "updated_at": "14:52 30/12/2026",
   "logs": [
     "[14:04:37] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[14:07:34] Đã giữ chỗ độc quyền: The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life (tập 1–12).",
@@ -69,11 +69,12 @@
     "[14:48:47] Đã xuất 118/150 cảnh Full HD 1080p của Tập 1.",
     "[14:49:28] Đã xuất 139/150 cảnh Full HD 1080p của Tập 1.",
     "[14:49:40] Đã xuất 150 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[14:50:26] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1..."
+    "[14:50:26] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
+    "[14:52:32] Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
+  "error_summary": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
+  "error_detail": "Tập 1 chưa đạt kiểm tra chất lượng (Lời kể: Đoạn 5 lần đầu gọi tên 'Barios' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: hội trưởng kiêu ngạo của bang hội mạo hiểm giả ; Lời kể: Đoạn 35 lần đầu gọi tên 'Margaret Ells' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: nữ hội trưởng tóc hồng sắc sảo của công). Giữ lại để xử lý trước khi ghép.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -83,7 +84,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798617026.8,
+  "updated_ts": 1798617152.0,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52687945938:161",
@@ -114,5 +115,34 @@
         "gemini:gemini-3.6-flash#k1": 1
       }
     }
-  ]
+  ],
+  "qa_summary": {
+    "checked_eps": 1,
+    "all_passed": false,
+    "per_episode": [
+      {
+        "ep": 1,
+        "status": "failed",
+        "passed": false,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": false,
+        "issues": [
+          "Lời kể: Đoạn 5 lần đầu gọi tên 'Barios' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: hội trưởng kiêu ngạo của bang hội mạo hiểm giả ",
+          "Lời kể: Đoạn 35 lần đầu gọi tên 'Margaret Ells' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: nữ hội trưởng tóc hồng sắc sảo của công"
+        ]
+      }
+    ],
+    "audio_state": "passed",
+    "visual_state": "passed",
+    "vision_state": "passed",
+    "asr_ran": true,
+    "asr_ran_eps": 1,
+    "asr_status": "passed",
+    "narration_passed": false,
+    "last_error": "Lời kể: Đoạn 5 lần đầu gọi tên 'Barios' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: hội trưởng kiêu ngạo của bang hội mạo hiểm giả ; Lời kể: Đoạn 35 lần đầu gọi tên 'Margaret Ells' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: nữ hội trưởng tóc hồng sắc sảo của công"
+  },
+  "error_class": "visual_qa"
 }
