@@ -26,7 +26,7 @@
   "render_started_ts": null,
   "message": "Đang tải cuốn chiếu 3 tập (Tập 1–3) — đã có 0 tập từ mốc lưu...",
   "started_at": "12:15 30/12/2026",
-  "updated_at": "12:15 30/12/2026",
+  "updated_at": "12:16 30/12/2026",
   "logs": [
     "[12:15:25] Đang lập lộ trình gộp nhiều phần cho Shangri-La Frontier (151970,176508)...",
     "[12:15:28] Đã giữ chỗ Shangri-La Frontier (Phần 1–2 · 50 tập) — chế độ chỉ đăng riêng tư.",
@@ -62,7 +62,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798607751.6,
+  "updated_ts": 1798607763.8,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52685028441:157",
@@ -73,5 +73,7 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c1-7fb6728814ba40f2-e1-50-52685028441",
   "legacy_cache_prefix": "",
   "legacy_cache_prefix_all": "",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false
 }
