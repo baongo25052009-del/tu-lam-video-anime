@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798612967.2,
-  "message": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
+  "message": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể. • Mốc lưu — Chỉ lưu bản nháp (0 tập hoàn chỉnh) trên máy chủ.",
   "started_at": "13:20 30/12/2026",
-  "updated_at": "14:27 30/12/2026",
+  "updated_at": "14:28 30/12/2026",
   "logs": [
     "[13:20:08] Đang lập lộ trình gộp nhiều phần cho Shangri-La Frontier (151970,176508)...",
     "[13:20:11] Đã giữ chỗ Shangri-La Frontier (Phần 1–2 · 50 tập) — chế độ test riêng tư → hẹn giờ vàng VN.",
@@ -102,7 +102,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798615674.7,
+  "updated_ts": 1798615680.6,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52693591363:160",
@@ -164,5 +164,10 @@
     "narration_passed": false,
     "last_error": "Lời kể: Đoạn 32 lần đầu gọi tên 'Tsukuyo Tsukuri' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: nhà sáng lập thiên tài của công ty Ut"
   },
-  "error_class": "visual_qa"
+  "error_class": "visual_qa",
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "checkpoint_verified": false,
+  "draft_cache_saved": true,
+  "checkpoint_kind": "draft_only"
 }
