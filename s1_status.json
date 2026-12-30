@@ -37,11 +37,10 @@
   "avg_ep_sec": 3238.5,
   "eta_sec": 3388,
   "render_started_ts": 1798588221.4,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 12 (12/12)...",
+  "message": "Đã xuất 1/117 cảnh Full HD 1080p của Tập 12.",
   "started_at": "06:45 30/12/2026",
   "updated_at": "08:03 30/12/2026",
   "logs": [
-    "[07:15:52] Gemini đang quá tải (503). Chờ 53 giây rồi thử lại một lần trên cùng model.",
     "[07:16:49] Gemini đang quá tải (503). Chờ 91 giây rồi thử lại một lần trên cùng model.",
     "[07:18:36] Gemini đang quá tải (503). Chờ 54 giây rồi thử lại một lần trên cùng model.",
     "[07:19:43] Gemini đang quá tải (503). Chờ 92 giây rồi thử lại một lần trên cùng model.",
@@ -80,7 +79,8 @@
     "[08:00:39] Đã khớp hình với lời 12/19 đoạn của Tập 12.",
     "[08:02:24] Đã khớp hình với lời 16/19 đoạn của Tập 12.",
     "[08:03:33] Đã khớp hình với lời 19/19 đoạn của Tập 12.",
-    "[08:03:42] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 12 (12/12)..."
+    "[08:03:42] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Tập 12 (12/12)...",
+    "[08:03:46] Đã xuất 1/117 cảnh Full HD 1080p của Tập 12."
   ],
   "error": "",
   "error_summary": "",
@@ -106,7 +106,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798592622.5,
+  "updated_ts": 1798592626.6,
   "series_key": "anilist:195516",
   "anilist_id": 195516,
   "lease_id": "s1:52639351254:154",
