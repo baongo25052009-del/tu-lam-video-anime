@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798673519.2,
-  "message": "Đã khớp hình với lời 16/28 đoạn của Phần 1 · Tập 1.",
+  "message": "Đã khớp hình với lời 20/28 đoạn của Phần 1 · Tập 1.",
   "started_at": "06:26 31/12/2026",
   "updated_at": "06:46 31/12/2026",
   "logs": [
@@ -54,7 +54,8 @@
     "[06:43:26] Đã khớp hình với lời 4/28 đoạn của Phần 1 · Tập 1.",
     "[06:44:18] Đã khớp hình với lời 8/28 đoạn của Phần 1 · Tập 1.",
     "[06:45:04] Đã khớp hình với lời 12/28 đoạn của Phần 1 · Tập 1.",
-    "[06:46:18] Đã khớp hình với lời 16/28 đoạn của Phần 1 · Tập 1."
+    "[06:46:18] Đã khớp hình với lời 16/28 đoạn của Phần 1 · Tập 1.",
+    "[06:46:54] Đã khớp hình với lời 20/28 đoạn của Phần 1 · Tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -85,7 +86,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798674378.2,
+  "updated_ts": 1798674414.2,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52861650788:178",
