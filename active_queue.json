@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 1868,
+  "version": 1869,
   "next_fencing_token": 170,
-  "updated_at": "22:17:43 30/12/2026",
+  "updated_at": "22:20:24 30/12/2026",
   "leases": [
     {
       "lease_id": "s1:52774361452:168",
@@ -54,41 +54,6 @@
       "heartbeat_at": 1798643852.855,
       "expires_at": 1798646552.855,
       "updated_at": "22:17:32 30/12/2026"
-    },
-    {
-      "lease_id": "s2:52774366053:169",
-      "series_key": "anilist:207329",
-      "anilist_id": 207329,
-      "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-      "aliases": [
-        "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-        "Tsuihou Sareta Cheat Fuyo Majutsushi wa Kimama na Second Life wo Ouka Suru.: Ore wa Buki dake ja Naku, Arayuru Mono ni \"Kyouka Point\" wo Fuyo Dekiru shi, Ore no Ishi de Itsudemo Kouka wo Kaijo Dekiru kedo, Nokotta Hitotachi Daijoubu?",
-        "追放されたチート付与魔術師は気ままなセカンドライフを謳歌する。　～俺は武器だけじゃなく、あらゆるものに『強化ポイント』を付与できるし、俺の意思でいつでも効果を解除できるけど、残った人たち大丈夫？～",
-        "The Exiled Cheating Magician Enjoys an Unrestrained Second Life.: I Can Give \"Strengthening Points\" Not Only to Weapons, But Also to Everything, and I Can Unlock the Effect at Any Time of My Will, But are the Rest Okay?",
-        "Chii-Fuyo",
-        "チー付与",
-        "The Laid-Off Cheat-Granting Mage Enjoys a New Life",
-        "จอมเวทมอบพลังโกงผู้ถูกเนรเทศ กับชีวิตที่สองแสนสุข",
-        "Изгнанный читер-чародей наслаждается беззаботной второй жизнью"
-      ],
-      "alias_keys": [
-        "the_laid_off_cheat_granting_mage_enjoys_a_second_lease_on_life::s1p1",
-        "tsuihou_sareta_cheat_fuyo_majutsushi_wa_kimama_na_second_life_wo_ouka_suru_ore_wa_buki_dake_ja_naku_arayuru_mono_ni_kyouka_point_wo_fuyo_dekiru_shi_ore_no_ishi_de_itsudemo_kouka_wo_kaijo_dekiru_kedo_nokotta_hitotachi_daijoubu::s1p1",
-        "untitled::s1p1",
-        "the_exiled_cheating_magician_enjoys_an_unrestrained_second_life_i_can_give_strengthening_points_not_only_to_weapons_but_also_to_everything_and_i_can_unlock_the_effect_at_any_time_of_my_will_but_are_the_rest_okay::s1p1",
-        "chii_fuyo::s1p1",
-        "the_laid_off_cheat_granting_mage_enjoys_a_new_life::s1p1"
-      ],
-      "ep_start": 1,
-      "ep_end": 12,
-      "owner_run_id": "52774366053",
-      "server_id": "s2",
-      "source_mode": "search",
-      "fencing_token": 169,
-      "acquired_at": 1798642418.507,
-      "heartbeat_at": 1798643863.41,
-      "expires_at": 1798646563.41,
-      "updated_at": "22:17:43 30/12/2026"
     }
   ],
   "alias_registry": {
