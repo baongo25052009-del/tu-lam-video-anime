@@ -20,16 +20,27 @@
   "series_total_eps": 0,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 2,
+  "percent": 4,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Máy chủ đám mây 24/7 đã khởi động xong, bắt đầu xử lý...",
+  "message": "Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
   "started_at": "06:26 31/12/2026",
   "updated_at": "06:26 31/12/2026",
-  "logs": [],
+  "logs": [
+    "[06:26:18] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ..."
+  ],
   "error": "",
   "error_summary": "",
   "error_detail": "",
-  "youtube_url": ""
+  "youtube_url": "",
+  "source_mode": "search",
+  "urls_count": 0,
+  "private_only_policy": true,
+  "golden_hour_slot": "",
+  "done_eps": [],
+  "seasons": "",
+  "season_range_label": "",
+  "season_plan": [],
+  "updated_ts": 1798673178.6
 }
