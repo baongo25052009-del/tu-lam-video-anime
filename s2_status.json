@@ -36,11 +36,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798608257.6,
-  "message": "Đã xuất 97/130 cảnh Full HD 1080p của Tập 11.",
+  "message": "Đã xuất 123/130 cảnh Full HD 1080p của Tập 11.",
   "started_at": "12:18 30/12/2026",
-  "updated_at": "13:32 30/12/2026",
+  "updated_at": "13:33 30/12/2026",
   "logs": [
-    "[12:22:09] Đang xác minh nhanh mốc lưu Tập 6 (6/12)...",
     "[12:22:29] Đang xác minh nhanh mốc lưu Tập 7 (7/12)...",
     "[12:22:57] Đang xác minh nhanh mốc lưu Tập 8 (8/12)...",
     "[12:23:21] Đang xác minh nhanh mốc lưu Tập 9 (9/12)...",
@@ -79,7 +78,8 @@
     "[13:30:50] Đã xuất 41/130 cảnh Full HD 1080p của Tập 11.",
     "[13:31:35] Đã xuất 59/130 cảnh Full HD 1080p của Tập 11.",
     "[13:32:17] Đã xuất 78/130 cảnh Full HD 1080p của Tập 11.",
-    "[13:32:57] Đã xuất 97/130 cảnh Full HD 1080p của Tập 11."
+    "[13:32:57] Đã xuất 97/130 cảnh Full HD 1080p của Tập 11.",
+    "[13:33:39] Đã xuất 123/130 cảnh Full HD 1080p của Tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -104,7 +104,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798612377.9,
+  "updated_ts": 1798612419.4,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52685453714:159",
