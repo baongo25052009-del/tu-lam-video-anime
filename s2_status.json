@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52792573031",
   "run_attempt": "1",
   "anime": "The Detective Is Already Dead",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 4,
   "completed_eps": 3,
   "verified_cached_eps": 0,
@@ -29,11 +29,10 @@
   "avg_ep_sec": 1539.8,
   "eta_sec": 34025,
   "render_started_ts": 1798648591.7,
-  "message": "Đã xuất 115 cảnh Phần 1 · Tập 4. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4...",
   "started_at": "23:33 30/12/2026",
   "updated_at": "01:47 31/12/2026",
   "logs": [
-    "[01:17:21] Đã khớp hình với lời 8/31 đoạn của Phần 1 · Tập 3.",
     "[01:17:54] Gemini đang quá tải (503). Chờ 28 giây rồi thử lại một lần trên cùng model.",
     "[01:18:31] Đã khớp hình với lời 12/31 đoạn của Phần 1 · Tập 3.",
     "[01:19:00] Đã khớp hình với lời 16/31 đoạn của Phần 1 · Tập 3.",
@@ -72,7 +71,8 @@
     "[01:45:14] Đã xuất 27/115 cảnh Full HD 1080p của Phần 1 · Tập 4.",
     "[01:45:55] Đã xuất 58/115 cảnh Full HD 1080p của Phần 1 · Tập 4.",
     "[01:46:36] Đã xuất 88/115 cảnh Full HD 1080p của Phần 1 · Tập 4.",
-    "[01:47:04] Đã xuất 115 cảnh Phần 1 · Tập 4. Đang ghép tiếng và đối chiếu hình gốc."
+    "[01:47:04] Đã xuất 115 cảnh Phần 1 · Tập 4. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[01:47:37] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 4..."
   ],
   "error": "",
   "error_summary": "",
@@ -107,7 +107,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798656424.6,
+  "updated_ts": 1798656457.8,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52792573031:172",
@@ -170,6 +170,21 @@
         "gemini:gemini-3.5-flash-lite#k3": 3,
         "gemini:gemini-3.5-flash-lite#k2": 8,
         "gemini:gemini-3.5-flash-lite#k1": 1
+      }
+    },
+    {
+      "ep": 4,
+      "api_calls": 36,
+      "api_successes": 21,
+      "api_failures": 15,
+      "prompt_chars": 506472,
+      "image_count": 119,
+      "image_bytes": 31488484,
+      "response_chars": 51301,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k2": 10,
+        "gemini:gemini-3.5-flash-lite#k3": 8,
+        "gemini:gemini-3.5-flash-lite#s2": 3
       }
     }
   ],
