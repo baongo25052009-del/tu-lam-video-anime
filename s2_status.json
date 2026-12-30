@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798673519.2,
-  "message": "Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 125/146 cảnh.",
+  "message": "Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 146/146 cảnh.",
   "started_at": "06:26 31/12/2026",
-  "updated_at": "06:58 31/12/2026",
+  "updated_at": "06:59 31/12/2026",
   "logs": [
     "[06:26:18] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[06:28:53] Đã giữ chỗ độc quyền: The Ramparts of Ice · gộp Phần 1–2 (tập 1–27).",
@@ -70,7 +70,8 @@
     "[06:54:00] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
     "[06:54:19] Đang tự sửa khung lỗi Vision QA tập 1 (vòng 1/3, cụm 8.1) và dựng lại Full HD 1080p...",
     "[06:54:29] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 1/146 cảnh.",
-    "[06:58:42] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 125/146 cảnh."
+    "[06:58:42] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 125/146 cảnh.",
+    "[06:59:18] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 146/146 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -101,7 +102,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798675122.2,
+  "updated_ts": 1798675158.8,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52861650788:178",
