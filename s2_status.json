@@ -29,11 +29,10 @@
   "avg_ep_sec": 1539.8,
   "eta_sec": 34025,
   "render_started_ts": 1798648591.7,
-  "message": "Đã đọc 36/50 cụm lời cho Phần 1 · Tập 4.",
+  "message": "Đã đọc 48/50 cụm lời cho Phần 1 · Tập 4.",
   "started_at": "23:33 30/12/2026",
-  "updated_at": "01:36 31/12/2026",
+  "updated_at": "01:37 31/12/2026",
   "logs": [
-    "[01:00:08] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
     "[01:02:26] Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 3 (3/25)...",
     "[01:03:38] AI đang xem cảnh & viết lời kể 5–6 phút Phần 1 · Tập 3 (3/25)...",
     "[01:04:03] Gemini đang quá tải (503). Chờ 60 giây rồi thử lại một lần trên cùng model.",
@@ -72,7 +71,8 @@
     "[01:34:23] Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 4 (4/25)...",
     "[01:35:18] Đã đọc 12/50 cụm lời cho Phần 1 · Tập 4.",
     "[01:36:07] Đã đọc 24/50 cụm lời cho Phần 1 · Tập 4.",
-    "[01:36:58] Đã đọc 36/50 cụm lời cho Phần 1 · Tập 4."
+    "[01:36:58] Đã đọc 36/50 cụm lời cho Phần 1 · Tập 4.",
+    "[01:37:44] Đã đọc 48/50 cụm lời cho Phần 1 · Tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -107,7 +107,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798655818.3,
+  "updated_ts": 1798655864.1,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52792573031:172",
