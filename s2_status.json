@@ -6,7 +6,7 @@
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 2,
+  "current_ep": 3,
   "completed_eps": 10,
   "verified_cached_eps": 10,
   "newly_built_eps": 0,
@@ -37,7 +37,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
   "started_at": "15:36 30/12/2026",
   "updated_at": "15:38 30/12/2026",
   "logs": [
@@ -48,7 +48,8 @@
     "[15:38:03] Đã tải xong tập 12 (1436 MB) — nguồn sẵn sàng 12/12 tập.",
     "[15:38:04] Đã sẵn sàng nguồn 12/12 tập (đã xong 10 tập từ mốc lưu).",
     "[15:38:07] Đang xác minh nhanh mốc lưu Tập 1 (1/12)...",
-    "[15:38:29] Đang xác minh nhanh mốc lưu Tập 2 (2/12)..."
+    "[15:38:29] Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
+    "[15:38:53] Đang xác minh nhanh mốc lưu Tập 3 (3/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -73,7 +74,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798619909.0,
+  "updated_ts": 1798619933.2,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52713083163:163",
@@ -86,11 +87,21 @@
   "legacy_cache_prefix_all": "akame-c2-db4e9a19803c-",
   "restored_draft_eps": [],
   "qa_summary": {
-    "checked_eps": 1,
+    "checked_eps": 2,
     "all_passed": true,
     "per_episode": [
       {
         "ep": 1,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      },
+      {
+        "ep": 2,
         "status": "passed",
         "passed": true,
         "audio_state": "passed",
@@ -104,7 +115,7 @@
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 1,
+    "asr_ran_eps": 2,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
