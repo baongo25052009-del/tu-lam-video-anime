@@ -26,11 +26,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798623413.9,
-  "message": "Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 167/167 cảnh.",
+  "message": "Đang tự sửa khung lỗi Vision QA tập 1 (vòng 2/3, cụm 28.4) và dựng lại Full HD 1080p...",
   "started_at": "16:21 30/12/2026",
-  "updated_at": "17:31 30/12/2026",
+  "updated_at": "17:33 30/12/2026",
   "logs": [
-    "[16:22:14] Đang tải cuốn chiếu 1 tập (Tập 1) — đã có 0 tập từ mốc lưu...",
     "[16:36:50] Đã tải xong tập 1 (548 MB) — nguồn sẵn sàng 1/50 tập.",
     "[16:36:51] Đã sẵn sàng nguồn 1/50 tập (đã xong 0 tập từ mốc lưu).",
     "[16:36:53] Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 1 (1/50)...",
@@ -69,7 +68,8 @@
     "[17:23:32] Gemini đang quá tải (503). Chờ 61 giây rồi thử lại một lần trên cùng model.",
     "[17:25:41] Đang tự sửa khung lỗi Vision QA tập 1 (vòng 1/3, cụm 26.1) và dựng lại Full HD 1080p...",
     "[17:25:50] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 1/167 cảnh.",
-    "[17:31:22] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 167/167 cảnh."
+    "[17:31:22] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 167/167 cảnh.",
+    "[17:33:55] Đang tự sửa khung lỗi Vision QA tập 1 (vòng 2/3, cụm 28.4) và dựng lại Full HD 1080p..."
   ],
   "error": "",
   "error_summary": "",
@@ -100,7 +100,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798626682.5,
+  "updated_ts": 1798626835.7,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52719974010:164",
