@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "qa",
+  "status": "error",
+  "phase": "error",
   "run_id": "52685453714",
   "run_attempt": "1",
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
@@ -36,11 +36,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798608257.6,
-  "message": "Đang dựng lại tập 11 sau sửa Vision QA (vòng 2/3): 130/130 cảnh.",
+  "message": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
   "started_at": "12:18 30/12/2026",
-  "updated_at": "13:51 30/12/2026",
+  "updated_at": "14:03 30/12/2026",
   "logs": [
-    "[12:28:15] Đã đọc 65/65 cụm lời cho Tập 11.",
     "[12:28:26] Đang dò chuyển cảnh và chia hình cho 32 đoạn lời.",
     "[12:32:29] Gemini đang quá tải (503). Chờ 39 giây rồi thử lại một lần trên cùng model.",
     "[12:36:08] Gemini đang quá tải (503). Chờ 77 giây rồi thử lại một lần trên cùng model.",
@@ -79,11 +78,12 @@
     "[13:45:48] Gemini đang quá tải (503). Chờ 76 giây rồi thử lại một lần trên cùng model.",
     "[13:47:23] Đang tự sửa khung lỗi Vision QA tập 11 (vòng 2/3, cụm 4.1) và dựng lại Full HD 1080p...",
     "[13:47:26] Đang dựng lại tập 11 sau sửa Vision QA (vòng 2/3): 1/130 cảnh.",
-    "[13:51:47] Đang dựng lại tập 11 sau sửa Vision QA (vòng 2/3): 130/130 cảnh."
+    "[13:51:47] Đang dựng lại tập 11 sau sửa Vision QA (vòng 2/3): 130/130 cảnh.",
+    "[14:03:23] Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
+  "error_summary": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
+  "error_detail": "Tập 11 chưa đạt kiểm tra chất lượng (Cụm 28.2 chi tiết gợi ý lộ quá muộn (chỉ còn 0.21s sau mốc lộ thực tại 257.69s).). Giữ lại để xử lý trước khi ghép.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -104,7 +104,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798613507.4,
+  "updated_ts": 1798614203.5,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52685453714:159",
@@ -119,8 +119,8 @@
     11
   ],
   "qa_summary": {
-    "checked_eps": 10,
-    "all_passed": true,
+    "checked_eps": 11,
+    "all_passed": false,
     "per_episode": [
       {
         "ep": 1,
@@ -221,16 +221,29 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 11,
+        "status": "failed",
+        "passed": false,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true,
+        "issues": [
+          "Cụm 28.2 chi tiết gợi ý lộ quá muộn (chỉ còn 0.21s sau mốc lộ thực tại 257.69s)."
+        ]
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 10,
+    "asr_ran_eps": 11,
     "asr_status": "passed",
     "narration_passed": true,
-    "last_error": ""
+    "last_error": "Cụm 28.2 chi tiết gợi ý lộ quá muộn (chỉ còn 0.21s sau mốc lộ thực tại 257.69s)."
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
@@ -256,5 +269,6 @@
         "gemini:gemini-3.5-flash-lite#k1": 1
       }
     }
-  ]
+  ],
+  "error_class": "visual_qa"
 }
