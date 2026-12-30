@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798612967.2,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Phần 1 · Tập 1 (1/50)...",
+  "message": "Đã xuất 1/171 cảnh Full HD 1080p của Phần 1 · Tập 1.",
   "started_at": "13:20 30/12/2026",
   "updated_at": "14:14 30/12/2026",
   "logs": [
@@ -59,7 +59,8 @@
     "[14:10:46] Đã khớp hình với lời 20/28 đoạn của Phần 1 · Tập 1.",
     "[14:12:42] Đã khớp hình với lời 24/28 đoạn của Phần 1 · Tập 1.",
     "[14:14:30] Đã khớp hình với lời 28/28 đoạn của Phần 1 · Tập 1.",
-    "[14:14:32] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Phần 1 · Tập 1 (1/50)..."
+    "[14:14:32] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Phần 1 · Tập 1 (1/50)...",
+    "[14:14:41] Đã xuất 1/171 cảnh Full HD 1080p của Phần 1 · Tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -90,7 +91,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798614872.2,
+  "updated_ts": 1798614881.6,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52693591363:160",
