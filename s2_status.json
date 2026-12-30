@@ -6,7 +6,7 @@
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 6,
+  "current_ep": 7,
   "completed_eps": 10,
   "verified_cached_eps": 10,
   "newly_built_eps": 0,
@@ -36,7 +36,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 6 (6/12)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 7 (7/12)...",
   "started_at": "20:53 30/12/2026",
   "updated_at": "20:57 30/12/2026",
   "logs": [
@@ -50,7 +50,8 @@
     "[20:55:51] Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
     "[20:56:17] Đang xác minh nhanh mốc lưu Tập 4 (4/12)...",
     "[20:56:42] Đang xác minh nhanh mốc lưu Tập 5 (5/12)...",
-    "[20:57:12] Đang xác minh nhanh mốc lưu Tập 6 (6/12)..."
+    "[20:57:12] Đang xác minh nhanh mốc lưu Tập 6 (6/12)...",
+    "[20:57:34] Đang xác minh nhanh mốc lưu Tập 7 (7/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -75,7 +76,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798639032.1,
+  "updated_ts": 1798639054.8,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52763849273:167",
@@ -90,7 +91,7 @@
     11
   ],
   "qa_summary": {
-    "checked_eps": 5,
+    "checked_eps": 6,
     "all_passed": true,
     "per_episode": [
       {
@@ -142,13 +143,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 6,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 5,
+    "asr_ran_eps": 6,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
