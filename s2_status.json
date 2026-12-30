@@ -3,32 +3,33 @@
   "phase": "init",
   "run_id": "52783464410",
   "run_attempt": "1",
-  "anime": "Đang tự chọn phim hot nhất...",
+  "anime": "The Detective Is Already Dead",
   "step": 1,
   "step_name": "Tìm & tải phim về",
   "current_ep": 0,
   "completed_eps": 0,
   "verified_cached_eps": 0,
   "newly_built_eps": 0,
-  "total_eps": 0,
+  "total_eps": 25,
   "selected_start": 1,
-  "selected_end": 0,
+  "selected_end": 25,
   "source_verified": false,
   "found_eps": [],
   "missing_eps": [],
   "downloaded_eps": 0,
-  "series_total_eps": 0,
+  "series_total_eps": 25,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 4,
+  "percent": 7,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
+  "message": "Đã giữ chỗ độc quyền: The Detective Is Already Dead · gộp Phần 1–2 (tập 1–25).",
   "started_at": "22:43 30/12/2026",
-  "updated_at": "22:43 30/12/2026",
+  "updated_at": "22:47 30/12/2026",
   "logs": [
-    "[22:43:40] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ..."
+    "[22:43:40] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
+    "[22:47:41] Đã giữ chỗ độc quyền: The Detective Is Already Dead · gộp Phần 1–2 (tập 1–25)."
   ],
   "error": "",
   "error_summary": "",
@@ -39,8 +40,25 @@
   "private_only_policy": true,
   "golden_hour_slot": "",
   "done_eps": [],
-  "seasons": "",
-  "season_range_label": "",
-  "season_plan": [],
-  "updated_ts": 1798645420.2
+  "seasons": "128712,152677",
+  "season_range_label": "Phần 1–2",
+  "season_plan": [
+    {
+      "season_num": 1,
+      "anilist_id": 128712,
+      "title": "The Detective Is Already Dead",
+      "global_start": 1,
+      "global_end": 12,
+      "ep_count": 12
+    },
+    {
+      "season_num": 2,
+      "anilist_id": 152677,
+      "title": "The Detective Is Already Dead Season 2",
+      "global_start": 13,
+      "global_end": 25,
+      "ep_count": 13
+    }
+  ],
+  "updated_ts": 1798645661.9
 }
