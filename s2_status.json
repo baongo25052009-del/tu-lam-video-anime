@@ -4,8 +4,8 @@
   "run_id": "52792573031",
   "run_attempt": "1",
   "anime": "The Detective Is Already Dead",
-  "step": 2,
-  "step_name": "Đọc lời thoại gốc",
+  "step": 3,
+  "step_name": "Xem cảnh & viết lời kể",
   "current_ep": 5,
   "completed_eps": 4,
   "verified_cached_eps": 0,
@@ -28,15 +28,14 @@
   "series_total_eps": 25,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 31,
+  "percent": 32,
   "avg_ep_sec": 1539.8,
   "eta_sec": 32485,
   "render_started_ts": 1798648591.7,
-  "message": "Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 5 (5/25)...",
+  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Phần 1 · Tập 5 (5/25)...",
   "started_at": "23:33 30/12/2026",
-  "updated_at": "01:58 31/12/2026",
+  "updated_at": "01:59 31/12/2026",
   "logs": [
-    "[01:24:13] Đã khớp hình với lời 31/31 đoạn của Phần 1 · Tập 3.",
     "[01:24:24] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Phần 1 · Tập 3 (3/25)...",
     "[01:24:28] Đã xuất 1/112 cảnh Full HD 1080p của Phần 1 · Tập 3.",
     "[01:25:10] Đã xuất 33/112 cảnh Full HD 1080p của Phần 1 · Tập 3.",
@@ -75,7 +74,8 @@
     "[01:57:42] Đã tải xong tập 5 (213 MB) — nguồn sẵn sàng 5/25 tập.",
     "[01:57:46] Đã tải xong tập 7 (208 MB) — nguồn sẵn sàng 6/25 tập.",
     "[01:58:07] Đã tải xong tập 6 (223 MB) — nguồn sẵn sàng 7/25 tập.",
-    "[01:58:08] Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 5 (5/25)..."
+    "[01:58:08] Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 5 (5/25)...",
+    "[01:59:19] AI đang xem cảnh & viết lời kể 5–6 phút Phần 1 · Tập 5 (5/25)..."
   ],
   "error": "",
   "error_summary": "",
@@ -111,7 +111,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798657088.2,
+  "updated_ts": 1798657159.5,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52792573031:172",
