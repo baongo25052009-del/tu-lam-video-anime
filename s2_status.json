@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "qa",
+  "status": "error",
+  "phase": "error",
   "run_id": "52856706619",
   "run_attempt": "1",
   "anime": "The Detective Is Already Dead",
@@ -30,9 +30,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798671374.3,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
+  "message": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
   "started_at": "05:53 31/12/2026",
-  "updated_at": "06:05 31/12/2026",
+  "updated_at": "06:06 31/12/2026",
   "logs": [
     "[05:53:25] Đang lập lộ trình gộp nhiều phần cho The Detective Is Already Dead (128712,152677)...",
     "[05:53:28] Đã giữ chỗ The Detective Is Already Dead (Phần 1–2 · 25 tập) — chế độ chỉ đăng riêng tư.",
@@ -61,11 +61,12 @@
     "[06:03:40] Đã xuất 23/82 cảnh Full HD 1080p của Phần 1 · Tập 5.",
     "[06:04:21] Đã xuất 63/82 cảnh Full HD 1080p của Phần 1 · Tập 5.",
     "[06:04:45] Đã xuất 82 cảnh Phần 1 · Tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[06:05:09] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5..."
+    "[06:05:09] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
+    "[06:06:08] Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
+  "error_summary": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
+  "error_detail": "Tập 5 chưa đạt kiểm tra chất lượng (Lời kể: Tập nối tiếp lặp lại đoạn mở bài/lời đồn đầu phim thay vì nối tiếp diễn biến mới từ tập trước.; Lời kể: Đoạn 17 lần đầu gọi tên 'Cerberus' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: quái vật thuộc tổ chức SPES chuyên cướp đoạt; Lời kể: Đoạn 31 lần đầu gọi tên 'Hel' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: thủ lĩnh cấp cao của tổ chức SPES với sức mạnh ng). Giữ lại để xử lý trước khi ghép.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -97,7 +98,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798671909.4,
+  "updated_ts": 1798671968.9,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52856706619:175",
@@ -112,8 +113,8 @@
     5
   ],
   "qa_summary": {
-    "checked_eps": 4,
-    "all_passed": true,
+    "checked_eps": 5,
+    "all_passed": false,
     "per_episode": [
       {
         "ep": 1,
@@ -154,16 +155,31 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 5,
+        "status": "failed",
+        "passed": false,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": false,
+        "issues": [
+          "Lời kể: Tập nối tiếp lặp lại đoạn mở bài/lời đồn đầu phim thay vì nối tiếp diễn biến mới từ tập trước.",
+          "Lời kể: Đoạn 17 lần đầu gọi tên 'Cerberus' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: quái vật thuộc tổ chức SPES chuyên cướp đoạt",
+          "Lời kể: Đoạn 31 lần đầu gọi tên 'Hel' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: thủ lĩnh cấp cao của tổ chức SPES với sức mạnh ng"
+        ]
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 4,
+    "asr_ran_eps": 5,
     "asr_status": "passed",
-    "narration_passed": true,
-    "last_error": ""
+    "narration_passed": false,
+    "last_error": "Lời kể: Tập nối tiếp lặp lại đoạn mở bài/lời đồn đầu phim thay vì nối tiếp diễn biến mới từ tập trước.; Lời kể: Đoạn 17 lần đầu gọi tên 'Cerberus' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: quái vật thuộc tổ chức SPES chuyên cướp đoạt; Lời kể: Đoạn 31 lần đầu gọi tên 'Hel' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: thủ lĩnh cấp cao của tổ chức SPES với sức mạnh ng"
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
@@ -184,5 +200,6 @@
         "gemini:gemini-3.5-flash-lite#k3": 4
       }
     }
-  ]
+  ],
+  "error_class": "visual_qa"
 }
