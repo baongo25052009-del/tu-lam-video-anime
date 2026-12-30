@@ -4,8 +4,8 @@
   "run_id": "52861650788",
   "run_attempt": "1",
   "anime": "The Ramparts of Ice",
-  "step": 2,
-  "step_name": "Đọc lời thoại gốc",
+  "step": 3,
+  "step_name": "Xem cảnh & viết lời kể",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -24,13 +24,13 @@
   "series_total_eps": 27,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 20,
+  "percent": 21,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798673519.2,
-  "message": "Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 1 (1/27)...",
+  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Phần 1 · Tập 1 (1/27)...",
   "started_at": "06:26 31/12/2026",
-  "updated_at": "06:31 31/12/2026",
+  "updated_at": "06:33 31/12/2026",
   "logs": [
     "[06:26:18] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[06:28:53] Đã giữ chỗ độc quyền: The Ramparts of Ice · gộp Phần 1–2 (tập 1–27).",
@@ -40,7 +40,8 @@
     "[06:31:46] Đã tải xong tập 1 (1240 MB) — nguồn sẵn sàng 2/27 tập.",
     "[06:31:54] Đã tải xong tập 3 (1238 MB) — nguồn sẵn sàng 3/27 tập.",
     "[06:31:56] Đã sẵn sàng nguồn 3/27 tập (đã xong 0 tập từ mốc lưu).",
-    "[06:31:59] Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 1 (1/27)..."
+    "[06:31:59] Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 1 (1/27)...",
+    "[06:33:13] AI đang xem cảnh & viết lời kể 5–6 phút Phần 1 · Tập 1 (1/27)..."
   ],
   "error": "",
   "error_summary": "",
@@ -71,7 +72,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798673519.3,
+  "updated_ts": 1798673593.2,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52861650788:178",
