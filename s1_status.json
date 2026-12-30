@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798652113.3,
-  "message": "Đã khớp hình với lời 28/28 đoạn của Phần 1 · Tập 1.",
+  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Phần 1 · Tập 1 (1/50)...",
   "started_at": "00:28 31/12/2026",
   "updated_at": "00:56 31/12/2026",
   "logs": [
@@ -55,7 +55,8 @@
     "[00:52:20] Đã khớp hình với lời 24/28 đoạn của Phần 1 · Tập 1.",
     "[00:53:27] Gemini đang quá tải (503). Chờ 48 giây rồi thử lại một lần trên cùng model.",
     "[00:54:28] Gemini đang quá tải (503). Chờ 92 giây rồi thử lại một lần trên cùng model.",
-    "[00:56:09] Đã khớp hình với lời 28/28 đoạn của Phần 1 · Tập 1."
+    "[00:56:09] Đã khớp hình với lời 28/28 đoạn của Phần 1 · Tập 1.",
+    "[00:56:31] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Phần 1 · Tập 1 (1/50)..."
   ],
   "error": "",
   "error_summary": "",
@@ -86,7 +87,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798653369.7,
+  "updated_ts": 1798653391.5,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52802356057:174",
