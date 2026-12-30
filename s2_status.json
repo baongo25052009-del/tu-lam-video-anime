@@ -16,7 +16,7 @@
   "source_verified": false,
   "found_eps": [],
   "missing_eps": [],
-  "downloaded_eps": 0,
+  "downloaded_eps": 5,
   "series_total_eps": 25,
   "publish_mode": "private",
   "resumable": false,
@@ -24,14 +24,15 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang tải cuốn chiếu 1 tập (Tập 5) — đã có 4 tập từ mốc lưu...",
+  "message": "Đã tải xong tập 5 (213 MB) — nguồn sẵn sàng 5/25 tập.",
   "started_at": "05:53 31/12/2026",
-  "updated_at": "05:53 31/12/2026",
+  "updated_at": "05:55 31/12/2026",
   "logs": [
     "[05:53:25] Đang lập lộ trình gộp nhiều phần cho The Detective Is Already Dead (128712,152677)...",
     "[05:53:28] Đã giữ chỗ The Detective Is Already Dead (Phần 1–2 · 25 tập) — chế độ chỉ đăng riêng tư.",
     "[05:53:30] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
-    "[05:53:37] Đang tải cuốn chiếu 1 tập (Tập 5) — đã có 4 tập từ mốc lưu..."
+    "[05:53:37] Đang tải cuốn chiếu 1 tập (Tập 5) — đã có 4 tập từ mốc lưu...",
+    "[05:55:05] Đã tải xong tập 5 (213 MB) — nguồn sẵn sàng 5/25 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -67,7 +68,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798671217.5,
+  "updated_ts": 1798671305.3,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52856706619:175",
