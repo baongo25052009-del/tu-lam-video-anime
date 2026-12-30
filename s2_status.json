@@ -28,15 +28,14 @@
   "series_total_eps": 25,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 32,
+  "percent": 33,
   "avg_ep_sec": 1539.8,
   "eta_sec": 32485,
   "render_started_ts": 1798648591.7,
-  "message": "Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/18 đoạn của Phần 1 · Tập 5.",
   "started_at": "23:33 30/12/2026",
-  "updated_at": "02:04 31/12/2026",
+  "updated_at": "02:07 31/12/2026",
   "logs": [
-    "[01:29:43] Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 4 (4/25)...",
     "[01:30:55] AI đang xem cảnh & viết lời kể 5–6 phút Phần 1 · Tập 4 (4/25)...",
     "[01:31:33] Gemini đang quá tải (503). Chờ 45 giây rồi thử lại một lần trên cùng model.",
     "[01:33:17] Gemini đang quá tải (503). Chờ 54 giây rồi thử lại một lần trên cùng model.",
@@ -75,7 +74,8 @@
     "[02:03:17] Đã đọc 24/45 cụm lời cho Phần 1 · Tập 5.",
     "[02:03:59] Đã đọc 36/45 cụm lời cho Phần 1 · Tập 5.",
     "[02:04:38] Đã đọc 45/45 cụm lời cho Phần 1 · Tập 5.",
-    "[02:04:48] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời."
+    "[02:04:48] Đang dò chuyển cảnh và chia hình cho 18 đoạn lời.",
+    "[02:07:01] Đã khớp hình với lời 4/18 đoạn của Phần 1 · Tập 5."
   ],
   "error": "",
   "error_summary": "",
@@ -111,7 +111,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798657488.3,
+  "updated_ts": 1798657621.8,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52792573031:172",
