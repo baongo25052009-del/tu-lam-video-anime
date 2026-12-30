@@ -37,11 +37,10 @@
   "avg_ep_sec": 3029.5,
   "eta_sec": 9239,
   "render_started_ts": 1798599139.6,
-  "message": "Gemini đang quá tải (503). Chờ 69 giây rồi thử lại một lần trên cùng model.",
+  "message": "Gemini đang quá tải (503). Chờ 109 giây rồi thử lại một lần trên cùng model.",
   "started_at": "09:48 30/12/2026",
-  "updated_at": "10:47 30/12/2026",
+  "updated_at": "10:52 30/12/2026",
   "logs": [
-    "[09:53:21] Đã đọc 12/76 cụm lời cho Tập 9.",
     "[09:54:14] Đã đọc 24/76 cụm lời cho Tập 9.",
     "[09:55:02] Đã đọc 36/76 cụm lời cho Tập 9.",
     "[09:55:48] Đã đọc 48/76 cụm lời cho Tập 9.",
@@ -80,7 +79,8 @@
     "[10:45:19] Đã tải xong tập 11 (1437 MB) — nguồn sẵn sàng 12/12 tập.",
     "[10:45:20] Đang đọc lời thoại & chụp khung hình Tập 10 (10/12)...",
     "[10:47:04] AI đang xem cảnh & viết lời kể 5–6 phút Tập 10 (10/12)...",
-    "[10:47:28] Gemini đang quá tải (503). Chờ 69 giây rồi thử lại một lần trên cùng model."
+    "[10:47:28] Gemini đang quá tải (503). Chờ 69 giây rồi thử lại một lần trên cùng model.",
+    "[10:52:42] Gemini đang quá tải (503). Chờ 109 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -104,7 +104,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798602448.8,
+  "updated_ts": 1798602762.3,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52665639770:156",
