@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "23:30 30/12/2026",
+  "updated_at": "23:31 30/12/2026",
   "runs": {
     "52783464410:1": {
       "run_id": "52783464410",
@@ -12,9 +12,10 @@
       "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 23:31:03 30/12/2026",
       "done_eps": [],
       "total_eps": 25,
-      "updated_at_vn": "23:30 30/12/2026",
-      "updated_ts": 1798648256.2,
-      "checkpoint_verified": false
+      "updated_at_vn": "23:31 30/12/2026",
+      "updated_ts": 1798648263.8,
+      "checkpoint_verified": false,
+      "artifact_verified": false
     },
     "52774361452:1": {
       "run_id": "52774361452",
