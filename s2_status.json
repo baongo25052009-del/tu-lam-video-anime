@@ -29,11 +29,10 @@
   "avg_ep_sec": 1539.8,
   "eta_sec": 34025,
   "render_started_ts": 1798648591.7,
-  "message": "Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Phần 1 · Tập 4 (4/25)...",
+  "message": "Đã xuất 1/115 cảnh Full HD 1080p của Phần 1 · Tập 4.",
   "started_at": "23:33 30/12/2026",
   "updated_at": "01:44 31/12/2026",
   "logs": [
-    "[01:11:55] Đã đọc 54/54 cụm lời cho Phần 1 · Tập 3.",
     "[01:12:06] Đang dò chuyển cảnh và chia hình cho 31 đoạn lời.",
     "[01:13:52] Đã khớp hình với lời 4/31 đoạn của Phần 1 · Tập 3.",
     "[01:14:27] Gemini đang quá tải (503). Chờ 38 giây rồi thử lại một lần trên cùng model.",
@@ -72,7 +71,8 @@
     "[01:42:52] Đã khớp hình với lời 16/23 đoạn của Phần 1 · Tập 4.",
     "[01:43:40] Đã khớp hình với lời 20/23 đoạn của Phần 1 · Tập 4.",
     "[01:44:16] Đã khớp hình với lời 23/23 đoạn của Phần 1 · Tập 4.",
-    "[01:44:26] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Phần 1 · Tập 4 (4/25)..."
+    "[01:44:26] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Phần 1 · Tập 4 (4/25)...",
+    "[01:44:33] Đã xuất 1/115 cảnh Full HD 1080p của Phần 1 · Tập 4."
   ],
   "error": "",
   "error_summary": "",
@@ -107,7 +107,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798656266.5,
+  "updated_ts": 1798656273.2,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52792573031:172",
