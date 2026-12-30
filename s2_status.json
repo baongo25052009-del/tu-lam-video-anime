@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "preflight",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "52725878900",
   "run_attempt": "1",
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
@@ -19,21 +19,22 @@
   "downloaded_eps": 0,
   "series_total_eps": 12,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 7,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
+  "message": "Tạm dừng trước khi tải phim vì chưa xác minh được phản hồi AI.",
   "started_at": "16:58 30/12/2026",
-  "updated_at": "16:58 30/12/2026",
+  "updated_at": "17:00 30/12/2026",
   "logs": [
     "[16:58:19] Đã giữ chỗ The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life (tập 1–12) — chế độ chỉ đăng riêng tư.",
-    "[16:58:23] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
+    "[16:58:23] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
+    "[17:00:10] Tạm dừng trước khi tải phim vì chưa xác minh được phản hồi AI."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm dừng trước khi tải phim vì chưa xác minh được phản hồi AI.",
+  "error_detail": "Đã cấu hình AI nhưng chưa xác minh được phản hồi trực tiếp (gemini:gemini-4-hydrogen#s2: TimeoutError · gemini:gemini-4-hydrogen#k2: TimeoutError · gemini:gemini-4-hydrogen#k3: TimeoutError · gemini:gemini-4-hydrogen#k1: TimeoutError).",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -54,18 +55,168 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798624703.7,
+  "updated_ts": 1798624810.8,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52725878900:166",
   "selected_total_eps": 12,
   "cache_prefix": "akame-ckpt-v2-c2-c00f030a0bd3ab23-",
-  "cache_key": "akame-ckpt-v2-c2-c00f030a0bd3ab23-e1-12-52725878900",
+  "cache_key": "akame-ckpt-v2-c2-c00f030a0bd3ab23-e1-12-52721440824",
   "draft_cache_prefix": "akame-ckpt-v2-draft-c2-c00f030a0bd3ab23-",
   "draft_cache_key": "akame-ckpt-v2-draft-c2-c00f030a0bd3ab23-e1-12-52725878900",
   "legacy_cache_prefix": "akame-c2-bec1d8b05956-",
   "legacy_cache_prefix_all": "akame-c2-db4e9a19803c-",
   "restored_draft_eps": [
     11
-  ]
+  ],
+  "llm_state": "configured_unverified",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {
+    "network_error": 4
+  },
+  "llm_key_states": {
+    "gemini#s2": {
+      "slot": "gemini#s2",
+      "key_fp": "63bbcd42",
+      "state": "configured_unverified",
+      "models": {
+        "gemini:gemini-helium#s2": {
+          "state": "network_error",
+          "error_code": "network_error",
+          "http_code": 0,
+          "reason_code": "TimeoutError",
+          "source": "live_probe"
+        },
+        "gemini:gemini-4-hydrogen#s2": {
+          "state": "network_error",
+          "error_code": "network_error",
+          "http_code": 0,
+          "reason_code": "TimeoutError",
+          "source": "live_probe"
+        }
+      }
+    },
+    "gemini#k2": {
+      "slot": "gemini#k2",
+      "key_fp": "691e6efa",
+      "state": "configured_unverified",
+      "models": {
+        "gemini:gemini-helium#k2": {
+          "state": "network_error",
+          "error_code": "network_error",
+          "http_code": 0,
+          "reason_code": "TimeoutError",
+          "source": "live_probe"
+        },
+        "gemini:gemini-4-hydrogen#k2": {
+          "state": "network_error",
+          "error_code": "network_error",
+          "http_code": 0,
+          "reason_code": "TimeoutError",
+          "source": "live_probe"
+        }
+      }
+    },
+    "gemini#k3": {
+      "slot": "gemini#k3",
+      "key_fp": "e651411e",
+      "state": "configured_unverified",
+      "models": {
+        "gemini:gemini-helium#k3": {
+          "state": "quota_exhausted",
+          "error_code": "quota_rpd_429",
+          "http_code": 429,
+          "retry_at_ts": 1798672423.9,
+          "retry_at_vn": "06:13:43 31/12/2026",
+          "source": "shared_cooldown"
+        },
+        "gemini:gemini-4-hydrogen#k3": {
+          "state": "network_error",
+          "error_code": "network_error",
+          "http_code": 0,
+          "reason_code": "TimeoutError",
+          "source": "live_probe"
+        }
+      }
+    },
+    "gemini#k1": {
+      "slot": "gemini#k1",
+      "key_fp": "525634a0",
+      "state": "configured_unverified",
+      "models": {
+        "gemini:gemini-helium#k1": {
+          "state": "network_error",
+          "error_code": "network_error",
+          "http_code": 0,
+          "reason_code": "TimeoutError",
+          "source": "live_probe"
+        },
+        "gemini:gemini-4-hydrogen#k1": {
+          "state": "network_error",
+          "error_code": "network_error",
+          "http_code": 0,
+          "reason_code": "TimeoutError",
+          "source": "live_probe"
+        }
+      }
+    }
+  },
+  "llm_key_hygiene": [
+    {
+      "slot": "gemini#s2",
+      "source_env": "GEMINI_API_KEY_S2",
+      "key_fp": "63bbcd42",
+      "key_kind": "aq_auth",
+      "format_ok": true,
+      "enabled": true,
+      "had_whitespace": false,
+      "had_quotes": false,
+      "had_bearer_prefix": false
+    },
+    {
+      "slot": "gemini#k2",
+      "source_env": "GEMINI_BACKUP_KEY_1",
+      "key_fp": "691e6efa",
+      "key_kind": "aq_auth",
+      "format_ok": true,
+      "enabled": true,
+      "had_whitespace": false,
+      "had_quotes": false,
+      "had_bearer_prefix": false
+    },
+    {
+      "slot": "gemini#k3",
+      "source_env": "GEMINI_BACKUP_KEY_2",
+      "key_fp": "e651411e",
+      "key_kind": "aq_auth",
+      "format_ok": true,
+      "enabled": true,
+      "had_whitespace": false,
+      "had_quotes": false,
+      "had_bearer_prefix": false
+    },
+    {
+      "slot": "gemini#k1",
+      "source_env": "GEMINI_API_KEY",
+      "key_fp": "525634a0",
+      "key_kind": "aq_auth",
+      "format_ok": true,
+      "enabled": true,
+      "had_whitespace": false,
+      "had_quotes": false,
+      "had_bearer_prefix": false
+    }
+  ],
+  "pause_reason": "configured_unverified",
+  "next_remaining_eps": [
+    11,
+    12
+  ],
+  "retry_at_vn": "",
+  "earliest_retry_at_vn": "",
+  "scheduled_retry_at_vn": "",
+  "retry_at_ts": 0.0,
+  "ai_preflight": true,
+  "checkpoint_kind": "episodes",
+  "checkpoint_verified": true
 }
