@@ -36,7 +36,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798608257.6,
-  "message": "Đã đọc 12/65 cụm lời cho Tập 11.",
+  "message": "Đã đọc 24/65 cụm lời cho Tập 11.",
   "started_at": "12:18 30/12/2026",
   "updated_at": "12:25 30/12/2026",
   "logs": [
@@ -56,7 +56,8 @@
     "[12:23:21] Đang xác minh nhanh mốc lưu Tập 9 (9/12)...",
     "[12:23:49] Đang xác minh nhanh mốc lưu Tập 10 (10/12)...",
     "[12:24:17] Đang đọc giọng Ngọc Huyền cho Tập 11 (11/12)...",
-    "[12:25:07] Đã đọc 12/65 cụm lời cho Tập 11."
+    "[12:25:07] Đã đọc 12/65 cụm lời cho Tập 11.",
+    "[12:25:49] Đã đọc 24/65 cụm lời cho Tập 11."
   ],
   "error": "",
   "error_summary": "",
@@ -81,7 +82,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798608307.9,
+  "updated_ts": 1798608349.1,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52685453714:159",
