@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 1872,
-  "next_fencing_token": 170,
-  "updated_at": "22:41:37 30/12/2026",
+  "version": 1873,
+  "next_fencing_token": 171,
+  "updated_at": "22:47:37 30/12/2026",
   "leases": [
     {
       "lease_id": "s1:52774361452:168",
@@ -54,6 +54,39 @@
       "heartbeat_at": 1798645297.046,
       "expires_at": 1798647997.046,
       "updated_at": "22:41:37 30/12/2026"
+    },
+    {
+      "lease_id": "s2:52783464410:170",
+      "series_key": "anilist:152677",
+      "anilist_id": 152677,
+      "anime": "The Detective Is Already Dead Season 2",
+      "aliases": [
+        "The Detective Is Already Dead Season 2",
+        "Tantei wa Mou, Shindeiru. Season 2",
+        "探偵はもう、死んでいる。Season2",
+        "La detective esta muerta. 2",
+        "Tanmoshi 2",
+        "นักสืบตายเเล้ว ภาค 2",
+        "たんもし 2"
+      ],
+      "alias_keys": [
+        "the_detective_is_already_dead::s2p1",
+        "tantei_wa_mou_shindeiru::s2p1",
+        "untitled::s2p1",
+        "la_detective_esta_muerta_2::s1p1",
+        "tanmoshi_2::s1p1",
+        "2::s1p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 13,
+      "owner_run_id": "52783464410",
+      "server_id": "s2",
+      "source_mode": "search",
+      "fencing_token": 170,
+      "acquired_at": 1798645657.23,
+      "heartbeat_at": 1798645657.23,
+      "expires_at": 1798648357.23,
+      "updated_at": "22:47:37 30/12/2026"
     }
   ],
   "alias_registry": {
@@ -93,8 +126,8 @@
     "hotayome::s1p1": "anilist:205909",
     "blue_box::s2p1": "anilist:189123",
     "ao_no_hako::s2p1": "anilist:189123",
-    "untitled::s2p1": "anilist:189123",
-    "2::s1p1": "anilist:189123",
+    "untitled::s2p1": "anilist:152677",
+    "2::s1p1": "anilist:152677",
     "full_clearing_another_world_under_a_goddess_with_zero_believers::s1p1": "anilist:205896",
     "shinja_zero_no_megami_sama_to_hajimeru_isekai_kouryaku::s1p1": "anilist:205896",
     "clear_the_world_like_a_game_with_the_zero_believer_goddess::s1p1": "anilist:205896",
@@ -112,6 +145,10 @@
     "les_carnets_de_l_apothicaire_saison_3::s1p1": "anilist:195516",
     "die_tagebucher_der_apothekerin::s3p1": "anilist:195516",
     "diarios_de_uma_apotecaria_3_temporada::s1p1": "anilist:195516",
-    "los_diarios_de_la_boticaria_temporada_3::s1p1": "anilist:195516"
+    "los_diarios_de_la_boticaria_temporada_3::s1p1": "anilist:195516",
+    "the_detective_is_already_dead::s2p1": "anilist:152677",
+    "tantei_wa_mou_shindeiru::s2p1": "anilist:152677",
+    "la_detective_esta_muerta_2::s1p1": "anilist:152677",
+    "tanmoshi_2::s1p1": "anilist:152677"
   }
 }
