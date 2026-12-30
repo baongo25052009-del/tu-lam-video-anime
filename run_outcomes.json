@@ -1,7 +1,26 @@
 {
   "version": 1,
-  "updated_at": "01:02 31/12/2026",
+  "updated_at": "02:18 31/12/2026",
   "runs": {
+    "52792573031:1": {
+      "run_id": "52792573031",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "The Detective Is Already Dead",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) · sớm nhất 02:23:19 31/12/2026",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "total_eps": 25,
+      "updated_at_vn": "02:18 31/12/2026",
+      "updated_ts": 1798658302.1,
+      "checkpoint_verified": false
+    },
     "52802356057:1": {
       "run_id": "52802356057",
       "run_attempt": "1",
@@ -1661,23 +1680,6 @@
       "updated_at_vn": "09:18 27/12/2026",
       "updated_ts": 1798337935.3,
       "checkpoint_verified": false,
-      "artifact_verified": false
-    },
-    "52039183061:1": {
-      "run_id": "52039183061",
-      "run_attempt": "1",
-      "server_id": "s1",
-      "anime": "The Exiled Heavy Knight Knows How to Game the System",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 09:14:40 27/12/2026",
-      "done_eps": [
-        1
-      ],
-      "total_eps": 24,
-      "updated_at_vn": "09:09 27/12/2026",
-      "updated_ts": 1798337390.0,
-      "checkpoint_verified": true,
       "artifact_verified": false
     }
   }
