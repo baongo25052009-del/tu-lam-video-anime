@@ -32,12 +32,12 @@
   "downloaded_eps": 12,
   "series_total_eps": 12,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 80,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798620134.6,
-  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 11 — đã dựng 10/12 tập. Giờ sớm nhất có thể thử lại: 16:27:42 30/12/2026.",
+  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 11 — đã dựng 10/12 tập. Giờ sớm nhất có thể thử lại: 16:27:42 30/12/2026. • Mốc lưu — Đã xác nhận lưu 10 tập hoàn chỉnh trên máy chủ.",
   "started_at": "15:36 30/12/2026",
   "updated_at": "16:26 30/12/2026",
   "logs": [
@@ -96,7 +96,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798622804.3,
+  "updated_ts": 1798622817.6,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52713083163:163",
@@ -224,7 +224,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "draft_local_ready": true,
   "pause_reason": "quota_exhausted",
   "llm_state": "quota_exhausted",
@@ -242,5 +242,8 @@
   "next_remaining_eps": [
     11,
     12
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
