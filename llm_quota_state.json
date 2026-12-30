@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "version": 8193,
-  "updated_at": "00:44:14 31/12/2026",
+  "version": 8194,
+  "updated_at": "00:45:18 31/12/2026",
   "slot_fingerprints": {
     "gemini#k1": "525634a0",
     "gemini#s2": "63bbcd42",
@@ -180,14 +180,14 @@
       "updated_at": "23:31:52 30/12/2026"
     },
     "gemini:gemini-3.6-flash#k3": {
-      "state": "overloaded",
-      "error_code": "overloaded_503",
-      "http_code": 503,
-      "reason_code": "UNAVAILABLE",
+      "state": "quota_exhausted",
+      "error_code": "quota_rpd_429",
+      "http_code": 429,
+      "reason_code": "RESOURCE_EXHAUSTED",
       "key_fp": "e651411e",
-      "cooldown_until": 1798652714.5,
-      "retry_at_vn": "00:45:14 31/12/2026",
-      "updated_at": "00:44:14 31/12/2026"
+      "cooldown_until": 1798703118.7,
+      "retry_at_vn": "14:45:18 31/12/2026",
+      "updated_at": "00:45:18 31/12/2026"
     },
     "gemini:gemini-3.8-flash#s2": {
       "state": "quota_exhausted",
