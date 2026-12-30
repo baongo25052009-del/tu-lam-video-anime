@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "rendering",
   "run_id": "52792573031",
   "run_attempt": "1",
   "anime": "The Detective Is Already Dead",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 3,
-  "completed_eps": 2,
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
+  "current_ep": 4,
+  "completed_eps": 3,
   "verified_cached_eps": 0,
-  "newly_built_eps": 2,
+  "newly_built_eps": 3,
   "total_eps": 25,
   "selected_start": 1,
   "selected_end": 25,
@@ -25,15 +25,14 @@
   "series_total_eps": 25,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 28,
-  "avg_ep_sec": 2797.6,
-  "eta_sec": 64494,
+  "percent": 29,
+  "avg_ep_sec": 1539.8,
+  "eta_sec": 34025,
   "render_started_ts": 1798648591.7,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
+  "message": "Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 4 (4/25)...",
   "started_at": "23:33 30/12/2026",
-  "updated_at": "01:27 31/12/2026",
+  "updated_at": "01:29 31/12/2026",
   "logs": [
-    "[00:56:02] Đã khớp hình với lời 28/28 đoạn của Phần 1 · Tập 2.",
     "[00:56:15] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Phần 1 · Tập 2 (2/25)...",
     "[00:56:20] Đã xuất 1/145 cảnh Full HD 1080p của Phần 1 · Tập 2.",
     "[00:57:01] Đã xuất 31/145 cảnh Full HD 1080p của Phần 1 · Tập 2.",
@@ -72,7 +71,8 @@
     "[01:25:50] Đã xuất 61/112 cảnh Full HD 1080p của Phần 1 · Tập 3.",
     "[01:26:30] Đã xuất 88/112 cảnh Full HD 1080p của Phần 1 · Tập 3.",
     "[01:27:08] Đã xuất 112 cảnh Phần 1 · Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[01:27:44] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3..."
+    "[01:27:44] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
+    "[01:29:43] Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 4 (4/25)..."
   ],
   "error": "",
   "error_summary": "",
@@ -84,7 +84,8 @@
   "golden_hour_slot": "",
   "done_eps": [
     1,
-    2
+    2,
+    3
   ],
   "seasons": "128712,152677",
   "season_range_label": "Phần 1–2",
@@ -106,7 +107,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798655264.3,
+  "updated_ts": 1798655383.7,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52792573031:172",
@@ -173,7 +174,7 @@
     }
   ],
   "qa_summary": {
-    "checked_eps": 2,
+    "checked_eps": 3,
     "all_passed": true,
     "per_episode": [
       {
@@ -195,13 +196,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 3,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 2,
+    "asr_ran_eps": 3,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
