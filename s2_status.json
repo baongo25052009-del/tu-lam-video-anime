@@ -37,11 +37,10 @@
   "avg_ep_sec": 3029.5,
   "eta_sec": 9239,
   "render_started_ts": 1798599139.6,
-  "message": "Đã xuất 125/141 cảnh Full HD 1080p của Tập 10.",
+  "message": "Đã xuất 141 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "09:48 30/12/2026",
-  "updated_at": "11:38 30/12/2026",
+  "updated_at": "11:39 30/12/2026",
   "logs": [
-    "[10:38:57] Đã xuất 123/147 cảnh Full HD 1080p của Tập 9.",
     "[10:39:30] Đã xuất 147 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
     "[10:40:13] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9...",
     "[10:40:42] Gemini đang quá tải (503). Chờ 77 giây rồi thử lại một lần trên cùng model.",
@@ -80,7 +79,8 @@
     "[11:36:37] Đã xuất 47/141 cảnh Full HD 1080p của Tập 10.",
     "[11:37:18] Đã xuất 75/141 cảnh Full HD 1080p của Tập 10.",
     "[11:37:59] Đã xuất 97/141 cảnh Full HD 1080p của Tập 10.",
-    "[11:38:42] Đã xuất 125/141 cảnh Full HD 1080p của Tập 10."
+    "[11:38:42] Đã xuất 125/141 cảnh Full HD 1080p của Tập 10.",
+    "[11:39:03] Đã xuất 141 cảnh Tập 10. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -104,7 +104,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798605523.0,
+  "updated_ts": 1798605543.9,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52665639770:156",
