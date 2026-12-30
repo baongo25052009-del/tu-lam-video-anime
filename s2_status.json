@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52685453714",
   "run_attempt": "1",
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 11,
   "completed_eps": 10,
   "verified_cached_eps": 10,
@@ -36,11 +36,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798608257.6,
-  "message": "Đã xuất 130 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11...",
   "started_at": "12:18 30/12/2026",
-  "updated_at": "13:33 30/12/2026",
+  "updated_at": "13:34 30/12/2026",
   "logs": [
-    "[12:22:57] Đang xác minh nhanh mốc lưu Tập 8 (8/12)...",
     "[12:23:21] Đang xác minh nhanh mốc lưu Tập 9 (9/12)...",
     "[12:23:49] Đang xác minh nhanh mốc lưu Tập 10 (10/12)...",
     "[12:24:17] Đang đọc giọng Ngọc Huyền cho Tập 11 (11/12)...",
@@ -79,7 +78,8 @@
     "[13:32:17] Đã xuất 78/130 cảnh Full HD 1080p của Tập 11.",
     "[13:32:57] Đã xuất 97/130 cảnh Full HD 1080p của Tập 11.",
     "[13:33:39] Đã xuất 123/130 cảnh Full HD 1080p của Tập 11.",
-    "[13:33:49] Đã xuất 130 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc."
+    "[13:33:49] Đã xuất 130 cảnh Tập 11. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[13:34:29] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 11..."
   ],
   "error": "",
   "error_summary": "",
@@ -104,7 +104,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798612429.1,
+  "updated_ts": 1798612470.0,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52685453714:159",
@@ -235,5 +235,26 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 11,
+      "api_calls": 165,
+      "api_successes": 22,
+      "api_failures": 143,
+      "prompt_chars": 888984,
+      "image_count": 404,
+      "image_bytes": 76541813,
+      "response_chars": 32467,
+      "providers_used": {
+        "gemini:gemini-helium#k1": 2,
+        "gemini:gemini-4-hydrogen#k1": 2,
+        "gemini:gemini-helium#k2": 3,
+        "gemini:gemini-3.8-flash#k1": 4,
+        "gemini:gemini-3.6-flash#k1": 7,
+        "gemini:gemini-3.5-flash-lite#s2": 3,
+        "gemini:gemini-3.5-flash-lite#k1": 1
+      }
+    }
+  ]
 }
