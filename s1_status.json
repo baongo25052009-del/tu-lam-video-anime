@@ -4,8 +4,8 @@
   "run_id": "52774361452",
   "run_attempt": "1",
   "anime": "Shangri-La Frontier",
-  "step": 1,
-  "step_name": "Tìm & tải phim về",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -22,11 +22,11 @@
   "series_total_eps": 50,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 20,
+  "percent": 21,
   "avg_ep_sec": null,
   "eta_sec": null,
-  "render_started_ts": null,
-  "message": "Đã sẵn sàng nguồn 1/50 tập (đã xong 0 tập từ mốc lưu).",
+  "render_started_ts": 1798643330.8,
+  "message": "Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 1 (1/50)...",
   "started_at": "21:53 30/12/2026",
   "updated_at": "22:08 30/12/2026",
   "logs": [
@@ -35,7 +35,8 @@
     "[21:53:30] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
     "[21:53:54] Đang tải cuốn chiếu 1 tập (Tập 1) — đã có 0 tập từ mốc lưu...",
     "[22:08:46] Đã tải xong tập 1 (548 MB) — nguồn sẵn sàng 1/50 tập.",
-    "[22:08:47] Đã sẵn sàng nguồn 1/50 tập (đã xong 0 tập từ mốc lưu)."
+    "[22:08:47] Đã sẵn sàng nguồn 1/50 tập (đã xong 0 tập từ mốc lưu).",
+    "[22:08:50] Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 1 (1/50)..."
   ],
   "error": "",
   "error_summary": "",
@@ -66,7 +67,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798643328.0,
+  "updated_ts": 1798643330.8,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52774361452:168",
@@ -79,5 +80,6 @@
   "legacy_cache_prefix_all": "",
   "restored_draft_eps": [
     1
-  ]
+  ],
+  "draft_local_ready": true
 }
