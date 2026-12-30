@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798612967.2,
-  "message": "Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 1 (1/50)...",
+  "message": "Đã đọc 12/73 cụm lời cho Phần 1 · Tập 1.",
   "started_at": "13:20 30/12/2026",
-  "updated_at": "13:50 30/12/2026",
+  "updated_at": "13:51 30/12/2026",
   "logs": [
     "[13:20:08] Đang lập lộ trình gộp nhiều phần cho Shangri-La Frontier (151970,176508)...",
     "[13:20:11] Đã giữ chỗ Shangri-La Frontier (Phần 1–2 · 50 tập) — chế độ test riêng tư → hẹn giờ vàng VN.",
@@ -43,7 +43,8 @@
     "[13:42:47] Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 1 (1/50)...",
     "[13:45:17] AI đang xem cảnh & viết lời kể 5–6 phút Phần 1 · Tập 1 (1/50)...",
     "[13:49:48] Gemini đang quá tải (503). Chờ 45 giây rồi thử lại một lần trên cùng model.",
-    "[13:50:55] Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 1 (1/50)..."
+    "[13:50:55] Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 1 (1/50)...",
+    "[13:51:57] Đã đọc 12/73 cụm lời cho Phần 1 · Tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -74,7 +75,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798613455.4,
+  "updated_ts": 1798613517.1,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52693591363:160",
