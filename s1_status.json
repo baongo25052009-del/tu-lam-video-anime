@@ -26,9 +26,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798649355.5,
-  "message": "Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 1/167 cảnh.",
+  "message": "Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 167/167 cảnh.",
   "started_at": "23:33 30/12/2026",
-  "updated_at": "00:04 31/12/2026",
+  "updated_at": "00:09 31/12/2026",
   "logs": [
     "[23:33:58] Đang lập lộ trình gộp nhiều phần cho Shangri-La Frontier (151970,176508)...",
     "[23:34:01] Đã giữ chỗ Shangri-La Frontier (Phần 1–2 · 50 tập) — chế độ test riêng tư → hẹn giờ vàng VN.",
@@ -64,7 +64,8 @@
     "[00:01:31] Đã xuất 167 cảnh Phần 1 · Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
     "[00:02:58] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
     "[00:03:53] Đang tự sửa khung lỗi Vision QA tập 1 (vòng 1/3, cụm 28.4) và dựng lại Full HD 1080p...",
-    "[00:04:03] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 1/167 cảnh."
+    "[00:04:03] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 1/167 cảnh.",
+    "[00:09:30] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 167/167 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -95,7 +96,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798650243.7,
+  "updated_ts": 1798650570.1,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52792566944:173",
