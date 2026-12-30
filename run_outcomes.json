@@ -1,7 +1,32 @@
 {
   "version": 1,
-  "updated_at": "21:32 30/12/2026",
+  "updated_at": "22:20 30/12/2026",
   "runs": {
+    "52774366053:1": {
+      "run_id": "52774366053",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 22:20:40 30/12/2026",
+      "done_eps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "total_eps": 12,
+      "updated_at_vn": "22:20 30/12/2026",
+      "updated_ts": 1798644022.8,
+      "checkpoint_verified": false
+    },
     "52763849273:1": {
       "run_id": "52763849273",
       "run_attempt": "1",
@@ -1653,19 +1678,6 @@
       "updated_ts": 1798334948.7,
       "checkpoint_verified": false,
       "artifact_verified": false
-    },
-    "52011718075:1": {
-      "run_id": "52011718075",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Super Psychic Policeman Chojo",
-      "publish_mode": "private",
-      "outcome": "skipped_cron",
-      "summary": "Giữ nguyên tiến độ bản dựng lại riêng tư 'Super Psychic Policeman Chojo' — không ghi đè bằng lịch cron (Agent Tự Sửa Lỗi sẽ nối tiếp qua workflow_dispatch với mode=remake).",
-      "done_eps": [],
-      "total_eps": 0,
-      "updated_at_vn": "04:32 27/12/2026",
-      "updated_ts": 1798320752.2
     }
   }
 }
