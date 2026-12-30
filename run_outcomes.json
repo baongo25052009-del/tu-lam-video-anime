@@ -1,7 +1,20 @@
 {
   "version": 1,
-  "updated_at": "14:52 30/12/2026",
+  "updated_at": "16:17 30/12/2026",
   "runs": {
+    "52706819682:1": {
+      "run_id": "52706819682",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "Shangri-La Frontier",
+      "publish_mode": "golden_hour",
+      "outcome": "error",
+      "summary": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
+      "done_eps": [],
+      "total_eps": 50,
+      "updated_at_vn": "16:17 30/12/2026",
+      "updated_ts": 1798622274.8
+    },
     "52687945938:1": {
       "run_id": "52687945938",
       "run_attempt": "1",
@@ -1637,43 +1650,6 @@
       "total_eps": 0,
       "updated_at_vn": "19:39 26/12/2026",
       "updated_ts": 1798288783.3
-    },
-    "51924037090:1": {
-      "run_id": "51924037090",
-      "run_attempt": "1",
-      "server_id": "s1",
-      "anime": "GNOSIA",
-      "publish_mode": "private",
-      "outcome": "completed_published",
-      "summary": "Hoàn thành GNOSIA (Trọn bộ) — đã đăng Riêng tư (ID: HPu8AGK5YSo). Chủ kênh mở YouTube Studio kiểm tra trước khi tự quyết định phát hành. Đã full trọn bộ 21/21 tập — đã xóa 6317 MB cho nhẹ máy.",
-      "done_eps": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18,
-        19,
-        20,
-        21
-      ],
-      "total_eps": 21,
-      "updated_at_vn": "18:54 26/12/2026",
-      "updated_ts": 1798286099.8,
-      "checkpoint_verified": false,
-      "artifact_verified": false
     }
   }
 }
