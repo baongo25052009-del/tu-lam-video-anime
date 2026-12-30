@@ -1,12 +1,12 @@
 {
   "status": "running",
-  "phase": "verifying_cache",
+  "phase": "rendering",
   "run_id": "52685453714",
   "run_attempt": "1",
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
-  "current_ep": 10,
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
+  "current_ep": 11,
   "completed_eps": 10,
   "verified_cached_eps": 10,
   "newly_built_eps": 0,
@@ -32,13 +32,13 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 77,
+  "percent": 79,
   "avg_ep_sec": null,
   "eta_sec": null,
-  "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 10 (10/12)...",
+  "render_started_ts": 1798608257.6,
+  "message": "Đang đọc giọng Ngọc Huyền cho Tập 11 (11/12)...",
   "started_at": "12:18 30/12/2026",
-  "updated_at": "12:23 30/12/2026",
+  "updated_at": "12:24 30/12/2026",
   "logs": [
     "[12:18:07] Đã giữ chỗ The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life (tập 1–12) — chế độ chỉ đăng riêng tư.",
     "[12:18:13] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -54,7 +54,8 @@
     "[12:22:29] Đang xác minh nhanh mốc lưu Tập 7 (7/12)...",
     "[12:22:57] Đang xác minh nhanh mốc lưu Tập 8 (8/12)...",
     "[12:23:21] Đang xác minh nhanh mốc lưu Tập 9 (9/12)...",
-    "[12:23:49] Đang xác minh nhanh mốc lưu Tập 10 (10/12)..."
+    "[12:23:49] Đang xác minh nhanh mốc lưu Tập 10 (10/12)...",
+    "[12:24:17] Đang đọc giọng Ngọc Huyền cho Tập 11 (11/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -79,7 +80,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798608229.4,
+  "updated_ts": 1798608257.6,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52685453714:159",
@@ -94,7 +95,7 @@
     11
   ],
   "qa_summary": {
-    "checked_eps": 9,
+    "checked_eps": 10,
     "all_passed": true,
     "per_episode": [
       {
@@ -186,18 +187,29 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 10,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 9,
+    "asr_ran_eps": 10,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "draft_local_ready": true
 }
