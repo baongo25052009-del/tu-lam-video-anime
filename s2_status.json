@@ -3,32 +3,33 @@
   "phase": "init",
   "run_id": "52861650788",
   "run_attempt": "1",
-  "anime": "Đang tự chọn phim hot nhất...",
+  "anime": "The Ramparts of Ice",
   "step": 1,
   "step_name": "Tìm & tải phim về",
   "current_ep": 0,
   "completed_eps": 0,
   "verified_cached_eps": 0,
   "newly_built_eps": 0,
-  "total_eps": 0,
+  "total_eps": 27,
   "selected_start": 1,
-  "selected_end": 0,
+  "selected_end": 27,
   "source_verified": false,
   "found_eps": [],
   "missing_eps": [],
   "downloaded_eps": 0,
-  "series_total_eps": 0,
+  "series_total_eps": 27,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 4,
+  "percent": 7,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
+  "message": "Đã giữ chỗ độc quyền: The Ramparts of Ice · gộp Phần 1–2 (tập 1–27).",
   "started_at": "06:26 31/12/2026",
-  "updated_at": "06:26 31/12/2026",
+  "updated_at": "06:28 31/12/2026",
   "logs": [
-    "[06:26:18] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ..."
+    "[06:26:18] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
+    "[06:28:53] Đã giữ chỗ độc quyền: The Ramparts of Ice · gộp Phần 1–2 (tập 1–27)."
   ],
   "error": "",
   "error_summary": "",
@@ -39,8 +40,25 @@
   "private_only_policy": true,
   "golden_hour_slot": "",
   "done_eps": [],
-  "seasons": "",
-  "season_range_label": "",
-  "season_plan": [],
-  "updated_ts": 1798673178.6
+  "seasons": "186497,213805",
+  "season_range_label": "Phần 1–2",
+  "season_plan": [
+    {
+      "season_num": 1,
+      "anilist_id": 186497,
+      "title": "The Ramparts of Ice",
+      "global_start": 1,
+      "global_end": 14,
+      "ep_count": 14
+    },
+    {
+      "season_num": 2,
+      "anilist_id": 213805,
+      "title": "The Ramparts of Ice Season 2",
+      "global_start": 15,
+      "global_end": 27,
+      "ep_count": 13
+    }
+  ],
+  "updated_ts": 1798673333.4
 }
