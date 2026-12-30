@@ -4,9 +4,9 @@
   "run_id": "52856706619",
   "run_attempt": "1",
   "anime": "The Detective Is Already Dead",
-  "step": 1,
-  "step_name": "Tìm & tải phim về",
-  "current_ep": 5,
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
+  "current_ep": 1,
   "completed_eps": 4,
   "verified_cached_eps": 4,
   "newly_built_eps": 0,
@@ -26,11 +26,11 @@
   "series_total_eps": 25,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 20,
+  "percent": 31,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đã sẵn sàng nguồn 5/25 tập (đã xong 4 tập từ mốc lưu).",
+  "message": "Đang xác minh nhanh mốc lưu Phần 1 · Tập 1 (1/25)...",
   "started_at": "05:53 31/12/2026",
   "updated_at": "05:55 31/12/2026",
   "logs": [
@@ -39,7 +39,8 @@
     "[05:53:30] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
     "[05:53:37] Đang tải cuốn chiếu 1 tập (Tập 5) — đã có 4 tập từ mốc lưu...",
     "[05:55:05] Đã tải xong tập 5 (213 MB) — nguồn sẵn sàng 5/25 tập.",
-    "[05:55:06] Đã sẵn sàng nguồn 5/25 tập (đã xong 4 tập từ mốc lưu)."
+    "[05:55:06] Đã sẵn sàng nguồn 5/25 tập (đã xong 4 tập từ mốc lưu).",
+    "[05:55:09] Đang xác minh nhanh mốc lưu Phần 1 · Tập 1 (1/25)..."
   ],
   "error": "",
   "error_summary": "",
@@ -75,7 +76,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798671306.6,
+  "updated_ts": 1798671309.1,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52856706619:175",
