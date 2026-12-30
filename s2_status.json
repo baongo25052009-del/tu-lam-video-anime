@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "downloading",
+  "phase": "rendering",
   "run_id": "52792573031",
   "run_attempt": "1",
   "anime": "The Detective Is Already Dead",
-  "step": 1,
-  "step_name": "Tìm & tải phim về",
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
   "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 0,
@@ -15,7 +15,10 @@
   "selected_end": 25,
   "source_verified": true,
   "found_eps": [
-    1
+    1,
+    2,
+    3,
+    4
   ],
   "missing_eps": [],
   "downloaded_eps": 4,
@@ -26,11 +29,10 @@
   "avg_ep_sec": 2797.6,
   "eta_sec": 67292,
   "render_started_ts": 1798648591.7,
-  "message": "Đã tải xong tập 2 (185 MB) — nguồn sẵn sàng 4/25 tập.",
+  "message": "Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 2 (2/25)...",
   "started_at": "23:33 30/12/2026",
   "updated_at": "00:34 31/12/2026",
   "logs": [
-    "[23:36:27] Đã tải xong tập 1 (381 MB) — nguồn sẵn sàng 1/25 tập.",
     "[23:36:29] Đã sẵn sàng nguồn 1/25 tập (đã xong 0 tập từ mốc lưu).",
     "[23:36:31] Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 1 (1/25)...",
     "[23:37:37] Đã đọc 12/56 cụm lời cho Phần 1 · Tập 1.",
@@ -69,7 +71,8 @@
     "[00:24:39] Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 0 tập từ mốc lưu...",
     "[00:28:22] Đã tải xong tập 3 (210 MB) — nguồn sẵn sàng 2/25 tập.",
     "[00:28:30] Đã tải xong tập 4 (229 MB) — nguồn sẵn sàng 3/25 tập.",
-    "[00:34:41] Đã tải xong tập 2 (185 MB) — nguồn sẵn sàng 4/25 tập."
+    "[00:34:41] Đã tải xong tập 2 (185 MB) — nguồn sẵn sàng 4/25 tập.",
+    "[00:34:43] Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 2 (2/25)..."
   ],
   "error": "",
   "error_summary": "",
@@ -102,7 +105,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798652082.0,
+  "updated_ts": 1798652083.3,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52792573031:172",
