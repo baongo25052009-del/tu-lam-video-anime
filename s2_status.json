@@ -6,7 +6,7 @@
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
   "step": 5,
   "step_name": "Cắt ghép dựng video",
-  "current_ep": 5,
+  "current_ep": 6,
   "completed_eps": 8,
   "verified_cached_eps": 8,
   "newly_built_eps": 0,
@@ -34,7 +34,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 5 (5/12)...",
+  "message": "Đang xác minh nhanh mốc lưu Tập 6 (6/12)...",
   "started_at": "09:48 30/12/2026",
   "updated_at": "09:51 30/12/2026",
   "logs": [
@@ -47,7 +47,8 @@
     "[09:50:09] Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
     "[09:50:28] Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
     "[09:50:46] Đang xác minh nhanh mốc lưu Tập 4 (4/12)...",
-    "[09:51:03] Đang xác minh nhanh mốc lưu Tập 5 (5/12)..."
+    "[09:51:03] Đang xác minh nhanh mốc lưu Tập 5 (5/12)...",
+    "[09:51:23] Đang xác minh nhanh mốc lưu Tập 6 (6/12)..."
   ],
   "error": "",
   "error_summary": "",
@@ -70,7 +71,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798599063.1,
+  "updated_ts": 1798599083.4,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52665639770:156",
@@ -85,7 +86,7 @@
     9
   ],
   "qa_summary": {
-    "checked_eps": 4,
+    "checked_eps": 5,
     "all_passed": true,
     "per_episode": [
       {
@@ -127,13 +128,23 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 5,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 4,
+    "asr_ran_eps": 5,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
