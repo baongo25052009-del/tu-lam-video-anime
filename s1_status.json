@@ -26,9 +26,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798643330.8,
-  "message": "Gemini đang quá tải (503). Chờ 92 giây rồi thử lại một lần trên cùng model.",
+  "message": "Gemini đang quá tải (503). Chờ 137 giây rồi thử lại một lần trên cùng model.",
   "started_at": "21:53 30/12/2026",
-  "updated_at": "22:21 30/12/2026",
+  "updated_at": "22:22 30/12/2026",
   "logs": [
     "[21:53:26] Đang lập lộ trình gộp nhiều phần cho Shangri-La Frontier (151970,176508)...",
     "[21:53:29] Đã giữ chỗ Shangri-La Frontier (Phần 1–2 · 50 tập) — chế độ test riêng tư → hẹn giờ vàng VN.",
@@ -63,7 +63,8 @@
     "[22:18:22] Đã xuất 167 cảnh Phần 1 · Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
     "[22:19:30] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
     "[22:20:04] Gemini đang quá tải (503). Chờ 55 giây rồi thử lại một lần trên cùng model.",
-    "[22:21:10] Gemini đang quá tải (503). Chờ 92 giây rồi thử lại một lần trên cùng model."
+    "[22:21:10] Gemini đang quá tải (503). Chờ 92 giây rồi thử lại một lần trên cùng model.",
+    "[22:22:48] Gemini đang quá tải (503). Chờ 137 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -94,7 +95,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798644070.1,
+  "updated_ts": 1798644168.2,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52774361452:168",
