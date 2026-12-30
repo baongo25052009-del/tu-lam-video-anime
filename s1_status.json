@@ -1,6 +1,6 @@
 {
   "status": "error",
-  "phase": "init",
+  "phase": "error",
   "run_id": "52689174198",
   "run_attempt": "1",
   "anime": "Shangri-La Frontier",
@@ -24,16 +24,17 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Trùng hàng chờ: 'Shangri-La Frontier' (tập 1–50) đang được s1 xử lý (run 52685447232, tập 1–50).",
+  "message": "Đã dừng ở bước Tìm & tải phim về do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
   "started_at": "12:46 30/12/2026",
   "updated_at": "12:46 30/12/2026",
   "logs": [
     "[12:46:42] Đang lập lộ trình gộp nhiều phần cho Shangri-La Frontier (151970,176508)...",
-    "[12:46:44] Trùng hàng chờ: 'Shangri-La Frontier' (tập 1–50) đang được s1 xử lý (run 52685447232, tập 1–50)."
+    "[12:46:44] Trùng hàng chờ: 'Shangri-La Frontier' (tập 1–50) đang được s1 xử lý (run 52685447232, tập 1–50).",
+    "[12:46:46] Đã dừng ở bước Tìm & tải phim về do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật."
   ],
-  "error": "'Shangri-La Frontier' (tập 1–50) đang được s1 xử lý (run 52685447232, tập 1–50).",
-  "error_summary": "'Shangri-La Frontier' (tập 1–50) đang được s1 xử lý (run 52685447232, tập 1–50).",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Tìm & tải phim về do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_summary": "Đã dừng ở bước Tìm & tải phim về do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
+  "error_detail": "'Shangri-La Frontier' (tập 1–50) đang được s1 xử lý (run 52685447232, tập 1–50).",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -60,5 +61,5 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798609604.0
+  "updated_ts": 1798609606.9
 }
