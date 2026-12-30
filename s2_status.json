@@ -4,8 +4,8 @@
   "run_id": "52861650788",
   "run_attempt": "1",
   "anime": "The Ramparts of Ice",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798673519.2,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Phần 1 · Tập 1 (1/27)...",
+  "message": "Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 1 (1/27)...",
   "started_at": "06:26 31/12/2026",
-  "updated_at": "06:33 31/12/2026",
+  "updated_at": "06:35 31/12/2026",
   "logs": [
     "[06:26:18] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[06:28:53] Đã giữ chỗ độc quyền: The Ramparts of Ice · gộp Phần 1–2 (tập 1–27).",
@@ -41,7 +41,8 @@
     "[06:31:54] Đã tải xong tập 3 (1238 MB) — nguồn sẵn sàng 3/27 tập.",
     "[06:31:56] Đã sẵn sàng nguồn 3/27 tập (đã xong 0 tập từ mốc lưu).",
     "[06:31:59] Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 1 (1/27)...",
-    "[06:33:13] AI đang xem cảnh & viết lời kể 5–6 phút Phần 1 · Tập 1 (1/27)..."
+    "[06:33:13] AI đang xem cảnh & viết lời kể 5–6 phút Phần 1 · Tập 1 (1/27)...",
+    "[06:35:05] Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 1 (1/27)..."
   ],
   "error": "",
   "error_summary": "",
@@ -72,7 +73,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798673593.2,
+  "updated_ts": 1798673705.4,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52861650788:178",
@@ -83,5 +84,6 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c2-b81aac211a1ea5c3-e1-27-52861650788",
   "legacy_cache_prefix": "",
   "legacy_cache_prefix_all": "",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "draft_local_ready": true
 }
