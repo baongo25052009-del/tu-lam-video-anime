@@ -1,6 +1,6 @@
 {
   "status": "running",
-  "phase": "init",
+  "phase": "preflight",
   "run_id": "52792573031",
   "run_attempt": "1",
   "anime": "The Detective Is Already Dead",
@@ -24,12 +24,13 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đã giữ chỗ The Detective Is Already Dead (Phần 1–2 · 25 tập) — chế độ chỉ đăng riêng tư.",
+  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
   "started_at": "23:33 30/12/2026",
   "updated_at": "23:33 30/12/2026",
   "logs": [
     "[23:33:49] Đang lập lộ trình gộp nhiều phần cho The Detective Is Already Dead (128712,152677)...",
-    "[23:33:52] Đã giữ chỗ The Detective Is Already Dead (Phần 1–2 · 25 tập) — chế độ chỉ đăng riêng tư."
+    "[23:33:52] Đã giữ chỗ The Detective Is Already Dead (Phần 1–2 · 25 tập) — chế độ chỉ đăng riêng tư.",
+    "[23:33:54] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
   ],
   "error": "",
   "error_summary": "",
@@ -60,5 +61,18 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798648432.8
+  "updated_ts": 1798648434.0,
+  "series_key": "anilist:128712",
+  "anilist_id": 128712,
+  "lease_id": "s2:52792573031:172",
+  "selected_total_eps": 25,
+  "cache_prefix": "akame-ckpt-v2-c2-e7cb9bfb2fb9e2e7-",
+  "cache_key": "akame-ckpt-v2-c2-e7cb9bfb2fb9e2e7-e1-25-52792573031",
+  "draft_cache_prefix": "akame-ckpt-v2-draft-c2-e7cb9bfb2fb9e2e7-",
+  "draft_cache_key": "akame-ckpt-v2-draft-c2-e7cb9bfb2fb9e2e7-e1-25-52792573031",
+  "legacy_cache_prefix": "",
+  "legacy_cache_prefix_all": "",
+  "restored_draft_eps": [
+    1
+  ]
 }
