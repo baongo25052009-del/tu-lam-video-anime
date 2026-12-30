@@ -1,7 +1,7 @@
 {
-  "status": "error",
-  "phase": "error",
-  "run_id": "52689174198",
+  "status": "running",
+  "phase": "init",
+  "run_id": "52693591363",
   "run_attempt": "1",
   "anime": "Shangri-La Frontier",
   "step": 1,
@@ -20,48 +20,16 @@
   "series_total_eps": 0,
   "publish_mode": "golden_hour",
   "resumable": false,
-  "percent": 5,
+  "percent": 2,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đã dừng ở bước Tìm & tải phim về do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
-  "started_at": "12:46 30/12/2026",
-  "updated_at": "12:46 30/12/2026",
-  "logs": [
-    "[12:46:42] Đang lập lộ trình gộp nhiều phần cho Shangri-La Frontier (151970,176508)...",
-    "[12:46:44] Trùng hàng chờ: 'Shangri-La Frontier' (tập 1–50) đang được s1 xử lý (run 52685447232, tập 1–50).",
-    "[12:46:46] Đã dừng ở bước Tìm & tải phim về do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật."
-  ],
-  "error": "Đã dừng ở bước Tìm & tải phim về do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
-  "error_summary": "Đã dừng ở bước Tìm & tải phim về do gặp sự cố xử lý — mở Chi tiết lỗi để xem thông tin kỹ thuật.",
-  "error_detail": "'Shangri-La Frontier' (tập 1–50) đang được s1 xử lý (run 52685447232, tập 1–50).",
-  "youtube_url": "",
-  "source_mode": "search",
-  "urls_count": 0,
-  "private_only_policy": false,
-  "golden_hour_slot": "auto",
-  "done_eps": [],
-  "seasons": "151970,176508",
-  "season_range_label": "Phần 1–2",
-  "season_plan": [
-    {
-      "season_num": 1,
-      "anilist_id": 151970,
-      "title": "Shangri-La Frontier",
-      "global_start": 1,
-      "global_end": 25,
-      "ep_count": 25
-    },
-    {
-      "season_num": 2,
-      "anilist_id": 176508,
-      "title": "Shangri-La Frontier Season 2",
-      "global_start": 26,
-      "global_end": 50,
-      "ep_count": 25
-    }
-  ],
-  "updated_ts": 1798609612.9,
-  "preview_artifact_verified": false,
-  "rescue_artifact_verified": false
+  "message": "Máy chủ đám mây 24/7 đã khởi động xong, bắt đầu xử lý...",
+  "started_at": "13:20 30/12/2026",
+  "updated_at": "13:20 30/12/2026",
+  "logs": [],
+  "error": "",
+  "error_summary": "",
+  "error_detail": "",
+  "youtube_url": ""
 }
