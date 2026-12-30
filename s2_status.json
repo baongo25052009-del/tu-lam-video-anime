@@ -29,11 +29,10 @@
   "avg_ep_sec": 1539.8,
   "eta_sec": 34025,
   "render_started_ts": 1798648591.7,
-  "message": "Đã xuất 88/115 cảnh Full HD 1080p của Phần 1 · Tập 4.",
+  "message": "Đã xuất 115 cảnh Phần 1 · Tập 4. Đang ghép tiếng và đối chiếu hình gốc.",
   "started_at": "23:33 30/12/2026",
-  "updated_at": "01:46 31/12/2026",
+  "updated_at": "01:47 31/12/2026",
   "logs": [
-    "[01:15:10] Gemini đang quá tải (503). Chờ 110 giây rồi thử lại một lần trên cùng model.",
     "[01:17:21] Đã khớp hình với lời 8/31 đoạn của Phần 1 · Tập 3.",
     "[01:17:54] Gemini đang quá tải (503). Chờ 28 giây rồi thử lại một lần trên cùng model.",
     "[01:18:31] Đã khớp hình với lời 12/31 đoạn của Phần 1 · Tập 3.",
@@ -72,7 +71,8 @@
     "[01:44:33] Đã xuất 1/115 cảnh Full HD 1080p của Phần 1 · Tập 4.",
     "[01:45:14] Đã xuất 27/115 cảnh Full HD 1080p của Phần 1 · Tập 4.",
     "[01:45:55] Đã xuất 58/115 cảnh Full HD 1080p của Phần 1 · Tập 4.",
-    "[01:46:36] Đã xuất 88/115 cảnh Full HD 1080p của Phần 1 · Tập 4."
+    "[01:46:36] Đã xuất 88/115 cảnh Full HD 1080p của Phần 1 · Tập 4.",
+    "[01:47:04] Đã xuất 115 cảnh Phần 1 · Tập 4. Đang ghép tiếng và đối chiếu hình gốc."
   ],
   "error": "",
   "error_summary": "",
@@ -107,7 +107,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798656396.6,
+  "updated_ts": 1798656424.6,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52792573031:172",
