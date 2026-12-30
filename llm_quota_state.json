@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "version": 8022,
-  "updated_at": "15:59:16 30/12/2026",
+  "version": 8023,
+  "updated_at": "16:07:53 30/12/2026",
   "slot_fingerprints": {
     "gemini#k1": "525634a0",
     "gemini#s2": "63bbcd42",
@@ -25,9 +25,9 @@
       "http_code": 503,
       "reason_code": "UNAVAILABLE",
       "key_fp": "63bbcd42",
-      "cooldown_until": 1798620946.1,
-      "retry_at_vn": "15:55:46 30/12/2026",
-      "updated_at": "15:54:46 30/12/2026"
+      "cooldown_until": 1798621733.4,
+      "retry_at_vn": "16:08:53 30/12/2026",
+      "updated_at": "16:07:53 30/12/2026"
     },
     "gemini:gemini-helium#k3": {
       "state": "available",
@@ -38,66 +38,6 @@
       "cooldown_until": 0.0,
       "retry_at_vn": "",
       "updated_at": "15:54:56 30/12/2026"
-    },
-    "gemini:gemini-4-hydrogen#s2": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "key_fp": "63bbcd42",
-      "cooldown_until": 1798617599.1,
-      "retry_at_vn": "14:59:59 30/12/2026",
-      "updated_at": "01:19:56 30/12/2026"
-    },
-    "gemini:gemini-3.8-flash#s2": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "key_fp": "63bbcd42",
-      "cooldown_until": 1798617599.7,
-      "retry_at_vn": "14:59:59 30/12/2026",
-      "updated_at": "02:00:10 30/12/2026"
-    },
-    "gemini:gemini-4-hydrogen#k3": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "key_fp": "e651411e",
-      "cooldown_until": 1798617599.8,
-      "retry_at_vn": "14:59:59 30/12/2026",
-      "updated_at": "05:55:11 30/12/2026"
-    },
-    "gemini:gemini-3.8-flash#k3": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "key_fp": "e651411e",
-      "cooldown_until": 1798617599.8,
-      "retry_at_vn": "14:59:59 30/12/2026",
-      "updated_at": "07:18:21 30/12/2026"
-    },
-    "gemini:gemini-3.6-flash#k3": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "key_fp": "e651411e",
-      "cooldown_until": 1798617599.8,
-      "retry_at_vn": "14:59:59 30/12/2026",
-      "updated_at": "07:37:36 30/12/2026"
-    },
-    "gemini:gemini-3.6-flash#s2": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
-      "key_fp": "63bbcd42",
-      "cooldown_until": 1798617599.6,
-      "retry_at_vn": "14:59:59 30/12/2026",
-      "updated_at": "10:34:37 30/12/2026"
     },
     "gemini:gemini-3.6-flash#k1": {
       "state": "quota_exhausted",
