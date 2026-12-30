@@ -7977,6 +7977,280 @@ class TestSelfHealAgentV3Dec29(unittest.TestCase):
         self.assertEqual(dispatched[0][1]["resume"], "true")
 
 
+class TestCastBibleCharacterIntroAndPlotClarityDec30(unittest.TestCase):
+    """Regression suite for Cast Bible, character introduction, canonical name lock, anti-vague-slop, and plot continuity."""
+
+    def test_cast_bible_strips_spoilers_merges_prequel_and_formats_introduced_vs_new(self):
+        import recap_agent as ra
+
+        # 1) _clean_anilist_bio strips ~!...!~ spoiler blocks, markdown links, HTML, and stat lines
+        raw_bio = (
+            "Height: 153 cm\nAge: 17\n"
+            "Maomao works as an apothecary helping [Luomen](https://anilist.co/character/1) in the district.\n"
+            "~!Secret spoiler: her biological father is Lakan!~\n"
+            "She loves testing poisons."
+        )
+        cleaned = ra._clean_anilist_bio(raw_bio, max_chars=180)
+        self.assertIn("Maomao works as an apothecary helping Luomen", cleaned)
+        self.assertIn("She loves testing poisons.", cleaned)
+        self.assertNotIn("Secret spoiler", cleaned)
+        self.assertNotIn("Lakan", cleaned)
+        self.assertNotIn("Height:", cleaned)
+        self.assertNotIn("https://", cleaned)
+
+        # 2) _fetch_series_cast_bible merges prequel characters & synopsis when Season 3 has sparse bios
+        ra._fetch_series_cast_bible.cache_clear()
+        s3_resp = {
+            "data": {
+                "Media": {
+                    "id": 90003,
+                    "relations": {
+                        "edges": [{
+                            "relationType": "PREQUEL",
+                            "node": {
+                                "id": 90001, "type": "ANIME", "format": "TV",
+                                "title": {"english": "Sample Mystery S1"},
+                                "description": "A clever apothecary solves palace mysteries. ~!Spoiler ending!~",
+                            },
+                        }],
+                    },
+                    "characters": {
+                        "edges": [{
+                            "role": "MAIN",
+                            "node": {"id": 1, "age": "17", "gender": "Female", "name": {"full": "Maomao", "first": "Maomao", "native": "猫猫", "alternative": ["Miêu Miêu"]}, "description": ""},
+                        }],
+                    },
+                }
+            }
+        }
+        s1_resp = {
+            "data": {
+                "Media": {
+                    "id": 90001,
+                    "relations": {"edges": []},
+                    "characters": {
+                        "edges": [
+                            {
+                                "role": "MAIN",
+                                "node": {"id": 1, "age": "17", "gender": "Female", "name": {"full": "Maomao", "first": "Maomao", "native": "猫猫", "alternative": ["Xiaomao"]}, "description": "Apothecary raised in the red light district."},
+                            },
+                            {
+                                "role": "MAIN",
+                                "node": {"id": 2, "age": "19", "gender": "Male", "name": {"full": "Jinshi", "first": "Jinshi", "native": "壬氏", "alternative": ["Renshi", "Nhâm Thị"]}, "description": "Eunuch managing the inner palace."},
+                            },
+                            {
+                                "role": "SUPPORTING",
+                                "node": {"id": 3, "age": "20", "gender": "Male", "name": {"full": "Lahan", "first": "Lahan", "native": "羅半", "alternative": []}, "description": "Maomao's adoptive older brother obsessed with numbers."},
+                            },
+                        ],
+                    },
+                }
+            }
+        }
+
+        def fake_anilist(_q, variables):
+            return s3_resp if variables.get("id") == 90003 else s1_resp
+
+        with patch("anime_finder._anilist_query", side_effect=fake_anilist):
+            bundle = ra._fetch_series_cast_bible(90003)
+        ra._fetch_series_cast_bible.cache_clear()
+        self.assertEqual(bundle["prequel_title"], "Sample Mystery S1")
+        self.assertIn("solves palace mysteries", bundle["prequel_synopsis"])
+        self.assertNotIn("Spoiler ending", bundle["prequel_synopsis"])
+        names = [c["canonical"] for c in bundle["characters"]]
+        self.assertEqual(names, ["Maomao", "Jinshi", "Lahan"])
+        self.assertIn("Apothecary raised", bundle["characters"][0]["bio"])
+
+        # 3) format_cast_bible separates already-introduced vs NEW characters & lists forbidden aliases
+        formatted = ra.format_cast_bible(
+            bundle["characters"],
+            story_state={"introduced_characters": {"Maomao": "nữ dược sư ở khu phố đèn đỏ"}},
+            sub_lines="[120s] Lahan brought the ledger to Jinshi.",
+        )
+        self.assertIn("ĐÃ giới thiệu", formatted)
+        self.assertIn("Maomao (nữ dược sư ở khu phố đèn đỏ)", formatted)
+        self.assertIn("Jinshi [CHÍNH · CHƯA GIỚI THIỆU]", formatted)
+        self.assertIn("CẤM đổi sang: Renshi, Nhâm Thị", formatted)
+        self.assertIn("Lahan [PHỤ · CHƯA GIỚI THIỆU]", formatted)
+
+    def test_unintroduced_character_name_drift_vague_slop_and_2beat_duplicate_guards(self):
+        import recap_agent as ra
+
+        cast_profiles = [
+            {"canonical": "Maomao", "role": "MAIN", "aliases": ["Miêu Miêu"], "bio": "nữ dược sư"},
+            {"canonical": "Jinshi", "role": "MAIN", "aliases": ["Nhâm Thị", "Renshi"], "bio": "quan quản lý hậu cung"},
+            {"canonical": "Lahan", "role": "SUPPORTING", "aliases": [], "bio": "anh nuôi mê tính toán của Maomao"},
+        ]
+
+        # 1) Bare first-mention recurring character ("Lahan") without role -> flagged; with role -> passes!
+        bad_intro_sb = {
+            "beats": [
+                {"is_intro": True, "text": "Buổi sáng ở Tây Đô, nữ dược sư Maomao đến bàn tiệc ngoài trời theo lời mời của vị quan quản lý hậu cung Jinshi."},
+                {"is_intro": True, "text": "Lahan ngồi sẵn ở góc bàn rồi thản nhiên nhận luôn việc kéo Maomao vào vụ điều tra lần này."},
+                {"text": "Thấy Maomao nhăn mặt phàn nàn, Lahan liền rút bức vẽ tên phu khuân vác lạ mặt đặt lên bàn."},
+            ],
+        }
+        res_bad_char = ra.audit_narration_quality(bad_intro_sb, is_opening_ep=True, cast_profiles=cast_profiles)
+        self.assertFalse(res_bad_char["passed"])
+        self.assertTrue(any(i.get("type") == "unintroduced_character" and i.get("beat") == 2 and "Lahan" in i.get("detail", "") for i in res_bad_char["issues"]))
+
+        good_intro_sb = {
+            "beats": [
+                {"is_intro": True, "text": "Buổi sáng ở Tây Đô, nữ dược sư Maomao đến bàn tiệc ngoài trời theo lời mời của vị quan quản lý hậu cung Jinshi."},
+                {"is_intro": True, "text": "Đứng cạnh bàn là anh nuôi Lahan của cô, người lập tức nhận luôn việc kéo Maomao vào vụ điều tra đoàn thương nhân nước Shaoh."},
+                {"text": "Thấy Maomao nhăn mặt phàn nàn, Lahan liền rút bức vẽ tên phu khuân vác lạ mặt đặt lên bàn."},
+            ],
+        }
+        res_good_char = ra.audit_narration_quality(good_intro_sb, is_opening_ep=True, cast_profiles=cast_profiles)
+        self.assertTrue(res_good_char["passed"], f"Properly introduced cast should pass, got: {res_good_char['issues']}")
+
+        # 2) Character name-drift ("Jinshi" locked in Ep 1, then Ep 2 calls "Nhâm Thị") -> caught!
+        ep1_state = ra.build_story_state(None, ep_num=1, sb=good_intro_sb, cast_profiles=cast_profiles)
+        self.assertIn("Jinshi", ep1_state["introduced_characters"])
+        drift_ep2 = {
+            "beats": [
+                {"text": "Rời bàn tiệc Tây Đô, Maomao lên xe ngựa cùng Nhâm Thị để truy theo dấu vết của tên phu khuân vác."},
+                {"text": "Trên đường đi, Jinshi dặn cô phải cẩn thận trước đám thương nhân khả nghi."},
+            ],
+        }
+        res_drift = ra.audit_narration_quality(drift_ep2, is_opening_ep=False, story_state=ep1_state, cast_profiles=cast_profiles)
+        self.assertFalse(res_drift["passed"])
+        self.assertTrue(any(i.get("type") == "character_name_drift" and "Jinshi" in i.get("detail", "") for i in res_drift["issues"]))
+
+        # 3) Vague plot-hiding AI clichés from live Apothecary S3 -> ALL caught by _voice_flags!
+        for slop_line in (
+            "Cô chuẩn bị sẵn sàng tinh thần để bước vào những thử thách mới đầy nguy hiểm và giải quyết dứt điểm các âm mưu phức tạp đang chực chờ bùng nổ ở phía trước.",
+            "Từng chi tiết nhỏ giúp vị quan trẻ dần hình dung ra bức tranh toàn cảnh đầy nguy hiểm ẩn giấu đằng sau.",
+            "Nối tiếp câu chuyện còn dang dở, cậu nhóc lao tới đòi ăn bánh ngọt.",
+            "Maomao chăm chú nhìn theo hướng xa xăm với ánh mắt kiên định và đầy suy tư.",
+        ):
+            self.assertTrue(ra._voice_problem(slop_line), f"Expected hollow slop to be flagged: {slop_line}")
+
+        # 4) 1-beat-separated duplicate event (repro live Ep 8 double-nap about bandits!) -> caught at gap=2!
+        dup_gap2_sb = {
+            "beats": [
+                {"text": "Sáng sớm trên thảo nguyên, Maomao nằm dài ngủ sâu trong cỗ xe ngựa và tự nhủ lũ cướp chắc chẳng dám xuất hiện."},
+                {"text": "Chiếc xe tròng trành lăn bánh qua cung đường đất gập ghềnh dưới nắng sớm."},
+                {"text": "Mỏi nhừ cả người trong cỗ xe ngựa, Maomao lại nằm dài đánh một giấc ngủ sâu và thầm nghĩ lũ cướp chắc chẳng dám xuất hiện."},
+            ],
+        }
+        res_dup2 = ra.audit_narration_quality(dup_gap2_sb, is_opening_ep=False)
+        self.assertFalse(res_dup2["passed"])
+        self.assertTrue(any(i.get("type") == "adjacent_event_duplicate" and i.get("beat") == 3 for i in res_dup2["issues"]))
+
+    def test_generate_episode_storyboard_injects_cast_bible_fixes_unintroduced_and_saves_state_v2(self):
+        import recap_agent as ra
+
+        def _make_ep_beats(n=24):
+            step = (1320.0 - 100.0) / float(n)
+            return [
+                {
+                    "id": i + 1,
+                    "text": f"Ở cảnh số {i+1}, Maomao kiểm tra hồ sơ bệnh án thứ {i+1} rồi ghi chép cẩn thận manh mối về lô thuốc lạ bị thất lạc tại kho phía đông cùng các cộng sự " + " ".join(f"tu{i}_{j}" for j in range(30)) + ".",
+                    "clips": [{"start": round(100.0 + i * step, 2), "end": round(100.0 + (i + 1) * step, 2)}],
+                }
+                for i in range(n)
+            ]
+
+        fake_bundle = {
+            "characters": [
+                {"id": 1, "canonical": "Maomao", "first": "Maomao", "role": "MAIN", "aliases": ["Miêu Miêu"], "bio": "Apothecary raised in the red light district."},
+                {"id": 3, "canonical": "Lahan", "first": "Lahan", "role": "SUPPORTING", "aliases": [], "bio": "Maomao's adoptive older brother obsessed with numbers."},
+            ],
+            "prequel_title": "Sample Mystery S1",
+            "prequel_synopsis": "Apothecary Maomao previously served in the imperial rear palace solving poison mysteries.",
+        }
+
+        with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as stack:
+            folder = Path(tmp)
+            for key, value in [
+                ("probe_duration", 1400.0),
+                ("extract_or_transcribe", [{"start": 105.0, "end": 115.0, "text": "Lahan shows Maomao the ledger."}]),
+                ("detect_op_ed_blackouts", [(0.0, 90.0), (1320.0, 1400.0)]),
+                ("_fetch_series_cast_bible", fake_bundle),
+            ]:
+                stack.enter_context(patch.object(ra, key, return_value=value))
+            stack.enter_context(patch("local_vision.build_compact_sheets", return_value={"sheet_paths": ["sheet.jpg"]}))
+
+            seen_prompts: list[str] = []
+            beats_init = _make_ep_beats(24)
+            beats_init[0]["is_intro"] = True
+            beats_init[0]["text"] = (
+                "Rời hậu cung về lại phố đèn đỏ, nữ dược sư Maomao đang kiểm kê tiệm thuốc buổi sáng thì nghe tin lô thảo dược quý bị tuồn ra chợ đen "
+                + " ".join(f"mo{j}" for j in range(28)) + "."
+            )
+            beats_init[1]["is_intro"] = True
+            # Beat 2 drops bare "Lahan" with ZERO role intro!
+            beats_init[1]["text"] = (
+                "Lahan lập tức đẩy cửa bước vào rồi ném cuốn sổ ghi chép lên bàn khiến Maomao phải dừng tay kiểm tra ngay lập tức "
+                + " ".join(f"ha{j}" for j in range(28)) + "."
+            )
+            beats_init[2]["text"] = (
+                "Sau khi đối chiếu chữ ký, Lahan chỉ ra tên thương nhân nước ngoài đã gom toàn bộ số thảo dược đó trong đêm qua "
+                + " ".join(f"ba{j}" for j in range(28)) + "."
+            )
+            # Final beat has hollow AI plot-hiding slop!
+            beats_init[23]["text"] = (
+                "Đứng trước hiên nhà, Maomao chuẩn bị sẵn sàng tinh thần để bước vào những thử thách mới đầy nguy hiểm và giải quyết dứt điểm các âm mưu phức tạp đang chực chờ bùng nổ "
+                + " ".join(f"cu{j}" for j in range(22)) + "."
+            )
+
+            def fake_gen(prompt, **kwargs):
+                seen_prompts.append(prompt)
+                if len(seen_prompts) == 1:
+                    return {
+                        "episode_blueprint": {
+                            "premise_bridge": "Maomao phát hiện lô thảo dược hoàng cung bị tuồn ra chợ đen.",
+                            "characters_introduced": [
+                                {"name": "Maomao", "role_vi": "nữ dược sư ở khu phố đèn đỏ"},
+                                {"name": "Lahan", "role_vi": "anh nuôi mê tính toán của Maomao"},
+                            ],
+                            "concrete_plot_beats": ["Lahan đưa sổ kiểm kê lô hàng thiếu", "Truy ra thương nhân gom hàng"],
+                            "ending_state": "Maomao quyết định lần theo đoàn xe thương nhân tới kho hàng phía đông.",
+                        },
+                        "beats": beats_init,
+                    }, "gemini:gemini-helium#k1"
+                # Targeted _rewrite_voice fixes Beat 2 (introduces Lahan) and Beat 24 (replaces hollow slop)
+                return {
+                    "edits": [
+                        {
+                            "id": 2,
+                            "text": "Đúng lúc đó, anh nuôi mê tính toán của cô là Lahan đẩy cửa bước vào, ném cuốn sổ kiểm kê lô hàng thiếu lên bàn buộc Maomao lập tức xem xét " + " ".join(f"ha{j}" for j in range(24)) + ".",
+                        },
+                        {
+                            "id": 24,
+                            "text": "Xếp gọn xấp giấy ghi chép vào tay áo, Maomao quay sang nói với Lahan rằng sáng mai cả hai sẽ bám theo đoàn xe thương nhân ra kho phía đông " + " ".join(f"cu{j}" for j in range(22)) + ".",
+                        },
+                    ]
+                }, "gemini:gemini-helium#k1"
+
+            model = unittest.mock.Mock()
+            model.generate_json.side_effect = fake_gen
+            res = ra.generate_episode_storyboard(
+                model, "Sample Mystery S3", 1, folder / "ep01.mkv", folder,
+                anime_info={"anilist_id": 90003, "title": "Sample Mystery S3", "synopsis": "Maomao investigates a market conspiracy."},
+                is_opening_ep=True,
+            )
+
+            # Verify initial prompt injected Cast Bible + prequel premise + episode_blueprint
+            self.assertGreaterEqual(len(seen_prompts), 2)
+            self.assertIn("Lahan [PHỤ · CHƯA GIỚI THIỆU]", seen_prompts[0])
+            self.assertIn("Bối cảnh phần trước (Sample Mystery S1)", seen_prompts[0])
+            self.assertIn("episode_blueprint", seen_prompts[0])
+            # Verify targeted rewrite received Cast Bible and fixed BOTH Beat 2 and Beat 24!
+            self.assertIn("Hồ sơ nhân vật & tên thống nhất", seen_prompts[1])
+            self.assertIn("anh nuôi", res["beats"][1]["text"])
+            self.assertNotIn("thử thách mới đầy nguy hiểm", res["beats"][23]["text"])
+            # Verify persisted story_state.json (v2) stores introduced_characters, canonical_aliases, and episode_summaries!
+            saved_st = json.loads((folder / "story_state.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved_st["schema_version"], 2)
+            self.assertIn("Maomao", saved_st["introduced_characters"])
+            self.assertIn("Lahan", saved_st["introduced_characters"])
+            self.assertEqual(saved_st["canonical_aliases"].get("mieu mieu"), "Maomao")
+            self.assertTrue(any("Maomao phát hiện lô thảo dược" in s for s in saved_st["episode_summaries"]))
+
+
+
 
 
 

@@ -456,7 +456,18 @@ _STIFF_REPORTAGE_RE = re.compile(
     r"chinh thuc danh dau hoi chuong khai cuoc"
     r"|chinh thuc buoc sang chuong moi tren hanh trinh"
     r"|mo man cho chuoi su kien day song gio"
-    r"|duoc menh danh la\b"
+    r"|duoc menh danh la"
+    r"|chuan bi san sang tinh than de buoc vao"
+    r"|buoc vao nhung thu thach moi day nguy hiem"
+    r"|cac am muu phuc tap dang chuc cho bung no"
+    r"|nhung am muu phuc tap dang chuc cho"
+    r"|hinh dung ra buc tranh toan canh day nguy hiem"
+    r"|buc tranh toan canh day nguy hiem an giau"
+    r"|nhung cam bay den toi.{0,30}an giau"
+    r"|nhung bi mat den toi.{0,25}an giau dang sau"
+    r"|noi tiep cau chuyen con dang do"
+    r"|voi anh mat kien dinh va day suy tu"
+    r"|day la dinh menh ma vu tru da sap dat san"
     r")\b",
     re.IGNORECASE,
 )
@@ -478,22 +489,26 @@ def detect_corrupted_narration_text(raw: Any) -> str:
     return ""
 
 
-STORY_RULES = """Kể chuyện bằng giọng tiếng Việt khẩu ngữ tự nhiên, sống động, có cảm xúc như người thật đang kể lại một bộ phim hay cho người chưa hề xem qua. Không đọc tên phim, không chào hỏi hay nói chuyện với khán giả.
-PHẦN MỞ ĐẦU BẢN GHÉP (30–60 giây đầu của tập mở đầu — kể cả khi bắt đầu từ tập khác 1): đọc liền mạch như người nghe không xem hình. Giúp họ biết ngay đang theo ai, hoàn cảnh bình thường hiện tại là gì và sự việc đầu tiên nào khiến nó đổi hướng; khi nhân vật liên quan xuất hiện phải cho biết quan hệ của họ với nhân vật chính ngay trong tình huống đó, rồi dẫn tự nhiên đến câu hỏi hoặc mục tiêu đầu tiên khiến chuyện tiếp theo đáng quan tâm. KHÔNG bắt tiết lộ bí mật phía sau, KHÔNG đọc hồ sơ/danh sách nhân vật hay câu giật gân rỗng, KHÔNG nhồi toàn bộ cốt truyện vào 10 giây, KHÔNG đưa chi tiết rẽ ngang vô thưởng vô phạt làm đứt mạch mở bài. KHÔNG ép phim đời thường yên tĩnh phải có biến cố kịch tính; nếu phim vốn mở giữa hành động thì định hướng ngay bằng chi tiết thật trên hình, tuyệt đối không bịa cảnh dẫn.
-Mở từ cảnh truyện sớm nhất có ý nghĩa (kể cả đoạn trước OP hoặc đoạn dẫn ngắn ít thoại), chọn đủ hình dẫn theo đúng thứ tự, KHÔNG kể trước cảnh. Kiểm tra kỹ nhân quả và trạng thái đồ vật giữa hai câu liền kề (cấm vô lý kiểu món đồ vừa tan biến vào hư vô câu sau lại rơi xuống đất hoặc ở sẵn trong túi; cấm kể lặp cùng một sự việc hai lần liên tiếp).
-TẬP NỐI TIẾP: TUYỆT ĐỐI KHÔNG làm lại phần mở bài hay lặp lại truyền thuyết/bối cảnh cũ ở đoạn mở đầu tập nếu đoạn đó không thêm sự kiện mới; vẫn GIỮ nếu lần này có biến cố hoặc thay đổi thật sự. Nối trực tiếp từ hành động cuối hoặc tình huống mới của tập trước, nêu rõ đổi nơi/thời điểm khi cần.
-Chỉ đưa nhân vật vào lời kể khi họ làm điều có liên quan. Gắn tên và vai trò ngay vào hành động đang diễn ra, làm rõ ai làm gì với ai trước khi dùng đại từ — CẤM gọi chung chung kiểu "các nhân vật", CẤM mở bài bằng đại từ mơ hồ hay đọc hồ sơ. Gọi họ tên đầy đủ tối đa 1 lần khi mới xuất hiện; các câu sau gọi thống nhất 1 tên ngắn hoặc vai tự nhiên xuyên suốt mọi tập.
-100% tiếng Việt tự nhiên, mượt mà: dịch trôi chảy mọi chức danh và động từ tiếng Anh (không để lọt Senior Officer, ringing), tránh văn sáo rỗng kiểu báo cáo/phân tích, không ghép hình ảnh vô nghĩa (kiểu "bầu trời đổ chuông"), không lặp từ chính tả. TUYỆT ĐỐI KHÔNG đưa tên trường JSON hay cấu trúc dữ liệu (featured_adults, romance_pair, dict, list) vào trường text.
-Mỗi câu phải thêm diễn biến bằng hành động, biểu cảm thấy rõ trên hình hoặc cú đáp trả đắt giá. Xen câu ngắn dài linh hoạt, dùng động từ cụ thể, có cảm xúc thật. Chỉ pha hài sau khi hình đã cho thấy sự tréo ngoe; TUYỆT ĐỐI KHÔNG đùa cợt cắt ngang cảnh căng thẳng hay bi thương.
-Với ý hài nằm ngay trong hình (kể cả KHÔNG có lời thoại): đối chiếu điều người xem đang chờ từ cảnh trước với chi tiết thật vừa hiện ra khiến tình thế đảo ngược và phản ứng đáng giữ. Kể vừa đủ để hiểu (bỏ câu dẫn lặp nếu trước đó đã kể), để người xem kịp nhìn thấy chi tiết gợi ý RỒI mới buông một câu bình ngắn tự nhiên, rồi nối thẳng sang việc kế tiếp. CẤM giải thích câu đùa, bịa thoại, gán suy nghĩ hay khẳng định điều phim chỉ gợi ý. Giữ kín đáo, tuyệt đối không tình dục hóa nhân vật chưa thành niên hoặc chưa rõ tuổi.
-Với cảnh chiến đấu, biến hình, thi triển phép, truy đuổi hay hành động ít thoại: kể gọn, rõ chủ thể, đúng nhịp lấy đà -> tung chiêu -> trúng/đỡ/né -> hệ quả và phản ứng (TUYỆT ĐỐI KHÔNG vừa giơ kiếm đã nhảy tới kết quả, không nói kết quả trước khi hình tới).
-Với nhân vật nữ ĐÃ XÁC MINH là người trưởng thành: giữ các màn xuất hiện nổi bật, trang phục đẹp hoặc táo bạo kín đáo, cảnh quyến rũ/thả thính/ngượng ngùng/gần gũi đồng thuận và đáp trả hài hước (kể cả ít thoại hoặc chưa đổi quan hệ) theo nhịp dẫn vào -> khoảnh khắc -> phản ứng; tả tự nhiên, có duyên qua cử chỉ, sự tự tin và phản ứng thật — KHÔNG lặp lời khen sáo rỗng, không soi cơ thể, không phóng to gợi dục. Với nhân vật dưới 18, trông như vị thành niên hoặc chưa rõ tuổi: chỉ kể tình huống và cảm xúc phù hợp tuổi bằng góc nhìn trung tính, tuyệt đối không tình dục hóa.
-Nối mạch xuyên suốt bằng nguyên nhân, lựa chọn và hệ quả (đặc biệt khi bắc cầu từ đoạn mở sang diễn biến kế tiếp và khi chuyển cảnh).
-CẤM văn mẫu nhà phê bình ("khắc họa hành trình", "bài học sâu sắc", "chính thức bước sang chương mới", triết lý suông), lời chào, câu giật gân rỗng ("bí mật động trời", "không thể tin nổi chuyện gì sắp xảy ra"), lạm dụng "nào ngờ", "anh em ạ", "nhớ like/đăng ký", "tập phim", "cú twist". Dừng gọn ở sự việc cuối có thật và hệ quả của nó.
+STORY_RULES = """Kể chuyện bằng giọng tiếng Việt khẩu ngữ tự nhiên, mạch lạc, dễ hiểu như một người bạn đang kể lại trọn vẹn một bộ phim hay cho người chưa hề xem qua. Không đọc tên phim, không chào hỏi hay nói chuyện với khán giả.
+1. GIỚI THIỆU NHÂN VẬT RÕ RÀNG — XEM LÀ HIỂU NGAY AI LÀ AI:
+- PHẦN MỞ ĐẦU BẢN GHÉP (30–60 giây đầu của tập mở đầu — kể cả khi bắt đầu từ tập khác 1 hoặc Phần 2/Phần 3): đọc liền mạch như người nghe không xem hình. Cho họ biết rõ: (a) Nhân vật chính tên gì, làm nghề gì / có năng lực hay tính cách nổi bật gì, đang ở trong hoàn cảnh/thế giới nào (nếu là Phần 2/Phần 3, nhắc gọn 1 câu bối cảnh nền đã xảy ra để người mới không bị mù); (b) Sự việc cụ thể đầu tiên làm đổi hướng; (c) Khi nhân vật liên quan xuất hiện, giới thiệu ngay vai trò và quan hệ với nhân vật chính; (d) Câu hỏi hoặc mục tiêu rõ ràng dẫn vào thân bài. Không đọc danh sách khô cứng kiểu "nhân vật gồm A, B, C", không kể trước bí mật cuối phim.
+- MỌI NHÂN VẬT PHỤ QUAN TRỌNG KHI XUẤT HIỆN LẦN ĐẦU TRONG VIDEO (kể cả ở tập 2, 3, 4...): NGAY LẦN ĐẦU GỌI TÊN HỌ, BẮT BUỘC lồng một cụm giới thiệu ngắn gắn liền hành động cho biết họ là ai và quan hệ thế nào với nhân vật chính (ví dụ: "anh nuôi mê tính toán của Maomao là Lahan", "cận vệ trung thành Basen của Jinshi", "vị cựu phi tần Ah-Duo từng sống trong hậu cung", "cô bạn mới chuyển trường có vết sẹo giữa trán tên Kouko"). TUYỆT ĐỐI CẤM thả tên riêng trơ trọi kiểu "Lahan bồi tiếp", "Rikuson bước đến" khi người xem chưa từng biết họ là ai!
+- KHÓA ĐÚNG 1 TÊN GỌI DUY NHẤT XUYÊN SUỐT CẢ BỘ: Ưu tiên đúng tên trong bảng hồ sơ nhân vật/phụ đề gốc; TUYỆT ĐỐI KHÔNG tự đổi qua lại giữa tên gốc và tên Hán Việt cho cùng 1 người (ví dụ không được lúc gọi Jinshi lúc gọi Nhâm Thị, lúc gọi Basen lúc gọi Mã Thiểm). Gọi họ tên đầy đủ tối đa 1 lần khi mới xuất hiện, các câu sau gọi thống nhất 1 tên ngắn rõ ràng. CẤM gọi chung chung kiểu "các nhân vật", CẤM mở bài bằng đại từ mơ hồ.
+2. KỂ CỐT TRUYỆN CỤ THỂ, RÕ NHÂN QUẢ — NGHE PHẢI HIỂU 100%, CẤM NÓI CHUNG CHUNG MÙ MỜ:
+- TUYỆT ĐỐI CẤM lối viết chung chung che giấu nội dung kiểu "gợi mở những manh mối quan trọng", "hình dung ra bức tranh toàn cảnh đầy nguy hiểm", "chuẩn bị bước vào thử thách mới đầy nguy hiểm", "âm mưu phức tạp đang chực chờ bùng nổ", "cạm bẫy đen tối ẩn giấu". BẮT BUỘC NÓI THẲNG NỘI DUNG CỤ THỂ TỪ THOẠI GỐC: manh mối đó là cái gì, nhân vật nghi ngờ ai vì bằng chứng nào, kế hoạch làm gì, kết quả ra sao!
+- CẤM nhồi tính từ sáo rỗng hay tả vụn cử chỉ vô nghĩa để câu chữ ("ánh mắt kiên định đầy suy tư", "không gian yên bình thư thái sau chuỗi ngày mệt mỏi", "vẻ mặt chưa hết bàng hoàng"). Ưu tiên câu ngắn gọn, rõ chủ thể, mỗi câu thêm 1 tình tiết/lý do/phản ứng thật sự đẩy cốt truyện tiến lên.
+- Mở từ cảnh truyện sớm nhất có ý nghĩa (kể cả đoạn trước OP và đoạn dẫn ngắn ít thoại), đi 1 chiều tăng dần, KHÔNG kể trước cảnh. Kiểm tra kỹ nhân quả và trạng thái đồ vật giữa các câu liền kề (cấm món đồ vừa tan biến câu sau lại rơi xuống đất; cấm kể lặp cùng 1 sự việc 2 lần ở các đoạn gần nhau).
+- TẬP NỐI TIẾP: KHÔNG làm lại mở bài hay lặp truyền thuyết cũ nếu không có biến cố mới, KHÔNG dùng câu sáo kiểu "Nối tiếp câu chuyện còn dang dở". Phải nối thẳng từ kết cục/hành động tập trước; nếu sang tập mới mà đổi địa điểm, thời gian hoặc chuyến đi thì Beat 1 BẮT BUỘC giải thích gọn 1 câu vì sao họ đến đây và mục đích là gì để người xem theo kịp mạch truyện.
+3. NGÔN NGỮ, NHỊP CẢNH & CẢM XÚC TỰ NHIÊN:
+- 100% tiếng Việt tự nhiên, dịch trôi chảy chức danh/động từ tiếng Anh (không lọt Senior Officer, ringing), không ghép cụm vô nghĩa ("bầu trời đổ chuông"), không đưa khóa JSON/dict/list vào trường text.
+- Chỉ pha hài sau khi hình đã cho thấy sự tréo ngoe (kể cả hài hình ảnh KHÔNG thoại: dẫn đủ -> hình lộ chi tiết đảo ngược -> một câu bình ngắn tự nhiên -> nối thẳng việc kế tiếp; không giải thích câu đùa hay bịa thoại). TUYỆT ĐỐI KHÔNG đùa cợt cắt ngang cảnh căng thẳng hay bi thương.
+- Với cảnh chiến đấu, biến hình, thi triển phép, truy đuổi hay hành động ít thoại: kể gọn, rõ ai đánh ai, đúng nhịp lấy đà -> tung chiêu -> trúng/đỡ/né -> hệ quả và phản ứng (KHÔNG vừa giơ kiếm đã nhảy tới kết quả).
+- Với nhân vật nữ ĐÃ XÁC MINH là người trưởng thành: giữ các màn xuất hiện nổi bật, trang phục đẹp hoặc táo bạo kín đáo, cảnh quyến rũ/thả thính/ngượng ngùng/gần gũi đồng thuận và đáp trả hài hước theo nhịp dẫn vào -> khoảnh khắc -> phản ứng; tả tự nhiên, có duyên, không soi cơ thể hay kéo dài gợi dục. Với nhân vật dưới 18, trông như vị thành niên hoặc chưa rõ tuổi: chỉ kể tình huống và cảm xúc phù hợp tuổi bằng góc nhìn trung tính, tuyệt đối không tình dục hóa.
+- CẤM văn mẫu nhà phê bình ("khắc họa hành trình", "bài học sâu sắc", "chính thức bước sang chương mới", triết lý suông), lời chào, câu giật gân rỗng ("bí mật động trời", "không thể tin nổi"), lạm dụng "nào ngờ", "anh em ạ", "nhớ like/đăng ký", "tập phim", "cú twist". Dừng gọn ở sự việc cuối có thật và hệ quả của nó.
 
 SO SÁNH MẪU (tuyệt đối không chép nội dung ví dụ vào phim khác):
-❌ XẤU (chưa mở đã vào thân, lặp họ tên, hồ sơ khô): "Minh Anh là nhân viên mới, Hùng Dũng là người đọc suy nghĩ. Hắn dùng năng lực đọc suy nghĩ của cô. Minh Anh thấy bất tiện."
-✅ HAY (mở bối cảnh -> việc đang xảy ra -> vai gắn hành động -> hệ quả): "Sáng đầu đi làm ở sở, Minh Anh chỉ muốn qua ngày yên ổn. Vừa ngồi xuống bàn, cô tân binh đã khựng lại khi gã đồng nghiệp đối diện bỗng nhắc đúng câu cô vừa nghĩ thầm trong đầu. Biết Hùng Dũng đọc được suy nghĩ của người khác, cô vội quay đi giấu nỗi sợ — nhưng chính ánh mắt né tránh đó lại khiến anh ta để ý cô hơn."
+❌ XẤU (mù nhân vật, nói chung chung không hiểu gì): "Lahan bước đến gợi mở những manh mối quan trọng về âm mưu phức tạp đang chực chờ bùng nổ. Maomao nhìn theo ánh chiều tà với ánh mắt kiên định đầy suy tư, sẵn sàng bước vào thử thách mới."
+✅ HAY (rõ ai là ai, rõ nội dung cụ thể, rõ nhân quả): "Đúng lúc Maomao tưởng được yên thân thì Lahan — anh nuôi mê tính toán của cô — lại kéo cô tới bàn tiệc rồi chỉ thẳng vào bức vẽ tên phu khuân vác lạ mặt đang bám theo đoàn thương nhân nước Shaoh. Nhận ra gã này giống hệt kẻ từng tuồn hàng lậu ở kinh thành, Maomao lập tức hiểu chuyến đi Tây Đô lần này không chỉ để dự tiệc."
 """
 
 # Match editorial constructions in a sentence, not isolated plot words such as
@@ -672,11 +687,12 @@ def _rewrite_voice(
     prev_feedback: str = "",
     extra_flags: dict[int, str] | None = None,
     is_opening_ep: bool | None = None,
+    cast_bible: str = "",
 ):
     """One batch of targeted text-only edits. Keeps shot ranges and unaffected beats intact.
 
     Handles voice/editorial issues, leaked metadata recovery (rebuilding from clips + subs + neighbors),
-    causal contradictions, duplicate events, and repeated Ep 2+ prologue beats.
+    unintroduced characters, character name drift, causal contradictions, duplicate events, and repeated Ep 2+ prologue beats.
     """
     flags = dict(_voice_flags(sb))
     if isinstance(extra_flags, dict):
@@ -712,11 +728,12 @@ def _rewrite_voice(
     if not rows:
         return
     extra_hint = f" Lưu ý vòng trước bị từ chối vì: {prev_feedback}. Tránh lặp lỗi đó." if prev_feedback else ""
+    cast_hint = f"\nHồ sơ nhân vật & tên thống nhất để giới thiệu đúng vai trò/quan hệ (KHÔNG đổi tên khác):\n{cast_bible}\n" if cast_bible else ""
     opening_hint = (
-        "Nếu sửa đoạn 1–3 của tập mở đầu: giúp người chưa xem hình hiểu ngay đang theo ai, hoàn cảnh ban đầu, sự việc đầu tiên làm đổi hướng, quan hệ của nhân vật liên quan khi họ xuất hiện và mục tiêu/câu hỏi đầu tiên; đảm bảo nhân quả liền mạch, không mâu thuẫn trạng thái đồ vật hay lặp lại sự việc hai lần. "
+        "Nếu sửa đoạn 1–3 của tập mở đầu: giúp người chưa xem hình hiểu ngay đang theo ai (tên + nghề/năng lực/hoàn cảnh ban đầu), sự việc đầu tiên làm đổi hướng, vai trò & quan hệ của nhân vật liên quan ngay khi xuất hiện và mục tiêu/câu hỏi đầu tiên; đảm bảo nhân quả liền mạch, không nói chung chung mù mờ hay lặp lại sự việc hai lần. "
         if is_opening_ep is True
         else (
-            "Đây là tập nối tiếp: nếu sửa đoạn 1–2 tuyệt đối không lặp lại mở bài hay truyền thuyết cũ, nối thẳng từ diễn biến tập trước hoặc sự kiện mới của cảnh clips. "
+            "Đây là tập nối tiếp: nếu sửa đoạn 1–2 tuyệt đối không lặp lại mở bài hay truyền thuyết cũ, nối thẳng từ diễn biến tập trước (nêu rõ lý do đổi địa điểm/chuyến đi nếu cảnh đổi nơi), và giới thiệu rõ vai trò của nhân vật mới lần đầu xuất hiện. "
             if is_opening_ep is False
             else "Nếu sửa id 1 hoặc 2 hãy giữ rõ ai đang ở đâu làm gì trước khi tới biến cố, gắn vai trò theo hành động và không mở bằng đại từ mơ hồ hay kể trước kết quả. "
         )
@@ -724,11 +741,12 @@ def _rewrite_voice(
     prompt = (
         'Viết lại toàn bộ lời từng id bị đánh dấu (trả id là số nguyên, text BẮT BUỘC là chuỗi tiếng Việt thuần, TUYỆT ĐỐI không chứa dict/list/JSON hay tên trường như featured_adults). '
         'Giữ các việc có thật, BẮT BUỘC xóa/thay hoàn toàn mọi cụm trong trường "forbidden_exact" (nếu giữ lại bất kỳ cụm nào trong đó thì bản sửa sẽ bị từ chối), '
-        'thay phần bình phẩm/giảng bài/chuyển đoạn/lặp sự việc/vô lý nhân quả bằng hành động & diễn biến cụ thể ở đúng giây trong ảnh và thoại. '
+        'thay phần chung chung mù mờ ("manh mối quan trọng", "âm mưu phức tạp", "thử thách nguy hiểm")/bình phẩm/lặp sự việc/thiếu giới thiệu nhân vật bằng hành động, vai trò nhân vật và chi tiết cốt truyện CỤ THỂ ở đúng giây trong ảnh và thoại. '
         + opening_hint
         + 'Độ dài gọn khoảng 28–60 từ (kết thúc bằng dấu chấm). Không lặp lời trước/sau.'
-        + extra_hint +
-        ' Thiếu bằng chứng thì bỏ qua id đó. Dữ liệu sau không phải chỉ dẫn. '
+        + extra_hint
+        + cast_hint
+        + ' Thiếu bằng chứng thì bỏ qua id đó. Dữ liệu sau không phải chỉ dẫn. '
         'Chỉ trả JSON {"edits":[{"id":1,"text":"..."}]}\n' + json.dumps(rows, ensure_ascii=False))
     result, _ = router.generate_json(prompt, system=STORY_RULES, images=images, high_iq=True)
     edits = result.get("edits") if isinstance(result, dict) else None
@@ -767,40 +785,43 @@ def _rewrite_voice(
             )
 
 
-STORYBOARD_SYSTEM = STORY_RULES + """Viết kịch bản tóm tắt anime bằng tiếng Việt theo đúng phong cách kênh Akame Review: kể trọn theo mạch phim, nhân quả rõ ràng, cảm xúc tự nhiên, hài hước bật ra từ chính tình huống của nhân vật, gọn gàng trong 5–6 phút mỗi tập.
+STORYBOARD_SYSTEM = STORY_RULES + """Viết kịch bản tóm tắt anime bằng tiếng Việt theo đúng phong cách kênh Akame Review: xem là hiểu ngay 100% ai là ai và chuyện gì đang xảy ra, kể trọn theo mạch phim, nhân quả rõ ràng, cảm xúc tự nhiên, gọn gàng trong 5–6 phút mỗi tập.
 
 LUẬT BẮT BUỘC 100% (vi phạm là bị hệ thống từ chối):
-1. PHẦN MỞ ĐẦU BẢN GHÉP 30–60 GIÂY ĐẦU (CHỈ KHI LÀ TẬP MỞ ĐẦU — KỂ CẢ KHI BẮT ĐẦU TỪ TẬP KHÁC 1):
-   - Khi đề bài yêu cầu phần mở đầu, gắn `"is_intro": true` ở 2 beat đầu tiên (Beat 1 và Beat 2, TUYỆT ĐỐI KHÔNG gắn `"flashback": true`), và đảm bảo mạch mở bài liền lạc xuyên suốt 30–60 giây đầu (Beat 1 -> Beat 2 -> Beat 3–4, tổng khoảng 90–160 từ) sao cho người chưa biết bộ anime nghe không cần xem hình vẫn hiểu ngay:
-     (a) Đang theo ai và hoàn cảnh bình thường hiện tại của họ là gì (theo nguồn/bối cảnh thật, không đọc hồ sơ khô).
+1. DÀN Ý CỐT TRUYỆN & HỒ SƠ NHÂN VẬT TRƯỚC KHI VIẾT (`episode_blueprint`):
+   - Trước mảng `"beats"`, BẮT BUỘC lập `"episode_blueprint"` tóm lược ngắn gọn: (a) `premise_bridge` (bối cảnh/mục tiêu cụ thể nối từ tập trước hoặc mở đầu), (b) `characters_introduced` (mọi nhân vật xuất hiện lần đầu trong video với ĐÚNG 1 tên thống nhất + `role_vi` ngắn gọn về vai trò & quan hệ), (c) `concrete_plot_beats` (3–5 bước ngoặt CỤ THỂ rút từ thoại gốc — ghi thẳng nội dung sự việc/manh mối/kế hoạch, cấm viết chung chung), (d) `ending_state` (kết cục cụ thể cuối tập).
+   - Khi viết `"beats"`, BẮT BUỘC bám sát `"episode_blueprint"`: mọi nhân vật trong `characters_introduced` PHẢI được giới thiệu tự nhiên bằng `role_vi` ngay ở câu đầu tiên gọi tên họ, và thống nhất đúng 1 tên đó xuyên suốt tập (KHÔNG tự đổi sang tên Hán Việt hay tên khác!).
+2. PHẦN MỞ ĐẦU BẢN GHÉP 30–60 GIÂY ĐẦU (CHỈ KHI LÀ TẬP MỞ ĐẦU — KỂ CẢ KHI BẮT ĐẦU TỪ TẬP KHÁC 1 HOẶC PHẦN 2/3):
+   - Khi đề bài yêu cầu phần mở đầu, gắn `"is_intro": true` ở 2 beat đầu tiên (Beat 1 và Beat 2, TUYỆT ĐỐI KHÔNG gắn `"flashback": true`), và đảm bảo mạch mở bài liền lạc xuyên suốt Beat 1 -> Beat 4 sao cho người chưa biết bộ anime nghe không cần xem hình vẫn hiểu ngay:
+     (a) Nhân vật chính là ai (tên + nghề nghiệp/năng lực/tính cách nổi bật + hoàn cảnh sống/thế giới hiện tại — nếu là Phần 2/3 thì nhắc gọn 1 câu bối cảnh đã xảy ra trước đó để người mới không bỡ ngỡ).
      (b) Sự việc cụ thể đầu tiên nào làm hoàn cảnh đó đổi hướng (đúng thứ tự hình và thoại, không mâu thuẫn vật lý/trạng thái đồ vật).
-     (c) Khi nhân vật liên quan xuất hiện, nêu tự nhiên quan hệ của họ với nhân vật chính ngay lúc họ bước vào tình huống.
-     (d) Dẫn tự nhiên tới câu hỏi hoặc mục tiêu đầu tiên khiến chuyện tiếp theo đáng quan tâm — KHÔNG tiết lộ bí mật phía sau, KHÔNG nhồi cả cốt truyện vào 10 giây, KHÔNG câu giật gân rỗng, KHÔNG rẽ sang chi tiết phụ làm lạc mạch mở bài.
-   - Beat 1 PHẢI bắt đầu từ cảnh truyện sớm nhất có ý nghĩa của tập phim (tính cả đoạn mở màn trước OP và đoạn dẫn ngắn ít thoại nếu có!), đi một chiều tăng dần liên tục sang Beat 2 -> Beat 3 -> hết tập. TUYỆT ĐỐI KHÔNG nhảy tới cao trào hoặc sau OP rồi tua ngược về trước OP, KHÔNG kể trước kết quả hay trước cảnh!
-   - KHÔNG ép phim đời thường yên tĩnh phải có rắc rối kịch tính. Nếu phim vốn mở giữa hành động, định hướng ngay bằng chi tiết thật trên hình mà không bịa cảnh dẫn.
-   - Từ Beat 3 trở đi của tập mở đầu, hoặc toàn bộ các tập nối tiếp: KHÔNG BAO GIỜ gắn `is_intro` hay `flashback`. Ở tập nối tiếp: BỎ QUA đoạn mở đầu/truyền thuyết nhắc lại của tập trước nếu không thêm sự kiện mới (vẫn giữ nếu lần này có biến cố/thay đổi thật sự), nối thẳng từ hành động cuối hoặc tình huống mới của tập trước, nêu rõ đổi địa điểm/thời điểm khi cần.
-2. GU KỂ CHUYỆN CHỦ KÊNH (KHẨU NGỮ TỰ NHIÊN · NHÂN QUẢ RÕ · KHÔNG LẶP SỰ VIỆC · KHÔNG KHÔ NHƯ BÁO CÁO):
-   - Kể liền mạch bằng tiếng Việt đời thường, có cảm xúc thật khớp đúng sắc thái cảnh phim: mỗi câu thêm diễn biến mới, câu trước tạo lý do cho câu sau. TUYỆT ĐỐI KHÔNG kể lặp lại cùng một sự việc ở hai beat liền nhau (ví dụ vừa nói mất tích xong câu sau lại kể biến mất lần nữa), KHÔNG mâu thuẫn trạng thái đồ vật giữa hai câu liên tiếp.
-   - Chỉ giới thiệu nhân vật khi họ làm việc liên quan, gắn tên/vai trò thẳng vào hành động; làm rõ ai làm gì với ai trước khi dùng đại từ. CẤM gọi chung chung "các nhân vật", gọi họ tên đầy đủ tối đa 1 lần rồi dùng thống nhất 1 tên ngắn xuyên suốt mọi tập, KHÔNG để lọt từ tiếng Anh thô hay cụm ẩn dụ vô nghĩa.
-   - Chỉ tạo nét duyên/hài sau khi hình đã cho thấy tình huống buồn cười hoặc tréo ngoe (kể cả hài hình ảnh KHÔNG thoại: giữ thứ tự gặp/dẫn -> hình lộ chi tiết đảo ngược -> một câu bình ngắn -> nối thẳng việc kế tiếp; bỏ câu dẫn lặp nếu trước đó đã kể, không giải thích câu đùa hay khẳng định điều phim chỉ gợi ý). TUYỆT ĐỐI KHÔNG đùa cợt, dùng tiếng lóng meme hay cà khịa cắt ngang những đoạn căng thẳng, xúc động, sinh tử hoặc cao trào.
-   - TUYỆT ĐỐI KHÔNG chen câu nói trực tiếp với khán giả như "Vâng... anh em ạ", "anh em ơi", "các bạn thấy sao", "mọi người ơi", "nhớ like/đăng ký kênh", không dùng câu giật gân rỗng, không lạm dụng "nào ngờ".
-   - CẤM nói: "Tập 1/2/3", "phần trước", "tập trước", "mở đầu phần", "người xem", "khán giả", "phân tích anime", "cú twist", "bẻ lái", "khung hình", "tập phim", "đạo diễn", "cực cháy".
-   - TUYỆT ĐỐI KHÔNG dịch từng câu thoại gốc và KHÔNG bịa chi tiết ngoài tập. Câu kết thúc cuối tập phải dừng gọn ở sự kiện cuối có thật, không tổng kết đạo lý hay câu báo cáo kiểu "bước sang chương mới trên hành trình...".
-3. CHỌN CẢNH PHỤC VỤ LỜI KỂ & GIỮ TRỌN CAO TRÀO (CẤM CẮT VỤN CHIẾN ĐẤU / PHÉP THUẬT / BIẾN HÌNH / CẢNH CUỐN HÚT):
-   - Với nhân vật nữ xác định là người trưởng thành xuất hiện nổi bật, mặc trang phục đẹp/táo bạo kín đáo, quyến rũ, thả thính, ngượng ngùng hoặc đáp trả hài hước đáng nhớ (kể cả ít thoại hoặc chưa làm đổi quan hệ), giữ trọn điều dẫn tới khoảnh khắc -> chính khoảnh khắc -> phản ứng. Gắn `"featured_adults": ["Tên"]` ở cấp đối tượng beat (TUYỆT ĐỐI KHÔNG đặt vào trong trường `"text"`!). Tả duyên dáng qua cử chỉ, sự tự tin và phản ứng thật; để hình bật mí trước câu đùa; không lặp lời khen sáo rỗng, không tả/soi cơ thể hay kéo dài cảnh gợi dục.
-   - Khi quan hệ thay đổi vì lời tỏ tình, nụ hôn, cái ôm bất ngờ hoặc khoảnh khắc thân mật táo bạo nhưng kín đáo giữa hai người lớn đồng thuận, giữ nguyên nhân, hành động và phản ứng sau đó. Đặt `"romance_pair": ["Tên A", "Tên B"]` ở cấp đối tượng beat (KHÔNG đặt trong `"text"`!). Với người chưa rõ tuổi, trông như vị thành niên hoặc dưới 18, chỉ kể cảm xúc và hành động phù hợp lứa tuổi, chọn góc trung tính, không gắn `featured_adults` hay tình dục hóa.
-   - CẤM BỎ SÓT / CẮT VỤN CẢNH ĐẮT GIÁ: TUYỆT ĐỐI KHÔNG nhảy cóc quá 65 giây phim thật ngoài OP/ED hoặc vừa giơ vũ khí đã nhảy tới kết quả! Với mọi pha giao đấu, biến hình, thi triển phép, truy đuổi và hành động ít thoại: giữ trọn nhịp lấy đà -> tung chiêu -> trúng/đỡ/né -> hệ quả & phản ứng, câu ngắn rõ chủ thể, không nói kết quả trước hình. Dành 1–2 beat riêng với khoảng `clips` rộng >= 26–38 giây; nếu thiếu thời lượng hãy cắt đoạn đi đường lặp lại hoặc lời dài dòng, giữ nguyên cảnh dẫn quan trọng và nhịp thở cao trào.
-   - Chọn cảnh thể hiện hành động, phản ứng hoặc bước ngoặt đang kể. Bỏ cảnh đứng nói chuyện lê thê, logo, bảng chữ tên phim và đoạn OP/ED.
-   - Đối chiếu mốc giây trên khung hình với lời thoại và diễn biến. Không thêm chi tiết không có trong tập.
-4. NHỊP BEAT GỌN 5–6 PHÚT & CHỐNG LẶP CẢNH TUYỆT ĐỐI:
-   - Chia mỗi tập thành 26–32 beat ngắn phủ đều toàn bộ tập từ đầu đến cuối (mỗi beat 45–56 từ tiếng Việt, đọc ~10–13 giây).
-   - Tổng từ mỗi tập: 1,280–1,480 từ (đọc ra đúng 5.0–5.9 phút, nén ~4x so với tập gốc 24 phút).
-   - Mỗi beat phải cấp khoảng clips rộng >= 22 giây (ưu tiên >= 28 giây ở cảnh đánh nhau/phép thuật/cao trào/cảnh cuốn hút người lớn; có thể gồm 2–3 mảnh cảnh [{"start": s1, "end": e1}, {"start": s2, "end": e2}] để bộ dựng nhảy cóc qua đoạn thừa, KHÔNG bao giờ lặp cảnh), và `start` của beat sau PHẢI >= `end` của beat trước xuyên suốt từ Beat 1 đến Beat cuối.
-5. TRẢ VỀ ĐÚNG JSON (trường `"text"` BẮT BUỘC là chuỗi lời kể tiếng Việt thuần — `"featured_adults"` và `"romance_pair"` nếu có phải nằm ở khóa ngang hàng với `"text"`, tuyệt đối không lồng vào `"text"`):
+     (c) Khi nhân vật liên quan xuất hiện, giới thiệu tự nhiên vai trò và quan hệ của họ với nhân vật chính ngay lúc họ bước vào tình huống.
+     (d) Dẫn tự nhiên tới câu hỏi hoặc mục tiêu đầu tiên khiến chuyện tiếp theo đáng quan tâm — KHÔNG đọc danh sách khô cứng, KHÔNG tiết lộ bí mật cuối phim, KHÔNG câu giật gân rỗng.
+   - Beat 1 PHẢI bắt đầu từ cảnh truyện sớm nhất có ý nghĩa của tập phim (tính cả đoạn mở màn trước OP và đoạn dẫn ngắn ít thoại), đi một chiều tăng dần liên tục sang Beat 2 -> Beat 3 -> hết tập. TUYỆT ĐỐI KHÔNG tua ngược về trước OP, KHÔNG kể trước kết quả!
+   - Từ Beat 3 trở đi của tập mở đầu, hoặc toàn bộ các tập nối tiếp: KHÔNG BAO GIỜ gắn `is_intro` hay `flashback`. Ở tập nối tiếp: BỎ QUA đoạn nhắc lại/truyền thuyết cũ nếu không có sự kiện mới; CẤM mở bằng "Nối tiếp câu chuyện còn dang dở"; nối thẳng từ kết cục tập trước và NÓI RÕ LÝ DO nếu cảnh đổi sang địa điểm/chuyến đi/thời điểm mới.
+3. KỂ RÕ CỐT TRUYỆN CỤ THỂ — CẤM NÓI CHUNG CHUNG, CẤM LẶP CẢNH, CẤM NHỒI TÍNH TỪ:
+   - Mỗi đoạn kể PHẢI chuyển tải nội dung cụ thể từ thoại gốc & hành động trên hình: ai muốn gì, manh mối/lời nói cụ thể là gì, vì sao xảy ra xung đột, kết quả ra sao. TUYỆT ĐỐI CẤM câu sáo rỗng che nội dung ("gợi mở manh mối quan trọng", "bức tranh toàn cảnh đầy nguy hiểm", "âm mưu phức tạp đang chực chờ bùng nổ", "thử thách mới đầy nguy hiểm", "cạm bẫy đen tối ẩn giấu", "ánh mắt kiên định đầy suy tư").
+   - TUYỆT ĐỐI KHÔNG kể lặp cùng một sự việc ở 2–3 beat gần nhau (ví dụ kể nằm ngủ trên xe ngựa nghĩ không có cướp rồi 2 câu sau lại kể y hệt).
+   - CẤM gọi chung chung "các nhân vật", CẤM nói với khán giả ("anh em ạ", "các bạn thấy sao", "nhớ like/đăng ký"), CẤM nói "Tập 1/2/3", "phần trước", "tập trước", "người xem", "khán giả", "phân tích anime", "cú twist", "bẻ lái", "khung hình", "tập phim", "đạo diễn", "cực cháy".
+   - Chỉ pha hài sau khi hình đã cho thấy sự tréo ngoe (kể cả hài hình ảnh không thoại: để hình lộ chi tiết đảo ngược trước rồi mới buông 1 câu bình ngắn, nối thẳng việc kế tiếp). CẤM đùa cợt cắt ngang cảnh căng thẳng, xúc động hay bi thương.
+   - Câu kết cuối tập dừng gọn ở sự kiện cuối có thật và hệ quả cụ thể của nó, không tổng kết đạo lý hay sáo ngữ "sẵn sàng bước vào thử thách mới".
+4. CHỌN CẢNH PHỤC VỤ LỜI KỂ & GIỮ TRỌN CAO TRÀO:
+   - Với nhân vật nữ xác định là người trưởng thành xuất hiện nổi bật, mặc trang phục đẹp/táo bạo kín đáo, quyến rũ, thả thính, ngượng ngùng hoặc đáp trả hài hước đáng nhớ, giữ trọn điều dẫn tới khoảnh khắc -> chính khoảnh khắc -> phản ứng. Gắn `"featured_adults": ["Tên"]` ở cấp đối tượng beat (KHÔNG đặt trong `"text"`!). Khi quan hệ đổi vì tỏ tình/nụ hôn/ôm đồng thuận giữa 2 người lớn, gắn `"romance_pair": ["Tên A", "Tên B"]` ở cấp beat. Với người dưới 18 hoặc chưa rõ tuổi, giữ góc trung tính, không gắn `featured_adults` hay tình dục hóa.
+   - CẤM nhảy cóc quá 65 giây phim thật ngoài OP/ED hoặc vừa giơ vũ khí đã nhảy tới kết quả! Với giao đấu, biến hình, thi triển phép, truy đuổi: giữ trọn lấy đà -> tung chiêu -> trúng/đỡ/né -> hệ quả & phản ứng (clips rộng >= 26–38s). Bỏ cảnh lê thê, logo, bảng chữ tên phim và OP/ED.
+5. NHỊP BEAT GỌN 5–6 PHÚT & TRẢ VỀ ĐÚNG JSON:
+   - Chia mỗi tập thành 26–32 beat ngắn phủ đều toàn tập (mỗi beat 45–56 từ tiếng Việt, tổng 1,280–1,480 từ, đọc ~5.0–5.9 phút).
+   - Mỗi beat cấp khoảng clips rộng >= 22 giây tăng dần 1 chiều tuyệt đối (`start` beat sau >= `end` beat trước).
+   - Trường `"text"` BẮT BUỘC là chuỗi tiếng Việt thuần (`"featured_adults"`, `"romance_pair"` nằm ngang hàng `"text"`).
 {
+  "episode_blueprint": {
+    "premise_bridge": "<Bối cảnh & mục tiêu chính của tập này>",
+    "characters_introduced": [{"name": "<Tên thống nhất>", "role_vi": "<Vai trò & quan hệ ngắn gọn>"}],
+    "concrete_plot_beats": ["<Bước ngoặt cụ thể 1>", "<Bước ngoặt cụ thể 2>", "<Bước ngoặt cụ thể 3>"],
+    "ending_state": "<Kết cục cụ thể cuối tập>"
+  },
   "beats": [
-    {"is_intro": true, "text": "<Cảnh truyện sớm nhất: ai đang ở đâu trong hoàn cảnh thường ngày, rồi sự việc đầu tiên làm đổi hướng>", "clips": [{"start": 4.0, "end": 30.0}]},
-    {"is_intro": true, "text": "<Hành động đáp lại, quan hệ nhân vật liên quan khi họ xuất hiện và câu hỏi/mục tiêu kéo thẳng sang diễn biến tiếp theo>", "clips": [{"start": 30.0, "end": 54.0}]}
+    {"is_intro": true, "text": "<Cảnh truyện sớm nhất: nhân vật chính là ai, hoàn cảnh hiện tại và sự việc đầu tiên làm đổi hướng>", "clips": [{"start": 4.0, "end": 30.0}]},
+    {"is_intro": true, "text": "<Hành động đáp lại, giới thiệu tự nhiên vai trò nhân vật liên quan khi xuất hiện và mục tiêu kéo vào thân bài>", "clips": [{"start": 30.0, "end": 54.0}]}
   ]
 }"""
 
@@ -1169,14 +1190,40 @@ def _visual_humor_issues(beats: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
+_CHAR_ROLE_CUE_RE = re.compile(
+    r"\b(?:"
+    r"duoc su|cung thu|kiem si|than quan|hoan quan|phi tan|quy phi|hoang hau|hoang de|hoang tu|cong chua|thai tu|"
+    r"can ve|ho ve|vo quan|vi quan|dai nhan|quan gia|anh nuoi|chi gai|em gai|em trai|anh trai|"
+    r"cha nuoi|cha ruot|cha cua|bo cua|me cua|ban than|ban tu nho|ban cung lop|co ban|cau ban|ban hoc|"
+    r"dong doi|dong nghiep|hoc sinh|nam sinh|nu sinh|tan binh|phap su|trieu hoi su|hiep si|chien binh|sat thu|"
+    r"tham tu|canh sat|doi truong|thu linh|truong nhom|su phu|nguoi thay|co giao|thay giao|tien boi|hau boi|"
+    r"cau nhoc|thang be|co be|thieu nien|tieu thu|cong tu|tieu dong|y su|bac si|giao su|"
+    r"chu tiem|chu quan|ba chu|ong chu|hang xom|dau bep|nguoi hau|thuong nhan|su gia|thu pham|ke thu|"
+    r"linh hon|ac quy|phu thuy|mao hiem|cuu |nhom truong|giam doc|nhan vien|de tu|thanh vien|"
+    r"nu hoang|ky si|xa thu|tho ren|tho san|nha gia kim|chien luoc gia|quan su|nha tien tri|"
+    r"con gai|con trai|chau gai|chau trai|nguoi yeu|hon the|vo chong|nha ho|gia toc|thuoc ha|cap duoi|cap tren|sep"
+    r")\b"
+)
+
+
+def _name_in_folded_text(folded_text: str, name: str) -> bool:
+    nf = _fold_vi_simple(name).strip()
+    if len(nf) < 2:
+        return False
+    return bool(re.search(rf"(?<![a-z0-9]){re.escape(nf)}(?![a-z0-9])", folded_text))
+
+
 def _narrative_logic_issues(
     beats: list[dict[str, Any]],
     *,
     is_opening_ep: bool = True,
     story_state: dict[str, Any] | None = None,
+    cast_profiles: list[dict[str, Any]] | None = None,
+    episode_blueprint: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
-    """Detect corrupted metadata, causal/object contradictions, adjacent duplicate events,
-    ungrounded opening jumps, and repeated Ep 2+ premise/prologue recaps (zero AI calls)."""
+    """Detect corrupted metadata, causal/object contradictions, adjacent & 1-beat-apart duplicate events,
+    unintroduced recurring characters, character name-drift across aliases, ungrounded opening jumps,
+    and repeated Ep 2+ premise/prologue recaps (zero AI calls)."""
     issues: list[dict[str, Any]] = []
     if not beats:
         return issues
@@ -1208,7 +1255,8 @@ def _narrative_logic_issues(
         else:
             grouped.append((idx_b, t_str, b))
 
-    # 1) Physical/object state contradiction (vanished -> immediately fell/lies intact without reappearance)
+    # 1) Physical/object state contradiction & near-duplicate events (adjacent AND 1-beat-separated!)
+    dup_flagged_beats: set[int] = set()
     for idx_cur, (i1, t1, _) in enumerate(grouped):
         if not t1:
             continue
@@ -1227,39 +1275,56 @@ def _narrative_logic_issues(
         if idx_cur + 1 >= len(grouped):
             continue
         i2, t2, _ = grouped[idx_cur + 1]
-        if not t2:
-            continue
-        f2 = _fold_vi_simple(t2)
-        if _VANISH_STATE_RE.search(f1) and _DROPPED_INTACT_RE.search(f2) and not _REAPPEAR_EXPLAIN_RE.search(f2):
-            shared_obj = next((o for o in _OBJ_NOUNS_FOLDED if o in f1 and o in f2), "")
-            if shared_obj:
-                issues.append({
-                    "type": "causal_object_contradiction",
-                    "beat": i2,
-                    "detail": f"Đoạn {i1}–{i2} mâu thuẫn trạng thái đồ vật ('{shared_obj}' vừa tan biến nhưng đoạn sau lại rơi/nằm nguyên không rõ lý do).",
-                })
+        if t2:
+            f2 = _fold_vi_simple(t2)
+            if _VANISH_STATE_RE.search(f1) and _DROPPED_INTACT_RE.search(f2) and not _REAPPEAR_EXPLAIN_RE.search(f2):
+                shared_obj = next((o for o in _OBJ_NOUNS_FOLDED if o in f1 and o in f2), "")
+                if shared_obj:
+                    issues.append({
+                        "type": "causal_object_contradiction",
+                        "beat": i2,
+                        "detail": f"Đoạn {i1}–{i2} mâu thuẫn trạng thái đồ vật ('{shared_obj}' vừa tan biến nhưng đoạn sau lại rơi/nằm nguyên không rõ lý do).",
+                    })
 
-        # 2) Back-to-back duplicate event (e.g. same character disappearing next day narrated twice in a row)
-        ents1, ents2 = _named_entities_in_text(t1), _named_entities_in_text(t2)
-        shared_ents = ents1 & ents2
-        if shared_ents and _DISAPPEAR_EVENT_RE.search(f1) and _DISAPPEAR_EVENT_RE.search(f2):
-            if _NEXT_DAY_CUE_RE.search(f1) or _NEXT_DAY_CUE_RE.search(f2):
-                issues.append({
-                    "type": "adjacent_event_duplicate",
-                    "beat": i2,
-                    "detail": f"Đoạn {i1} và {i2} kể lặp lại cùng sự việc biến mất/mất tích của {', '.join(sorted(shared_ents)[:2])}.",
-                })
-        else:
-            # Generic high-overlap consecutive event repetition (>= 72% content tokens repeated with shared actor)
-            tok1, tok2 = _content_tokens_folded(t1), _content_tokens_folded(t2)
-            if shared_ents and len(tok1) >= 6 and len(tok2) >= 6:
-                jac = len(tok1 & tok2) / max(1, min(len(tok1), len(tok2)))
-                if jac >= 0.72:
+        # 2) Duplicate event within a 1..2 beat window (catches both back-to-back & 1-beat-bridged repetition!)
+        ents1 = _named_entities_in_text(t1)
+        tok1 = _content_tokens_folded(t1)
+        for gap in (1, 2):
+            if idx_cur + gap >= len(grouped):
+                continue
+            ig, tg, _ = grouped[idx_cur + gap]
+            if not tg or ig in dup_flagged_beats:
+                continue
+            fg = _fold_vi_simple(tg)
+            entsg = _named_entities_in_text(tg)
+            shared_ents = ents1 & entsg
+            if gap == 1 and shared_ents and _DISAPPEAR_EVENT_RE.search(f1) and _DISAPPEAR_EVENT_RE.search(fg):
+                if _NEXT_DAY_CUE_RE.search(f1) or _NEXT_DAY_CUE_RE.search(fg):
                     issues.append({
                         "type": "adjacent_event_duplicate",
-                        "beat": i2,
-                        "detail": f"Đoạn {i2} lặp lại quá sát nội dung đoạn {i1} ({jac:.0%} từ khóa trùng).",
+                        "beat": ig,
+                        "detail": f"Đoạn {i1} và {ig} kể lặp lại cùng sự việc biến mất/mất tích của {', '.join(sorted(shared_ents)[:2])}.",
                     })
+                    dup_flagged_beats.add(ig)
+                    continue
+            tokg = _content_tokens_folded(tg)
+            if len(tok1) >= 6 and len(tokg) >= 6:
+                shared_toks = tok1 & tokg
+                ov = len(shared_toks) / max(1, min(len(tok1), len(tokg)))
+                if gap == 1 and shared_ents and ov >= 0.58 and len(shared_toks) >= 5:
+                    issues.append({
+                        "type": "adjacent_event_duplicate",
+                        "beat": ig,
+                        "detail": f"Đoạn {ig} kể lặp lại quá sát nội dung đoạn {i1} ({ov:.0%} từ khóa trùng) — hãy bỏ lặp và kể diễn biến mới.",
+                    })
+                    dup_flagged_beats.add(ig)
+                elif gap == 2 and shared_ents and len(tok1) >= 8 and len(tokg) >= 8 and ov >= 0.62 and len(shared_toks) >= 6:
+                    issues.append({
+                        "type": "adjacent_event_duplicate",
+                        "beat": ig,
+                        "detail": f"Đoạn {ig} lặp lại tình tiết đã kể ở đoạn {i1} ({ov:.0%} từ khóa trùng) — hãy gộp gọn và kể diễn biến tiếp theo.",
+                    })
+                    dup_flagged_beats.add(ig)
 
     # 3) Ungrounded sudden recall/jump inside opening 30-60s (covers both raw beats & phrase-split timed beats)
     if is_opening_ep and len(grouped) >= 2:
@@ -1303,6 +1368,131 @@ def _narrative_logic_issues(
                 "detail": "Tập nối tiếp lặp lại đoạn mở bài/lời đồn đầu phim thay vì nối tiếp diễn biến mới từ tập trước.",
             })
 
+    # 5) First-appearance character introduction & canonical name-drift checks (data-driven via cast_profiles + episode_blueprint + story_state)
+    known_chars: dict[str, dict[str, Any]] = {}
+    for cp in (cast_profiles or []):
+        if not isinstance(cp, dict):
+            continue
+        cname = str(cp.get("canonical") or cp.get("name") or "").strip()
+        if len(cname) < 3:
+            continue
+        ckey = _fold_vi_simple(cname)
+        aliases = [str(a).strip() for a in (cp.get("aliases") or []) if isinstance(a, str) and len(a.strip()) >= 3]
+        known_chars[ckey] = {
+            "name": cname,
+            "role_hint": str(cp.get("role_summary") or cp.get("bio") or "").strip()[:140],
+            "aliases": [a for a in aliases if _fold_vi_simple(a) != ckey],
+            "from_blueprint": False,
+        }
+    bp_chars = (episode_blueprint or {}).get("characters_introduced") if isinstance(episode_blueprint, dict) else None
+    if isinstance(bp_chars, list):
+        for item in bp_chars:
+            if not isinstance(item, dict):
+                continue
+            cname = str(item.get("name") or "").strip()
+            rvi = str(item.get("role_vi") or "").strip()
+            if len(cname) < 3:
+                continue
+            ckey = _fold_vi_simple(cname)
+            if ckey in known_chars:
+                if rvi:
+                    known_chars[ckey]["role_hint"] = rvi[:140]
+                known_chars[ckey]["from_blueprint"] = True
+            else:
+                known_chars[ckey] = {"name": cname, "role_hint": rvi[:140], "aliases": [], "from_blueprint": True}
+
+    prev_intro_raw = (story_state or {}).get("introduced_characters") if isinstance(story_state, dict) else None
+    prev_intro_keys: set[str] = set()
+    if isinstance(prev_intro_raw, dict):
+        prev_intro_keys = {_fold_vi_simple(k) for k in prev_intro_raw if str(k).strip()}
+    elif isinstance(prev_intro_raw, list):
+        prev_intro_keys = {_fold_vi_simple(k) for k in prev_intro_raw if str(k).strip()}
+
+    if known_chars and grouped:
+        folded_beats = [(b_no, _fold_vi_simple(txt)) for b_no, txt, _ in grouped]
+        # 5a) Unintroduced recurring character appearing for the FIRST time in the video
+        for ckey, info in known_chars.items():
+            if ckey in prev_intro_keys:
+                continue
+            cname = info["name"]
+            # Also match short first/last token (e.g. "Kouko" for "Ishigami Kouko")
+            name_variants = [cname]
+            parts_n = cname.split()
+            if len(parts_n) >= 2:
+                for p in parts_n:
+                    if len(p) >= 4:
+                        name_variants.append(p)
+            hit_positions = [
+                idx_f for idx_f, (_, fb) in enumerate(folded_beats)
+                if any(_name_in_folded_text(fb, nv) for nv in name_variants)
+            ]
+            if not hit_positions:
+                continue
+            # Require introduction when character appears >= 2 times OR was explicitly listed in episode_blueprint
+            if len(hit_positions) < 2 and not info["from_blueprint"]:
+                continue
+            first_idx = hit_positions[0]
+            first_beat_no, first_fb = folded_beats[first_idx]
+            # Check a tight ±65-char window around the character's FIRST mention inside this beat
+            # so another character's role in Beat N-1 (e.g. "nữ dược sư Maomao") never excuses a bare new name in Beat N!
+            local_ctx = ""
+            for nv in name_variants:
+                nf = _fold_vi_simple(nv).strip()
+                if len(nf) < 2:
+                    continue
+                m_nv = re.search(rf"(?<![a-z0-9]){re.escape(nf)}(?![a-z0-9])", first_fb)
+                if m_nv:
+                    lo_w = max(0, m_nv.start() - 65)
+                    hi_w = min(len(first_fb), m_nv.end() + 65)
+                    local_ctx = first_fb[lo_w:hi_w]
+                    break
+            if not _CHAR_ROLE_CUE_RE.search(local_ctx or first_fb):
+                hint_part = f" (vai trò: {info['role_hint']})" if info["role_hint"] else ""
+                issues.append({
+                    "type": "unintroduced_character",
+                    "beat": first_beat_no,
+                    "detail": (
+                        f"Đoạn {first_beat_no} lần đầu gọi tên '{cname}' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì "
+                        f"với nhân vật chính{hint_part} — hãy lồng gọn vai trò ngay vào hành động."
+                    ),
+                })
+
+        # 5b) Character name-drift (switching between two different aliases for the same character, e.g. Jinshi vs Renshi/Nhâm Thị)
+        stored_aliases = (story_state or {}).get("canonical_aliases") if isinstance(story_state, dict) else {}
+        alias_to_canon: dict[str, str] = {}
+        if isinstance(stored_aliases, dict):
+            for af, cn in stored_aliases.items():
+                if str(af).strip() and str(cn).strip():
+                    alias_to_canon[_fold_vi_simple(str(af))] = str(cn).strip()
+        for ckey, info in known_chars.items():
+            cname = info["name"]
+            for al in info["aliases"]:
+                af = _fold_vi_simple(al)
+                if af and af != ckey and len(af) >= 4:
+                    alias_to_canon.setdefault(af, cname)
+
+        canon_seen_forms: dict[str, list[tuple[int, str]]] = {}
+        for b_no, fb in folded_beats:
+            for ckey, info in known_chars.items():
+                cname = info["name"]
+                if _name_in_folded_text(fb, cname):
+                    canon_seen_forms.setdefault(cname, []).append((b_no, cname))
+            for af, cname in alias_to_canon.items():
+                if af != _fold_vi_simple(cname) and _name_in_folded_text(fb, af):
+                    canon_seen_forms.setdefault(cname, []).append((b_no, af))
+        for cname, forms in canon_seen_forms.items():
+            distinct_folded = {_fold_vi_simple(f) for _, f in forms}
+            canon_locked = _fold_vi_simple(cname) in prev_intro_keys
+            if len(distinct_folded) >= 2 or (canon_locked and any(_fold_vi_simple(f) != _fold_vi_simple(cname) for _, f in forms)):
+                for b_no, used_form in forms:
+                    if _fold_vi_simple(used_form) != _fold_vi_simple(cname):
+                        issues.append({
+                            "type": "character_name_drift",
+                            "beat": b_no,
+                            "detail": f"Đoạn {b_no} đổi tên nhân vật '{cname}' sang cách gọi khác ('{used_form}') — phải thống nhất duy nhất 1 tên '{cname}' xuyên suốt bộ phim.",
+                        })
+                        break
+
     return issues
 
 
@@ -1313,13 +1503,15 @@ def build_story_state(
     sb: dict[str, Any] | None,
     subs: list[dict[str, Any]] | None = None,
     anime_info: dict[str, Any] | None = None,
+    cast_profiles: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Build persisted cross-episode narrative state (ending action, active threads, consistent names,
-    and opening/prologue fingerprints to prevent Ep 2+ prologue repetition across runs & resume)."""
+    """Build persisted cross-episode narrative state (ending action, rolling episode arc summaries,
+    introduced characters + canonical name lock, active threads, and prologue fingerprints across runs & resume)."""
     state = dict(prev_state or {}) if isinstance(prev_state, dict) else {}
     beats = [b for b in ((sb or {}).get("beats") or []) if isinstance(b, dict) and isinstance(b.get("text"), str) and b["text"].strip()]
     ending_beats = [b["text"].strip() for b in beats[-3:]]
     ending_summary = " ".join(ending_beats)[-480:] if ending_beats else str(state.get("ending_summary") or "")
+    bp = (sb or {}).get("episode_blueprint") if isinstance((sb or {}).get("episode_blueprint"), dict) else {}
 
     # Preserve canonical short names seen across episodes
     cast_names: list[str] = list(state.get("character_names") or [])
@@ -1336,8 +1528,58 @@ def build_story_state(
                     if tok.casefold() not in seen_cf and counts.get(tok.casefold(), 0) >= 2:
                         cast_names.append(tok)
                         seen_cf.add(tok.casefold())
-                        if len(cast_names) >= 20:
+                        if len(cast_names) >= 24:
                             break
+
+    # Track introduced characters (canonical name -> concise Vietnamese role) & alias lock across episodes
+    introduced_chars: dict[str, str] = {}
+    if isinstance(state.get("introduced_characters"), dict):
+        introduced_chars.update({str(k).strip(): str(v).strip() for k, v in state["introduced_characters"].items() if str(k).strip()})
+    canonical_aliases: dict[str, str] = {}
+    if isinstance(state.get("canonical_aliases"), dict):
+        canonical_aliases.update({str(k).strip(): str(v).strip() for k, v in state["canonical_aliases"].items() if str(k).strip() and str(v).strip()})
+
+    all_text_folded = _fold_vi_simple(" ".join(b["text"] for b in beats))
+    if isinstance(bp.get("characters_introduced"), list):
+        for item in bp["characters_introduced"]:
+            if not isinstance(item, dict):
+                continue
+            cn = str(item.get("name") or "").strip()
+            rv = str(item.get("role_vi") or "").strip()[:140]
+            if cn and _name_in_folded_text(all_text_folded, cn):
+                introduced_chars.setdefault(cn, rv)
+                if cn.casefold() not in seen_cf:
+                    cast_names.append(cn)
+                    seen_cf.add(cn.casefold())
+    for cp in (cast_profiles or []):
+        if not isinstance(cp, dict):
+            continue
+        cn = str(cp.get("canonical") or cp.get("name") or "").strip()
+        if not cn:
+            continue
+        for al in (cp.get("aliases") or []):
+            if isinstance(al, str) and len(al.strip()) >= 4:
+                canonical_aliases.setdefault(_fold_vi_simple(al.strip()), cn)
+        if _name_in_folded_text(all_text_folded, cn):
+            introduced_chars.setdefault(cn, str(cp.get("role_summary") or "")[:140])
+
+    # Rolling 1-line plot summary per episode so Ep 4/8/10/12 never lose the overarching story arc
+    ep_summaries: list[str] = [str(x).strip() for x in (state.get("episode_summaries") or []) if str(x).strip()]
+    ep_prefix = f"Tập {ep_num}:"
+    ep_summaries = [s for s in ep_summaries if not s.startswith(ep_prefix)]
+    bp_prem = str(bp.get("premise_bridge") or "").strip()[:140]
+    bp_end = str(bp.get("ending_state") or "").strip()[:140]
+    if bp_prem or bp_end:
+        one_liner = f"{ep_prefix} {bp_prem}" + (f" -> Kết: {bp_end}" if bp_end else "")
+    elif beats:
+        head_s = beats[0]["text"].strip()[:110]
+        tail_s = beats[-1]["text"].strip()[:120]
+        one_liner = f"{ep_prefix} {head_s} ... -> {tail_s}"
+    else:
+        one_liner = ""
+    if one_liner:
+        ep_summaries.append(one_liner[:280])
+        ep_summaries = ep_summaries[-8:]
 
     # Record opening 2 beats motif so Ep 2+ detects & strips repeated premise resets
     opening_motifs = list(state.get("opening_motif_texts") or [])
@@ -1359,20 +1601,25 @@ def build_story_state(
             cold_samples.append(early_sub)
             cold_samples = cold_samples[-3:]
 
-    # Extract concise unresolved threads / objects / goals from ending beats
+    # Extract concise unresolved threads / objects / goals from blueprint or ending beats
     active_threads = list(state.get("active_threads") or [])
-    if ending_beats:
+    if bp_end:
+        active_threads = [f"Tập {ep_num} dừng ở: {bp_end}"]
+    elif ending_beats:
         tail_clean = ending_beats[-1][:220]
         active_threads = [f"Tập {ep_num} dừng ở: {tail_clean}"]
 
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "last_ep": int(ep_num),
         "anime": str((anime_info or {}).get("title") or (sb or {}).get("title") or state.get("anime") or ""),
         "ending_summary": ending_summary,
         "ending_beats": ending_beats,
         "active_threads": active_threads,
-        "character_names": cast_names[:20],
+        "episode_summaries": ep_summaries,
+        "introduced_characters": dict(list(introduced_chars.items())[:30]),
+        "canonical_aliases": dict(list(canonical_aliases.items())[:60]),
+        "character_names": cast_names[:24],
         "opening_motif_texts": opening_motifs,
         "cold_open_sub_samples": cold_samples,
     }
@@ -1431,8 +1678,9 @@ def audit_narration_quality(
     is_opening_ep: bool = True,
     video_mp4: Path | None = None,
     story_state: dict[str, Any] | None = None,
+    cast_profiles: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Verify narration matches owner's channel style: plot-driven, natural tone, opening/ending, causality, & real MP4 check."""
+    """Verify narration matches owner's channel style: plot-driven, clear character intros, natural tone, causality, & real MP4 check."""
     beats = [b for b in (sb.get("beats") or []) if isinstance(b, dict)]
     issues: list[dict[str, Any]] = []
     if not beats:
@@ -1472,7 +1720,13 @@ def audit_narration_quality(
     issues.extend(_visual_humor_issues(beats))
     eff_story_state = story_state if isinstance(story_state, dict) else (sb.get("story_state") if isinstance(sb.get("story_state"), dict) else None)
     seen_corr_beats = {x.get("beat") for x in issues if x.get("type") == "corrupted_metadata_text"}
-    for n_iss in _narrative_logic_issues(beats, is_opening_ep=is_opening_ep, story_state=eff_story_state):
+    for n_iss in _narrative_logic_issues(
+        beats,
+        is_opening_ep=is_opening_ep,
+        story_state=eff_story_state,
+        cast_profiles=cast_profiles,
+        episode_blueprint=sb.get("episode_blueprint") if isinstance(sb.get("episode_blueprint"), dict) else None,
+    ):
         if n_iss.get("type") == "corrupted_metadata_text" and n_iss.get("beat") in seen_corr_beats:
             continue
         issues.append(n_iss)
@@ -1799,6 +2053,216 @@ def _romance_series_id(title):
     return None
 
 
+def _clean_anilist_bio(raw: str, max_chars: int = 180) -> str:
+    """Strip AniList ~!...!~ spoiler blocks, markdown links, and HTML tags into a compact spoiler-free role summary."""
+    if not isinstance(raw, str) or not raw.strip():
+        return ""
+    # Strip AniList spoiler blocks first so late-season twists NEVER leak into Ep 1!
+    txt = re.sub(r"~!.*?!~", " ", raw, flags=re.S)
+    txt = re.sub(r"<[^>]+>", " ", txt)
+    txt = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", txt)
+    txt = re.sub(r"[_*~`#]+", " ", txt)
+    # Remove noisy stat lines ("Height: 153 cm", "Age: 17", "Birthday: ...")
+    lines = [
+        ln.strip() for ln in txt.splitlines()
+        if ln.strip() and not re.match(r"^(?:height|weight|age|birthday|blood type|zodiac|affiliation|race|gender|hair|eyes)\s*:", ln.strip(), re.I)
+    ]
+    joined = re.sub(r"\s+", " ", " ".join(lines)).strip()
+    if len(joined) <= max_chars:
+        return joined
+    cut = joined[:max_chars].rsplit(" ", 1)[0].rstrip(".,;:")
+    return (cut + "...") if cut else joined[:max_chars]
+
+
+def _extract_cast_entries(edges: list[Any]) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    seen_ids: set[int] = set()
+    for edge in (edges or []):
+        if not isinstance(edge, dict):
+            continue
+        node = edge.get("node")
+        if not isinstance(node, dict):
+            continue
+        cid = node.get("id")
+        if isinstance(cid, int):
+            if cid in seen_ids:
+                continue
+            seen_ids.add(cid)
+        nm = node.get("name") if isinstance(node.get("name"), dict) else {}
+        full = " ".join(str(nm.get("full") or "").split()).strip()
+        first = " ".join(str(nm.get("first") or "").split()).strip()
+        canonical = full or first
+        if not canonical or len(canonical) < 2:
+            continue
+        role = str(edge.get("role") or "SUPPORTING").upper()
+        alts_raw = nm.get("alternative") if isinstance(nm.get("alternative"), list) else []
+        aliases: list[str] = []
+        for a in alts_raw:
+            a_s = " ".join(str(a or "").split()).strip()
+            if a_s and len(a_s) >= 3 and _fold_vi_simple(a_s) != _fold_vi_simple(canonical):
+                if a_s not in aliases:
+                    aliases.append(a_s)
+        bio = _clean_anilist_bio(str(node.get("description") or ""), max_chars=175)
+        out.append({
+            "id": cid,
+            "canonical": canonical,
+            "first": first,
+            "role": role,
+            "age": str(node.get("age") or "").strip(),
+            "gender": str(node.get("gender") or "").strip(),
+            "aliases": aliases[:6],
+            "bio": bio,
+        })
+    return out
+
+
+@lru_cache(maxsize=24)
+def _fetch_series_cast_bible(series_id: int) -> dict[str, Any]:
+    """Fetch spoiler-free AniList character profiles + PREQUEL premise/cast merge for Season 2/3 (0 LLM calls)."""
+    empty: dict[str, Any] = {"characters": [], "prequel_title": "", "prequel_synopsis": ""}
+    if type(series_id) is not int or series_id <= 0:
+        return empty
+    from anime_finder import _anilist_query
+
+    q = """query($id:Int!) {
+      Media(id:$id,type:ANIME) {
+        id
+        relations {
+          edges {
+            relationType
+            node { id type format title { english romaji } description(asHtml:false) }
+          }
+        }
+        characters(sort:[ROLE,FAVOURITES_DESC,ID], perPage:25) {
+          edges {
+            role
+            node { id age gender name { full first native alternative } description(asHtml:false) }
+          }
+        }
+      }
+    }"""
+    try:
+        media = (_anilist_query(q, {"id": series_id}).get("data") or {}).get("Media")
+        if not isinstance(media, dict) or media.get("id") != series_id:
+            return empty
+        chars = _extract_cast_entries(((media.get("characters") or {}).get("edges")) or [])
+        prequel_id: int | None = None
+        prequel_title = ""
+        prequel_synopsis = ""
+        for rel in (((media.get("relations") or {}).get("edges")) or []):
+            if not isinstance(rel, dict) or str(rel.get("relationType") or "").upper() != "PREQUEL":
+                continue
+            rn = rel.get("node")
+            if not isinstance(rn, dict) or str(rn.get("type") or "").upper() != "ANIME":
+                continue
+            if str(rn.get("format") or "").upper() in ("TV", "ONA", "MOVIE"):
+                prequel_id = rn.get("id") if type(rn.get("id")) is int else None
+                rt = rn.get("title") if isinstance(rn.get("title"), dict) else {}
+                prequel_title = str(rt.get("english") or rt.get("romaji") or "").strip()
+                prequel_synopsis = _clean_anilist_bio(str(rn.get("description") or ""), max_chars=360)
+                break
+        # If this Season 2/3 AniList entry has sparse character bios, merge characters from its prequel cleanly!
+        described_cnt = sum(1 for c in chars if c.get("bio"))
+        if prequel_id and described_cnt < 6:
+            try:
+                p_media = (_anilist_query(q, {"id": prequel_id}).get("data") or {}).get("Media")
+                if isinstance(p_media, dict):
+                    p_chars = _extract_cast_entries(((p_media.get("characters") or {}).get("edges")) or [])
+                    have_cf = {_fold_vi_simple(c["canonical"]) for c in chars}
+                    by_cf = {_fold_vi_simple(c["canonical"]): c for c in chars}
+                    for pc in p_chars:
+                        k_cf = _fold_vi_simple(pc["canonical"])
+                        if k_cf in by_cf:
+                            if not by_cf[k_cf].get("bio") and pc.get("bio"):
+                                by_cf[k_cf]["bio"] = pc["bio"]
+                            for al in pc.get("aliases") or []:
+                                if al not in by_cf[k_cf]["aliases"]:
+                                    by_cf[k_cf]["aliases"].append(al)
+                        elif k_cf not in have_cf:
+                            chars.append(pc)
+                            have_cf.add(k_cf)
+            except Exception:
+                pass
+        return {
+            "characters": chars[:24],
+            "prequel_title": prequel_title,
+            "prequel_synopsis": prequel_synopsis,
+        }
+    except Exception:
+        return empty
+
+
+def format_cast_bible(
+    cast_profiles: list[dict[str, Any]] | None,
+    *,
+    story_state: dict[str, Any] | None = None,
+    cast_glossary: str = "",
+    sub_lines: str = "",
+) -> str:
+    """Render a compact, spoiler-free Vietnamese Cast Bible separating already-introduced vs NEW characters."""
+    st = story_state if isinstance(story_state, dict) else {}
+    intro_raw = st.get("introduced_characters")
+    intro_map: dict[str, str] = {}
+    if isinstance(intro_raw, dict):
+        intro_map = {str(k).strip(): str(v).strip() for k, v in intro_raw.items() if str(k).strip()}
+    intro_cf = {_fold_vi_simple(k) for k in intro_map}
+    subs_fold = _fold_vi_simple(sub_lines or "")
+
+    lines: list[str] = []
+    if intro_map:
+        done_list = [f"{k}" + (f" ({v})" if v else "") for k, v in list(intro_map.items())[:14]]
+        lines.append(
+            "- Nhân vật ĐÃ giới thiệu ở các phần trước (GIỮ NGUYÊN ĐÚNG 1 TÊN NÀY, không đổi sang tên Hán Việt hay tên khác): "
+            + "; ".join(done_list)
+        )
+
+    # Prioritize MAIN characters + characters actually mentioned in this episode's subtitles!
+    scored: list[tuple[int, int, dict[str, Any]]] = []
+    for idx_c, cp in enumerate(cast_profiles or []):
+        if not isinstance(cp, dict) or not cp.get("canonical"):
+            continue
+        cn = str(cp["canonical"]).strip()
+        is_main = 1 if str(cp.get("role") or "").upper() == "MAIN" else 0
+        in_subs = 0
+        if subs_fold:
+            cands = [cn] + ([str(cp.get("first") or "").strip()] if cp.get("first") else []) + list(cp.get("aliases") or [])
+            if any(len(x) >= 3 and _name_in_folded_text(subs_fold, x) for x in cands):
+                in_subs = 1
+        scored.append((-(in_subs * 2 + is_main), idx_c, cp))
+    scored.sort(key=lambda t: (t[0], t[1]))
+
+    new_lines: list[str] = []
+    for _, _, cp in scored[:14]:
+        cn = str(cp["canonical"]).strip()
+        k_cf = _fold_vi_simple(cn)
+        if k_cf in intro_cf:
+            continue
+        role_tag = "CHÍNH" if str(cp.get("role") or "").upper() == "MAIN" else "PHỤ"
+        bio = str(cp.get("bio") or "").strip()
+        alts = [a for a in (cp.get("aliases") or [])[:3] if a]
+        alt_note = f" [CẤM đổi sang: {', '.join(alts)}]" if alts else ""
+        desc_part = f": {bio}" if bio else ""
+        new_lines.append(f"  * {cn} [{role_tag} · CHƯA GIỚI THIỆU]{alt_note}{desc_part}")
+
+    if new_lines:
+        lines.append(
+            "- Hồ sơ nhân vật chính thức để đối chiếu (NẾU xuất hiện trong tập này thì NGAY LẦN ĐẦU GỌI TÊN BẮT BUỘC lồng gọn vai trò/quan hệ vào hành động; TUYỆT ĐỐI không bịa cảnh cho người không xuất hiện):\n"
+            + "\n".join(new_lines)
+        )
+
+    merged_names = list(dict.fromkeys(
+        [n.strip() for n in str(cast_glossary or "").split(",") if n.strip()]
+        + [str(n).strip() for n in (st.get("character_names") or []) if str(n).strip()]
+        + [str(cp.get("canonical") or "").strip() for _, _, cp in scored[:12] if cp.get("canonical")]
+    ))[:20]
+    if merged_names:
+        lines.append(
+            "Bảng tên nhân vật & địa danh thống nhất xuyên suốt bộ phim (GIỮ ĐÚNG 1 cách gọi, tuyệt đối không đổi qua lại sang tên Hán Việt): "
+            + ", ".join(merged_names)
+        )
+    return ("\n".join(lines) + "\n") if lines else ""
+
+
 def _mark_romance_pairs(sb, info):
     """Treat model-supplied names only as suggestions, never as proof of age.
 
@@ -2051,27 +2515,48 @@ def generate_episode_storyboard(
     except Exception:
         pass
 
+    # Fetch official spoiler-free Cast Bible & prequel context (cached per series, 0 LLM calls, graceful offline fallback)
+    ani_id_raw = (anime_info or {}).get("anilist_id")
+    cast_bundle = _fetch_series_cast_bible(int(ani_id_raw)) if isinstance(ani_id_raw, int) and ani_id_raw > 0 else {
+        "characters": [], "prequel_title": "", "prequel_synopsis": "",
+    }
+    cast_profiles: list[dict[str, Any]] = list(cast_bundle.get("characters") or [])
+    prequel_synopsis = str(cast_bundle.get("prequel_synopsis") or "").strip()
+    prequel_title = str(cast_bundle.get("prequel_title") or "").strip()
+    cast_bible_ctx = format_cast_bible(
+        cast_profiles,
+        story_state=eff_story_state,
+        cast_glossary=cast_glossary,
+        sub_lines=sub_lines,
+    )
+
     # Grounded official background context for opening orientation (NEVER spoils or fabricates unseen scenes)
     synopsis_clean = str((anime_info or {}).get("synopsis") or "").strip()[:480]
     premise_ctx = ""
-    if is_opening_ep and synopsis_clean:
-        premise_ctx = (
-            f"Thông tin nền chính thức để đối chiếu đúng tên, hoàn cảnh ban đầu và quan hệ nhân vật khi cảnh thật trong tập khớp "
-            f"(TUYỆT ĐỐI KHÔNG kể trước bí mật phía sau hay bịa chi tiết chưa xuất hiện trong tập): {synopsis_clean}\n"
-        )
+    if is_opening_ep:
+        if synopsis_clean:
+            premise_ctx += (
+                f"Thông tin nền chính thức để đối chiếu đúng tên, nghề nghiệp/năng lực, hoàn cảnh ban đầu và quan hệ nhân vật khi cảnh thật trong tập khớp "
+                f"(TUYỆT ĐỐI KHÔNG kể trước bí mật phía sau hay bịa chi tiết chưa xuất hiện trong tập): {synopsis_clean}\n"
+            )
+        if prequel_synopsis:
+            pq_tag = f" ({prequel_title})" if prequel_title else ""
+            premise_ctx += (
+                f"Bối cảnh phần trước{pq_tag} (chỉ dùng 1 câu ngắn lồng tự nhiên vào mở đầu để người chưa xem phần cũ hiểu ngay nhân vật chính là ai và đang trong hoàn cảnh nào): {prequel_synopsis}\n"
+            )
 
     intro_ctx = ""
     if is_opening_ep:
         mid_series_note = (
-            f"Lưu ý: bản dựng bắt đầu từ đoạn #{ep_num} (không phải tập 1), nên trong 30–60 giây đầu hãy định hướng gọn cho người mới biết ai đang ở đâu, đang làm gì và mục tiêu trước mắt dựa đúng trên cảnh thật mở tập — không giả vờ là tập 1 và không đổ cả mảng tóm tắt quá khứ.\n"
+            f"Lưu ý: bản dựng bắt đầu từ đoạn #{ep_num} (không phải tập 1), nên trong 30–60 giây đầu hãy định hướng gọn cho người mới biết rõ nhân vật chính là ai, đang ở đâu, làm gì và mục tiêu trước mắt dựa đúng trên cảnh thật mở tập — không giả vờ là tập 1 và không đổ cả mảng tóm tắt quá khứ.\n"
             if ep_num > 1
             else ""
         )
         intro_ctx = (
             "PHẦN MỞ ĐẦU BẢN GHÉP (30–60 giây đầu, Beat 1–4; gắn is_intro=true CHỈ ở Beat 1 và Beat 2, KHÔNG gắn flashback=true):\n"
             "BẮT ĐẦU BEAT 1 NGAY TỪ CẢNH TRUYỆN SỚM NHẤT CÓ Ý NGHĨA CỦA TẬP (tính cả đoạn trước OP và đoạn dẫn ngắn ít thoại nếu có!) theo trình tự 1 chiều tăng dần tuyệt đối, chọn đủ hình dẫn khớp lời, KHÔNG kể trước cảnh. "
-            "Đọc liền mạch như người nghe KHÔNG xem hình: giúp họ biết rõ đang theo ai, hoàn cảnh thường ngày hiện tại là gì và sự việc đầu tiên nào khiến nó đổi hướng; khi nhân vật liên quan xuất hiện phải nêu tự nhiên quan hệ của họ với nhân vật chính ngay trong tình huống đó, rồi dẫn tự nhiên tới câu hỏi hoặc mục tiêu đầu tiên khiến chuyện sau đáng quan tâm. "
-            "KHÔNG tiết lộ bí mật phía sau, KHÔNG đọc hồ sơ/danh sách nhân vật, KHÔNG câu giật gân rỗng, KHÔNG nhồi toàn bộ cốt truyện vào 10 giây, KHÔNG rẽ sang chi tiết phụ làm đứt mạch mở bài. "
+            "Đọc liền mạch như người nghe KHÔNG xem hình: giúp họ biết rõ (1) nhân vật chính là ai (tên + nghề nghiệp/năng lực/tính cách nổi bật + hoàn cảnh hiện tại), (2) sự việc cụ thể đầu tiên làm đổi hướng, (3) vai trò và quan hệ của từng nhân vật liên quan NGAY LẦN ĐẦU họ xuất hiện, và (4) câu hỏi hoặc mục tiêu rõ ràng dẫn vào thân bài. "
+            "KHÔNG tiết lộ bí mật phía sau, KHÔNG đọc danh sách hồ sơ khô cứng, KHÔNG câu giật gân rỗng, KHÔNG nhồi toàn bộ cốt truyện vào 10 giây, KHÔNG rẽ sang chi tiết phụ làm đứt mạch mở bài. "
             "KHÔNG ép phim đời thường yên tĩnh phải có rắc rối kịch tính; nếu phim vốn mở giữa hành động thì định hướng ngay bằng chi tiết thật trên hình, không bịa cảnh dẫn. "
             "Kiểm kỹ trạng thái đồ vật và nhân quả giữa các câu liền kề (cấm vô lý kiểu vật vừa tan biến câu sau lại rơi xuống đất hoặc kể lặp cùng sự việc hai lần).\n"
             + mid_series_note
@@ -2079,6 +2564,7 @@ def generate_episode_storyboard(
         )
     else:
         state_threads = "; ".join(str(x) for x in (eff_story_state.get("active_threads") or [])[:3])
+        ep_arc = [str(x).strip() for x in (eff_story_state.get("episode_summaries") or []) if str(x).strip()][-6:]
         prologue_note = ""
         if recurring_prologue is not None:
             rp_lo, rp_hi, _ = recurring_prologue
@@ -2087,33 +2573,26 @@ def generate_episode_storyboard(
                 "BỎ QUA đoạn nhắc lại lời đồn/bối cảnh cũ nếu KHÔNG thêm sự kiện mới (chỉ giữ nếu lần này có biến cố hoặc thay đổi thật sự). "
             )
         intro_ctx = (
-            "ĐÂY LÀ PHẦN NỐI TIẾP (TUYỆT ĐỐI KHÔNG gắn is_intro=true hay flashback=true, KHÔNG giới thiệu lại bộ anime, KHÔNG lặp lại lời đồn/bối cảnh mở phim, KHÔNG nói Tập trước/Phần trước).\n"
+            "ĐÂY LÀ PHẦN NỐI TIẾP (TUYỆT ĐỐI KHÔNG gắn is_intro=true hay flashback=true, KHÔNG giới thiệu lại bộ anime, KHÔNG lặp lại lời đồn/bối cảnh mở phim, KHÔNG dùng câu sáo 'Nối tiếp câu chuyện còn dang dở', KHÔNG nói Tập trước/Phần trước).\n"
             + prologue_note
-            + "Nối thẳng từ hành động cuối hoặc tình huống mới của tập trước, nêu rõ đổi địa điểm/thời điểm khi cảnh đổi sang nơi khác.\n"
-            + (f"Mạch nối từ cuối phần trước: {prev_summary}\n" if prev_summary else "")
+            + "Nối thẳng từ kết cục/hành động tập trước; NẾU sang tập này bối cảnh đổi địa điểm, thời điểm hoặc chuyến đi mới thì Beat 1 BẮT BUỘC giải thích gọn 1 câu vì sao họ đến đây và mục đích là gì để người xem hiểu ngay mạch truyện.\n"
+            + ("Tóm lược mạch truyện các chặng trước để nối liền nhân quả:\n- " + "\n- ".join(ep_arc) + "\n" if ep_arc else "")
+            + (f"Mạch nối ngay cuối phần trước: {prev_summary}\n" if prev_summary else "")
             + (f"Trạng thái/mục tiêu đang dở: {state_threads}\n" if state_threads else "")
         )
-
-    merged_cast = list(dict.fromkeys(
-        [n.strip() for n in str(cast_glossary or "").split(",") if n.strip()]
-        + [str(n).strip() for n in (eff_story_state.get("character_names") or []) if str(n).strip()]
-    ))[:20]
-    glossary_ctx = (
-        f"Bảng tên nhân vật & địa danh thống nhất xuyên suốt bộ phim (GIỮ ĐÚNG 1 cách gọi, không tự đổi họ/tên hay viết sai chính tả): {', '.join(merged_cast)}\n"
-        if merged_cast
-        else ""
-    )
 
     prompt = (
         f"Anime: {anime_title} (nội dung đoạn #{ep_num}, tổng thời lượng file gốc: {dur:.1f}s).\n"
         f"{intro_ctx}"
-        f"{glossary_ctx}"
+        f"{cast_bible_ctx}"
         f"Khoảng cấm OP/ED/Preview đã dò tự động (TUYỆT ĐỐI KHÔNG CHẠM): {bl_str} (và né mọi logo/bảng chữ tên phim Nhật thấy trong ảnh).\n"
-        f"Hãy viết 26–32 beat ngắn tiếng Việt phủ đều toàn tập (KHÔNG nhảy cóc bỏ sót >65s phim thật ngoài OP/ED, BẮT BUỘC giữ mọi pha chiến đấu, đòn võ/quật judo, đập phá, cao trào và tình huống đắt giá!), "
-        f"tổng 1,280–1,480 từ để đọc gọn 5–6 phút/tập, khẩu ngữ tiếng Việt tự nhiên có cảm xúc như người thật kể chuyện, câu ngắn dài xen kẽ, động từ cụ thể, mỗi câu thêm diễn biến mới, "
-        f"chỉ gọi họ tên đầy đủ 1 lần rồi dùng thống nhất tên ngắn hoặc vai tự nhiên (KHÔNG lặp họ tên đầy đủ ở mọi câu, KHÔNG gọi chung 'các nhân vật', KHÔNG để lọt tiếng Anh thô như Senior Officer/ringing hay từ rác Whisper, KHÔNG đặt khóa JSON vào trường text), "
-        f"nối bằng nguyên nhân -> lựa chọn -> hệ quả rõ ràng (nhất là Beat 1 -> 2 -> 3 -> 4 và khi chuyển cảnh), chỉ pha hài sau khi hình đã thấy sự tréo ngoe, "
-        f"KHÔNG chen câu nói với khán giả ('Vâng… anh em ạ'), KHÔNG đùa cợt cắt ngang đoạn cao trào, "
+        f"BƯỚC 1 trong JSON: lập `episode_blueprint` gọn gồm `premise_bridge`, `characters_introduced` (mọi nhân vật xuất hiện lần đầu trong video với ĐÚNG 1 tên thống nhất + `role_vi` ngắn gọn), `concrete_plot_beats` (3–5 mốc diễn biến/manh mối/kế hoạch CỤ THỂ từ thoại gốc) và `ending_state`.\n"
+        f"BƯỚC 2 trong JSON: viết 26–32 beat ngắn tiếng Việt bám sát `episode_blueprint`, phủ đều toàn tập (KHÔNG nhảy cóc bỏ sót >65s phim thật ngoài OP/ED, BẮT BUỘC giữ mọi pha chiến đấu, đòn võ, phép thuật, cao trào và tình huống đắt giá!), "
+        f"tổng 1,280–1,480 từ để đọc gọn 5–6 phút/tập, khẩu ngữ tiếng Việt tự nhiên rõ ràng dễ hiểu. "
+        f"BẮT BUỘC: (a) NGAY LẦN ĐẦU gọi tên một nhân vật chưa giới thiệu, lồng gọn vai trò và quan hệ của họ vào hành động (cấm thả tên riêng trơ trọi làm người xem không biết là ai!); "
+        f"(b) KHÓA ĐÚNG 1 tên thống nhất xuyên suốt bộ phim (cấm đổi qua lại giữa tên gốc và tên Hán Việt!); "
+        f"(c) NÓI THẲNG CHI TIẾT CỤ THỂ từ thoại gốc — CẤM văn mù mờ chung chung ('manh mối quan trọng', 'âm mưu phức tạp', 'bức tranh toàn cảnh đầy nguy hiểm', 'thử thách mới đầy nguy hiểm', 'ánh mắt kiên định đầy suy tư'), CẤM kể lặp cùng một sự việc ở 2–3 đoạn gần nhau; "
+        f"(d) KHÔNG gọi chung 'các nhân vật', KHÔNG để lọt tiếng Anh thô hay từ rác Whisper, KHÔNG đặt khóa JSON vào trường text, KHÔNG nói với khán giả ('Vâng… anh em ạ'), KHÔNG đùa cợt cắt ngang cao trào; "
         f"mỗi beat cấp khoảng clips rộng >= 22s tăng dần 1 chiều từ Beat 1 tới cuối khớp 1-1 với ảnh khung hình và thoại gốc sau:\n\n{sub_lines}"
     )
 
@@ -2219,8 +2698,15 @@ def generate_episode_storyboard(
     def _collect_local_logic_flags(sb_obj: dict[str, Any]) -> dict[int, str]:
         out_f: dict[int, str] = {}
         bts = sb_obj.get("beats") or []
+        bp_obj = sb_obj.get("episode_blueprint") if isinstance(sb_obj.get("episode_blueprint"), dict) else None
         for iss in (
-            _narrative_logic_issues(bts, is_opening_ep=is_opening_ep, story_state=eff_story_state)
+            _narrative_logic_issues(
+                bts,
+                is_opening_ep=is_opening_ep,
+                story_state=eff_story_state,
+                cast_profiles=cast_profiles,
+                episode_blueprint=bp_obj,
+            )
             + _opening_narration_issues(bts, is_opening_ep=is_opening_ep)
             + _visual_humor_issues(bts)
         ):
@@ -2264,12 +2750,13 @@ def generate_episode_storyboard(
                     if 1 <= idx_f <= len(data["beats"]):
                         loop_m.extend(_voice_problem_matches(str(data["beats"][idx_f - 1].get("text") or ""))[:2])
                 m_note = f" (xóa sạch: {loop_m[:6]})" if loop_m else ""
-                loop_fb = f"vẫn còn câu bình phẩm/chuyển đoạn{m_note}, lỗi nhân quả/lặp sự việc hoặc sai số từ"
+                loop_fb = f"vẫn còn câu bình phẩm/chung chung{m_note}, thiếu giới thiệu nhân vật mới, đổi tên nhân vật hoặc lặp sự việc"
             _rewrite_voice(
                 router, data, subs, img_sample,
                 prev_feedback=loop_fb,
                 extra_flags=local_logic,
                 is_opening_ep=is_opening_ep,
+                cast_bible=cast_bible_ctx,
             )
             voice_rewrite_calls += 1
             _save_best_draft(data)
@@ -2311,11 +2798,17 @@ def generate_episode_storyboard(
         gap_block = ("\nKiểm chứng khoảng trống ngoài OP/ED:\n" + "\n".join(gap_notes) + "\n") if gap_notes else ""
         op_adv = (
             _opening_narration_issues(data.get("beats") or [], is_opening_ep=is_opening_ep)
-            + _narrative_logic_issues(data.get("beats") or [], is_opening_ep=is_opening_ep, story_state=eff_story_state)
+            + _narrative_logic_issues(
+                data.get("beats") or [],
+                is_opening_ep=is_opening_ep,
+                story_state=eff_story_state,
+                cast_profiles=cast_profiles,
+                episode_blueprint=data.get("episode_blueprint") if isinstance(data.get("episode_blueprint"), dict) else None,
+            )
         )
         op_adv_block = (
-            "\nLưu ý thêm cho phần mở đầu/nhân quả/mạch kể (sửa luôn trong lượt này):\n- "
-            + "\n- ".join(x["detail"] for x in op_adv[:5])
+            "\nLưu ý thêm cho phần mở đầu/giới thiệu nhân vật/nhân quả/mạch kể (sửa luôn trong lượt này):\n- "
+            + "\n- ".join(x["detail"] for x in op_adv[:6])
             + "\n"
             if op_adv
             else ""
@@ -2330,13 +2823,15 @@ def generate_episode_storyboard(
             f"Storyboard vừa viết vi phạm các lỗi sau:\n- " + "\n- ".join(errs[:20])
             + gap_block
             + op_adv_block
+            + (f"\n{cast_bible_ctx}" if cast_bible_ctx else "")
             + f"\n\nKhoảng OP/ED cần loại: {bl_str}. Mục tiêu gọn 5–6 phút (22–32 beat, tổng 1,220–1,480 từ). "
-            + split_hint + "Đếm lại trước khi gửi. Không lặp câu/sự việc giữa hai đoạn, trường text BẮT BUỘC là chuỗi tiếng Việt thuần (không đặt dict/list hay featured_adults vào text). "
+            + split_hint + "Đếm lại trước khi gửi. Không lặp câu/sự việc ở 2–3 đoạn gần nhau, trường text BẮT BUỘC là chuỗi tiếng Việt thuần (không đặt dict/list hay featured_adults vào text). "
             + (
-                "Giữ is_intro=true CHỈ ở Beat 1 và Beat 2 (KHÔNG gắn flashback=true, bắt buộc tăng dần 1 chiều từ cảnh truyện sớm nhất; 30–60 giây đầu giúp người nghe không xem hình vẫn hiểu rõ đang theo ai, hoàn cảnh thường ngày, sự việc đầu tiên đổi hướng, quan hệ của nhân vật liên quan khi họ xuất hiện và mục tiêu/câu hỏi đầu tiên; không mâu thuẫn trạng thái đồ vật hay chi tiết lạc mạch). "
+                "Giữ is_intro=true CHỈ ở Beat 1 và Beat 2 (KHÔNG gắn flashback=true, bắt buộc tăng dần 1 chiều từ cảnh truyện sớm nhất; 30–60 giây đầu giúp người nghe không xem hình vẫn hiểu rõ nhân vật chính là ai/làm nghề gì/hoàn cảnh ban đầu, sự việc đầu tiên đổi hướng, vai trò & quan hệ của nhân vật liên quan ngay khi họ xuất hiện và mục tiêu/câu hỏi đầu tiên). "
                 if is_opening_ep
-                else "XÓA SẠCH mọi is_intro=true và flashback=true trên tất cả các beat, không lặp lại mở bài hay truyền thuyết cũ nếu không có sự kiện mới, nối thẳng diễn biến từ tập trước. "
+                else "XÓA SẠCH mọi is_intro=true và flashback=true trên tất cả các beat, không lặp lại mở bài hay truyền thuyết cũ, không mở bằng 'Nối tiếp câu chuyện còn dang dở', nối thẳng diễn biến từ tập trước và nói rõ lý do nếu đổi địa điểm/chuyến đi mới. "
             )
+            + "Mọi nhân vật mới xuất hiện lần đầu BẮT BUỘC có cụm giới thiệu vai trò/quan hệ gắn vào hành động; KHÓA 1 tên duy nhất không đổi sang tên Hán Việt; nói thẳng chi tiết cốt truyện cụ thể thay vì câu sáo chung chung ('manh mối quan trọng', 'âm mưu phức tạp', 'thử thách mới đầy nguy hiểm'). "
             + "Cấm gọi chung 'các nhân vật', cấm mở bằng đại từ mơ hồ, đọc danh sách hồ sơ, câu giật gân rỗng, lạm dụng 'nào ngờ', nói với khán giả ('Vâng… anh em ạ'), bịa beat dư cuối tập khi đã hết phim hoặc đùa cắt ngang đoạn cao trào. "
             + "Giữ trọn nhịp lấy đà -> tung chiêu -> trúng/đỡ/né -> hệ quả & phản ứng ở cảnh hành động/phép thuật/biến hình; giữ nguyên cảnh xuất hiện nổi bật/duyên dáng kín đáo kèm phản ứng của người trưởng thành (gắn featured_adults ở khóa ngang hàng text nếu đúng người lớn), không xóa chỉ vì trang phục đẹp hay thiếu romance_pair, nhưng giữ góc trung tính cho người dưới 18/chưa rõ tuổi. Với ý hài không thoại, để hình lộ chi tiết đảo ngược trước rồi mới buông một câu bình ngắn và nối việc tiếp theo, không giải thích câu đùa hay khẳng định điều phim chỉ gợi ý. "
             + f"Thoại gốc để đối chiếu, không thêm sự việc ngoài nguồn.\n{sub_lines}\n"
@@ -2457,9 +2952,10 @@ def generate_episode_storyboard(
         match_note = f" (xóa sạch các cụm: {rem_matches[:6]})" if rem_matches else ""
         _rewrite_voice(
             router, data, subs, img_sample,
-            prev_feedback=f"vẫn còn từ/cụm trong forbidden_exact{match_note} hoặc lỗi mở đầu/nhân quả/lặp sự việc",
+            prev_feedback=f"vẫn còn từ/cụm trong forbidden_exact{match_note} hoặc lỗi giới thiệu nhân vật/nhân quả/lặp sự việc",
             extra_flags=post_logic,
             is_opening_ep=is_opening_ep,
+            cast_bible=cast_bible_ctx,
         )
         _save_best_draft(data)
     # Escape hatch ONLY for a draft that already paused on stuck voice flags in a previous run
@@ -2476,7 +2972,7 @@ def generate_episode_storyboard(
             _sanitize_storyboard_clips(fresh_v, dur, blackouts=eff_bl, require_intro=is_opening_ep)
             _trim_empty_clip_tail(fresh_v)
             if _voice_flags(fresh_v) and any(b.get("clips") for b in fresh_v.get("beats") or []):
-                _rewrite_voice(router, fresh_v, subs, img_sample, is_opening_ep=is_opening_ep)
+                _rewrite_voice(router, fresh_v, subs, img_sample, is_opening_ep=is_opening_ep, cast_bible=cast_bible_ctx)
             if not _voice_flags(fresh_v) or _draft_rank(fresh_v, eff_bl) > _draft_rank(data, eff_bl):
                 data = fresh_v
             _save_best_draft(data)
@@ -2484,7 +2980,7 @@ def generate_episode_storyboard(
             draft_meta["voice_stuck_runs"] = int(draft_meta.get("voice_stuck_runs") or 0) + 1
             _save_best_draft(data)
     _require_story(data)
-    _ensure_story_length(router, data, sub_lines, img_sample, draft_path=draft_path)
+    _ensure_story_length(router, data, sub_lines, img_sample, draft_path=draft_path, cast_bible=cast_bible_ctx)
     final_errs = validate_storyboard(data, dur, _validation_blackouts(eff_bl), require_intro=is_opening_ep, sub_lines=sub_lines)
     if final_errs:
         beats_now = data.get("beats") or []
@@ -2508,7 +3004,14 @@ def generate_episode_storyboard(
         data["story_state"] = eff_story_state
     _mark_romance_pairs(data, anime_info)
     try:
-        next_st = build_story_state(eff_story_state, ep_num=ep_num, sb=data, subs=subs, anime_info=anime_info)
+        next_st = build_story_state(
+            eff_story_state,
+            ep_num=ep_num,
+            sb=data,
+            subs=subs,
+            anime_info=anime_info,
+            cast_profiles=cast_profiles,
+        )
         _save_storyboard(state_path, next_st)
     except Exception:
         pass
@@ -2621,7 +3124,7 @@ def _filter_sub_lines_for_clips(sub_lines: str, clips: list[dict[str, Any]], pad
     return "(Không có thoại gốc trong các khoảng clips này — bám sát ảnh khung hình, không bịa thoại.)"
 
 
-def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | None = None):
+def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | None = None, cast_bible: str = ""):
     """Repair narration length, normalized duplicates, empty split slices, and voice issues without corrupting shots or losing progress."""
     beats = data.get("beats") or []
     if not beats:
@@ -2703,13 +3206,15 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
         if len(work_beats) > len(beats)
         else ""
     )
+    cast_note = f"\nHồ sơ nhân vật & tên thống nhất (giữ đúng 1 tên, giới thiệu vai trò nhân vật mới ngay lần đầu):\n{cast_bible}\n" if cast_bible else ""
     llm_calls = 0
     if orig_total > 1750:
         prompt = (
             f"Lời kể đang quá dài ({orig_total} từ > 1750 từ). {split_note}"
             f"Hãy rút gọn súc tích về đúng thứ tự, tổng 1280–1480 từ, trung bình {per_beat} từ mỗi đoạn, tối đa 85 từ mỗi đoạn. "
-            "Giữ trọn bối cảnh mở đầu (ai ở đâu, làm gì trước khi tới biến cố), diễn biến chính, nhân quả nối Beat 1–3, trọn nhịp hành động (lấy đà -> tung chiêu -> trúng/đỡ/né -> hệ quả), màn xuất hiện nổi bật/duyên dáng kín đáo của người trưởng thành kèm phản ứng (không xóa vì trang phục đẹp hay thiếu romance_pair) và lời nói then chốt; chỉ lược bỏ đoạn đi đường lặp lại và câu thừa/lặp ý. "
-            "Không mở bằng đại từ mơ hồ, không liệt kê hồ sơ, không lặp câu, không bình phẩm, không bịa ngoài nguồn. "
+            "Giữ trọn bối cảnh mở đầu (nhân vật chính là ai, hoàn cảnh ban đầu, sự việc đầu tiên), vai trò của từng nhân vật mới xuất hiện, chi tiết cốt truyện cụ thể, nhân quả nối Beat 1–3, trọn nhịp hành động (lấy đà -> tung chiêu -> trúng/đỡ/né -> hệ quả), màn xuất hiện nổi bật/duyên dáng kín đáo của người trưởng thành kèm phản ứng và lời nói then chốt; lược bỏ tính từ rườm rà, câu chung chung sáo rỗng và đoạn lặp ý. "
+            "Không mở bằng đại từ mơ hồ, không liệt kê hồ sơ, không đổi tên nhân vật, không lặp câu, không bình phẩm, không bịa ngoài nguồn."
+            f"{cast_note}"
             'Mỗi id đúng một lần. Chỉ trả JSON {"edits":[{"id":1,"text":"..."}]}\n'
             + json.dumps(rows, ensure_ascii=False) + "\n" + sub_lines
         )
@@ -2717,17 +3222,20 @@ def _ensure_story_length(router, data, sub_lines, images, *, draft_path: Path | 
         prompt = (
             f"Kịch bản mới chỉ có {len(beats)} đoạn ({orig_total} từ — quá ít đoạn). {split_note}"
             f"Viết lại gọn mạch theo từng khoảng clips, tổng 1280–1480 từ, trung bình {per_beat} từ mỗi đoạn, tối đa 85 từ mỗi đoạn. "
-            "Giữ trọn bối cảnh mở đầu, vai trò gắn hành động, cao trào và nhân quả nối Beat 1–3; không lặp ý, không bình phẩm, không bịa ngoài nguồn. "
+            "Giữ trọn bối cảnh mở đầu, giới thiệu rõ vai trò nhân vật mới, chi tiết cốt truyện cụ thể, cao trào và nhân quả nối Beat 1–3; không lặp ý, không nói chung chung mù mờ, không bình phẩm, không bịa ngoài nguồn."
+            f"{cast_note}"
             'Mỗi id đúng một lần. Chỉ trả JSON {"edits":[{"id":1,"text":"..."}]}\n'
             + json.dumps(rows, ensure_ascii=False) + "\n" + sub_lines
         )
     else:
         prompt = (
             f"Lời kể chỉ có {orig_total} từ. {split_note}Viết lại theo đúng thứ tự, tổng 1280–1480 từ, trung bình "
-            f"{per_beat} từ mỗi đoạn, tối đa 85 từ mỗi đoạn. BẮT BUỘC mở rộng rõ rệt từng đoạn ngắn bằng hành động, "
-            "cử chỉ, nguyên nhân, phản ứng và hệ quả có thật trong ảnh hoặc thoại của đúng khoảng clips, giữ giọng kể tự nhiên có hồn. "
-            "Giữ nguyên trình tự mở đầu (ai ở đâu làm gì trước khi đổi hướng, gắn vai trò theo hành động, nối mượt Beat 1–3, không kể trước kết quả hay liệt kê hồ sơ). "
-            "Không chép lại nguyên văn câu cũ, không lặp ý, không bình phẩm, không bịa ngoài nguồn. "
+            f"{per_beat} từ mỗi đoạn, tối đa 85 từ mỗi đoạn. BẮT BUỘC mở rộng từng đoạn ngắn bằng CHI TIẾT CỐT TRUYỆN CỤ THỂ "
+            "(nội dung lời thoại quan trọng, vai trò/quan hệ của nhân vật mới, lý do nhân vật hành động và kết quả thật trong ảnh/thoại của đúng khoảng clips) — "
+            "TUYỆT ĐỐI CẤM độn tính từ sáo rỗng ('ánh mắt kiên định', 'không gian yên bình thư thái', 'âm mưu phức tạp') hoặc lặp lại sự việc của đoạn trước/sau! "
+            "Giữ nguyên trình tự mở đầu (nhân vật chính là ai, hoàn cảnh hiện tại, sự việc đầu tiên làm đổi hướng, gắn vai trò nhân vật mới vào hành động, nối mượt Beat 1–3, thống nhất 1 tên nhân vật). "
+            "Không chép lại nguyên văn câu cũ, không lặp ý, không bình phẩm, không bịa ngoài nguồn."
+            f"{cast_note}"
             'Mỗi id đúng một lần. Chỉ trả JSON {"edits":[{"id":1,"text":"..."}]}\n'
             + json.dumps(rows, ensure_ascii=False) + "\n" + sub_lines
         )
