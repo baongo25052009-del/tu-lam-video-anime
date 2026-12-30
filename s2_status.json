@@ -29,11 +29,10 @@
   "avg_ep_sec": 2797.6,
   "eta_sec": 64494,
   "render_started_ts": 1798648591.7,
-  "message": "Đã xuất 1/112 cảnh Full HD 1080p của Phần 1 · Tập 3.",
+  "message": "Đã xuất 33/112 cảnh Full HD 1080p của Phần 1 · Tập 3.",
   "started_at": "23:33 30/12/2026",
-  "updated_at": "01:24 31/12/2026",
+  "updated_at": "01:25 31/12/2026",
   "logs": [
-    "[00:51:41] Đã khớp hình với lời 16/28 đoạn của Phần 1 · Tập 2.",
     "[00:52:03] Gemini đang quá tải (503). Chờ 26 giây rồi thử lại một lần trên cùng model.",
     "[00:52:43] Đã khớp hình với lời 20/28 đoạn của Phần 1 · Tập 2.",
     "[00:53:24] Gemini đang quá tải (503). Chờ 68 giây rồi thử lại một lần trên cùng model.",
@@ -72,7 +71,8 @@
     "[01:23:39] Đã khớp hình với lời 28/31 đoạn của Phần 1 · Tập 3.",
     "[01:24:13] Đã khớp hình với lời 31/31 đoạn của Phần 1 · Tập 3.",
     "[01:24:24] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Phần 1 · Tập 3 (3/25)...",
-    "[01:24:28] Đã xuất 1/112 cảnh Full HD 1080p của Phần 1 · Tập 3."
+    "[01:24:28] Đã xuất 1/112 cảnh Full HD 1080p của Phần 1 · Tập 3.",
+    "[01:25:10] Đã xuất 33/112 cảnh Full HD 1080p của Phần 1 · Tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -106,7 +106,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798655068.8,
+  "updated_ts": 1798655110.0,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52792573031:172",
