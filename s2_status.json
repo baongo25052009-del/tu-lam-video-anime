@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52856706619",
   "run_attempt": "1",
   "anime": "The Detective Is Already Dead",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 5,
   "completed_eps": 4,
   "verified_cached_eps": 4,
@@ -30,9 +30,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798671374.3,
-  "message": "Đã xuất 82 cảnh Phần 1 · Tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5...",
   "started_at": "05:53 31/12/2026",
-  "updated_at": "06:04 31/12/2026",
+  "updated_at": "06:05 31/12/2026",
   "logs": [
     "[05:53:25] Đang lập lộ trình gộp nhiều phần cho The Detective Is Already Dead (128712,152677)...",
     "[05:53:28] Đã giữ chỗ The Detective Is Already Dead (Phần 1–2 · 25 tập) — chế độ chỉ đăng riêng tư.",
@@ -60,7 +60,8 @@
     "[06:03:00] Đã xuất 1/82 cảnh Full HD 1080p của Phần 1 · Tập 5.",
     "[06:03:40] Đã xuất 23/82 cảnh Full HD 1080p của Phần 1 · Tập 5.",
     "[06:04:21] Đã xuất 63/82 cảnh Full HD 1080p của Phần 1 · Tập 5.",
-    "[06:04:45] Đã xuất 82 cảnh Phần 1 · Tập 5. Đang ghép tiếng và đối chiếu hình gốc."
+    "[06:04:45] Đã xuất 82 cảnh Phần 1 · Tập 5. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[06:05:09] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 5..."
   ],
   "error": "",
   "error_summary": "",
@@ -96,7 +97,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798671885.7,
+  "updated_ts": 1798671909.4,
   "series_key": "anilist:128712",
   "anilist_id": 128712,
   "lease_id": "s2:52856706619:175",
@@ -167,5 +168,21 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 5,
+      "api_calls": 22,
+      "api_successes": 18,
+      "api_failures": 4,
+      "prompt_chars": 114774,
+      "image_count": 28,
+      "image_bytes": 5352515,
+      "response_chars": 15734,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#s2": 14,
+        "gemini:gemini-3.5-flash-lite#k3": 4
+      }
+    }
+  ]
 }
