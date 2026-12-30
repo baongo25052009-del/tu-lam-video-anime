@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52665639770",
   "run_attempt": "1",
   "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 9,
   "completed_eps": 8,
   "verified_cached_eps": 8,
@@ -34,11 +34,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798599139.6,
-  "message": "Đã xuất 147 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9...",
   "started_at": "09:48 30/12/2026",
-  "updated_at": "10:39 30/12/2026",
+  "updated_at": "10:40 30/12/2026",
   "logs": [
-    "[09:49:53] Đang xác minh nhanh mốc lưu Tập 1 (1/12)...",
     "[09:50:09] Đang xác minh nhanh mốc lưu Tập 2 (2/12)...",
     "[09:50:28] Đang xác minh nhanh mốc lưu Tập 3 (3/12)...",
     "[09:50:46] Đang xác minh nhanh mốc lưu Tập 4 (4/12)...",
@@ -77,7 +76,8 @@
     "[10:37:31] Đã xuất 70/147 cảnh Full HD 1080p của Tập 9.",
     "[10:38:16] Đã xuất 94/147 cảnh Full HD 1080p của Tập 9.",
     "[10:38:57] Đã xuất 123/147 cảnh Full HD 1080p của Tập 9.",
-    "[10:39:30] Đã xuất 147 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc."
+    "[10:39:30] Đã xuất 147 cảnh Tập 9. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[10:40:13] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 9..."
   ],
   "error": "",
   "error_summary": "",
@@ -100,7 +100,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798601970.1,
+  "updated_ts": 1798602013.2,
   "series_key": "anilist:207329",
   "anilist_id": 207329,
   "lease_id": "s2:52665639770:156",
@@ -211,5 +211,23 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 9,
+      "api_calls": 94,
+      "api_successes": 14,
+      "api_failures": 80,
+      "prompt_chars": 451240,
+      "image_count": 146,
+      "image_bytes": 41172462,
+      "response_chars": 17355,
+      "providers_used": {
+        "gemini:gemini-3.6-flash#k1": 3,
+        "gemini:gemini-3.6-flash#s2": 5,
+        "gemini:gemini-4-hydrogen#k1": 5,
+        "gemini:gemini-helium#k1": 1
+      }
+    }
+  ]
 }
