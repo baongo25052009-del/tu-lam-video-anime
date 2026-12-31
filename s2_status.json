@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798695674.8,
-  "message": "Đã đọc 72/88 cụm lời cho Phần 1 · Tập 3.",
+  "message": "Đã đọc 84/88 cụm lời cho Phần 1 · Tập 3.",
   "started_at": "12:38 31/12/2026",
-  "updated_at": "12:45 31/12/2026",
+  "updated_at": "12:46 31/12/2026",
   "logs": [
     "[12:38:45] Đang lập lộ trình gộp nhiều phần cho The Ramparts of Ice (186497,213805)...",
     "[12:38:49] Đã giữ chỗ The Ramparts of Ice (Phần 1–2 · 27 tập) — chế độ chỉ đăng riêng tư.",
@@ -46,7 +46,8 @@
     "[12:43:37] Đã đọc 36/88 cụm lời cho Phần 1 · Tập 3.",
     "[12:44:16] Đã đọc 48/88 cụm lời cho Phần 1 · Tập 3.",
     "[12:44:57] Đã đọc 60/88 cụm lời cho Phần 1 · Tập 3.",
-    "[12:45:32] Đã đọc 72/88 cụm lời cho Phần 1 · Tập 3."
+    "[12:45:32] Đã đọc 72/88 cụm lời cho Phần 1 · Tập 3.",
+    "[12:46:14] Đã đọc 84/88 cụm lời cho Phần 1 · Tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -80,7 +81,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798695932.7,
+  "updated_ts": 1798695974.5,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52909847602:180",
