@@ -1,14 +1,14 @@
 {
   "status": "running",
-  "phase": "init",
+  "phase": "preflight",
   "run_id": "52918847684",
   "run_attempt": "1",
   "anime": "The Ramparts of Ice",
   "step": 1,
   "step_name": "Tìm & tải phim về",
   "current_ep": 0,
-  "completed_eps": 0,
-  "verified_cached_eps": 0,
+  "completed_eps": 2,
+  "verified_cached_eps": 2,
   "newly_built_eps": 0,
   "total_eps": 27,
   "selected_start": 1,
@@ -24,12 +24,13 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đã giữ chỗ The Ramparts of Ice (Phần 1–2 · 27 tập) — chế độ chỉ đăng riêng tư.",
+  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
   "started_at": "14:05 31/12/2026",
   "updated_at": "14:05 31/12/2026",
   "logs": [
     "[14:05:32] Đang lập lộ trình gộp nhiều phần cho The Ramparts of Ice (186497,213805)...",
-    "[14:05:35] Đã giữ chỗ The Ramparts of Ice (Phần 1–2 · 27 tập) — chế độ chỉ đăng riêng tư."
+    "[14:05:35] Đã giữ chỗ The Ramparts of Ice (Phần 1–2 · 27 tập) — chế độ chỉ đăng riêng tư.",
+    "[14:05:37] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
   ],
   "error": "",
   "error_summary": "",
@@ -39,7 +40,10 @@
   "urls_count": 0,
   "private_only_policy": true,
   "golden_hour_slot": "",
-  "done_eps": [],
+  "done_eps": [
+    1,
+    2
+  ],
   "seasons": "186497,213805",
   "season_range_label": "Phần 1–2",
   "season_plan": [
@@ -60,5 +64,18 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798700735.3
+  "updated_ts": 1798700737.2,
+  "series_key": "anilist:186497",
+  "anilist_id": 186497,
+  "lease_id": "s2:52918847684:182",
+  "selected_total_eps": 27,
+  "cache_prefix": "akame-ckpt-v2-c2-b81aac211a1ea5c3-",
+  "cache_key": "akame-ckpt-v2-c2-b81aac211a1ea5c3-e1-27-52918847684",
+  "draft_cache_prefix": "akame-ckpt-v2-draft-c2-b81aac211a1ea5c3-",
+  "draft_cache_key": "akame-ckpt-v2-draft-c2-b81aac211a1ea5c3-e1-27-52918847684",
+  "legacy_cache_prefix": "",
+  "legacy_cache_prefix_all": "",
+  "restored_draft_eps": [
+    3
+  ]
 }
