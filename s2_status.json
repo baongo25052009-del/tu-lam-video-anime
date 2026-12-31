@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "qa",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "53018611041",
   "run_attempt": "1",
   "anime": "Fool Night",
@@ -26,9 +26,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798742495.0,
-  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
+  "message": "Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 1 — đã dựng 0/7 tập. Giờ sớm nhất có thể thử lại: 02:14:19 01/01/2027.",
   "started_at": "01:40 01/01/2027",
-  "updated_at": "02:07 01/01/2027",
+  "updated_at": "02:09 01/01/2027",
   "logs": [
     "[01:40:21] Đã giữ chỗ Fool Night (tập 1–7) — chế độ chỉ đăng riêng tư.",
     "[01:40:23] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -60,11 +60,12 @@
     "[02:05:25] Đã xuất 104/152 cảnh Full HD 1080p của Tập 1.",
     "[02:06:08] Đã xuất 127/152 cảnh Full HD 1080p của Tập 1.",
     "[02:07:01] Đã xuất 152 cảnh Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
-    "[02:07:43] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1..."
+    "[02:07:43] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
+    "[02:09:19] Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 1 — đã dựng 0/7 tập. Giờ sớm nhất có thể thử lại: 02:14:19 01/01/2027."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) · sớm nhất 02:14:19 01/01/2027",
+  "error_detail": "Tập 1 không đạt kiểm tra hình ảnh (2 lỗi). 00:35 Dính chữ credit OP/ED tiếng Nhật (thông tin âm nhạc: 音楽 加藤達也, 音楽プロデューサー, 音楽制作 バンダイナムコミュージックライブ) đè ở góc dưới bên trái màn hình. | 00:46 Dính chữ credit OP/ED tiếng Nhật đè trên hình ở phía bên trái cạnh vai nhân vật.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -74,7 +75,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798744063.7,
+  "updated_ts": 1798744159.1,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:53018611041:184",
@@ -105,5 +106,27 @@
         "gemini:gemini-helium#k3": 1
       }
     }
-  ]
+  ],
+  "checkpoint_kind": "draft_only",
+  "checkpoint_local_ready": false,
+  "checkpoint_verified": false,
+  "pause_reason": "vision_rejected",
+  "llm_state": "vision_rejected",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {},
+  "llm_key_states": {},
+  "retry_at_ts": 1798744459.1,
+  "retry_at_vn": "02:14:19 01/01/2027",
+  "earliest_retry_at_vn": "02:14:19 01/01/2027",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "error_class": "visual_qa"
 }
