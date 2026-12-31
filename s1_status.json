@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798687571.8,
-  "message": "Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 1 — đã dựng 0/50 tập. Giờ sớm nhất có thể thử lại: 10:53:14 31/12/2026.",
+  "message": "Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 1 — đã dựng 0/50 tập. Giờ sớm nhất có thể thử lại: 10:53:14 31/12/2026. • Mốc lưu — Chỉ lưu bản nháp (0 tập hoàn chỉnh) trên máy chủ.",
   "started_at": "10:17 31/12/2026",
   "updated_at": "10:48 31/12/2026",
   "logs": [
@@ -94,7 +94,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798688894.7,
+  "updated_ts": 1798688901.6,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:52892554047:179",
@@ -188,5 +188,8 @@
     49,
     50
   ],
-  "error_class": "visual_qa"
+  "error_class": "visual_qa",
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
