@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798742495.0,
-  "message": "Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 1 — đã dựng 0/7 tập. Giờ sớm nhất có thể thử lại: 02:14:19 01/01/2027.",
+  "message": "Tạm dừng chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) tại tập 1 — đã dựng 0/7 tập. Giờ sớm nhất có thể thử lại: 02:14:19 01/01/2027. • Mốc lưu — Chỉ lưu bản nháp (0 tập hoàn chỉnh) trên máy chủ.",
   "started_at": "01:40 01/01/2027",
   "updated_at": "02:09 01/01/2027",
   "logs": [
@@ -75,7 +75,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798744159.1,
+  "updated_ts": 1798744165.4,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:53018611041:184",
@@ -128,5 +128,8 @@
     6,
     7
   ],
-  "error_class": "visual_qa"
+  "error_class": "visual_qa",
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
