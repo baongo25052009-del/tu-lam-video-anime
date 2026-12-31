@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52861650788",
   "run_attempt": "1",
   "anime": "The Ramparts of Ice",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 0,
@@ -28,11 +28,10 @@
   "avg_ep_sec": 1690.8,
   "eta_sec": 44111,
   "render_started_ts": 1798673519.2,
-  "message": "Đã xuất 102 cảnh Phần 1 · Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2...",
   "started_at": "06:26 31/12/2026",
-  "updated_at": "07:18 31/12/2026",
+  "updated_at": "07:19 31/12/2026",
   "logs": [
-    "[06:45:04] Đã khớp hình với lời 12/28 đoạn của Phần 1 · Tập 1.",
     "[06:46:18] Đã khớp hình với lời 16/28 đoạn của Phần 1 · Tập 1.",
     "[06:46:54] Đã khớp hình với lời 20/28 đoạn của Phần 1 · Tập 1.",
     "[06:47:44] Đã khớp hình với lời 24/28 đoạn của Phần 1 · Tập 1.",
@@ -71,7 +70,8 @@
     "[07:16:53] Đã xuất 39/102 cảnh Full HD 1080p của Phần 1 · Tập 2.",
     "[07:17:34] Đã xuất 62/102 cảnh Full HD 1080p của Phần 1 · Tập 2.",
     "[07:18:18] Đã xuất 84/102 cảnh Full HD 1080p của Phần 1 · Tập 2.",
-    "[07:18:51] Đã xuất 102 cảnh Phần 1 · Tập 2. Đang ghép tiếng và đối chiếu hình gốc."
+    "[07:18:51] Đã xuất 102 cảnh Phần 1 · Tập 2. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[07:19:23] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 2..."
   ],
   "error": "",
   "error_summary": "",
@@ -104,7 +104,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798676331.6,
+  "updated_ts": 1798676363.8,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52861650788:178",
@@ -131,6 +131,21 @@
         "gemini:gemini-3.5-flash-lite#k2": 3,
         "gemini:gemini-3.5-flash-lite#s2": 15,
         "gemini:gemini-3.5-flash-lite#k3": 4
+      }
+    },
+    {
+      "ep": 2,
+      "api_calls": 28,
+      "api_successes": 22,
+      "api_failures": 6,
+      "prompt_chars": 453171,
+      "image_count": 97,
+      "image_bytes": 23146373,
+      "response_chars": 50124,
+      "providers_used": {
+        "gemini:gemini-3.5-flash-lite#k3": 6,
+        "gemini:gemini-3.5-flash-lite#s2": 11,
+        "gemini:gemini-3.5-flash-lite#k2": 5
       }
     }
   ],
