@@ -1,24 +1,24 @@
 {
-  "generated_at": "14:33 28/12/2026",
+  "generated_at": "14:30 31/12/2026",
   "channel": {
     "id": "UCHigI_BUT-XXl_53XmPrEng",
     "title": "akame review",
-    "subscribers": 201,
-    "total_views": 12398,
+    "subscribers": 202,
+    "total_views": 13404,
     "public_video_count": 5,
     "monetization_enabled": false,
     "long_uploads_status": "allowed"
   },
   "ypp_tracker": {
-    "subscribers_current": 201,
+    "subscribers_current": 202,
     "subscribers_target": 1000,
-    "subscribers_pct": 20.1,
+    "subscribers_pct": 20.2,
     "public_watch_hours_valid": null,
     "public_watch_hours_target": 4000,
     "public_watch_hours_note": "Thiếu quyền đọc số giờ xem công khai hợp lệ (YouTube Analytics API chưa bật hoặc cần xem mục Kiếm tiền trong YouTube Studio). Không bao giờ gộp giờ từ video Riêng tư hay Shorts.",
     "public_long_count": 5,
     "public_shorts_count": 0,
-    "private_test_count": 13
+    "private_test_count": 16
   },
   "analytics_windows": {
     "28d": {
@@ -54,11 +54,11 @@
     },
     "30-55m": {
       "count": 3,
-      "avg_views": 486.0
+      "avg_views": 490.3
     },
     "55m+": {
       "count": 2,
-      "avg_views": 5533.0
+      "avg_views": 6001.5
     }
   },
   "avg_public_long_duration_min": 51.5,
@@ -71,8 +71,8 @@
       "upload_status": "processed",
       "duration_sec": 3719,
       "is_short": false,
-      "views": 10597,
-      "likes": 112,
+      "views": 11525,
+      "likes": 118,
       "comments": 0,
       "studio_url": "https://studio.youtube.com/video/Jxr3PwPllSQ/edit"
     },
@@ -97,7 +97,7 @@
       "upload_status": "processed",
       "duration_sec": 3613,
       "is_short": false,
-      "views": 469,
+      "views": 478,
       "likes": 3,
       "comments": 0,
       "studio_url": "https://studio.youtube.com/video/O_GYtXkh3xA/edit"
@@ -110,7 +110,7 @@
       "upload_status": "processed",
       "duration_sec": 3187,
       "is_short": false,
-      "views": 101,
+      "views": 113,
       "likes": 0,
       "comments": 0,
       "studio_url": "https://studio.youtube.com/video/5XVqflbdlHg/edit"
@@ -123,7 +123,7 @@
       "upload_status": "processed",
       "duration_sec": 2859,
       "is_short": false,
-      "views": 51,
+      "views": 52,
       "likes": 2,
       "comments": 0,
       "studio_url": "https://studio.youtube.com/video/4ziXGFL_mS8/edit"
@@ -164,42 +164,42 @@
   },
   "plan_14_days": [
     {
-      "day": "2026-12-29",
+      "day": "2027-01-01",
       "task": "Duyệt riêng tư các bản test hiện có trong YouTube Studio; chỉ công khai bản sạch kiểm tra & có mở đầu xung đột rõ.",
       "format": "Kiểm tra & dọn bản test riêng tư"
     },
     {
-      "day": "2026-12-30",
+      "day": "2027-01-02",
       "task": "Dựng riêng tư bộ Fantasy/Hành động mới (4–6 tập đầu, 22–32 phút, 5–6 phút/tập), gom playlist theo thể loại.",
       "format": "Video dài Full HD 1080p không phụ đề"
     },
     {
-      "day": "2027-01-01",
+      "day": "2027-01-04",
       "task": "Thêm Mục lục chương (Chapters) theo từng bước ngoặt + Màn hình kết thúc trỏ sang video dài cùng thể loại.",
       "format": "Tối ưu giữ chân & phiên xem"
     },
     {
-      "day": "2027-01-03",
+      "day": "2027-01-06",
       "task": "Dựng riêng tư bộ Tâm lý/Hài tình huống (6–8 tập, 30–45 phút), thử 2 phương án tiêu đề trung thực khác nhau.",
       "format": "Video dài Full HD 1080p không phụ đề"
     },
     {
-      "day": "2027-01-05",
+      "day": "2027-01-08",
       "task": "Đọc báo cáo 7 ngày trong YouTube Studio (CTR, giữ chân 30s, điểm rơi) để tinh chỉnh nhịp 15 giây mở đầu.",
       "format": "Đánh giá số liệu thật"
     },
     {
-      "day": "2027-01-07",
+      "day": "2027-01-10",
       "task": "Dựng riêng tư phần nối tiếp cho bộ đang có người xem quay lại cao (cấm lặp mở bài ở tập nối tiếp).",
       "format": "Nối tập mới giữ khán giả cũ"
     },
     {
-      "day": "2027-01-10",
+      "day": "2027-01-13",
       "task": "Dựng riêng tư bộ Trọn bộ ngắn (8–12 tập, 45–60 phút) tập trung giá trị bình luận nhân quả nguyên gốc.",
       "format": "Video dài trụ cột tăng giờ xem"
     },
     {
-      "day": "2027-01-12",
+      "day": "2027-01-15",
       "task": "Tổng kết 14 ngày: đối chiếu tiến độ YPP (1.000 sub & 4.000 giờ công khai hợp lệ) từ tab Kiếm tiền Studio.",
       "format": "Đối soát YPP trung thực"
     }
