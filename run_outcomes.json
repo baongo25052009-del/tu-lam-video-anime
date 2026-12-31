@@ -1,7 +1,21 @@
 {
   "version": 1,
-  "updated_at": "02:09 01/01/2027",
+  "updated_at": "02:10 01/01/2027",
   "runs": {
+    "53018607040:1": {
+      "run_id": "53018607040",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "Shangri-La Frontier",
+      "publish_mode": "golden_hour",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 02:10:21 01/01/2027",
+      "done_eps": [],
+      "total_eps": 50,
+      "updated_at_vn": "02:10 01/01/2027",
+      "updated_ts": 1798744202.3,
+      "checkpoint_verified": false
+    },
     "53018611041:1": {
       "run_id": "53018611041",
       "run_attempt": "1",
@@ -1626,23 +1640,6 @@
       "total_eps": 5,
       "updated_at_vn": "21:06 27/12/2026",
       "updated_ts": 1798380403.3,
-      "checkpoint_verified": true,
-      "artifact_verified": false
-    },
-    "52111326759:1": {
-      "run_id": "52111326759",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Chitose Is in the Ramune Bottle",
-      "publish_mode": "private",
-      "outcome": "error",
-      "summary": "Đã dừng ở bước Cắt ghép dựng video do kết nối quá thời gian chờ.",
-      "done_eps": [
-        9
-      ],
-      "total_eps": 5,
-      "updated_at_vn": "20:49 27/12/2026",
-      "updated_ts": 1798379384.4,
       "checkpoint_verified": true,
       "artifact_verified": false
     }
