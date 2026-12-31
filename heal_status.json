@@ -1,30 +1,30 @@
 {
   "agent_version": "v4",
   "health": "degraded",
-  "health_score": 78,
-  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
+  "health_score": 100,
+  "headline": "AI đã cấu hình nhưng chưa xác minh được phản hồi trực tiếp — không tự khẳng định AI sẵn sàng.",
   "policy": "private_only_test",
-  "checked_at": "18:07 31/12/2026",
-  "checked_ts": 1798715173.5,
+  "checked_at": "21:44 31/12/2026",
+  "checked_ts": 1798728217.3,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
-  "llm_state": "available",
+  "llm_state": "configured_unverified",
   "llm_configured": true,
-  "llm_ready": true,
-  "active_llm_model": "gemini-helium",
+  "llm_ready": false,
+  "active_llm_model": "",
   "llm_providers": [
     "gemini"
   ],
   "llm_quota_scope": "",
   "llm_error_breakdown": {
-    "network_error": 3
+    "network_error": 4
   },
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "untested",
+      "state": "configured_unverified",
       "models": {
         "gemini:gemini-helium#k1": {
           "state": "network_error",
@@ -38,12 +38,13 @@
     "gemini#s2": {
       "slot": "gemini#s2",
       "key_fp": "63bbcd42",
-      "state": "available",
+      "state": "configured_unverified",
       "models": {
         "gemini:gemini-helium#s2": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
+          "state": "network_error",
+          "error_code": "network_error",
+          "http_code": 0,
+          "reason_code": "TimeoutError",
           "source": "live_probe"
         }
       }
@@ -51,7 +52,7 @@
     "gemini#k2": {
       "slot": "gemini#k2",
       "key_fp": "691e6efa",
-      "state": "untested",
+      "state": "configured_unverified",
       "models": {
         "gemini:gemini-helium#k2": {
           "state": "network_error",
@@ -65,7 +66,7 @@
     "gemini#k3": {
       "slot": "gemini#k3",
       "key_fp": "e651411e",
-      "state": "untested",
+      "state": "configured_unverified",
       "models": {
         "gemini:gemini-helium#k3": {
           "state": "network_error",
@@ -86,9 +87,10 @@
       "source": "live_probe"
     },
     "gemini:gemini-helium#s2": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
+      "state": "network_error",
+      "error_code": "network_error",
+      "http_code": 0,
+      "reason_code": "TimeoutError",
       "source": "live_probe"
     },
     "gemini:gemini-helium#k2": {
@@ -156,7 +158,7 @@
   "server_llm": {
     "s1": {
       "available": false,
-      "state": "untested",
+      "state": "configured_unverified",
       "slot": "gemini#k1",
       "key_fp": "525634a0",
       "active_model": "",
@@ -166,11 +168,13 @@
       "dedicated_configured": false
     },
     "s2": {
-      "available": true,
-      "state": "available",
+      "available": false,
+      "state": "configured_unverified",
       "slot": "gemini#s2",
       "key_fp": "63bbcd42",
-      "active_model": "gemini-helium",
+      "active_model": "",
+      "retry_at_ts": 0.0,
+      "retry_at_vn": "",
       "dedicated": true,
       "dedicated_configured": true
     }
@@ -179,15 +183,15 @@
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
   "scheduled_retry_at_vn": "",
-  "llm_detail": "gemini:gemini-helium#s2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#s2). · Khe khác cần chú ý: gemini:gemini-helium#k1: TimeoutError; gemini:gemini-helium#k2: TimeoutError",
+  "llm_detail": "Đã cấu hình AI nhưng chưa xác minh được phản hồi trực tiếp (gemini:gemini-helium#k1: TimeoutError · gemini:gemini-helium#s2: TimeoutError · gemini:gemini-helium#k2: TimeoutError · gemini:gemini-helium#k3: TimeoutError).",
   "cache_telemetry": {
     "available": true,
-    "used_mb": 4604.0,
+    "used_mb": 4604.2,
     "limit_mb": 10240.0,
     "used_pct": 45.0,
-    "cache_count": 20,
-    "freed_mb": 206.7,
-    "deleted_count": 2,
+    "cache_count": 21,
+    "freed_mb": 0.0,
+    "deleted_count": 0,
     "health": "ok"
   },
   "auto_recovered_24h": 10,
@@ -217,7 +221,7 @@
       "retries_used": 2,
       "retries_max": 16,
       "retries_exhausted": false,
-      "llm_state": "untested",
+      "llm_state": "configured_unverified",
       "llm_slot": "gemini#k1",
       "llm_active_model": "",
       "llm_helium_retry_at_vn": "",
@@ -244,31 +248,31 @@
     "s2": {
       "label": "Máy chủ 2 (x64)",
       "workflow": "auto_anime.yml",
-      "status": "error",
+      "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
       "active_runs": 0,
-      "last_conclusion": "failure",
-      "last_run_id": "52918847684",
-      "error_class": "visual_qa",
-      "error_summary": "Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi",
-      "failed_step": "Tự chạy A -> Z (Giữ chỗ nguyên tử -> Tải -> Viết -> Đọc Ngọc Huyền -> Dựng Full HD 1080p -> QA -> Riêng tư/Xem trước)",
-      "failure_stage": "agent_runtime",
+      "last_conclusion": "success",
+      "last_run_id": "52978350429",
+      "error_class": "llm_503",
+      "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
+      "failed_step": "",
+      "failure_stage": "",
       "root_cause_excerpt": "",
-      "recovery_playbook": "qa_targeted_episode_rebuild",
-      "recovery_playbook_vi": "Tự dọn bản nháp lỗi & dựng lại sạch riêng tập lỗi QA (giữ nguyên tập đã xong)",
+      "recovery_playbook": "llm_smart_wait_resume",
+      "recovery_playbook_vi": "Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu",
       "ghost_unlocked": false,
       "auto_retried": false,
-      "cache_verified": true,
-      "waiting_until_vn": "",
-      "earliest_retry_at_vn": "",
+      "cache_verified": false,
+      "waiting_until_vn": "21:43:35 31/12/2026",
+      "earliest_retry_at_vn": "21:43:35 31/12/2026",
       "scheduled_retry_at_vn": "",
-      "retries_used": 1,
-      "retries_max": 1,
-      "retries_exhausted": true,
-      "llm_state": "available",
+      "retries_used": 0,
+      "retries_max": 16,
+      "retries_exhausted": false,
+      "llm_state": "configured_unverified",
       "llm_slot": "gemini#s2",
-      "llm_active_model": "gemini-helium",
+      "llm_active_model": "",
       "llm_helium_retry_at_vn": "",
       "llm_dedicated": true,
       "stall_watch": {
@@ -279,71 +283,19 @@
         "reason": "",
         "should_cancel": false
       },
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52918847684",
-      "anime": "The Ramparts of Ice",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/52978350429",
+      "anime": "Fool Night",
       "percent": 27,
-      "step": 6,
-      "completed_eps": 2,
-      "checkpoint_kind": "episodes",
-      "run_id": "52918847684",
+      "step": 5,
+      "completed_eps": 0,
+      "checkpoint_kind": "draft_only",
+      "run_id": "52978350429",
       "dismissed_run_id": "",
       "source_mode": "search",
-      "publish_mode": "private",
-      "qa_summary": {
-        "checked_eps": 3,
-        "all_passed": false,
-        "per_episode": [
-          {
-            "ep": 1,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 2,
-            "status": "passed",
-            "passed": true,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": true
-          },
-          {
-            "ep": 3,
-            "status": "failed",
-            "passed": false,
-            "audio_state": "passed",
-            "visual_state": "passed",
-            "vision_state": "passed",
-            "asr_status": "passed",
-            "narration_passed": false,
-            "issues": [
-              "Lời kể: Đoạn 84 lặp lại tình tiết đã kể ở đoạn 79 (67% từ khóa trùng) — hãy gộp gọn và kể diễn biến tiếp theo.",
-              "Lời kể: Đoạn 43 lần đầu gọi tên 'Tsubasa Igarashi' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: bạn trai cũ ở trường cấp hai của Koy",
-              "Lời kể: Đoạn 57 lần đầu gọi tên 'Noriko-sensei' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: cô y tế trường học mà Koyuki hay ghé qu"
-            ]
-          }
-        ],
-        "audio_state": "passed",
-        "visual_state": "passed",
-        "vision_state": "passed",
-        "asr_ran": true,
-        "asr_ran_eps": 3,
-        "asr_status": "passed",
-        "narration_passed": false,
-        "last_error": "Lời kể: Đoạn 84 lặp lại tình tiết đã kể ở đoạn 79 (67% từ khóa trùng) — hãy gộp gọn và kể diễn biến tiếp theo.; Lời kể: Đoạn 43 lần đầu gọi tên 'Tsubasa Igarashi' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: bạn trai cũ ở trường cấp hai của Koy; Lời kể: Đoạn 57 lần đầu gọi tên 'Noriko-sensei' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: cô y tế trường học mà Koyuki hay ghé qu"
-      }
+      "publish_mode": "private"
     }
   },
-  "recommendations": [
-    "Máy chủ 1 (ARM64): khóa AI gemini#k1 đang ở trạng thái untested.",
-    "Máy chủ 2 (x64) lỗi 'The Ramparts of Ice': Lỗi QA hình ảnh sau dựng (khung hình đen/giải mã/lệch hình) — mở Chi tiết lỗi."
-  ],
+  "recommendations": [],
   "active_leases": [],
   "roles": {
     "coordinator": {
@@ -360,9 +312,9 @@
     },
     "audio_asr_qa": {
       "name": "QA giọng đọc & âm thanh độc lập",
-      "status": "passed",
-      "asr_ran": true,
-      "summary": "Đã so ASR & kiểm âm thanh đạt",
+      "status": "not_run",
+      "asr_ran": false,
+      "summary": "Chưa chạy QA âm thanh / ASR ở lượt gần nhất",
       "rule": "Kiểm tra im lặng, méo tiếng, mất câu cuối & so ASR thực"
     },
     "growth_analyst": {
@@ -372,9 +324,9 @@
     }
   },
   "actions_taken": [
-    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Shangri-La Frontier' trên Máy chủ 1 (ARM64) (trạng thái AI: untested, sớm nhất 14:24:41 31/12/2026, chưa đặt lịch chạy).",
-    "Đã dùng 1/1 lượt tự thử cho 'The Ramparts of Ice' trên Máy chủ 2 (x64) (hoặc chạm ngưỡng dừng khi chưa tiến thêm) — không tự chạy thêm.",
-    "Đã dọn 2 bản lưu mốc cũ đã bị thay thế (giải phóng 206.7 MB dung lượng cache)."
+    "Đã dọn 3 mốc chờ AI đã hết hạn khỏi bộ nhớ chung.",
+    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Shangri-La Frontier' trên Máy chủ 1 (ARM64) (trạng thái AI: configured_unverified, sớm nhất 14:24:41 31/12/2026, chưa đặt lịch chạy).",
+    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Fool Night' trên Máy chủ 2 (x64) (trạng thái AI: configured_unverified, sớm nhất 21:43:35 31/12/2026, chưa đặt lịch chạy)."
   ],
   "audit_log": [
     {
@@ -787,32 +739,6 @@
     "the ramparts of ice": 2
   },
   "retry_ledger": [
-    {
-      "server": "s1",
-      "anime": "The Apothecary Diaries Season 3",
-      "run_id": "52479500861",
-      "error_class": "storyboard_short",
-      "failed_ep": 8,
-      "completed_eps": 7,
-      "ts": 1798542905.6,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "18:15 29/12/2026"
-    },
-    {
-      "server": "s2",
-      "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-      "run_id": "52502525938",
-      "error_class": "unknown",
-      "failed_ep": 8,
-      "completed_eps": 7,
-      "ts": 1798545628.4,
-      "reason": "waiting_llm",
-      "publish_mode": "private",
-      "resume": true,
-      "at": "19:00 29/12/2026"
-    },
     {
       "server": "s1",
       "anime": "The Apothecary Diaries Season 3",
