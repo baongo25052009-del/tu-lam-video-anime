@@ -1,9 +1,61 @@
 {
   "schema_version": 2,
-  "version": 1979,
-  "next_fencing_token": 181,
-  "updated_at": "13:50:01 31/12/2026",
-  "leases": [],
+  "version": 1980,
+  "next_fencing_token": 182,
+  "updated_at": "13:52:17 31/12/2026",
+  "leases": [
+    {
+      "lease_id": "s1:52918844239:181",
+      "series_key": "anilist:151970",
+      "extra_series_keys": [
+        "anilist:151970",
+        "anilist:176508"
+      ],
+      "anilist_id": 151970,
+      "anime": "Shangri-La Frontier",
+      "aliases": [
+        "Shangri-La Frontier",
+        "シャングリラ・フロンティア",
+        "ShanFro",
+        "シャンフロ",
+        "シャングリラ・フロンティア〜クソゲーハンター, 神ゲーに挑まんとす〜",
+        "Shangri-La Frontier: Kusoge Hunter, Kami ge ni Idoman to su",
+        "SHANGRI-LA FRONTIER ～เมื่อนักล่าเกมขยะท้าสู้ในเกมเทพ～",
+        "Рубеж Шангри-Ла",
+        "Thợ săn Game rác thách thức Game cấp Thánh",
+        "Shangri-La Frontier Season 2",
+        "Shangri-La Frontier 2nd Season",
+        "シャングリラ・フロンティア 2nd season",
+        "シャンフロ２",
+        "シャングリラ・フロンティア〜クソゲーハンター, 神ゲーに挑まんとす〜 2nd season",
+        "Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su 2nd Season",
+        "Рубеж Шангри-Ла 2",
+        "Thợ săn Game rác thách thức Game cấp Thánh, Mùa 2"
+      ],
+      "alias_keys": [
+        "shangri_la_frontier::s1p1",
+        "untitled::s1p1",
+        "shanfro::s1p1",
+        "shangri_la_frontier_kusoge_hunter_kami_ge_ni_idoman_to_su::s1p1",
+        "tho_san_game_rac_thach_thuc_game_cap_thanh::s1p1",
+        "shangri_la_frontier::s2p1",
+        "untitled::s2p1",
+        "shangri_la_frontier_kusoge_hunter_kamige_ni_idoman_to_su::s2p1",
+        "2::s1p1",
+        "tho_san_game_rac_thach_thuc_game_cap_thanh::s2p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 50,
+      "owner_run_id": "52918844239",
+      "server_id": "s1",
+      "source_mode": "search",
+      "fencing_token": 181,
+      "acquired_at": 1798699937.043,
+      "heartbeat_at": 1798699937.043,
+      "expires_at": 1798702637.043,
+      "updated_at": "13:52:17 31/12/2026"
+    }
+  ],
   "alias_registry": {
     "re_zero_starting_life_in_another_world::s4p1": "anilist:189046",
     "re_zero_kara_hajimeru_isekai_seikatsu::s4p1": "anilist:189046",
