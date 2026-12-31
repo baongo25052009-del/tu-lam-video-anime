@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798695674.8,
-  "message": "Đã khớp hình với lời 24/30 đoạn của Phần 1 · Tập 3.",
+  "message": "Gemini đang quá tải (503). Chờ 22 giây rồi thử lại một lần trên cùng model.",
   "started_at": "12:38 31/12/2026",
-  "updated_at": "12:52 31/12/2026",
+  "updated_at": "13:02 31/12/2026",
   "logs": [
     "[12:38:45] Đang lập lộ trình gộp nhiều phần cho The Ramparts of Ice (186497,213805)...",
     "[12:38:49] Đã giữ chỗ The Ramparts of Ice (Phần 1–2 · 27 tập) — chế độ chỉ đăng riêng tư.",
@@ -55,7 +55,8 @@
     "[12:46:44] Đã khớp hình với lời 12/30 đoạn của Phần 1 · Tập 3.",
     "[12:46:46] Đã khớp hình với lời 16/30 đoạn của Phần 1 · Tập 3.",
     "[12:46:47] Đã khớp hình với lời 20/30 đoạn của Phần 1 · Tập 3.",
-    "[12:52:56] Đã khớp hình với lời 24/30 đoạn của Phần 1 · Tập 3."
+    "[12:52:56] Đã khớp hình với lời 24/30 đoạn của Phần 1 · Tập 3.",
+    "[13:02:48] Gemini đang quá tải (503). Chờ 22 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -89,7 +90,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798696376.1,
+  "updated_ts": 1798696968.7,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52909847602:180",
