@@ -4,8 +4,8 @@
   "run_id": "52978350429",
   "run_attempt": "1",
   "anime": "Fool Night",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 1,
   "completed_eps": 0,
   "verified_cached_eps": 0,
@@ -24,13 +24,13 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 23,
+  "percent": 24,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798726229.0,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/7)...",
+  "message": "Đang đọc giọng Ngọc Huyền cho Tập 1 (1/7)...",
   "started_at": "21:05 31/12/2026",
-  "updated_at": "21:11 31/12/2026",
+  "updated_at": "21:14 31/12/2026",
   "logs": [
     "[21:05:47] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[21:08:49] Đã giữ chỗ độc quyền: Fool Night (tập 1–7).",
@@ -41,7 +41,8 @@
     "[21:10:24] Đã tải xong tập 1 (1061 MB) — nguồn sẵn sàng 3/7 tập.",
     "[21:10:26] Đã sẵn sàng nguồn 3/7 tập (đã xong 0 tập từ mốc lưu).",
     "[21:10:29] Đang đọc lời thoại & chụp khung hình Tập 1 (1/7)...",
-    "[21:11:49] AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/7)..."
+    "[21:11:49] AI đang xem cảnh & viết lời kể 5–6 phút Tập 1 (1/7)...",
+    "[21:14:44] Đang đọc giọng Ngọc Huyền cho Tập 1 (1/7)..."
   ],
   "error": "",
   "error_summary": "",
@@ -55,7 +56,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798726309.3,
+  "updated_ts": 1798726484.3,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52978350429:183",
@@ -66,5 +67,6 @@
   "draft_cache_key": "akame-ckpt-v2-draft-c2-8aa4bd88f6e11ed2-e1-7-52978350429",
   "legacy_cache_prefix": "akame-c2-4a8eb52d5db2-",
   "legacy_cache_prefix_all": "akame-c2-af86cdb73e4a-",
-  "restored_draft_eps": []
+  "restored_draft_eps": [],
+  "draft_local_ready": true
 }
