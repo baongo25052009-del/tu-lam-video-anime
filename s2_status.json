@@ -28,11 +28,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798695674.8,
-  "message": "Đang tự sửa khung lỗi Vision QA tập 3 (vòng 3/3, cụm 5.1) và dựng lại Full HD 1080p...",
+  "message": "Đang dựng lại tập 3 sau sửa Vision QA (vòng 3/3): 1/165 cảnh.",
   "started_at": "12:38 31/12/2026",
   "updated_at": "13:43 31/12/2026",
   "logs": [
-    "[12:40:33] Đang xác minh nhanh mốc lưu Phần 1 · Tập 1 (1/27)...",
     "[12:40:56] Đang xác minh nhanh mốc lưu Phần 1 · Tập 2 (2/27)...",
     "[12:41:14] Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 3 (3/27)...",
     "[12:42:12] Đã đọc 12/88 cụm lời cho Phần 1 · Tập 3.",
@@ -71,7 +70,8 @@
     "[13:37:18] Đang tự sửa khung lỗi Vision QA tập 3 (vòng 2/3, cụm 1.1, 5.1) và dựng lại Full HD 1080p...",
     "[13:37:21] Đang dựng lại tập 3 sau sửa Vision QA (vòng 2/3): 1/164 cảnh.",
     "[13:41:19] Đang dựng lại tập 3 sau sửa Vision QA (vòng 2/3): 164/164 cảnh.",
-    "[13:43:16] Đang tự sửa khung lỗi Vision QA tập 3 (vòng 3/3, cụm 5.1) và dựng lại Full HD 1080p..."
+    "[13:43:16] Đang tự sửa khung lỗi Vision QA tập 3 (vòng 3/3, cụm 5.1) và dựng lại Full HD 1080p...",
+    "[13:43:19] Đang dựng lại tập 3 sau sửa Vision QA (vòng 3/3): 1/165 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -105,7 +105,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798699396.8,
+  "updated_ts": 1798699399.9,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52909847602:180",
