@@ -16,7 +16,7 @@
   "source_verified": false,
   "found_eps": [],
   "missing_eps": [],
-  "downloaded_eps": 0,
+  "downloaded_eps": 3,
   "series_total_eps": 27,
   "publish_mode": "private",
   "resumable": false,
@@ -24,14 +24,15 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang tải cuốn chiếu 1 tập (Tập 3) — đã có 2 tập từ mốc lưu...",
+  "message": "Đã tải xong tập 3 (1238 MB) — nguồn sẵn sàng 3/27 tập.",
   "started_at": "14:05 31/12/2026",
-  "updated_at": "14:06 31/12/2026",
+  "updated_at": "14:07 31/12/2026",
   "logs": [
     "[14:05:32] Đang lập lộ trình gộp nhiều phần cho The Ramparts of Ice (186497,213805)...",
     "[14:05:35] Đã giữ chỗ The Ramparts of Ice (Phần 1–2 · 27 tập) — chế độ chỉ đăng riêng tư.",
     "[14:05:37] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
-    "[14:06:01] Đang tải cuốn chiếu 1 tập (Tập 3) — đã có 2 tập từ mốc lưu..."
+    "[14:06:01] Đang tải cuốn chiếu 1 tập (Tập 3) — đã có 2 tập từ mốc lưu...",
+    "[14:07:11] Đã tải xong tập 3 (1238 MB) — nguồn sẵn sàng 3/27 tập."
   ],
   "error": "",
   "error_summary": "",
@@ -65,7 +66,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798700761.7,
+  "updated_ts": 1798700831.9,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52918847684:182",
