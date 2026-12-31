@@ -1,6 +1,6 @@
 {
   "status": "running",
-  "phase": "init",
+  "phase": "preflight",
   "run_id": "52978350429",
   "run_attempt": "1",
   "anime": "Fool Night",
@@ -24,12 +24,13 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đã giữ chỗ độc quyền: Fool Night (tập 1–7).",
+  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
   "started_at": "21:05 31/12/2026",
   "updated_at": "21:08 31/12/2026",
   "logs": [
     "[21:05:47] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
-    "[21:08:49] Đã giữ chỗ độc quyền: Fool Night (tập 1–7)."
+    "[21:08:49] Đã giữ chỗ độc quyền: Fool Night (tập 1–7).",
+    "[21:08:50] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
   ],
   "error": "",
   "error_summary": "",
@@ -43,5 +44,16 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798726129.5
+  "updated_ts": 1798726130.6,
+  "series_key": "anilist:213457",
+  "anilist_id": 213457,
+  "lease_id": "s2:52978350429:183",
+  "selected_total_eps": 7,
+  "cache_prefix": "akame-ckpt-v2-c2-8aa4bd88f6e11ed2-",
+  "cache_key": "akame-ckpt-v2-c2-8aa4bd88f6e11ed2-e1-7-52978350429",
+  "draft_cache_prefix": "akame-ckpt-v2-draft-c2-8aa4bd88f6e11ed2-",
+  "draft_cache_key": "akame-ckpt-v2-draft-c2-8aa4bd88f6e11ed2-e1-7-52978350429",
+  "legacy_cache_prefix": "akame-c2-4a8eb52d5db2-",
+  "legacy_cache_prefix_all": "akame-c2-af86cdb73e4a-",
+  "restored_draft_eps": []
 }
