@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798695674.8,
-  "message": "Đang tự sửa khung lỗi Vision QA tập 3 (vòng 1/3, cụm 5.1) và dựng lại Full HD 1080p...",
+  "message": "Đang dựng lại tập 3 sau sửa Vision QA (vòng 1/3): 1/165 cảnh.",
   "started_at": "12:38 31/12/2026",
   "updated_at": "13:30 31/12/2026",
   "logs": [
@@ -69,7 +69,8 @@
     "[13:25:13] Đã xuất 165 cảnh Phần 1 · Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
     "[13:25:48] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
     "[13:27:41] Gemini đang quá tải (503). Chờ 79 giây rồi thử lại một lần trên cùng model.",
-    "[13:30:06] Đang tự sửa khung lỗi Vision QA tập 3 (vòng 1/3, cụm 5.1) và dựng lại Full HD 1080p..."
+    "[13:30:06] Đang tự sửa khung lỗi Vision QA tập 3 (vòng 1/3, cụm 5.1) và dựng lại Full HD 1080p...",
+    "[13:30:09] Đang dựng lại tập 3 sau sửa Vision QA (vòng 1/3): 1/165 cảnh."
   ],
   "error": "",
   "error_summary": "",
@@ -103,7 +104,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798698606.9,
+  "updated_ts": 1798698610.0,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52909847602:180",
