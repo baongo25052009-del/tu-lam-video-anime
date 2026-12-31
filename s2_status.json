@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "rendering",
+  "phase": "qa",
   "run_id": "52918847684",
   "run_attempt": "1",
   "anime": "The Ramparts of Ice",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
+  "step": 6,
+  "step_name": "Tự kiểm tra lại video",
   "current_ep": 3,
   "completed_eps": 2,
   "verified_cached_eps": 2,
@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798700885.1,
-  "message": "Đã xuất 141 cảnh Phần 1 · Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
+  "message": "Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3...",
   "started_at": "14:05 31/12/2026",
-  "updated_at": "14:33 31/12/2026",
+  "updated_at": "14:34 31/12/2026",
   "logs": [
     "[14:05:32] Đang lập lộ trình gộp nhiều phần cho The Ramparts of Ice (186497,213805)...",
     "[14:05:35] Đã giữ chỗ The Ramparts of Ice (Phần 1–2 · 27 tập) — chế độ chỉ đăng riêng tư.",
@@ -70,7 +70,8 @@
     "[14:31:57] Đã xuất 79/141 cảnh Full HD 1080p của Phần 1 · Tập 3.",
     "[14:32:39] Đã xuất 104/141 cảnh Full HD 1080p của Phần 1 · Tập 3.",
     "[14:33:20] Đã xuất 125/141 cảnh Full HD 1080p của Phần 1 · Tập 3.",
-    "[14:33:44] Đã xuất 141 cảnh Phần 1 · Tập 3. Đang ghép tiếng và đối chiếu hình gốc."
+    "[14:33:44] Đã xuất 141 cảnh Phần 1 · Tập 3. Đang ghép tiếng và đối chiếu hình gốc.",
+    "[14:34:24] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 3..."
   ],
   "error": "",
   "error_summary": "",
@@ -104,7 +105,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798702424.6,
+  "updated_ts": 1798702464.2,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52918847684:182",
@@ -155,5 +156,24 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "episode_metrics": [
+    {
+      "ep": 3,
+      "api_calls": 30,
+      "api_successes": 19,
+      "api_failures": 11,
+      "prompt_chars": 206922,
+      "image_count": 80,
+      "image_bytes": 19336860,
+      "response_chars": 36379,
+      "providers_used": {
+        "gemini:gemini-3.8-flash#s2": 1,
+        "gemini:gemini-3.6-flash#k2": 2,
+        "gemini:gemini-3.5-flash-lite#s2": 10,
+        "gemini:gemini-3.5-flash-lite#k2": 5,
+        "gemini:gemini-3.5-flash-lite#k3": 1
+      }
+    }
+  ]
 }
