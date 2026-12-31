@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798695674.8,
-  "message": "Đã xuất 19/165 cảnh Full HD 1080p của Phần 1 · Tập 3.",
+  "message": "Đã xuất 48/165 cảnh Full HD 1080p của Phần 1 · Tập 3.",
   "started_at": "12:38 31/12/2026",
-  "updated_at": "13:21 31/12/2026",
+  "updated_at": "13:22 31/12/2026",
   "logs": [
     "[12:38:45] Đang lập lộ trình gộp nhiều phần cho The Ramparts of Ice (186497,213805)...",
     "[12:38:49] Đã giữ chỗ The Ramparts of Ice (Phần 1–2 · 27 tập) — chế độ chỉ đăng riêng tư.",
@@ -61,7 +61,8 @@
     "[13:21:08] Đã khớp hình với lời 30/30 đoạn của Phần 1 · Tập 3.",
     "[13:21:10] Đang cắt ghép dựng hình Full HD 1080p (không phụ đề) Phần 1 · Tập 3 (3/27)...",
     "[13:21:13] Đã xuất 1/165 cảnh Full HD 1080p của Phần 1 · Tập 3.",
-    "[13:21:56] Đã xuất 19/165 cảnh Full HD 1080p của Phần 1 · Tập 3."
+    "[13:21:56] Đã xuất 19/165 cảnh Full HD 1080p của Phần 1 · Tập 3.",
+    "[13:22:37] Đã xuất 48/165 cảnh Full HD 1080p của Phần 1 · Tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -95,7 +96,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798698116.4,
+  "updated_ts": 1798698157.7,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52909847602:180",
