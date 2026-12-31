@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "52978350429",
   "run_attempt": "1",
   "anime": "Fool Night",
@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798726229.0,
-  "message": "Đã khớp hình với lời 24/29 đoạn của Tập 1.",
+  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 1 — đã dựng 0/7 tập. Giờ sớm nhất có thể thử lại: 21:43:35 31/12/2026.",
   "started_at": "21:05 31/12/2026",
-  "updated_at": "21:35 31/12/2026",
+  "updated_at": "21:43 31/12/2026",
   "logs": [
     "[21:05:47] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[21:08:49] Đã giữ chỗ độc quyền: Fool Night (tập 1–7).",
@@ -56,11 +56,12 @@
     "[21:24:44] Đã khớp hình với lời 12/29 đoạn của Tập 1.",
     "[21:31:20] Đã khớp hình với lời 16/29 đoạn của Tập 1.",
     "[21:33:33] Đã khớp hình với lời 20/29 đoạn của Tập 1.",
-    "[21:35:45] Đã khớp hình với lời 24/29 đoạn của Tập 1."
+    "[21:35:45] Đã khớp hình với lời 24/29 đoạn của Tập 1.",
+    "[21:43:15] Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 1 — đã dựng 0/7 tập. Giờ sớm nhất có thể thử lại: 21:43:35 31/12/2026."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 21:43:35 31/12/2026",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (overloaded, thử lại sau 21:43:35 31/12/2026):\ngemini:gemini-helium#k3: HTTP 503 (UNAVAILABLE)\ngemini:gemini-helium#s2: HTTP 503 (UNAVAILABLE)\ngemini:gemini-helium#k2: HTTP 503 (UNAVAILABLE)\ngemini:gemini-helium#k1: TimeoutError",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -70,7 +71,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798727745.7,
+  "updated_ts": 1798728195.6,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52978350429:183",
@@ -82,5 +83,29 @@
   "legacy_cache_prefix": "akame-c2-4a8eb52d5db2-",
   "legacy_cache_prefix_all": "akame-c2-af86cdb73e4a-",
   "restored_draft_eps": [],
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "checkpoint_kind": "draft_only",
+  "checkpoint_local_ready": false,
+  "checkpoint_verified": false,
+  "pause_reason": "overloaded",
+  "llm_state": "overloaded",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {
+    "overloaded_503": 3,
+    "timeout_error": 1
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 1798728215.6,
+  "retry_at_vn": "21:43:35 31/12/2026",
+  "earliest_retry_at_vn": "21:43:35 31/12/2026",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ]
 }
