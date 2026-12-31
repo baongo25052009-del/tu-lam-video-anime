@@ -1,7 +1,21 @@
 {
   "version": 1,
-  "updated_at": "07:42 31/12/2026",
+  "updated_at": "10:48 31/12/2026",
   "runs": {
+    "52892554047:1": {
+      "run_id": "52892554047",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "Shangri-La Frontier",
+      "publish_mode": "golden_hour",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) · sớm nhất 10:53:14 31/12/2026",
+      "done_eps": [],
+      "total_eps": 50,
+      "updated_at_vn": "10:48 31/12/2026",
+      "updated_ts": 1798688895.9,
+      "checkpoint_verified": false
+    },
     "52861650788:1": {
       "run_id": "52861650788",
       "run_attempt": "1",
@@ -1664,27 +1678,6 @@
       "updated_at_vn": "12:39 27/12/2026",
       "updated_ts": 1798349988.4,
       "checkpoint_verified": false,
-      "artifact_verified": false
-    },
-    "52053273689:1": {
-      "run_id": "52053273689",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Fool Night",
-      "publish_mode": "private",
-      "outcome": "error",
-      "summary": "Đã dừng ở bước Tìm & tải phim về vì chưa tải đủ nguồn phim cho khoảng tập đã chọn.",
-      "done_eps": [
-        1,
-        2,
-        3,
-        4,
-        5
-      ],
-      "total_eps": 12,
-      "updated_at_vn": "12:15 27/12/2026",
-      "updated_ts": 1798348554.1,
-      "checkpoint_verified": true,
       "artifact_verified": false
     }
   }
