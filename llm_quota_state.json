@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "version": 8360,
-  "updated_at": "12:38:53 31/12/2026",
+  "version": 8361,
+  "updated_at": "12:38:58 31/12/2026",
   "slot_fingerprints": {
     "gemini#k1": "525634a0",
     "gemini#s2": "63bbcd42",
@@ -70,14 +70,14 @@
       "updated_at": "22:46:28 30/12/2026"
     },
     "gemini:gemini-4-hydrogen#k2": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
+      "state": "overloaded",
+      "error_code": "overloaded_503",
+      "http_code": 503,
+      "reason_code": "UNAVAILABLE",
       "key_fp": "691e6efa",
-      "cooldown_until": 1798694567.1,
-      "retry_at_vn": "12:22:47 31/12/2026",
-      "updated_at": "22:22:47 30/12/2026"
+      "cooldown_until": 1798695598.4,
+      "retry_at_vn": "12:39:58 31/12/2026",
+      "updated_at": "12:38:58 31/12/2026"
     },
     "gemini:gemini-4-hydrogen#k1": {
       "state": "quota_exhausted",
