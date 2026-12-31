@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798726229.0,
-  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 1 — đã dựng 0/7 tập. Giờ sớm nhất có thể thử lại: 21:43:35 31/12/2026.",
+  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 1 — đã dựng 0/7 tập. Giờ sớm nhất có thể thử lại: 21:43:35 31/12/2026. • Mốc lưu — Chỉ lưu bản nháp (0 tập hoàn chỉnh) trên máy chủ.",
   "started_at": "21:05 31/12/2026",
   "updated_at": "21:43 31/12/2026",
   "logs": [
@@ -71,7 +71,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798728195.6,
+  "updated_ts": 1798728201.4,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52978350429:183",
@@ -107,5 +107,8 @@
     5,
     6,
     7
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
