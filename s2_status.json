@@ -1,11 +1,11 @@
 {
   "status": "running",
-  "phase": "downloading",
+  "phase": "rendering",
   "run_id": "53054174689",
   "run_attempt": "1",
   "anime": "Fool Night",
-  "step": 1,
-  "step_name": "Tìm & tải phim về",
+  "step": 2,
+  "step_name": "Đọc lời thoại gốc",
   "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 0,
@@ -15,18 +15,21 @@
   "selected_end": 7,
   "source_verified": true,
   "found_eps": [
-    1
+    1,
+    2,
+    3,
+    4
   ],
   "missing_eps": [],
   "downloaded_eps": 4,
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 29,
+  "percent": 31,
   "avg_ep_sec": 1468.6,
   "eta_sec": 8962,
   "render_started_ts": 1798759158.0,
-  "message": "Đã tải xong tập 2 (1053 MB) — nguồn sẵn sàng 4/7 tập.",
+  "message": "Đang đọc lời thoại & chụp khung hình Tập 2 (2/7)...",
   "started_at": "06:17 01/01/2027",
   "updated_at": "06:46 01/01/2027",
   "logs": [
@@ -67,7 +70,8 @@
     "[06:45:21] Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 0 tập từ mốc lưu...",
     "[06:45:53] Đã tải xong tập 3 (1022 MB) — nguồn sẵn sàng 2/7 tập.",
     "[06:45:57] Đã tải xong tập 4 (997 MB) — nguồn sẵn sàng 3/7 tập.",
-    "[06:46:04] Đã tải xong tập 2 (1053 MB) — nguồn sẵn sàng 4/7 tập."
+    "[06:46:04] Đã tải xong tập 2 (1053 MB) — nguồn sẵn sàng 4/7 tập.",
+    "[06:46:05] Đang đọc lời thoại & chụp khung hình Tập 2 (2/7)..."
   ],
   "error": "",
   "error_summary": "",
@@ -83,7 +87,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798760764.4,
+  "updated_ts": 1798760765.7,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:53054174689:186",
