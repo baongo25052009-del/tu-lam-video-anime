@@ -28,11 +28,10 @@
   "avg_ep_sec": 1690.8,
   "eta_sec": 42420,
   "render_started_ts": 1798673519.2,
-  "message": "Đang dò chuyển cảnh và chia hình cho 30 đoạn lời.",
+  "message": "Đã khớp hình với lời 4/30 đoạn của Phần 1 · Tập 3.",
   "started_at": "06:26 31/12/2026",
-  "updated_at": "07:35 31/12/2026",
+  "updated_at": "07:38 31/12/2026",
   "logs": [
-    "[06:54:00] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
     "[06:54:19] Đang tự sửa khung lỗi Vision QA tập 1 (vòng 1/3, cụm 8.1) và dựng lại Full HD 1080p...",
     "[06:54:29] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 1/146 cảnh.",
     "[06:58:42] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 125/146 cảnh.",
@@ -71,7 +70,8 @@
     "[07:34:24] Đã đọc 72/88 cụm lời cho Phần 1 · Tập 3.",
     "[07:35:11] Đã đọc 84/88 cụm lời cho Phần 1 · Tập 3.",
     "[07:35:26] Đã đọc 88/88 cụm lời cho Phần 1 · Tập 3.",
-    "[07:35:41] Đang dò chuyển cảnh và chia hình cho 30 đoạn lời."
+    "[07:35:41] Đang dò chuyển cảnh và chia hình cho 30 đoạn lời.",
+    "[07:38:03] Đã khớp hình với lời 4/30 đoạn của Phần 1 · Tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -105,7 +105,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798677341.0,
+  "updated_ts": 1798677483.2,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52861650788:178",
