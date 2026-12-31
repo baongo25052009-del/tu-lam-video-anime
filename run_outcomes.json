@@ -1,7 +1,24 @@
 {
   "version": 1,
-  "updated_at": "06:29 31/12/2026",
+  "updated_at": "07:42 31/12/2026",
   "runs": {
+    "52861650788:1": {
+      "run_id": "52861650788",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "The Ramparts of Ice",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (AI chạm hạn mức (429)) · sớm nhất 11:10:14 31/12/2026",
+      "done_eps": [
+        1,
+        2
+      ],
+      "total_eps": 27,
+      "updated_at_vn": "07:42 31/12/2026",
+      "updated_ts": 1798677736.0,
+      "checkpoint_verified": false
+    },
     "52856703142:1": {
       "run_id": "52856703142",
       "run_attempt": "1",
@@ -1666,23 +1683,6 @@
       "total_eps": 12,
       "updated_at_vn": "12:15 27/12/2026",
       "updated_ts": 1798348554.1,
-      "checkpoint_verified": true,
-      "artifact_verified": false
-    },
-    "52046837416:1": {
-      "run_id": "52046837416",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Fool Night",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 10:27:36 27/12/2026",
-      "done_eps": [
-        1
-      ],
-      "total_eps": 12,
-      "updated_at_vn": "10:24 27/12/2026",
-      "updated_ts": 1798341886.0,
       "checkpoint_verified": true,
       "artifact_verified": false
     }
