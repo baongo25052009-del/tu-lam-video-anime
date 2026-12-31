@@ -28,11 +28,10 @@
   "avg_ep_sec": 1690.8,
   "eta_sec": 42420,
   "render_started_ts": 1798673519.2,
-  "message": "Đã đọc 60/88 cụm lời cho Phần 1 · Tập 3.",
+  "message": "Đã đọc 72/88 cụm lời cho Phần 1 · Tập 3.",
   "started_at": "06:26 31/12/2026",
-  "updated_at": "07:33 31/12/2026",
+  "updated_at": "07:34 31/12/2026",
   "logs": [
-    "[06:51:26] Đã xuất 89/147 cảnh Full HD 1080p của Phần 1 · Tập 1.",
     "[06:52:09] Đã xuất 108/147 cảnh Full HD 1080p của Phần 1 · Tập 1.",
     "[06:52:51] Đã xuất 127/147 cảnh Full HD 1080p của Phần 1 · Tập 1.",
     "[06:53:23] Đã xuất 147 cảnh Phần 1 · Tập 1. Đang ghép tiếng và đối chiếu hình gốc.",
@@ -71,7 +70,8 @@
     "[07:31:26] Đã đọc 24/88 cụm lời cho Phần 1 · Tập 3.",
     "[07:32:11] Đã đọc 36/88 cụm lời cho Phần 1 · Tập 3.",
     "[07:32:58] Đã đọc 48/88 cụm lời cho Phần 1 · Tập 3.",
-    "[07:33:45] Đã đọc 60/88 cụm lời cho Phần 1 · Tập 3."
+    "[07:33:45] Đã đọc 60/88 cụm lời cho Phần 1 · Tập 3.",
+    "[07:34:24] Đã đọc 72/88 cụm lời cho Phần 1 · Tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -105,7 +105,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798677225.3,
+  "updated_ts": 1798677264.8,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52861650788:178",
