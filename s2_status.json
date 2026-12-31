@@ -1,12 +1,12 @@
 {
   "status": "running",
-  "phase": "verifying_cache",
+  "phase": "rendering",
   "run_id": "52909847602",
   "run_attempt": "1",
   "anime": "The Ramparts of Ice",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
-  "current_ep": 2,
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
+  "current_ep": 3,
   "completed_eps": 2,
   "verified_cached_eps": 2,
   "newly_built_eps": 0,
@@ -24,13 +24,13 @@
   "series_total_eps": 27,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 25,
+  "percent": 26,
   "avg_ep_sec": null,
   "eta_sec": null,
-  "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Phần 1 · Tập 2 (2/27)...",
+  "render_started_ts": 1798695674.8,
+  "message": "Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 3 (3/27)...",
   "started_at": "12:38 31/12/2026",
-  "updated_at": "12:40 31/12/2026",
+  "updated_at": "12:41 31/12/2026",
   "logs": [
     "[12:38:45] Đang lập lộ trình gộp nhiều phần cho The Ramparts of Ice (186497,213805)...",
     "[12:38:49] Đã giữ chỗ The Ramparts of Ice (Phần 1–2 · 27 tập) — chế độ chỉ đăng riêng tư.",
@@ -39,7 +39,8 @@
     "[12:40:28] Đã tải xong tập 3 (1238 MB) — nguồn sẵn sàng 3/27 tập.",
     "[12:40:30] Đã sẵn sàng nguồn 3/27 tập (đã xong 2 tập từ mốc lưu).",
     "[12:40:33] Đang xác minh nhanh mốc lưu Phần 1 · Tập 1 (1/27)...",
-    "[12:40:56] Đang xác minh nhanh mốc lưu Phần 1 · Tập 2 (2/27)..."
+    "[12:40:56] Đang xác minh nhanh mốc lưu Phần 1 · Tập 2 (2/27)...",
+    "[12:41:14] Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 3 (3/27)..."
   ],
   "error": "",
   "error_summary": "",
@@ -73,7 +74,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798695656.8,
+  "updated_ts": 1798695674.8,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52909847602:180",
@@ -88,11 +89,21 @@
     3
   ],
   "qa_summary": {
-    "checked_eps": 1,
+    "checked_eps": 2,
     "all_passed": true,
     "per_episode": [
       {
         "ep": 1,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      },
+      {
+        "ep": 2,
         "status": "passed",
         "passed": true,
         "audio_state": "passed",
@@ -106,12 +117,13 @@
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 1,
+    "asr_ran_eps": 2,
     "asr_status": "passed",
     "narration_passed": true,
     "last_error": ""
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "draft_local_ready": true
 }
