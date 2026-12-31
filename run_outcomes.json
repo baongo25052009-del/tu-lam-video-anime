@@ -1,7 +1,24 @@
 {
   "version": 1,
-  "updated_at": "14:19 31/12/2026",
+  "updated_at": "14:36 31/12/2026",
   "runs": {
+    "52918847684:1": {
+      "run_id": "52918847684",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "The Ramparts of Ice",
+      "publish_mode": "private",
+      "outcome": "error",
+      "summary": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
+      "done_eps": [
+        1,
+        2
+      ],
+      "total_eps": 27,
+      "updated_at_vn": "14:36 31/12/2026",
+      "updated_ts": 1798702577.9,
+      "checkpoint_verified": false
+    },
     "52918844239:1": {
       "run_id": "52918844239",
       "run_attempt": "1",
@@ -1656,21 +1673,6 @@
       "updated_at_vn": "15:38 27/12/2026",
       "updated_ts": 1798360726.5,
       "checkpoint_verified": true,
-      "artifact_verified": false
-    },
-    "52068124513:1": {
-      "run_id": "52068124513",
-      "run_attempt": "1",
-      "server_id": "s1",
-      "anime": "The Exiled Heavy Knight Knows How to Game the System",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 13:29:59 27/12/2026",
-      "done_eps": [],
-      "total_eps": 24,
-      "updated_at_vn": "13:25 27/12/2026",
-      "updated_ts": 1798352706.7,
-      "checkpoint_verified": false,
       "artifact_verified": false
     }
   }
