@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798695674.8,
-  "message": "Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 3 (3/27)...",
+  "message": "Đã đọc 12/88 cụm lời cho Phần 1 · Tập 3.",
   "started_at": "12:38 31/12/2026",
-  "updated_at": "12:41 31/12/2026",
+  "updated_at": "12:42 31/12/2026",
   "logs": [
     "[12:38:45] Đang lập lộ trình gộp nhiều phần cho The Ramparts of Ice (186497,213805)...",
     "[12:38:49] Đã giữ chỗ The Ramparts of Ice (Phần 1–2 · 27 tập) — chế độ chỉ đăng riêng tư.",
@@ -40,7 +40,8 @@
     "[12:40:30] Đã sẵn sàng nguồn 3/27 tập (đã xong 2 tập từ mốc lưu).",
     "[12:40:33] Đang xác minh nhanh mốc lưu Phần 1 · Tập 1 (1/27)...",
     "[12:40:56] Đang xác minh nhanh mốc lưu Phần 1 · Tập 2 (2/27)...",
-    "[12:41:14] Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 3 (3/27)..."
+    "[12:41:14] Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 3 (3/27)...",
+    "[12:42:12] Đã đọc 12/88 cụm lời cho Phần 1 · Tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -74,7 +75,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798695674.8,
+  "updated_ts": 1798695732.5,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52909847602:180",
