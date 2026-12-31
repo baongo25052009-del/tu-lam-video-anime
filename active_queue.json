@@ -1,9 +1,51 @@
 {
   "schema_version": 2,
-  "version": 1966,
-  "next_fencing_token": 180,
-  "updated_at": "10:48:18 31/12/2026",
-  "leases": [],
+  "version": 1967,
+  "next_fencing_token": 181,
+  "updated_at": "12:38:48 31/12/2026",
+  "leases": [
+    {
+      "lease_id": "s2:52909847602:180",
+      "series_key": "anilist:186497",
+      "extra_series_keys": [
+        "anilist:186497",
+        "anilist:213805"
+      ],
+      "anilist_id": 186497,
+      "anime": "The Ramparts of Ice",
+      "aliases": [
+        "The Ramparts of Ice",
+        "Koori no Jouheki",
+        "氷の城壁",
+        "Parede de Gelo",
+        "Стены изо льда",
+        "ปราการน้ำแข็งแห่งหัวใจ",
+        "The Ramparts of Ice Season 2",
+        "Koori no Jouheki 2nd Season",
+        "氷の城壁 第2期",
+        "ปราการน้ำแข็งแห่งหัวใจ ซีซั่น 2"
+      ],
+      "alias_keys": [
+        "the_ramparts_of_ice::s1p1",
+        "koori_no_jouheki::s1p1",
+        "untitled::s1p1",
+        "parede_de_gelo::s1p1",
+        "the_ramparts_of_ice::s2p1",
+        "koori_no_jouheki::s2p1",
+        "2::s1p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 27,
+      "owner_run_id": "52909847602",
+      "server_id": "s2",
+      "source_mode": "search",
+      "fencing_token": 180,
+      "acquired_at": 1798695528.042,
+      "heartbeat_at": 1798695528.042,
+      "expires_at": 1798698228.042,
+      "updated_at": "12:38:48 31/12/2026"
+    }
+  ],
   "alias_registry": {
     "re_zero_starting_life_in_another_world::s4p1": "anilist:189046",
     "re_zero_kara_hajimeru_isekai_seikatsu::s4p1": "anilist:189046",
