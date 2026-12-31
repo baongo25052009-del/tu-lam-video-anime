@@ -4,9 +4,9 @@
   "run_id": "52909847602",
   "run_attempt": "1",
   "anime": "The Ramparts of Ice",
-  "step": 1,
-  "step_name": "Tìm & tải phim về",
-  "current_ep": 3,
+  "step": 5,
+  "step_name": "Cắt ghép dựng video",
+  "current_ep": 1,
   "completed_eps": 2,
   "verified_cached_eps": 2,
   "newly_built_eps": 0,
@@ -24,11 +24,11 @@
   "series_total_eps": 27,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 20,
+  "percent": 25,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đã sẵn sàng nguồn 3/27 tập (đã xong 2 tập từ mốc lưu).",
+  "message": "Đang xác minh nhanh mốc lưu Phần 1 · Tập 1 (1/27)...",
   "started_at": "12:38 31/12/2026",
   "updated_at": "12:40 31/12/2026",
   "logs": [
@@ -37,7 +37,8 @@
     "[12:38:50] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
     "[12:39:07] Đang tải cuốn chiếu 1 tập (Tập 3) — đã có 2 tập từ mốc lưu...",
     "[12:40:28] Đã tải xong tập 3 (1238 MB) — nguồn sẵn sàng 3/27 tập.",
-    "[12:40:30] Đã sẵn sàng nguồn 3/27 tập (đã xong 2 tập từ mốc lưu)."
+    "[12:40:30] Đã sẵn sàng nguồn 3/27 tập (đã xong 2 tập từ mốc lưu).",
+    "[12:40:33] Đang xác minh nhanh mốc lưu Phần 1 · Tập 1 (1/27)..."
   ],
   "error": "",
   "error_summary": "",
@@ -71,7 +72,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798695630.1,
+  "updated_ts": 1798695633.1,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52909847602:180",
