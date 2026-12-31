@@ -1,15 +1,15 @@
 {
   "status": "running",
-  "phase": "qa",
+  "phase": "downloading",
   "run_id": "53054174689",
   "run_attempt": "1",
   "anime": "Fool Night",
-  "step": 6,
-  "step_name": "Tự kiểm tra lại video",
-  "current_ep": 1,
-  "completed_eps": 0,
+  "step": 1,
+  "step_name": "Tìm & tải phim về",
+  "current_ep": 2,
+  "completed_eps": 1,
   "verified_cached_eps": 0,
-  "newly_built_eps": 0,
+  "newly_built_eps": 1,
   "total_eps": 7,
   "selected_start": 1,
   "selected_end": 7,
@@ -23,12 +23,12 @@
   "publish_mode": "private",
   "resumable": false,
   "percent": 29,
-  "avg_ep_sec": null,
-  "eta_sec": null,
+  "avg_ep_sec": 1468.6,
+  "eta_sec": 8962,
   "render_started_ts": 1798759158.0,
-  "message": "Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 149/149 cảnh.",
+  "message": "Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 0 tập từ mốc lưu...",
   "started_at": "06:17 01/01/2027",
-  "updated_at": "06:39 01/01/2027",
+  "updated_at": "06:45 01/01/2027",
   "logs": [
     "[06:18:02] Đã giữ chỗ Fool Night (tập 1–7) — chế độ chỉ đăng riêng tư.",
     "[06:18:03] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -63,7 +63,8 @@
     "[06:35:14] Đang chạy QA hình ảnh, âm thanh, giọng đọc & lời kể tập 1...",
     "[06:35:43] Đang tự sửa khung lỗi Vision QA tập 1 (vòng 1/3, cụm 3.3, 4.2) và dựng lại Full HD 1080p...",
     "[06:35:49] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 1/149 cảnh.",
-    "[06:39:33] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 149/149 cảnh."
+    "[06:39:33] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 149/149 cảnh.",
+    "[06:45:21] Đang tải cuốn chiếu 3 tập (Tập 2–4) — đã có 0 tập từ mốc lưu..."
   ],
   "error": "",
   "error_summary": "",
@@ -73,11 +74,13 @@
   "urls_count": 0,
   "private_only_policy": true,
   "golden_hour_slot": "",
-  "done_eps": [],
+  "done_eps": [
+    1
+  ],
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798760373.6,
+  "updated_ts": 1798760721.1,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:53054174689:186",
@@ -106,5 +109,32 @@
         "gemini:gemini-helium#s2": 6
       }
     }
-  ]
+  ],
+  "qa_summary": {
+    "checked_eps": 1,
+    "all_passed": true,
+    "per_episode": [
+      {
+        "ep": 1,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      }
+    ],
+    "audio_state": "passed",
+    "visual_state": "passed",
+    "vision_state": "passed",
+    "asr_ran": true,
+    "asr_ran_eps": 1,
+    "asr_status": "passed",
+    "narration_passed": true,
+    "last_error": ""
+  },
+  "checkpoint_kind": "episodes",
+  "checkpoint_local_ready": true,
+  "checkpoint_verified": false
 }
