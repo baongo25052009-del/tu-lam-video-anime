@@ -28,11 +28,10 @@
   "avg_ep_sec": 1690.8,
   "eta_sec": 42420,
   "render_started_ts": 1798673519.2,
-  "message": "Đã đọc 24/88 cụm lời cho Phần 1 · Tập 3.",
+  "message": "Đã đọc 36/88 cụm lời cho Phần 1 · Tập 3.",
   "started_at": "06:26 31/12/2026",
-  "updated_at": "07:31 31/12/2026",
+  "updated_at": "07:32 31/12/2026",
   "logs": [
-    "[06:49:17] Đã xuất 20/147 cảnh Full HD 1080p của Phần 1 · Tập 1.",
     "[06:49:59] Đã xuất 41/147 cảnh Full HD 1080p của Phần 1 · Tập 1.",
     "[06:50:41] Đã xuất 65/147 cảnh Full HD 1080p của Phần 1 · Tập 1.",
     "[06:51:26] Đã xuất 89/147 cảnh Full HD 1080p của Phần 1 · Tập 1.",
@@ -71,7 +70,8 @@
     "[07:25:35] Gemini đang quá tải (503). Chờ 77 giây rồi thử lại một lần trên cùng model.",
     "[07:29:42] Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 3 (3/27)...",
     "[07:30:34] Đã đọc 12/88 cụm lời cho Phần 1 · Tập 3.",
-    "[07:31:26] Đã đọc 24/88 cụm lời cho Phần 1 · Tập 3."
+    "[07:31:26] Đã đọc 24/88 cụm lời cho Phần 1 · Tập 3.",
+    "[07:32:11] Đã đọc 36/88 cụm lời cho Phần 1 · Tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -105,7 +105,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798677086.9,
+  "updated_ts": 1798677131.3,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52861650788:178",
