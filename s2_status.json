@@ -23,12 +23,12 @@
   "downloaded_eps": 3,
   "series_total_eps": 27,
   "publish_mode": "private",
-  "resumable": false,
+  "resumable": true,
   "percent": 27,
   "avg_ep_sec": 1690.8,
   "eta_sec": 42420,
   "render_started_ts": 1798673519.2,
-  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 3 — đã dựng 2/27 tập. Giờ sớm nhất có thể thử lại: 11:10:14 31/12/2026.",
+  "message": "Tạm dừng chờ AI (AI chạm hạn mức (429)) tại tập 3 — đã dựng 2/27 tập. Giờ sớm nhất có thể thử lại: 11:10:14 31/12/2026. • Mốc lưu — Đã xác nhận lưu 2 tập hoàn chỉnh trên máy chủ.",
   "started_at": "06:26 31/12/2026",
   "updated_at": "07:42 31/12/2026",
   "logs": [
@@ -105,7 +105,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798677734.8,
+  "updated_ts": 1798677745.9,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52861650788:178",
@@ -186,7 +186,7 @@
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
-  "checkpoint_verified": false,
+  "checkpoint_verified": true,
   "pause_reason": "quota_exhausted",
   "llm_state": "quota_exhausted",
   "llm_quota_scope": "rpd",
@@ -225,5 +225,8 @@
     25,
     26,
     27
-  ]
+  ],
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false,
+  "draft_cache_saved": true
 }
