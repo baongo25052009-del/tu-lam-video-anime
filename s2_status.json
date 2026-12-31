@@ -28,9 +28,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798726229.0,
-  "message": "Đã khớp hình với lời 16/29 đoạn của Tập 1.",
+  "message": "Đã khớp hình với lời 20/29 đoạn của Tập 1.",
   "started_at": "21:05 31/12/2026",
-  "updated_at": "21:31 31/12/2026",
+  "updated_at": "21:33 31/12/2026",
   "logs": [
     "[21:05:47] Đang tìm phim mới và đặt chỗ nguyên tử xuyên máy chủ...",
     "[21:08:49] Đã giữ chỗ độc quyền: Fool Night (tập 1–7).",
@@ -54,7 +54,8 @@
     "[21:21:37] Đã khớp hình với lời 4/29 đoạn của Tập 1.",
     "[21:22:59] Đã khớp hình với lời 8/29 đoạn của Tập 1.",
     "[21:24:44] Đã khớp hình với lời 12/29 đoạn của Tập 1.",
-    "[21:31:20] Đã khớp hình với lời 16/29 đoạn của Tập 1."
+    "[21:31:20] Đã khớp hình với lời 16/29 đoạn của Tập 1.",
+    "[21:33:33] Đã khớp hình với lời 20/29 đoạn của Tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -68,7 +69,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798727480.7,
+  "updated_ts": 1798727613.1,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:52978350429:183",
