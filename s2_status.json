@@ -4,8 +4,8 @@
   "run_id": "52861650788",
   "run_attempt": "1",
   "anime": "The Ramparts of Ice",
-  "step": 3,
-  "step_name": "Xem cảnh & viết lời kể",
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
   "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 0,
@@ -24,15 +24,14 @@
   "series_total_eps": 27,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 23,
+  "percent": 24,
   "avg_ep_sec": 1690.8,
   "eta_sec": 44111,
   "render_started_ts": 1798673519.2,
-  "message": "AI đang xem cảnh & viết lời kể 5–6 phút Phần 1 · Tập 2 (2/27)...",
+  "message": "Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 2 (2/27)...",
   "started_at": "06:26 31/12/2026",
-  "updated_at": "07:03 31/12/2026",
+  "updated_at": "07:06 31/12/2026",
   "logs": [
-    "[06:28:54] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
     "[06:29:00] Đang tải cuốn chiếu 3 tập (Tập 1–3) — đã có 0 tập từ mốc lưu...",
     "[06:31:38] Đã tải xong tập 2 (1239 MB) — nguồn sẵn sàng 1/27 tập.",
     "[06:31:46] Đã tải xong tập 1 (1240 MB) — nguồn sẵn sàng 2/27 tập.",
@@ -71,7 +70,8 @@
     "[06:58:42] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 125/146 cảnh.",
     "[06:59:18] Đang dựng lại tập 1 sau sửa Vision QA (vòng 1/3): 146/146 cảnh.",
     "[07:02:12] Đang đọc lời thoại & chụp khung hình Phần 1 · Tập 2 (2/27)...",
-    "[07:03:26] AI đang xem cảnh & viết lời kể 5–6 phút Phần 1 · Tập 2 (2/27)..."
+    "[07:03:26] AI đang xem cảnh & viết lời kể 5–6 phút Phần 1 · Tập 2 (2/27)...",
+    "[07:06:05] Đang đọc giọng Ngọc Huyền cho Phần 1 · Tập 2 (2/27)..."
   ],
   "error": "",
   "error_summary": "",
@@ -104,7 +104,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798675406.6,
+  "updated_ts": 1798675565.2,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52861650788:178",
