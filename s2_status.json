@@ -28,7 +28,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798700885.1,
-  "message": "Đã khớp hình với lời 28/30 đoạn của Phần 1 · Tập 3.",
+  "message": "Đã khớp hình với lời 30/30 đoạn của Phần 1 · Tập 3.",
   "started_at": "14:05 31/12/2026",
   "updated_at": "14:28 31/12/2026",
   "logs": [
@@ -60,7 +60,8 @@
     "[14:24:55] Gemini đang quá tải (503). Chờ 110 giây rồi thử lại một lần trên cùng model.",
     "[14:26:54] Đã khớp hình với lời 20/30 đoạn của Phần 1 · Tập 3.",
     "[14:27:28] Đã khớp hình với lời 24/30 đoạn của Phần 1 · Tập 3.",
-    "[14:28:01] Đã khớp hình với lời 28/30 đoạn của Phần 1 · Tập 3."
+    "[14:28:01] Đã khớp hình với lời 28/30 đoạn của Phần 1 · Tập 3.",
+    "[14:28:49] Đã khớp hình với lời 30/30 đoạn của Phần 1 · Tập 3."
   ],
   "error": "",
   "error_summary": "",
@@ -94,7 +95,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798702081.9,
+  "updated_ts": 1798702129.3,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52918847684:182",
