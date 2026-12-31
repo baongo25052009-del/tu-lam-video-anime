@@ -1,38 +1,9 @@
 {
   "schema_version": 2,
-  "version": 1999,
+  "version": 2000,
   "next_fencing_token": 184,
-  "updated_at": "21:40:54 31/12/2026",
-  "leases": [
-    {
-      "lease_id": "s2:52978350429:183",
-      "series_key": "anilist:213457",
-      "anilist_id": 213457,
-      "anime": "Fool Night",
-      "aliases": [
-        "Fool Night",
-        "フールナイト",
-        "Ночь дурака",
-        "Ніч дурнів",
-        "คืนพฤกษาสิ้นแสง",
-        "فول نايت"
-      ],
-      "alias_keys": [
-        "fool_night::s1p1",
-        "untitled::s1p1"
-      ],
-      "ep_start": 1,
-      "ep_end": 7,
-      "owner_run_id": "52978350429",
-      "server_id": "s2",
-      "source_mode": "search",
-      "fencing_token": 183,
-      "acquired_at": 1798726128.209,
-      "heartbeat_at": 1798728054.83,
-      "expires_at": 1798730754.83,
-      "updated_at": "21:40:54 31/12/2026"
-    }
-  ],
+  "updated_at": "21:43:18 31/12/2026",
+  "leases": [],
   "alias_registry": {
     "re_zero_starting_life_in_another_world::s4p1": "anilist:189046",
     "re_zero_kara_hajimeru_isekai_seikatsu::s4p1": "anilist:189046",
