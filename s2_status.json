@@ -17,18 +17,19 @@
   "found_eps": [],
   "missing_eps": [],
   "downloaded_eps": 0,
-  "series_total_eps": 0,
+  "series_total_eps": 27,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 5,
+  "percent": 7,
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đang lập lộ trình gộp nhiều phần cho The Ramparts of Ice (186497,213805)...",
+  "message": "Đã giữ chỗ The Ramparts of Ice (Phần 1–2 · 27 tập) — chế độ chỉ đăng riêng tư.",
   "started_at": "14:05 31/12/2026",
   "updated_at": "14:05 31/12/2026",
   "logs": [
-    "[14:05:32] Đang lập lộ trình gộp nhiều phần cho The Ramparts of Ice (186497,213805)..."
+    "[14:05:32] Đang lập lộ trình gộp nhiều phần cho The Ramparts of Ice (186497,213805)...",
+    "[14:05:35] Đã giữ chỗ The Ramparts of Ice (Phần 1–2 · 27 tập) — chế độ chỉ đăng riêng tư."
   ],
   "error": "",
   "error_summary": "",
@@ -39,8 +40,25 @@
   "private_only_policy": true,
   "golden_hour_slot": "",
   "done_eps": [],
-  "seasons": "",
-  "season_range_label": "",
-  "season_plan": [],
-  "updated_ts": 1798700732.0
+  "seasons": "186497,213805",
+  "season_range_label": "Phần 1–2",
+  "season_plan": [
+    {
+      "season_num": 1,
+      "anilist_id": 186497,
+      "title": "The Ramparts of Ice",
+      "global_start": 1,
+      "global_end": 14,
+      "ep_count": 14
+    },
+    {
+      "season_num": 2,
+      "anilist_id": 213805,
+      "title": "The Ramparts of Ice Season 2",
+      "global_start": 15,
+      "global_end": 27,
+      "ep_count": 13
+    }
+  ],
+  "updated_ts": 1798700735.3
 }
