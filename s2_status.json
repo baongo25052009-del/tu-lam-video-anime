@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "qa",
+  "status": "error",
+  "phase": "error",
   "run_id": "52909847602",
   "run_attempt": "1",
   "anime": "The Ramparts of Ice",
@@ -28,11 +28,10 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798695674.8,
-  "message": "Đang dựng lại tập 3 sau sửa Vision QA (vòng 3/3): 165/165 cảnh.",
+  "message": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
   "started_at": "12:38 31/12/2026",
-  "updated_at": "13:47 31/12/2026",
+  "updated_at": "13:49 31/12/2026",
   "logs": [
-    "[12:42:12] Đã đọc 12/88 cụm lời cho Phần 1 · Tập 3.",
     "[12:42:58] Đã đọc 24/88 cụm lời cho Phần 1 · Tập 3.",
     "[12:43:37] Đã đọc 36/88 cụm lời cho Phần 1 · Tập 3.",
     "[12:44:16] Đã đọc 48/88 cụm lời cho Phần 1 · Tập 3.",
@@ -71,11 +70,12 @@
     "[13:43:16] Đang tự sửa khung lỗi Vision QA tập 3 (vòng 3/3, cụm 5.1) và dựng lại Full HD 1080p...",
     "[13:43:19] Đang dựng lại tập 3 sau sửa Vision QA (vòng 3/3): 1/165 cảnh.",
     "[13:45:23] Đang dựng lại tập 3 sau sửa Vision QA (vòng 3/3): 75/165 cảnh.",
-    "[13:47:18] Đang dựng lại tập 3 sau sửa Vision QA (vòng 3/3): 165/165 cảnh."
+    "[13:47:18] Đang dựng lại tập 3 sau sửa Vision QA (vòng 3/3): 165/165 cảnh.",
+    "[13:49:58] Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể."
   ],
-  "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
+  "error_summary": "Đã dừng ở bước Tự kiểm tra lại video vì video chưa đạt kiểm tra chất lượng (QA) — mở Chi tiết lỗi để xem nguyên nhân cụ thể.",
+  "error_detail": "Tập 3 chưa đạt kiểm tra chất lượng (Lời kể: Đoạn 45 lần đầu gọi tên 'Tsubasa Igarashi' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: bạn trai cũ ở trường cấp hai của Koy; Lời kể: Đoạn 59 lần đầu gọi tên 'Noriko-sensei' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: cô y tế trường học mà Koyuki hay ghé qu). Giữ lại để xử lý trước khi ghép.",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -105,7 +105,7 @@
       "ep_count": 13
     }
   ],
-  "updated_ts": 1798699638.6,
+  "updated_ts": 1798699798.7,
   "series_key": "anilist:186497",
   "anilist_id": 186497,
   "lease_id": "s2:52909847602:180",
@@ -120,8 +120,8 @@
     3
   ],
   "qa_summary": {
-    "checked_eps": 2,
-    "all_passed": true,
+    "checked_eps": 3,
+    "all_passed": false,
     "per_episode": [
       {
         "ep": 1,
@@ -142,16 +142,30 @@
         "vision_state": "passed",
         "asr_status": "passed",
         "narration_passed": true
+      },
+      {
+        "ep": 3,
+        "status": "failed",
+        "passed": false,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": false,
+        "issues": [
+          "Lời kể: Đoạn 45 lần đầu gọi tên 'Tsubasa Igarashi' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: bạn trai cũ ở trường cấp hai của Koy",
+          "Lời kể: Đoạn 59 lần đầu gọi tên 'Noriko-sensei' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: cô y tế trường học mà Koyuki hay ghé qu"
+        ]
       }
     ],
     "audio_state": "passed",
     "visual_state": "passed",
     "vision_state": "passed",
     "asr_ran": true,
-    "asr_ran_eps": 2,
+    "asr_ran_eps": 3,
     "asr_status": "passed",
-    "narration_passed": true,
-    "last_error": ""
+    "narration_passed": false,
+    "last_error": "Lời kể: Đoạn 45 lần đầu gọi tên 'Tsubasa Igarashi' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: bạn trai cũ ở trường cấp hai của Koy; Lời kể: Đoạn 59 lần đầu gọi tên 'Noriko-sensei' nhưng chưa giới thiệu nhân vật này là ai/quan hệ gì với nhân vật chính (vai trò: cô y tế trường học mà Koyuki hay ghé qu"
   },
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
@@ -172,5 +186,6 @@
         "gemini:gemini-3.5-flash-lite#s2": 2
       }
     }
-  ]
+  ],
+  "error_class": "visual_qa"
 }
