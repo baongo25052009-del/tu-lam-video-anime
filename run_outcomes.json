@@ -1,7 +1,21 @@
 {
   "version": 1,
-  "updated_at": "06:26 02/01/2027",
+  "updated_at": "06:29 02/01/2027",
   "runs": {
+    "53216230981:1": {
+      "run_id": "53216230981",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "Shangri-La Frontier",
+      "publish_mode": "golden_hour",
+      "outcome": "waiting_llm",
+      "summary": "Tạm dừng trước khi tải phim vì dịch vụ AI quá tải (503). Giờ sớm nhất có thể thử lại: 06:29:59 02/01/2027.",
+      "done_eps": [],
+      "total_eps": 50,
+      "updated_at_vn": "06:29 02/01/2027",
+      "updated_ts": 1798846172.1,
+      "checkpoint_verified": false
+    },
     "53215824747:1": {
       "run_id": "53215824747",
       "run_attempt": "1",
@@ -1551,24 +1565,6 @@
       "total_eps": 7,
       "updated_at_vn": "19:06 28/12/2026",
       "updated_ts": 1798459591.1,
-      "checkpoint_verified": false,
-      "artifact_verified": false
-    },
-    "52231592123:1": {
-      "run_id": "52231592123",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "The Exiled Heavy Knight Knows How to Game the System",
-      "publish_mode": "private",
-      "outcome": "completed_published",
-      "summary": "Hoàn thành The Exiled Heavy Knight Knows How to Game the System (Tập 25–26) — đã đăng Riêng tư (ID: G3O2rsICHL4). Chủ kênh mở YouTube Studio kiểm tra trước khi tự quyết định phát hành. Đã full trọn bộ 26/26 tập — đã xóa 1012 MB cho nhẹ máy.",
-      "done_eps": [
-        25,
-        26
-      ],
-      "total_eps": 2,
-      "updated_at_vn": "13:33 28/12/2026",
-      "updated_ts": 1798439590.3,
       "checkpoint_verified": false,
       "artifact_verified": false
     }
