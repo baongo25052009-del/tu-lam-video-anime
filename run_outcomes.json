@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updated_at": "02:10 01/01/2027",
+  "updated_at": "07:32 01/01/2027",
   "runs": {
+    "53054174689:1": {
+      "run_id": "53054174689",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Fool Night",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 07:33:16 01/01/2027",
+      "done_eps": [
+        1
+      ],
+      "total_eps": 7,
+      "updated_at_vn": "07:32 01/01/2027",
+      "updated_ts": 1798763578.1,
+      "checkpoint_verified": false
+    },
     "53018607040:1": {
       "run_id": "53018607040",
       "run_attempt": "1",
@@ -1624,23 +1640,6 @@
       "total_eps": 24,
       "updated_at_vn": "22:07 27/12/2026",
       "updated_ts": 1798384079.4,
-      "checkpoint_verified": true,
-      "artifact_verified": false
-    },
-    "52118214819:1": {
-      "run_id": "52118214819",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Chitose Is in the Ramune Bottle",
-      "publish_mode": "private",
-      "outcome": "error",
-      "summary": "Đã dừng ở bước Cắt ghép dựng video do kết nối quá thời gian chờ.",
-      "done_eps": [
-        9
-      ],
-      "total_eps": 5,
-      "updated_at_vn": "21:06 27/12/2026",
-      "updated_ts": 1798380403.3,
       "checkpoint_verified": true,
       "artifact_verified": false
     }
