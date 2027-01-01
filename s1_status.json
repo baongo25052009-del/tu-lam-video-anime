@@ -1,6 +1,6 @@
 {
   "status": "running",
-  "phase": "init",
+  "phase": "preflight",
   "run_id": "53198236233",
   "run_attempt": "1",
   "anime": "Shangri-La Frontier",
@@ -24,12 +24,13 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": null,
-  "message": "Đã giữ chỗ Shangri-La Frontier (Phần 1–2 · 50 tập) — chế độ test riêng tư → hẹn giờ vàng VN.",
+  "message": "Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
   "started_at": "03:55 02/01/2027",
   "updated_at": "03:55 02/01/2027",
   "logs": [
     "[03:55:46] Đang lập lộ trình gộp nhiều phần cho Shangri-La Frontier (151970,176508)...",
-    "[03:55:52] Đã giữ chỗ Shangri-La Frontier (Phần 1–2 · 50 tập) — chế độ test riêng tư → hẹn giờ vàng VN."
+    "[03:55:52] Đã giữ chỗ Shangri-La Frontier (Phần 1–2 · 50 tập) — chế độ test riêng tư → hẹn giờ vàng VN.",
+    "[03:55:53] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…"
   ],
   "error": "",
   "error_summary": "",
@@ -60,5 +61,18 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798836952.7
+  "updated_ts": 1798836953.8,
+  "series_key": "anilist:151970",
+  "anilist_id": 151970,
+  "lease_id": "s1:53198236233:193",
+  "selected_total_eps": 50,
+  "cache_prefix": "akame-ckpt-v2-c1-7fb6728814ba40f2-",
+  "cache_key": "akame-ckpt-v2-c1-7fb6728814ba40f2-e1-50-53198236233",
+  "draft_cache_prefix": "akame-ckpt-v2-draft-c1-7fb6728814ba40f2-",
+  "draft_cache_key": "akame-ckpt-v2-draft-c1-7fb6728814ba40f2-e1-50-53198236233",
+  "legacy_cache_prefix": "",
+  "legacy_cache_prefix_all": "",
+  "restored_draft_eps": [
+    1
+  ]
 }
