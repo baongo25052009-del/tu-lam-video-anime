@@ -62,7 +62,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798846171.1,
+  "updated_ts": 1798846175.3,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:53216230981:195",
@@ -222,5 +222,7 @@
   "retry_at_ts": 1798846199.7,
   "ai_preflight": true,
   "checkpoint_kind": "draft_only",
-  "checkpoint_verified": false
+  "checkpoint_verified": false,
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false
 }
