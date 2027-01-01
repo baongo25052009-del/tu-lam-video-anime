@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updated_at": "03:57 02/01/2027",
+  "updated_at": "06:25 02/01/2027",
   "runs": {
+    "53215824747:1": {
+      "run_id": "53215824747",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Fool Night",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm dừng trước khi tải phim vì dịch vụ AI quá tải (503). Giờ sớm nhất có thể thử lại: 06:26:09 02/01/2027.",
+      "done_eps": [
+        1
+      ],
+      "total_eps": 7,
+      "updated_at_vn": "06:25 02/01/2027",
+      "updated_ts": 1798845956.8,
+      "checkpoint_verified": true
+    },
     "53198239670:1": {
       "run_id": "53198239670",
       "run_attempt": "1",
@@ -1552,34 +1568,6 @@
       "total_eps": 2,
       "updated_at_vn": "13:33 28/12/2026",
       "updated_ts": 1798439590.3,
-      "checkpoint_verified": false,
-      "artifact_verified": false
-    },
-    "52177628295:1": {
-      "run_id": "52177628295",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Blue Box Season 2",
-      "publish_mode": "private",
-      "outcome": "completed_published",
-      "summary": "Hoàn thành Blue Box Season 2 (Trọn bộ) — đã đăng Riêng tư (ID: 7LRabQM0qFM). Chủ kênh mở YouTube Studio kiểm tra trước khi tự quyết định phát hành. Đã full trọn bộ 12/12 tập — đã xóa 2925 MB cho nhẹ máy.",
-      "done_eps": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12
-      ],
-      "total_eps": 12,
-      "updated_at_vn": "08:43 28/12/2026",
-      "updated_ts": 1798422186.1,
       "checkpoint_verified": false,
       "artifact_verified": false
     }
