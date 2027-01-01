@@ -26,7 +26,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798779173.4,
-  "message": "Đã đọc 48/73 cụm lời cho Phần 1 · Tập 1.",
+  "message": "Đã đọc 60/73 cụm lời cho Phần 1 · Tập 1.",
   "started_at": "11:44 01/01/2027",
   "updated_at": "11:56 01/01/2027",
   "logs": [
@@ -40,7 +40,8 @@
     "[11:53:55] Đã đọc 12/73 cụm lời cho Phần 1 · Tập 1.",
     "[11:54:53] Đã đọc 24/73 cụm lời cho Phần 1 · Tập 1.",
     "[11:55:35] Đã đọc 36/73 cụm lời cho Phần 1 · Tập 1.",
-    "[11:56:09] Đã đọc 48/73 cụm lời cho Phần 1 · Tập 1."
+    "[11:56:09] Đã đọc 48/73 cụm lời cho Phần 1 · Tập 1.",
+    "[11:56:57] Đã đọc 60/73 cụm lời cho Phần 1 · Tập 1."
   ],
   "error": "",
   "error_summary": "",
@@ -71,7 +72,7 @@
       "ep_count": 25
     }
   ],
-  "updated_ts": 1798779370.0,
+  "updated_ts": 1798779417.9,
   "series_key": "anilist:151970",
   "anilist_id": 151970,
   "lease_id": "s1:53090025363:187",
