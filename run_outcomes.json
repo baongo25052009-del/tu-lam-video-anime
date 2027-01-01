@@ -1,7 +1,21 @@
 {
   "version": 1,
-  "updated_at": "07:33 01/01/2027",
+  "updated_at": "12:12 01/01/2027",
   "runs": {
+    "53090025363:1": {
+      "run_id": "53090025363",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "Shangri-La Frontier",
+      "publish_mode": "golden_hour",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) · sớm nhất 12:17:49 01/01/2027",
+      "done_eps": [],
+      "total_eps": 50,
+      "updated_at_vn": "12:12 01/01/2027",
+      "updated_ts": 1798780371.0,
+      "checkpoint_verified": false
+    },
     "53054174689:1": {
       "run_id": "53054174689",
       "run_attempt": "1",
@@ -1606,41 +1620,6 @@
       "total_eps": 24,
       "updated_at_vn": "00:08 28/12/2026",
       "updated_ts": 1798391294.2,
-      "checkpoint_verified": true,
-      "artifact_verified": false
-    },
-    "52118210229:1": {
-      "run_id": "52118210229",
-      "run_attempt": "1",
-      "server_id": "s1",
-      "anime": "The Exiled Heavy Knight Knows How to Game the System",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 22:12:14 27/12/2026",
-      "done_eps": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18,
-        19
-      ],
-      "total_eps": 24,
-      "updated_at_vn": "22:07 27/12/2026",
-      "updated_ts": 1798384079.4,
       "checkpoint_verified": true,
       "artifact_verified": false
     }
