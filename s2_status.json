@@ -1,12 +1,12 @@
 {
   "status": "running",
-  "phase": "verifying_cache",
+  "phase": "rendering",
   "run_id": "53097389708",
   "run_attempt": "1",
   "anime": "Fool Night",
-  "step": 5,
-  "step_name": "Cắt ghép dựng video",
-  "current_ep": 1,
+  "step": 4,
+  "step_name": "Đọc giọng Ngọc Huyền",
+  "current_ep": 2,
   "completed_eps": 1,
   "verified_cached_eps": 1,
   "newly_built_eps": 0,
@@ -23,11 +23,11 @@
   "series_total_eps": 12,
   "publish_mode": "private",
   "resumable": false,
-  "percent": 30,
+  "percent": 34,
   "avg_ep_sec": null,
   "eta_sec": null,
-  "render_started_ts": null,
-  "message": "Đang xác minh nhanh mốc lưu Tập 1 (1/7)...",
+  "render_started_ts": 1798783177.6,
+  "message": "Đang đọc giọng Ngọc Huyền cho Tập 2 (2/7)...",
   "started_at": "12:58 01/01/2027",
   "updated_at": "12:59 01/01/2027",
   "logs": [
@@ -36,7 +36,8 @@
     "[12:58:35] Đang tải cuốn chiếu 1 tập (Tập 2) — đã có 1 tập từ mốc lưu...",
     "[12:59:07] Đã tải xong tập 2 (1053 MB) — nguồn sẵn sàng 2/7 tập.",
     "[12:59:08] Đã sẵn sàng nguồn 2/7 tập (đã xong 1 tập từ mốc lưu).",
-    "[12:59:11] Đang xác minh nhanh mốc lưu Tập 1 (1/7)..."
+    "[12:59:11] Đang xác minh nhanh mốc lưu Tập 1 (1/7)...",
+    "[12:59:37] Đang đọc giọng Ngọc Huyền cho Tập 2 (2/7)..."
   ],
   "error": "",
   "error_summary": "",
@@ -52,7 +53,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798783151.3,
+  "updated_ts": 1798783177.6,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:53097389708:189",
@@ -65,5 +66,33 @@
   "legacy_cache_prefix_all": "akame-c2-af86cdb73e4a-",
   "restored_draft_eps": [
     2
-  ]
+  ],
+  "qa_summary": {
+    "checked_eps": 1,
+    "all_passed": true,
+    "per_episode": [
+      {
+        "ep": 1,
+        "status": "passed",
+        "passed": true,
+        "audio_state": "passed",
+        "visual_state": "passed",
+        "vision_state": "passed",
+        "asr_status": "passed",
+        "narration_passed": true
+      }
+    ],
+    "audio_state": "passed",
+    "visual_state": "passed",
+    "vision_state": "passed",
+    "asr_ran": true,
+    "asr_ran_eps": 1,
+    "asr_status": "passed",
+    "narration_passed": true,
+    "last_error": ""
+  },
+  "checkpoint_kind": "episodes",
+  "checkpoint_local_ready": true,
+  "checkpoint_verified": false,
+  "draft_local_ready": true
 }
