@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updated_at": "20:44 01/01/2027",
+  "updated_at": "22:04 01/01/2027",
   "runs": {
+    "53154316833:1": {
+      "run_id": "53154316833",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Fool Night",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 22:04:33 01/01/2027",
+      "done_eps": [
+        1
+      ],
+      "total_eps": 7,
+      "updated_at_vn": "22:04 01/01/2027",
+      "updated_ts": 1798815854.7,
+      "checkpoint_verified": false
+    },
     "53143736564:1": {
       "run_id": "53143736564",
       "run_attempt": "1",
@@ -1566,21 +1582,6 @@
       "updated_at_vn": "08:06 28/12/2026",
       "updated_ts": 1798420018.7,
       "checkpoint_verified": true,
-      "artifact_verified": false
-    },
-    "52190460435:1": {
-      "run_id": "52190460435",
-      "run_attempt": "1",
-      "server_id": "s1",
-      "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) · sớm nhất 07:15:57 28/12/2026",
-      "done_eps": [],
-      "total_eps": 12,
-      "updated_at_vn": "07:11 28/12/2026",
-      "updated_ts": 1798416664.2,
-      "checkpoint_verified": false,
       "artifact_verified": false
     }
   }
