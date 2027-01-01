@@ -2,6 +2,22 @@
   "version": 1,
   "updated_at": "03:56 02/01/2027",
   "runs": {
+    "53198239670:1": {
+      "run_id": "53198239670",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Fool Night",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm dừng trước khi tải phim vì chưa xác minh được phản hồi AI.",
+      "done_eps": [
+        1
+      ],
+      "total_eps": 7,
+      "updated_at_vn": "03:56 02/01/2027",
+      "updated_ts": 1798837017.1,
+      "checkpoint_verified": true
+    },
     "53198236233:1": {
       "run_id": "53198236233",
       "run_attempt": "1",
@@ -1564,23 +1580,6 @@
       "updated_at_vn": "08:43 28/12/2026",
       "updated_ts": 1798422186.1,
       "checkpoint_verified": false,
-      "artifact_verified": false
-    },
-    "52202048123:1": {
-      "run_id": "52202048123",
-      "run_attempt": "1",
-      "server_id": "s1",
-      "anime": "Full Clearing Another World under a Goddess with Zero Believers",
-      "publish_mode": "private",
-      "outcome": "error",
-      "summary": "Đã dừng ở bước Cắt ghép dựng video do kết nối quá thời gian chờ.",
-      "done_eps": [
-        1
-      ],
-      "total_eps": 12,
-      "updated_at_vn": "08:35 28/12/2026",
-      "updated_ts": 1798421703.0,
-      "checkpoint_verified": true,
       "artifact_verified": false
     }
   }
