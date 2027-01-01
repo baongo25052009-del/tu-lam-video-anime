@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updated_at": "12:12 01/01/2027",
+  "updated_at": "12:26 01/01/2027",
   "runs": {
+    "53090027969:1": {
+      "run_id": "53090027969",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Fool Night",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 12:26:42 01/01/2027",
+      "done_eps": [
+        1
+      ],
+      "total_eps": 7,
+      "updated_at_vn": "12:26 01/01/2027",
+      "updated_ts": 1798781184.0,
+      "checkpoint_verified": false
+    },
     "53090025363:1": {
       "run_id": "53090025363",
       "run_attempt": "1",
@@ -1586,41 +1602,6 @@
       "total_eps": 5,
       "updated_at_vn": "00:13 28/12/2026",
       "updated_ts": 1798391614.2,
-      "checkpoint_verified": true,
-      "artifact_verified": false
-    },
-    "52140791324:1": {
-      "run_id": "52140791324",
-      "run_attempt": "1",
-      "server_id": "s1",
-      "anime": "The Exiled Heavy Knight Knows How to Game the System",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 00:12:18 28/12/2026",
-      "done_eps": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18,
-        19
-      ],
-      "total_eps": 24,
-      "updated_at_vn": "00:08 28/12/2026",
-      "updated_ts": 1798391294.2,
       "checkpoint_verified": true,
       "artifact_verified": false
     }
