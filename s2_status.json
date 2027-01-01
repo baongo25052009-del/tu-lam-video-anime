@@ -27,7 +27,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798783177.6,
-  "message": "Đã đọc 72/81 cụm lời cho Tập 2.",
+  "message": "Đã đọc 81/81 cụm lời cho Tập 2.",
   "started_at": "12:58 01/01/2027",
   "updated_at": "13:04 01/01/2027",
   "logs": [
@@ -43,7 +43,8 @@
     "[13:02:09] Đã đọc 36/81 cụm lời cho Tập 2.",
     "[13:02:55] Đã đọc 48/81 cụm lời cho Tập 2.",
     "[13:03:29] Đã đọc 60/81 cụm lời cho Tập 2.",
-    "[13:04:02] Đã đọc 72/81 cụm lời cho Tập 2."
+    "[13:04:02] Đã đọc 72/81 cụm lời cho Tập 2.",
+    "[13:04:37] Đã đọc 81/81 cụm lời cho Tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -59,7 +60,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798783442.9,
+  "updated_ts": 1798783477.5,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:53097389708:189",
