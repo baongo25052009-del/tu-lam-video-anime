@@ -4,8 +4,8 @@
   "health_score": 100,
   "headline": "AI đã cấu hình nhưng chưa xác minh được phản hồi trực tiếp — không tự khẳng định AI sẵn sàng.",
   "policy": "private_only_test",
-  "checked_at": "06:54 01/01/2027",
-  "checked_ts": 1798761204.1,
+  "checked_at": "07:34 01/01/2027",
+  "checked_ts": 1798763608.5,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -27,11 +27,12 @@
       "state": "configured_unverified",
       "models": {
         "gemini:gemini-helium#k1": {
-          "state": "network_error",
-          "error_code": "network_error",
-          "http_code": 0,
-          "reason_code": "TimeoutError",
-          "source": "live_probe"
+          "state": "quota_exhausted",
+          "error_code": "quota_rpd_429",
+          "http_code": 429,
+          "retry_at_ts": 1798790399.1,
+          "retry_at_vn": "14:59:59 01/01/2027",
+          "source": "shared_cooldown"
         },
         "gemini:gemini-4-hydrogen#k1": {
           "state": "network_error",
@@ -95,10 +96,9 @@
           "state": "quota_exhausted",
           "error_code": "quota_rpd_429",
           "http_code": 429,
-          "reason_code": "RESOURCE_EXHAUSTED",
           "retry_at_ts": 1798790399.1,
           "retry_at_vn": "14:59:59 01/01/2027",
-          "source": "live_probe"
+          "source": "shared_cooldown"
         },
         "gemini:gemini-4-hydrogen#k3": {
           "state": "network_error",
@@ -111,6 +111,14 @@
     }
   },
   "llm_model_states": {
+    "gemini:gemini-helium#k1": {
+      "state": "quota_exhausted",
+      "error_code": "quota_rpd_429",
+      "http_code": 429,
+      "retry_at_ts": 1798790399.1,
+      "retry_at_vn": "14:59:59 01/01/2027",
+      "source": "shared_cooldown"
+    },
     "gemini:gemini-helium#s2": {
       "state": "quota_exhausted",
       "error_code": "quota_rpd_429",
@@ -127,21 +135,13 @@
       "retry_at_vn": "14:59:59 01/01/2027",
       "source": "shared_cooldown"
     },
-    "gemini:gemini-helium#k1": {
-      "state": "network_error",
-      "error_code": "network_error",
-      "http_code": 0,
-      "reason_code": "TimeoutError",
-      "source": "live_probe"
-    },
     "gemini:gemini-helium#k3": {
       "state": "quota_exhausted",
       "error_code": "quota_rpd_429",
       "http_code": 429,
-      "reason_code": "RESOURCE_EXHAUSTED",
       "retry_at_ts": 1798790399.1,
       "retry_at_vn": "14:59:59 01/01/2027",
-      "source": "live_probe"
+      "source": "shared_cooldown"
     },
     "gemini:gemini-4-hydrogen#k1": {
       "state": "network_error",
@@ -250,12 +250,12 @@
   "llm_detail": "Đã cấu hình AI nhưng chưa xác minh được phản hồi trực tiếp (gemini:gemini-4-hydrogen#k1: TimeoutError · gemini:gemini-4-hydrogen#s2: TimeoutError · gemini:gemini-4-hydrogen#k2: TimeoutError · gemini:gemini-4-hydrogen#k3: TimeoutError).",
   "cache_telemetry": {
     "available": true,
-    "used_mb": 4604.2,
+    "used_mb": 4787.1,
     "limit_mb": 10240.0,
-    "used_pct": 45.0,
-    "cache_count": 21,
+    "used_pct": 46.7,
+    "cache_count": 22,
     "freed_mb": 0.2,
-    "deleted_count": 2,
+    "deleted_count": 1,
     "health": "ok"
   },
   "auto_recovered_24h": 5,
@@ -312,27 +312,27 @@
     "s2": {
       "label": "Máy chủ 2 (x64)",
       "workflow": "auto_anime.yml",
-      "status": "running",
+      "status": "waiting_llm",
       "api_ok": true,
       "api_error": "",
-      "active_runs": 1,
-      "last_conclusion": "in_progress",
+      "active_runs": 0,
+      "last_conclusion": "success",
       "last_run_id": "53054174689",
-      "error_class": "none",
-      "error_summary": "Không có lỗi",
+      "error_class": "llm_503",
+      "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
       "failed_step": "",
       "failure_stage": "",
       "root_cause_excerpt": "",
-      "recovery_playbook": "healthy_monitoring",
-      "recovery_playbook_vi": "Đang theo dõi ổn định",
+      "recovery_playbook": "llm_smart_wait_resume",
+      "recovery_playbook_vi": "Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu",
       "ghost_unlocked": false,
       "auto_retried": false,
-      "cache_verified": false,
-      "waiting_until_vn": "",
-      "earliest_retry_at_vn": "",
+      "cache_verified": true,
+      "waiting_until_vn": "14:59:59 01/01/2027",
+      "earliest_retry_at_vn": "14:59:59 01/01/2027",
       "scheduled_retry_at_vn": "",
-      "retries_used": 0,
-      "retries_max": 2,
+      "retries_used": 1,
+      "retries_max": 16,
       "retries_exhausted": false,
       "llm_state": "configured_unverified",
       "llm_slot": "gemini#s2",
@@ -342,15 +342,15 @@
       "stall_watch": {
         "level": "ok",
         "silent_min": 0.0,
-        "phase": "rendering",
-        "run_id": "53054174689",
+        "phase": "",
+        "run_id": "",
         "reason": "",
         "should_cancel": false
       },
       "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/53054174689",
       "anime": "Fool Night",
       "percent": 35,
-      "step": 4,
+      "step": 5,
       "completed_eps": 1,
       "checkpoint_kind": "episodes",
       "run_id": "53054174689",
@@ -384,25 +384,12 @@
     }
   },
   "recommendations": [],
-  "active_leases": [
-    {
-      "lease_id": "s2:53054174689:186",
-      "series_key": "anilist:213457",
-      "anime": "Fool Night",
-      "server_id": "s2",
-      "server": "s2",
-      "owner_run_id": "53054174689",
-      "run_id": "53054174689",
-      "ep_start": 1,
-      "ep_end": 7,
-      "expires_at": 1798763707.022
-    }
-  ],
+  "active_leases": [],
   "roles": {
     "coordinator": {
       "name": "Điều phối chống trùng & hàng đợi",
       "status": "ok",
-      "active_leases": 1,
+      "active_leases": 0,
       "reaped_this_scan": 0
     },
     "editorial_visual_qa": {
@@ -425,8 +412,10 @@
     }
   },
   "actions_taken": [
+    "Đã dọn 3 mốc chờ AI đã hết hạn khỏi bộ nhớ chung.",
     "Tạm chờ AI hồi phục trước khi chạy tiếp 'Shangri-La Frontier' trên Máy chủ 1 (ARM64) (trạng thái AI: configured_unverified, sớm nhất 14:59:59 01/01/2027, chưa đặt lịch chạy).",
-    "Đã dọn 2 bản lưu mốc cũ đã bị thay thế (giải phóng 0.2 MB dung lượng cache)."
+    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Fool Night' trên Máy chủ 2 (x64) (trạng thái AI: configured_unverified, sớm nhất 14:59:59 01/01/2027, chưa đặt lịch chạy).",
+    "Đã dọn 1 bản lưu mốc cũ đã bị thay thế (giải phóng 0.2 MB dung lượng cache)."
   ],
   "audit_log": [
     {
