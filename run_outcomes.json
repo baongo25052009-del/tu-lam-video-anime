@@ -2,6 +2,22 @@
   "version": 1,
   "updated_at": "06:29 02/01/2027",
   "runs": {
+    "53216233434:1": {
+      "run_id": "53216233434",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Fool Night",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm dừng trước khi tải phim vì dịch vụ AI quá tải (503). Giờ sớm nhất có thể thử lại: 06:29:59 02/01/2027.",
+      "done_eps": [
+        1
+      ],
+      "total_eps": 7,
+      "updated_at_vn": "06:29 02/01/2027",
+      "updated_ts": 1798846196.6,
+      "checkpoint_verified": true
+    },
     "53216230981:1": {
       "run_id": "53216230981",
       "run_attempt": "1",
@@ -1551,21 +1567,6 @@
       "total_eps": 7,
       "updated_at_vn": "19:15 28/12/2026",
       "updated_ts": 1798460143.8,
-      "checkpoint_verified": false,
-      "artifact_verified": false
-    },
-    "52290120618:1": {
-      "run_id": "52290120618",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Spirit Circle",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 19:11:23 28/12/2026",
-      "done_eps": [],
-      "total_eps": 7,
-      "updated_at_vn": "19:06 28/12/2026",
-      "updated_ts": 1798459591.1,
       "checkpoint_verified": false,
       "artifact_verified": false
     }
