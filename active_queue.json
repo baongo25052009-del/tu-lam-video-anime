@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "version": 2064,
-  "next_fencing_token": 196,
-  "updated_at": "06:28:53 02/01/2027",
+  "version": 2065,
+  "next_fencing_token": 197,
+  "updated_at": "06:29:05 02/01/2027",
   "leases": [
     {
       "lease_id": "s1:53216230981:195",
@@ -54,6 +54,34 @@
       "heartbeat_at": 1798846133.593,
       "expires_at": 1798848833.593,
       "updated_at": "06:28:53 02/01/2027"
+    },
+    {
+      "lease_id": "s2:53216233434:196",
+      "series_key": "anilist:213457",
+      "anilist_id": 213457,
+      "anime": "Fool Night",
+      "aliases": [
+        "Fool Night",
+        "フールナイト",
+        "Ночь дурака",
+        "Ніч дурнів",
+        "คืนพฤกษาสิ้นแสง",
+        "فول نايت"
+      ],
+      "alias_keys": [
+        "fool_night::s1p1",
+        "untitled::s1p1"
+      ],
+      "ep_start": 1,
+      "ep_end": 7,
+      "owner_run_id": "53216233434",
+      "server_id": "s2",
+      "source_mode": "search",
+      "fencing_token": 196,
+      "acquired_at": 1798846145.931,
+      "heartbeat_at": 1798846145.931,
+      "expires_at": 1798848845.931,
+      "updated_at": "06:29:05 02/01/2027"
     }
   ],
   "alias_registry": {
