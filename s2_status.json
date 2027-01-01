@@ -26,7 +26,7 @@
   "render_started_ts": null,
   "message": "Tạm dừng trước khi tải phim vì chưa xác minh được phản hồi AI.",
   "started_at": "03:55 02/01/2027",
-  "updated_at": "03:56 02/01/2027",
+  "updated_at": "03:57 02/01/2027",
   "logs": [
     "[03:55:50] Đã giữ chỗ Fool Night (tập 1–7) — chế độ chỉ đăng riêng tư.",
     "[03:55:51] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -46,7 +46,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798837015.8,
+  "updated_ts": 1798837020.7,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:53198239670:192",
@@ -184,5 +184,7 @@
   "retry_at_ts": 0.0,
   "ai_preflight": true,
   "checkpoint_kind": "episodes",
-  "checkpoint_verified": true
+  "checkpoint_verified": true,
+  "preview_artifact_verified": false,
+  "rescue_artifact_verified": false
 }
