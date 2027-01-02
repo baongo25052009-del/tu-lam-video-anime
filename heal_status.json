@@ -1,64 +1,45 @@
 {
   "agent_version": "v4",
-  "health": "degraded",
-  "health_score": 72,
-  "headline": "Dịch vụ AI đang quá tải tạm thời (503) — giờ sớm nhất có thể thử lại: 13:25:07 02/01/2027.",
+  "health": "healthy",
+  "health_score": 100,
+  "headline": "Hệ thống ổn định · YouTube (akame review) & AI (gemini-helium) đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
   "policy": "private_only_test",
-  "checked_at": "13:27 02/01/2027",
-  "checked_ts": 1798871162.3,
+  "checked_at": "15:35 02/01/2027",
+  "checked_ts": 1798878848.6,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
-  "llm_state": "overloaded",
+  "llm_state": "available",
   "llm_configured": true,
-  "llm_ready": false,
-  "active_llm_model": "",
+  "llm_ready": true,
+  "active_llm_model": "gemini-helium",
   "llm_providers": [
     "gemini"
   ],
   "llm_quota_scope": "",
   "llm_error_breakdown": {
-    "overloaded_503": 1,
-    "network_error": 3
+    "network_error": 2
   },
   "llm_key_states": {
     "gemini#k1": {
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "state": "overloaded",
+      "state": "available",
       "models": {
         "gemini:gemini-helium#k1": {
-          "state": "quota_exhausted",
-          "error_code": "quota_rpd_429",
-          "http_code": 429,
-          "retry_at_ts": 1798876799.9,
-          "retry_at_vn": "14:59:59 02/01/2027",
-          "source": "shared_cooldown"
-        },
-        "gemini:gemini-4-hydrogen#k1": {
-          "state": "overloaded",
-          "error_code": "overloaded_503",
-          "http_code": 503,
-          "retry_at_ts": 1798871107.3,
-          "retry_at_vn": "13:25:07 02/01/2027",
-          "source": "shared_cooldown"
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
+          "source": "live_probe"
         }
       }
     },
     "gemini#s2": {
       "slot": "gemini#s2",
       "key_fp": "63bbcd42",
-      "state": "configured_unverified",
+      "state": "untested",
       "models": {
         "gemini:gemini-helium#s2": {
-          "state": "quota_exhausted",
-          "error_code": "quota_rpd_429",
-          "http_code": 429,
-          "retry_at_ts": 1798876799.0,
-          "retry_at_vn": "14:59:59 02/01/2027",
-          "source": "shared_cooldown"
-        },
-        "gemini:gemini-4-hydrogen#s2": {
           "state": "network_error",
           "error_code": "network_error",
           "http_code": 0,
@@ -70,17 +51,9 @@
     "gemini#k2": {
       "slot": "gemini#k2",
       "key_fp": "691e6efa",
-      "state": "configured_unverified",
+      "state": "untested",
       "models": {
         "gemini:gemini-helium#k2": {
-          "state": "quota_exhausted",
-          "error_code": "quota_rpd_429",
-          "http_code": 429,
-          "retry_at_ts": 1798876799.6,
-          "retry_at_vn": "14:59:59 02/01/2027",
-          "source": "shared_cooldown"
-        },
-        "gemini:gemini-4-hydrogen#k2": {
           "state": "network_error",
           "error_code": "network_error",
           "http_code": 0,
@@ -92,21 +65,12 @@
     "gemini#k3": {
       "slot": "gemini#k3",
       "key_fp": "e651411e",
-      "state": "configured_unverified",
+      "state": "available",
       "models": {
         "gemini:gemini-helium#k3": {
-          "state": "quota_exhausted",
-          "error_code": "quota_rpd_429",
-          "http_code": 429,
-          "retry_at_ts": 1798876799.6,
-          "retry_at_vn": "14:59:59 02/01/2027",
-          "source": "shared_cooldown"
-        },
-        "gemini:gemini-4-hydrogen#k3": {
-          "state": "network_error",
-          "error_code": "network_error",
-          "http_code": 0,
-          "reason_code": "TimeoutError",
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
           "source": "live_probe"
         }
       }
@@ -114,64 +78,29 @@
   },
   "llm_model_states": {
     "gemini:gemini-helium#k1": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "retry_at_ts": 1798876799.9,
-      "retry_at_vn": "14:59:59 02/01/2027",
-      "source": "shared_cooldown"
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
+      "source": "live_probe"
     },
     "gemini:gemini-helium#s2": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "retry_at_ts": 1798876799.0,
-      "retry_at_vn": "14:59:59 02/01/2027",
-      "source": "shared_cooldown"
+      "state": "network_error",
+      "error_code": "network_error",
+      "http_code": 0,
+      "reason_code": "TimeoutError",
+      "source": "live_probe"
     },
     "gemini:gemini-helium#k2": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "retry_at_ts": 1798876799.6,
-      "retry_at_vn": "14:59:59 02/01/2027",
-      "source": "shared_cooldown"
+      "state": "network_error",
+      "error_code": "network_error",
+      "http_code": 0,
+      "reason_code": "TimeoutError",
+      "source": "live_probe"
     },
     "gemini:gemini-helium#k3": {
-      "state": "quota_exhausted",
-      "error_code": "quota_rpd_429",
-      "http_code": 429,
-      "retry_at_ts": 1798876799.6,
-      "retry_at_vn": "14:59:59 02/01/2027",
-      "source": "shared_cooldown"
-    },
-    "gemini:gemini-4-hydrogen#k1": {
-      "state": "overloaded",
-      "error_code": "overloaded_503",
-      "http_code": 503,
-      "retry_at_ts": 1798871107.3,
-      "retry_at_vn": "13:25:07 02/01/2027",
-      "source": "shared_cooldown"
-    },
-    "gemini:gemini-4-hydrogen#s2": {
-      "state": "network_error",
-      "error_code": "network_error",
-      "http_code": 0,
-      "reason_code": "TimeoutError",
-      "source": "live_probe"
-    },
-    "gemini:gemini-4-hydrogen#k2": {
-      "state": "network_error",
-      "error_code": "network_error",
-      "http_code": 0,
-      "reason_code": "TimeoutError",
-      "source": "live_probe"
-    },
-    "gemini:gemini-4-hydrogen#k3": {
-      "state": "network_error",
-      "error_code": "network_error",
-      "http_code": 0,
-      "reason_code": "TimeoutError",
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
       "source": "live_probe"
     }
   },
@@ -224,44 +153,40 @@
   "duplicate_key_slots": [],
   "server_llm": {
     "s1": {
-      "available": false,
-      "state": "overloaded",
+      "available": true,
+      "state": "available",
       "slot": "gemini#k1",
       "key_fp": "525634a0",
-      "active_model": "",
-      "retry_at_ts": 1798871107.3,
-      "retry_at_vn": "13:25:07 02/01/2027",
+      "active_model": "gemini-helium",
       "dedicated": false,
       "dedicated_configured": false
     },
     "s2": {
-      "available": false,
-      "state": "configured_unverified",
-      "slot": "gemini#s2",
-      "key_fp": "63bbcd42",
-      "active_model": "",
-      "retry_at_ts": 1798871107.3,
-      "retry_at_vn": "13:25:07 02/01/2027",
-      "dedicated": true,
+      "available": true,
+      "state": "available",
+      "slot": "gemini#k3",
+      "key_fp": "e651411e",
+      "active_model": "gemini-helium",
+      "dedicated": false,
       "dedicated_configured": true
     }
   },
-  "llm_retry_at_ts": 1798871107.3,
-  "llm_retry_at_vn": "13:25:07 02/01/2027",
-  "earliest_retry_at_vn": "13:25:07 02/01/2027",
-  "scheduled_retry_at_vn": "",
-  "llm_detail": "Dịch vụ AI đang quá tải (503) — sớm nhất có thể thử lại sau 13:25:07 02/01/2027. gemini:gemini-4-hydrogen#s2: TimeoutError · gemini:gemini-4-hydrogen#k2: TimeoutError · gemini:gemini-4-hydrogen#k3: TimeoutError",
+  "llm_retry_at_ts": 0.0,
+  "llm_retry_at_vn": "",
+  "earliest_retry_at_vn": "",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 15:35 02/01/2027",
+  "llm_detail": "gemini:gemini-helium#k1 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k1, gemini#k3). · Khe khác cần chú ý: gemini:gemini-helium#s2: TimeoutError; gemini:gemini-helium#k2: TimeoutError",
   "cache_telemetry": {
     "available": true,
     "used_mb": 4970.3,
     "limit_mb": 10240.0,
     "used_pct": 48.5,
     "cache_count": 24,
-    "freed_mb": 366.3,
-    "deleted_count": 4,
+    "freed_mb": 0.0,
+    "deleted_count": 0,
     "health": "ok"
   },
-  "auto_recovered_24h": 6,
+  "auto_recovered_24h": 8,
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -280,17 +205,17 @@
       "recovery_playbook": "llm_smart_wait_resume",
       "recovery_playbook_vi": "Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu",
       "ghost_unlocked": false,
-      "auto_retried": false,
+      "auto_retried": true,
       "cache_verified": false,
-      "waiting_until_vn": "14:59:59 02/01/2027",
-      "earliest_retry_at_vn": "14:59:59 02/01/2027",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 2,
+      "waiting_until_vn": "",
+      "earliest_retry_at_vn": "",
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 15:35 02/01/2027",
+      "retries_used": 3,
       "retries_max": 16,
       "retries_exhausted": false,
-      "llm_state": "configured_unverified",
+      "llm_state": "available",
       "llm_slot": "gemini#k1",
-      "llm_active_model": "",
+      "llm_active_model": "gemini-helium",
       "llm_helium_retry_at_vn": "",
       "llm_dedicated": false,
       "stall_watch": {
@@ -310,7 +235,9 @@
       "run_id": "53216230981",
       "dismissed_run_id": "",
       "source_mode": "search",
-      "publish_mode": "golden_hour"
+      "publish_mode": "golden_hour",
+      "scheduled_for_run_id": "53216230981",
+      "scheduled_at_ts": 1798878848.6
     },
     "s2": {
       "label": "Máy chủ 2 (x64)",
@@ -329,19 +256,19 @@
       "recovery_playbook": "llm_smart_wait_resume",
       "recovery_playbook_vi": "Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu",
       "ghost_unlocked": false,
-      "auto_retried": false,
+      "auto_retried": true,
       "cache_verified": true,
-      "waiting_until_vn": "13:25:07 02/01/2027",
-      "earliest_retry_at_vn": "13:25:07 02/01/2027",
-      "scheduled_retry_at_vn": "",
-      "retries_used": 3,
+      "waiting_until_vn": "",
+      "earliest_retry_at_vn": "",
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 15:35 02/01/2027",
+      "retries_used": 4,
       "retries_max": 16,
       "retries_exhausted": false,
-      "llm_state": "configured_unverified",
-      "llm_slot": "gemini#s2",
-      "llm_active_model": "",
+      "llm_state": "available",
+      "llm_slot": "gemini#k3",
+      "llm_active_model": "gemini-helium",
       "llm_helium_retry_at_vn": "",
-      "llm_dedicated": true,
+      "llm_dedicated": false,
       "stall_watch": {
         "level": "ok",
         "silent_min": 0.0,
@@ -383,12 +310,13 @@
         "asr_status": "passed",
         "narration_passed": true,
         "last_error": ""
-      }
+      },
+      "scheduled_for_run_id": "53254114652",
+      "scheduled_at_ts": 1798878848.6
     }
   },
   "recommendations": [
-    "AI đang tạm overloaded (dự kiến hồi phục 13:25:07 02/01/2027).",
-    "Máy chủ 1 (ARM64): khóa AI gemini#k1 đang ở trạng thái overloaded."
+    "Khóa riêng Máy 2 (gemini#s2) đang tạm untested — đang dùng dự phòng gemini#k3 và tự hồi phục."
   ],
   "active_leases": [],
   "roles": {
@@ -418,10 +346,9 @@
     }
   },
   "actions_taken": [
-    "Đã dọn 3 mốc chờ AI đã hết hạn khỏi bộ nhớ chung.",
-    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Shangri-La Frontier' trên Máy chủ 1 (ARM64) (trạng thái AI: configured_unverified, sớm nhất 14:59:59 02/01/2027, chưa đặt lịch chạy).",
-    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Fool Night' trên Máy chủ 2 (x64) (trạng thái AI: configured_unverified, sớm nhất 13:25:07 02/01/2027, chưa đặt lịch chạy).",
-    "Đã dọn 4 bản lưu mốc cũ đã bị thay thế (giải phóng 366.3 MB dung lượng cache)."
+    "Đã dọn 2 mốc chờ AI đã hết hạn khỏi bộ nhớ chung.",
+    "Đã tự kích hoạt [Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu] cho 'Shangri-La Frontier' (tập 1–50, chế độ golden_hour, resume=true) trên Máy chủ 1 (ARM64) (lần 3/16).",
+    "Đã tự kích hoạt [Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu] cho 'Fool Night' (tập 1–7, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 4/16)."
   ],
   "audit_log": [
     {
@@ -823,46 +750,43 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798878848.6,
+      "at": "15:35 02/01/2027",
+      "role": "coordinator",
+      "server": "s1",
+      "anime": "Shangri-La Frontier",
+      "run_id": "53216230981",
+      "error_class": "waiting_llm",
+      "playbook": "llm_smart_wait_resume",
+      "root_cause": "Dịch vụ AI đang quá tải tạm thời (503)",
+      "action": "llm_smart_wait_resume (golden_hour, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, giữ nguyên tập đã xong & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
+    },
+    {
+      "ts": 1798878848.6,
+      "at": "15:35 02/01/2027",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "Fool Night",
+      "run_id": "53254114652",
+      "error_class": "waiting_llm",
+      "playbook": "llm_smart_wait_resume",
+      "root_cause": "Dịch vụ AI đang quá tải tạm thời (503)",
+      "action": "llm_smart_wait_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, giữ nguyên tập đã xong & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {},
   "failure_counts_24h": {},
   "retry_ledger": [
-    {
-      "server": "s1",
-      "anime": "Shangri-La Frontier",
-      "run_id": "52892554047",
-      "error_class": "visual_qa",
-      "playbook": "llm_smart_wait_resume",
-      "failed_ep": 1,
-      "completed_eps": 0,
-      "step": 6,
-      "percent": 21,
-      "ts": 1798699825.5,
-      "reason": "waiting_llm",
-      "publish_mode": "golden_hour",
-      "resume": true,
-      "repair_failed_ep": false,
-      "at": "13:51 31/12/2026"
-    },
-    {
-      "server": "s2",
-      "anime": "The Ramparts of Ice",
-      "run_id": "52909847602",
-      "error_class": "visual_qa",
-      "playbook": "qa_targeted_episode_rebuild",
-      "failed_ep": 3,
-      "completed_eps": 2,
-      "step": 6,
-      "percent": 27,
-      "ts": 1798699825.5,
-      "reason": "visual_qa",
-      "failed_step": "Tự chạy A -> Z (Giữ chỗ nguyên tử -> Tải -> Viết -> Đọc Ngọc Huyền -> Dựng Full HD 1080p -> QA -> Riêng tư/Xem trước)",
-      "publish_mode": "private",
-      "resume": true,
-      "repair_failed_ep": true,
-      "at": "13:51 31/12/2026"
-    },
     {
       "server": "s1",
       "anime": "Shangri-La Frontier",
@@ -1032,11 +956,43 @@
       "resume": true,
       "repair_failed_ep": false,
       "at": "08:47 02/01/2027"
+    },
+    {
+      "server": "s1",
+      "anime": "Shangri-La Frontier",
+      "run_id": "53216230981",
+      "error_class": "llm_503",
+      "playbook": "llm_smart_wait_resume",
+      "failed_ep": 0,
+      "completed_eps": 0,
+      "step": 1,
+      "percent": 7,
+      "ts": 1798878848.6,
+      "reason": "waiting_llm",
+      "publish_mode": "golden_hour",
+      "resume": true,
+      "repair_failed_ep": false,
+      "at": "15:35 02/01/2027"
+    },
+    {
+      "server": "s2",
+      "anime": "Fool Night",
+      "run_id": "53254114652",
+      "error_class": "llm_503",
+      "playbook": "llm_smart_wait_resume",
+      "failed_ep": 2,
+      "completed_eps": 1,
+      "step": 5,
+      "percent": 36,
+      "ts": 1798878848.6,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "repair_failed_ep": false,
+      "at": "15:35 02/01/2027"
     }
   ],
   "retried_run_ids": [
-    "s1:52326449548",
-    "s1:52340721013",
     "s1:52424731070",
     "s1:52434967933",
     "s1:52479500861",
@@ -1057,6 +1013,7 @@
     "s1:53018607040",
     "s1:53090025363",
     "s1:53198236233",
+    "s1:53216230981",
     "s2:51109464039",
     "s2:51121032995",
     "s2:51190812755",
@@ -1114,7 +1071,8 @@
     "s2:53097389708",
     "s2:53154316833",
     "s2:53215824747",
-    "s2:53216233434"
+    "s2:53216233434",
+    "s2:53254114652"
   ],
   "seen_failed_run_ids": [
     "50092966206",
