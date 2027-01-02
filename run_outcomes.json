@@ -1,7 +1,21 @@
 {
   "version": 1,
-  "updated_at": "13:24 02/01/2027",
+  "updated_at": "15:37 02/01/2027",
   "runs": {
+    "53272987600:1": {
+      "run_id": "53272987600",
+      "run_attempt": "1",
+      "server_id": "s1",
+      "anime": "Shangri-La Frontier",
+      "publish_mode": "golden_hour",
+      "outcome": "waiting_llm",
+      "summary": "Tạm dừng trước khi tải phim vì chưa xác minh được phản hồi AI.",
+      "done_eps": [],
+      "total_eps": 50,
+      "updated_at_vn": "15:37 02/01/2027",
+      "updated_ts": 1798879021.4,
+      "checkpoint_verified": false
+    },
     "53254114652:1": {
       "run_id": "53254114652",
       "run_attempt": "1",
@@ -1559,21 +1573,6 @@
       "updated_ts": 1798468291.0,
       "checkpoint_verified": true,
       "artifact_verified": false
-    },
-    "52298120273:1": {
-      "run_id": "52298120273",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Spirit Circle",
-      "publish_mode": "private",
-      "outcome": "running",
-      "summary": "Đang dò chuyển cảnh và chia hình cho 20 đoạn lời.",
-      "done_eps": [],
-      "total_eps": 7,
-      "updated_at_vn": "20:02 28/12/2026",
-      "updated_ts": 1798462935.4,
-      "artifact_verified": false,
-      "checkpoint_verified": false
     }
   }
 }
