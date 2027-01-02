@@ -27,9 +27,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798854633.8,
-  "message": "Đang đọc giọng Ngọc Huyền cho Tập 2 (2/7)...",
+  "message": "Đã đọc 12/81 cụm lời cho Tập 2.",
   "started_at": "08:48 02/01/2027",
-  "updated_at": "08:50 02/01/2027",
+  "updated_at": "08:51 02/01/2027",
   "logs": [
     "[08:49:02] Đã giữ chỗ Fool Night (tập 1–7) — chế độ chỉ đăng riêng tư.",
     "[08:49:04] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -37,7 +37,8 @@
     "[08:50:07] Đã tải xong tập 2 (1053 MB) — nguồn sẵn sàng 2/7 tập.",
     "[08:50:08] Đã sẵn sàng nguồn 2/7 tập (đã xong 1 tập từ mốc lưu).",
     "[08:50:11] Đang xác minh nhanh mốc lưu Tập 1 (1/7)...",
-    "[08:50:33] Đang đọc giọng Ngọc Huyền cho Tập 2 (2/7)..."
+    "[08:50:33] Đang đọc giọng Ngọc Huyền cho Tập 2 (2/7)...",
+    "[08:51:18] Đã đọc 12/81 cụm lời cho Tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -53,7 +54,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798854633.8,
+  "updated_ts": 1798854678.3,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:53231635511:197",
