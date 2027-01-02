@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "rendering",
+  "status": "waiting_llm",
+  "phase": "waiting_llm",
   "run_id": "53254114652",
   "run_attempt": "1",
   "anime": "Fool Night",
@@ -27,9 +27,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798867791.4,
-  "message": "Đã khớp hình với lời 8/32 đoạn của Tập 2.",
+  "message": "Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 2 — đã dựng 1/7 tập. Giờ sớm nhất có thể thử lại: 13:25:08 02/01/2027.",
   "started_at": "12:28 02/01/2027",
-  "updated_at": "12:56 02/01/2027",
+  "updated_at": "13:24 02/01/2027",
   "logs": [
     "[12:28:21] Đã giữ chỗ Fool Night (tập 1–7) — chế độ chỉ đăng riêng tư.",
     "[12:28:22] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -51,11 +51,12 @@
     "[12:51:44] Gemini đang quá tải (503). Chờ 78 giây rồi thử lại một lần trên cùng model.",
     "[12:53:40] Gemini đang quá tải (503). Chờ 110 giây rồi thử lại một lần trên cùng model.",
     "[12:56:48] Đã khớp hình với lời 4/32 đoạn của Tập 2.",
-    "[12:56:49] Đã khớp hình với lời 8/32 đoạn của Tập 2."
+    "[12:56:49] Đã khớp hình với lời 8/32 đoạn của Tập 2.",
+    "[13:24:08] Tạm dừng chờ AI (dịch vụ AI quá tải (503)) tại tập 2 — đã dựng 1/7 tập. Giờ sớm nhất có thể thử lại: 13:25:08 02/01/2027."
   ],
   "error": "",
-  "error_summary": "",
-  "error_detail": "",
+  "error_summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 13:25:08 02/01/2027",
+  "error_detail": "Tất cả nguồn AI miễn phí JSON hiện không sẵn sàng (overloaded, thử lại sau 13:25:08 02/01/2027):\ngemini:gemini-4-hydrogen#s2: HTTP 503 (UNAVAILABLE)\ngemini:gemini-4-hydrogen#k2: HTTP 503 (UNAVAILABLE)\ngemini:gemini-4-hydrogen#k3: HTTP 503 (UNAVAILABLE)\ngemini:gemini-4-hydrogen#k1: HTTP 503 (UNAVAILABLE)",
   "youtube_url": "",
   "source_mode": "search",
   "urls_count": 0,
@@ -67,7 +68,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798869409.4,
+  "updated_ts": 1798871048.8,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:53254114652:198",
@@ -108,5 +109,24 @@
   "checkpoint_kind": "episodes",
   "checkpoint_local_ready": true,
   "checkpoint_verified": false,
-  "draft_local_ready": true
+  "draft_local_ready": true,
+  "pause_reason": "overloaded",
+  "llm_state": "overloaded",
+  "llm_quota_scope": "",
+  "llm_error_breakdown": {
+    "overloaded_503": 4
+  },
+  "llm_key_states": {},
+  "retry_at_ts": 1798871108.6,
+  "retry_at_vn": "13:25:08 02/01/2027",
+  "earliest_retry_at_vn": "13:25:08 02/01/2027",
+  "scheduled_retry_at_vn": "",
+  "next_remaining_eps": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ]
 }
