@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updated_at": "15:37 02/01/2027",
+  "updated_at": "16:01 02/01/2027",
   "runs": {
+    "53272991503:1": {
+      "run_id": "53272991503",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Fool Night",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 16:01:41 02/01/2027",
+      "done_eps": [
+        1
+      ],
+      "total_eps": 7,
+      "updated_at_vn": "16:01 02/01/2027",
+      "updated_ts": 1798880482.4,
+      "checkpoint_verified": false
+    },
     "53272987600:1": {
       "run_id": "53272987600",
       "run_attempt": "1",
@@ -1555,23 +1571,6 @@
       "total_eps": 12,
       "updated_at_vn": "21:35 28/12/2026",
       "updated_ts": 1798468513.6,
-      "checkpoint_verified": true,
-      "artifact_verified": false
-    },
-    "52307054938:1": {
-      "run_id": "52307054938",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Spirit Circle",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (kiểm tra hình ảnh (Vision QA) phát hiện khung lỗi) · sớm nhất 21:36:19 28/12/2026",
-      "done_eps": [
-        1
-      ],
-      "total_eps": 7,
-      "updated_at_vn": "21:31 28/12/2026",
-      "updated_ts": 1798468291.0,
       "checkpoint_verified": true,
       "artifact_verified": false
     }
