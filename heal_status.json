@@ -1,11 +1,11 @@
 {
   "agent_version": "v4",
-  "health": "healthy",
-  "health_score": 100,
-  "headline": "Hệ thống ổn định · YouTube (akame review) & AI (gemini-helium) đã xác minh phản hồi · Chế độ chỉ đăng riêng tư.",
+  "health": "degraded",
+  "health_score": 90,
+  "headline": "YouTube & AI đã xác minh phản hồi · Có lượt dựng trước bị lỗi hoặc đang chờ mốc lưu.",
   "policy": "private_only_test",
-  "checked_at": "06:27 02/01/2027",
-  "checked_ts": 1798845977.8,
+  "checked_at": "08:47 02/01/2027",
+  "checked_ts": 1798854412.0,
   "youtube_ok": true,
   "youtube_channel": "akame review",
   "youtube_error": "",
@@ -38,13 +38,12 @@
     "gemini#s2": {
       "slot": "gemini#s2",
       "key_fp": "63bbcd42",
-      "state": "untested",
+      "state": "available",
       "models": {
         "gemini:gemini-helium#s2": {
-          "state": "network_error",
-          "error_code": "network_error",
-          "http_code": 0,
-          "reason_code": "TimeoutError",
+          "state": "available",
+          "error_code": "none",
+          "http_code": 200,
           "source": "live_probe"
         }
       }
@@ -52,12 +51,13 @@
     "gemini#k2": {
       "slot": "gemini#k2",
       "key_fp": "691e6efa",
-      "state": "available",
+      "state": "untested",
       "models": {
         "gemini:gemini-helium#k2": {
-          "state": "available",
-          "error_code": "none",
-          "http_code": 200,
+          "state": "network_error",
+          "error_code": "network_error",
+          "http_code": 0,
+          "reason_code": "TimeoutError",
           "source": "live_probe"
         }
       }
@@ -86,16 +86,16 @@
       "source": "live_probe"
     },
     "gemini:gemini-helium#s2": {
+      "state": "available",
+      "error_code": "none",
+      "http_code": 200,
+      "source": "live_probe"
+    },
+    "gemini:gemini-helium#k2": {
       "state": "network_error",
       "error_code": "network_error",
       "http_code": 0,
       "reason_code": "TimeoutError",
-      "source": "live_probe"
-    },
-    "gemini:gemini-helium#k2": {
-      "state": "available",
-      "error_code": "none",
-      "http_code": 200,
       "source": "live_probe"
     },
     "gemini:gemini-helium#k3": {
@@ -155,29 +155,31 @@
   "duplicate_key_slots": [],
   "server_llm": {
     "s1": {
-      "available": true,
-      "state": "available",
-      "slot": "gemini#k2",
-      "key_fp": "691e6efa",
-      "active_model": "gemini-helium",
+      "available": false,
+      "state": "untested",
+      "slot": "gemini#k1",
+      "key_fp": "525634a0",
+      "active_model": "",
+      "retry_at_ts": 0.0,
+      "retry_at_vn": "",
       "dedicated": false,
       "dedicated_configured": false
     },
     "s2": {
       "available": true,
       "state": "available",
-      "slot": "gemini#k2",
-      "key_fp": "691e6efa",
+      "slot": "gemini#s2",
+      "key_fp": "63bbcd42",
       "active_model": "gemini-helium",
-      "dedicated": false,
+      "dedicated": true,
       "dedicated_configured": true
     }
   },
   "llm_retry_at_ts": 0.0,
   "llm_retry_at_vn": "",
   "earliest_retry_at_vn": "",
-  "scheduled_retry_at_vn": "Đã kích hoạt lúc 06:27 02/01/2027",
-  "llm_detail": "gemini:gemini-helium#k2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#k2). · Khe khác cần chú ý: gemini:gemini-helium#k1: TimeoutError; gemini:gemini-helium#s2: TimeoutError",
+  "scheduled_retry_at_vn": "Đã kích hoạt lúc 08:47 02/01/2027",
+  "llm_detail": "gemini:gemini-helium#s2 đã đọc đúng ảnh thử và trả JSON tiếng Việt (khe sẵn sàng: gemini#s2). · Khe khác cần chú ý: gemini:gemini-helium#k1: TimeoutError; gemini:gemini-helium#k2: TimeoutError",
   "cache_telemetry": {
     "available": true,
     "used_mb": 4970.3,
@@ -188,7 +190,7 @@
     "deleted_count": 0,
     "health": "ok"
   },
-  "auto_recovered_24h": 7,
+  "auto_recovered_24h": 8,
   "servers": {
     "s1": {
       "label": "Máy chủ 1 (ARM64)",
@@ -198,26 +200,26 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "53198236233",
-      "error_class": "network_transient",
-      "error_summary": "Đứt kết nối / quá giờ phản hồi mạng tạm thời — tự nối tiếp từ mốc lưu",
+      "last_run_id": "53216230981",
+      "error_class": "llm_503",
+      "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
       "failed_step": "",
       "failure_stage": "",
       "root_cause_excerpt": "",
-      "recovery_playbook": "infra_fast_retry",
-      "recovery_playbook_vi": "Khôi phục nhanh lỗi hạ tầng/mạng/giọng (giữ nguyên mốc lưu)",
+      "recovery_playbook": "llm_smart_wait_resume",
+      "recovery_playbook_vi": "Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu",
       "ghost_unlocked": false,
-      "auto_retried": true,
+      "auto_retried": false,
       "cache_verified": false,
-      "waiting_until_vn": "",
-      "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 06:27 02/01/2027",
+      "waiting_until_vn": "06:29:59 02/01/2027",
+      "earliest_retry_at_vn": "06:29:59 02/01/2027",
+      "scheduled_retry_at_vn": "",
       "retries_used": 2,
       "retries_max": 16,
       "retries_exhausted": false,
-      "llm_state": "available",
-      "llm_slot": "gemini#k2",
-      "llm_active_model": "gemini-helium",
+      "llm_state": "untested",
+      "llm_slot": "gemini#k1",
+      "llm_active_model": "",
       "llm_helium_retry_at_vn": "",
       "llm_dedicated": false,
       "stall_watch": {
@@ -228,18 +230,16 @@
         "reason": "",
         "should_cancel": false
       },
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/53198236233",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/53216230981",
       "anime": "Shangri-La Frontier",
       "percent": 7,
       "step": 1,
       "completed_eps": 0,
       "checkpoint_kind": "draft_only",
-      "run_id": "53198236233",
+      "run_id": "53216230981",
       "dismissed_run_id": "",
       "source_mode": "search",
-      "publish_mode": "golden_hour",
-      "scheduled_for_run_id": "53198236233",
-      "scheduled_at_ts": 1798845977.8
+      "publish_mode": "golden_hour"
     },
     "s2": {
       "label": "Máy chủ 2 (x64)",
@@ -249,7 +249,7 @@
       "api_error": "",
       "active_runs": 0,
       "last_conclusion": "success",
-      "last_run_id": "53215824747",
+      "last_run_id": "53216233434",
       "error_class": "llm_503",
       "error_summary": "Dịch vụ AI đang quá tải tạm thời (503)",
       "failed_step": "",
@@ -262,15 +262,15 @@
       "cache_verified": true,
       "waiting_until_vn": "",
       "earliest_retry_at_vn": "",
-      "scheduled_retry_at_vn": "Đã kích hoạt lúc 06:27 02/01/2027",
+      "scheduled_retry_at_vn": "Đã kích hoạt lúc 08:47 02/01/2027",
       "retries_used": 3,
       "retries_max": 16,
       "retries_exhausted": false,
       "llm_state": "available",
-      "llm_slot": "gemini#k2",
+      "llm_slot": "gemini#s2",
       "llm_active_model": "gemini-helium",
       "llm_helium_retry_at_vn": "",
-      "llm_dedicated": false,
+      "llm_dedicated": true,
       "stall_watch": {
         "level": "ok",
         "silent_min": 0.0,
@@ -279,22 +279,22 @@
         "reason": "",
         "should_cancel": false
       },
-      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/53215824747",
+      "last_run_url": "https://github.com/baongo25052009-del/tu-lam-video-anime/actions/runs/53216233434",
       "anime": "Fool Night",
       "percent": 7,
       "step": 1,
       "completed_eps": 1,
       "checkpoint_kind": "episodes",
-      "run_id": "53215824747",
+      "run_id": "53216233434",
       "dismissed_run_id": "",
       "source_mode": "search",
       "publish_mode": "private",
-      "scheduled_for_run_id": "53215824747",
-      "scheduled_at_ts": 1798845977.8
+      "scheduled_for_run_id": "53216233434",
+      "scheduled_at_ts": 1798854412.0
     }
   },
   "recommendations": [
-    "Khóa riêng Máy 2 (gemini#s2) đang tạm untested — đang dùng dự phòng gemini#k2 và tự hồi phục."
+    "Máy chủ 1 (ARM64): khóa AI gemini#k1 đang ở trạng thái untested."
   ],
   "active_leases": [],
   "roles": {
@@ -324,44 +324,10 @@
     }
   },
   "actions_taken": [
-    "Đã dọn 1 mốc chờ AI đã hết hạn khỏi bộ nhớ chung.",
-    "Đã tự kích hoạt [Khôi phục nhanh lỗi hạ tầng/mạng/giọng (giữ nguyên mốc lưu)] cho 'Shangri-La Frontier' (tập 1–50, chế độ golden_hour, resume=true) trên Máy chủ 1 (ARM64) (lần 2/16).",
+    "Tạm chờ AI hồi phục trước khi chạy tiếp 'Shangri-La Frontier' trên Máy chủ 1 (ARM64) (trạng thái AI: untested, sớm nhất 06:29:59 02/01/2027, chưa đặt lịch chạy).",
     "Đã tự kích hoạt [Chờ ngắn AI hồi phục & tự nối tiếp từ mốc lưu] cho 'Fool Night' (tập 1–7, chế độ private, resume=true) trên Máy chủ 2 (x64) (lần 3/16)."
   ],
   "audit_log": [
-    {
-      "ts": 1798598813.7,
-      "at": "09:47 30/12/2026",
-      "role": "coordinator",
-      "server": "s2",
-      "anime": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-      "run_id": "52640017417",
-      "error_class": "waiting_llm",
-      "playbook": "llm_smart_wait_resume",
-      "root_cause": "Dịch vụ AI đang quá tải tạm thời (503)",
-      "action": "llm_smart_wait_resume (private, resume=true)",
-      "regression_note": "Giữ riêng tư/xem trước, giữ nguyên tập đã xong & chống trùng nút Tiếp tục",
-      "rollback_state": {
-        "resume": false
-      }
-    },
-    {
-      "ts": 1798607781.7,
-      "at": "12:16 30/12/2026",
-      "role": "coordinator",
-      "server": "s1",
-      "anime": "Shangri-La Frontier",
-      "run_id": "52685028441",
-      "error_class": "ghost_running",
-      "root_cause": "Run 52685028441 đã kết thúc (cancelled) nhưng tệp trạng thái vẫn kẹt 'running'.",
-      "action": "ghost_unlock",
-      "regression_note": "Đã đối chiếu run_id & grace period trước khi mở khóa",
-      "rollback_state": {
-        "status": "running",
-        "run_id": "52685028441",
-        "percent": 10
-      }
-    },
     {
       "ts": 1798607781.7,
       "at": "12:16 30/12/2026",
@@ -761,6 +727,22 @@
       "rollback_state": {
         "resume": false
       }
+    },
+    {
+      "ts": 1798854412.0,
+      "at": "08:47 02/01/2027",
+      "role": "coordinator",
+      "server": "s2",
+      "anime": "Fool Night",
+      "run_id": "53216233434",
+      "error_class": "waiting_llm",
+      "playbook": "llm_smart_wait_resume",
+      "root_cause": "Dịch vụ AI đang quá tải tạm thời (503)",
+      "action": "llm_smart_wait_resume (private, resume=true)",
+      "regression_note": "Giữ riêng tư/xem trước, giữ nguyên tập đã xong & chống trùng nút Tiếp tục",
+      "rollback_state": {
+        "resume": false
+      }
     }
   ],
   "failure_events": {},
@@ -970,10 +952,26 @@
       "resume": true,
       "repair_failed_ep": false,
       "at": "06:27 02/01/2027"
+    },
+    {
+      "server": "s2",
+      "anime": "Fool Night",
+      "run_id": "53216233434",
+      "error_class": "llm_503",
+      "playbook": "llm_smart_wait_resume",
+      "failed_ep": 0,
+      "completed_eps": 1,
+      "step": 1,
+      "percent": 7,
+      "ts": 1798854412.0,
+      "reason": "waiting_llm",
+      "publish_mode": "private",
+      "resume": true,
+      "repair_failed_ep": false,
+      "at": "08:47 02/01/2027"
     }
   ],
   "retried_run_ids": [
-    "s1:52285407994",
     "s1:52326449548",
     "s1:52340721013",
     "s1:52424731070",
@@ -1052,7 +1050,8 @@
     "s2:53054174689",
     "s2:53097389708",
     "s2:53154316833",
-    "s2:53215824747"
+    "s2:53215824747",
+    "s2:53216233434"
   ],
   "seen_failed_run_ids": [
     "50092966206",
