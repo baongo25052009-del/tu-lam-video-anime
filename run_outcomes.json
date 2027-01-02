@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updated_at": "09:06 02/01/2027",
+  "updated_at": "13:24 02/01/2027",
   "runs": {
+    "53254114652:1": {
+      "run_id": "53254114652",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Fool Night",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 13:25:08 02/01/2027",
+      "done_eps": [
+        1
+      ],
+      "total_eps": 7,
+      "updated_at_vn": "13:24 02/01/2027",
+      "updated_ts": 1798871049.9,
+      "checkpoint_verified": false
+    },
     "53231635511:1": {
       "run_id": "53231635511",
       "run_attempt": "1",
@@ -1555,21 +1571,6 @@
       "total_eps": 7,
       "updated_at_vn": "20:02 28/12/2026",
       "updated_ts": 1798462935.4,
-      "artifact_verified": false,
-      "checkpoint_verified": false
-    },
-    "52296135566:1": {
-      "run_id": "52296135566",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Spirit Circle",
-      "publish_mode": "private",
-      "outcome": "running",
-      "summary": "Đã khớp hình với lời 4/22 đoạn của Tập 1.",
-      "done_eps": [],
-      "total_eps": 7,
-      "updated_at_vn": "19:47 28/12/2026",
-      "updated_ts": 1798462022.7,
       "artifact_verified": false,
       "checkpoint_verified": false
     }
