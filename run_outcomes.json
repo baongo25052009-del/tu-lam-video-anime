@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updated_at": "06:30 02/01/2027",
+  "updated_at": "09:06 02/01/2027",
   "runs": {
+    "53231635511:1": {
+      "run_id": "53231635511",
+      "run_attempt": "1",
+      "server_id": "s2",
+      "anime": "Fool Night",
+      "publish_mode": "private",
+      "outcome": "waiting_llm",
+      "summary": "Tạm chờ AI (dịch vụ AI quá tải (503)) · sớm nhất 09:06:56 02/01/2027",
+      "done_eps": [
+        1
+      ],
+      "total_eps": 7,
+      "updated_at_vn": "09:06 02/01/2027",
+      "updated_ts": 1798855597.3,
+      "checkpoint_verified": false
+    },
     "53216233434:1": {
       "run_id": "53216233434",
       "run_attempt": "1",
@@ -1555,21 +1571,6 @@
       "updated_ts": 1798462022.7,
       "artifact_verified": false,
       "checkpoint_verified": false
-    },
-    "52292274926:1": {
-      "run_id": "52292274926",
-      "run_attempt": "1",
-      "server_id": "s2",
-      "anime": "Spirit Circle",
-      "publish_mode": "private",
-      "outcome": "waiting_llm",
-      "summary": "Tạm chờ AI (chưa xác minh được phản hồi AI) · sớm nhất 19:20:36 28/12/2026",
-      "done_eps": [],
-      "total_eps": 7,
-      "updated_at_vn": "19:15 28/12/2026",
-      "updated_ts": 1798460143.8,
-      "checkpoint_verified": false,
-      "artifact_verified": false
     }
   }
 }
