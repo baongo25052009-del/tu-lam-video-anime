@@ -27,7 +27,7 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798867791.4,
-  "message": "Đã khớp hình với lời 4/32 đoạn của Tập 2.",
+  "message": "Đã khớp hình với lời 8/32 đoạn của Tập 2.",
   "started_at": "12:28 02/01/2027",
   "updated_at": "12:56 02/01/2027",
   "logs": [
@@ -50,7 +50,8 @@
     "[12:43:23] Gemini đang quá tải (503). Chờ 109 giây rồi thử lại một lần trên cùng model.",
     "[12:51:44] Gemini đang quá tải (503). Chờ 78 giây rồi thử lại một lần trên cùng model.",
     "[12:53:40] Gemini đang quá tải (503). Chờ 110 giây rồi thử lại một lần trên cùng model.",
-    "[12:56:48] Đã khớp hình với lời 4/32 đoạn của Tập 2."
+    "[12:56:48] Đã khớp hình với lời 4/32 đoạn của Tập 2.",
+    "[12:56:49] Đã khớp hình với lời 8/32 đoạn của Tập 2."
   ],
   "error": "",
   "error_summary": "",
@@ -66,7 +67,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798869408.3,
+  "updated_ts": 1798869409.4,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:53254114652:198",
