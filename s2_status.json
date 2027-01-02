@@ -27,9 +27,9 @@
   "avg_ep_sec": null,
   "eta_sec": null,
   "render_started_ts": 1798867791.4,
-  "message": "Gemini đang quá tải (503). Chờ 78 giây rồi thử lại một lần trên cùng model.",
+  "message": "Gemini đang quá tải (503). Chờ 110 giây rồi thử lại một lần trên cùng model.",
   "started_at": "12:28 02/01/2027",
-  "updated_at": "12:51 02/01/2027",
+  "updated_at": "12:53 02/01/2027",
   "logs": [
     "[12:28:21] Đã giữ chỗ Fool Night (tập 1–7) — chế độ chỉ đăng riêng tư.",
     "[12:28:22] Đang kiểm tra AI bằng ảnh mẫu trước khi tải phim…",
@@ -48,7 +48,8 @@
     "[12:35:30] Đang dò chuyển cảnh và chia hình cho 32 đoạn lời.",
     "[12:42:48] Gemini đang quá tải (503). Chờ 31 giây rồi thử lại một lần trên cùng model.",
     "[12:43:23] Gemini đang quá tải (503). Chờ 109 giây rồi thử lại một lần trên cùng model.",
-    "[12:51:44] Gemini đang quá tải (503). Chờ 78 giây rồi thử lại một lần trên cùng model."
+    "[12:51:44] Gemini đang quá tải (503). Chờ 78 giây rồi thử lại một lần trên cùng model.",
+    "[12:53:40] Gemini đang quá tải (503). Chờ 110 giây rồi thử lại một lần trên cùng model."
   ],
   "error": "",
   "error_summary": "",
@@ -64,7 +65,7 @@
   "seasons": "",
   "season_range_label": "",
   "season_plan": [],
-  "updated_ts": 1798869104.7,
+  "updated_ts": 1798869220.6,
   "series_key": "anilist:213457",
   "anilist_id": 213457,
   "lease_id": "s2:53254114652:198",
